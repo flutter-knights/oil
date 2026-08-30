@@ -1,30 +1,39 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:oil/main.dart';
+import 'package:oil/app/app.dart';
+import 'package:oil/app/routes/app_router.dart';
+import 'package:oil/app/routes/app_routes.dart';
+import 'package:oil/features/home/view/home_view.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  // AppRouter.router is a shared static, so its location leaks between tests.
+  tearDown(() => AppRouter.router.go(AppRoutes.homePath));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('boots at the home route', (tester) async {
+    await tester.pumpWidget(const OilApp());
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.byType(HomeView), findsOneWidget);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('an unknown location renders the fallback error screen', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const OilApp());
+    AppRouter.router.go('/does-not-exist');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HomeView), findsNothing);
+    expect(find.text('Go to home page'), findsOneWidget);
+  });
+
+  testWidgets('the error screen navigates back home', (tester) async {
+    await tester.pumpWidget(const OilApp());
+    AppRouter.router.go('/does-not-exist');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Go to home page'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HomeView), findsOneWidget);
   });
 }
