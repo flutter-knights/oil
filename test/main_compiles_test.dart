@@ -7,8 +7,6 @@ void main() {
     expect(entrypoint.main, isNotNull);
   });
 
-  // Guards the first line of `main()`: if this ever throws off the web, every
-  // Android/iOS/macOS/Windows/Linux launch crashes on startup.
   test('usePathUrlStrategy is a no-op off the web target', () {
     expect(usePathUrlStrategy, returnsNormally);
   });

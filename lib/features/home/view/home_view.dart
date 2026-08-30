@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Placeholder landing screen. Rebuild per `.claude/skills/new-screen` once
-/// `core/` and `flutter_bloc` exist.
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
 
