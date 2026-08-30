@@ -1,5 +1,59 @@
-class Failure {
-  final String message;
+import 'package:dio/dio.dart';
 
-  const Failure({required this.message});
+import '../utils/dio_error_handler.dart';
+
+abstract class Failure {
+  final String message;
+  const Failure(this.message);
+  factory Failure.fromException(dynamic exception) {
+    if (exception is DioException) {
+      return DioErrorHandler.handle(exception);
+    } else {
+      return UnknownFailure("Unexpected error occurred.");
+    }
+  }
+}
+
+class ServerFailure extends Failure {
+  const ServerFailure(super.message);
+}
+
+class NetworkFailure extends Failure {
+  const NetworkFailure(super.message);
+}
+
+class TimeoutFailure extends Failure {
+  const TimeoutFailure(super.message);
+}
+
+class BadRequestFailure extends Failure {
+  const BadRequestFailure(super.message);
+}
+
+class UnauthorizedFailure extends Failure {
+  const UnauthorizedFailure(super.message);
+}
+
+class NotFoundFailure extends Failure {
+  const NotFoundFailure(super.message);
+}
+
+class UnknownFailure extends Failure {
+  const UnknownFailure(super.message);
+}
+
+class CacheFailure extends Failure {
+  const CacheFailure(super.message);
+}
+
+class PermissionDeniedFailure extends Failure {
+  const PermissionDeniedFailure(super.message);
+}
+
+class PlatformNotSupportedFailure extends Failure {
+  const PlatformNotSupportedFailure(super.message);
+}
+
+class UnknownNotificationFailure extends Failure {
+  const UnknownNotificationFailure(super.message);
 }
