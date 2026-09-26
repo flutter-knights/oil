@@ -94,6 +94,13 @@ void main() {
     );
   });
 
+  test('text buttons use the 700 shade so they read on the grey page', () {
+    expect(
+      lightTheme.textButtonTheme.style!.foregroundColor!.resolve({}),
+      AppColors.blue700,
+    );
+  });
+
   test('the app bar has one height and a bottom border', () {
     expect(lightTheme.appBarTheme.toolbarHeight, 58);
     expect(lightTheme.appBarTheme.shape, isA<Border>());

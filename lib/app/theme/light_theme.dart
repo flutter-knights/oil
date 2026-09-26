@@ -73,7 +73,7 @@ final ThemeData lightTheme = ThemeData(
   ),
   textButtonTheme: TextButtonThemeData(
     style: TextButton.styleFrom(
-      foregroundColor: lightColorScheme.primary,
+      foregroundColor: AppColors.blue700,
       textStyle: TS.bold13,
       padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.s8),
       shape: _buttonShape,
