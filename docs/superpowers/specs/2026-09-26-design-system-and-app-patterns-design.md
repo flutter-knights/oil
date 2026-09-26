@@ -483,8 +483,9 @@ cancels it. Default hint `context.l10n.searchHint`. Search icon at the start; a 
 FutureOr<Iterable<T>> Function(String query) optionsBuilder, required String Function(T)
 displayString, required ValueChanged<T> onSelected, bool isRequired = false, String? hint,
 String? errorText, FocusNode? focusNode})`. `RawAutocomplete` with `CustomTextInput` as the
-field. Options open below, start-aligned (verified in RTL), at least 160 wide and never narrower
-than the field; 48 dp rows; the highlighted row is `primaryContainer` with grey950 text.
+field. Options open below, start-aligned and as wide as the field (`RawAutocomplete` sizes them
+to it — so the products form gives the brand field enough width rather than the kit widening the
+overlay); 48 dp rows; the highlighted row is `primaryContainer` with grey950 text.
 Callers: brand and viscosity (products, `2067:344`) and the customer name (sales — the design
 stores the phone on the customer, so matching existing customers prevents split debts).
 
@@ -611,7 +612,7 @@ none). A sheet returns its result through `Navigator.pop`.
 
 **`CustomSnackBar`** — wakil's `showSuccess(context, message:, duration:)` and
 `showError(context, message:, duration:)`; `show` and `SnackBarType` become private. Solid
-`AppTone.success` / `AppTone.danger` bar with white `TS.semi13`, an `AppIcons.success` /
+`AppTone.success` / `AppTone.danger` bar with white `TS.semi14`, an `AppIcons.success` /
 `AppIcons.error` icon and a close button with a tooltip. One at a time, 3 s, D11 placement.
 
 **`CustomErrorView`** — wakil's `({required String message, required VoidCallback onRetry,
@@ -842,4 +843,5 @@ normalised sizes (D7); primary-first button pairs (D8); آجل is amber everywhe
 - **PDF bidi**: whether the `pdf` package honours U+2068/2069 isolates is untested; keeping names
   and sizes in separate cells avoids the question.
 - **Lucide codepoints** come from `lucide_icons_flutter` 3.1.20's font. Updating the font means
-  re-checking the table in D5; `app_icons_test` renders each glyph to catch a missing one.
+  re-checking the table in D5 against that version's `assets/codepoints.json`, as the vendoring
+  step does; a widget test cannot tell a missing glyph from a present one.
