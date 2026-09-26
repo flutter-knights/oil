@@ -4,40 +4,44 @@
 
 **Goal:** Stand up the colour/type token layer from the Figma design and the localization plumbing (ARB, delegates, a persisted `LocaleCubit`, RTL), proven by one working language toggle.
 
-**Architecture:** A private `_Palette` of raw hex feeds a hand-built `ColorScheme`, so Material widgets theme themselves; the seven semantic colours Material has no slot for stay static. Locale is a `Cubit<Locale>` registered as a singleton above the router, resolved synchronously at construction from saved preference → device locale → Arabic, and persisted to `SharedPreferences`. `MaterialApp.router` rebuilds on locale change while the `static final` router preserves route state.
+**Architecture:** Follows `~/Documents/flutter_projects/wakil/mobile` throughout — the project oil's `.claude` config was seeded from. Theme lives in `lib/app/theme/` split across `app_colors` / `color_scheme` / `light_theme` / `typography_styles`; colours are read via a `context.colorScheme` extension and type via `TS.bold22` statics, with no `textTheme` on `ThemeData`. Locale is a `HydratedCubit<Locale>` that persists itself through `fromJson`/`toJson`, registered as a GetIt singleton above the router, seeded Arabic.
 
-**Tech Stack:** Flutter 3.44.6 / Dart 3.12.2 · flutter_bloc · get_it · shared_preferences · google_fonts · intl 0.20.3 · flutter_localizations + `flutter gen-l10n`
+**Tech Stack:** Flutter 3.44.6 / Dart 3.12.2 · flutter_bloc · hydrated_bloc · path_provider · get_it · intl 0.20.3 · flutter_localizations + `flutter gen-l10n` · vendored Cairo
 
-**Spec:** `docs/superpowers/specs/2026-09-26-locale-and-theming-design.md` — read it first. It carries the reasoning this plan assumes, especially D5 (digit policy), D6 (why google_fonts changes how text styles are built) and D7 (four deliberate deviations from `.claude/rules` that must not be "fixed" back).
+**Spec:** `docs/superpowers/specs/2026-09-26-locale-and-theming-design.md` — read it first, especially "The wakil pattern" table and D7 (three deliberate deviations from `.claude/rules` that must not be "fixed" back).
+
+**Rules that bind this work:** `.claude/rules/theming.md` and `.claude/rules/localization.md`, both ported from wakil on 2026-09-26. Read both before Task 3.
 
 ## Global Constraints
 
-- **No comments.** Not above a class, not above a function, not inline. Explain in the commit message. (User's global `CLAUDE.md`.)
-- **No redundant type annotations.** `children: [` not `children: <Widget>[`; `(context, state) =>` not `(BuildContext context, GoRouterState state)`; `final theme = Theme.of(context);` not `final ThemeData theme =`. Still annotate field declarations, function return types and parameter types.
-- **MVVM, not Clean Architecture.** No `domain/`, no use cases. See `.claude/rules/architecture.md`.
+- **No comments.** Not above a class, not above a function, not inline. Explain in the commit message. (User's global `CLAUDE.md`.) Wakil's own files carry comments; oil's must not — copy wakil's *structure*, never its comments.
+- **No redundant type annotations.** `children: [` not `children: <Widget>[`; `(context, state) =>` not `(BuildContext context, GoRouterState state)`. Still annotate field declarations, function return types and parameter types.
+- **Theme lives in `lib/app/theme/`**, never `lib/core/theme/`.
+- **`AppColors` is the only file with a hex literal.** Never `Color(0xFF...)` elsewhere.
+- **Read colours as `context.colorScheme.x`**, never `Theme.of(context).colorScheme.x`.
+- **Every `TS` style is its own `_cairo(...)` call.** Never `.copyWith(fontWeight:)`. `.copyWith(color:)` is expected and correct.
+- **`ThemeData` sets no `textTheme` and no `fontFamily`.**
 - **A Cubit never imports `material.dart`**, never touches `BuildContext`, widgets, `Color`, or navigation.
 - **`if (isClosed) return;` before every `emit()`.**
-- **Never `.copyWith(fontWeight:)` on a style from `app_text_styles.dart`.** See D6 and Task 4.
-- **RTL: logical order only.** `EdgeInsetsDirectional`, `start`/`end`, never `left`/`right`. Write children in logical order (Home first) and let `Directionality` flip them.
-- **`equatable` is not a dependency** and must not be added.
+- **RTL: logical order only.** `EdgeInsetsDirectional`, `PositionedDirectional`, `AlignmentDirectional`. Write children Home-first and let `Directionality` flip them. Never ternary-flip a directional icon.
+- **`equatable`, `shared_preferences` and `google_fonts` are not dependencies** and must not be added.
 - `flutter analyze` and `flutter test` must both be clean at the end of every task.
 - Generated l10n output under `lib/l10n/gen/` **is committed**.
-- Exact `SharedPreferences` key: `locale_language_code`.
 - Exact date pattern: `EEEE d MMMM y`. Not the `yMMMMEEEEd` skeleton — it inserts a comma the design does not have.
 
 ## Review Focus
 
-Five input classes the spec implies but that no task's happy path exercises. Each line's test is assigned to the task that owns the code.
+Five input classes the spec implies but that no happy path exercises. Each line's test is assigned to the task that owns the code.
 
-1. **Device locale carrying a country subtag** (`ar_EG`, `en_US`) must resolve on language code alone, not fall through to the fallback. → Task 6.
-2. **A saved preference holding a stale or unsupported code** (`fr`, `""`) must not wedge startup in an unsupported locale. → Task 6.
-3. **An unsupported device locale** (`fr_FR`, no saved preference) must land on Arabic per D4, not English and not a crash. → Task 6.
-4. **`AppFormat.date` with a language code outside `ar`/`en`.** Verified 2026-09-26: this does **not** throw — `initializeDateFormatting()` loads every locale, so `'fr'` silently renders `vendredi 25 septembre 2026` inside an app that supports only Arabic and English. Wrong-language output is the failure mode, so the guard is required. → Task 7.
-5. **`AppFormat.decimal` with negative and zero values.** The design shows negative stock ("سالب 2"); a formatter only ever tested on positives is untested for the sign. → Task 7.
+1. **A stored locale that is stale or unsupported** (`fr`) must not wedge startup in a language the app cannot render. `fromJson` returning null is the mechanism. → Task 6.
+2. **A malformed hydrated payload** (`{}`, or `code` holding a non-string) must not throw during cubit construction, which would crash the app before the first frame. → Task 6.
+3. **`AppFormat.date` with a language code outside `ar`/`en`.** Verified 2026-09-26: this does **not** throw — `initializeDateFormatting()` loads every locale, so `'fr'` silently renders `vendredi 25 septembre 2026` inside an app that supports only Arabic and English. Wrong-language output is the failure mode, so the guard is required. → Task 7.
+4. **`AppFormat.decimal` with negative and zero values.** The design shows negative stock ("سالب 2"); a formatter only ever tested on positives is untested for the sign. → Task 7.
+5. **`HydratedBloc.storage` leaking between tests.** It is global mutable state; a test that assigns it without resetting corrupts the next test in the file. → Task 6 owns the shared stub that prevents this.
 
 ---
 
-### Task 1: Dependencies and generated localizations
+### Task 1: Dependencies, fonts and generated localizations
 
 **Files:**
 - Modify: `pubspec.yaml`
@@ -50,23 +54,37 @@ Five input classes the spec implies but that no task's happy path exercises. Eac
 - Consumes: nothing.
 - Produces: `AppLocalizations` with `supportedLocales`, `localizationsDelegates`, `delegate`, and the non-null getter `AppLocalizations.of(BuildContext) -> AppLocalizations`. String getters: `appTitle`, `navHome`, `navSales`, `navProducts`, `navDebts`, `navSettings`, `settingsLanguage`, `languageArabic`, `languageEnglish`.
 
+The four Cairo TTFs are already committed at `assets/fonts/` (commit `df7c2af`); this task declares them.
+
 - [ ] **Step 1: Add the dependencies**
 
 ```bash
 flutter pub add flutter_localizations --sdk=flutter
-flutter pub add intl flutter_bloc shared_preferences google_fonts
+flutter pub add intl flutter_bloc hydrated_bloc path_provider
 ```
 
-Use `flutter pub add intl`, never a hand-written `intl: ^0.x.y`. `flutter_localizations` pins `intl` to one exact version per Flutter release and a literal caret range is the most common way to break the first `pub get` here. Do **not** add `equatable`.
+Use `flutter pub add intl`, never a hand-written `intl: ^0.x.y`. `flutter_localizations` pins `intl` to one exact version per Flutter release and a literal caret range is the most common way to break the first `pub get` here. Do **not** add `equatable`, `shared_preferences` or `google_fonts`.
 
-- [ ] **Step 2: Turn on localization generation**
+- [ ] **Step 2: Declare the fonts and turn on generation**
 
-In `pubspec.yaml`, inside the existing `flutter:` section, alongside `uses-material-design: true`:
+In `pubspec.yaml`, replace the commented-out `fonts:` block inside the existing `flutter:` section. Weight numbers must match the files, as wakil declares ExpoArabic:
 
 ```yaml
 flutter:
   uses-material-design: true
   generate: true
+
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Cairo-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Cairo-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Cairo-Bold.ttf
+          weight: 700
 ```
 
 - [ ] **Step 3: Create `l10n.yaml` at the repo root**
@@ -194,7 +212,7 @@ Expected: "No issues found!"
 
 ```bash
 git add pubspec.yaml pubspec.lock l10n.yaml lib/l10n/ test/l10n/
-git commit -m "Add localization dependencies and generated ar/en localizations"
+git commit -m "Add localization dependencies, Cairo font declaration and generated ar/en localizations"
 ```
 
 ---
@@ -202,20 +220,22 @@ git commit -m "Add localization dependencies and generated ar/en localizations"
 ### Task 2: AppLocales
 
 **Files:**
-- Create: `lib/core/localization/app_locales.dart`
-- Test: `test/core/localization/app_locales_test.dart`
+- Create: `lib/core/constants/app_locales.dart`
+- Test: `test/core/constants/app_locales_test.dart`
 
 **Interfaces:**
 - Consumes: `AppLocalizations.supportedLocales` (Task 1), in the test only.
 - Produces: `AppLocales.arabic`, `AppLocales.english`, `AppLocales.all` (`List<Locale>`, Arabic first), `AppLocales.fallback`, `AppLocales.isSupported(String languageCode) -> bool`.
 
+Wakil keeps its supported list as a `static const supported` on `LocaleCubit`. Oil lifts it into `core/constants/` beside `locale_info.dart`, because `AppFormat` needs it too and `core/utils` must not import a cubit.
+
 - [ ] **Step 1: Write the failing test**
 
-Create `test/core/localization/app_locales_test.dart`. The drift check compares **sets**, because generated ordering is not ours to control; Arabic-first is a separate assertion because the two failures mean different things.
+Create `test/core/constants/app_locales_test.dart`. The drift check compares **sets**, because generated ordering is not ours to control; Arabic-first is a separate assertion because the two failures mean different things.
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oil/core/localization/app_locales.dart';
+import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
 
 void main() {
@@ -242,12 +262,12 @@ void main() {
 
 - [ ] **Step 2: Run it to confirm it fails**
 
-Run: `flutter test test/core/localization/app_locales_test.dart`
-Expected: FAIL — `Target of URI doesn't exist: 'package:oil/core/localization/app_locales.dart'`.
+Run: `flutter test test/core/constants/app_locales_test.dart`
+Expected: FAIL — `Target of URI doesn't exist: 'package:oil/core/constants/app_locales.dart'`.
 
 - [ ] **Step 3: Write the implementation**
 
-Create `lib/core/localization/app_locales.dart`. It imports `dart:ui` only, so the `LocaleCubit` can use it without pulling in `material.dart`.
+Create `lib/core/constants/app_locales.dart`. It imports `dart:ui` only, so `LocaleCubit` can use it without pulling in `material.dart`.
 
 ```dart
 import 'dart:ui';
@@ -266,76 +286,97 @@ abstract final class AppLocales {
 
 - [ ] **Step 4: Run the test to confirm it passes**
 
-Run: `flutter test test/core/localization/app_locales_test.dart`
+Run: `flutter test test/core/constants/app_locales_test.dart`
 Expected: PASS, 3 tests.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add lib/core/localization/app_locales.dart test/core/localization/app_locales_test.dart
+git add lib/core/constants/app_locales.dart test/core/constants/app_locales_test.dart
 git commit -m "Add AppLocales as the single canonical supported-locale list"
 ```
 
 ---
 
-### Task 3: Colour and radius tokens
+### Task 3: Palette, radii and colour scheme
 
 **Files:**
-- Create: `lib/core/theme/app_colors.dart`, `lib/core/theme/app_radii.dart`
-- Test: `test/core/theme/app_colors_test.dart`
+- Create: `lib/app/theme/app_colors.dart`, `lib/app/theme/app_radii.dart`, `lib/app/theme/color_scheme.dart`
+- Test: `test/app/theme/app_colors_test.dart`
 
 **Interfaces:**
 - Consumes: nothing.
-- Produces: `AppColors.lightScheme` (`ColorScheme`); statics `AppColors.success`, `successContainer`, `warning`, `warningContainer`, `warningBorder`, `textSecondary`, `onPrimarySubtle` (all `Color`). `AppRadii.segment`, `field`, `button`, `card`, `pill` (all `double`).
+- Produces: `AppColors.blue600` … `AppColors.amber200` (15 `Color` statics); `AppRadii.segment`, `field`, `button`, `card`, `pill` (all `double`); top-level `const lightColorScheme` (`ColorScheme`); extension `ColorSchemeExtension on BuildContext` with `colorScheme -> ColorScheme`.
 
-These assertions pin the design's hex values. Their failure mode is "someone changed a token without checking Figma", which is exactly what should fail loudly.
+Read `.claude/rules/theming.md` before starting. This mirrors `wakil/mobile/lib/app/theme/app_colors.dart` and `color_scheme.dart`, with oil's numeric scale instead of wakil's evocative names.
 
 - [ ] **Step 1: Write the failing test**
 
-Create `test/core/theme/app_colors_test.dart`:
+Create `test/app/theme/app_colors_test.dart`. These assertions pin the design's hex values; their failure mode is "someone changed a token without checking Figma", which should fail loudly.
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oil/core/theme/app_colors.dart';
-import 'package:oil/core/theme/app_radii.dart';
+import 'package:oil/app/theme/app_colors.dart';
+import 'package:oil/app/theme/app_radii.dart';
+import 'package:oil/app/theme/color_scheme.dart';
 
 void main() {
-  test('colour scheme matches the Figma palette', () {
-    const scheme = AppColors.lightScheme;
+  test('palette matches the Figma design', () {
+    expect(AppColors.blue600, const Color(0xFF1F6FEB));
+    expect(AppColors.blue100, const Color(0xFFE8F0FE));
+    expect(AppColors.blue050, const Color(0xFFD6E4FF));
+    expect(AppColors.grey950, const Color(0xFF111827));
+    expect(AppColors.grey500, const Color(0xFF6B7280));
+    expect(AppColors.grey200, const Color(0xFFE5E7EB));
+    expect(AppColors.grey050, const Color(0xFFF5F7FA));
+    expect(AppColors.white, const Color(0xFFFFFFFF));
+    expect(AppColors.red600, const Color(0xFFDC2626));
+    expect(AppColors.red050, const Color(0xFFFDECEC));
+    expect(AppColors.green700, const Color(0xFF15803D));
+    expect(AppColors.green050, const Color(0xFFE8F5EC));
+    expect(AppColors.amber700, const Color(0xFFB45309));
+    expect(AppColors.amber050, const Color(0xFFFFF7E6));
+    expect(AppColors.amber200, const Color(0xFFF3D9A4));
+  });
 
-    expect(scheme.brightness, Brightness.light);
-    expect(scheme.primary, const Color(0xFF1F6FEB));
-    expect(scheme.onPrimary, const Color(0xFFFFFFFF));
-    expect(scheme.primaryContainer, const Color(0xFFE8F0FE));
-    expect(scheme.error, const Color(0xFFDC2626));
-    expect(scheme.errorContainer, const Color(0xFFFDECEC));
-    expect(scheme.surface, const Color(0xFFF5F7FA));
-    expect(scheme.onSurface, const Color(0xFF111827));
-    expect(scheme.onSurfaceVariant, const Color(0xFF6B7280));
-    expect(scheme.outline, const Color(0xFFE5E7EB));
+  test('colour scheme maps the palette onto Material roles', () {
+    expect(lightColorScheme.brightness, Brightness.light);
+    expect(lightColorScheme.primary, AppColors.blue600);
+    expect(lightColorScheme.onPrimary, AppColors.white);
+    expect(lightColorScheme.primaryContainer, AppColors.blue100);
+    expect(lightColorScheme.onPrimaryContainer, AppColors.blue600);
+    expect(lightColorScheme.error, AppColors.red600);
+    expect(lightColorScheme.errorContainer, AppColors.red050);
+    expect(lightColorScheme.tertiary, AppColors.green700);
+    expect(lightColorScheme.surface, AppColors.grey050);
+    expect(lightColorScheme.onSurface, AppColors.grey950);
+    expect(lightColorScheme.onSurfaceVariant, AppColors.grey500);
+    expect(lightColorScheme.outline, AppColors.grey200);
   });
 
   test('page background is distinct from card surface', () {
-    const scheme = AppColors.lightScheme;
-
-    expect(scheme.surface, const Color(0xFFF5F7FA));
-    expect(scheme.surfaceContainerLowest, const Color(0xFFFFFFFF));
-    expect(scheme.surface, isNot(scheme.surfaceContainerLowest));
+    expect(lightColorScheme.surface, AppColors.grey050);
+    expect(lightColorScheme.surfaceContainerLowest, AppColors.white);
+    expect(lightColorScheme.surface, isNot(lightColorScheme.surfaceContainerLowest));
   });
 
-  test('semantic colours Material has no slot for', () {
-    expect(AppColors.success, const Color(0xFF15803D));
-    expect(AppColors.successContainer, const Color(0xFFE8F5EC));
-    expect(AppColors.warning, const Color(0xFFB45309));
-    expect(AppColors.warningContainer, const Color(0xFFFFF7E6));
-    expect(AppColors.warningBorder, const Color(0xFFF3D9A4));
-    expect(AppColors.textSecondary, const Color(0xFF6B7280));
-    expect(AppColors.onPrimarySubtle, const Color(0xFFD6E4FF));
-  });
+  testWidgets('context.colorScheme reads the ambient scheme', (tester) async {
+    late ColorScheme captured;
 
-  test('textSecondary tracks onSurfaceVariant', () {
-    expect(AppColors.textSecondary, AppColors.lightScheme.onSurfaceVariant);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(colorScheme: lightColorScheme),
+        home: Builder(
+          builder: (context) {
+            captured = context.colorScheme;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(captured.primary, AppColors.blue600);
   });
 
   test('radii match the design', () {
@@ -350,10 +391,10 @@ void main() {
 
 - [ ] **Step 2: Run it to confirm it fails**
 
-Run: `flutter test test/core/theme/app_colors_test.dart`
-Expected: FAIL — `Target of URI doesn't exist: 'package:oil/core/theme/app_colors.dart'`.
+Run: `flutter test test/app/theme/app_colors_test.dart`
+Expected: FAIL — `Target of URI doesn't exist: 'package:oil/app/theme/app_colors.dart'`.
 
-- [ ] **Step 3: Write `lib/core/theme/app_radii.dart`**
+- [ ] **Step 3: Write `lib/app/theme/app_radii.dart`**
 
 ```dart
 abstract final class AppRadii {
@@ -365,332 +406,315 @@ abstract final class AppRadii {
 }
 ```
 
-- [ ] **Step 4: Write `lib/core/theme/app_colors.dart`**
+- [ ] **Step 4: Write `lib/app/theme/app_colors.dart`**
+
+This is the only file in the repo permitted to contain a hex literal. Wakil groups these with `// === MAIN COLORS ===` banners; oil must not — the no-comments rule applies.
 
 ```dart
 import 'package:flutter/material.dart';
 
-abstract final class _Palette {
-  static const blue600 = Color(0xFF1F6FEB);
-  static const blue100 = Color(0xFFE8F0FE);
-  static const blue050 = Color(0xFFD6E4FF);
-  static const grey950 = Color(0xFF111827);
-  static const grey500 = Color(0xFF6B7280);
-  static const grey200 = Color(0xFFE5E7EB);
-  static const grey050 = Color(0xFFF5F7FA);
-  static const white = Color(0xFFFFFFFF);
-  static const red600 = Color(0xFFDC2626);
-  static const red050 = Color(0xFFFDECEC);
-  static const green700 = Color(0xFF15803D);
-  static const green050 = Color(0xFFE8F5EC);
-  static const amber700 = Color(0xFFB45309);
-  static const amber050 = Color(0xFFFFF7E6);
-  static const amber200 = Color(0xFFF3D9A4);
-}
-
 abstract final class AppColors {
-  static const success = _Palette.green700;
-  static const successContainer = _Palette.green050;
-  static const warning = _Palette.amber700;
-  static const warningContainer = _Palette.amber050;
-  static const warningBorder = _Palette.amber200;
-  static const textSecondary = _Palette.grey500;
-  static const onPrimarySubtle = _Palette.blue050;
+  static const Color blue600 = Color(0xFF1F6FEB);
+  static const Color blue100 = Color(0xFFE8F0FE);
+  static const Color blue050 = Color(0xFFD6E4FF);
 
-  static const lightScheme = ColorScheme(
-    brightness: Brightness.light,
-    primary: _Palette.blue600,
-    onPrimary: _Palette.white,
-    primaryContainer: _Palette.blue100,
-    onPrimaryContainer: _Palette.blue600,
-    secondary: _Palette.blue600,
-    onSecondary: _Palette.white,
-    secondaryContainer: _Palette.blue100,
-    onSecondaryContainer: _Palette.blue600,
-    error: _Palette.red600,
-    onError: _Palette.white,
-    errorContainer: _Palette.red050,
-    onErrorContainer: _Palette.red600,
-    surface: _Palette.grey050,
-    onSurface: _Palette.grey950,
-    surfaceContainerLowest: _Palette.white,
-    surfaceContainerLow: _Palette.white,
-    surfaceContainer: _Palette.white,
-    surfaceContainerHigh: _Palette.white,
-    surfaceContainerHighest: _Palette.white,
-    onSurfaceVariant: _Palette.grey500,
-    outline: _Palette.grey200,
-    outlineVariant: _Palette.grey200,
-  );
+  static const Color grey950 = Color(0xFF111827);
+  static const Color grey500 = Color(0xFF6B7280);
+  static const Color grey200 = Color(0xFFE5E7EB);
+  static const Color grey050 = Color(0xFFF5F7FA);
+  static const Color white = Color(0xFFFFFFFF);
+
+  static const Color red600 = Color(0xFFDC2626);
+  static const Color red050 = Color(0xFFFDECEC);
+  static const Color green700 = Color(0xFF15803D);
+  static const Color green050 = Color(0xFFE8F5EC);
+  static const Color amber700 = Color(0xFFB45309);
+  static const Color amber050 = Color(0xFFFFF7E6);
+  static const Color amber200 = Color(0xFFF3D9A4);
+}
+```
+
+- [ ] **Step 5: Write `lib/app/theme/color_scheme.dart`**
+
+Mirrors wakil's file: a `const ColorScheme` plus the accessor extension every widget uses.
+
+```dart
+import 'package:flutter/material.dart';
+
+import 'app_colors.dart';
+
+const lightColorScheme = ColorScheme(
+  brightness: Brightness.light,
+  primary: AppColors.blue600,
+  onPrimary: AppColors.white,
+  primaryContainer: AppColors.blue100,
+  onPrimaryContainer: AppColors.blue600,
+  secondary: AppColors.blue600,
+  onSecondary: AppColors.white,
+  secondaryContainer: AppColors.blue100,
+  onSecondaryContainer: AppColors.blue600,
+  tertiary: AppColors.green700,
+  onTertiary: AppColors.white,
+  error: AppColors.red600,
+  onError: AppColors.white,
+  errorContainer: AppColors.red050,
+  onErrorContainer: AppColors.red600,
+  surface: AppColors.grey050,
+  onSurface: AppColors.grey950,
+  surfaceContainerLowest: AppColors.white,
+  surfaceContainerLow: AppColors.white,
+  surfaceContainer: AppColors.white,
+  surfaceContainerHigh: AppColors.white,
+  surfaceContainerHighest: AppColors.white,
+  onSurfaceVariant: AppColors.grey500,
+  outline: AppColors.grey200,
+  outlineVariant: AppColors.grey200,
+);
+
+extension ColorSchemeExtension on BuildContext {
+  ColorScheme get colorScheme => Theme.of(this).colorScheme;
 }
 ```
 
 The design has no distinct secondary colour. Mapping `secondary` to the same blue is intentional so a stray `colorScheme.secondary` cannot introduce an off-palette hue.
 
-- [ ] **Step 5: Run the test to confirm it passes**
+- [ ] **Step 6: Run the test to confirm it passes**
 
-Run: `flutter test test/core/theme/app_colors_test.dart`
+Run: `flutter test test/app/theme/app_colors_test.dart`
 Expected: PASS, 5 tests.
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 7: Commit**
 
 ```bash
-git add lib/core/theme/ test/core/theme/
-git commit -m "Add colour and radius tokens from the Figma design"
+git add lib/app/theme/ test/app/theme/
+git commit -m "Add palette, radii and colour scheme from the Figma design"
 ```
 
 ---
 
-### Task 4: Cairo text styles
+### Task 4: TypographyStyles
 
 **Files:**
-- Create: `lib/core/theme/app_text_styles.dart`
-- Test: `test/core/theme/app_text_styles_test.dart`
+- Create: `lib/app/theme/typography_styles.dart`
+- Test: `test/app/theme/typography_styles_test.dart`
 
 **Interfaces:**
 - Consumes: nothing.
-- Produces: `AppTextStyles.textTheme() -> TextTheme`; statics `AppTextStyles.fieldText`, `chipLabel`, `chipLabelSmall`, `sheetTitle` (all `TextStyle`).
+- Produces: `typedef TS = TypographyStyles;` and fourteen `TextStyle` statics: `bold22`, `bold20`, `bold19`, `bold18`, `bold15`, `bold13`, `semi14`, `semi12`, `semi11`, `medium14`, `medium12`, `medium11`, `regular12`, `regular11`.
 
-Read D6 in the spec before writing this. Every style is its own explicit `GoogleFonts.cairo(...)` call. Do **not** use `GoogleFonts.cairoTextTheme()` followed by `.copyWith(fontWeight:)` — `google_fonts` resolves the variant into the returned style's `fontFamily` at call time and only registers the weights actually requested, so a later `copyWith(fontWeight:)` leaves `fontFamily` pointing at the already-loaded variant and renders the wrong weight silently.
+Mirrors `wakil/mobile/lib/app/theme/typography_styles.dart`, with a `height` argument added because the Figma design specifies leading per style.
 
 - [ ] **Step 1: Write the failing test**
 
-Create `test/core/theme/app_text_styles_test.dart`. `allowRuntimeFetching = false` keeps the suite off the network.
+Create `test/app/theme/typography_styles_test.dart`:
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:oil/core/theme/app_text_styles.dart';
+import 'package:oil/app/theme/typography_styles.dart';
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
+  test('bold styles match the design', () {
+    expect(TS.bold22.fontSize, 22);
+    expect(TS.bold22.fontWeight, FontWeight.w700);
+    expect(TS.bold22.height, 1.36);
+    expect(TS.bold20.fontSize, 20);
+    expect(TS.bold19.fontSize, 19);
+    expect(TS.bold18.fontSize, 18);
+    expect(TS.bold15.fontSize, 15);
+    expect(TS.bold13.fontSize, 13);
   });
 
-  test('type scale matches the design', () {
-    final textTheme = AppTextStyles.textTheme();
-
-    expect(textTheme.headlineMedium!.fontSize, 22);
-    expect(textTheme.headlineMedium!.fontWeight, FontWeight.w700);
-    expect(textTheme.titleLarge!.fontSize, 20);
-    expect(textTheme.titleMedium!.fontSize, 19);
-    expect(textTheme.titleSmall!.fontSize, 15);
-    expect(textTheme.bodyLarge!.fontSize, 14);
-    expect(textTheme.bodyLarge!.fontWeight, FontWeight.w600);
-    expect(textTheme.bodyMedium!.fontSize, 12);
-    expect(textTheme.bodyMedium!.fontWeight, FontWeight.w400);
-    expect(textTheme.bodySmall!.fontSize, 11);
-    expect(textTheme.labelLarge!.fontSize, 13);
-    expect(textTheme.labelLarge!.fontWeight, FontWeight.w700);
-    expect(textTheme.labelMedium!.fontSize, 12);
-    expect(textTheme.labelSmall!.fontSize, 11);
+  test('semibold, medium and regular styles match the design', () {
+    expect(TS.semi14.fontSize, 14);
+    expect(TS.semi14.fontWeight, FontWeight.w600);
+    expect(TS.semi12.fontWeight, FontWeight.w600);
+    expect(TS.semi11.fontWeight, FontWeight.w600);
+    expect(TS.medium14.fontWeight, FontWeight.w500);
+    expect(TS.medium12.fontWeight, FontWeight.w500);
+    expect(TS.medium11.fontWeight, FontWeight.w500);
+    expect(TS.regular12.fontWeight, FontWeight.w400);
+    expect(TS.regular11.fontSize, 11);
+    expect(TS.regular11.fontWeight, FontWeight.w400);
   });
 
-  test('every slot resolves to a Cairo family variant', () {
-    final textTheme = AppTextStyles.textTheme();
-
+  test('every style is Cairo', () {
     for (final style in [
-      textTheme.headlineMedium,
-      textTheme.titleLarge,
-      textTheme.bodyLarge,
-      textTheme.labelSmall,
+      TS.bold22, TS.bold20, TS.bold19, TS.bold18, TS.bold15, TS.bold13,
+      TS.semi14, TS.semi12, TS.semi11,
+      TS.medium14, TS.medium12, TS.medium11,
+      TS.regular12, TS.regular11,
     ]) {
-      expect(style!.fontFamily, contains('Cairo'));
+      expect(style.fontFamily, 'Cairo');
     }
   });
 
-  test('named weight variants the M3 slots do not cover', () {
-    expect(AppTextStyles.fieldText.fontSize, 14);
-    expect(AppTextStyles.fieldText.fontWeight, FontWeight.w500);
-    expect(AppTextStyles.chipLabel.fontSize, 12);
-    expect(AppTextStyles.chipLabel.fontWeight, FontWeight.w600);
-    expect(AppTextStyles.chipLabelSmall.fontSize, 11);
-    expect(AppTextStyles.chipLabelSmall.fontWeight, FontWeight.w600);
-    expect(AppTextStyles.sheetTitle.fontSize, 18);
-    expect(AppTextStyles.sheetTitle.fontWeight, FontWeight.w700);
-  });
-
-  test('styles carry no colour so they work on any surface', () {
-    final textTheme = AppTextStyles.textTheme();
-
-    expect(textTheme.bodyLarge!.color, isNull);
-    expect(textTheme.titleLarge!.color, isNull);
+  test('no style carries a colour', () {
+    for (final style in [TS.bold22, TS.semi14, TS.medium12, TS.regular11]) {
+      expect(style.color, isNull);
+    }
   });
 }
 ```
 
 - [ ] **Step 2: Run it to confirm it fails**
 
-Run: `flutter test test/core/theme/app_text_styles_test.dart`
-Expected: FAIL — `Target of URI doesn't exist: 'package:oil/core/theme/app_text_styles.dart'`.
+Run: `flutter test test/app/theme/typography_styles_test.dart`
+Expected: FAIL — `Target of URI doesn't exist: 'package:oil/app/theme/typography_styles.dart'`.
 
 - [ ] **Step 3: Write the implementation**
 
-Create `lib/core/theme/app_text_styles.dart`:
+Create `lib/app/theme/typography_styles.dart`:
 
 ```dart
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-abstract final class AppTextStyles {
+typedef TS = TypographyStyles;
+
+@immutable
+abstract final class TypographyStyles {
+  static final TextStyle bold22 = _cairo(22, FontWeight.w700, 1.36);
+  static final TextStyle bold20 = _cairo(20, FontWeight.w700, 1.50);
+  static final TextStyle bold19 = _cairo(19, FontWeight.w700, 1.47);
+  static final TextStyle bold18 = _cairo(18, FontWeight.w700, 1.56);
+  static final TextStyle bold15 = _cairo(15, FontWeight.w700, 1.47);
+  static final TextStyle bold13 = _cairo(13, FontWeight.w700, 1.54);
+
+  static final TextStyle semi14 = _cairo(14, FontWeight.w600, 1.50);
+  static final TextStyle semi12 = _cairo(12, FontWeight.w600, 1.50);
+  static final TextStyle semi11 = _cairo(11, FontWeight.w600, 1.45);
+
+  static final TextStyle medium14 = _cairo(14, FontWeight.w500, 1.50);
+  static final TextStyle medium12 = _cairo(12, FontWeight.w500, 1.50);
+  static final TextStyle medium11 = _cairo(11, FontWeight.w500, 1.45);
+
+  static final TextStyle regular12 = _cairo(12, FontWeight.w400, 1.50);
+  static final TextStyle regular11 = _cairo(11, FontWeight.w400, 1.45);
+
   static TextStyle _cairo(double size, FontWeight weight, double height) =>
-      GoogleFonts.cairo(fontSize: size, fontWeight: weight, height: height);
-
-  static final fieldText = _cairo(14, FontWeight.w500, 1.50);
-  static final chipLabel = _cairo(12, FontWeight.w600, 1.50);
-  static final chipLabelSmall = _cairo(11, FontWeight.w600, 1.45);
-  static final sheetTitle = _cairo(18, FontWeight.w700, 1.56);
-
-  static TextTheme textTheme() => TextTheme(
-        headlineMedium: _cairo(22, FontWeight.w700, 1.36),
-        titleLarge: _cairo(20, FontWeight.w700, 1.50),
-        titleMedium: _cairo(19, FontWeight.w700, 1.47),
-        titleSmall: _cairo(15, FontWeight.w700, 1.47),
-        bodyLarge: _cairo(14, FontWeight.w600, 1.50),
-        bodyMedium: _cairo(12, FontWeight.w400, 1.50),
-        bodySmall: _cairo(11, FontWeight.w400, 1.45),
-        labelLarge: _cairo(13, FontWeight.w700, 1.54),
-        labelMedium: _cairo(12, FontWeight.w500, 1.50),
-        labelSmall: _cairo(11, FontWeight.w500, 1.45),
+      TextStyle(
+        fontFamily: 'Cairo',
+        fontSize: size,
+        fontWeight: weight,
+        height: height,
       );
 }
 ```
 
 - [ ] **Step 4: Run the test to confirm it passes**
 
-Run: `flutter test test/core/theme/app_text_styles_test.dart`
+Run: `flutter test test/app/theme/typography_styles_test.dart`
 Expected: PASS, 4 tests.
-
-If instead the run fails with a `google_fonts` exception about runtime fetching being disabled, the cause is that `GoogleFonts.cairo()` wants to load a font file that is neither cached nor declared in `pubspec.yaml`. Remove the `setUpAll` block and rerun: `google_fonts` then falls back to the platform font and logs, and the size/weight assertions still hold because they read the `TextStyle`, not the rendered glyphs. Do not change the implementation to make the test pass.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add lib/core/theme/app_text_styles.dart test/core/theme/app_text_styles_test.dart
-git commit -m "Add Cairo text styles with one explicit GoogleFonts call per style"
+git add lib/app/theme/typography_styles.dart test/app/theme/typography_styles_test.dart
+git commit -m "Add Cairo typography styles, one explicit call per style"
 ```
 
 ---
 
-### Task 5: AppTheme.light
+### Task 5: lightTheme
 
 **Files:**
-- Create: `lib/core/theme/app_theme.dart`
-- Test: `test/core/theme/app_theme_test.dart`
+- Create: `lib/app/theme/light_theme.dart`
+- Test: `test/app/theme/light_theme_test.dart`
 
 **Interfaces:**
-- Consumes: `AppColors.lightScheme`, `AppRadii.card` (Task 3), `AppTextStyles.textTheme()` (Task 4).
-- Produces: `AppTheme.light -> ThemeData`.
+- Consumes: `lightColorScheme` (Task 3), `AppRadii.card` (Task 3), `AppColors` (Task 3).
+- Produces: top-level `final ThemeData lightTheme`.
 
-Only four component themes are configured: `scaffoldBackgroundColor`, `appBarTheme`, `cardTheme`, `dividerTheme`. Buttons, inputs, chips and navigation are deliberately **not** themed — nothing in this scope renders them, and pre-configuring them is the speculative abstraction `design-principles.md` rules out.
+Wakil exposes a top-level `final ThemeData lightTheme`, not a static getter on an `AppTheme` class. Oil matches. Only four component themes are configured; buttons, inputs, chips and navigation are deliberately **not** themed, because nothing in this scope renders them.
 
 - [ ] **Step 1: Write the failing test**
 
-Create `test/core/theme/app_theme_test.dart`:
+Create `test/app/theme/light_theme_test.dart`:
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:oil/core/theme/app_theme.dart';
+import 'package:oil/app/theme/app_colors.dart';
+import 'package:oil/app/theme/light_theme.dart';
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
-  });
-
   test('carries the design colour scheme', () {
-    final theme = AppTheme.light;
-
-    expect(theme.colorScheme.primary, const Color(0xFF1F6FEB));
-    expect(theme.colorScheme.brightness, Brightness.light);
+    expect(lightTheme.colorScheme.primary, AppColors.blue600);
+    expect(lightTheme.colorScheme.brightness, Brightness.light);
+    expect(lightTheme.useMaterial3, isTrue);
   });
 
   test('page background is the grey surface, cards are white', () {
-    final theme = AppTheme.light;
-
-    expect(theme.scaffoldBackgroundColor, const Color(0xFFF5F7FA));
-    expect(theme.cardTheme.color, const Color(0xFFFFFFFF));
-    expect(theme.scaffoldBackgroundColor, isNot(theme.cardTheme.color));
+    expect(lightTheme.scaffoldBackgroundColor, AppColors.grey050);
+    expect(lightTheme.cardTheme.color, AppColors.white);
+    expect(lightTheme.scaffoldBackgroundColor, isNot(lightTheme.cardTheme.color));
   });
 
   test('dividers and app bar use the design tokens', () {
-    final theme = AppTheme.light;
-
-    expect(theme.dividerTheme.color, const Color(0xFFE5E7EB));
-    expect(theme.appBarTheme.backgroundColor, const Color(0xFFFFFFFF));
-    expect(theme.appBarTheme.elevation, 0);
+    expect(lightTheme.dividerTheme.color, AppColors.grey200);
+    expect(lightTheme.appBarTheme.backgroundColor, AppColors.white);
+    expect(lightTheme.appBarTheme.elevation, 0);
   });
 
-  test('text theme is wired in', () {
-    final theme = AppTheme.light;
-
-    expect(theme.textTheme.bodyLarge!.fontSize, 14);
-    expect(theme.textTheme.titleMedium!.fontSize, 19);
+  test('sets no textTheme font family, matching wakil', () {
+    expect(lightTheme.textTheme.bodyLarge?.fontFamily, isNull);
   });
 }
 ```
 
+The last test pins the spec's "no `textTheme`" decision. If `ThemeData` ever grows a `textTheme:` argument, this fails and the reviewer is forced to justify it.
+
 - [ ] **Step 2: Run it to confirm it fails**
 
-Run: `flutter test test/core/theme/app_theme_test.dart`
-Expected: FAIL — `Target of URI doesn't exist: 'package:oil/core/theme/app_theme.dart'`.
+Run: `flutter test test/app/theme/light_theme_test.dart`
+Expected: FAIL — `Target of URI doesn't exist: 'package:oil/app/theme/light_theme.dart'`.
 
 - [ ] **Step 3: Write the implementation**
 
-Create `lib/core/theme/app_theme.dart`:
+Create `lib/app/theme/light_theme.dart`:
 
 ```dart
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 import 'app_radii.dart';
-import 'app_text_styles.dart';
+import 'color_scheme.dart';
 
-abstract final class AppTheme {
-  static ThemeData get light {
-    const scheme = AppColors.lightScheme;
-    final textTheme = AppTextStyles.textTheme();
-
-    return ThemeData(
-      colorScheme: scheme,
-      textTheme: textTheme,
-      scaffoldBackgroundColor: scheme.surface,
-      appBarTheme: AppBarTheme(
-        backgroundColor: scheme.surfaceContainerLowest,
-        foregroundColor: scheme.onSurface,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: false,
-        titleTextStyle: textTheme.titleMedium!.copyWith(color: scheme.onSurface),
-      ),
-      cardTheme: CardThemeData(
-        color: scheme.surfaceContainerLowest,
-        elevation: 0,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.card),
-          side: const BorderSide(color: Color(0xFFE5E7EB)),
-        ),
-      ),
-      dividerTheme: const DividerThemeData(
-        color: Color(0xFFE5E7EB),
-        thickness: 1,
-        space: 1,
-      ),
-    );
-  }
-}
+final ThemeData lightTheme = ThemeData(
+  useMaterial3: true,
+  colorScheme: lightColorScheme,
+  scaffoldBackgroundColor: lightColorScheme.surface,
+  appBarTheme: const AppBarTheme(
+    backgroundColor: AppColors.white,
+    foregroundColor: AppColors.grey950,
+    surfaceTintColor: Colors.transparent,
+    elevation: 0,
+    scrolledUnderElevation: 0,
+    centerTitle: false,
+  ),
+  cardTheme: CardThemeData(
+    color: AppColors.white,
+    elevation: 0,
+    margin: EdgeInsets.zero,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadii.card),
+      side: const BorderSide(color: AppColors.grey200),
+    ),
+  ),
+  dividerTheme: const DividerThemeData(
+    color: AppColors.grey200,
+    thickness: 1,
+    space: 1,
+  ),
+);
 ```
 
 - [ ] **Step 4: Run the test to confirm it passes**
 
-Run: `flutter test test/core/theme/app_theme_test.dart`
+Run: `flutter test test/app/theme/light_theme_test.dart`
 Expected: PASS, 4 tests.
 
-If `flutter analyze` reports a type mismatch on `cardTheme` or `appBarTheme`, Flutter 3.44 migrated several component themes from `XTheme` to `XThemeData`. Use whichever name the analyzer asks for — `CardThemeData` is already the migrated spelling; `AppBarTheme` may or may not be, depending on the exact patch release.
+If `flutter analyze` reports a type mismatch on `cardTheme` or `appBarTheme`, Flutter 3.44 migrated several component themes from `XTheme` to `XThemeData`. Use whichever name the analyzer asks for — `CardThemeData` is already the migrated spelling.
 
 - [ ] **Step 5: Verify analyze is clean**
 
@@ -700,137 +724,156 @@ Expected: "No issues found!"
 - [ ] **Step 6: Commit**
 
 ```bash
-git add lib/core/theme/app_theme.dart test/core/theme/app_theme_test.dart
-git commit -m "Assemble AppTheme.light from the colour, radius and type tokens"
+git add lib/app/theme/light_theme.dart test/app/theme/light_theme_test.dart
+git commit -m "Assemble lightTheme from the colour, radius and type tokens"
 ```
 
 ---
 
-### Task 6: Locale persistence and LocaleCubit
+### Task 6: LocaleCubit and hydrated storage
 
 **Files:**
-- Create: `lib/core/localization/locale_preferences.dart`, `lib/core/localization/locale_cubit.dart`
-- Test: `test/core/localization/locale_cubit_test.dart`
+- Create: `lib/core/presentation/manager/locale/locale_cubit.dart`
+- Create: `lib/app/config/hydrated_cubit_config.dart`
+- Create: `test/support/hydrated_storage_stub.dart`
+- Test: `test/core/presentation/manager/locale/locale_cubit_test.dart`
 
 **Interfaces:**
-- Consumes: `AppLocales.isSupported`, `AppLocales.fallback` (Task 2).
-- Produces: `LocalePreferences(SharedPreferences)` with `read() -> String?` and `write(String languageCode) -> Future<void>`; `LocaleCubit(LocalePreferences, {Locale? deviceLocale})` extending `Cubit<Locale>` with `select(Locale) -> Future<void>`.
+- Consumes: `AppLocales.all`, `AppLocales.fallback`, `AppLocales.isSupported` (Task 2).
+- Produces: `LocaleCubit()` extending `HydratedCubit<Locale>` with `setLocale(Locale) -> void`, `fromJson`, `toJson`; `initHydratedCubit() -> Future<void>`; `InMemoryStorage` implementing `Storage` for tests, with `installHydratedStorageStub()` / `clearHydratedStorageStub()`.
 
-`deviceLocale` is an injection seam the spec does not name: `PlatformDispatcher.instance.locale` cannot be stubbed from a plain unit test, and Review Focus items 1–3 all turn on device-locale resolution. Production passes nothing and the constructor falls back to `PlatformDispatcher.instance.locale`.
+Mirrors `wakil/mobile/lib/core/presentation/manager/locale/locale_cubit.dart` and `lib/app/config/hydrated_cubit_config.dart`. Wakil's `_isExplicit` flag is dropped — it drives a backend language-sync service oil does not have. The method is `setLocale`, wakil's name.
 
-This task owns **Review Focus 1, 2 and 3**.
+This task owns **Review Focus 1, 2 and 5**.
 
-- [ ] **Step 1: Write the failing test**
+- [ ] **Step 1: Write the test support stub**
 
-Create `test/core/localization/locale_cubit_test.dart`:
+Create `test/support/hydrated_storage_stub.dart`. This exists because `HydratedBloc.storage` is global mutable state — Review Focus 5.
+
+```dart
+import 'package:hydrated_bloc/hydrated_bloc.dart';
+
+class InMemoryStorage implements Storage {
+  final Map<String, dynamic> _store = {};
+
+  @override
+  dynamic read(String key) => _store[key];
+
+  @override
+  Future<void> write(String key, dynamic value) async {
+    _store[key] = value;
+  }
+
+  @override
+  Future<void> delete(String key) async {
+    _store.remove(key);
+  }
+
+  @override
+  Future<void> clear() async {
+    _store.clear();
+  }
+
+  @override
+  Future<void> close() async {}
+}
+
+InMemoryStorage installHydratedStorageStub([Map<String, dynamic>? seed]) {
+  final storage = InMemoryStorage();
+  if (seed != null) {
+    seed.forEach(storage.write);
+  }
+  HydratedBloc.storage = storage;
+  return storage;
+}
+```
+
+- [ ] **Step 2: Write the failing test**
+
+Create `test/core/presentation/manager/locale/locale_cubit_test.dart`. The storage key `LocaleCubit` is what `HydratedCubit` derives from the runtime type.
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oil/core/localization/app_locales.dart';
-import 'package:oil/core/localization/locale_cubit.dart';
-import 'package:oil/core/localization/locale_preferences.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:oil/core/constants/app_locales.dart';
+import 'package:oil/core/presentation/manager/locale/locale_cubit.dart';
 
-Future<LocalePreferences> preferencesWith(Map<String, Object> values) async {
-  SharedPreferences.setMockInitialValues(values);
-  return LocalePreferences(await SharedPreferences.getInstance());
-}
+import '../../../../support/hydrated_storage_stub.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('initial resolution', () {
-    test('a saved preference wins over the device locale', () async {
-      final preferences =
-          await preferencesWith({'locale_language_code': 'en'});
+  group('initial state', () {
+    test('seeds Arabic when nothing is stored', () {
+      installHydratedStorageStub();
 
-      final cubit = LocaleCubit(preferences, deviceLocale: AppLocales.arabic);
-
-      expect(cubit.state, AppLocales.english);
+      expect(LocaleCubit().state, AppLocales.arabic);
     });
 
-    test('a device locale with a country subtag resolves on language', () async {
-      final preferences = await preferencesWith({});
+    test('restores a stored English locale', () {
+      installHydratedStorageStub({
+        'LocaleCubit': {'code': 'en'},
+      });
 
-      final cubit =
-          LocaleCubit(preferences, deviceLocale: const Locale('ar', 'EG'));
-
-      expect(cubit.state, AppLocales.arabic);
+      expect(LocaleCubit().state, AppLocales.english);
     });
 
-    test('an English device locale with a country subtag resolves', () async {
-      final preferences = await preferencesWith({});
+    test('a stored unsupported locale falls back to Arabic', () {
+      installHydratedStorageStub({
+        'LocaleCubit': {'code': 'fr'},
+      });
 
-      final cubit =
-          LocaleCubit(preferences, deviceLocale: const Locale('en', 'US'));
-
-      expect(cubit.state, AppLocales.english);
+      expect(LocaleCubit().state, AppLocales.fallback);
     });
 
-    test('an unsupported device locale falls back to Arabic', () async {
-      final preferences = await preferencesWith({});
+    test('a malformed payload falls back to Arabic without throwing', () {
+      installHydratedStorageStub({
+        'LocaleCubit': {'code': 42},
+      });
 
-      final cubit =
-          LocaleCubit(preferences, deviceLocale: const Locale('fr', 'FR'));
-
-      expect(cubit.state, AppLocales.fallback);
-      expect(cubit.state, AppLocales.arabic);
+      expect(LocaleCubit().state, AppLocales.fallback);
     });
 
-    test('a stale unsupported saved value is ignored', () async {
-      final preferences =
-          await preferencesWith({'locale_language_code': 'fr'});
+    test('an empty payload falls back to Arabic', () {
+      installHydratedStorageStub({'LocaleCubit': <String, dynamic>{}});
 
-      final cubit =
-          LocaleCubit(preferences, deviceLocale: AppLocales.english);
-
-      expect(cubit.state, AppLocales.english);
-    });
-
-    test('an empty saved value is ignored', () async {
-      final preferences = await preferencesWith({'locale_language_code': ''});
-
-      final cubit =
-          LocaleCubit(preferences, deviceLocale: const Locale('fr'));
-
-      expect(cubit.state, AppLocales.fallback);
+      expect(LocaleCubit().state, AppLocales.fallback);
     });
   });
 
-  group('select', () {
-    test('persists and emits a supported locale', () async {
-      final preferences = await preferencesWith({});
-      final cubit = LocaleCubit(preferences, deviceLocale: AppLocales.arabic);
+  group('setLocale', () {
+    test('emits and persists a supported locale', () async {
+      final storage = installHydratedStorageStub();
+      final cubit = LocaleCubit();
 
       final emitted = <Locale>[];
       cubit.stream.listen(emitted.add);
 
-      await cubit.select(AppLocales.english);
+      cubit.setLocale(AppLocales.english);
       await Future.delayed(Duration.zero);
 
       expect(cubit.state, AppLocales.english);
       expect(emitted, [AppLocales.english]);
-      expect(preferences.read(), 'en');
+      expect(storage.read('LocaleCubit'), {'code': 'en'});
     });
 
     test('ignores an unsupported locale', () async {
-      final preferences = await preferencesWith({});
-      final cubit = LocaleCubit(preferences, deviceLocale: AppLocales.arabic);
+      installHydratedStorageStub();
+      final cubit = LocaleCubit();
 
-      await cubit.select(const Locale('fr'));
+      cubit.setLocale(const Locale('fr'));
+      await Future.delayed(Duration.zero);
 
       expect(cubit.state, AppLocales.arabic);
-      expect(preferences.read(), isNull);
     });
 
     test('emits nothing when the locale is unchanged', () async {
-      final preferences = await preferencesWith({});
-      final cubit = LocaleCubit(preferences, deviceLocale: AppLocales.arabic);
+      installHydratedStorageStub();
+      final cubit = LocaleCubit();
 
       final emitted = <Locale>[];
       cubit.stream.listen(emitted.add);
 
-      await cubit.select(AppLocales.arabic);
+      cubit.setLocale(AppLocales.arabic);
       await Future.delayed(Duration.zero);
 
       expect(emitted, isEmpty);
@@ -839,87 +882,75 @@ void main() {
 }
 ```
 
-- [ ] **Step 2: Run it to confirm it fails**
+- [ ] **Step 3: Run it to confirm it fails**
 
-Run: `flutter test test/core/localization/locale_cubit_test.dart`
-Expected: FAIL — `Target of URI doesn't exist: 'package:oil/core/localization/locale_cubit.dart'`.
+Run: `flutter test test/core/presentation/manager/locale/locale_cubit_test.dart`
+Expected: FAIL — `Target of URI doesn't exist: 'package:oil/core/presentation/manager/locale/locale_cubit.dart'`.
 
-- [ ] **Step 3: Write `lib/core/localization/locale_preferences.dart`**
+- [ ] **Step 4: Write the cubit**
 
-```dart
-import 'package:shared_preferences/shared_preferences.dart';
-
-class LocalePreferences {
-  static const _key = 'locale_language_code';
-
-  final SharedPreferences _preferences;
-
-  const LocalePreferences(this._preferences);
-
-  String? read() => _preferences.getString(_key);
-
-  Future<void> write(String languageCode) =>
-      _preferences.setString(_key, languageCode);
-}
-```
-
-- [ ] **Step 4: Write `lib/core/localization/locale_cubit.dart`**
-
-Imports `dart:ui` for `Locale` and `PlatformDispatcher`, never `material.dart`.
+Create `lib/core/presentation/manager/locale/locale_cubit.dart`. Imports `dart:ui` for `Locale`, never `material.dart`.
 
 ```dart
 import 'dart:ui';
 
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hydrated_bloc/hydrated_bloc.dart';
 
-import 'app_locales.dart';
-import 'locale_preferences.dart';
+import '../../../constants/app_locales.dart';
 
-class LocaleCubit extends Cubit<Locale> {
-  final LocalePreferences _preferences;
+class LocaleCubit extends HydratedCubit<Locale> {
+  LocaleCubit() : super(AppLocales.fallback);
 
-  LocaleCubit(this._preferences, {Locale? deviceLocale})
-      : super(_resolveInitial(_preferences, deviceLocale));
-
-  static Locale _resolveInitial(
-    LocalePreferences preferences,
-    Locale? deviceLocale,
-  ) {
-    final saved = preferences.read();
-    if (saved != null && AppLocales.isSupported(saved)) {
-      return Locale(saved);
-    }
-
-    final device =
-        (deviceLocale ?? PlatformDispatcher.instance.locale).languageCode;
-    if (AppLocales.isSupported(device)) {
-      return Locale(device);
-    }
-
-    return AppLocales.fallback;
-  }
-
-  Future<void> select(Locale locale) async {
+  void setLocale(Locale locale) {
+    if (isClosed) return;
     if (!AppLocales.isSupported(locale.languageCode)) return;
     if (locale == state) return;
-
-    await _preferences.write(locale.languageCode);
-    if (isClosed) return;
     emit(locale);
   }
+
+  @override
+  Locale? fromJson(Map<String, dynamic> json) {
+    final code = json['code'];
+    if (code is! String || !AppLocales.isSupported(code)) return null;
+    return Locale(code);
+  }
+
+  @override
+  Map<String, dynamic>? toJson(Locale state) => {'code': state.languageCode};
 }
 ```
 
-- [ ] **Step 5: Run the test to confirm it passes**
+`code is! String` rather than `as String?` is what makes Review Focus 2 pass: a cast would throw on `42` and crash before the first frame.
 
-Run: `flutter test test/core/localization/locale_cubit_test.dart`
-Expected: PASS, 9 tests.
+- [ ] **Step 5: Write the hydration bootstrap**
 
-- [ ] **Step 6: Commit**
+Create `lib/app/config/hydrated_cubit_config.dart`, copied from wakil:
+
+```dart
+import 'package:hydrated_bloc/hydrated_bloc.dart';
+import 'package:path_provider/path_provider.dart';
+
+Future<void> initHydratedCubit() async {
+  final directory = await getApplicationDocumentsDirectory();
+
+  HydratedBloc.storage = await HydratedStorage.build(
+    storageDirectory: HydratedStorageDirectory(directory.path),
+  );
+}
+```
+
+- [ ] **Step 6: Run the test to confirm it passes**
+
+Run: `flutter test test/core/presentation/manager/locale/locale_cubit_test.dart`
+Expected: PASS, 8 tests.
+
+If the storage key assertion fails, print `storage.read` keys to find the real one — `HydratedCubit` derives it from the runtime type and a future `hydrated_bloc` may prefix it. Fix the test's key, not the implementation.
+
+- [ ] **Step 7: Commit**
 
 ```bash
-git add lib/core/localization/ test/core/localization/locale_cubit_test.dart
-git commit -m "Add LocaleCubit with persisted, device-aware locale resolution"
+git add lib/core/presentation/manager/ lib/app/config/ test/support/ test/core/presentation/
+git commit -m "Add LocaleCubit persisting itself through HydratedCubit"
 ```
 
 ---
@@ -936,7 +967,7 @@ git commit -m "Add LocaleCubit with persisted, device-aware locale resolution"
 
 `decimal` takes no locale by design: under D5 digits and grouping are always Latin, so there is nothing for a locale to vary. `date` takes one because month and day names are translated even though the digits are not.
 
-This task owns **Review Focus 4 and 5**. All expected strings below were verified against `intl` 0.20.3 on 2026-09-26.
+This task owns **Review Focus 3 and 4**. All expected strings below were verified against `intl` 0.20.3 on 2026-09-26.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -968,8 +999,10 @@ void main() {
     });
 
     test('never emits Arabic-Indic digits', () {
-      expect(RegExp(r'[٠-٩]').hasMatch(AppFormat.decimal(12400)),
-          isFalse);
+      expect(
+        RegExp(r'[٠-٩]').hasMatch(AppFormat.decimal(12400)),
+        isFalse,
+      );
     });
   });
 
@@ -1012,7 +1045,7 @@ Create `lib/core/utils/app_format.dart`:
 ```dart
 import 'package:intl/intl.dart';
 
-import '../localization/app_locales.dart';
+import '../constants/app_locales.dart';
 
 abstract final class AppFormat {
   static const _datePattern = 'EEEE d MMMM y';
@@ -1046,33 +1079,27 @@ git commit -m "Add AppFormat pinning Latin digits inside Arabic text"
 
 ---
 
-### Task 8: Move locale_info and add context.l10n
+### Task 8: context.l10n
 
 **Files:**
-- Move: `lib/core/constants/locale_info.dart` → `lib/core/localization/locale_info.dart`
-- Test: `test/core/localization/locale_info_test.dart`
+- Modify: `lib/core/constants/locale_info.dart`
+- Test: `test/core/constants/locale_info_test.dart`
 
 **Interfaces:**
 - Consumes: `AppLocalizations` (Task 1), `AppLocales.all` (Task 2).
 - Produces: extension `LocaleExtension on BuildContext` with `locale -> String`, `isArabic -> bool`, `l10n -> AppLocalizations`.
 
-Nothing imports `locale_info.dart` today, so the move costs nothing. It moves to sit beside what it now depends on.
+The file **does not move.** Wakil keeps it at `core/constants/locale_info.dart` and oil already has it there; it keeps its two existing getters and gains one.
 
-- [ ] **Step 1: Move the file**
+- [ ] **Step 1: Write the failing test**
 
-```bash
-git mv lib/core/constants/locale_info.dart lib/core/localization/locale_info.dart
-```
-
-- [ ] **Step 2: Write the failing test**
-
-Create `test/core/localization/locale_info_test.dart`:
+Create `test/core/constants/locale_info_test.dart`:
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oil/core/localization/app_locales.dart';
-import 'package:oil/core/localization/locale_info.dart';
+import 'package:oil/core/constants/app_locales.dart';
+import 'package:oil/core/constants/locale_info.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
 
 Future<BuildContext> pumpWithLocale(WidgetTester tester, Locale locale) async {
@@ -1114,14 +1141,14 @@ void main() {
 }
 ```
 
-- [ ] **Step 3: Run it to confirm it fails**
+- [ ] **Step 2: Run it to confirm it fails**
 
-Run: `flutter test test/core/localization/locale_info_test.dart`
+Run: `flutter test test/core/constants/locale_info_test.dart`
 Expected: FAIL — `The getter 'l10n' isn't defined for the type 'BuildContext'`.
 
-- [ ] **Step 4: Add the `l10n` getter**
+- [ ] **Step 3: Add the `l10n` getter**
 
-Replace the contents of `lib/core/localization/locale_info.dart`:
+Replace the contents of `lib/core/constants/locale_info.dart`:
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -1135,59 +1162,54 @@ extension LocaleExtension on BuildContext {
 }
 ```
 
-`AppLocalizations.of` is non-null because `l10n.yaml` sets `nullable-getter: false`, so call sites never write `!`.
+`AppLocalizations.of` is non-null because `l10n.yaml` sets `nullable-getter: false`, so call sites never write `!`. Per `.claude/rules/localization.md`, do not add a global string accessor alongside this — that is the `S.current` hazard wakil had to document its way around.
 
-- [ ] **Step 5: Run the test to confirm it passes**
+- [ ] **Step 4: Run the test to confirm it passes**
 
-Run: `flutter test test/core/localization/locale_info_test.dart`
+Run: `flutter test test/core/constants/locale_info_test.dart`
 Expected: PASS, 2 tests.
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 5: Commit**
 
 ```bash
-git add lib/core/ test/core/localization/locale_info_test.dart
-git commit -m "Move locale_info beside localization and add context.l10n"
+git add lib/core/constants/locale_info.dart test/core/constants/locale_info_test.dart
+git commit -m "Add context.l10n to the locale extension"
 ```
 
 ---
 
-### Task 9: Wire DI and the app shell
+### Task 9: Wire DI, bootstrap and the app shell
 
 **Files:**
-- Modify: `lib/core/di/dependency_injection.dart`
-- Modify: `lib/app/app.dart`
-- Modify: `test/widget_test.dart`
+- Modify: `lib/core/di/dependency_injection.dart`, `lib/main.dart`, `lib/app/app.dart`, `test/widget_test.dart`
 - Test: `test/app/app_shell_test.dart`
 
 **Interfaces:**
-- Consumes: `LocaleCubit`, `LocalePreferences` (Task 6), `AppLocales.all` (Task 2), `AppTheme.light` (Task 5), `context.l10n` (Task 8), `AppLocalizations.localizationsDelegates` (Task 1).
-- Produces: `initializeDependencies()` registering `sl<LocalePreferences>()` and `sl<LocaleCubit>()` as lazy singletons; `OilApp` rendering a localized, themed `MaterialApp.router`.
+- Consumes: `LocaleCubit`, `initHydratedCubit` (Task 6), `AppLocales.all` (Task 2), `lightTheme` (Task 5), `context.l10n` (Task 8), `AppLocalizations.localizationsDelegates` (Task 1).
+- Produces: `initializeDependencies()` registering `sl<LocaleCubit>()` as a lazy singleton; `OilApp` rendering a localized, themed `MaterialApp.router`.
 
-`LocaleCubit` is `registerLazySingleton`, not `registerFactory` — see D7. A factory would hand each provider its own instance and switching would not propagate.
+`LocaleCubit` is `registerLazySingleton`, not `registerFactory` — wakil's exact registration, and a factory would hand each provider its own instance so switching would not propagate.
 
 - [ ] **Step 1: Write the failing test**
 
-Create `test/app/app_shell_test.dart`. This is the task's red: it asserts DI registers the cubit and that `OilApp` renders a themed, localized `MaterialApp`.
+Create `test/app/app_shell_test.dart`:
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:oil/app/app.dart';
+import 'package:oil/app/theme/app_colors.dart';
+import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/di/dependency_injection.dart';
-import 'package:oil/core/localization/app_locales.dart';
-import 'package:oil/core/localization/locale_cubit.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:oil/core/presentation/manager/locale/locale_cubit.dart';
+
+import '../support/hydrated_storage_stub.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
-  });
-
   setUp(() async {
-    SharedPreferences.setMockInitialValues({'locale_language_code': 'ar'});
+    installHydratedStorageStub();
     await sl.reset();
     await initializeDependencies();
   });
@@ -1202,12 +1224,11 @@ void main() {
 
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
 
-    expect(app.theme!.colorScheme.primary, const Color(0xFF1F6FEB));
-    expect(app.theme!.scaffoldBackgroundColor, const Color(0xFFF5F7FA));
+    expect(app.theme!.colorScheme.primary, AppColors.blue600);
+    expect(app.theme!.scaffoldBackgroundColor, AppColors.grey050);
   });
 
-  testWidgets('the app is localized and starts from the cubit locale',
-      (tester) async {
+  testWidgets('the app is localized and starts in Arabic', (tester) async {
     await tester.pumpWidget(const OilApp());
     await tester.pumpAndSettle();
 
@@ -1219,54 +1240,68 @@ void main() {
 }
 ```
 
-`same(...)` is what pins the `registerLazySingleton` decision from D7 — a `registerFactory` would hand back two different instances and this assertion would fail.
+`same(...)` pins the `registerLazySingleton` decision — a `registerFactory` returns two different instances and this fails.
 
 - [ ] **Step 2: Run it to confirm it fails**
 
 Run: `flutter test test/app/app_shell_test.dart`
 Expected: FAIL — `Object/factory with type LocaleCubit is not registered inside GetIt`, because `initializeDependencies()` is still an empty function body.
 
-- [ ] **Step 3: Register the dependencies**
+- [ ] **Step 3: Register the dependency**
 
 Replace `lib/core/di/dependency_injection.dart`:
 
 ```dart
 import 'package:get_it/get_it.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../localization/locale_cubit.dart';
-import '../localization/locale_preferences.dart';
+import '../presentation/manager/locale/locale_cubit.dart';
 
 final sl = GetIt.instance;
 
 Future<void> initializeDependencies() async {
   await initializeDateFormatting();
 
-  final preferences = await SharedPreferences.getInstance();
-
-  sl.registerLazySingleton(() => LocalePreferences(preferences));
-  sl.registerLazySingleton(() => LocaleCubit(sl()));
+  sl.registerLazySingleton<LocaleCubit>(() => LocaleCubit());
 }
 ```
 
 `initializeDateFormatting()` must run before any `DateFormat` for `ar`, which is why it lives here rather than in `AppFormat`.
 
-- [ ] **Step 4: Wire the app shell**
+- [ ] **Step 4: Bootstrap hydration in `main.dart`**
 
-Replace `lib/app/app.dart`:
+Replace `lib/main.dart`. Order matters: `HydratedBloc.storage` must be set before any `HydratedCubit` is constructed, and `initializeDependencies` registers one.
+
+```dart
+import 'package:flutter/material.dart';
+
+import 'app/app.dart';
+import 'app/config/hydrated_cubit_config.dart';
+import 'core/di/dependency_injection.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initHydratedCubit();
+  await initializeDependencies();
+  runApp(const OilApp());
+}
+```
+
+- [ ] **Step 5: Wire the app shell**
+
+Replace `lib/app/app.dart`. The split into `_OilAppView` is required, not cosmetic: `context.watch` only subscribes to a provider found **above** the watching widget, so it cannot run in the same `build` that creates the `BlocProvider`. Wakil has the same split as `MyApp` / `AppView`.
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../core/constants/app_locales.dart';
+import '../core/constants/locale_info.dart';
 import '../core/di/dependency_injection.dart';
-import '../core/localization/app_locales.dart';
-import '../core/localization/locale_cubit.dart';
-import '../core/localization/locale_info.dart';
-import '../core/theme/app_theme.dart';
+import '../core/presentation/manager/locale/locale_cubit.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'routes/app_router.dart';
+import 'theme/light_theme.dart';
 
 class OilApp extends StatelessWidget {
   const OilApp({super.key});
@@ -1275,49 +1310,53 @@ class OilApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider.value(
       value: sl<LocaleCubit>(),
-      child: BlocBuilder<LocaleCubit, Locale>(
-        builder: (context, locale) => MaterialApp.router(
-          onGenerateTitle: (context) => context.l10n.appTitle,
-          debugShowCheckedModeBanner: false,
-          locale: locale,
-          supportedLocales: AppLocales.all,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          theme: AppTheme.light,
-          routerConfig: AppRouter.router,
-        ),
-      ),
+      child: const _OilAppView(),
+    );
+  }
+}
+
+class _OilAppView extends StatelessWidget {
+  const _OilAppView();
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp.router(
+      onGenerateTitle: (context) => context.l10n.appTitle,
+      debugShowCheckedModeBanner: false,
+      locale: context.watch<LocaleCubit>().state,
+      supportedLocales: AppLocales.all,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      theme: lightTheme,
+      routerConfig: AppRouter.router,
     );
   }
 }
 ```
 
-`BlocProvider.value` rather than `BlocProvider(create:)` because the cubit is a GetIt singleton — `.value` will not close it on dispose. This is the only `sl<T>()` call in the widget tree and it must stay that way (D7).
+`BlocProvider.value` rather than `BlocProvider(create:)` because the cubit is a GetIt singleton — `.value` will not close it on dispose. This is the only `sl<T>()` call in the widget tree and it must stay that way.
 
-- [ ] **Step 5: Run the test to confirm it passes**
+- [ ] **Step 6: Run the test to confirm it passes**
 
 Run: `flutter test test/app/app_shell_test.dart`
 Expected: PASS, 3 tests.
 
-- [ ] **Step 6: Repair the pre-existing widget test**
+- [ ] **Step 7: Repair the pre-existing widget test**
 
-`test/widget_test.dart` pumps `const OilApp()` with no DI, so it now throws on the
-unregistered `LocaleCubit`. Run it first to see that failure, then replace the file:
+`test/widget_test.dart` pumps `const OilApp()` with no DI, so it now throws on the unregistered `LocaleCubit`. Run it first to see that failure, then replace the file:
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:oil/app/app.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/features/home/view/home_view.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/hydrated_storage_stub.dart';
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
-  });
+  TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
+    installHydratedStorageStub();
     await sl.reset();
     await initializeDependencies();
   });
@@ -1333,16 +1372,16 @@ void main() {
 
 Its intent is unchanged — it still asserts the app boots at the home route.
 
-- [ ] **Step 7: Run the whole suite and analyze**
+- [ ] **Step 8: Run the whole suite and analyze**
 
 Run: `flutter test && flutter analyze`
 Expected: all tests pass, "No issues found!"
 
-- [ ] **Step 8: Commit**
+- [ ] **Step 9: Commit**
 
 ```bash
-git add lib/core/di/dependency_injection.dart lib/app/app.dart test/app/app_shell_test.dart test/widget_test.dart
-git commit -m "Wire locale and theme into DI and the app shell"
+git add lib/core/di/ lib/main.dart lib/app/app.dart test/app/app_shell_test.dart test/widget_test.dart
+git commit -m "Wire locale and theme into DI, bootstrap and the app shell"
 ```
 
 ---
@@ -1354,33 +1393,33 @@ git commit -m "Wire locale and theme into DI and the app shell"
 - Test: `test/app/locale_switching_test.dart`
 
 **Interfaces:**
-- Consumes: `LocaleCubit.select` (Task 6), `context.l10n` / `context.isArabic` (Task 8), `AppRadii` (Task 3), `AppLocales` (Task 2).
+- Consumes: `LocaleCubit.setLocale` (Task 6), `context.l10n` / `context.isArabic` (Task 8), `context.colorScheme` (Task 3), `AppRadii` (Task 3), `TS` (Task 4), `AppLocales` (Task 2).
 - Produces: nothing other tasks depend on. `_LanguageToggle` is private and throwaway — it moves into the real Settings screen when that screen is built.
 
-The toggle stays private to `home_view.dart`, not `core/widgets/`: promote on the second real caller, not speculatively (`state-management-patterns.md`).
+The toggle stays private to `home_view.dart`, not `core/widgets/`: promote on the second real caller, not speculatively.
 
 - [ ] **Step 1: Write the failing test**
 
-Create `test/app/locale_switching_test.dart`. Note the seeded preference: the test environment's device locale is `en_US`, so without it the app would start in English and the RTL assertion would fail for the wrong reason.
+Create `test/app/locale_switching_test.dart`:
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:oil/app/app.dart';
 import 'package:oil/core/di/dependency_injection.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../support/hydrated_storage_stub.dart';
 
 TextDirection directionOf(WidgetTester tester) =>
     Directionality.of(tester.element(find.byType(Scaffold)));
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
-  });
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late InMemoryStorage storage;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({'locale_language_code': 'ar'});
+    storage = installHydratedStorageStub();
     await sl.reset();
     await initializeDependencies();
   });
@@ -1393,8 +1432,7 @@ void main() {
     expect(find.text('الرئيسية'), findsOneWidget);
   });
 
-  testWidgets('switching to English flips direction and copy',
-      (tester) async {
+  testWidgets('switching to English flips direction and copy', (tester) async {
     await tester.pumpWidget(const OilApp());
     await tester.pumpAndSettle();
 
@@ -1413,8 +1451,7 @@ void main() {
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
 
-    final preferences = await SharedPreferences.getInstance();
-    expect(preferences.getString('locale_language_code'), 'en');
+    expect(storage.read('LocaleCubit'), {'code': 'en'});
   });
 
   testWidgets('switching back to Arabic restores RTL', (tester) async {
@@ -1432,6 +1469,8 @@ void main() {
 }
 ```
 
+No seeded locale is needed: the cubit seeds Arabic unconditionally, which is exactly the behaviour under test.
+
 - [ ] **Step 2: Run it to confirm it fails**
 
 Run: `flutter test test/app/locale_switching_test.dart`
@@ -1445,10 +1484,12 @@ Replace `lib/features/home/view/home_view.dart`. Children are written in logical
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/localization/app_locales.dart';
-import '../../../core/localization/locale_cubit.dart';
-import '../../../core/localization/locale_info.dart';
-import '../../../core/theme/app_radii.dart';
+import '../../../app/theme/app_radii.dart';
+import '../../../app/theme/color_scheme.dart';
+import '../../../app/theme/typography_styles.dart';
+import '../../../core/constants/app_locales.dart';
+import '../../../core/constants/locale_info.dart';
+import '../../../core/presentation/manager/locale/locale_cubit.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
@@ -1457,10 +1498,15 @@ class HomeView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(context.l10n.navHome),
-        actions: const [_LanguageToggle(), SizedBox(width: 16)],
+        title: Text(context.l10n.navHome, style: TS.bold19),
+        actions: const [
+          _LanguageToggle(),
+          SizedBox(width: 16),
+        ],
       ),
-      body: Center(child: Text(context.l10n.appTitle)),
+      body: Center(
+        child: Text(context.l10n.appTitle, style: TS.bold20),
+      ),
     );
   }
 }
@@ -1470,13 +1516,11 @@ class _LanguageToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: scheme.surface,
-        border: Border.all(color: scheme.outline),
+        color: context.colorScheme.surface,
+        border: Border.all(color: context.colorScheme.outline),
         borderRadius: BorderRadius.circular(AppRadii.field),
       ),
       child: Row(
@@ -1511,22 +1555,23 @@ class _Segment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return GestureDetector(
-      onTap: () => context.read<LocaleCubit>().select(locale),
+      onTap: () => context.read<LocaleCubit>().setLocale(locale),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 10,
+          vertical: 6,
+        ),
         decoration: BoxDecoration(
-          color: selected ? theme.colorScheme.primary : Colors.transparent,
+          color: selected ? context.colorScheme.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(AppRadii.segment),
         ),
         child: Text(
           label,
-          style: theme.textTheme.labelLarge?.copyWith(
+          style: TS.bold13.copyWith(
             color: selected
-                ? theme.colorScheme.onPrimary
-                : theme.colorScheme.onSurface,
+                ? context.colorScheme.onPrimary
+                : context.colorScheme.onSurface,
           ),
         ),
       ),
@@ -1535,7 +1580,7 @@ class _Segment extends StatelessWidget {
 }
 ```
 
-`.copyWith(color:)` is fine. `.copyWith(fontWeight:)` is not — see D6.
+`.copyWith(color:)` is expected and correct. `.copyWith(fontWeight:)` is forbidden — add a named `TS` static instead.
 
 - [ ] **Step 4: Run the test to confirm it passes**
 
@@ -1549,8 +1594,10 @@ Expected: all tests pass, "No issues found!"
 
 - [ ] **Step 6: Confirm the app runs**
 
-Run: `flutter run -d chrome` (or any attached device)
-Expected: opens right-to-left in Arabic, grey `#F5F7FA` background, white app bar, Cairo type. Tapping `English` flips the whole app to LTR. Stop and relaunch: it comes back in English.
+Run: `flutter run` on an attached device or emulator.
+Expected: opens right-to-left in Arabic, grey `#F5F7FA` background, white app bar, Cairo type rendering real Arabic glyphs. Tapping `English` flips the whole app to LTR. Stop and relaunch: it comes back in English.
+
+This is the only step that confirms the vendored font actually renders — `flutter test` uses a stub font, so the typography tests assert `TextStyle` fields, not glyphs.
 
 - [ ] **Step 7: Commit**
 
@@ -1564,6 +1611,7 @@ git commit -m "Add language toggle proving locale switching end to end"
 ## Done when
 
 - `flutter analyze` reports no issues.
-- `flutter test` passes: 3 + 3 + 5 + 4 + 4 + 9 + 8 + 2 + 4 + 4 = 46 tests.
-- A cold launch with no saved preference on an Arabic or unsupported-locale device opens in Arabic, RTL, with the design's palette and Cairo type.
+- `flutter test` passes: 3 + 3 + 5 + 4 + 4 + 8 + 8 + 2 + 3 + 4 = 44 tests.
+- A cold launch opens in Arabic, RTL, with the design's palette and real Cairo glyphs.
 - The toggle flips the whole app and the choice survives a relaunch.
+- No file outside `lib/app/theme/app_colors.dart` contains a hex literal.
