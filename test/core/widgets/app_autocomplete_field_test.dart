@@ -1,0 +1,68 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/core/widgets/app_autocomplete_field.dart';
+
+import '../../support/pump_app.dart';
+
+const _brands = ['Mobil', 'Mobil 1', 'Castrol'];
+
+void main() {
+  for (final locale in testLocales) {
+    group(locale.languageCode, () {
+      late TextEditingController controller;
+
+      setUp(() => controller = TextEditingController());
+      tearDown(() => controller.dispose());
+
+      Widget field(ValueChanged<String> onSelected) {
+        return testApp(
+          SizedBox(
+            width: 200,
+            child: AppAutocompleteField<String>(
+              label: 'الماركة',
+              controller: controller,
+              optionsBuilder: (query) =>
+                  _brands.where((brand) => brand.startsWith(query)),
+              displayString: (brand) => brand,
+              onSelected: onSelected,
+            ),
+          ),
+          locale: locale,
+        );
+      }
+
+      testWidgets('suggests matches and fills the field on selection', (
+        tester,
+      ) async {
+        String? picked;
+        await tester.pumpWidget(field((brand) => picked = brand));
+
+        await tester.enterText(find.byType(TextField), 'Mob');
+        await tester.pumpAndSettle();
+        expect(find.text('Mobil 1'), findsOneWidget);
+        expect(find.text('Castrol'), findsNothing);
+
+        await tester.tap(find.text('Mobil 1'));
+        await tester.pumpAndSettle();
+        expect(picked, 'Mobil 1');
+        expect(controller.text, 'Mobil 1');
+      });
+
+      testWidgets('options open below the field, as wide as it', (
+        tester,
+      ) async {
+        await tester.pumpWidget(field((_) {}));
+
+        await tester.enterText(find.byType(TextField), 'Mob');
+        await tester.pumpAndSettle();
+        final input = tester.getRect(find.byType(TextField));
+        final option = tester.getRect(
+          find.ancestor(of: find.text('Mobil'), matching: find.byType(InkWell)),
+        );
+        expect(option.top, greaterThanOrEqualTo(input.bottom));
+        expect(option.height, greaterThanOrEqualTo(48));
+        await expectMeetsGuidelines(tester);
+      });
+    });
+  }
+}
