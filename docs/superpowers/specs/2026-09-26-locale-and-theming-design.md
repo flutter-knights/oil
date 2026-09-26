@@ -31,6 +31,17 @@ dark theme, currency formatting beyond what the formatter test needs.
 `HomeView` stays a placeholder apart from the toggle. The toggle is a throwaway proof — it
 moves into the real Settings screen when that screen is built.
 
+## Dependencies
+
+`flutter_localizations` (sdk) · `intl` · `flutter_bloc` · `shared_preferences` · `google_fonts`
+
+`flutter_bloc` is not in `pubspec.yaml` yet despite `CLAUDE.md` mandating Cubits; this adds it.
+`equatable` is deliberately **not** added — see D7.
+
+Add `intl` with `flutter pub add intl`, never a hand-written caret range.
+`flutter_localizations` pins `intl` to one exact version per Flutter release, and a literal
+`intl: ^0.x.y` in `pubspec.yaml` is the most common way to break the first `pub get` here.
+
 ## Decisions
 
 ### D1 — Token layer: `ColorScheme` for the slots M3 owns, statics for the rest
@@ -188,10 +199,24 @@ the numbers.
 
 ## Typography
 
-Cairo at weights 400/500/600/700. `AppTextStyles.textTheme()` starts from
-`GoogleFonts.cairoTextTheme()` and overrides ten slots. Styles carry **size, weight and height
-only** — colour always comes from context, so the same style works on white cards and the blue
-header.
+Cairo at weights 400/500/600/700. Styles carry **size, weight and height only** — colour
+always comes from context, so the same style works on white cards and the blue header.
+
+**Every style is built by its own explicit `GoogleFonts.cairo(fontSize:, fontWeight:, height:)`
+call.** Not `GoogleFonts.cairoTextTheme()` followed by `.copyWith(fontWeight:)`. This is a
+consequence of D6 and it is not a style preference: `google_fonts` bakes the resolved variant
+into the returned style's `fontFamily` at call time and only registers the weights actually
+requested. A later `.copyWith(fontWeight: FontWeight.w600)` changes `fontWeight` but leaves
+`fontFamily` pointing at the variant that was already loaded, so Flutter renders the wrong
+weight or a synthesised fake bold — silently, with no analyzer or test failure.
+
+With vendored TTFs all four families are declared in `pubspec.yaml` and always available, so
+`copyWith` would have been fine. Choosing `google_fonts` moved weight availability from
+load-time to call-time. A later reader must not "simplify" this back.
+
+Implementation shape: a private
+`_cairo(double size, FontWeight weight, double height)` helper wrapping the `GoogleFonts.cairo`
+call, used for every entry below.
 
 | Slot | Size / leading | Weight | Design usage |
 |---|---|---|---|
@@ -206,8 +231,17 @@ header.
 | `labelMedium` | 12 / 1.50 | 500 | field label |
 | `labelSmall` | 11 / 1.45 | 500 | bottom-nav label |
 
-The design's remaining weight variants (14/500, 12/600, 11/600, 18/700) are reached with
-`.copyWith(fontWeight:)` at the call site rather than enumerated as statics.
+The design's four remaining weight variants cannot ride on `copyWith` for the reason above, so
+they are named statics on `AppTextStyles`, each its own `_cairo` call:
+
+`fieldText` 14/500 · `chipLabel` 12/600 · `chipLabelSmall` 11/600 · `sheetTitle` 18/700
+
+**Rule for call sites: never `.copyWith(fontWeight:)` on a style from this file.** Need a weight
+that is not here? Add a named static.
+
+Verify before building the rest: render one string via `GoogleFonts.cairo(fontWeight: w600)` and
+the same string via `cairoTextTheme().bodyLarge!.copyWith(fontWeight: w600)` and compare painted
+width. If they match, this concern is void and the spec should be corrected.
 
 ## Files
 
@@ -266,7 +300,9 @@ even though this instance is a singleton that is never closed.
 - `decimal(num value)` — **takes no locale by design.** Under D5 digits and grouping are always
   Latin, so there is nothing for a locale to vary.
 - `date(DateTime value, String languageCode)` — takes a locale, because month and day *names*
-  are translated even though the digits are not.
+  are translated even though the digits are not. Uses the explicit pattern `EEEE d MMMM y`, not
+  the `yMMMMEEEEd` skeleton: the design renders `الجمعة 25 سبتمبر 2026` with no comma, and the
+  stock Arabic skeleton inserts one.
 
 Requires `initializeDateFormatting()` from `package:intl/date_symbol_data_local.dart` at
 startup, or `DateFormat` throws for `ar` (see below).
@@ -274,10 +310,15 @@ startup, or `DateFormat` throws for `ar` (see below).
 ### `AppTheme.light`
 
 Builds `ThemeData` from the token layer. Beyond `colorScheme` and `textTheme` it sets exactly
-these component themes, so the claim "Material widgets theme themselves" is true rather than
-aspirational: `scaffoldBackgroundColor`, `appBarTheme`, `cardTheme`, `dividerTheme`,
-`inputDecorationTheme`, `filledButtonTheme`, `outlinedButtonTheme`, `textButtonTheme`,
-`chipTheme`, `bottomNavigationBarTheme`.
+the component themes this scope actually exercises:
+
+`scaffoldBackgroundColor` · `appBarTheme` · `cardTheme` · `dividerTheme`
+
+Buttons, inputs, chips and navigation are **not** themed here. Nothing in the plumbing+proof
+scope renders them, and pre-configuring them is the speculative abstraction
+`design-principles.md` rules out — the tokens are recorded in the Palette and Radii sections and
+the themes arrive with the screens that need them. When the bottom nav is built, note it is M3
+`NavigationBar` / `navigationBarTheme`, not the M2 `bottomNavigationBarTheme`.
 
 Anything not in that list keeps its Material default. Adding to the list is a normal change;
 overriding a component's look at a call site instead is not.
@@ -388,7 +429,7 @@ second real caller, not speculatively.
 | Test | Asserts |
 |---|---|
 | `test/core/localization/locale_cubit_test.dart` | resolution precedence: saved beats device beats fallback; unsupported saved value is ignored; `select` persists and emits; `select` with the current locale emits nothing |
-| `test/core/localization/app_locales_test.dart` | `AppLocales.all` equals `AppLocalizations.supportedLocales`; `ar` is first |
+| `test/core/localization/app_locales_test.dart` | two separate assertions: `AppLocales.all` and `AppLocalizations.supportedLocales` are equal **as sets** (drift), and `AppLocales.all.first == AppLocales.arabic` (D4). Compared as sets because generated ordering is not ours to control, and the two failures mean different things |
 | `test/core/utils/app_format_test.dart` | D5 holds — `date(DateTime(2026, 9, 25), 'ar')` contains ASCII `25` and `2026` alongside the Arabic month name; `decimal(12400)` is `12,400` |
 | `test/app/locale_switching_test.dart` | app pumps in `ar` with `Directionality` RTL; tapping the toggle gives LTR and an English label; the new value is written to preferences |
 | `test/widget_test.dart` | unchanged intent — still boots at the home route |
