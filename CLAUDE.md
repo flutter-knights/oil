@@ -112,6 +112,8 @@ each one governs):
 - `architecture.md` — MVVM layer boundaries, DI, naming
 - `state-management-patterns.md` — how to use Cubits and states in widgets
 - `design-principles.md` — KISS, DRY, separation of concerns
+- `localization.md` — Arabic-first, `gen-l10n`, RTL, directional icons
+- `theming.md` — `app/theme/` layout, colour naming, `TS` styles, `context.colorScheme`
 
 Skills in `.claude/skills/` are user-invocable:
 
