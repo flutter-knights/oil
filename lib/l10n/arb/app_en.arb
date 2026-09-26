@@ -1,0 +1,12 @@
+{
+  "@@locale": "en",
+  "appTitle": "Sheikh Oil Shop",
+  "navHome": "Home",
+  "navSales": "Sales",
+  "navProducts": "Products",
+  "navDebts": "Debts",
+  "navSettings": "Settings",
+  "settingsLanguage": "Language",
+  "languageArabic": "العربية",
+  "languageEnglish": "English"
+}
