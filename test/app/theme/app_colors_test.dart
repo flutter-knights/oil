@@ -6,6 +6,7 @@ import 'package:oil/app/theme/color_scheme.dart';
 
 void main() {
   test('palette matches the Figma design', () {
+    expect(AppColors.blue700, const Color(0xFF1360D8));
     expect(AppColors.blue600, const Color(0xFF1F6FEB));
     expect(AppColors.blue100, const Color(0xFFE8F0FE));
     expect(AppColors.blue050, const Color(0xFFD6E4FF));
@@ -14,6 +15,7 @@ void main() {
     expect(AppColors.grey200, const Color(0xFFE5E7EB));
     expect(AppColors.grey050, const Color(0xFFF5F7FA));
     expect(AppColors.white, const Color(0xFFFFFFFF));
+    expect(AppColors.red700, const Color(0xFFC42020));
     expect(AppColors.red600, const Color(0xFFDC2626));
     expect(AppColors.red050, const Color(0xFFFDECEC));
     expect(AppColors.green700, const Color(0xFF15803D));
@@ -28,9 +30,11 @@ void main() {
     expect(lightColorScheme.primary, AppColors.blue600);
     expect(lightColorScheme.onPrimary, AppColors.white);
     expect(lightColorScheme.primaryContainer, AppColors.blue100);
-    expect(lightColorScheme.onPrimaryContainer, AppColors.blue600);
+    expect(lightColorScheme.onPrimaryContainer, AppColors.blue700);
+    expect(lightColorScheme.onSecondaryContainer, AppColors.blue700);
     expect(lightColorScheme.error, AppColors.red600);
     expect(lightColorScheme.errorContainer, AppColors.red050);
+    expect(lightColorScheme.onErrorContainer, AppColors.red700);
     expect(lightColorScheme.tertiary, AppColors.green700);
     expect(lightColorScheme.tertiaryContainer, AppColors.green050);
     expect(lightColorScheme.onTertiaryContainer, AppColors.grey950);
@@ -43,7 +47,10 @@ void main() {
   test('page background is distinct from card surface', () {
     expect(lightColorScheme.surface, AppColors.grey050);
     expect(lightColorScheme.surfaceContainerLowest, AppColors.white);
-    expect(lightColorScheme.surface, isNot(lightColorScheme.surfaceContainerLowest));
+    expect(
+      lightColorScheme.surface,
+      isNot(lightColorScheme.surfaceContainerLowest),
+    );
   });
 
   testWidgets('context.colorScheme reads the ambient scheme', (tester) async {

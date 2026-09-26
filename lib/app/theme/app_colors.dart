@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppColors {
+  static const Color blue700 = Color(0xFF1360D8);
   static const Color blue600 = Color(0xFF1F6FEB);
   static const Color blue100 = Color(0xFFE8F0FE);
   static const Color blue050 = Color(0xFFD6E4FF);
@@ -11,6 +12,7 @@ abstract final class AppColors {
   static const Color grey050 = Color(0xFFF5F7FA);
   static const Color white = Color(0xFFFFFFFF);
 
+  static const Color red700 = Color(0xFFC42020);
   static const Color red600 = Color(0xFFDC2626);
   static const Color red050 = Color(0xFFFDECEC);
   static const Color green700 = Color(0xFF15803D);
