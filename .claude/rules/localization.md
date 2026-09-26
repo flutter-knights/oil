@@ -15,6 +15,11 @@ sections carry over unchanged — they are framework facts, not tooling choices.
   `app_en.arb` carries translations only.
 - Regenerate with `flutter gen-l10n` after editing an ARB file. Generated output under
   `lib/l10n/gen/` **is committed**, so `flutter analyze` is clean on a fresh clone.
+- Pure-Dart enums a Cubit emits (`FieldError`, later a failure kind) are localized by
+  extensions in `lib/core/presentation/utils/enum_localization.dart` with the signature
+  `String localized(AppLocalizations l10n)` — never a global accessor.
+- The debug-only gallery's sample data is the one exemption from "every string is localized";
+  its kit labels still come from l10n.
 
 ## Why oil has no `S.current` hazard
 
@@ -49,11 +54,13 @@ dependents dirty directly instead of walking the tree.
 
 ## Directional icons mirror themselves
 
-`Icons.arrow_back_rounded` and `Icons.chevron_right_rounded` carry `matchTextDirection: true` in
-the SDK, so they already flip under RTL. **NEVER** wrap one in a
+Icons come from `AppIcons`, whose directional entries (`back`, `forward`) set
+`matchTextDirection: true`, so they flip under RTL; `test/app/theme/app_icons_test.dart` pins it.
+
+**NEVER** wrap one in a
 `Directionality.of(context) == TextDirection.rtl ? chevron_left : chevron_right` ternary — that
-double-flips it and points the arrow the wrong way in Arabic. Never hardcode
-`arrow_forward_rounded` for back navigation.
+double-flips it and points the arrow the wrong way in Arabic. Never use `AppIcons.forward` for
+back navigation.
 
 ## Numbers and dates
 
@@ -64,3 +71,12 @@ The design renders Arabic month and day names with **Latin** digits (`12,400`,
 `الجمعة 25 سبتمبر 2026`). Verified against `intl` 0.20.3: `ar` already resolves to the `latn`
 numbering system, so no transliteration is needed. `AppFormat` pins an explicit
 `EEEE d MMMM y` pattern — the `yMMMMEEEEd` skeleton inserts a comma the design does not have.
+
+- Every amount goes through `AppFormat.money(Money)` (`MoneyText` does it). A negative carries
+  U+200E so its sign stays on the left in RTL.
+- Wrap user or brand text inside a composed string in `AppFormat.isolate` — `Castrol GTX 20W-50`
+  inside `… — 4 لتر` renders scrambled in RTL without it.
+- Numeric input goes through `DigitsInputFormatter` (`CustomNumericInput` does it); search goes
+  through `DigitsInputFormatter.normalizeDigits`. #2's no-transliteration rule covers output only.
+- Counts use ICU plurals with all six Arabic categories (`=0`, `one`, `two`, `few`, `many`,
+  `other`): "فاتورتين", "3 فواتير", "11 فاتورة".

@@ -1,5 +1,5 @@
 ---
-description: Theme structure — app/theme layout, colour naming, TypographyStyles, context.colorScheme
+description: Theme structure — app/theme layout, colour naming, contrast, TS styles, AppSpacing, AppTone, AppIcons, component themes
 paths: ["lib/app/theme/**/*.dart", "lib/**/*.dart"]
 ---
 
@@ -11,8 +11,12 @@ Ported from the structure of `wakil/mobile/lib/app/theme/` on 2026-09-26. Theme 
 ```
 lib/app/theme/
 ├── app_colors.dart         raw palette, named by colour
+├── app_icons.dart          AppIcons, the vendored Lucide glyphs
+├── app_radii.dart          AppRadii
+├── app_spacing.dart        AppSpacing, named by value
+├── app_tone.dart           AppTone and ToneColors
 ├── color_scheme.dart       lightColorScheme + context.colorScheme extension
-├── light_theme.dart        final ThemeData lightTheme
+├── light_theme.dart        final ThemeData lightTheme, with the component themes
 └── typography_styles.dart  TypographyStyles, aliased TS
 ```
 
@@ -55,6 +59,7 @@ extension ColorSchemeExtension on BuildContext {
 
 **Read colours as `context.colorScheme.primary`.** Not `Theme.of(context).colorScheme.primary`.
 Colours Material has no role for stay on `AppColors` and are read directly.
+Status colours go through `AppTone`, never a direct `AppColors` pick.
 
 ## `typography_styles.dart` — `TS.bold16`, built one call at a time
 
@@ -80,6 +85,8 @@ abstract final class TypographyStyles {
   want. This is deliberate: it makes every text style greppable and stops a widget inheriting a
   size nobody chose for it.
 
+The widget kit added `bold30`, `bold28`, `bold24`, `bold14` and `regular13` — 19 styles.
+
 ## Fonts
 
 Cairo is vendored in `assets/fonts/` and declared per weight in `pubspec.yaml`. Only the four
@@ -91,3 +98,42 @@ first launch with no network.
 
 `AppRadii` holds the named corner radii. Never write a bare `BorderRadius.circular(14)` at a call
 site.
+
+## Contrast
+
+Every text pairing meets WCAG AA (4.5:1) and every control boundary 3:1;
+`test/app/theme/color_contrast_test.dart` and `app_tone_test.dart` enforce it.
+
+- 600 shades are for fills, icons and borders. Text on a tint or on the grey page uses a 700
+  shade: `blue700`, `red700`, `green700`, `amber700`.
+- Text buttons use `blue700`, not `primary`: a text button cannot know whether it sits on white
+  or on the grey page, and `blue600` on the page is 4.32:1.
+- Control boundaries — fields, search, the segmented track, outlined buttons — use `outline`
+  (`grey400`). Cards and dividers use `outlineVariant` (`grey200`).
+- The darker shades await Figma sign-off on issue #3. Change them there, not by editing a test.
+
+## Spacing
+
+`AppSpacing` holds only values the design uses: `s2 s4 s6 s8 s10 s12 s14 s16 s20`. No bare
+padding or gap number; prefer `Column(spacing:)` and `Row(spacing:)` to `SizedBox` gaps. A new
+value gets a token when a design uses it.
+
+## Tone
+
+`AppTone` (`neutral`, `info`, `success`, `warning`, `danger`) resolves through `tone.colors` to
+`color` (text or icon on white or the page), `solid` (a fill; its text is white), `container`,
+`onContainer` and `border`. Tone meanings are in `widgets.md`.
+
+## Icons
+
+Only `AppIcons.x` — never `Icons.*` or a raw codepoint. Every entry is `static const`; a
+non-const `IconData` fails the release build's icon tree-shaking. Directional icons set
+`matchTextDirection: true`. Map by meaning (`back`), not by the glyph a frame drew. A new icon's
+codepoint comes from `lucide_icons_flutter` 3.1.20's `assets/codepoints.json`.
+
+## Component themes
+
+`light_theme.dart` themes the app bar, card, divider, filled/outlined/text/icon buttons, input
+decoration, navigation bar, bottom sheet and progress indicator. Every text slot names a `TS`
+style. The theme owns colour, shape, padding and type; a kit widget picks variant, size and tone.
+A widget whose text has no theme slot (`TextField` input text) passes `style: TS.x` itself.
