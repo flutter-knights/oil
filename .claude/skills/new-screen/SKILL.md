@@ -73,6 +73,9 @@ class _WellsBody extends StatelessWidget {
 }
 ```
 
+`failure.localized(context.l10n)` lands with the data layer — see
+`.claude/rules/state-management-patterns.md`.
+
 ## 2. Side effects go in a BlocListener
 
 Never call a snackbar, dialog, or navigation from `builder`. Add a sibling `BlocListener`

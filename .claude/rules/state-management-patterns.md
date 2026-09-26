@@ -131,6 +131,10 @@ BlocListener<FooCubit, FooState>(
 )
 ```
 
+`Failure.localized(AppLocalizations)` lands with the data layer, alongside `guardStream()`.
+Until then only `FieldError` has `localized`; `Failure.message` is a hardcoded English literal
+and never reaches the screen.
+
 ## ViewModel-to-ViewModel communication after writes
 
 Local-first list Cubits subscribe to a repository `Stream`, so a write anywhere refreshes them
@@ -168,7 +172,12 @@ class ProductsCubit extends Cubit<ProductsState> {
     await _subscription?.cancel();
     _subscription = _repository.watchActive().listen((result) {
       if (isClosed) return;
-      emit(result.fold(ProductsError.new, ProductsLoaded.new));
+      emit(
+        result.fold(
+          (failure) => ProductsError(failure: failure),
+          (products) => ProductsLoaded(products: products),
+        ),
+      );
     });
   }
 
