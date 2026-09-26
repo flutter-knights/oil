@@ -1,0 +1,66 @@
+---
+description: Localization rules — Arabic primary, gen-l10n, RTL and directional widgets
+paths: ["lib/**/*.dart", "lib/l10n/**/*.arb"]
+---
+
+# Localization
+
+Ported from `wakil/mobile/.claude/rules/localization.md` on 2026-09-26 and adapted: oil
+generates with **`flutter gen-l10n`**, not `flutter_intl`/`intl_utils`. The RTL and directional
+sections carry over unchanged — they are framework facts, not tooling choices.
+
+- Arabic is the primary locale. RTL support is required, not optional.
+- Every user-facing string is localized. **Inside a `build` method, use `context.l10n.key`.**
+- `lib/l10n/arb/app_ar.arb` is the template and carries the `@key` descriptions.
+  `app_en.arb` carries translations only.
+- Regenerate with `flutter gen-l10n` after editing an ARB file. Generated output under
+  `lib/l10n/gen/` **is committed**, so `flutter analyze` is clean on a fresh clone.
+
+## Why oil has no `S.current` hazard
+
+Wakil's rule spends most of its length on `S.of(context)` versus `S.current`, because
+`flutter_intl` exposes a global `S.current` that registers no `Localizations` dependency. A
+`const` page builder short-circuits `Element.updateChild`, so `S.current` text freezes in the
+old language until something else rebuilds it.
+
+**`gen-l10n` exposes no global equivalent**, so that entire bug class is unreachable here by
+construction. `AppLocalizations.of(context)` — wrapped as `context.l10n` — always takes the
+dependency. Do not add a global string accessor to "make it convenient"; that would reintroduce
+exactly the hazard wakil had to document its way around.
+
+The underlying framework fact still matters when you reach for `const`: an `InheritedWidget`
+dependency is what crosses the `const` barrier, because `InheritedElement.notifyClients` marks
+dependents dirty directly instead of walking the tree.
+
+- Never build a `late final` config from localized strings in `initState` — it is assigned once
+  and can never re-localize. Use a getter so labels are composed on access.
+- Strings needed outside a widget (a Cubit, `core/utils`, a `Failure`) must be passed a
+  `BuildContext`-derived value by the caller, or the Cubit emits a key and the View resolves it.
+  A Cubit must not import `AppLocalizations` — see `architecture.md`.
+
+## RTL
+
+- `EdgeInsetsDirectional`, not `EdgeInsets`, whenever a value differs per side.
+- `PositionedDirectional`, not `Positioned` with `left`/`right`.
+- `AlignmentDirectional.centerStart`, not `Alignment.centerLeft`.
+- Write children in **logical order, never visual order.** A Figma export lists RTL rows
+  right-to-left because that is paint order; transcribing that into Dart double-flips it and
+  reverses the row in English. Write Home first and let `Directionality` do the rest.
+
+## Directional icons mirror themselves
+
+`Icons.arrow_back_rounded` and `Icons.chevron_right_rounded` carry `matchTextDirection: true` in
+the SDK, so they already flip under RTL. **NEVER** wrap one in a
+`Directionality.of(context) == TextDirection.rtl ? chevron_left : chevron_right` ternary — that
+double-flips it and points the arrow the wrong way in Arabic. Never hardcode
+`arrow_forward_rounded` for back navigation.
+
+## Numbers and dates
+
+All number and date formatting goes through `core/utils/app_format.dart`. No screen calls
+`NumberFormat` or `DateFormat` directly.
+
+The design renders Arabic month and day names with **Latin** digits (`12,400`,
+`الجمعة 25 سبتمبر 2026`). Verified against `intl` 0.20.3: `ar` already resolves to the `latn`
+numbering system, so no transliteration is needed. `AppFormat` pins an explicit
+`EEEE d MMMM y` pattern — the `yMMMMEEEEd` skeleton inserts a comma the design does not have.

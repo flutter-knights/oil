@@ -1,0 +1,21 @@
+{
+  "@@locale": "ar",
+  "appTitle": "محل الشيخ للزيوت",
+  "@appTitle": { "description": "Application title shown in the OS task switcher" },
+  "navHome": "الرئيسية",
+  "@navHome": { "description": "Bottom navigation label for the home tab" },
+  "navSales": "المبيعات",
+  "@navSales": { "description": "Bottom navigation label for the sales tab" },
+  "navProducts": "المنتجات",
+  "@navProducts": { "description": "Bottom navigation label for the products tab" },
+  "navDebts": "المديونيات",
+  "@navDebts": { "description": "Bottom navigation label for the customer debts tab" },
+  "navSettings": "الإعدادات",
+  "@navSettings": { "description": "Bottom navigation label for the settings tab" },
+  "settingsLanguage": "اللغة",
+  "@settingsLanguage": { "description": "Label of the language row in settings" },
+  "languageArabic": "العربية",
+  "@languageArabic": { "description": "Name of the Arabic language, always written in Arabic" },
+  "languageEnglish": "English",
+  "@languageEnglish": { "description": "Name of the English language, always written in English" }
+}
