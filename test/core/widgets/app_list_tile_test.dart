@@ -49,7 +49,7 @@ void main() {
           tester.getSize(find.byType(AppListTile)).height,
           greaterThanOrEqualTo(48),
         );
-        await expectMeetsGuidelines(tester, contrast: false);
+        await expectMeetsGuidelines(tester);
       });
 
       testWidgets('a long title does not overflow at 320 wide', (tester) async {

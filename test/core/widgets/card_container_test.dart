@@ -36,7 +36,7 @@ void main() {
 
         await tester.tap(find.text('كارت'));
         expect(taps, 1);
-        await expectMeetsGuidelines(tester, contrast: false);
+        await expectMeetsGuidelines(tester);
       });
     });
   }

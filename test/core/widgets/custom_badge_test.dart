@@ -70,7 +70,7 @@ void main() {
           ),
         );
 
-        await expectMeetsGuidelines(tester);
+        await expectMeetsGuidelines(tester, contrast: true);
       });
     });
   }

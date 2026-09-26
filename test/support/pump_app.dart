@@ -41,7 +41,7 @@ Widget testApp(
 
 Future<void> expectMeetsGuidelines(
   WidgetTester tester, {
-  bool contrast = true,
+  bool contrast = false,
 }) async {
   await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
