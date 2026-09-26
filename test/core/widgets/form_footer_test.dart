@@ -1,0 +1,124 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/core/utils/money.dart';
+import 'package:oil/core/widgets/form_footer.dart';
+import 'package:oil/core/widgets/money_text.dart';
+
+import '../../support/pump_app.dart';
+
+void main() {
+  for (final locale in testLocales) {
+    final arabic = locale.languageCode == 'ar';
+
+    group(locale.languageCode, () {
+      testWidgets('a pair puts the primary first', (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            SizedBox(
+              width: 390,
+              child: FormFooter(
+                onPrimary: () {},
+                primaryLabel: 'طباعة',
+                onSecondary: () {},
+                secondaryLabel: 'مشاركة',
+              ),
+            ),
+            locale: locale,
+          ),
+        );
+
+        final primary = tester.getCenter(find.text('طباعة')).dx;
+        final secondary = tester.getCenter(find.text('مشاركة')).dx;
+        expect(arabic ? primary > secondary : primary < secondary, isTrue);
+        await expectMeetsGuidelines(tester);
+      });
+
+      testWidgets('loading blocks both buttons', (tester) async {
+        var taps = 0;
+        await tester.pumpWidget(
+          testApp(
+            SizedBox(
+              width: 390,
+              child: FormFooter(
+                onPrimary: () => taps++,
+                primaryLabel: 'حفظ',
+                onSecondary: () => taps++,
+                secondaryLabel: 'إلغاء',
+                isLoading: true,
+              ),
+            ),
+            locale: locale,
+          ),
+        );
+
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        await tester.tap(find.text('إلغاء'));
+        await tester.tap(find.byType(CircularProgressIndicator));
+        expect(taps, 0);
+      });
+
+      testWidgets('a leading summary sits at the start', (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            SizedBox(
+              width: 390,
+              child: FormFooter(
+                onPrimary: () {},
+                primaryLabel: 'حفظ وإصدار الفاتورة',
+                leading: const Text('3,190'),
+              ),
+            ),
+            locale: locale,
+          ),
+        );
+
+        final summary = tester.getCenter(find.text('3,190')).dx;
+        final button = tester.getCenter(find.text('حفظ وإصدار الفاتورة')).dx;
+        expect(arabic ? summary > button : summary < button, isTrue);
+      });
+    });
+  }
+
+  testWidgets('a wide summary scales down at 320 wide and 1.3x text', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        SizedBox(
+          width: 320,
+          child: FormFooter(
+            onPrimary: () {},
+            primaryLabel: 'حفظ وإصدار الفاتورة',
+            leading: const MoneyText(Money.pounds(1234567), size: MoneySize.lg),
+          ),
+        ),
+        textScale: 1.3,
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('undecorated drops the bar', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        SizedBox(
+          width: 390,
+          child: FormFooter(
+            onPrimary: () {},
+            primaryLabel: 'حفظ',
+            decorated: false,
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      find.descendant(
+        of: find.byType(FormFooter),
+        matching: find.byType(SafeArea),
+      ),
+      findsNothing,
+    );
+  });
+}
