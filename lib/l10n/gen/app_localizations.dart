@@ -151,6 +151,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'English'**
   String get languageEnglish;
+
+  /// Button that retries a failed load
+  ///
+  /// In ar, this message translates to:
+  /// **'حاول تاني'**
+  String get retry;
+
+  /// Default placeholder of a search field
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث'**
+  String get searchHint;
+
+  /// Tooltip of the button that clears a search field
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح'**
+  String get clear;
+
+  /// Chip beside the label of an optional form field
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري'**
+  String get optional;
+
+  /// Screen-reader label of a loading spinner
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري التحميل'**
+  String get loading;
+
+  /// Message shown when an operation fails for an unknown reason
+  ///
+  /// In ar, this message translates to:
+  /// **'حصلت مشكلة، حاول تاني'**
+  String get genericError;
+
+  /// Title of an empty list or screen
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش حاجة هنا'**
+  String get emptyTitle;
+
+  /// Symbol shown after money amounts until the currency setting exists
+  ///
+  /// In ar, this message translates to:
+  /// **'ج.م'**
+  String get currencySymbol;
+
+  /// How a screen reader speaks a money amount
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} جنيه'**
+  String moneySemantics(String amount);
+
+  /// Error under an empty required field, also spoken after a required label
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
+  String get fieldRequired;
+
+  /// Error under a numeric field that does not hold a number
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم مش صحيح'**
+  String get fieldInvalidNumber;
+
+  /// Debug-only settings row that opens the widget gallery
+  ///
+  /// In ar, this message translates to:
+  /// **'معرض المكونات'**
+  String get settingsGallery;
+
+  /// Tooltip of a stepper's plus button
+  ///
+  /// In ar, this message translates to:
+  /// **'زوّد'**
+  String get increase;
+
+  /// Tooltip of a stepper's minus button
+  ///
+  /// In ar, this message translates to:
+  /// **'قلّل'**
+  String get decrease;
 }
 
 class _AppLocalizationsDelegate
