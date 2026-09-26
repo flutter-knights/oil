@@ -26,14 +26,20 @@ class DioErrorHandler {
     }
   }
 
+  static String _messageFrom(dynamic data) {
+    if (data is Map) {
+      final message = data["message"];
+      if (message is String && message.isNotEmpty) return message;
+    }
+    return "Bad request.";
+  }
+
   static Failure _handleBadResponse(DioException error) {
     final status = error.response?.statusCode ?? 0;
 
     switch (status) {
       case 400:
-        return BadRequestFailure(
-          error.response?.data["message"] ?? "Bad request.",
-        );
+        return BadRequestFailure(_messageFrom(error.response?.data));
 
       case 401:
       case 403:

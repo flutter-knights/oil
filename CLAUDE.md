@@ -2,9 +2,9 @@
 
 Guidance for Claude Code (claude.ai/code) when working in this repository.
 
-`oil` is a Flutter application. The repo currently holds a bare `flutter create` scaffold —
-the architecture described below is the **target** we are building toward, not what exists on
-disk today. See "Current state" before assuming any of it is there.
+`oil` is an Arabic-first Flutter application for an Egyptian oil shop. The app shell, theme and
+localization are built; the data layer is not. The architecture below is partly built and partly
+the **target** — see "Current state" for which is which before assuming anything is there.
 
 ## Build & Run Commands
 
@@ -45,18 +45,20 @@ Repositories and data sources are **concrete classes** — no abstract interface
 pair. That pairing exists to let a domain layer depend on an abstraction; with no domain
 layer it is ceremony. Mockito mocks concrete classes fine.
 
-### Target folder structure (not yet built)
+### Target folder structure (partly built — see "Current state")
 
 ```
 lib/
 ├── app/                    # MaterialApp, router, theme
+│   ├── config/             # initHydratedCubit()
 │   ├── routes/
 │   └── theme/
 ├── core/                   # Shared across all features
 │   ├── di/                 # GetIt service locator (sl) setup
 │   ├── error/              # Failure
 │   ├── network/            # ApiClient (Dio), api_constants.dart
-│   ├── utils/              # guard() → Either<Failure, T>
+│   ├── presentation/       # Shared cubits: manager/<name>/
+│   ├── utils/              # guard() → Either<Failure, T>, app_format.dart
 │   └── widgets/            # Shared UI components
 └── features/<feature>/
     ├── model/              # Plain models, manual fromJson/toJson
@@ -91,17 +93,47 @@ lib/
 
 ## Current state
 
-The repo is a `flutter create` scaffold: `lib/main.dart` (counter demo),
-`test/widget_test.dart` (smoke test), and platform folders for Android, iOS, web, macOS,
-Linux, and Windows.
+The app shell, theme and localization are built. `flutter analyze` is clean and the suite
+passes.
 
-`pubspec.yaml` has **no** `flutter_bloc`, `equatable`, `dartz`, `get_it`, or `dio` yet, and
-`lib/core/` does not exist — so `guard()`, `Failure`, `ApiClient`, `ApiConstants`, and `sl`
-are all names the docs use but the code has not defined. Standing up `core/` and adding
-those deps is the first real task, not something to assume is done.
+**Built:**
+- `lib/app/theme/` — `app_colors.dart` (the only file with hex literals, named on a numeric
+  scale), `app_radii.dart`, `color_scheme.dart` (`lightColorScheme` + the `context.colorScheme`
+  extension), `light_theme.dart` (`lightTheme`), `typography_styles.dart` (`TypographyStyles`,
+  aliased `TS`). Light theme only; no `ThemeCubit`. See `.claude/rules/theming.md`.
+- `lib/app/config/hydrated_cubit_config.dart` — `initHydratedCubit()`, called from `main()`
+  **before** `initializeDependencies()`.
+- `lib/l10n/` — ARB sources under `arb/`, generated output under `gen/` (committed). Arabic is
+  the template. Read strings with `context.l10n`. See `.claude/rules/localization.md`.
+- `lib/core/presentation/manager/locale/locale_cubit.dart` — `HydratedCubit<Locale>`,
+  registered `registerLazySingleton`. Seeds Arabic; the device locale is ignored.
+- `lib/core/constants/` — `app_locales.dart`, `locale_info.dart` (`context.locale`,
+  `context.isArabic`, `context.l10n`), `assets_dir.dart`, `device_size_info.dart`.
+- `lib/core/utils/` — `guard.dart`, `dio_error_handler.dart`, `app_format.dart` (all number and
+  date formatting; no screen calls `NumberFormat`/`DateFormat` directly).
+- `lib/core/error/failures.dart` — `Failure` and its subclasses.
+- Cairo is vendored at `assets/fonts/` in four weights (400/500/600/700) and declared per weight
+  in `pubspec.yaml`. `google_fonts` is deliberately not a dependency.
 
-Issue #1 tracks the remaining bootstrap work (platform trimming, app shell, folder
-structure, CI, README).
+**Not built yet:** `core/network/` — so `ApiClient` and `ApiConstants` are still names the docs
+use that the code has not defined. There are no features beyond a placeholder `HomeView`, and no
+`core/widgets/`.
+
+`equatable` is **not** in `pubspec.yaml`, though
+`.claude/rules/state-management-patterns.md` mandates it for every state class — add it with the
+first real Cubit state. `LocaleCubit` does not need it: its state is a `Locale`, which already
+has value equality.
+
+Two known issues in `core/`, neither a blocker: every `Failure.message` is a hardcoded English
+literal in an Arabic-first app, and `guard()`'s bare `catch (e)` also catches `Error` subtypes
+and drops the stack trace, so a bad `fromJson` presents as a generic `UnknownFailure`.
+
+Issue #1 tracks the remaining bootstrap work (platform trimming, CI, README, and the
+`flutter create` defaults — `com.example.oil`, debug-key release signing, the placeholder web
+manifest).
+
+The design lives in Figma `mUmZTRKRYhOp2bUMrQWm5D`, node `2067-2`. The spec and plan for this
+work are in `docs/superpowers/`.
 
 ## Rules and skills
 

@@ -7,6 +7,9 @@ import '../../../constants/app_locales.dart';
 class LocaleCubit extends HydratedCubit<Locale> {
   LocaleCubit() : super(AppLocales.fallback);
 
+  @override
+  String get storagePrefix => 'LocaleCubit';
+
   void setLocale(Locale locale) {
     if (isClosed) return;
     if (!AppLocales.all.contains(locale)) return;

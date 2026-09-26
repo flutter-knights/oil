@@ -47,6 +47,13 @@ void main() {
     });
   });
 
+  test('storage key survives the type name changing', () {
+    installHydratedStorageStub();
+
+    expect(LocaleCubit().storagePrefix, 'LocaleCubit');
+    expect(_RenamedLocaleCubit().storagePrefix, 'LocaleCubit');
+  });
+
   group('setLocale', () {
     test('emits and persists a supported locale', () async {
       final storage = installHydratedStorageStub();
@@ -87,3 +94,5 @@ void main() {
     });
   });
 }
+
+class _RenamedLocaleCubit extends LocaleCubit {}
