@@ -18,6 +18,8 @@ void main() {
     expect(AppColors.red700, const Color(0xFFC42020));
     expect(AppColors.red600, const Color(0xFFDC2626));
     expect(AppColors.red050, const Color(0xFFFDECEC));
+    expect(AppColors.grey400, const Color(0xFF858C99));
+    expect(AppColors.red200, const Color(0xFFF6C4C4));
     expect(AppColors.green700, const Color(0xFF15803D));
     expect(AppColors.green050, const Color(0xFFE8F5EC));
     expect(AppColors.amber700, const Color(0xFFB45309));
@@ -41,7 +43,8 @@ void main() {
     expect(lightColorScheme.surface, AppColors.grey050);
     expect(lightColorScheme.onSurface, AppColors.grey950);
     expect(lightColorScheme.onSurfaceVariant, AppColors.grey500);
-    expect(lightColorScheme.outline, AppColors.grey200);
+    expect(lightColorScheme.outline, AppColors.grey400);
+    expect(lightColorScheme.outlineVariant, AppColors.grey200);
   });
 
   test('page background is distinct from card surface', () {

@@ -1,14 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/app/theme/color_scheme.dart';
 
-double contrastRatio(Color a, Color b) {
-  final la = a.computeLuminance();
-  final lb = b.computeLuminance();
-  final lighter = la > lb ? la : lb;
-  final darker = la > lb ? lb : la;
-  return (lighter + 0.05) / (darker + 0.05);
-}
+import '../../support/contrast.dart';
 
 void main() {
   const scheme = lightColorScheme;
@@ -61,5 +54,21 @@ void main() {
         );
       });
     }
+  });
+
+  group('control boundaries meet WCAG 1.4.11 (3:1)', () {
+    test('outline on a card', () {
+      expect(
+        contrastRatio(scheme.outline, scheme.surfaceContainer),
+        greaterThanOrEqualTo(3.0),
+      );
+    });
+
+    test('outline on the page', () {
+      expect(
+        contrastRatio(scheme.outline, scheme.surface),
+        greaterThanOrEqualTo(3.0),
+      );
+    });
   });
 }

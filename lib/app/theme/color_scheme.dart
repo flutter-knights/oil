@@ -28,7 +28,7 @@ const lightColorScheme = ColorScheme(
   surfaceContainerHigh: AppColors.white,
   surfaceContainerHighest: AppColors.white,
   onSurfaceVariant: AppColors.grey500,
-  outline: AppColors.grey200,
+  outline: AppColors.grey400,
   outlineVariant: AppColors.grey200,
 );
 
