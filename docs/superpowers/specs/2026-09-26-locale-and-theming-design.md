@@ -86,9 +86,24 @@ before anyone runs a build.
 ### D5 — Latin digits inside Arabic text
 
 The design renders `143`, `12,400`, `2:14 م` and `الجمعة 25 سبتمبر 2026` — Arabic month and
-day names with **Latin** numerals. `intl`'s default numbering system for `ar` may be
-Arabic-Indic (`١٢٬٤٠٠`). This is verified empirically during implementation; if the default is
-Arabic-Indic, the formatter transliterates U+0660–U+0669 to ASCII.
+day names with **Latin** numerals.
+
+**Verified 2026-09-26 against `intl` 0.20.3 — no transliteration is needed.** `intl` already
+uses the `latn` numbering system for `ar`:
+
+```
+NumberFormat.decimalPattern('ar').format(12400)   ->  12,400
+DateFormat('EEEE d MMMM y', 'ar').format(...)     ->  الجمعة 25 سبتمبر 2026
+DateFormat.jm('ar').format(...)                   ->  2:14 م
+DateFormat.yMMMMEEEEd('ar').format(...)           ->  الجمعة، 25 سبتمبر 2026
+```
+
+All three match the design exactly. The U+0660–U+0669 transliteration helper an earlier draft
+of this spec called for is **not built** — it would be dead code. The tests still pin the
+behaviour so a future `intl` bump that switches `ar` to `arab` fails loudly.
+
+Note the last line: the `yMMMMEEEEd` skeleton inserts a comma the design does not have, which
+is why `AppFormat.date` uses the explicit `EEEE d MMMM y` pattern.
 
 The policy lives in exactly one place, `core/utils/app_format.dart`. No screen formats a
 number or date by hand.
@@ -342,9 +357,11 @@ output-class: AppLocalizations
 nullable-getter: false
 ```
 
-`pubspec.yaml` gains `flutter: generate: true`. The exact key set is verified against
-`flutter gen-l10n` on Flutter 3.44.6 during implementation — `synthetic-package` was removed
-from recent Flutter and is deliberately omitted.
+`pubspec.yaml` gains `flutter: generate: true`.
+
+**Verified 2026-09-26 against Flutter 3.44.6.** `flutter gen-l10n --help` accepts every key
+above, including `nullable-getter`. `synthetic-package` is listed as "DEPRECATED. This flag
+cannot be enabled and should be removed", confirming it must stay out.
 
 ### ARB seed
 
@@ -440,10 +457,17 @@ second real caller, not speculatively.
 
 **`google_fonts` first-run network.** Accepted per D6. Mitigation is documented there.
 
-**`intl` numbering system.** D5 depends on an empirical check that has not been run yet. If
-`intl` turns out to emit Latin digits for `ar` by default, the transliteration helper is
-unnecessary and should be dropped rather than kept "just in case" — the test still pins the
-behaviour either way.
+**`intl` numbering system.** ~~Unverified.~~ **Resolved** — see D5. `intl` 0.20.3 emits Latin
+digits for `ar`, so no transliteration is built. Residual risk: a future `intl` bump could
+switch `ar` to the `arab` numbering system. The `app_format_test.dart` assertions fail loudly
+if that happens.
 
-**`gen-l10n` config keys.** Flutter 3.44 removed the synthetic package. If the listed keys are
-rejected, fix the config — do not fall back to hand-rolled localization without revisiting D3.
+**`gen-l10n` config keys.** ~~Unverified.~~ **Resolved** — see the `l10n.yaml` section. All
+keys accepted on 3.44.6.
+
+**`google_fonts` weight resolution.** The claim in the Typography section is reasoned from how
+`google_fonts` resolves a variant into `fontFamily` at call time, not from a render comparison.
+It has **not** been confirmed empirically. This carries no risk to the plan, because building
+every style with an explicit `GoogleFonts.cairo` call is correct whether or not `copyWith`
+would also have worked. The verification step exists to let the spec be corrected, not to
+choose between two implementations.
