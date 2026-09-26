@@ -20,18 +20,25 @@ A `dark_theme.dart` is a sibling file when a dark palette is designed. The Figma
 so there is no dark theme and no `ThemeCubit` — do not invent fourteen colours the designer has
 not chosen.
 
-## `app_colors.dart` — name by colour, not by role
+## `app_colors.dart` — name by colour on a numeric scale, never by role
 
 `AppColors` holds the raw palette. Entries are named for **what the colour is**, not where it is
 used, so one hex has one name however many roles it plays:
 
 ```dart
-static const Color brilliantAzure = Color(0xFF3F8CFE);
+static const Color blue600 = Color(0xFF1F6FEB);
+static const Color grey950 = Color(0xFF111827);
 ```
 
-Not `primary`, not `buttonBackground`. Role lives in `color_scheme.dart`. The exception is a
-semantic **pair** that only ever travels together — a badge background and its foreground — which
-wakil groups explicitly (`availableBg` / `availableFg`).
+Not `primary`, not `buttonBackground`, not `cardBorder`. Role lives in `color_scheme.dart`.
+
+**Oil uses a numeric scale where wakil uses evocative names** (`brilliantAzure`, `snowWhite`,
+`slateGray`). The shared principle — colour, never role — is what carries over; the scale reads
+better at this palette size and makes a missing step obvious. Do not mix the two conventions.
+
+Numbers follow the usual tint/shade scale: `050` is the lightest tint, `950` the darkest shade,
+`600` a mid-strength brand colour. A new colour gets the step its lightness earns, not the next
+free integer.
 
 `AppColors` is the only file containing a hex literal. Never write `Color(0xFF...)` anywhere else.
 
