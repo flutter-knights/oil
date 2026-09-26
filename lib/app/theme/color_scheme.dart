@@ -14,6 +14,8 @@ const lightColorScheme = ColorScheme(
   onSecondaryContainer: AppColors.blue600,
   tertiary: AppColors.green700,
   onTertiary: AppColors.white,
+  tertiaryContainer: AppColors.green050,
+  onTertiaryContainer: AppColors.grey950,
   error: AppColors.red600,
   onError: AppColors.white,
   errorContainer: AppColors.red050,

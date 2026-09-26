@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/app/theme/app_colors.dart';
+import 'package:oil/app/theme/color_scheme.dart';
 import 'package:oil/app/theme/light_theme.dart';
 
 void main() {
@@ -23,6 +24,10 @@ void main() {
   });
 
   test('sets no textTheme font family, matching wakil', () {
+    final untouched =
+        ThemeData(useMaterial3: true, colorScheme: lightColorScheme).textTheme;
+
+    expect(lightTheme.textTheme, untouched);
     expect(lightTheme.textTheme.bodyLarge?.fontFamily, isNot('Cairo'));
   });
 }

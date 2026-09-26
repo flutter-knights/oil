@@ -8,5 +8,5 @@ final sl = GetIt.instance;
 Future<void> initializeDependencies() async {
   await initializeDateFormatting();
 
-  sl.registerLazySingleton<LocaleCubit>(() => LocaleCubit());
+  sl.registerLazySingleton(() => LocaleCubit());
 }

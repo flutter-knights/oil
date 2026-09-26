@@ -9,7 +9,7 @@ class LocaleCubit extends HydratedCubit<Locale> {
 
   void setLocale(Locale locale) {
     if (isClosed) return;
-    if (!AppLocales.isSupported(locale.languageCode)) return;
+    if (!AppLocales.all.contains(locale)) return;
     if (locale == state) return;
     emit(locale);
   }

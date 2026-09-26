@@ -32,6 +32,8 @@ void main() {
     expect(lightColorScheme.error, AppColors.red600);
     expect(lightColorScheme.errorContainer, AppColors.red050);
     expect(lightColorScheme.tertiary, AppColors.green700);
+    expect(lightColorScheme.tertiaryContainer, AppColors.green050);
+    expect(lightColorScheme.onTertiaryContainer, AppColors.grey950);
     expect(lightColorScheme.surface, AppColors.grey050);
     expect(lightColorScheme.onSurface, AppColors.grey950);
     expect(lightColorScheme.onSurfaceVariant, AppColors.grey500);
@@ -45,11 +47,12 @@ void main() {
   });
 
   testWidgets('context.colorScheme reads the ambient scheme', (tester) async {
+    const foreign = ColorScheme.light(primary: Color(0xFFAA00AA));
     late ColorScheme captured;
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: ThemeData(colorScheme: lightColorScheme),
+        theme: ThemeData(colorScheme: foreign),
         home: Builder(
           builder: (context) {
             captured = context.colorScheme;
@@ -59,7 +62,8 @@ void main() {
       ),
     );
 
-    expect(captured.primary, AppColors.blue600);
+    expect(captured.primary, const Color(0xFFAA00AA));
+    expect(captured.primary, isNot(AppColors.blue600));
   });
 
   test('radii match the design', () {
