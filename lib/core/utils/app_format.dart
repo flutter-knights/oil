@@ -1,9 +1,22 @@
 import 'package:intl/intl.dart';
 
 import '../constants/app_locales.dart';
+import 'money.dart';
 
 abstract final class AppFormat {
   static const _datePattern = 'EEEE d MMMM y';
+  static final _wholeMoney = NumberFormat('#,##0', 'en');
+  static final _fractionMoney = NumberFormat('#,##0.00', 'en');
+
+  static String money(Money value) {
+    final pounds = value.piasters.abs() / 100;
+    final text = value.piasters % 100 == 0
+        ? _wholeMoney.format(pounds)
+        : _fractionMoney.format(pounds);
+    return value.isNegative ? '\u200E-$text' : text;
+  }
+
+  static String isolate(String value) => '\u2068$value\u2069';
 
   static String decimal(num value) =>
       NumberFormat.decimalPattern('en').format(value);
@@ -13,6 +26,6 @@ abstract final class AppFormat {
 
   static String _resolve(String languageCode) =>
       AppLocales.isSupported(languageCode)
-          ? languageCode
-          : AppLocales.fallback.languageCode;
+      ? languageCode
+      : AppLocales.fallback.languageCode;
 }
