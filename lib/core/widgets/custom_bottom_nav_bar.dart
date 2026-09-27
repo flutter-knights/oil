@@ -28,26 +28,14 @@ class CustomBottomNavBar extends StatelessWidget {
         selectedIndex: currentIndex,
         onDestinationSelected: onDestinationTap,
         destinations: [
-          NavigationDestination(
-            icon: const Icon(AppIcons.home),
-            label: l10n.navHome,
-          ),
-          NavigationDestination(
-            icon: const Icon(AppIcons.sales),
-            label: l10n.navSales,
-          ),
-          NavigationDestination(
-            icon: const Icon(AppIcons.products),
-            label: l10n.navProducts,
-          ),
-          NavigationDestination(
-            icon: const Icon(AppIcons.debts),
-            label: l10n.navDebts,
-          ),
-          NavigationDestination(
-            icon: const Icon(AppIcons.settings),
-            label: l10n.navSettings,
-          ),
+          for (final (icon, label) in [
+            (AppIcons.home, l10n.navHome),
+            (AppIcons.sales, l10n.navSales),
+            (AppIcons.products, l10n.navProducts),
+            (AppIcons.debts, l10n.navDebts),
+            (AppIcons.settings, l10n.navSettings),
+          ])
+            NavigationDestination(icon: Icon(icon), label: label),
         ],
       ),
     );

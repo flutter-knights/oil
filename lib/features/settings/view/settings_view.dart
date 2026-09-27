@@ -40,7 +40,7 @@ class SettingsView extends StatelessWidget {
                     color: context.colorScheme.onSurface,
                   ),
                 ),
-                CustomSegmentedControl<Locale>(
+                CustomSegmentedControl(
                   compact: true,
                   selected: context.watch<LocaleCubit>().state,
                   segments: [

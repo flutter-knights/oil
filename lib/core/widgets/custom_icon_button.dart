@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_tone.dart';
 import '../../app/theme/color_scheme.dart';
 
@@ -50,7 +49,7 @@ class CustomIconButton extends StatelessWidget {
         },
         foregroundColor: switch (style) {
           CustomIconButtonStyle.soft => colors.onContainer,
-          CustomIconButtonStyle.filled => AppColors.white,
+          CustomIconButtonStyle.filled => colors.onSolid,
           CustomIconButtonStyle.neutral ||
           CustomIconButtonStyle.outlined => scheme.onSurface,
           CustomIconButtonStyle.plain => scheme.onSurfaceVariant,

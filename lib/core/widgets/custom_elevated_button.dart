@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_tone.dart';
 import '../../app/theme/typography_styles.dart';
 import '../constants/locale_info.dart';
@@ -57,7 +56,7 @@ class CustomElevatedButton extends StatelessWidget {
       ButtonVariant.filled => base.merge(
         FilledButton.styleFrom(
           backgroundColor: colors.solid,
-          foregroundColor: AppColors.white,
+          foregroundColor: colors.onSolid,
         ),
       ),
       ButtonVariant.tonal => base.merge(
@@ -110,9 +109,6 @@ class CustomElevatedButton extends StatelessWidget {
         label: label,
       ),
     };
-    final fixedWidth = width;
-    return fixedWidth == null
-        ? button
-        : SizedBox(width: fixedWidth, child: button);
+    return width == null ? button : SizedBox(width: width, child: button);
   }
 }

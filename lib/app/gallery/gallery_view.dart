@@ -48,7 +48,7 @@ class _GalleryViewState extends State<GalleryView> {
     return DetailsScreenScaffold(
       title: context.l10n.settingsGallery,
       actions: [
-        CustomSegmentedControl<Locale>(
+        CustomSegmentedControl(
           compact: true,
           selected: _locale,
           segments: const [
@@ -93,8 +93,8 @@ class _GalleryBodyState extends State<_GalleryBody> {
     super.dispose();
   }
 
-  Future<void> _openSheet(BuildContext context) async {
-    await showAppBottomSheet<bool>(
+  Future<bool?> _openSheet() {
+    return showAppBottomSheet<bool>(
       context: context,
       builder: (sheetContext) => AppBottomSheet(
         title: 'المخزون مش كفاية',
@@ -377,7 +377,7 @@ class _GalleryBodyState extends State<_GalleryBody> {
                 helper: 'افتراضي',
               ),
               AppSearchBar(onChanged: (_) {}),
-              AppAutocompleteField<String>(
+              AppAutocompleteField(
                 label: 'الماركة',
                 controller: _brand,
                 optionsBuilder: (query) => const [
@@ -389,7 +389,7 @@ class _GalleryBodyState extends State<_GalleryBody> {
                 displayString: (brand) => brand,
                 onSelected: (_) {},
               ),
-              CustomSegmentedControl<String>(
+              CustomSegmentedControl(
                 selected: _payment,
                 segments: const [('cash', 'كاش'), ('deferred', 'آجل')],
                 onSegmentChanged: (value) => setState(() => _payment = value),
@@ -432,7 +432,7 @@ class _GalleryBodyState extends State<_GalleryBody> {
                   ),
                   CustomElevatedButton(
                     variant: ButtonVariant.ghost,
-                    onPressed: () => _openSheet(context),
+                    onPressed: _openSheet,
                     child: const Text('sheet'),
                   ),
                 ],

@@ -37,10 +37,11 @@ class QuantityStepper extends StatelessWidget {
     final canIncrease = upper == null || value < upper;
     void decrease() => onChanged(value - 1);
     void increase() => onChanged(value + 1);
+    final label = _label(value);
     return Semantics(
       container: true,
       label: semanticLabel,
-      value: _label(value),
+      value: label,
       increasedValue: canIncrease ? _label(value + 1) : null,
       decreasedValue: canDecrease ? _label(value - 1) : null,
       onIncrease: canIncrease ? increase : null,
@@ -57,7 +58,7 @@ class QuantityStepper extends StatelessWidget {
           ),
           ExcludeSemantics(
             child: Text(
-              _label(value),
+              label,
               style: TS.semi14.copyWith(color: context.colorScheme.onSurface),
             ),
           ),

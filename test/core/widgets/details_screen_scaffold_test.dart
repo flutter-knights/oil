@@ -29,19 +29,14 @@ void main() {
         tester,
       ) async {
         await tester.pumpWidget(
-          testApp(
-            Builder(
-              builder: (context) => TextButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const DetailsScreenScaffold(
-                      title: 'بيع جديد',
-                      subtitle: 'PDF · A5',
-                      body: SizedBox(),
-                    ),
-                  ),
+          launcherApp(
+            (context) => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const DetailsScreenScaffold(
+                  title: 'بيع جديد',
+                  subtitle: 'PDF · A5',
+                  body: SizedBox(),
                 ),
-                child: const Text('افتح'),
               ),
             ),
             locale: locale,

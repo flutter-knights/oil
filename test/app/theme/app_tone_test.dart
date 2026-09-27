@@ -28,9 +28,9 @@ void main() {
         );
       });
 
-      test('white reads on its solid fill', () {
+      test('onSolid reads on its solid fill', () {
         expect(
-          contrastRatio(AppColors.white, colors.solid),
+          contrastRatio(colors.onSolid, colors.solid),
           greaterThanOrEqualTo(4.5),
         );
       });

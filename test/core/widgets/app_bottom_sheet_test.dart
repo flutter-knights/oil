@@ -12,26 +12,18 @@ void main() {
       testWidgets('returns the value the sheet pops with', (tester) async {
         bool? result;
         await tester.pumpWidget(
-          testApp(
-            Builder(
-              builder: (context) => TextButton(
-                onPressed: () async {
-                  result = await showAppBottomSheet<bool>(
-                    context: context,
-                    builder: (sheetContext) => AppBottomSheet(
-                      title: 'المخزون مش كفاية',
-                      child: TextButton(
-                        onPressed: () => Navigator.of(sheetContext).pop(true),
-                        child: const Text('تأكيد'),
-                      ),
-                    ),
-                  );
-                },
-                child: const Text('افتح'),
+          launcherApp((context) async {
+            result = await showAppBottomSheet<bool>(
+              context: context,
+              builder: (sheetContext) => AppBottomSheet(
+                title: 'المخزون مش كفاية',
+                child: TextButton(
+                  onPressed: () => Navigator.of(sheetContext).pop(true),
+                  child: const Text('تأكيد'),
+                ),
               ),
-            ),
-            locale: locale,
-          ),
+            );
+          }, locale: locale),
         );
 
         await tester.tap(find.text('افتح'));
@@ -46,21 +38,16 @@ void main() {
         tester,
       ) async {
         await tester.pumpWidget(
-          testApp(
-            Builder(
-              builder: (context) => TextButton(
-                onPressed: () => showAppBottomSheet<void>(
-                  context: context,
-                  builder: (_) => const AppBottomSheet(
-                    title: 'المخزون مش كفاية',
-                    subtitle: 'Castrol GTX 20W-50',
-                    icon: AppIcons.warning,
-                    tone: AppTone.danger,
-                    showClose: true,
-                    child: Text('البيع هيتسجّل عادي'),
-                  ),
-                ),
-                child: const Text('افتح'),
+          launcherApp(
+            (context) => showAppBottomSheet<void>(
+              context: context,
+              builder: (_) => const AppBottomSheet(
+                title: 'المخزون مش كفاية',
+                subtitle: 'Castrol GTX 20W-50',
+                icon: AppIcons.warning,
+                tone: AppTone.danger,
+                showClose: true,
+                child: Text('البيع هيتسجّل عادي'),
               ),
             ),
             locale: locale,
@@ -115,22 +102,17 @@ void main() {
     tester.view.viewPadding = const FakeViewPadding(top: 141);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      testApp(
-        Builder(
-          builder: (context) => TextButton(
-            onPressed: () => showAppBottomSheet<void>(
-              context: context,
-              builder: (_) => AppBottomSheet(
-                title: 'ورقة',
-                child: Column(
-                  children: [
-                    for (var row = 0; row < 40; row++)
-                      SizedBox(height: 48, child: Text('$row')),
-                  ],
-                ),
-              ),
+      launcherApp(
+        (context) => showAppBottomSheet<void>(
+          context: context,
+          builder: (_) => AppBottomSheet(
+            title: 'ورقة',
+            child: Column(
+              children: [
+                for (var row = 0; row < 40; row++)
+                  SizedBox(height: 48, child: Text('$row')),
+              ],
             ),
-            child: const Text('افتح'),
           ),
         ),
       ),

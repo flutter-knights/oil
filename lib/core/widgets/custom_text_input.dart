@@ -30,7 +30,6 @@ class CustomTextInput extends StatelessWidget {
   final TextInputAction? textInputAction;
   final FocusNode? focusNode;
   final TextDirection? textDirection;
-  final TextAlign textAlign;
 
   const CustomTextInput({
     super.key,
@@ -55,7 +54,6 @@ class CustomTextInput extends StatelessWidget {
     this.textInputAction,
     this.focusNode,
     this.textDirection,
-    this.textAlign = TextAlign.start,
   });
 
   @override
@@ -101,7 +99,12 @@ class CustomTextInput extends StatelessWidget {
             keyboardType: keyboardType,
             textInputAction: textInputAction,
             textDirection: textDirection,
-            textAlign: textAlign,
+            textAlign: textDirection == null
+                ? TextAlign.start
+                : switch (Directionality.of(context)) {
+                    TextDirection.rtl => TextAlign.right,
+                    TextDirection.ltr => TextAlign.left,
+                  },
             obscureText: obscureText,
             autocorrect: !obscureText,
             enableSuggestions: !obscureText,

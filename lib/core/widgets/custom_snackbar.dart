@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_icons.dart';
 import '../../app/theme/app_radii.dart';
 import '../../app/theme/app_spacing.dart';
@@ -43,11 +42,9 @@ abstract final class CustomSnackBar {
     required IconData icon,
     required Duration duration,
   }) {
-    final previous = _current;
-    if (previous != null) {
-      previous.remove();
-      previous.dispose();
-    }
+    _current
+      ?..remove()
+      ..dispose();
     late final OverlayEntry entry;
     entry = OverlayEntry(
       builder: (_) => _SnackBar(
@@ -89,10 +86,16 @@ class _SnackBar extends StatefulWidget {
 
 class _SnackBarState extends State<_SnackBar>
     with SingleTickerProviderStateMixin {
+  static final Animatable<Offset> _slideIn = Tween(
+    begin: const Offset(0, 1),
+    end: Offset.zero,
+  ).chain(CurveTween(curve: Curves.easeOut));
+
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 250),
   )..forward();
+  late final Animation<Offset> _position = _controller.drive(_slideIn);
   late final Timer _timer;
   bool _dismissing = false;
 
@@ -119,22 +122,20 @@ class _SnackBarState extends State<_SnackBar>
 
   @override
   Widget build(BuildContext context) {
+    final colors = widget.tone.colors;
     return PositionedDirectional(
       start: AppSpacing.s16,
       end: AppSpacing.s16,
       bottom: AppSpacing.s16 + MediaQuery.viewPaddingOf(context).bottom,
       child: SlideTransition(
-        position: Tween(
-          begin: const Offset(0, 1),
-          end: Offset.zero,
-        ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut)),
+        position: _position,
         child: FadeTransition(
           opacity: _controller,
           child: Semantics(
             container: true,
             liveRegion: true,
             child: Material(
-              color: widget.tone.colors.solid,
+              color: colors.solid,
               elevation: 3,
               borderRadius: BorderRadius.circular(AppRadii.button),
               child: Padding(
@@ -147,11 +148,11 @@ class _SnackBarState extends State<_SnackBar>
                 child: Row(
                   spacing: AppSpacing.s12,
                   children: [
-                    Icon(widget.icon, size: 20, color: AppColors.white),
+                    Icon(widget.icon, size: 20, color: colors.onSolid),
                     Expanded(
                       child: Text(
                         widget.message,
-                        style: TS.semi14.copyWith(color: AppColors.white),
+                        style: TS.semi14.copyWith(color: colors.onSolid),
                       ),
                     ),
                     IconButton(
@@ -159,10 +160,10 @@ class _SnackBarState extends State<_SnackBar>
                         context,
                       ).closeButtonTooltip,
                       onPressed: _dismiss,
-                      icon: const Icon(
+                      icon: Icon(
                         AppIcons.close,
                         size: 18,
-                        color: AppColors.white,
+                        color: colors.onSolid,
                       ),
                     ),
                   ],

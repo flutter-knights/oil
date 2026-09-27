@@ -123,8 +123,9 @@ value gets a token when a design uses it.
 ## Tone
 
 `AppTone` (`neutral`, `info`, `success`, `warning`, `danger`) resolves through `tone.colors` to
-`color` (text or icon on white or the page), `solid` (a fill; its text is white), `container`,
-`onContainer` and `border`. Tone meanings are in `widgets.md`.
+`color` (text or icon on white or the page), `solid` (a fill), `onSolid` (text or icon on
+`solid`), `container`, `onContainer` and `border`. Tone meanings are in `widgets.md`. A widget
+never picks `AppColors.white` for text on a fill; it reads `onSolid`.
 
 ## Icons
 

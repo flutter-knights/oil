@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_radii.dart';
 import '../../app/theme/app_spacing.dart';
 import '../../app/theme/app_tone.dart';
@@ -23,7 +22,7 @@ class CustomBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = tone.colors;
-    final foreground = solid ? AppColors.white : colors.onContainer;
+    final foreground = solid ? colors.onSolid : colors.onContainer;
     return Container(
       constraints: const BoxConstraints(minHeight: 20),
       padding: const EdgeInsetsDirectional.symmetric(

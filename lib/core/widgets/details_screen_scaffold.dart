@@ -24,13 +24,12 @@ class DetailsScreenScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final canPop = ModalRoute.of(context)?.canPop ?? false;
+    final canPop = ModalRoute.canPopOf(context) ?? false;
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
         toolbarHeight: subtitle == null ? null : 70,
-        titleSpacing: canPop ? AppSpacing.s8 : AppSpacing.s16,
-        actionsPadding: const EdgeInsetsDirectional.only(end: AppSpacing.s16),
+        titleSpacing: canPop ? AppSpacing.s8 : null,
         title: Row(
           spacing: AppSpacing.s4,
           children: [
@@ -62,7 +61,7 @@ class DetailsScreenScaffold extends StatelessWidget {
         ),
         actions: actions,
       ),
-      body: SafeArea(top: false, bottom: bottomBar == null, child: body),
+      body: SafeArea(child: body),
       bottomNavigationBar: bottomBar,
     );
   }

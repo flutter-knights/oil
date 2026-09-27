@@ -27,6 +27,7 @@ class AppSearchBar extends StatefulWidget {
 class _AppSearchBarState extends State<AppSearchBar> {
   final _controller = TextEditingController();
   Timer? _debounce;
+  bool _hasText = false;
 
   @override
   void dispose() {
@@ -36,7 +37,8 @@ class _AppSearchBarState extends State<AppSearchBar> {
   }
 
   void _onChanged(String raw) {
-    setState(() {});
+    final hasText = raw.isNotEmpty;
+    if (hasText != _hasText) setState(() => _hasText = hasText);
     _debounce?.cancel();
     final callback = widget.onChanged;
     if (callback == null) return;
@@ -66,7 +68,7 @@ class _AppSearchBarState extends State<AppSearchBar> {
       decoration: InputDecoration(
         hintText: widget.hintText ?? context.l10n.searchHint,
         prefixIcon: const Icon(AppIcons.search, size: 18),
-        suffixIcon: _controller.text.isEmpty
+        suffixIcon: !_hasText
             ? null
             : IconButton(
                 tooltip: context.l10n.clear,

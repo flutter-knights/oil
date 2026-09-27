@@ -130,7 +130,6 @@ class AppBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final heading = title;
-    final bottom = footer;
     return Padding(
       padding: EdgeInsetsDirectional.only(
         bottom: MediaQuery.viewInsetsOf(context).bottom,
@@ -157,7 +156,7 @@ class AppBottomSheet extends StatelessWidget {
                 child: child,
               ),
             ),
-            if (bottom != null)
+            if (footer != null)
               Padding(
                 padding: const EdgeInsetsDirectional.fromSTEB(
                   AppSpacing.s20,
@@ -165,7 +164,7 @@ class AppBottomSheet extends StatelessWidget {
                   AppSpacing.s20,
                   AppSpacing.s16,
                 ),
-                child: bottom,
+                child: footer,
               ),
           ],
         ),

@@ -6,6 +6,13 @@ class DigitsInputFormatter extends TextInputFormatter {
 
   const DigitsInputFormatter({this.decimal = false, this.maxDecimals = 2});
 
+  static final _separators = RegExp('[٬, ]');
+  static final _integer = RegExp(r'^\d*$');
+
+  static final asciiDigits = TextInputFormatter.withFunction(
+    (_, value) => value.copyWith(text: normalizeDigits(value.text)),
+  );
+
   static String normalizeDigits(String input) {
     final buffer = StringBuffer();
     for (final rune in input.runes) {
@@ -21,12 +28,12 @@ class DigitsInputFormatter extends TextInputFormatter {
   }
 
   String _normalize(String input) {
-    final digits = normalizeDigits(input).replaceAll(RegExp('[٬, ]'), '');
+    final digits = normalizeDigits(input).replaceAll(_separators, '');
     return decimal ? digits.replaceAll('٫', '.') : digits;
   }
 
   RegExp get _pattern =>
-      decimal ? RegExp('^\\d*(\\.\\d{0,$maxDecimals})?\$') : RegExp(r'^\d*$');
+      decimal ? RegExp('^\\d*(\\.\\d{0,$maxDecimals})?\$') : _integer;
 
   @override
   TextEditingValue formatEditUpdate(

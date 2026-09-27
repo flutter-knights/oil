@@ -100,10 +100,9 @@ void main() {
       ) async {
         await tester.pumpWidget(field(textDirection: TextDirection.ltr));
 
-        expect(
-          tester.widget<EditableText>(find.byType(EditableText)).textDirection,
-          TextDirection.ltr,
-        );
+        final editable = tester.widget<EditableText>(find.byType(EditableText));
+        expect(editable.textDirection, TextDirection.ltr);
+        expect(editable.textAlign, arabic ? TextAlign.right : TextAlign.left);
         expect(
           Directionality.of(tester.element(find.text('اسم العميل'))),
           arabic ? TextDirection.rtl : TextDirection.ltr,

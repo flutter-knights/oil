@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../app/theme/app_radii.dart';
 import '../../app/theme/app_spacing.dart';
@@ -9,11 +8,6 @@ import '../../app/theme/color_scheme.dart';
 import '../../app/theme/typography_styles.dart';
 import '../utils/digits_input_formatter.dart';
 import 'custom_text_input.dart';
-
-final _asciiDigits = TextInputFormatter.withFunction(
-  (_, value) =>
-      value.copyWith(text: DigitsInputFormatter.normalizeDigits(value.text)),
-);
 
 class AppAutocompleteField<T extends Object> extends StatefulWidget {
   final String label;
@@ -72,7 +66,7 @@ class _AppAutocompleteFieldState<T extends Object>
         isRequired: widget.isRequired,
         hint: widget.hint,
         errorText: widget.errorText,
-        inputFormatters: [_asciiDigits],
+        inputFormatters: [DigitsInputFormatter.asciiDigits],
       ),
       optionsViewBuilder: (context, onSelected, options) => _Options<T>(
         options: options,
@@ -98,6 +92,7 @@ class _Options<T extends Object> extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
     final highlighted = AutocompleteHighlightedOption.of(context);
+    final items = options.toList();
     return Align(
       alignment: AlignmentDirectional.topStart,
       child: Padding(
@@ -111,41 +106,38 @@ class _Options<T extends Object> extends StatelessWidget {
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 240),
-            child: ListView(
+            child: ListView.builder(
               shrinkWrap: true,
               padding: const EdgeInsetsDirectional.all(AppSpacing.s4),
-              children: [
-                for (final (index, option) in options.indexed)
-                  MergeSemantics(
-                    child: Semantics(
-                      button: true,
-                      child: InkWell(
-                        onTap: () => onSelected(option),
-                        child: Container(
-                          constraints: const BoxConstraints(minHeight: 48),
-                          alignment: AlignmentDirectional.centerStart,
-                          padding: const EdgeInsetsDirectional.symmetric(
-                            horizontal: AppSpacing.s8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: index == highlighted
-                                ? scheme.primaryContainer
-                                : null,
-                            borderRadius: BorderRadius.circular(
-                              AppRadii.segment,
-                            ),
-                          ),
-                          child: Text(
-                            displayString(option),
-                            style: TS.regular13.copyWith(
-                              color: scheme.onSurface,
-                            ),
-                          ),
+              itemCount: items.length,
+              itemBuilder: (context, index) {
+                final option = items[index];
+                return MergeSemantics(
+                  child: Semantics(
+                    button: true,
+                    child: InkWell(
+                      onTap: () => onSelected(option),
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        alignment: AlignmentDirectional.centerStart,
+                        padding: const EdgeInsetsDirectional.symmetric(
+                          horizontal: AppSpacing.s8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: index == highlighted
+                              ? scheme.primaryContainer
+                              : null,
+                          borderRadius: BorderRadius.circular(AppRadii.segment),
+                        ),
+                        child: Text(
+                          displayString(option),
+                          style: TS.regular13.copyWith(color: scheme.onSurface),
                         ),
                       ),
                     ),
                   ),
-              ],
+                );
+              },
             ),
           ),
         ),

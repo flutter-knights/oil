@@ -6,12 +6,10 @@ import 'package:oil/app/routes/app_routes.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 
 import '../support/hydrated_storage_stub.dart';
+import '../support/pump_app.dart';
 
 TextDirection _direction(WidgetTester tester) =>
     Directionality.of(tester.element(find.byType(NavigationBar)));
-
-Finder _navLabel(String text) =>
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(text));
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -28,7 +26,7 @@ void main() {
   Future<void> openSettings(WidgetTester tester) async {
     await tester.pumpWidget(const OilApp());
     await tester.pumpAndSettle();
-    await tester.tap(_navLabel('الإعدادات'));
+    await tester.tap(navLabel('الإعدادات'));
     await tester.pumpAndSettle();
   }
 
@@ -37,7 +35,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_direction(tester), TextDirection.rtl);
-    expect(_navLabel('الرئيسية'), findsOneWidget);
+    expect(navLabel('الرئيسية'), findsOneWidget);
   });
 
   testWidgets('switching to English flips direction and copy', (tester) async {
@@ -47,7 +45,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_direction(tester), TextDirection.ltr);
-    expect(_navLabel('Home'), findsOneWidget);
+    expect(navLabel('Home'), findsOneWidget);
     expect(find.text('الرئيسية'), findsNothing);
   });
 
@@ -69,6 +67,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_direction(tester), TextDirection.rtl);
-    expect(_navLabel('الرئيسية'), findsOneWidget);
+    expect(navLabel('الرئيسية'), findsOneWidget);
   });
 }

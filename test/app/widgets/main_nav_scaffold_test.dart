@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oil/app/theme/light_theme.dart';
 import 'package:oil/app/widgets/main_nav_scaffold.dart';
-import 'package:oil/core/constants/app_locales.dart';
-import 'package:oil/l10n/gen/app_localizations.dart';
+
+import '../../support/pump_app.dart';
 
 GoRouter _router() => GoRouter(
   initialLocation: '/0',
@@ -44,15 +43,7 @@ GoRouter _router() => GoRouter(
 Future<GoRouter> _pump(WidgetTester tester) async {
   final router = _router();
   addTearDown(router.dispose);
-  await tester.pumpWidget(
-    MaterialApp.router(
-      routerConfig: router,
-      theme: lightTheme,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocales.all,
-      locale: AppLocales.arabic,
-    ),
-  );
+  await tester.pumpWidget(testRouterApp(router));
   await tester.pumpAndSettle();
   return router;
 }

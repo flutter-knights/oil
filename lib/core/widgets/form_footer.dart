@@ -30,18 +30,17 @@ class FormFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final summary = leading;
     final secondary = secondaryLabel;
     final primary = CustomElevatedButton(
       onPressed: onPrimary,
       icon: primaryIcon,
       size: ButtonSize.xl,
       isLoading: isLoading,
-      width: summary == null ? double.infinity : null,
+      width: leading == null ? double.infinity : null,
       child: Text(primaryLabel),
     );
     final Widget content;
-    if (summary != null) {
+    if (leading != null) {
       content = LayoutBuilder(
         builder: (context, constraints) => Row(
           spacing: AppSpacing.s10,
@@ -49,7 +48,7 @@ class FormFooter extends StatelessWidget {
             Expanded(
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: FittedBox(fit: BoxFit.scaleDown, child: summary),
+                child: FittedBox(fit: BoxFit.scaleDown, child: leading),
               ),
             ),
             ConstrainedBox(

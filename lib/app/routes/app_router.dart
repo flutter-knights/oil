@@ -16,7 +16,7 @@ abstract final class AppRouter {
   static final router = create();
 
   static GoRouter create() => GoRouter(
-    navigatorKey: GlobalKey<NavigatorState>(debugLabel: 'root'),
+    navigatorKey: GlobalKey(debugLabel: 'root'),
     initialLocation: AppRoutes.homePath,
     debugLogDiagnostics: kDebugMode,
     errorPageBuilder: (context, state) => _page(state, const RouteErrorView()),
@@ -42,7 +42,7 @@ abstract final class AppRouter {
 
   static StatefulShellBranch _branch(String name, String path, Widget view) {
     return StatefulShellBranch(
-      navigatorKey: GlobalKey<NavigatorState>(debugLabel: name),
+      navigatorKey: GlobalKey(debugLabel: name),
       routes: [
         GoRoute(
           path: path,

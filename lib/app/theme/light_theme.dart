@@ -34,6 +34,8 @@ final ThemeData lightTheme = ThemeData(
     scrolledUnderElevation: 0,
     centerTitle: false,
     toolbarHeight: 58,
+    titleSpacing: AppSpacing.s16,
+    actionsPadding: const EdgeInsetsDirectional.only(end: AppSpacing.s16),
     titleTextStyle: TS.bold19.copyWith(color: AppColors.grey950),
     shape: Border(bottom: BorderSide(color: lightColorScheme.outlineVariant)),
   ),

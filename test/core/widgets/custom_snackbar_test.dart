@@ -1,24 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oil/app/theme/light_theme.dart';
-import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/widgets/custom_snackbar.dart';
-import 'package:oil/l10n/gen/app_localizations.dart';
 
 import '../../support/pump_app.dart';
 
-Widget _host(Locale locale, void Function(BuildContext context) onTap) {
-  return testApp(
-    Builder(
-      builder: (context) => TextButton(
-        onPressed: () => onTap(context),
-        child: const Text('احفظ'),
-      ),
-    ),
-    locale: locale,
-  );
-}
+Widget _host(Locale locale, void Function(BuildContext context) onTap) =>
+    launcherApp(onTap, label: 'احفظ', locale: locale);
 
 Future<void> _settle(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 3));
@@ -105,15 +93,7 @@ void main() {
           ],
         );
         addTearDown(router.dispose);
-        await tester.pumpWidget(
-          MaterialApp.router(
-            routerConfig: router,
-            locale: locale,
-            supportedLocales: AppLocales.all,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            theme: lightTheme,
-          ),
-        );
+        await tester.pumpWidget(testRouterApp(router, locale: locale));
 
         await tester.tap(find.text('احفظ'));
         await tester.pumpAndSettle();
