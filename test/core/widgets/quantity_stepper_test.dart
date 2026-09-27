@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/core/widgets/quantity_stepper.dart';
 
@@ -16,6 +17,7 @@ void main() {
         return testApp(
           StatefulBuilder(
             builder: (context, setState) => QuantityStepper(
+              semanticLabel: 'Castrol GTX',
               value: value,
               min: min,
               max: max,
@@ -54,12 +56,35 @@ void main() {
         );
       });
 
-      testWidgets('exposes increase and decrease actions', (tester) async {
+      testWidgets('the value reads in the page direction', (tester) async {
+        await tester.pumpWidget(stepper());
+
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.text('2 لتر'),
+        );
+        final digit = paragraph
+            .getBoxesForSelection(
+              const TextSelection(baseOffset: 0, extentOffset: 1),
+            )
+            .single;
+        final unit = paragraph
+            .getBoxesForSelection(
+              const TextSelection(baseOffset: 2, extentOffset: 5),
+            )
+            .first;
+        expect(
+          arabic ? digit.left > unit.right : digit.right < unit.left,
+          isTrue,
+        );
+      });
+
+      testWidgets('names the line and exposes its actions', (tester) async {
         await tester.pumpWidget(stepper());
 
         expect(
           tester.getSemantics(find.byType(QuantityStepper)),
           isSemantics(
+            label: 'Castrol GTX',
             value: '2 لتر',
             hasIncreaseAction: true,
             hasDecreaseAction: true,

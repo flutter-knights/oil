@@ -131,6 +131,7 @@ class _SnackBarState extends State<_SnackBar>
         child: FadeTransition(
           opacity: _controller,
           child: Semantics(
+            container: true,
             liveRegion: true,
             child: Material(
               color: widget.tone.colors.solid,

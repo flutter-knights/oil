@@ -76,7 +76,11 @@ numbering system, so no transliteration is needed. `AppFormat` pins an explicit
   U+200E so its sign stays on the left in RTL.
 - Wrap user or brand text inside a composed string in `AppFormat.isolate` — `Castrol GTX 20W-50`
   inside `… — 4 لتر` renders scrambled in RTL without it.
-- Numeric input goes through `DigitsInputFormatter` (`CustomNumericInput` does it); search goes
-  through `DigitsInputFormatter.normalizeDigits`. #2's no-transliteration rule covers output only.
+- Numeric input goes through `DigitsInputFormatter` (`CustomNumericInput` does it); search and
+  autocomplete go through `DigitsInputFormatter.normalizeDigits`. #2's no-transliteration rule
+  covers output only.
+- On input a comma groups thousands, exactly as `AppFormat` displays it; only `٫` and `.` mark
+  a decimal. Mapping `,` to a decimal point turns a typed `1,300` into `1.30`.
+- A numeric field lays out left-to-right, so a trailing `.` stays after the number in Arabic.
 - Counts use ICU plurals with all six Arabic categories (`=0`, `one`, `two`, `few`, `many`,
   `other`): "فاتورتين", "3 فواتير", "11 فاتورة".

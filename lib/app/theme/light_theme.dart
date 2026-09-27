@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_radii.dart';
 import 'app_spacing.dart';
+import 'app_tone.dart';
 import 'color_scheme.dart';
 import 'typography_styles.dart';
 
@@ -101,7 +102,7 @@ final ThemeData lightTheme = ThemeData(
     helperStyle: TS.regular11.copyWith(
       color: lightColorScheme.onSurfaceVariant,
     ),
-    errorStyle: TS.regular11.copyWith(color: lightColorScheme.error),
+    errorStyle: TS.regular11.copyWith(color: AppTone.danger.colors.color),
     prefixIconColor: lightColorScheme.onSurfaceVariant,
     suffixIconColor: lightColorScheme.onSurfaceVariant,
     border: _inputBorder(lightColorScheme.outline),

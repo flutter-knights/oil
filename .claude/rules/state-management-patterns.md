@@ -168,8 +168,8 @@ class ProductsCubit extends Cubit<ProductsState> {
 
   ProductsCubit(this._repository) : super(const ProductsLoading());
 
-  Future<void> watch() async {
-    await _subscription?.cancel();
+  void watch() {
+    final previous = _subscription;
     _subscription = _repository.watchActive().listen((result) {
       if (isClosed) return;
       emit(
@@ -179,6 +179,7 @@ class ProductsCubit extends Cubit<ProductsState> {
         ),
       );
     });
+    previous?.cancel();
   }
 
   @override
@@ -188,6 +189,10 @@ class ProductsCubit extends Cubit<ProductsState> {
   }
 }
 ```
+
+`watch()` swaps the subscription synchronously and cancels the old one afterwards. Awaiting the
+cancel first leaves a gap in which `close()` or a second `watch()` strands a live subscription
+that nothing ever cancels.
 
 ## Confirm-then-continue
 

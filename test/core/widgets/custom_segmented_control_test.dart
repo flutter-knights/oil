@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/core/widgets/custom_segmented_control.dart';
 
@@ -40,6 +41,15 @@ void main() {
 
         await tester.tap(find.text('كاش'));
         expect(picked, isEmpty);
+      });
+
+      testWidgets('a keyboard reaches and picks a segment', (tester) async {
+        final picked = <String>[];
+        await tester.pumpWidget(control(picked.add));
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        expect(picked, ['deferred']);
       });
 
       testWidgets('the first segment sits at the start', (tester) async {

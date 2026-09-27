@@ -27,8 +27,8 @@ abstract final class AppRouter {
           pageBuilder: (context, state) => _page(state, const GalleryView()),
         ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            MainNavScaffold(navigationShell: navigationShell),
+        pageBuilder: (context, state, navigationShell) =>
+            _page(state, MainNavScaffold(navigationShell: navigationShell)),
         branches: [
           _branch('home', AppRoutes.homePath, const HomeView()),
           _branch('sales', AppRoutes.salesPath, const SalesView()),

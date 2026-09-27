@@ -8,6 +8,7 @@ import '../utils/app_format.dart';
 import 'custom_icon_button.dart';
 
 class QuantityStepper extends StatelessWidget {
+  final String semanticLabel;
   final int value;
   final ValueChanged<int> onChanged;
   final int min;
@@ -16,6 +17,7 @@ class QuantityStepper extends StatelessWidget {
 
   const QuantityStepper({
     super.key,
+    required this.semanticLabel,
     required this.value,
     required this.onChanged,
     this.min = 0,
@@ -37,36 +39,35 @@ class QuantityStepper extends StatelessWidget {
     void increase() => onChanged(value + 1);
     return Semantics(
       container: true,
+      label: semanticLabel,
       value: _label(value),
       increasedValue: canIncrease ? _label(value + 1) : null,
       decreasedValue: canDecrease ? _label(value - 1) : null,
       onIncrease: canIncrease ? increase : null,
       onDecrease: canDecrease ? decrease : null,
-      child: Directionality(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         textDirection: TextDirection.ltr,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CustomIconButton(
-              icon: AppIcons.remove,
-              tooltip: context.l10n.decrease,
-              size: 28,
-              onTap: canDecrease ? decrease : null,
+        children: [
+          CustomIconButton(
+            icon: AppIcons.remove,
+            tooltip: context.l10n.decrease,
+            size: 28,
+            onTap: canDecrease ? decrease : null,
+          ),
+          ExcludeSemantics(
+            child: Text(
+              _label(value),
+              style: TS.semi14.copyWith(color: context.colorScheme.onSurface),
             ),
-            ExcludeSemantics(
-              child: Text(
-                _label(value),
-                style: TS.semi14.copyWith(color: context.colorScheme.onSurface),
-              ),
-            ),
-            CustomIconButton(
-              icon: AppIcons.add,
-              tooltip: context.l10n.increase,
-              size: 28,
-              onTap: canIncrease ? increase : null,
-            ),
-          ],
-        ),
+          ),
+          CustomIconButton(
+            icon: AppIcons.add,
+            tooltip: context.l10n.increase,
+            size: 28,
+            onTap: canIncrease ? increase : null,
+          ),
+        ],
       ),
     );
   }

@@ -67,7 +67,7 @@ class CustomSegmentedControl<T> extends StatelessWidget {
   }
 }
 
-class _Segment extends StatelessWidget {
+class _Segment extends StatefulWidget {
   final String label;
   final bool selected;
   final bool compact;
@@ -81,39 +81,63 @@ class _Segment extends StatelessWidget {
   });
 
   @override
+  State<_Segment> createState() => _SegmentState();
+}
+
+class _SegmentState extends State<_Segment> {
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
+    final onTap = widget.onTap;
+    final selected = widget.selected;
     return MergeSemantics(
       child: Semantics(
         button: true,
         selected: selected,
         inMutuallyExclusiveGroup: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.symmetric(
-              vertical: AppSpacing.s8,
+        child: FocusableActionDetector(
+          enabled: onTap != null,
+          mouseCursor: onTap == null
+              ? MouseCursor.defer
+              : SystemMouseCursors.click,
+          onShowFocusHighlight: (focused) => setState(() => _focused = focused),
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) => onTap?.call(),
             ),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              constraints: const BoxConstraints(minHeight: 32),
-              alignment: Alignment.center,
-              padding: compact
-                  ? const EdgeInsetsDirectional.symmetric(
-                      horizontal: AppSpacing.s16,
-                    )
-                  : null,
-              decoration: BoxDecoration(
-                color: selected ? scheme.primary : Colors.transparent,
-                borderRadius: BorderRadius.circular(AppRadii.segment),
+          },
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                vertical: AppSpacing.s8,
               ),
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TS.bold13.copyWith(
-                  color: selected ? scheme.onPrimary : scheme.onSurface,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                constraints: const BoxConstraints(minHeight: 32),
+                alignment: Alignment.center,
+                padding: widget.compact
+                    ? const EdgeInsetsDirectional.symmetric(
+                        horizontal: AppSpacing.s16,
+                      )
+                    : null,
+                decoration: BoxDecoration(
+                  color: selected ? scheme.primary : Colors.transparent,
+                  border: _focused
+                      ? Border.all(color: scheme.primary, width: 2)
+                      : null,
+                  borderRadius: BorderRadius.circular(AppRadii.segment),
+                ),
+                child: Text(
+                  widget.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TS.bold13.copyWith(
+                    color: selected ? scheme.onPrimary : scheme.onSurface,
+                  ),
                 ),
               ),
             ),

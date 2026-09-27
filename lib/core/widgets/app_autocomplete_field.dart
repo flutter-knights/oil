@@ -1,12 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../app/theme/app_radii.dart';
 import '../../app/theme/app_spacing.dart';
 import '../../app/theme/color_scheme.dart';
 import '../../app/theme/typography_styles.dart';
+import '../utils/digits_input_formatter.dart';
 import 'custom_text_input.dart';
+
+final _asciiDigits = TextInputFormatter.withFunction(
+  (_, value) =>
+      value.copyWith(text: DigitsInputFormatter.normalizeDigits(value.text)),
+);
 
 class AppAutocompleteField<T extends Object> extends StatefulWidget {
   final String label;
@@ -58,16 +65,15 @@ class _AppAutocompleteFieldState<T extends Object>
       displayStringForOption: widget.displayString,
       optionsBuilder: (value) => widget.optionsBuilder(value.text),
       onSelected: widget.onSelected,
-      fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) =>
-          CustomTextInput(
-            label: widget.label,
-            controller: controller,
-            focusNode: focusNode,
-            isRequired: widget.isRequired,
-            hint: widget.hint,
-            errorText: widget.errorText,
-            onSubmitted: (_) => onFieldSubmitted(),
-          ),
+      fieldViewBuilder: (context, controller, focusNode, _) => CustomTextInput(
+        label: widget.label,
+        controller: controller,
+        focusNode: focusNode,
+        isRequired: widget.isRequired,
+        hint: widget.hint,
+        errorText: widget.errorText,
+        inputFormatters: [_asciiDigits],
+      ),
       optionsViewBuilder: (context, onSelected, options) => _Options<T>(
         options: options,
         displayString: widget.displayString,

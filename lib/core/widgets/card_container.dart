@@ -17,6 +17,7 @@ class CardContainer extends StatelessWidget {
     return Card(
       margin: margin,
       clipBehavior: Clip.antiAlias,
+      semanticContainer: false,
       child: onTap == null
           ? child
           : MergeSemantics(

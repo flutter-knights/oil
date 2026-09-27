@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/app/theme/color_scheme.dart';
 import 'package:oil/core/widgets/custom_text_input.dart';
 
+import '../../support/contrast.dart';
 import '../../support/pump_app.dart';
 
 void main() {
@@ -49,6 +51,16 @@ void main() {
         expect(find.text('اسم العميل'), findsOneWidget);
         expect(find.text('*'), findsOneWidget);
         expect(find.text('أحمد'), findsOneWidget);
+      });
+
+      testWidgets('the required marker reads on the grey page', (tester) async {
+        await tester.pumpWidget(field(isRequired: true));
+
+        final marker = tester.widget<Text>(find.text('*'));
+        expect(
+          contrastRatio(marker.style!.color!, lightColorScheme.surface),
+          greaterThanOrEqualTo(4.5),
+        );
       });
 
       testWidgets('the label is spoken with the field', (tester) async {

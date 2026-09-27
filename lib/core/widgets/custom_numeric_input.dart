@@ -55,6 +55,10 @@ class CustomNumericInput extends StatelessWidget {
       enabled: enabled,
       onChanged: onChanged,
       textInputAction: textInputAction,
+      textDirection: TextDirection.ltr,
+      textAlign: Directionality.of(context) == TextDirection.rtl
+          ? TextAlign.right
+          : TextAlign.left,
       keyboardType: TextInputType.numberWithOptions(decimal: allowDecimal),
       inputFormatters: [DigitsInputFormatter(decimal: allowDecimal)],
       prefix: start == null ? null : Text(start),

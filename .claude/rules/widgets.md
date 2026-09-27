@@ -26,15 +26,15 @@ a raw `FilledButton`, `OutlinedButton`, `TextButton`, `IconButton`, `TextField`,
 - **CustomIconButton** — every icon-only button, tooltip required (`icon, onTap, tooltip, style: soft|filled|neutral|outlined|plain, tone, size`)
 
 ### Inputs
-- **CustomTextInput** (`label, controller, isRequired, isOptional, hint, helper, errorText, validator, keyboardType, prefix, suffix, textDirection, onChanged, onSubmitted, focusNode, textInputAction`)
-- **CustomNumericInput** — normalises Arabic-Indic digits (`label, controller, allowDecimal, prefix, suffix, suffixIcon, …`)
+- **CustomTextInput** (`label, controller, isRequired, isOptional, hint, helper, errorText, validator, keyboardType, prefix, suffix, textDirection, textAlign, onChanged, onSubmitted, focusNode, textInputAction`)
+- **CustomNumericInput** — normalises Arabic-Indic digits; a comma groups thousands, never a decimal point; the number lays out left-to-right, aligned to the start (`label, controller, allowDecimal, prefix, suffix, suffixIcon, …`)
 - **AppSearchBar** — owns the debounce (`onChanged, hintText, debounce`)
-- **AppAutocompleteField<T>** (`label, controller, optionsBuilder, displayString, onSelected, isRequired, hint, errorText`)
-- **CustomSegmentedControl<T>** (`selected, segments, onSegmentChanged, compact`)
-- **QuantityStepper** — always left-to-right (`value, onChanged, min, max, unit`)
+- **AppAutocompleteField<T>** — normalises digits; Done keeps the typed text, only a tap picks an option (`label, controller, optionsBuilder, displayString, onSelected, isRequired, hint, errorText`)
+- **CustomSegmentedControl<T>** — keyboard-focusable (`selected, segments, onSegmentChanged, compact`)
+- **QuantityStepper** — buttons always left-to-right, the value in the page direction; `semanticLabel` names the line it changes (`semanticLabel, value, onChanged, min, max, unit`)
 
 ### Surfaces and data
-- **CardContainer** (`child, margin, onTap`) · **SectionCard** (`child, padding`) · **SectionHeader** (`title, badge, trailing`) · **DividedList** (`children`)
+- **CardContainer** — not a semantics container, so its rows stay separate stops (`child, margin, onTap`) · **SectionCard** (`child, padding`) · **SectionHeader** (`title, badge, trailing`) · **DividedList** (`children`)
 - **AppListTile** (`title, subtitle, meta, leading, trailing, onTap`)
 - **CustomBadge** (`text, tone, solid, icon`)
 - **MoneyText** (`amount, size: sm|md|lg|xl|xxl, tone, inlineStyle, symbol`)
@@ -42,8 +42,8 @@ a raw `FilledButton`, `OutlinedButton`, `TextButton`, `IconButton`, `TextField`,
 - **CalloutPanel** (`tone, title, icon, body, child, actions`)
 
 ### Feedback
-- **showAppBottomSheet · AppBottomSheet · SheetHeader · SheetDragHandle** — root navigator (`title, subtitle, icon, tone, headerAction, showClose, footer, child`)
-- **CustomSnackBar.showSuccess · showError** (`message, duration`)
+- **showAppBottomSheet · AppBottomSheet · SheetHeader · SheetDragHandle** — root navigator, below the status bar (`title, subtitle, icon, tone, headerAction, showClose, footer, child`)
+- **CustomSnackBar.showSuccess · showError** — its own live-region node (`message, duration`)
 - **CustomErrorView** (`message, onRetry, icon`) · **CustomEmptyView** (`title, message, icon, action`) · **ScrollableCenter** (`child, padding`)
 
 The debug-only gallery (Settings → "معرض المكونات", or `/gallery`) shows every one of them in
@@ -64,6 +64,10 @@ both languages.
 - Heights are minimums (`BoxConstraints(minHeight:)`), so text scaling grows a control.
 - Values that can outgrow their box (money in tiles and footers) sit in
   `FittedBox(fit: BoxFit.scaleDown)`.
+- A label beside a control sits in a `Wrap` with `WrapAlignment.spaceBetween`, so large text
+  moves the control to its own line instead of breaking the label mid-word.
+- A tappable element built without a Material button is still reachable with Tab and fires on
+  Enter: wrap it in `FocusableActionDetector` with an `ActivateIntent` action.
 
 ## Tone meanings
 

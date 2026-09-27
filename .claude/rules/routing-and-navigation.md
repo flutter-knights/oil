@@ -30,7 +30,8 @@ GoRoute(
 )
 ```
 
-`test/app/routes/app_router_test.dart` pins this.
+The `StatefulShellRoute` uses `pageBuilder` too; with `builder:` the shell never animates out
+when a root flow is pushed over it. `test/app/routes/app_router_test.dart` pins both.
 
 ## Paths
 

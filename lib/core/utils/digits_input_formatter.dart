@@ -21,10 +21,8 @@ class DigitsInputFormatter extends TextInputFormatter {
   }
 
   String _normalize(String input) {
-    final digits = normalizeDigits(
-      input,
-    ).replaceAll('٬', '').replaceAll(' ', '');
-    return decimal ? digits.replaceAll('٫', '.').replaceAll(',', '.') : digits;
+    final digits = normalizeDigits(input).replaceAll(RegExp('[٬, ]'), '');
+    return decimal ? digits.replaceAll('٫', '.') : digits;
   }
 
   RegExp get _pattern =>

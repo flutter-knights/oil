@@ -30,6 +30,7 @@ class CustomTextInput extends StatelessWidget {
   final TextInputAction? textInputAction;
   final FocusNode? focusNode;
   final TextDirection? textDirection;
+  final TextAlign textAlign;
 
   const CustomTextInput({
     super.key,
@@ -54,6 +55,7 @@ class CustomTextInput extends StatelessWidget {
     this.textInputAction,
     this.focusNode,
     this.textDirection,
+    this.textAlign = TextAlign.start,
   });
 
   @override
@@ -81,7 +83,12 @@ class CustomTextInput extends StatelessWidget {
                   ),
                 ),
                 if (isRequired)
-                  Text('*', style: TS.medium12.copyWith(color: scheme.error)),
+                  Text(
+                    '*',
+                    style: TS.medium12.copyWith(
+                      color: AppTone.danger.colors.color,
+                    ),
+                  ),
                 if (isOptional)
                   CustomBadge(text: l10n.optional, tone: AppTone.neutral),
               ],
@@ -94,6 +101,7 @@ class CustomTextInput extends StatelessWidget {
             keyboardType: keyboardType,
             textInputAction: textInputAction,
             textDirection: textDirection,
+            textAlign: textAlign,
             obscureText: obscureText,
             autocorrect: !obscureText,
             enableSuggestions: !obscureText,

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:oil/app/theme/light_theme.dart';
+import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/widgets/custom_snackbar.dart';
+import 'package:oil/l10n/gen/app_localizations.dart';
 
 import '../../support/pump_app.dart';
 
@@ -81,23 +85,41 @@ void main() {
         expect(find.text('تم'), findsNothing);
       });
 
-      testWidgets('is announced as a live region', (tester) async {
+      testWidgets('is announced as its own live region under a router', (
+        tester,
+      ) async {
+        final router = GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (context, state) => Scaffold(
+                body: Center(
+                  child: TextButton(
+                    onPressed: () =>
+                        CustomSnackBar.showSuccess(context, message: 'تم'),
+                    child: const Text('احفظ'),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
         await tester.pumpWidget(
-          _host(
-            locale,
-            (context) => CustomSnackBar.showSuccess(context, message: 'تم'),
+          MaterialApp.router(
+            routerConfig: router,
+            locale: locale,
+            supportedLocales: AppLocales.all,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            theme: lightTheme,
           ),
         );
 
         await tester.tap(find.text('احفظ'));
         await tester.pumpAndSettle();
-        expect(
-          find.byWidgetPredicate(
-            (widget) =>
-                widget is Semantics && widget.properties.liveRegion == true,
-          ),
-          findsOneWidget,
-        );
+        final node = tester.getSemantics(find.text('تم'));
+        expect(node, isSemantics(label: 'تم', isLiveRegion: true));
+        expect(node.rect.height, lessThan(100));
 
         await _settle(tester);
       });

@@ -31,9 +31,13 @@ void main() {
     expect(_type(integer, '1 500').text, '1500');
   });
 
-  test('the Arabic decimal separator and a comma mean a decimal point', () {
+  test('the Arabic decimal separator means a decimal point', () {
     expect(_type(decimal, '١٫٥').text, '1.5');
-    expect(_type(decimal, '1,5').text, '1.5');
+  });
+
+  test('a comma groups thousands, the way AppFormat shows amounts', () {
+    expect(_type(decimal, '1,300').text, '1300');
+    expect(_type(integer, '12,400').text, '12400');
   });
 
   test('an edit that is not a number is rejected', () {

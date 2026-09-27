@@ -4,6 +4,8 @@ import 'package:oil/app/theme/app_colors.dart';
 import 'package:oil/app/theme/color_scheme.dart';
 import 'package:oil/app/theme/light_theme.dart';
 
+import '../../support/contrast.dart';
+
 void main() {
   test('carries the design colour scheme', () {
     expect(lightTheme.colorScheme.primary, AppColors.blue600);
@@ -98,6 +100,16 @@ void main() {
     expect(
       lightTheme.textButtonTheme.style!.foregroundColor!.resolve({}),
       AppColors.blue700,
+    );
+  });
+
+  test('field error text reads on the grey page', () {
+    expect(
+      contrastRatio(
+        lightTheme.inputDecorationTheme.errorStyle!.color!,
+        lightColorScheme.surface,
+      ),
+      greaterThanOrEqualTo(4.5),
     );
   });
 

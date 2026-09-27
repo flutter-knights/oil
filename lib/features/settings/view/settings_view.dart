@@ -28,15 +28,16 @@ class SettingsView extends StatelessWidget {
         padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
         children: [
           SectionCard(
-            child: Row(
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               spacing: AppSpacing.s12,
+              runSpacing: AppSpacing.s8,
               children: [
-                Expanded(
-                  child: Text(
-                    l10n.settingsLanguage,
-                    style: TS.semi14.copyWith(
-                      color: context.colorScheme.onSurface,
-                    ),
+                Text(
+                  l10n.settingsLanguage,
+                  style: TS.semi14.copyWith(
+                    color: context.colorScheme.onSurface,
                   ),
                 ),
                 CustomSegmentedControl<Locale>(

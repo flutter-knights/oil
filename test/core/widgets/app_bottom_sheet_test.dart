@@ -109,4 +109,38 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('a tall sheet stays below the status bar', (tester) async {
+    tester.view.padding = const FakeViewPadding(top: 141);
+    tester.view.viewPadding = const FakeViewPadding(top: 141);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      testApp(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showAppBottomSheet<void>(
+              context: context,
+              builder: (_) => AppBottomSheet(
+                title: 'ورقة',
+                child: Column(
+                  children: [
+                    for (var row = 0; row < 40; row++)
+                      SizedBox(height: 48, child: Text('$row')),
+                  ],
+                ),
+              ),
+            ),
+            child: const Text('افتح'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('افتح'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.byType(SheetDragHandle)).dy,
+      greaterThanOrEqualTo(141 / tester.view.devicePixelRatio),
+    );
+  });
 }

@@ -397,6 +397,7 @@ class _GalleryBodyState extends State<_GalleryBody> {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: QuantityStepper(
+                  semanticLabel: 'Castrol GTX 20W-50',
                   value: _quantity,
                   min: 1,
                   unit: 'لتر',

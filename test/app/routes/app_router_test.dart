@@ -7,6 +7,7 @@ import 'package:oil/app/routes/app_router.dart';
 import 'package:oil/app/routes/app_routes.dart';
 import 'package:oil/app/routes/route_error_view.dart';
 import 'package:oil/app/theme/light_theme.dart';
+import 'package:oil/app/widgets/main_nav_scaffold.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/presentation/manager/locale/locale_cubit.dart';
@@ -83,6 +84,10 @@ void main() {
 
     expect(
       ModalRoute.of(tester.element(find.byType(HomeView)))!.settings,
+      isA<MaterialPage<void>>(),
+    );
+    expect(
+      ModalRoute.of(tester.element(find.byType(MainNavScaffold)))!.settings,
       isA<MaterialPage<void>>(),
     );
   });

@@ -48,6 +48,33 @@ void main() {
         expect(controller.text, 'Mobil 1');
       });
 
+      testWidgets('Done keeps what was typed', (tester) async {
+        String? picked;
+        await tester.pumpWidget(field((brand) => picked = brand));
+
+        await tester.enterText(find.byType(TextField), 'Mob');
+        await tester.pumpAndSettle();
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpAndSettle();
+        expect(controller.text, 'Mob');
+        expect(picked, isNull);
+      });
+
+      testWidgets('Arabic-Indic digits match Latin options', (tester) async {
+        await tester.pumpWidget(field((_) {}));
+
+        await tester.enterText(find.byType(TextField), 'Mobil ١');
+        await tester.pumpAndSettle();
+        expect(controller.text, 'Mobil 1');
+        expect(
+          find.descendant(
+            of: find.byType(InkWell),
+            matching: find.text('Mobil 1'),
+          ),
+          findsOneWidget,
+        );
+      });
+
       testWidgets('options open below the field, as wide as it', (
         tester,
       ) async {
