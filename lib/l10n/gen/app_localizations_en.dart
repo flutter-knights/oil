@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Sheikh Oil Shop';
+  String get appTitle => 'El Ganzory Oil Shop';
 
   @override
   String get navHome => 'Home';

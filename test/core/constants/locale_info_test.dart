@@ -30,7 +30,7 @@ void main() {
 
     expect(context.locale, 'ar');
     expect(context.isArabic, isTrue);
-    expect(context.l10n.appTitle, 'محل الشيخ للزيوت');
+    expect(context.l10n.appTitle, 'محل الجنزوري للزيوت');
   });
 
   testWidgets('reads English from the ambient locale', (tester) async {
@@ -38,6 +38,6 @@ void main() {
 
     expect(context.locale, 'en');
     expect(context.isArabic, isFalse);
-    expect(context.l10n.appTitle, 'Sheikh Oil Shop');
+    expect(context.l10n.appTitle, 'El Ganzory Oil Shop');
   });
 }

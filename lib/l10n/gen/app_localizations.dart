@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Application title shown in the OS task switcher
   ///
   /// In ar, this message translates to:
-  /// **'محل الشيخ للزيوت'**
+  /// **'محل الجنزوري للزيوت'**
   String get appTitle;
 
   /// Bottom navigation label for the home tab
