@@ -1,6 +1,6 @@
 {
   "@@locale": "ar",
-  "appTitle": "محل الشيخ للزيوت",
+  "appTitle": "محل الجنزوري للزيوت",
   "@appTitle": { "description": "Application title shown in the OS task switcher" },
   "navHome": "الرئيسية",
   "@navHome": { "description": "Bottom navigation label for the home tab" },
