@@ -11,7 +11,9 @@ import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/app_list_tile.dart';
 import '../../core/widgets/app_search_bar.dart';
 import '../../core/widgets/callout_panel.dart';
+import '../../core/widgets/card_container.dart';
 import '../../core/widgets/custom_badge.dart';
+import '../../core/widgets/custom_bottom_nav_bar.dart';
 import '../../core/widgets/custom_elevated_button.dart';
 import '../../core/widgets/custom_empty_view.dart';
 import '../../core/widgets/custom_error_view.dart';
@@ -26,6 +28,7 @@ import '../../core/widgets/form_footer.dart';
 import '../../core/widgets/metric_tile.dart';
 import '../../core/widgets/money_text.dart';
 import '../../core/widgets/quantity_stepper.dart';
+import '../../core/widgets/scrollable_center.dart';
 import '../../core/widgets/section_card.dart';
 import '../../core/widgets/section_header.dart';
 import '../theme/app_icons.dart';
@@ -82,6 +85,7 @@ class _GalleryBodyState extends State<_GalleryBody> {
   final _brand = TextEditingController();
   String _payment = 'cash';
   int _quantity = 2;
+  int _navIndex = 0;
 
   @override
   void dispose() {
@@ -439,6 +443,45 @@ class _GalleryBodyState extends State<_GalleryBody> {
               ),
               CustomErrorView(message: l10n.genericError, onRetry: () {}),
               CustomEmptyView(title: l10n.emptyTitle),
+            ],
+          ),
+          _Section(
+            title: 'Containers',
+            children: [
+              CardContainer(
+                onTap: () {},
+                child: const Padding(
+                  padding: EdgeInsetsDirectional.all(AppSpacing.s14),
+                  child: Text('CardContainer · بيتاخد عليه tap'),
+                ),
+              ),
+              const CardContainer(
+                child: Padding(
+                  padding: EdgeInsetsDirectional.all(AppSpacing.s14),
+                  child: Text('CardContainer · من غير tap'),
+                ),
+              ),
+              SizedBox(
+                height: 140,
+                child: CardContainer(
+                  child: ScrollableCenter(
+                    padding: const EdgeInsetsDirectional.all(AppSpacing.s14),
+                    child: CustomEmptyView(title: l10n.emptyTitle),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          _Section(
+            title: 'Navigation',
+            children: [
+              CardContainer(
+                child: CustomBottomNavBar(
+                  currentIndex: _navIndex,
+                  onDestinationTap: (index) =>
+                      setState(() => _navIndex = index),
+                ),
+              ),
             ],
           ),
           _Section(
