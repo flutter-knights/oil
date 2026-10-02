@@ -15,6 +15,7 @@ abstract final class TypographyStyles {
   static final TextStyle bold14 = _cairo(14, FontWeight.w700, 1.50);
   static final TextStyle bold13 = _cairo(13, FontWeight.w700, 1.54);
 
+  static final TextStyle semi15 = _cairo(15, FontWeight.w600, 1.60);
   static final TextStyle semi14 = _cairo(14, FontWeight.w600, 1.50);
   static final TextStyle semi12 = _cairo(12, FontWeight.w600, 1.50);
   static final TextStyle semi11 = _cairo(11, FontWeight.w600, 1.45);

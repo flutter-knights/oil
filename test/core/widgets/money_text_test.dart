@@ -66,6 +66,33 @@ void main() {
     });
   }
 
+  group('suffix pairing matches the Figma money frames', () {
+    final expected = {
+      MoneySize.md: (22.0, FontWeight.w700, 11.0, FontWeight.w600),
+      MoneySize.lg: (24.0, FontWeight.w700, 12.0, FontWeight.w600),
+      MoneySize.xl: (28.0, FontWeight.w700, 14.0, FontWeight.w600),
+      MoneySize.xxl: (30.0, FontWeight.w700, 15.0, FontWeight.w600),
+    };
+
+    expected.forEach((size, pair) {
+      final (amountSize, amountWeight, symbolSize, symbolWeight) = pair;
+
+      testWidgets('$size is $amountSize over $symbolSize', (tester) async {
+        await tester.pumpWidget(
+          testApp(MoneyText(const Money.pounds(1300), size: size)),
+        );
+
+        final amount = tester.widget<Text>(find.text('1,300')).style!;
+        final currency = tester.widget<Text>(find.text('ج.م')).style!;
+
+        expect(amount.fontSize, amountSize);
+        expect(amount.fontWeight, amountWeight);
+        expect(currency.fontSize, symbolSize);
+        expect(currency.fontWeight, symbolWeight);
+      });
+    });
+  });
+
   testWidgets('a tone colours the amount', (tester) async {
     await tester.pumpWidget(
       testApp(const MoneyText(Money.pounds(4850), tone: AppTone.danger)),

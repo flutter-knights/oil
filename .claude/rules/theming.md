@@ -85,7 +85,12 @@ abstract final class TypographyStyles {
   want. This is deliberate: it makes every text style greppable and stops a widget inheriting a
   size nobody chose for it.
 
-The widget kit added `bold30`, `bold28`, `bold24`, `bold14` and `regular13` — 19 styles.
+The widget kit added `bold30`, `bold28`, `bold24`, `bold14` and `regular13`; `semi15` arrived
+with the verified money pairings — 20 styles.
+
+The money frames pair an amount with a currency suffix at roughly half its size, always
+SemiBold: 22/11, 24/12, 28/14, 30/15. Verified against Figma nodes `2067:41`, `2067:200`,
+`2067:414` and `2067:514`; `test/core/widgets/money_text_test.dart` pins all four.
 
 ## Fonts
 

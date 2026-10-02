@@ -28,10 +28,10 @@ class MoneyText extends StatelessWidget {
 
   static (TextStyle, TextStyle) _styles(MoneySize size) => switch (size) {
     MoneySize.sm => (TS.bold15, TS.regular11),
-    MoneySize.md => (TS.bold22, TS.medium12),
-    MoneySize.lg => (TS.bold24, TS.regular13),
-    MoneySize.xl => (TS.bold28, TS.medium14),
-    MoneySize.xxl => (TS.bold30, TS.medium14),
+    MoneySize.md => (TS.bold22, TS.semi11),
+    MoneySize.lg => (TS.bold24, TS.semi12),
+    MoneySize.xl => (TS.bold28, TS.semi14),
+    MoneySize.xxl => (TS.bold30, TS.semi15),
   };
 
   @override
