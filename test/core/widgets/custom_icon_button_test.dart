@@ -94,4 +94,34 @@ void main() {
       isNull,
     );
   });
+
+  for (final (style, fill) in [
+    (CustomIconButtonStyle.soft, AppColors.blue100),
+    (CustomIconButtonStyle.neutral, AppColors.grey050),
+  ]) {
+    testWidgets(
+      'a disabled ${style.name} tile keeps its fill and greys its icon',
+      (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            CustomIconButton(
+              icon: AppIcons.forward,
+              tooltip: 'next',
+              style: style,
+              onTap: null,
+            ),
+          ),
+        );
+
+        expect(tester.widget<Material>(_surface()).color, fill);
+        final glyph = tester.widget<RichText>(
+          find.descendant(
+            of: find.byType(Icon),
+            matching: find.byType(RichText),
+          ),
+        );
+        expect(glyph.text.style!.color, AppColors.grey400);
+      },
+    );
+  }
 }

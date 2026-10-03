@@ -27,6 +27,13 @@ class CustomIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
     final colors = tone.colors;
+    final background = switch (style) {
+      CustomIconButtonStyle.soft => colors.container,
+      CustomIconButtonStyle.filled => colors.solid,
+      CustomIconButtonStyle.neutral => scheme.surface,
+      CustomIconButtonStyle.outlined => scheme.surfaceContainer,
+      CustomIconButtonStyle.plain => Colors.transparent,
+    };
     return IconButton(
       onPressed: onTap,
       tooltip: tooltip,
@@ -40,13 +47,8 @@ class CustomIconButton extends StatelessWidget {
             : style == CustomIconButtonStyle.outlined
             ? 20
             : 18,
-        backgroundColor: switch (style) {
-          CustomIconButtonStyle.soft => colors.container,
-          CustomIconButtonStyle.filled => colors.solid,
-          CustomIconButtonStyle.neutral => scheme.surface,
-          CustomIconButtonStyle.outlined => scheme.surfaceContainer,
-          CustomIconButtonStyle.plain => Colors.transparent,
-        },
+        backgroundColor: background,
+        disabledBackgroundColor: background,
         foregroundColor: switch (style) {
           CustomIconButtonStyle.soft => colors.onContainer,
           CustomIconButtonStyle.filled => colors.onSolid,
@@ -54,6 +56,7 @@ class CustomIconButton extends StatelessWidget {
           CustomIconButtonStyle.outlined => scheme.onSurface,
           CustomIconButtonStyle.plain => scheme.onSurfaceVariant,
         },
+        disabledForegroundColor: scheme.outline,
         side: style == CustomIconButtonStyle.outlined
             ? BorderSide(color: scheme.outline)
             : null,
