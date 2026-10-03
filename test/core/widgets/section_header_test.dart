@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/app/theme/app_tone.dart';
 import 'package:oil/core/widgets/custom_badge.dart';
+import 'package:oil/core/widgets/custom_segmented_control.dart';
 import 'package:oil/core/widgets/section_header.dart';
 
 import '../../support/pump_app.dart';
 
 void main() {
+  setUpAll(loadAppFonts);
+
   for (final locale in testLocales) {
     group(locale.languageCode, () {
       testWidgets('the title is a semantic header', (tester) async {
@@ -20,7 +24,7 @@ void main() {
         );
       });
 
-      testWidgets('a long title ellipsizes beside a badge and an action', (
+      testWidgets('a long title ellipsizes and keeps its badge and action', (
         tester,
       ) async {
         await tester.pumpWidget(
@@ -43,6 +47,38 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.text('3'), findsOneWidget);
         expect(find.text('عرض الكل'), findsOneWidget);
+      });
+
+      testWidgets('large text moves a trailing control below the title', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          testApp(
+            SizedBox(
+              width: 260,
+              child: SectionHeader(
+                title: 'طريقة الدفع',
+                trailing: CustomSegmentedControl(
+                  compact: true,
+                  selected: 'cash',
+                  segments: const [('cash', 'كاش'), ('deferred', 'آجل')],
+                  onSegmentChanged: (_) {},
+                ),
+              ),
+            ),
+            locale: locale,
+            textScale: 2,
+          ),
+        );
+
+        final title = tester.renderObject<RenderParagraph>(
+          find.text('طريقة الدفع'),
+        );
+        expect(title.didExceedMaxLines, isFalse);
+        expect(
+          tester.getTopLeft(find.byType(CustomSegmentedControl<String>)).dy,
+          greaterThan(tester.getBottomLeft(find.text('طريقة الدفع')).dy),
+        );
       });
     });
   }

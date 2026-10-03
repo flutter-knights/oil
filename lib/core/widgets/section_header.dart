@@ -18,31 +18,32 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final end = trailing;
+    final heading = Row(
+      mainAxisSize: end == null ? MainAxisSize.max : MainAxisSize.min,
+      spacing: AppSpacing.s6,
       children: [
-        Expanded(
-          child: Row(
-            spacing: AppSpacing.s6,
-            children: [
-              Flexible(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TS.bold15.copyWith(
-                      color: context.colorScheme.onSurface,
-                    ),
-                  ),
-                ),
-              ),
-              ?badge,
-            ],
+        Flexible(
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TS.bold15.copyWith(color: context.colorScheme.onSurface),
+            ),
           ),
         ),
-        ?trailing,
+        ?badge,
       ],
+    );
+    if (end == null) return heading;
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpacing.s8,
+      runSpacing: AppSpacing.s4,
+      children: [heading, end],
     );
   }
 }
