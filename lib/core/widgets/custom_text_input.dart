@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../app/theme/app_spacing.dart';
-import '../../app/theme/app_tone.dart';
 import '../../app/theme/color_scheme.dart';
 import '../../app/theme/typography_styles.dart';
-import '../constants/locale_info.dart';
-import 'custom_badge.dart';
+import 'field_label.dart';
 
 class CustomTextInput extends StatelessWidget {
   final String label;
@@ -59,7 +57,6 @@ class CustomTextInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
-    final l10n = context.l10n;
     final start = prefix;
     final end = suffix;
     return MergeSemantics(
@@ -68,29 +65,10 @@ class CustomTextInput extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.s4,
         children: [
-          Semantics(
-            label: isRequired ? '$label, ${l10n.fieldRequired}' : label,
-            excludeSemantics: true,
-            child: Row(
-              spacing: AppSpacing.s4,
-              children: [
-                Flexible(
-                  child: Text(
-                    label,
-                    style: TS.medium12.copyWith(color: scheme.onSurfaceVariant),
-                  ),
-                ),
-                if (isRequired)
-                  Text(
-                    '*',
-                    style: TS.medium12.copyWith(
-                      color: AppTone.danger.colors.color,
-                    ),
-                  ),
-                if (isOptional)
-                  CustomBadge(text: l10n.optional, tone: AppTone.neutral),
-              ],
-            ),
+          FieldLabel(
+            label: label,
+            isRequired: isRequired,
+            isOptional: isOptional,
           ),
           TextFormField(
             controller: controller,
