@@ -32,4 +32,27 @@ void main() {
 
     expect(tester.getSemantics(find.text('Row one')).label, 'Row one');
   });
+
+  testWidgets('a header sits above the rows with no divider under it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        const SizedBox(
+          width: 328,
+          child: DividedList(
+            header: Text('قرب يخلص'),
+            children: [Text('أ'), Text('ب')],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(Divider), findsOneWidget);
+    final header = tester.getBottomLeft(find.text('قرب يخلص')).dy;
+    final divider = tester.getTopLeft(find.byType(Divider)).dy;
+    final first = tester.getTopLeft(find.text('أ')).dy;
+    expect(header, lessThanOrEqualTo(first));
+    expect(first, lessThan(divider));
+  });
 }
