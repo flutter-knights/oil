@@ -13,6 +13,7 @@ import '../../core/widgets/app_scaffold.dart';
 import '../../core/widgets/app_search_bar.dart';
 import '../../core/widgets/callout_panel.dart';
 import '../../core/widgets/card_container.dart';
+import '../../core/widgets/choice_chips.dart';
 import '../../core/widgets/custom_badge.dart';
 import '../../core/widgets/custom_bottom_nav_bar.dart';
 import '../../core/widgets/custom_elevated_button.dart';
@@ -24,6 +25,7 @@ import '../../core/widgets/custom_segmented_control.dart';
 import '../../core/widgets/custom_snackbar.dart';
 import '../../core/widgets/custom_text_input.dart';
 import '../../core/widgets/divided_list.dart';
+import '../../core/widgets/field_label.dart';
 import '../../core/widgets/form_footer.dart';
 import '../../core/widgets/metric_tile.dart';
 import '../../core/widgets/money_text.dart';
@@ -31,6 +33,7 @@ import '../../core/widgets/quantity_stepper.dart';
 import '../../core/widgets/scrollable_center.dart';
 import '../../core/widgets/section_card.dart';
 import '../../core/widgets/section_header.dart';
+import '../../core/widgets/summary_row.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_tone.dart';
@@ -83,8 +86,11 @@ class _GalleryBodyState extends State<_GalleryBody> {
   final _phone = TextEditingController();
   final _price = TextEditingController(text: '950');
   final _brand = TextEditingController();
+  final _picker = TextEditingController();
   String _payment = 'cash';
+  String _unit = 'whole';
   int _quantity = 2;
+  int? _amount = 1000;
   int _navIndex = 0;
 
   @override
@@ -94,6 +100,7 @@ class _GalleryBodyState extends State<_GalleryBody> {
     _phone.dispose();
     _price.dispose();
     _brand.dispose();
+    _picker.dispose();
     super.dispose();
   }
 
@@ -188,6 +195,12 @@ class _GalleryBodyState extends State<_GalleryBody> {
                       style: style,
                       onTap: () {},
                     ),
+                  const CustomIconButton(
+                    icon: AppIcons.forward,
+                    tooltip: 'disabled',
+                    style: CustomIconButtonStyle.neutral,
+                    onTap: null,
+                  ),
                 ],
               ),
             ],
@@ -218,6 +231,16 @@ class _GalleryBodyState extends State<_GalleryBody> {
                 tone: AppTone.danger,
               ),
               MoneyText(const Money(319050), inlineStyle: TS.bold13),
+              const SummaryRow(
+                label: 'إجمالي الصنف',
+                amount: Money.pounds(1800),
+                badge: CustomBadge(text: 'وفّر 100', tone: AppTone.success),
+              ),
+              const SummaryRow(
+                label: 'المتبقي عليه بعد الدفعة',
+                amount: Money.pounds(300),
+                tone: AppTone.danger,
+              ),
             ],
           ),
           const _Section(
@@ -279,8 +302,8 @@ class _GalleryBodyState extends State<_GalleryBody> {
           _Section(
             title: 'Cards and lists',
             children: [
-              SectionCard(
-                child: SectionHeader(
+              DividedList(
+                header: SectionHeader(
                   title: 'قرب يخلص',
                   badge: const CustomBadge(text: '3', tone: AppTone.danger),
                   trailing: CustomElevatedButton(
@@ -290,18 +313,31 @@ class _GalleryBodyState extends State<_GalleryBody> {
                     child: const Text('عرض الكل'),
                   ),
                 ),
-              ),
-              DividedList(
                 children: [
                   AppListTile(
                     title: '${AppFormat.isolate('Castrol GTX 20W-50')} — 4 لتر',
-                    subtitle: '0 جركن مقفول · سالب 2 لتر سايب',
+                    meta: Text(
+                      '0 جركن مقفول · سالب 2 لتر سايب',
+                      style: TS.regular12.copyWith(
+                        color: AppTone.danger.colors.color,
+                      ),
+                    ),
                     trailing: const CustomBadge(
                       text: 'بالسالب',
                       tone: AppTone.danger,
                       solid: true,
                     ),
                   ),
+                  const AppListTile(
+                    title: 'محمد فتحي',
+                    subtitle: 'فاتورة 1065 · 3:40 م',
+                    badge: CustomBadge(text: 'آجل جزئي', tone: AppTone.warning),
+                    meta: MoneyText(Money.pounds(3090), size: MoneySize.sm),
+                  ),
+                ],
+              ),
+              DividedList(
+                children: [
                   AppListTile(
                     title: 'محمود عبد الله',
                     subtitle: '01122334455 · 1 فاتورة',
@@ -393,20 +429,73 @@ class _GalleryBodyState extends State<_GalleryBody> {
                 displayString: (brand) => brand,
                 onSelected: (_) {},
               ),
-              CustomSegmentedControl(
-                selected: _payment,
-                segments: const [('cash', 'كاش'), ('deferred', 'آجل')],
-                onSegmentChanged: (value) => setState(() => _payment = value),
+              AppAutocompleteField(
+                label: 'الصنف',
+                controller: _picker,
+                isRequired: true,
+                prefix: const Icon(AppIcons.search),
+                helper: 'متاح: 12 جركن · 2.5 لتر سايب',
+                optionsBuilder: (query) => const [
+                  'Mobil Super 5W-30 — 4 لتر',
+                  'Castrol GTX 20W-50 — 4 لتر',
+                ].where((name) => AppAutocompleteField.matches(name, query)),
+                displayString: (name) => name,
+                onSelected: (_) {},
               ),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: QuantityStepper(
-                  semanticLabel: 'Castrol GTX 20W-50',
-                  value: _quantity,
-                  min: 1,
-                  unit: 'لتر',
-                  onChanged: (value) => setState(() => _quantity = value),
+              ChoiceChips(
+                options: const [
+                  (1300, 'كل المتبقي · 1,300'),
+                  (500, '500'),
+                  (1000, '1,000'),
+                ],
+                selected: _amount,
+                onSelected: (value) => setState(() => _amount = value),
+              ),
+              ChoiceChips(
+                label: 'اتكتب قبل كده',
+                options: const [
+                  ('tea', 'شاي وقهوة'),
+                  ('transport', 'مواصلات بضاعة'),
+                  ('power', 'كهربا'),
+                  ('food', 'أكل'),
+                ],
+                selected: 'tea',
+                onSelected: (_) {},
+              ),
+              SectionHeader(
+                title: 'طريقة الدفع',
+                trailing: CustomSegmentedControl(
+                  compact: true,
+                  selected: _payment,
+                  segments: const [('cash', 'كاش'), ('deferred', 'آجل')],
+                  onSegmentChanged: (value) => setState(() => _payment = value),
                 ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpacing.s4,
+                children: [
+                  const FieldLabel(label: 'نوع البيع', isRequired: true),
+                  CustomSegmentedControl(
+                    selected: _unit,
+                    segments: const [('whole', 'جركن'), ('liter', 'لتر')],
+                    onSegmentChanged: (value) => setState(() => _unit = value),
+                  ),
+                ],
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AppSpacing.s4,
+                children: [
+                  const FieldLabel(label: 'الكمية'),
+                  QuantityStepper(
+                    semanticLabel: 'Castrol GTX 20W-50',
+                    value: _quantity,
+                    min: 1,
+                    unit: 'لتر',
+                    onChanged: (value) => setState(() => _quantity = value),
+                  ),
+                ],
               ),
             ],
           ),
@@ -448,6 +537,7 @@ class _GalleryBodyState extends State<_GalleryBody> {
           _Section(
             title: 'Containers',
             children: [
+              const SectionCard(child: Text('SectionCard · كارت قسم')),
               CardContainer(
                 onTap: () {},
                 child: const Padding(

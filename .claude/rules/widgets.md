@@ -11,14 +11,14 @@ and `lib/app/widgets/`. Design and reasoning:
 
 **Before creating ANY widget, check this list. If a match exists, use it.** Features never use
 a raw `FilledButton`, `OutlinedButton`, `TextButton`, `IconButton`, `TextField`,
-`SegmentedButton`, `SnackBar` or `showModalBottomSheet` — the kit wraps each one.
+`SegmentedButton`, `ChoiceChip`, `SnackBar` or `showModalBottomSheet` — the kit wraps each one.
 
 ## Catalogue
 
 ### Scaffolding
 - **MainNavScaffold** (`app/widgets/`) — the 5-tab shell (`navigationShell`)
 - **CustomBottomNavBar** — the tab bar (`currentIndex, onDestinationTap`)
-- **AppScaffold** — every screen; back button only when the route can pop (`title, subtitle, actions, body, bottomBar`)
+- **AppScaffold** — every screen but the home tab, whose blue header replaces the app bar and paints under the status bar; back button only when the route can pop (`title, subtitle, actions, body, bottomBar`)
 - **FormFooter** — sticky bottom bar, primary first; beside a `leading` summary the primary is capped at 65% of the width (`onPrimary, primaryLabel, primaryIcon, onSecondary, secondaryLabel, secondaryIcon, leading, isLoading, decorated`)
 
 ### Buttons
@@ -29,15 +29,19 @@ a raw `FilledButton`, `OutlinedButton`, `TextButton`, `IconButton`, `TextField`,
 - **CustomTextInput** — a forced `textDirection` still aligns to the page's start (`label, controller, isRequired, isOptional, hint, helper, errorText, validator, keyboardType, prefix, suffix, textDirection, onChanged, onSubmitted, focusNode, textInputAction`)
 - **CustomNumericInput** — normalises Arabic-Indic digits; a comma groups thousands, never a decimal point; the number lays out left-to-right, aligned to the start (`label, controller, allowDecimal, prefix, suffix, suffixIcon, …`)
 - **AppSearchBar** — owns the debounce (`onChanged, hintText, debounce`)
-- **AppAutocompleteField<T>** — normalises digits; filter options with `AppAutocompleteField.matches(option, query)`, which finds the query anywhere in the name and ignores case and Arabic spelling variants (`SearchText.fold`); Done keeps the typed text, only a tap picks an option (`label, controller, optionsBuilder, displayString, onSelected, isRequired, hint, errorText`)
+- **AppAutocompleteField<T>** — normalises digits; filter options with `AppAutocompleteField.matches(option, query)`, which finds the query anywhere in the name and ignores case and Arabic spelling variants (`SearchText.fold`); Done keeps the typed text, only a tap picks an option (`label, controller, optionsBuilder, displayString, onSelected, isRequired, hint, helper, errorText, prefix, suffix`)
+- **FieldLabel** — a field's label row (red star when required, the optional chip) above a control that is not a text field; `CustomTextInput` draws its own (`label, isRequired, isOptional`)
+- **ChoiceChips<T>** — quick-fill pills under a field, solid when selected; they wrap (`label, options, selected, onSelected`)
 - **CustomSegmentedControl<T>** — keyboard-focusable (`selected, segments, onSegmentChanged, compact`)
 - **QuantityStepper** — buttons always left-to-right, the value in the page direction; `semanticLabel` names the line it changes (`semanticLabel, value, onChanged, min, max, unit`)
 
 ### Surfaces and data
-- **CardContainer** — not a semantics container, so its rows stay separate stops (`child, margin, onTap`) · **SectionCard** (`child, padding`) · **SectionHeader** (`title, badge, trailing`) · **DividedList** (`children`)
-- **AppListTile** (`title, subtitle, meta, leading, trailing, onTap`)
+- **CardContainer** — not a semantics container, so its rows stay separate stops (`child, margin, onTap`) · **SectionCard** (`child, padding`) · **DividedList** — a header gets no divider under it (`header, children`)
+- **SectionHeader** — a trailing control moves below the title under large text (`title, badge, trailing`)
+- **AppListTile** — `badge` ends the title line, `meta` is a third line the caller composes (`title, subtitle, meta, badge, leading, trailing, onTap`)
 - **CustomBadge** (`text, tone, solid, icon`)
 - **MoneyText** (`amount, size: sm|md|lg|xl|xxl, tone, inlineStyle, symbol`)
+- **SummaryRow** — a sheet's computed total above its button, in a tone's container; one stop (`label, amount, tone, badge`)
 - **MetricTile** (`label, value | money, icon, caption, tone, style: bordered|filled|tinted, large`)
 - **CalloutPanel** (`tone, title, icon, body, child, actions`)
 
@@ -83,7 +87,10 @@ both languages.
 
 A widget joins the kit when the design shows it in **two or more features** (03 and 03b are one
 feature). Otherwise it lives in `features/<f>/view/widgets/` and is promoted on its second real
-caller. The sheet file is the one exception: it carries the app-wide confirm-then-continue pattern.
+caller.
+
+The row 7 audit (`docs/review/2026-10-03-row-7-widget-audit.md`) lists the kit parameters and
+feature-local widgets each feature still needs. Read its rows for a feature before building it.
 
 ## Adding a kit widget
 
