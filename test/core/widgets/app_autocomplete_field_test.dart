@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/app/theme/app_icons.dart';
 import 'package:oil/core/widgets/app_autocomplete_field.dart';
+import 'package:oil/core/widgets/custom_text_input.dart';
 
 import '../../support/pump_app.dart';
 
@@ -120,4 +122,31 @@ void main() {
       });
     });
   }
+
+  testWidgets('passes its adornments and helper to the field', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      testApp(
+        SizedBox(
+          width: 328,
+          child: AppAutocompleteField<String>(
+            label: 'الصنف',
+            controller: controller,
+            optionsBuilder: (_) => const [],
+            displayString: (product) => product,
+            onSelected: (_) {},
+            prefix: const Icon(AppIcons.search),
+            suffix: const Icon(AppIcons.close),
+            helper: 'متاح: 12 جركن',
+          ),
+        ),
+      ),
+    );
+
+    final input = tester.widget<CustomTextInput>(find.byType(CustomTextInput));
+    expect(input.helper, 'متاح: 12 جركن');
+    expect(find.byIcon(AppIcons.search), findsOneWidget);
+    expect(find.byIcon(AppIcons.close), findsOneWidget);
+  });
 }

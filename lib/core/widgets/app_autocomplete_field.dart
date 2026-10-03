@@ -18,7 +18,10 @@ class AppAutocompleteField<T extends Object> extends StatefulWidget {
   final ValueChanged<T> onSelected;
   final bool isRequired;
   final String? hint;
+  final String? helper;
   final String? errorText;
+  final Widget? prefix;
+  final Widget? suffix;
   final FocusNode? focusNode;
 
   const AppAutocompleteField({
@@ -30,7 +33,10 @@ class AppAutocompleteField<T extends Object> extends StatefulWidget {
     required this.onSelected,
     this.isRequired = false,
     this.hint,
+    this.helper,
     this.errorText,
+    this.prefix,
+    this.suffix,
     this.focusNode,
   });
 
@@ -69,7 +75,10 @@ class _AppAutocompleteFieldState<T extends Object>
         focusNode: focusNode,
         isRequired: widget.isRequired,
         hint: widget.hint,
+        helper: widget.helper,
         errorText: widget.errorText,
+        prefix: widget.prefix,
+        suffix: widget.suffix,
         inputFormatters: [DigitsInputFormatter.asciiDigits],
       ),
       optionsViewBuilder: (context, onSelected, options) => _Options<T>(
