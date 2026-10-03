@@ -25,6 +25,9 @@ const _codepoints = [
   (AppIcons.success, 0xe226),
   (AppIcons.error, 0xe077),
   (AppIcons.empty, 0xe0f7),
+  (AppIcons.edit, 0xe1f9),
+  (AppIcons.chevronUp, 0xe070),
+  (AppIcons.chevronDown, 0xe06d),
 ];
 
 Future<bool> _mirrors(
@@ -60,10 +63,13 @@ void main() {
     });
   }
 
-  testWidgets('restore keeps its direction in Arabic', (tester) async {
-    expect(
-      await _mirrors(tester, AppIcons.restore, TextDirection.rtl),
-      isFalse,
-    );
-  });
+  for (final (name, icon) in [
+    ('restore', AppIcons.restore),
+    ('chevronUp', AppIcons.chevronUp),
+    ('chevronDown', AppIcons.chevronDown),
+  ]) {
+    testWidgets('$name keeps its direction in Arabic', (tester) async {
+      expect(await _mirrors(tester, icon, TextDirection.rtl), isFalse);
+    });
+  }
 }
