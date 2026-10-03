@@ -9,6 +9,7 @@ class AppListTile extends StatelessWidget {
   final String title;
   final String? subtitle;
   final Widget? meta;
+  final Widget? badge;
   final Widget? leading;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -18,6 +19,7 @@ class AppListTile extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.meta,
+    this.badge,
     this.leading,
     this.trailing,
     this.onTap,
@@ -26,6 +28,13 @@ class AppListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colorScheme;
+    final mark = badge;
+    final heading = Text(
+      title,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: TS.semi14.copyWith(color: colors.onSurface),
+    );
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
       child: Padding(
@@ -40,12 +49,16 @@ class AppListTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: AppSpacing.s2,
                 children: [
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TS.semi14.copyWith(color: colors.onSurface),
-                  ),
+                  if (mark == null)
+                    heading
+                  else
+                    Row(
+                      spacing: AppSpacing.s8,
+                      children: [
+                        Expanded(child: heading),
+                        mark,
+                      ],
+                    ),
                   if (subtitle != null)
                     Text(
                       subtitle!,
