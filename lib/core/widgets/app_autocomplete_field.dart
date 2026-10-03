@@ -7,6 +7,7 @@ import '../../app/theme/app_spacing.dart';
 import '../../app/theme/color_scheme.dart';
 import '../../app/theme/typography_styles.dart';
 import '../utils/digits_input_formatter.dart';
+import '../utils/search_text.dart';
 import 'custom_text_input.dart';
 
 class AppAutocompleteField<T extends Object> extends StatefulWidget {
@@ -32,6 +33,9 @@ class AppAutocompleteField<T extends Object> extends StatefulWidget {
     this.errorText,
     this.focusNode,
   });
+
+  static bool matches(String option, String query) =>
+      SearchText.fold(option).contains(SearchText.fold(query));
 
   @override
   State<AppAutocompleteField<T>> createState() =>

@@ -29,7 +29,7 @@ a raw `FilledButton`, `OutlinedButton`, `TextButton`, `IconButton`, `TextField`,
 - **CustomTextInput** — a forced `textDirection` still aligns to the page's start (`label, controller, isRequired, isOptional, hint, helper, errorText, validator, keyboardType, prefix, suffix, textDirection, onChanged, onSubmitted, focusNode, textInputAction`)
 - **CustomNumericInput** — normalises Arabic-Indic digits; a comma groups thousands, never a decimal point; the number lays out left-to-right, aligned to the start (`label, controller, allowDecimal, prefix, suffix, suffixIcon, …`)
 - **AppSearchBar** — owns the debounce (`onChanged, hintText, debounce`)
-- **AppAutocompleteField<T>** — normalises digits; Done keeps the typed text, only a tap picks an option (`label, controller, optionsBuilder, displayString, onSelected, isRequired, hint, errorText`)
+- **AppAutocompleteField<T>** — normalises digits; filter options with `AppAutocompleteField.matches(option, query)`, which finds the query anywhere in the name and ignores case and Arabic spelling variants (`SearchText.fold`); Done keeps the typed text, only a tap picks an option (`label, controller, optionsBuilder, displayString, onSelected, isRequired, hint, errorText`)
 - **CustomSegmentedControl<T>** — keyboard-focusable (`selected, segments, onSegmentChanged, compact`)
 - **QuantityStepper** — buttons always left-to-right, the value in the page direction; `semanticLabel` names the line it changes (`semanticLabel, value, onChanged, min, max, unit`)
 

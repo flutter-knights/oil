@@ -4,7 +4,7 @@ import 'package:oil/core/widgets/app_autocomplete_field.dart';
 
 import '../../support/pump_app.dart';
 
-const _brands = ['Mobil', 'Mobil 1', 'Castrol'];
+const _brands = ['Mobil', 'Mobil 1', 'Castrol', 'وطنية'];
 
 void main() {
   for (final locale in testLocales) {
@@ -21,8 +21,9 @@ void main() {
             child: AppAutocompleteField<String>(
               label: 'الماركة',
               controller: controller,
-              optionsBuilder: (query) =>
-                  _brands.where((brand) => brand.startsWith(query)),
+              optionsBuilder: (query) => _brands.where(
+                (brand) => AppAutocompleteField.matches(brand, query),
+              ),
               displayString: (brand) => brand,
               onSelected: onSelected,
             ),
@@ -46,6 +47,33 @@ void main() {
         await tester.pumpAndSettle();
         expect(picked, 'Mobil 1');
         expect(controller.text, 'Mobil 1');
+      });
+
+      testWidgets('matches regardless of letter case', (tester) async {
+        await tester.pumpWidget(field((_) {}));
+
+        await tester.enterText(find.byType(TextField), 'mob');
+        await tester.pumpAndSettle();
+        expect(find.text('Mobil'), findsOneWidget);
+        expect(find.text('Mobil 1'), findsOneWidget);
+        expect(find.text('Castrol'), findsNothing);
+      });
+
+      testWidgets('matches anywhere in the name', (tester) async {
+        await tester.pumpWidget(field((_) {}));
+
+        await tester.enterText(find.byType(TextField), 'trol');
+        await tester.pumpAndSettle();
+        expect(find.text('Castrol'), findsOneWidget);
+        expect(find.text('Mobil'), findsNothing);
+      });
+
+      testWidgets('matches Arabic spelling variants', (tester) async {
+        await tester.pumpWidget(field((_) {}));
+
+        await tester.enterText(find.byType(TextField), 'وطنيه');
+        await tester.pumpAndSettle();
+        expect(find.text('وطنية'), findsOneWidget);
       });
 
       testWidgets('Done keeps what was typed', (tester) async {

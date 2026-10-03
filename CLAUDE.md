@@ -119,7 +119,7 @@ passes.
   `.claude/rules/widgets.md`.
 - `lib/app/routes/` — the 5-tab shell with placeholder tab views under `lib/features/*/view/`,
   and the debug-only gallery at `/gallery`. See `.claude/rules/routing-and-navigation.md`.
-- `lib/core/utils/money.dart`, `digits_input_formatter.dart` and
+- `lib/core/utils/money.dart`, `digits_input_formatter.dart`, `search_text.dart` and
   `lib/core/presentation/utils/enum_localization.dart`.
 - `test/support/pump_app.dart` — `testApp`, `testLocales` and `expectMeetsGuidelines`.
 - `lib/app/config/hydrated_cubit_config.dart` — `initHydratedCubit()`, called from `main()`

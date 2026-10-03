@@ -389,7 +389,7 @@ class _GalleryBodyState extends State<_GalleryBody> {
                   'Mobil 1',
                   'Castrol',
                   'Shell',
-                ].where((brand) => brand.startsWith(query)),
+                ].where((brand) => AppAutocompleteField.matches(brand, query)),
                 displayString: (brand) => brand,
                 onSelected: (_) {},
               ),
