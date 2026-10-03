@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/locale_info.dart';
+import '../../core/widgets/app_scaffold.dart';
 import '../../core/widgets/custom_error_view.dart';
-import '../../core/widgets/details_screen_scaffold.dart';
 import '../../core/widgets/scrollable_center.dart';
 import 'app_routes.dart';
 
@@ -12,7 +12,7 @@ class RouteErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DetailsScreenScaffold(
+    return AppScaffold(
       title: context.l10n.appTitle,
       body: ScrollableCenter(
         child: CustomErrorView(

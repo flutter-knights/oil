@@ -80,8 +80,8 @@ numbering system, so no transliteration is needed. `AppFormat` pins an explicit
   autocomplete go through `DigitsInputFormatter.normalizeDigits`. #2's no-transliteration rule
   covers output only.
 - Matching typed text against names folds both sides with `SearchText.fold`: digits to ASCII,
-  Latin to lower case, أ/إ/آ/ٱ to ا, ة to ه, ى to ي, tashkeel and tatweel dropped. The cashier
-  never has to guess the stored spelling. `AppAutocompleteField.matches` does it.
+  Latin to lower case, أ/إ/آ/ٱ to ا, ى/ئ to ي, ؤ to و, ة to ه; tashkeel, tatweel, spaces and
+  dashes dropped. `AppAutocompleteField.matches` does it.
 - On input a comma groups thousands, exactly as `AppFormat` displays it; only `٫` and `.` mark
   a decimal. Mapping `,` to a decimal point turns a typed `1,300` into `1.30`.
 - A numeric field lays out left-to-right, so a trailing `.` stays after the number in Arabic.

@@ -18,7 +18,7 @@ a raw `FilledButton`, `OutlinedButton`, `TextButton`, `IconButton`, `TextField`,
 ### Scaffolding
 - **MainNavScaffold** (`app/widgets/`) — the 5-tab shell (`navigationShell`)
 - **CustomBottomNavBar** — the tab bar (`currentIndex, onDestinationTap`)
-- **DetailsScreenScaffold** — every screen; back button only when the route can pop (`title, subtitle, actions, body, bottomBar`)
+- **AppScaffold** — every screen; back button only when the route can pop (`title, subtitle, actions, body, bottomBar`)
 - **FormFooter** — sticky bottom bar, primary first; beside a `leading` summary the primary is capped at 65% of the width (`onPrimary, primaryLabel, primaryIcon, onSecondary, secondaryLabel, secondaryIcon, leading, isLoading, decorated`)
 
 ### Buttons

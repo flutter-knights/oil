@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/locale_info.dart';
+import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/custom_empty_view.dart';
-import '../../../core/widgets/details_screen_scaffold.dart';
 import '../../../core/widgets/scrollable_center.dart';
 
 class HomeView extends StatelessWidget {
@@ -10,7 +10,7 @@ class HomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DetailsScreenScaffold(
+    return AppScaffold(
       title: context.l10n.navHome,
       body: ScrollableCenter(
         child: CustomEmptyView(title: context.l10n.emptyTitle),

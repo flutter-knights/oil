@@ -13,7 +13,7 @@ argument-hint: "<screen-name>"
 
 ## 0. Compose from the kit
 
-Read `.claude/rules/widgets.md` first. A screen is a `DetailsScreenScaffold`; rows are
+Read `.claude/rules/widgets.md` first. A screen is a `AppScaffold`; rows are
 `AppListTile`s in a `DividedList`; states use `CustomErrorView` and `CustomEmptyView` inside
 `ScrollableCenter`.
 
@@ -43,7 +43,7 @@ class _WellsBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DetailsScreenScaffold(
+    return AppScaffold(
       title: context.l10n.wellsTitle,
       body: BlocBuilder<WellsCubit, WellsState>(
         builder: (context, state) => switch (state) {

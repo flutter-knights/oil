@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oil/core/widgets/details_screen_scaffold.dart';
+import 'package:oil/core/widgets/app_scaffold.dart';
 
 import '../../support/pump_app.dart';
 
 String _backTooltip(WidgetTester tester) => MaterialLocalizations.of(
-  tester.element(find.byType(DetailsScreenScaffold).last),
+  tester.element(find.byType(AppScaffold).last),
 ).backButtonTooltip;
 
 void main() {
@@ -14,7 +14,7 @@ void main() {
       testWidgets('a root screen has no back button', (tester) async {
         await tester.pumpWidget(
           testApp(
-            const DetailsScreenScaffold(title: 'المبيعات', body: SizedBox()),
+            const AppScaffold(title: 'المبيعات', body: SizedBox()),
             locale: locale,
             framed: false,
           ),
@@ -32,7 +32,7 @@ void main() {
           launcherApp(
             (context) => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => const DetailsScreenScaffold(
+                builder: (_) => const AppScaffold(
                   title: 'بيع جديد',
                   subtitle: 'PDF · A5',
                   body: SizedBox(),
@@ -56,7 +56,7 @@ void main() {
       testWidgets('the bottom bar sits below the body', (tester) async {
         await tester.pumpWidget(
           testApp(
-            const DetailsScreenScaffold(
+            const AppScaffold(
               title: 'منتج جديد',
               body: Text('body'),
               bottomBar: Text('footer'),

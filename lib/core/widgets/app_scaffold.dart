@@ -6,14 +6,14 @@ import '../../app/theme/color_scheme.dart';
 import '../../app/theme/typography_styles.dart';
 import 'custom_icon_button.dart';
 
-class DetailsScreenScaffold extends StatelessWidget {
+class AppScaffold extends StatelessWidget {
   final String title;
   final String? subtitle;
   final List<Widget> actions;
   final Widget body;
   final Widget? bottomBar;
 
-  const DetailsScreenScaffold({
+  const AppScaffold({
     super.key,
     required this.title,
     this.subtitle,

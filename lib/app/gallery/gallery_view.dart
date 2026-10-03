@@ -9,6 +9,7 @@ import '../../core/utils/money.dart';
 import '../../core/widgets/app_autocomplete_field.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/app_list_tile.dart';
+import '../../core/widgets/app_scaffold.dart';
 import '../../core/widgets/app_search_bar.dart';
 import '../../core/widgets/callout_panel.dart';
 import '../../core/widgets/card_container.dart';
@@ -22,7 +23,6 @@ import '../../core/widgets/custom_numeric_input.dart';
 import '../../core/widgets/custom_segmented_control.dart';
 import '../../core/widgets/custom_snackbar.dart';
 import '../../core/widgets/custom_text_input.dart';
-import '../../core/widgets/details_screen_scaffold.dart';
 import '../../core/widgets/divided_list.dart';
 import '../../core/widgets/form_footer.dart';
 import '../../core/widgets/metric_tile.dart';
@@ -48,7 +48,7 @@ class _GalleryViewState extends State<GalleryView> {
 
   @override
   Widget build(BuildContext context) {
-    return DetailsScreenScaffold(
+    return AppScaffold(
       title: context.l10n.settingsGallery,
       actions: [
         CustomSegmentedControl(

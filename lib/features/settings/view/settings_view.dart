@@ -11,8 +11,8 @@ import '../../../core/constants/app_locales.dart';
 import '../../../core/constants/locale_info.dart';
 import '../../../core/presentation/manager/locale/locale_cubit.dart';
 import '../../../core/widgets/app_list_tile.dart';
+import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/custom_segmented_control.dart';
-import '../../../core/widgets/details_screen_scaffold.dart';
 import '../../../core/widgets/divided_list.dart';
 import '../../../core/widgets/section_card.dart';
 
@@ -22,7 +22,7 @@ class SettingsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return DetailsScreenScaffold(
+    return AppScaffold(
       title: l10n.navSettings,
       body: ListView(
         padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
