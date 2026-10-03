@@ -84,6 +84,21 @@ final ThemeData lightTheme = ThemeData(
       tapTargetSize: MaterialTapTargetSize.padded,
     ),
   ),
+  chipTheme: ChipThemeData(
+    backgroundColor: AppTone.info.colors.container,
+    selectedColor: AppTone.info.colors.solid,
+    showCheckmark: false,
+    side: BorderSide.none,
+    shape: const StadiumBorder(),
+    padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.s6),
+    labelStyle: TS.regular13.copyWith(
+      color: WidgetStateColor.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? AppTone.info.colors.onSolid
+            : AppTone.info.colors.onContainer,
+      ),
+    ),
+  ),
   iconButtonTheme: IconButtonThemeData(
     style: IconButton.styleFrom(
       shape: RoundedRectangleBorder(

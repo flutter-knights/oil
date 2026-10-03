@@ -141,7 +141,7 @@ codepoint comes from `lucide_icons_flutter` 3.1.20's `assets/codepoints.json`.
 
 ## Component themes
 
-`light_theme.dart` themes the app bar, card, divider, filled/outlined/text/icon buttons, input
-decoration, navigation bar, bottom sheet and progress indicator. Every text slot names a `TS`
+`light_theme.dart` themes the app bar, card, chip, divider, filled/outlined/text/icon buttons,
+input decoration, navigation bar, bottom sheet and progress indicator. Every text slot names a `TS`
 style. The theme owns colour, shape, padding and type; a kit widget picks variant, size and tone.
 A widget whose text has no theme slot (`TextField` input text) passes `style: TS.x` itself.

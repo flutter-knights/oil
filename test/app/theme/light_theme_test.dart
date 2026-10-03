@@ -60,6 +60,7 @@ void main() {
       'Cairo',
     );
     expect(lightTheme.appBarTheme.titleTextStyle!.fontFamily, 'Cairo');
+    expect(lightTheme.chipTheme.labelStyle!.fontFamily, 'Cairo');
   });
 
   test('buttons keep a 48 dp tap target', () {
