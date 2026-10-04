@@ -42,8 +42,8 @@ View  ←→  ViewModel (Cubit)  →  Repository  →  LocalDataSource   →  Ap
 - **LocalDataSource** — Drift queries against `AppDatabase`, mapped to plain models. Throws;
   never catches. List methods return streams. **RemoteDataSource** (later) — a concrete
   Supabase class composed by the same repository.
-- **Model** — plain data class with manual `fromJson`/`toJson`. No code generation for models;
-  the Drift schema is the one generated layer.
+- **Model** — plain `Equatable` data class; no `fromJson`/`toJson` until a remote data source
+  needs them. No code generation for models; the Drift schema is the one generated layer.
 
 Repositories and data sources are **concrete classes** — no abstract interface + `Impl`
 pair. That pairing exists to let a domain layer depend on an abstraction; with no domain
@@ -67,7 +67,7 @@ lib/
 │   ├── utils/              # guard() → Either<Failure, T>, app_format.dart
 │   └── widgets/            # The widget kit — see .claude/rules/widgets.md
 └── features/<feature>/
-    ├── model/              # Plain models, manual fromJson/toJson
+    ├── model/              # Plain Equatable models (JSON only with a remote source)
     ├── data/               # <feature>_local_data_source.dart
     │                       # <feature>_repository.dart
     ├── view/               # Screens + feature-local widgets
@@ -132,7 +132,10 @@ The app shell, theme, localization, the Drift database and the Products feature 
 - `lib/core/utils/` — `guard.dart`, `dio_error_handler.dart`, `app_format.dart` (all number and
   date formatting; no screen calls `NumberFormat`/`DateFormat` directly).
 - `lib/core/error/failures.dart` — `Failure` and its subclasses, including `DatabaseFailure`;
-  `Failure.localized(l10n)` in `enum_localization.dart`.
+  `Failure.localized(l10n)` in `enum_localization.dart`. On a device, `drift_flutter` runs SQLite on
+  a background isolate whose errors arrive as `DriftRemoteException`, which only the experimental
+  `package:drift/remote.dart` exports, so they surface as `UnknownFailure` (the same "try again"
+  copy); `DatabaseFailure` is reached by Drift's client-side errors and in tests.
 - `lib/core/database/` — `AppDatabase` (Drift, schema 1) with the `products` table; code
   generation is limited to this folder by `build.yaml`, and `app_database.g.dart` is committed.
   `guardStream()` sits beside `guard()`.
@@ -151,7 +154,7 @@ its state is a `Locale`, which already has value equality.
 
 Two known issues in `core/`, neither a blocker: every `Failure.message` is a hardcoded English
 literal in an Arabic-first app, and `guard()`'s bare `catch (e)` also catches `Error` subtypes
-and drops the stack trace, so a bad `fromJson` presents as a generic `UnknownFailure`.
+and drops the stack trace, so a bad row mapping presents as a generic `UnknownFailure`.
 
 Issue #1 tracks the remaining bootstrap work (platform trimming, CI, README, and the
 `flutter create` defaults — `com.example.oil`, debug-key release signing, the placeholder web
@@ -179,6 +182,6 @@ Skills in `.claude/skills/` are user-invocable:
 
 - `/new-feature` — scaffold a full feature (model, data, view, view_model, DI) (remote-first;
   rewritten with the data layer — do not use yet)
-- `/new-model` — add a model with manual JSON mapping
+- `/new-model` — add a plain model (JSON mapping waits for a remote source)
 - `/new-view-model` — add a Cubit + state to an existing feature
 - `/new-screen` — add a screen to an existing feature

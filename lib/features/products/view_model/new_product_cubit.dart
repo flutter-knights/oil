@@ -14,7 +14,7 @@ import 'new_product_state.dart';
 class NewProductCubit extends Cubit<NewProductState> {
   final ProductsRepository repository;
   List<Product> _stopped = const [];
-  int? _dismissedId;
+  String? _dismissed;
 
   NewProductCubit({required this.repository}) : super(const NewProductState());
 
@@ -61,7 +61,8 @@ class NewProductCubit extends Cubit<NewProductState> {
   }
 
   void dismissMatch() {
-    _dismissedId = state.match?.id;
+    final match = state.match;
+    if (match != null) _dismissed = _identity(match);
     emit(state.copyWith(match: () => null));
   }
 
@@ -110,7 +111,7 @@ class NewProductCubit extends Cubit<NewProductState> {
     if (brand.isEmpty || grade.isEmpty || litres == null) return null;
     final sizeMl = (litres * 1000).round();
     for (final product in _stopped) {
-      if (product.id != _dismissedId &&
+      if (_identity(product) != _dismissed &&
           product.sizeMl == sizeMl &&
           SearchText.fold(product.brand) == brand &&
           SearchText.fold(product.grade) == grade) {
@@ -119,6 +120,12 @@ class NewProductCubit extends Cubit<NewProductState> {
     }
     return null;
   }
+
+  String _identity(Product product) => [
+    SearchText.fold(product.brand),
+    SearchText.fold(product.grade),
+    product.sizeMl,
+  ].join('|');
 
   ProductDraft? _validate(Map<ProductField, FieldError> errors) {
     String text(ProductField field) => (state.input[field] ?? '').trim();

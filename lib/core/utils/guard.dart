@@ -29,7 +29,7 @@ Future<Either<Failure, T>> guard<T>(Future<T> Function() action) async {
 Stream<Either<Failure, T>> guardStream<T>(Stream<T> Function() source) {
   try {
     return source().transform(
-      StreamTransformer<T, Either<Failure, T>>.fromHandlers(
+      StreamTransformer.fromHandlers(
         handleData: (data, sink) => sink.add(Right(data)),
         handleError: (error, _, sink) =>
             sink.add(Left(Failure.fromException(error))),

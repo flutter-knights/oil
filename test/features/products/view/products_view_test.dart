@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/features/products/data/products_repository.dart';
 import 'package:oil/features/products/view/products_view.dart';
@@ -42,7 +43,10 @@ final _valvoline = sampleProduct(
 );
 
 void main() {
-  setUpAll(loadAppFonts);
+  setUpAll(() async {
+    await loadAppFonts();
+    await initializeDateFormatting();
+  });
 
   Future<_FakeProductsCubit> pump(
     WidgetTester tester,
@@ -150,7 +154,14 @@ void main() {
         locale: locale,
         textScale: 1.3,
       );
+      await tester.tap(
+        find.text(
+          locale.languageCode == 'ar' ? 'منتجات موقوفة' : 'Stopped products',
+        ),
+      );
+      await tester.pumpAndSettle();
 
+      expect(find.text('Valvoline 15W-40'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

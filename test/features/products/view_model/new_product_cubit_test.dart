@@ -194,6 +194,27 @@ void main() {
     expect(cubit.state.match, isNull);
   });
 
+  test('dismissing hides every stopped product with that identity', () async {
+    when(() => repository.getAll()).thenAnswer(
+      (_) async => Right([
+        sampleProduct(id: 7, stoppedAt: DateTime(2026, 9, 10)),
+        sampleProduct(id: 9, stoppedAt: DateTime(2026, 9, 12)),
+      ]),
+    );
+    await cubit.start();
+    fill({
+      ProductField.brand: 'Mobil',
+      ProductField.grade: '5W-30',
+      ProductField.size: '4',
+    });
+
+    cubit.dismissMatch();
+    cubit.fieldChanged(ProductField.size, '1');
+    cubit.fieldChanged(ProductField.size, '4');
+
+    expect(cubit.state.match, isNull);
+  });
+
   test('reactivating the match brings it back', () async {
     when(
       () => repository.reactivate(7),

@@ -150,8 +150,23 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
+      final arabic = locale.languageCode == 'ar';
       await pump(tester, locale: locale, textScale: 1.3);
+      await type(tester, arabic ? 'الماركة' : 'Brand', 'Mobil');
+      await type(tester, arabic ? 'اللزوجة' : 'Grade', '5W-30');
+      await type(tester, arabic ? 'الحجم' : 'Size', '4');
+      await tester.tap(find.text(arabic ? 'حفظ المنتج' : 'Save product'));
+      await tester.pump();
 
+      expect(
+        find.text(
+          arabic
+              ? 'في منتج موقوف بنفس البيانات'
+              : 'A stopped product has the same details',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(arabic ? 'مطلوب' : 'Required'), findsWidgets);
       expect(tester.takeException(), isNull);
     });
   }

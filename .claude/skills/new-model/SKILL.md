@@ -1,6 +1,6 @@
 ---
 name: new-model
-description: Create a new model with manual fromJson/toJson (no code generation)
+description: Create a new plain model (Equatable, no code generation, no JSON until a remote source exists)
 user-invocable: true
 argument-hint: "<model-name>"
 ---
@@ -10,86 +10,54 @@ argument-hint: "<model-name>"
 Place the model at `lib/features/<feature>/model/<model_name>.dart`.
 
 There is no entity/model split — this project has no domain layer, so the model **is** the
-type the whole app uses. No `Model` suffix.
+type the whole app uses. No `Model` suffix. Models are local-first: the feature's
+`LocalDataSource` maps Drift rows to them, so they carry **no** `fromJson`/`toJson` until a remote
+data source needs them. `lib/features/products/model/product.dart` is the reference.
 
 ```dart
-class Well {
-  final int id;
-  final String name;
-  final String? description;
-  final DateTime? createdAt;
+import 'package:equatable/equatable.dart';
 
-  const Well({
+import '../../../core/utils/money.dart';
+import 'sale_mode.dart';
+
+class Product extends Equatable {
+  final int id;
+  final String? name;
+  final String brand;
+  final SaleMode saleMode;
+  final Money cost;
+  final DateTime? stoppedAt;
+
+  const Product({
     required this.id,
-    required this.name,
-    this.description,
-    this.createdAt,
+    this.name,
+    required this.brand,
+    required this.saleMode,
+    required this.cost,
+    this.stoppedAt,
   });
 
-  factory Well.fromJson(Map<String, dynamic> json) => Well(
-    id: json['id'] as int,
-    name: json['name'] as String? ?? '',
-    description: json['description'] as String?,
-    createdAt: json['created_at'] != null
-        ? DateTime.parse(json['created_at'] as String)
-        : null,
-  );
+  bool get isStopped => stoppedAt != null;
 
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    if (description != null) 'description': description,
-  };
+  @override
+  List<Object?> get props => [id, name, brand, saleMode, cost, stoppedAt];
 }
 ```
 
 ## Rules
 
-- No code generation — all `fromJson`/`toJson` is manual, no `build_runner`
-- `const` constructor
+- `const` constructor; extend `Equatable` and list every field in `props`
 - Required fields non-nullable, optional fields nullable
-- Handle nulls defensively in `fromJson` — the API may return null for anything
-- API keys are `snake_case`, Dart fields are `camelCase`
-- Nested objects: `Nested.fromJson(json['nested'] as Map<String, dynamic>)`
-- Lists: `(json['items'] as List?)?.map((e) => Item.fromJson(e as Map<String, dynamic>)).toList() ?? []`
-- `toJson()` only needs the fields the API actually accepts on write — omit read-only ones
-- Computed properties (e.g. `displayName`) belong on the model, as long as they are pure
-  Dart. Anything needing `Color`, `BuildContext`, or a widget goes in `view/` instead.
+- Money is `Money` (integer piasters); quantities in their smallest unit (ml)
+- The values a create screen saves are a separate `<Name>Draft` with no `id`
+  (`product_draft.dart`)
+- Computed properties (`isStopped`) belong on the model when they are pure Dart. Anything
+  needing `Color`, `BuildContext`, l10n or a widget goes in `view/` (`view/widgets/product_text.dart`)
+- Enums are plain Dart in `model/` (`enum SaleMode { whole, liter, both }`); the data source
+  stores `.name` and reads back with `values.byName`
 
-## Equality
+## When a remote data source arrives
 
-If instances are compared, put in a list state, or used in `props`, extend `Equatable`:
-
-```dart
-class Well extends Equatable {
-  // ...
-  @override
-  List<Object?> get props => [id, name, description, createdAt];
-}
-```
-
-## Enums
-
-Define API-mapped enums in `lib/features/<feature>/model/enums/<enum_name>.dart` with an
-`apiValue` field and a `fromString` factory:
-
-```dart
-enum WellStatus {
-  active('active'),
-  suspended('suspended');
-
-  const WellStatus(this.apiValue);
-  final String apiValue;
-
-  static WellStatus? fromString(String? value) {
-    if (value == null) return null;
-    for (final s in WellStatus.values) {
-      if (s.apiValue == value) return s;
-    }
-    return null;
-  }
-}
-```
-
-Presentation extensions on the enum (`.color`, `.label`) do **not** go here — they need
-Flutter types, so they belong in `lib/features/<feature>/view/utils/`.
+Add manual `fromJson`/`toJson` then, with no code generation: API keys `snake_case`, Dart fields
+`camelCase`; handle nulls defensively (the API may return null for anything); `toJson()` only
+the fields the API accepts on write.

@@ -78,7 +78,8 @@ schema change gets a Drift migration.
   cannot disagree with itself.
 - `sale_mode` is stored as text and mapped to the `SaleMode` enum in the data source, so the enum stays
   in the feature's model and `core/database` imports no feature.
-- Dates are written in UTC and shown in local time.
+- Dates use Drift's default storage, unix seconds (UTC-based), and are shown in local time. Text
+  storage is not enabled; changing it after the first release would need a migration.
 
 ### D4 — Plain model, mapped in the data source
 
@@ -150,7 +151,9 @@ nesting, hand-styled rows, `Form`/`GlobalKey` validation, entity pickers, popup 
   `DriftWrappedException`, `InvalidDataException` → `DatabaseFailure`). Errors from `drift_flutter`'s
   background isolate arrive as `DriftRemoteException`, whose only import (`package:drift/remote.dart`)
   is experimental and whose stable re-export pulls in `dart:isolate`; they stay `UnknownFailure`, whose
-  message («حصلت مشكلة، حاول تاني») says the same. A `localized(l10n)` extension
+  message («حصلت مشكلة، حاول تاني») says the same. On a device that is every SQLite error, so
+  `DatabaseFailure` covers only Drift's client-side errors (`InvalidDataException`,
+  `DriftWrappedException`) and in-memory tests. A `localized(l10n)` extension
   in `enum_localization.dart` maps `DatabaseFailure` to `databaseError` and anything else to
   `genericError`. The existing `Failure` classes are left alone.
 
