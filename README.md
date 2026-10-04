@@ -22,7 +22,8 @@ flutter analyze
 flutter test
 ```
 
-Both must be clean before a push; CI runs them on every pull request.
+Both must be clean before a push. CI (`.github/workflows/ci.yml`) runs them, plus a debug APK
+build, on every pull request and every push to `main`.
 
 ## Release builds
 
@@ -47,9 +48,3 @@ Both must be clean before a push; CI runs them on every pull request.
 Release builds then use that key. If `storeFile` names a missing file, the build fails rather than
 falling back to the debug key. `key.properties`, `*.jks` and `*.keystore` are git-ignored; never
 commit them.
-
-## CI
-
-`.github/workflows/ci.yml` runs `flutter pub get`, `flutter analyze`, `flutter test` and
-`flutter build apk --debug` on every pull request and every push to `main`, on Flutter 3.44.6 and
-Java 17.

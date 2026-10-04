@@ -452,13 +452,13 @@ Both must be clean before a push; CI runs them on every pull request.
    keytool -genkeypair -v -keystore ~/oil-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
    ```
 
-2. Create `android/key.properties`:
+2. Create `android/key.properties`. `keytool` asks for one password; it goes in both password lines:
 
    ```properties
    storeFile=/Users/<you>/oil-upload.jks
-   storePassword=<store password>
+   storePassword=<keystore password>
    keyAlias=upload
-   keyPassword=<key password>
+   keyPassword=<keystore password>
    ```
 
 Release builds then use that key. If `storeFile` names a missing file, the build fails rather than

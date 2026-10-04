@@ -6,11 +6,6 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-val keystorePropertiesFile = rootProject.file("key.properties")
-val keystoreProperties = Properties().apply {
-    if (keystorePropertiesFile.exists()) keystorePropertiesFile.inputStream().use { load(it) }
-}
-
 android {
     namespace = "com.flutterknights.oil"
     compileSdk = flutter.compileSdkVersion
@@ -32,7 +27,9 @@ android {
     }
 
     signingConfigs {
+        val keystorePropertiesFile = rootProject.file("key.properties")
         if (keystorePropertiesFile.exists()) {
+            val keystoreProperties = Properties().apply { keystorePropertiesFile.inputStream().use { load(it) } }
             create("release") {
                 storeFile = file(keystoreProperties.getProperty("storeFile"))
                 storePassword = keystoreProperties.getProperty("storePassword")

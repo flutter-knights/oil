@@ -74,12 +74,13 @@ the keystore up: updates to a published app must be signed with the same key.
 ### D5 — CI on GitHub Actions
 
 `.github/workflows/ci.yml`, one job on `ubuntu-latest`, triggered by pushes to `main` and by every
-pull request. A newer run on the same ref cancels the older one.
+pull request. A newer run on the same ref cancels the older one, and a run stops after 20 minutes.
 
 Steps: checkout; Java 17 (Temurin, Gradle cache) — AGP 9.0.1 needs it; Flutter 3.44.6 stable, pinned
 to match `.metadata` and cached; `flutter pub get`; `flutter analyze`; `flutter test`;
-`flutter build apk --debug`. The build runs Gradle end to end, which is where #6's native SQLite step
-would fail if it broke. The repo is private and Actions is enabled.
+`flutter build apk --debug --target-platform android-arm64`. The build runs Gradle end to end, which
+is where #6's native SQLite step would fail if it broke; one ABI proves that. The repo is private and
+Actions is enabled.
 
 ### D6 — README
 
