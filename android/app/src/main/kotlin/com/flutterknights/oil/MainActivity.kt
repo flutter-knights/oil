@@ -1,4 +1,4 @@
-package com.example.oil
+package com.flutterknights.oil
 
 import io.flutter.embedding.android.FlutterActivity
 
