@@ -8,11 +8,6 @@ import '../../support/pump_app.dart';
 Widget _host(Locale locale, void Function(BuildContext context) onTap) =>
     launcherApp(onTap, label: 'احفظ', locale: locale);
 
-Future<void> _settle(WidgetTester tester) async {
-  await tester.pump(const Duration(seconds: 3));
-  await tester.pumpAndSettle();
-}
-
 void main() {
   for (final locale in testLocales) {
     group(locale.languageCode, () {
@@ -30,7 +25,7 @@ void main() {
         expect(find.text('اتسجلت الدفعة'), findsOneWidget);
         await expectMeetsGuidelines(tester);
 
-        await _settle(tester);
+        await settleSnackBar(tester);
         expect(find.text('اتسجلت الدفعة'), findsNothing);
       });
 
@@ -52,7 +47,7 @@ void main() {
         expect(find.text('خطأ 2'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
-        await _settle(tester);
+        await settleSnackBar(tester);
       });
 
       testWidgets('the close button dismisses it', (tester) async {
@@ -101,7 +96,7 @@ void main() {
         expect(node, isSemantics(label: 'تم', isLiveRegion: true));
         expect(node.rect.height, lessThan(100));
 
-        await _settle(tester);
+        await settleSnackBar(tester);
       });
     });
   }

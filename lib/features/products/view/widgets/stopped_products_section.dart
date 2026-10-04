@@ -36,7 +36,6 @@ class _StoppedProductsSectionState extends State<StoppedProductsSection> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scheme = context.colorScheme;
-    final languageCode = Localizations.localeOf(context).languageCode;
     return AnimatedSize(
       duration: Durations.short4,
       alignment: AlignmentDirectional.topStart,
@@ -83,7 +82,7 @@ class _StoppedProductsSectionState extends State<StoppedProductsSection> {
               AppListTile(
                 title: product.title(l10n),
                 subtitle: l10n.stoppedOn(
-                  AppFormat.dayMonth(product.stoppedAt!, languageCode),
+                  AppFormat.dayMonth(product.stoppedAt!, context.locale),
                 ),
                 trailing: CustomElevatedButton(
                   variant: ButtonVariant.tonal,

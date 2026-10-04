@@ -13,7 +13,7 @@ import 'new_product_state.dart';
 
 class NewProductCubit extends Cubit<NewProductState> {
   final ProductsRepository repository;
-  List<Product> _stopped = const [];
+  Map<String, Product> _stopped = const {};
   String? _dismissed;
 
   NewProductCubit({required this.repository}) : super(const NewProductState());
@@ -22,15 +22,16 @@ class NewProductCubit extends Cubit<NewProductState> {
     final result = await repository.getAll();
     if (isClosed) return;
     result.fold((_) {}, (products) {
-      _stopped = [
+      _stopped = {
         for (final product in products)
-          if (product.isStopped) product,
-      ];
+          if (product.isStopped) _identity(product): product,
+      };
       emit(
-        state.copyWith(
-          brands: {for (final product in products) product.brand}.toList()
-            ..sort(),
-          match: () => _matchFor(state.input),
+        _withMatch(
+          state.copyWith(
+            brands: {for (final product in products) product.brand}.toList()
+              ..sort(),
+          ),
         ),
       );
     });
@@ -38,12 +39,14 @@ class NewProductCubit extends Cubit<NewProductState> {
 
   void fieldChanged(ProductField field, String text) {
     if ((state.input[field] ?? '') == text) return;
-    final input = {...state.input, field: text};
     emit(
-      state.copyWith(
-        input: input,
-        errors: {...state.errors}..remove(field),
-        match: () => _matchFor(input),
+      _withMatch(
+        state.copyWith(
+          input: {...state.input, field: text},
+          errors: state.errors.containsKey(field)
+              ? ({...state.errors}..remove(field))
+              : null,
+        ),
       ),
     );
   }
@@ -104,40 +107,33 @@ class NewProductCubit extends Cubit<NewProductState> {
     );
   }
 
-  Product? _matchFor(Map<ProductField, String> input) {
-    final brand = SearchText.fold(input[ProductField.brand] ?? '');
-    final grade = SearchText.fold(input[ProductField.grade] ?? '');
-    final litres = double.tryParse((input[ProductField.size] ?? '').trim());
-    if (brand.isEmpty || grade.isEmpty || litres == null) return null;
-    final sizeMl = (litres * 1000).round();
-    for (final product in _stopped) {
-      if (_identity(product) != _dismissed &&
-          product.sizeMl == sizeMl &&
-          SearchText.fold(product.brand) == brand &&
-          SearchText.fold(product.grade) == grade) {
-        return product;
-      }
+  NewProductState _withMatch(NewProductState next) {
+    final brand = next.text(ProductField.brand);
+    final grade = next.text(ProductField.grade);
+    final sizeMl = next.sizeMl;
+    if (brand.isEmpty || grade.isEmpty || sizeMl == null) {
+      return next.copyWith(match: () => null);
     }
-    return null;
+    final key = _key(brand, grade, sizeMl);
+    return next.copyWith(match: () => key == _dismissed ? null : _stopped[key]);
   }
 
-  String _identity(Product product) => [
-    SearchText.fold(product.brand),
-    SearchText.fold(product.grade),
-    product.sizeMl,
-  ].join('|');
+  String _identity(Product product) =>
+      _key(product.brand, product.grade, product.sizeMl);
+
+  String _key(String brand, String grade, int sizeMl) =>
+      '${SearchText.fold(brand)}|${SearchText.fold(grade)}|$sizeMl';
 
   ProductDraft? _validate(Map<ProductField, FieldError> errors) {
-    String text(ProductField field) => (state.input[field] ?? '').trim();
-
     String? word(ProductField field) {
-      final value = text(field);
-      if (value.isEmpty) errors[field] = FieldError.required;
-      return value.isEmpty ? null : value;
+      final value = state.text(field);
+      if (value.isNotEmpty) return value;
+      errors[field] = FieldError.required;
+      return null;
     }
 
     int? whole(ProductField field, {bool needed = true}) {
-      final value = text(field);
+      final value = state.text(field);
       if (value.isEmpty) {
         if (needed) errors[field] = FieldError.required;
         return null;
@@ -155,7 +151,7 @@ class NewProductCubit extends Cubit<NewProductState> {
       bool needed = true,
       bool positive = false,
     }) {
-      final value = text(field);
+      final value = state.text(field);
       if (value.isEmpty) {
         if (needed) errors[field] = FieldError.required;
         return null;
@@ -168,30 +164,29 @@ class NewProductCubit extends Cubit<NewProductState> {
       return (litres * 1000).round();
     }
 
-    final mode = state.saleMode;
     final brand = word(ProductField.brand);
     final grade = word(ProductField.grade);
     final sizeMl = millilitres(ProductField.size, positive: true);
     final cost = whole(ProductField.cost);
-    final wholePrice = mode == SaleMode.liter
-        ? null
-        : whole(ProductField.wholePrice);
-    final literPrice = mode == SaleMode.whole
-        ? null
-        : whole(ProductField.literPrice);
+    final wholePrice = state.shows(ProductField.wholePrice)
+        ? whole(ProductField.wholePrice)
+        : null;
+    final literPrice = state.shows(ProductField.literPrice)
+        ? whole(ProductField.literPrice)
+        : null;
     final sealed = whole(ProductField.sealed);
-    final looseMl = mode == SaleMode.whole
-        ? 0
-        : millilitres(ProductField.loose, needed: false) ?? 0;
+    final looseMl = state.shows(ProductField.loose)
+        ? millilitres(ProductField.loose, needed: false) ?? 0
+        : 0;
     final minSealed = whole(ProductField.minSealed, needed: false) ?? 0;
     if (errors.isNotEmpty) return null;
-    final name = text(ProductField.name);
+    final name = state.text(ProductField.name);
     return ProductDraft(
       name: name.isEmpty ? null : name,
       brand: brand!,
       grade: grade!,
       sizeMl: sizeMl!,
-      saleMode: mode,
+      saleMode: state.saleMode,
       cost: Money.pounds(cost!),
       wholePrice: wholePrice == null ? null : Money.pounds(wholePrice),
       literPrice: literPrice == null ? null : Money.pounds(literPrice),

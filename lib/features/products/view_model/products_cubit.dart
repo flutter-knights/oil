@@ -13,6 +13,8 @@ class ProductsCubit extends Cubit<ProductsState> {
   final ProductsRepository repository;
   StreamSubscription<Either<Failure, List<Product>>>? _subscription;
   List<Product> _all = const [];
+  List<Product> _active = const [];
+  List<Product> _stopped = const [];
   String _query = '';
   ProductWrite _write = ProductWrite.idle;
   Failure? _writeFailure;
@@ -27,6 +29,7 @@ class ProductsCubit extends Cubit<ProductsState> {
         products,
       ) {
         _all = products;
+        _filter();
         _emitLoaded();
       });
     });
@@ -35,6 +38,7 @@ class ProductsCubit extends Cubit<ProductsState> {
 
   void search(String query) {
     _query = query;
+    _filter();
     if (state is ProductsLoaded) _emitLoaded();
   }
 
@@ -63,25 +67,32 @@ class ProductsCubit extends Cubit<ProductsState> {
     _emitLoaded();
   }
 
-  void _emitLoaded() {
+  void _filter() {
     final query = SearchText.fold(_query);
-    final matches = [
-      for (final product in _all)
-        if (SearchText.fold(
-          '${product.name ?? ''} ${product.brand} ${product.grade}',
-        ).contains(query))
-          product,
+    final matches = query.isEmpty
+        ? _all
+        : [
+            for (final product in _all)
+              if (SearchText.fold(
+                '${product.name ?? ''} ${product.brand} ${product.grade}',
+              ).contains(query))
+                product,
+          ];
+    _active = [
+      for (final product in matches)
+        if (!product.isStopped) product,
     ];
+    _stopped = [
+      for (final product in matches)
+        if (product.isStopped) product,
+    ];
+  }
+
+  void _emitLoaded() {
     emit(
       ProductsLoaded(
-        active: [
-          for (final product in matches)
-            if (!product.isStopped) product,
-        ],
-        stopped: [
-          for (final product in matches)
-            if (product.isStopped) product,
-        ],
+        active: _active,
+        stopped: _stopped,
         query: _query,
         write: _write,
         writeFailure: _writeFailure,

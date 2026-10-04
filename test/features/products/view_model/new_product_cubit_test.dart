@@ -5,39 +5,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/error/field_error.dart';
-import 'package:oil/core/utils/money.dart';
-import 'package:oil/features/products/data/products_repository.dart';
-import 'package:oil/features/products/model/product_draft.dart';
 import 'package:oil/features/products/model/sale_mode.dart';
 import 'package:oil/features/products/view_model/new_product_cubit.dart';
 import 'package:oil/features/products/view_model/new_product_state.dart';
 
 import '../../../support/products.dart';
 
-class _MockRepository extends Mock implements ProductsRepository {}
-
-const _mobil = ProductDraft(
-  brand: 'Mobil',
-  grade: '5W-30',
-  sizeMl: 4000,
-  saleMode: SaleMode.both,
-  cost: Money.pounds(820),
-  wholePrice: Money.pounds(950),
-  literPrice: Money.pounds(260),
-  sealedQty: 10,
-  looseMl: 2500,
-  minSealed: 3,
-);
+final _mobil = sampleDraft(sealedQty: 10);
 
 void main() {
-  late _MockRepository repository;
+  late MockProductsRepository repository;
   late NewProductCubit cubit;
   late List<NewProductStatus> statuses;
 
   setUpAll(() => registerFallbackValue(_mobil));
 
   setUp(() {
-    repository = _MockRepository();
+    repository = MockProductsRepository();
     when(() => repository.getAll()).thenAnswer(
       (_) async => Right([
         sampleProduct(id: 7, stoppedAt: DateTime(2026, 9, 10)),

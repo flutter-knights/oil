@@ -39,6 +39,19 @@ final class NewProductState extends Equatable {
     this.failure,
   });
 
+  String text(ProductField field) => (input[field] ?? '').trim();
+
+  int? get sizeMl {
+    final litres = double.tryParse(text(ProductField.size));
+    return litres == null || litres <= 0 ? null : (litres * 1000).round();
+  }
+
+  bool shows(ProductField field) => switch (field) {
+    ProductField.wholePrice => saleMode != SaleMode.liter,
+    ProductField.literPrice || ProductField.loose => saleMode != SaleMode.whole,
+    _ => true,
+  };
+
   bool get isBusy => switch (status) {
     NewProductStatus.inProgress ||
     NewProductStatus.saved ||

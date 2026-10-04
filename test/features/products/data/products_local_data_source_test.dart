@@ -5,46 +5,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/core/database/app_database.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/products/data/products_local_data_source.dart';
-import 'package:oil/features/products/model/product_draft.dart';
 import 'package:oil/features/products/model/sale_mode.dart';
 
-const _mobilSuper = ProductDraft(
-  name: 'Mobil Super 5W-30',
-  brand: 'Mobil',
-  grade: '5W-30',
-  sizeMl: 4000,
-  saleMode: SaleMode.both,
-  cost: Money.pounds(820),
-  wholePrice: Money.pounds(950),
-  literPrice: Money.pounds(260),
-  sealedQty: 12,
-  looseMl: 2500,
-  minSealed: 3,
-);
+import '../../../support/products.dart';
 
-const _castrol = ProductDraft(
+final _mobilSuper = sampleDraft(name: 'Mobil Super 5W-30');
+
+final _castrol = sampleDraft(
   brand: 'Castrol',
   grade: '20W-50',
-  sizeMl: 4000,
-  saleMode: SaleMode.both,
-  cost: Money.pounds(700),
-  wholePrice: Money.pounds(780),
-  literPrice: Money.pounds(215),
   sealedQty: 0,
   looseMl: -2000,
-  minSealed: 3,
 );
 
-const _total = ProductDraft(
+final _total = sampleDraft(
   brand: 'Total',
   grade: '10W-40',
   sizeMl: 1000,
   saleMode: SaleMode.whole,
-  cost: Money.pounds(200),
-  wholePrice: Money.pounds(240),
   sealedQty: 18,
   looseMl: 0,
-  minSealed: 3,
 );
 
 void main() {

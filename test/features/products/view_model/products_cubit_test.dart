@@ -4,17 +4,14 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/error/failures.dart';
-import 'package:oil/features/products/data/products_repository.dart';
 import 'package:oil/features/products/model/product.dart';
 import 'package:oil/features/products/view_model/products_cubit.dart';
 import 'package:oil/features/products/view_model/products_state.dart';
 
 import '../../../support/products.dart';
 
-class _MockRepository extends Mock implements ProductsRepository {}
-
 void main() {
-  late _MockRepository repository;
+  late MockProductsRepository repository;
   late StreamController<Either<Failure, List<Product>>> products;
   late ProductsCubit cubit;
   late List<ProductsState> states;
@@ -28,7 +25,7 @@ void main() {
   );
 
   setUp(() {
-    repository = _MockRepository();
+    repository = MockProductsRepository();
     products = StreamController();
     when(() => repository.watchAll()).thenAnswer((_) => products.stream);
     cubit = ProductsCubit(repository: repository);

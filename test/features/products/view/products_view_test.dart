@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/features/products/data/products_repository.dart';
 import 'package:oil/features/products/view/products_view.dart';
@@ -51,7 +52,7 @@ void main() {
   Future<_FakeProductsCubit> pump(
     WidgetTester tester,
     ProductsState state, {
-    Locale locale = const Locale('ar'),
+    Locale locale = AppLocales.arabic,
     double textScale = 1,
   }) async {
     final cubit = _FakeProductsCubit(state);
@@ -137,7 +138,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('اتوقف المنتج'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 4));
+    await settleSnackBar(tester);
   });
 
   for (final locale in testLocales) {

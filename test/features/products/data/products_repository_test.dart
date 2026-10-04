@@ -4,30 +4,16 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/error/failures.dart';
-import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/products/data/products_local_data_source.dart';
 import 'package:oil/features/products/data/products_repository.dart';
 import 'package:oil/features/products/model/product.dart';
-import 'package:oil/features/products/model/product_draft.dart';
-import 'package:oil/features/products/model/sale_mode.dart';
 import 'package:sqlite3/common.dart' show SqliteException;
 
 import '../../../support/products.dart';
 
 class _MockSource extends Mock implements ProductsLocalDataSource {}
 
-const _draft = ProductDraft(
-  brand: 'Mobil',
-  grade: '5W-30',
-  sizeMl: 4000,
-  saleMode: SaleMode.both,
-  cost: Money.pounds(820),
-  wholePrice: Money.pounds(950),
-  literPrice: Money.pounds(260),
-  sealedQty: 12,
-  looseMl: 2500,
-  minSealed: 3,
-);
+final _draft = sampleDraft();
 
 final _sqlite = SqliteException(extendedResultCode: 1, message: 'boom');
 

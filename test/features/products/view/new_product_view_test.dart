@@ -4,39 +4,23 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:oil/core/utils/money.dart';
-import 'package:oil/features/products/data/products_repository.dart';
-import 'package:oil/features/products/model/product_draft.dart';
-import 'package:oil/features/products/model/sale_mode.dart';
+import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/features/products/view/new_product_view.dart';
 import 'package:oil/features/products/view_model/new_product_cubit.dart';
 
 import '../../../support/products.dart';
 import '../../../support/pump_app.dart';
 
-class _MockRepository extends Mock implements ProductsRepository {}
-
 void main() {
-  late _MockRepository repository;
+  late MockProductsRepository repository;
 
   setUpAll(() async {
     await loadAppFonts();
-    registerFallbackValue(
-      const ProductDraft(
-        brand: 'b',
-        grade: 'g',
-        sizeMl: 1,
-        saleMode: SaleMode.both,
-        cost: Money.zero,
-        sealedQty: 0,
-        looseMl: 0,
-        minSealed: 0,
-      ),
-    );
+    registerFallbackValue(sampleDraft());
   });
 
   setUp(() {
-    repository = _MockRepository();
+    repository = MockProductsRepository();
     when(() => repository.getAll()).thenAnswer(
       (_) async =>
           Right([sampleProduct(id: 7, stoppedAt: DateTime(2026, 9, 10))]),
@@ -45,7 +29,7 @@ void main() {
 
   Future<GoRouter> pump(
     WidgetTester tester, {
-    Locale locale = const Locale('ar'),
+    Locale locale = AppLocales.arabic,
     double textScale = 1,
   }) async {
     final router = GoRouter(
@@ -120,7 +104,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('home'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 4));
+    await settleSnackBar(tester);
   });
 
   testWidgets('a valid product saves and closes the screen', (tester) async {
@@ -139,7 +123,7 @@ void main() {
 
     expect(find.text('home'), findsOneWidget);
     expect(find.text('اتحفظ المنتج'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 4));
+    await settleSnackBar(tester);
   });
 
   for (final locale in testLocales) {

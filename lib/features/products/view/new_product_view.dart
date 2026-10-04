@@ -7,7 +7,6 @@ import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_tone.dart';
 import '../../../core/constants/locale_info.dart';
 import '../../../core/presentation/utils/enum_localization.dart';
-import '../../../core/utils/app_format.dart';
 import '../../../core/widgets/app_autocomplete_field.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/callout_panel.dart';
@@ -43,10 +42,11 @@ class _NewProductViewState extends State<NewProductView> {
       for (final field in ProductField.values)
         field: TextEditingController(text: cubit.state.input[field]),
     };
-    for (final MapEntry(key: field, value: controller)
-        in _controllers.entries) {
-      controller.addListener(() => cubit.fieldChanged(field, controller.text));
-    }
+    _controllers.forEach(
+      (field, controller) => controller.addListener(
+        () => cubit.fieldChanged(field, controller.text),
+      ),
+    );
   }
 
   @override
@@ -141,11 +141,9 @@ class _NewProductViewState extends State<NewProductView> {
     AppLocalizations l10n,
     NewProductCubit cubit,
   ) {
-    final brand = (state.input[ProductField.brand] ?? '').trim();
-    final grade = (state.input[ProductField.grade] ?? '').trim();
-    final litres = double.tryParse(
-      (state.input[ProductField.size] ?? '').trim(),
-    );
+    final brand = state.text(ProductField.brand);
+    final grade = state.text(ProductField.grade);
+    final sizeMl = state.sizeMl;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.s12,
@@ -154,14 +152,9 @@ class _NewProductViewState extends State<NewProductView> {
           label: l10n.productName,
           controller: _controllers[ProductField.name]!,
           isOptional: true,
-          hint: brand.isEmpty || grade.isEmpty || litres == null
+          hint: brand.isEmpty || grade.isEmpty || sizeMl == null
               ? l10n.autoNameEmpty
-              : l10n.autoNameHint(
-                  l10n.productAutoName(
-                    AppFormat.isolate('$brand $grade'),
-                    AppFormat.decimal(litres),
-                  ),
-                ),
+              : l10n.autoNameHint(autoName(l10n, brand, grade, sizeMl)),
         ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -195,6 +188,7 @@ class _NewProductViewState extends State<NewProductView> {
                 state,
                 l10n,
                 ProductField.size,
+                l10n.size,
                 isRequired: true,
                 decimal: true,
                 suffix: l10n.litreUnit,
@@ -223,7 +217,6 @@ class _NewProductViewState extends State<NewProductView> {
   }
 
   Widget _stock(NewProductState state, AppLocalizations l10n) {
-    final mode = state.saleMode;
     Widget row(List<Widget> fields) => Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.s10,
@@ -233,17 +226,41 @@ class _NewProductViewState extends State<NewProductView> {
       spacing: AppSpacing.s12,
       children: [
         row([
-          _number(state, l10n, ProductField.cost, isRequired: true),
-          if (mode != SaleMode.liter)
-            _number(state, l10n, ProductField.wholePrice, isRequired: true),
-          if (mode != SaleMode.whole)
-            _number(state, l10n, ProductField.literPrice, isRequired: true),
+          _number(state, l10n, ProductField.cost, l10n.cost, isRequired: true),
+          if (state.shows(ProductField.wholePrice))
+            _number(
+              state,
+              l10n,
+              ProductField.wholePrice,
+              l10n.wholePrice,
+              isRequired: true,
+            ),
+          if (state.shows(ProductField.literPrice))
+            _number(
+              state,
+              l10n,
+              ProductField.literPrice,
+              l10n.literPrice,
+              isRequired: true,
+            ),
         ]),
         row([
-          _number(state, l10n, ProductField.sealed, isRequired: true),
-          if (mode != SaleMode.whole)
-            _number(state, l10n, ProductField.loose, decimal: true),
-          _number(state, l10n, ProductField.minSealed),
+          _number(
+            state,
+            l10n,
+            ProductField.sealed,
+            l10n.sealedQty,
+            isRequired: true,
+          ),
+          if (state.shows(ProductField.loose))
+            _number(
+              state,
+              l10n,
+              ProductField.loose,
+              l10n.looseLitres,
+              decimal: true,
+            ),
+          _number(state, l10n, ProductField.minSealed, l10n.minSealed),
         ]),
       ],
     );
@@ -252,24 +269,14 @@ class _NewProductViewState extends State<NewProductView> {
   Widget _number(
     NewProductState state,
     AppLocalizations l10n,
-    ProductField field, {
+    ProductField field,
+    String label, {
     bool isRequired = false,
     bool decimal = false,
     String? suffix,
   }) {
     return CustomNumericInput(
-      label: switch (field) {
-        ProductField.size => l10n.size,
-        ProductField.cost => l10n.cost,
-        ProductField.wholePrice => l10n.wholePrice,
-        ProductField.literPrice => l10n.literPrice,
-        ProductField.sealed => l10n.sealedQty,
-        ProductField.loose => l10n.looseLitres,
-        ProductField.minSealed => l10n.minSealed,
-        ProductField.name ||
-        ProductField.brand ||
-        ProductField.grade => throw ArgumentError.value(field),
-      },
+      label: label,
       controller: _controllers[field]!,
       isRequired: isRequired,
       allowDecimal: decimal,

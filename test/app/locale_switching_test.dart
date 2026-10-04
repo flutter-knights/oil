@@ -1,12 +1,11 @@
-import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/app/app.dart';
 import 'package:oil/app/routes/app_router.dart';
 import 'package:oil/app/routes/app_routes.dart';
-import 'package:oil/core/database/app_database.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 
+import '../support/dependencies.dart';
 import '../support/hydrated_storage_stub.dart';
 import '../support/pump_app.dart';
 
@@ -21,9 +20,7 @@ void main() {
   setUp(() async {
     storage = installHydratedStorageStub();
     await sl.reset();
-    await initializeDependencies(
-      database: AppDatabase(NativeDatabase.memory()),
-    );
+    await initializeDependencies(database: testDatabase());
     AppRouter.router.go(AppRoutes.homePath);
   });
 

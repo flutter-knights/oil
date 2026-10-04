@@ -1,4 +1,3 @@
-import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,25 +7,20 @@ import 'package:oil/app/routes/app_router.dart';
 import 'package:oil/app/routes/app_routes.dart';
 import 'package:oil/app/routes/route_error_view.dart';
 import 'package:oil/app/widgets/main_nav_scaffold.dart';
-import 'package:oil/core/database/app_database.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/presentation/manager/locale/locale_cubit.dart';
 import 'package:oil/features/home/view/home_view.dart';
 import 'package:oil/features/products/view/new_product_view.dart';
 import 'package:oil/features/sales/view/sales_view.dart';
 
-import '../../support/hydrated_storage_stub.dart';
+import '../../support/dependencies.dart';
 import '../../support/pump_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() async {
-    installHydratedStorageStub();
-    await sl.reset();
-    await initializeDependencies(
-      database: AppDatabase(NativeDatabase.memory()),
-    );
+    await initTestDependencies();
   });
 
   Future<GoRouter> pumpRouter(WidgetTester tester) async {
@@ -126,8 +120,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('لسه مفيش منتجات'), findsOneWidget);
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(Duration.zero);
   });
 
   testWidgets('new product covers the bar', (tester) async {
@@ -139,7 +131,5 @@ void main() {
 
     expect(find.byType(NewProductView), findsOneWidget);
     expect(find.byType(NavigationBar).hitTestable(), findsNothing);
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(Duration.zero);
   });
 }

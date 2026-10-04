@@ -3,14 +3,23 @@ import '../../../../l10n/gen/app_localizations.dart';
 import '../../model/product.dart';
 import '../../model/sale_mode.dart';
 
+String autoName(
+  AppLocalizations l10n,
+  String brand,
+  String grade,
+  int sizeMl,
+) => l10n.productAutoName(
+  AppFormat.isolate('$brand $grade'),
+  AppFormat.decimal(sizeMl / 1000),
+);
+
 extension ProductText on Product {
   bool get _countsBottles => sizeMl <= 1000;
 
   String _litres(int ml) => AppFormat.decimal(ml / 1000);
 
   String title(AppLocalizations l10n) =>
-      name ??
-      l10n.productAutoName(AppFormat.isolate('$brand $grade'), _litres(sizeMl));
+      name ?? autoName(l10n, brand, grade, sizeMl);
 
   String identity(AppLocalizations l10n) => l10n.productIdentity(
     AppFormat.isolate(brand),
