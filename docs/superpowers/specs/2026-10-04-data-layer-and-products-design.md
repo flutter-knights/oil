@@ -147,8 +147,10 @@ nesting, hand-styled rows, `Form`/`GlobalKey` validation, entity pickers, popup 
   becomes `Right`, every error `Left(Failure.fromException(e))` without ending the stream, and a
   synchronous throw from `source` becomes a single `Left`.
 - **Failures:** `Failure.fromException` gains a database branch (`SqliteException`,
-  `DriftRemoteException` — what `drift_flutter`'s background isolate throws — `DriftWrappedException`,
-  `InvalidDataException` → `DatabaseFailure`). A `localized(l10n)` extension
+  `DriftWrappedException`, `InvalidDataException` → `DatabaseFailure`). Errors from `drift_flutter`'s
+  background isolate arrive as `DriftRemoteException`, whose only import (`package:drift/remote.dart`)
+  is experimental and whose stable re-export pulls in `dart:isolate`; they stay `UnknownFailure`, whose
+  message («حصلت مشكلة، حاول تاني») says the same. A `localized(l10n)` extension
   in `enum_localization.dart` maps `DatabaseFailure` to `databaseError` and anything else to
   `genericError`. The existing `Failure` classes are left alone.
 
