@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import '../../features/products/products_di.dart';
 import '../database/app_database.dart';
 import '../presentation/manager/locale/locale_cubit.dart';
 
@@ -15,4 +16,6 @@ Future<void> initializeDependencies({AppDatabase? database}) async {
   } else {
     sl.registerSingleton(database, dispose: (db) => db.close());
   }
+
+  initProducts();
 }
