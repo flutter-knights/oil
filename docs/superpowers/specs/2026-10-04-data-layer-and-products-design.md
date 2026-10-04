@@ -132,7 +132,8 @@ nesting, hand-styled rows, `Form`/`GlobalKey` validation, entity pickers, popup 
 
 ## Base (`lib/core/`)
 
-- **Dependencies:** `drift ^2.35.1`, `drift_flutter ^0.3.1`, `equatable`; dev `drift_dev ^2.35.1`,
+- **Dependencies:** `drift ^2.35.1`, `drift_flutter ^0.3.1`, `sqlite3 ^3.5.2` (for the web-safe
+  `SqliteException` in `package:sqlite3/common.dart`), `equatable`; dev `drift_dev ^2.35.1`,
   `build_runner ^2.15.1`, `mocktail ^1.0.5`.
 - **`build.yaml`** restricts Drift's builder to `lib/core/database/**`; the generated `*.g.dart` is
   committed, like `lib/l10n/gen/`.
@@ -146,7 +147,8 @@ nesting, hand-styled rows, `Form`/`GlobalKey` validation, entity pickers, popup 
   becomes `Right`, every error `Left(Failure.fromException(e))` without ending the stream, and a
   synchronous throw from `source` becomes a single `Left`.
 - **Failures:** `Failure.fromException` gains a database branch (`SqliteException`,
-  `DriftWrappedException`, `InvalidDataException` → `DatabaseFailure`). A `localized(l10n)` extension
+  `DriftRemoteException` — what `drift_flutter`'s background isolate throws — `DriftWrappedException`,
+  `InvalidDataException` → `DatabaseFailure`). A `localized(l10n)` extension
   in `enum_localization.dart` maps `DatabaseFailure` to `databaseError` and anything else to
   `genericError`. The existing `Failure` classes are left alone.
 
@@ -156,8 +158,8 @@ nesting, hand-styled rows, `Form`/`GlobalKey` validation, entity pickers, popup 
 - **`model/product.dart`** — `Product` (`Equatable`): `id`, `name?`, `brand`, `grade`, `sizeMl`,
   `saleMode`, `cost`, `wholePrice?`, `literPrice?` (`Money`), `sealedQty`, `looseMl`, `minSealed`,
   `stoppedAt?`; getters `isStopped` and `isNegative` (`sealedQty < 0 || looseMl < 0`).
-- **`model/product_draft.dart`** — `ProductDraft`, the new-product values with nullable fields while
-  being typed.
+- **`model/product_draft.dart`** — `ProductDraft`, the validated values of a new product, as
+  `add()` takes them.
 - **`data/products_local_data_source.dart`** — `ProductsLocalDataSource({required this.db})`:
   `watchAll()` (sorted by brand, grade, size), `getAll()`, `add(ProductDraft)`, `stop(int id)` (sets
   `stopped_at` to now), `reactivate(int id)`. Throws; never catches.
@@ -225,13 +227,12 @@ A top-level route, `AppRoutes.newProductPath = '/new-product'`, covering the tab
   on `saved`/`reactivated`, and shows the localized failure and stays on `failed`.
 
 **`NewProductCubit({required this.repository})`** — `start()` loads the products once (brands for
-suggestions, stopped ones for the match); setters `nameChanged`, `brandChanged`, `gradeChanged`,
-`sizeChanged`, `saleModeChanged`, `costChanged`, `wholePriceChanged`, `literPriceChanged`,
-`sealedChanged`, `looseChanged`, `minSealedChanged` each validate their field and recompute the match;
-`submit()` validates everything and saves; `reactivateMatch()`; `dismissMatch()`.
-States: `NewProductLoading`, `NewProductEditing(draft, errors, brands, match, status, failure)`, where
-`status` is `NewProductStatus { editing, inProgress, saved, reactivated, failed }`. A failure keeps the
-draft.
+suggestions, stopped ones for the match); `fieldChanged(ProductField, String)` stores a field's text,
+clears its error and recomputes the match; `saleModeChanged(SaleMode)`; `submit()` validates everything
+into a `ProductDraft` and saves, and does nothing while a save is in progress; `reactivateMatch()`;
+`dismissMatch()`. The state is one `NewProductState(input, saleMode, errors, brands, match, status,
+failure)`, a form with a status in `flutter_bloc`'s style, where `status` is
+`NewProductStatus { editing, inProgress, saved, reactivated, failed }`. A failure keeps the input.
 
 **Validation** (`FieldError` per `ProductField`): brand, grade and size required; size > 0; cost and
 the prices the mode sells required, whole pounds; sealed count required, a whole number ≥ 0; loose
