@@ -48,7 +48,9 @@ class CustomIconButton extends StatelessWidget {
             ? 20
             : 18,
         backgroundColor: background,
-        disabledBackgroundColor: background,
+        disabledBackgroundColor: style == CustomIconButtonStyle.filled
+            ? scheme.surface
+            : background,
         foregroundColor: switch (style) {
           CustomIconButtonStyle.soft => colors.onContainer,
           CustomIconButtonStyle.filled => colors.onSolid,

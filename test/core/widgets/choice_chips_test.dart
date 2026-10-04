@@ -22,7 +22,7 @@ void main() {
         return testApp(
           SizedBox(
             width: width,
-            child: ChoiceChips<int>(
+            child: ChoiceChips(
               options: _amounts,
               selected: 1000,
               onSelected: onSelected,

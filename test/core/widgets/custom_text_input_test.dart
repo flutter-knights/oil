@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/app/theme/app_icons.dart';
 import 'package:oil/app/theme/color_scheme.dart';
+import 'package:oil/core/widgets/custom_icon_button.dart';
 import 'package:oil/core/widgets/custom_text_input.dart';
 
 import '../../support/contrast.dart';
@@ -116,4 +118,40 @@ void main() {
       });
     });
   }
+
+  testWidgets('an interactive suffix stays its own control', (tester) async {
+    final handle = tester.ensureSemantics();
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    var clears = 0;
+    await tester.pumpWidget(
+      testApp(
+        SizedBox(
+          width: 328,
+          child: CustomTextInput(
+            label: 'الصنف',
+            controller: controller,
+            isRequired: true,
+            suffix: CustomIconButton(
+              icon: AppIcons.close,
+              tooltip: 'مسح',
+              style: CustomIconButtonStyle.plain,
+              onTap: () => clears++,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final button = tester.getSemantics(find.byType(IconButton));
+    final field = tester.getSemantics(find.byType(EditableText));
+    expect(button.id, isNot(field.id));
+    expect(field.label, 'الصنف, مطلوب');
+    tester.semantics.tap(
+      find.semantics.byPredicate((node) => node.tooltip == 'مسح'),
+    );
+    await tester.pump();
+    expect(clears, 1);
+    handle.dispose();
+  });
 }

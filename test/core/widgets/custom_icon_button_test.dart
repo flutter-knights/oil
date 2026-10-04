@@ -98,6 +98,8 @@ void main() {
   for (final (style, fill) in [
     (CustomIconButtonStyle.soft, AppColors.blue100),
     (CustomIconButtonStyle.neutral, AppColors.grey050),
+    (CustomIconButtonStyle.outlined, AppColors.white),
+    (CustomIconButtonStyle.filled, AppColors.grey050),
   ]) {
     testWidgets(
       'a disabled ${style.name} tile keeps its fill and greys its icon',

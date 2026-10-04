@@ -24,8 +24,10 @@ class SummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final readable = tone.colors.color == tone.colors.onContainer;
     return MergeSemantics(
       child: Container(
+        width: double.infinity,
         padding: const EdgeInsetsDirectional.symmetric(
           horizontal: AppSpacing.s14,
           vertical: AppSpacing.s12,
@@ -50,7 +52,10 @@ class SummaryRow extends StatelessWidget {
               runSpacing: AppSpacing.s4,
               children: [
                 ?badge,
-                MoneyText(amount, tone: tone == AppTone.neutral ? null : tone),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: MoneyText(amount, tone: readable ? tone : null),
+                ),
               ],
             ),
           ],

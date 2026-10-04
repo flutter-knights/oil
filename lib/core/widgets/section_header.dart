@@ -38,12 +38,15 @@ class SectionHeader extends StatelessWidget {
       ],
     );
     if (end == null) return heading;
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: AppSpacing.s8,
-      runSpacing: AppSpacing.s4,
-      children: [heading, end],
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: AppSpacing.s8,
+        runSpacing: AppSpacing.s4,
+        children: [heading, end],
+      ),
     );
   }
 }

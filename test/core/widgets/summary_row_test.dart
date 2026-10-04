@@ -92,6 +92,30 @@ void main() {
         );
 
         expect(tester.takeException(), isNull);
+        expect(
+          tester.getTopLeft(find.text('12,400')).dy,
+          greaterThan(
+            tester.getBottomLeft(find.text('المتبقي عليه بعد الدفعة')).dy,
+          ),
+        );
+      });
+
+      testWidgets('spans a loose width', (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            const SizedBox(
+              width: 328,
+              child: Column(
+                children: [
+                  SummaryRow(label: 'إجمالي', amount: Money.pounds(300)),
+                ],
+              ),
+            ),
+            locale: locale,
+          ),
+        );
+
+        expect(tester.getSize(find.byType(SummaryRow)).width, 328);
       });
     });
   }
@@ -139,5 +163,48 @@ void main() {
     final amount = tester.getCenter(find.text('1,800')).dx;
     final label = tester.getCenter(find.text('إجمالي الصنف')).dx;
     expect(badge > amount && badge < label, isTrue);
+  });
+
+  testWidgets('a large amount scales down instead of overflowing', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        const SizedBox(
+          width: 328,
+          child: SummaryRow(
+            label: 'إجمالي الصنف',
+            amount: Money.pounds(12345678),
+            badge: CustomBadge(text: 'وفّر 100', tone: AppTone.success),
+          ),
+        ),
+        textScale: 3,
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an amount takes the tone only where it reads on the tint', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        const SizedBox(
+          width: 328,
+          child: SummaryRow(
+            label: 'إجمالي الصنف',
+            amount: Money.pounds(1800),
+            tone: AppTone.success,
+          ),
+        ),
+      ),
+    );
+
+    expect(_fill(tester), AppColors.green050);
+    expect(
+      tester.widget<Text>(find.text('1,800')).style!.color,
+      AppColors.grey950,
+    );
   });
 }

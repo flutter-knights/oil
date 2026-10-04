@@ -26,8 +26,8 @@ const _codepoints = [
   (AppIcons.error, 0xe077),
   (AppIcons.empty, 0xe0f7),
   (AppIcons.edit, 0xe1f9),
-  (AppIcons.chevronUp, 0xe070),
-  (AppIcons.chevronDown, 0xe06d),
+  (AppIcons.collapse, 0xe070),
+  (AppIcons.expand, 0xe06d),
 ];
 
 Future<bool> _mirrors(
@@ -65,8 +65,8 @@ void main() {
 
   for (final (name, icon) in [
     ('restore', AppIcons.restore),
-    ('chevronUp', AppIcons.chevronUp),
-    ('chevronDown', AppIcons.chevronDown),
+    ('collapse', AppIcons.collapse),
+    ('expand', AppIcons.expand),
   ]) {
     testWidgets('$name keeps its direction in Arabic', (tester) async {
       expect(await _mirrors(tester, icon, TextDirection.rtl), isFalse);

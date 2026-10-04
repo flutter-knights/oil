@@ -39,6 +39,10 @@ void main() {
 
         expect(find.text(arabic ? 'اختياري' : 'Optional'), findsOneWidget);
         expect(find.text('*'), findsNothing);
+        expect(
+          find.bySemanticsLabel('لتر سايب, ${arabic ? 'اختياري' : 'Optional'}'),
+          findsOneWidget,
+        );
       });
     });
   }

@@ -59,18 +59,26 @@ class CustomTextInput extends StatelessWidget {
     final scheme = context.colorScheme;
     final start = prefix;
     final end = suffix;
-    return MergeSemantics(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.s4,
-        children: [
-          FieldLabel(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.s4,
+      children: [
+        ExcludeSemantics(
+          child: FieldLabel(
             label: label,
             isRequired: isRequired,
             isOptional: isOptional,
           ),
-          TextFormField(
+        ),
+        Semantics(
+          label: FieldLabel.spoken(
+            context,
+            label,
+            isRequired: isRequired,
+            isOptional: isOptional,
+          ),
+          child: TextFormField(
             controller: controller,
             focusNode: focusNode,
             enabled: enabled,
@@ -102,8 +110,8 @@ class CustomTextInput extends StatelessWidget {
               suffixIcon: end == null ? null : _Adornment(child: end),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

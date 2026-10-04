@@ -26,7 +26,7 @@ features / it is not worth a widget); each API gap faced one sceptic reading the
 | `SectionHeader` wraps a trailing control | 03 | `widgets.md`'s Wrap rule; "طريقة الدفع" truncated beside the كاش/آجل control at large text |
 | `CustomIconButton` disabled colours | 02, 03b, 09 | A disabled soft or neutral tile lost its fill; `QuantityStepper` hits it at its bounds |
 | `AppAutocompleteField` forwards `prefix`, `suffix`, `helper` | 03, 03b | Customer icon, product search icon, clear button and stock helper; `CustomTextInput` already had them |
-| `AppIcons.edit`, `chevronUp`, `chevronDown` | 03, 04 | Sale-line edit, stopped-products toggle. The vertical chevrons do not mirror |
+| `AppIcons.edit`, `expand`, `collapse` | 03, 04 | Sale-line edit, stopped-products toggle (chevron down and up, named by meaning). They do not mirror |
 | `AppScaffold` home exception (docs) | 01 | The home hero replaces the app bar and paints under the status bar |
 
 ## Deferred to the feature that first needs it

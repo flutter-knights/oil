@@ -34,6 +34,6 @@ abstract final class AppIcons {
   static const IconData error = IconData(0xe077, fontFamily: _family);
   static const IconData empty = IconData(0xe0f7, fontFamily: _family);
   static const IconData edit = IconData(0xe1f9, fontFamily: _family);
-  static const IconData chevronUp = IconData(0xe070, fontFamily: _family);
-  static const IconData chevronDown = IconData(0xe06d, fontFamily: _family);
+  static const IconData collapse = IconData(0xe070, fontFamily: _family);
+  static const IconData expand = IconData(0xe06d, fontFamily: _family);
 }

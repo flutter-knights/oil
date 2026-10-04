@@ -9,6 +9,7 @@ void main() {
   test('spaces and dashes are dropped', () {
     expect(SearchText.fold(' عبد الله '), 'عبدالله');
     expect(SearchText.fold('20W-50'), SearchText.fold('20w 50'));
+    expect(SearchText.fold('Mobil — 4 لتر'), 'mobil4لتر');
   });
 
   test('every alef with a hamza or madda folds to a bare alef', () {

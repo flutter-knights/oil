@@ -80,6 +80,32 @@ void main() {
           greaterThan(tester.getBottomLeft(find.text('طريقة الدفع')).dy),
         );
       });
+
+      testWidgets('with a trailing control it still spans a loose width', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          testApp(
+            SizedBox(
+              width: 328,
+              child: Column(
+                children: [
+                  SectionHeader(
+                    title: 'طريقة الدفع',
+                    trailing: TextButton(
+                      onPressed: () {},
+                      child: const Text('عرض الكل'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            locale: locale,
+          ),
+        );
+
+        expect(tester.getSize(find.byType(SectionHeader)).width, 328);
+      });
     });
   }
 }

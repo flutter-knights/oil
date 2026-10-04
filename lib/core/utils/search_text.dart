@@ -1,7 +1,7 @@
 import 'digits_input_formatter.dart';
 
 abstract final class SearchText {
-  static final _ignored = RegExp(r'[\p{Mn}\s\-ـ]', unicode: true);
+  static final _ignored = RegExp(r'[\p{Mn}\p{Pd}\sـ]', unicode: true);
   static final _alef = RegExp('[آأإٱ]');
   static final _yaa = RegExp('[ىئ]');
 

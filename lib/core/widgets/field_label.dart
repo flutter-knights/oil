@@ -19,11 +19,29 @@ class FieldLabel extends StatelessWidget {
     this.isOptional = false,
   });
 
+  static String spoken(
+    BuildContext context,
+    String label, {
+    bool isRequired = false,
+    bool isOptional = false,
+  }) {
+    final l10n = context.l10n;
+    return [
+      label,
+      if (isRequired) l10n.fieldRequired,
+      if (isOptional) l10n.optional,
+    ].join(', ');
+  }
+
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     return Semantics(
-      label: isRequired ? '$label, ${l10n.fieldRequired}' : label,
+      label: spoken(
+        context,
+        label,
+        isRequired: isRequired,
+        isOptional: isOptional,
+      ),
       excludeSemantics: true,
       child: Row(
         spacing: AppSpacing.s4,
@@ -42,7 +60,7 @@ class FieldLabel extends StatelessWidget {
               style: TS.medium12.copyWith(color: AppTone.danger.colors.color),
             ),
           if (isOptional)
-            CustomBadge(text: l10n.optional, tone: AppTone.neutral),
+            CustomBadge(text: context.l10n.optional, tone: AppTone.neutral),
         ],
       ),
     );
