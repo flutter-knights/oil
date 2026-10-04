@@ -102,18 +102,16 @@ one. The user chose a small invented flow: long-press a product row, confirm in 
 gains `onLongPress`, which screen readers also expose as an action. Keyboard users cannot reach it;
 a visible menu replaces it if the designer draws one. This goes to the design owner.
 
-### D7 — One-off effects are presentation events, app-wide
+### D7 — Write outcomes are a status field, app-wide
 
-State holds only what the screen draws. A one-off effect — a snackbar, closing a screen, opening a
-confirm sheet — is a presentation event from `bloc_presentation` (LeanCode, 1.1.2, `flutter_bloc ^9`):
-the Cubit mixes in `BlocPresentationMixin<State, Event>` and calls `emitPresentation(event)`; the View
-reacts in a `BlocPresentationListener`. Events are a stream, not state, so two identical failures both
-arrive, no builder has to exclude them, and nothing re-emits the list afterwards.
-
-This replaces wakil's `_emitSignal` (a signal state, then a restore) and, app-wide, the
-`NeedsConfirmation` state with its `cancelConfirmation()` re-emit in `state-management-patterns.md`:
-`submit()` emits a `…ConfirmationNeeded` event, the listener opens the sheet, and `true` calls
-`submit(confirmed: true)`. The kit spec's P2 wording is superseded.
+Plain `flutter_bloc`, as its own form examples do (`FormzSubmissionStatus`): a state that a write can
+change carries a `status` (`idle`, `inProgress`, `success`, `failure`) and, on failure, the `Failure`.
+Every write emits `inProgress` first, so a second identical failure is still a change and the
+`BlocListener` (`listenWhen: (p, n) => p.status != n.status`) shows its snackbar or pops the screen.
+State holds no signal variants, no builder has to exclude them, and nothing re-emits the list after a
+write. This replaces wakil's `_emitSignal` (a signal state, then a restore) here and as the sample in
+`state-management-patterns.md`. Confirm-then-continue keeps its `cancelConfirmation()`, which is the
+same idea: reset the status so an equal state can fire again.
 
 ### D8 — Prices in whole pounds
 
@@ -134,7 +132,7 @@ nesting, hand-styled rows, `Form`/`GlobalKey` validation, entity pickers, popup 
 
 ## Base (`lib/core/`)
 
-- **Dependencies:** `drift ^2.35.1`, `drift_flutter ^0.3.1`, `equatable`, `bloc_presentation ^1.1.2`; dev `drift_dev ^2.35.1`,
+- **Dependencies:** `drift ^2.35.1`, `drift_flutter ^0.3.1`, `equatable`; dev `drift_dev ^2.35.1`,
   `build_runner ^2.15.1`, `mocktail ^1.0.5`.
 - **`build.yaml`** restricts Drift's builder to `lib/core/database/**`; the generated `*.g.dart` is
   committed, like `lib/l10n/gen/`.
@@ -197,13 +195,14 @@ nesting, hand-styled rows, `Form`/`GlobalKey` validation, entity pickers, popup 
 - **`showStopProductSheet(context, product)`** returns `bool?`: an `AppBottomSheet` (warning tone)
   "إيقاف المنتج؟", the product name, "هيتخفى من البيع والنقص، وتاريخه محفوظ.", footer «إيقاف» /
   «إلغاء». On `true` the View calls `stop(id)`.
-- A `BlocPresentationListener` shows «اتوقف المنتج», «اتفعّل المنتج» or the localized failure.
+- A `BlocListener` on `ProductsLoaded.write` shows «اتوقف المنتج», «اتفعّل المنتج» or the localized
+  failure.
 
 **`ProductsCubit({required this.repository})`** — `watch()` subscribes to `watchAll()` (swap, then
 cancel the old subscription); `search(query)`; `stop(id)`; `reactivate(id)`; `close()` cancels.
-States: `ProductsLoading`, `ProductsLoaded(active, stopped, query)`, `ProductsError(failure)`.
-Events (`BlocPresentationMixin<ProductsState, ProductsEvent>`): `ProductStopped`, `ProductReactivated`,
-`ProductsWriteFailed(failure)`.
+States: `ProductsLoading`, `ProductsLoaded(active, stopped, query, write, writeFailure)`,
+`ProductsError(failure)`. `write` is `ProductWrite { idle, inProgress, stopped, reactivated, failed }`;
+a stream update keeps it, and `stop`/`reactivate` set `inProgress` before the result.
 
 ## New product (05)
 
@@ -222,17 +221,17 @@ A top-level route, `AppRoutes.newProductPath = '/new-product'`, covering the tab
 - **Card 2:** a 3-column grid — التكلفة, سعر الجركن, سعر اللتر / جراكن مقفولة, لتر سايب, حد النقص
   (default 3). جركن بس hides سعر اللتر and لتر سايب; لتر بس hides سعر الجركن.
 - **Footer:** `FormFooter(حفظ المنتج)` in `AppScaffold.bottomBar`, rebuilt by a `BlocSelector<…, bool>` on
-  `isSubmitting`. A `BlocPresentationListener` on `NewProductSaved` shows «اتحفظ المنتج» or «اتفعّل
-  المنتج» and pops; on `NewProductFailed` it shows the localized failure and stays.
+  `status == inProgress`. A `BlocListener` on `status` shows «اتحفظ المنتج» or «اتفعّل المنتج» and pops
+  on `saved`/`reactivated`, and shows the localized failure and stays on `failed`.
 
 **`NewProductCubit({required this.repository})`** — `start()` loads the products once (brands for
 suggestions, stopped ones for the match); setters `nameChanged`, `brandChanged`, `gradeChanged`,
 `sizeChanged`, `saleModeChanged`, `costChanged`, `wholePriceChanged`, `literPriceChanged`,
 `sealedChanged`, `looseChanged`, `minSealedChanged` each validate their field and recompute the match;
 `submit()` validates everything and saves; `reactivateMatch()`; `dismissMatch()`.
-States: `NewProductLoading`, `NewProductEditing(draft, errors, brands, match, isSubmitting)`.
-Events: `NewProductSaved(reactivated: bool)`, `NewProductFailed(failure)`; a failure leaves `Editing`
-with the draft intact and `isSubmitting` false.
+States: `NewProductLoading`, `NewProductEditing(draft, errors, brands, match, status, failure)`, where
+`status` is `NewProductStatus { editing, inProgress, saved, reactivated, failed }`. A failure keeps the
+draft.
 
 **Validation** (`FieldError` per `ProductField`): brand, grade and size required; size > 0; cost and
 the prices the mode sells required, whole pounds; sealed count required, a whole number ≥ 0; loose
@@ -254,8 +253,7 @@ litres optional, ≥ 0; threshold a whole number ≥ 0. A bad number is `invalid
 |---|---|
 | `CLAUDE.md` | Current state: the database and Products are built; models carry no JSON until a remote source exists |
 | `architecture.md` | `guardStream()` exists; `initializeDependencies({AppDatabase? database})` as the test seam |
-| `state-management-patterns.md` | Presentation events for every one-off effect (D7): the listener sample, confirm-then-continue without `cancelConfirmation()`, the review checklist; the stream sample uses `watchAll()` and a named constructor |
-| `CLAUDE.md` Key Patterns | One-off effects go through `bloc_presentation` |
+| `state-management-patterns.md` | The status field for write outcomes (D7) replaces the signal-state listener sample; the review checklist gains "a write emits `inProgress` first"; the stream sample uses `watchAll()` and a named constructor |
 | `widgets.md` | `AppListTile`'s `onLongPress` |
 | `docs/review/2026-10-03-row-7-widget-audit.md` | `StoppedProductsSection` and the stock line marked built |
 
@@ -269,8 +267,8 @@ Test paths mirror `lib/`.
 | `test/core/database/app_database_test.dart` | foreign keys on; the `sale_mode` check rejects an unknown mode |
 | `test/features/products/data/products_local_data_source_test.dart` | against `AppDatabase(NativeDatabase.memory())`: add and read back (mapping, nullable prices, ml), sort order, `watchAll` emits after a write, stop sets `stopped_at`, reactivate clears it |
 | `test/features/products/data/products_repository_test.dart` | mocked data source: `Right` and `Left` for each method, `watchAll` through `guardStream` |
-| `test/features/products/view_model/products_cubit_test.dart` | mocked repository with a test-owned stream: Loading → Loaded, Error, search, active/stopped split, `close()` cancels; events collected from `cubit.presentation`, including two identical failures arriving twice |
-| `test/features/products/view_model/new_product_cubit_test.dart` | field errors, mode-dependent requirements, the stopped match, save → `NewProductSaved`, failure → `NewProductFailed` with the draft intact, reactivate |
+| `test/features/products/view_model/products_cubit_test.dart` | mocked repository with a test-owned stream: Loading → Loaded, Error, search, active/stopped split, `close()` cancels; stop/reactivate pass through `inProgress`; two identical failures each reach the listener |
+| `test/features/products/view_model/new_product_cubit_test.dart` | field errors, mode-dependent requirements, the stopped match, save → `inProgress` then `saved`, failure → `failed` with the draft intact, a second failure fires again, reactivate |
 | `test/features/products/view/products_view_test.dart`, `new_product_view_test.dart` | fake Cubits; ar and en; 320 wide and 1.3× text without overflow; long-press opens the sheet and confirm calls `stop` once; the banner's buttons; hidden fields per mode |
 | `test/features/products/view/widgets/*_test.dart` | the stock line and plurals, the unit noun, the negative line, the collapsed section |
 | `test/core/widgets/app_list_tile_test.dart` (extended) | long-press fires and is exposed to semantics |
