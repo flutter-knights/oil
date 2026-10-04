@@ -29,7 +29,8 @@ pushing. Both must be clean.
 ViewModel talks to a Repository directly.
 
 ```
-View  ←→  ViewModel (Cubit)  →  Repository  →  RemoteDataSource  →  ApiClient
+View  ←→  ViewModel (Cubit)  →  Repository  →  LocalDataSource   →  AppDatabase (Drift)
+                                            ↘  RemoteDataSource  →  Supabase     (later)
 ```
 
 - **View** — screens and widgets. Renders state, dispatches user intent to the ViewModel.
@@ -38,31 +39,36 @@ View  ←→  ViewModel (Cubit)  →  Repository  →  RemoteDataSource  →  Ap
   `submit()`, `delete(id)`), calls the repository. Knows nothing about widgets.
 - **Repository** — the data-layer entry point for one feature. Wraps every call in `guard()`
   and returns `Either<Failure, T>`.
-- **RemoteDataSource** — raw HTTP via `ApiClient`, returns models. Throws; never catches.
-- **Model** — plain data class with manual `fromJson`/`toJson`. No code generation.
+- **LocalDataSource** — Drift queries against `AppDatabase`, mapped to plain models. Throws;
+  never catches. List methods return streams. **RemoteDataSource** (later) — a concrete
+  Supabase class composed by the same repository.
+- **Model** — plain data class with manual `fromJson`/`toJson`. No code generation for models;
+  the Drift schema is the one generated layer.
 
 Repositories and data sources are **concrete classes** — no abstract interface + `Impl`
 pair. That pairing exists to let a domain layer depend on an abstraction; with no domain
-layer it is ceremony. Mockito mocks concrete classes fine.
+layer it is ceremony. mocktail mocks concrete classes fine.
 
 ### Target folder structure (partly built — see "Current state")
 
 ```
 lib/
 ├── app/                    # MaterialApp, router, theme
-│   ├── config/             # initHydratedCubit()
+│   ├── config/             # initHydratedCubit(), registerLicenses()
+│   ├── gallery/            # Debug-only widget gallery
 │   ├── routes/
-│   └── theme/
+│   ├── theme/
+│   └── widgets/            # MainNavScaffold
 ├── core/                   # Shared across all features
 │   ├── di/                 # GetIt service locator (sl) setup
 │   ├── error/              # Failure
 │   ├── network/            # ApiClient (Dio), api_constants.dart
-│   ├── presentation/       # Shared cubits: manager/<name>/
+│   ├── presentation/       # Shared cubits: manager/<name>/, enum localization: utils/
 │   ├── utils/              # guard() → Either<Failure, T>, app_format.dart
-│   └── widgets/            # Shared UI components
+│   └── widgets/            # The widget kit — see .claude/rules/widgets.md
 └── features/<feature>/
     ├── model/              # Plain models, manual fromJson/toJson
-    ├── data/               # <feature>_remote_data_source.dart
+    ├── data/               # <feature>_local_data_source.dart
     │                       # <feature>_repository.dart
     ├── view/               # Screens + feature-local widgets
     ├── view_model/         # <name>_cubit.dart + <name>_state.dart
@@ -87,9 +93,15 @@ lib/
 - **DI**: GetIt (`sl`). Data sources and repositories are `registerLazySingleton`; Cubits are
   `registerFactory` (a fresh instance per screen). Each feature registers in its own
   `<feature>_di.dart`, called from `core/di/dependency_injection.dart`.
-- **Models**: manual `fromJson`/`toJson`, no `build_runner`. API keys are `snake_case`, Dart
-  fields are `camelCase`. Handle nulls defensively — the API may return null.
+- **Models**: manual `fromJson`/`toJson`, no `build_runner` outside the Drift schema. API keys
+  are `snake_case`, Dart fields are `camelCase`. Handle nulls defensively — the API may return
+  null.
 - **API**: every endpoint lives in `core/network/api_constants.dart`. Never hardcode a URL.
+- **UI**: compose screens from the kit in `lib/core/widgets/` — see `.claude/rules/widgets.md`.
+  Never a raw Material button, field, snackbar or sheet in a feature.
+- **Routing**: a 5-tab `StatefulShellRoute`; every route uses a `MaterialPage` page builder —
+  see `.claude/rules/routing-and-navigation.md`.
+- **Money**: `Money` (integer piasters) and `MoneyText`; never a `double` amount.
 
 ## Current state
 
@@ -98,9 +110,18 @@ passes.
 
 **Built:**
 - `lib/app/theme/` — `app_colors.dart` (the only file with hex literals, named on a numeric
-  scale), `app_radii.dart`, `color_scheme.dart` (`lightColorScheme` + the `context.colorScheme`
-  extension), `light_theme.dart` (`lightTheme`), `typography_styles.dart` (`TypographyStyles`,
-  aliased `TS`). Light theme only; no `ThemeCubit`. See `.claude/rules/theming.md`.
+  scale), `app_icons.dart`, `app_radii.dart`, `app_spacing.dart`, `app_tone.dart`,
+  `color_scheme.dart` (`lightColorScheme` + the `context.colorScheme` extension),
+  `light_theme.dart` (`lightTheme` with the component themes), `typography_styles.dart`
+  (`TypographyStyles`, aliased `TS`). Light theme only; no `ThemeCubit`. See
+  `.claude/rules/theming.md`.
+- `lib/core/widgets/` — the widget kit, and `lib/app/widgets/main_nav_scaffold.dart`. See
+  `.claude/rules/widgets.md`.
+- `lib/app/routes/` — the 5-tab shell with placeholder tab views under `lib/features/*/view/`,
+  and the debug-only gallery at `/gallery`. See `.claude/rules/routing-and-navigation.md`.
+- `lib/core/utils/money.dart`, `digits_input_formatter.dart`, `search_text.dart` and
+  `lib/core/presentation/utils/enum_localization.dart`.
+- `test/support/pump_app.dart` — `testApp`, `testLocales` and `expectMeetsGuidelines`.
 - `lib/app/config/hydrated_cubit_config.dart` — `initHydratedCubit()`, called from `main()`
   **before** `initializeDependencies()`.
 - `lib/l10n/` — ARB sources under `arb/`, generated output under `gen/` (committed). Arabic is
@@ -116,8 +137,8 @@ passes.
   in `pubspec.yaml`. `google_fonts` is deliberately not a dependency.
 
 **Not built yet:** `core/network/` — so `ApiClient` and `ApiConstants` are still names the docs
-use that the code has not defined. There are no features beyond a placeholder `HomeView`, and no
-`core/widgets/`.
+use that the code has not defined. No feature has data yet — the tab views are placeholders
+(issue #3 built the kit and the shell).
 
 `equatable` is **not** in `pubspec.yaml`, though
 `.claude/rules/state-management-patterns.md` mandates it for every state class — add it with the
@@ -145,11 +166,15 @@ each one governs):
 - `state-management-patterns.md` — how to use Cubits and states in widgets
 - `design-principles.md` — KISS, DRY, separation of concerns
 - `localization.md` — Arabic-first, `gen-l10n`, RTL, directional icons
-- `theming.md` — `app/theme/` layout, colour naming, `TS` styles, `context.colorScheme`
+- `theming.md` — `app/theme/` layout, colour naming, `TS` styles, `context.colorScheme`,
+  AppSpacing, AppTone, AppIcons, component themes
+- `widgets.md` — the core widget kit catalogue; check it before writing any widget
+- `routing-and-navigation.md` — shell branches, root flows, `…Path` constants, `MaterialPage`
 
 Skills in `.claude/skills/` are user-invocable:
 
-- `/new-feature` — scaffold a full feature (model, data, view, view_model, DI)
+- `/new-feature` — scaffold a full feature (model, data, view, view_model, DI) (remote-first;
+  rewritten with the data layer — do not use yet)
 - `/new-model` — add a model with manual JSON mapping
 - `/new-view-model` — add a Cubit + state to an existing feature
 - `/new-screen` — add a screen to an existing feature

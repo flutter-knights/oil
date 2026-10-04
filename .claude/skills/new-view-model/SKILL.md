@@ -13,14 +13,14 @@ per user intent, and calls a repository directly — there are no use cases.
 Place the files at `lib/features/<feature>/view_model/<name>_cubit.dart` and
 `<name>_state.dart`.
 
-> **Prerequisite:** assumes `lib/core/` exists (`guard()`, `Failure`, `ApiClient`, `sl`) and
-> that `flutter_bloc`, `equatable`, `dartz`, and `get_it` are in `pubspec.yaml`. Neither is
-> true yet — see CLAUDE.md "Current state".
+> **Prerequisite:** `lib/core/` exists (`guard()`, `Failure`, `sl`). Add `equatable` with
+> `flutter pub add equatable` before the first sealed state.
 
 ## State file
 
+`wells_state.dart`:
+
 ```dart
-// wells_state.dart
 sealed class WellsState extends Equatable {
   const WellsState();
 
@@ -45,18 +45,19 @@ final class WellsLoaded extends WellsState {
 }
 
 final class WellsError extends WellsState {
-  final String message;
-  const WellsError({required this.message});
+  final Failure failure;
+  const WellsError({required this.failure});
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }
 ```
 
 ## ViewModel file
 
+`wells_cubit.dart`:
+
 ```dart
-// wells_cubit.dart
 class WellsCubit extends Cubit<WellsState> {
   final WellsRepository _repository;
 
@@ -72,7 +73,7 @@ class WellsCubit extends Cubit<WellsState> {
 
     if (isClosed) return;
     result.fold(
-      (failure) => emit(WellsError(message: failure.message)),
+      (failure) => emit(WellsError(failure: failure)),
       (wells) => emit(WellsLoaded(wells: wells)),
     );
   }
@@ -85,7 +86,7 @@ class WellsCubit extends Cubit<WellsState> {
 
     if (isClosed) return;
     result.fold(
-      (failure) => emit(WellsError(message: failure.message)),
+      (failure) => emit(WellsError(failure: failure)),
       (_) {
         if (current is WellsLoaded) {
           emit(WellsLoaded(
@@ -100,7 +101,9 @@ class WellsCubit extends Cubit<WellsState> {
 
 ## DI registration
 
-ViewModels are always **Factory** (a fresh instance per screen), never Singleton. Add to the
+ViewModels are always **Factory** (a fresh instance per screen), never Singleton. The exception
+is an app-scoped Cubit shared above the router (`LocaleCubit`, later `BackupCubit`):
+`registerLazySingleton`, provided once in `OilApp` with `BlocProvider.value`. Add to the
 feature's `<feature>_di.dart`:
 
 ```dart
@@ -117,6 +120,7 @@ sl.registerFactory(() => WellsCubit(repository: sl()));
   state; the View reacts to it in a `BlocListener`. A Cubit that imports a widget is a bug.
 - One public method per user intent, named for the intent (`load`, `refresh`, `submit`,
   `delete`) — not for the HTTP verb
-- Ephemeral UI state (focus, expand/collapse, form text) stays in the widget, not the Cubit
+- Raw form text, controllers and focus stay in the widget; the validated draft and its
+  `FieldError`s live in the Cubit (see `state-management-patterns.md`)
 
 See `.claude/rules/state-management-patterns.md` for how the View consumes this.

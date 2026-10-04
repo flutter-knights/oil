@@ -9,7 +9,8 @@ This project uses **MVVM, not Clean Architecture**. There is no `domain/` layer 
 no use cases. A ViewModel calls a Repository directly.
 
 ```
-View  ←→  ViewModel (Cubit)  →  Repository  →  RemoteDataSource  →  ApiClient
+View  ←→  ViewModel (Cubit)  →  Repository  →  LocalDataSource   →  AppDatabase (Drift)
+                                            ↘  RemoteDataSource  →  Supabase     (later)
 ```
 
 ## Layer boundaries (STRICT)
@@ -18,6 +19,8 @@ View  ←→  ViewModel (Cubit)  →  Repository  →  RemoteDataSource  →  Ap
   - ❌ Never imports `data/` — no repository, no data source, no `ApiClient`.
   - ❌ No business logic, no JSON parsing, no HTTP.
   - ✅ Renders state; dispatches intent via `context.read<FooCubit>().doThing()`.
+  - ✅ Builds from `core/widgets/` (see `widgets.md`) and owns `TextEditingController`s, focus
+    nodes and the localization of `FieldError` and `Failure`.
 - **ViewModel** (`features/<f>/view_model/`) — may import `data/` and `model/`.
   - ❌ No `package:flutter/material.dart`, no `BuildContext`, no widgets, no `Color`,
     no `Navigator`/`context.go`. A ViewModel that imports a widget is a bug.
@@ -28,7 +31,12 @@ View  ←→  ViewModel (Cubit)  →  Repository  →  RemoteDataSource  →  Ap
   data source.
   - ❌ Never imports `view/` or `view_model/`.
   - ✅ Returns `Either<Failure, T>`; every method body is a `guard()` call.
-- **RemoteDataSource** (`features/<f>/data/<f>_remote_data_source.dart`) — `ApiClient` +
+  - ✅ List methods named `watch…` return `Stream<Either<Failure, T>>` through
+    `guardStream()`, which lands with the data layer.
+- **LocalDataSource** (`features/<f>/data/<f>_local_data_source.dart`) — `AppDatabase` +
+  models only. Maps Drift rows to plain models; throws on failure, never catches.
+- **RemoteDataSource** (`features/<f>/data/<f>_remote_data_source.dart`) — (later — a
+  concrete Supabase class composed by the same repository, no interface) `ApiClient` +
   models only. Throws on failure; never catches. `guard()` in the repository does the
   catching.
 
@@ -39,7 +47,8 @@ ever imports something above it.
 
 Repositories and data sources are **concrete**. Do not create a
 `FooRepository` / `FooRepositoryImpl` pair — the abstraction exists in Clean Architecture so
-`domain/` can depend on it, and we have no `domain/`. Mockito mocks concrete classes.
+`domain/` can depend on it, and we have no `domain/`. mocktail mocks concrete classes, with no
+code generation.
 
 ## Dependency injection
 
@@ -48,6 +57,10 @@ Repositories and data sources are **concrete**. Do not create a
 - Register in `features/<f>/<f>_di.dart`, call it from `core/di/dependency_injection.dart`
 - A ViewModel receives its repository through its constructor. Never call `sl<T>()` from
   inside a ViewModel or a widget's `build()` — resolve at the `BlocProvider` boundary.
+- App-scoped Cubits shared above the router (`LocaleCubit`, later `BackupCubit`) are
+  `registerLazySingleton` and provided once in `OilApp` with `BlocProvider.value`.
+- Route builders and shell branch builders are the `BlocProvider` boundary where `sl<T>()` may
+  be called.
 
 ## Naming conventions
 
@@ -66,3 +79,9 @@ Models carry no `Model` suffix — there is no entity to disambiguate them from.
 
 - ALL endpoints live in `core/network/api_constants.dart` — never hardcode a URL
 - ALL repository methods use `guard()` — never write `try`/`catch` by hand in a repository
+
+## Code generation
+
+Only two generators run: `flutter gen-l10n` and, with the data layer, Drift for the schema under
+`lib/core/database/` (restricted by `build.yaml`'s `generate_for`). Generated files are
+committed. No json_serializable, freezed or mockito codegen.

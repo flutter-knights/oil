@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:oil/core/utils/app_format.dart';
+import 'package:oil/core/utils/money.dart';
 
 void main() {
   setUpAll(() async {
@@ -23,10 +24,7 @@ void main() {
     });
 
     test('never emits Arabic-Indic digits', () {
-      expect(
-        RegExp(r'[٠-٩]').hasMatch(AppFormat.decimal(12400)),
-        isFalse,
-      );
+      expect(RegExp(r'[٠-٩]').hasMatch(AppFormat.decimal(12400)), isFalse);
     });
   });
 
@@ -46,9 +44,32 @@ void main() {
     });
 
     test('never emits Arabic-Indic digits', () {
+      expect(RegExp(r'[٠-٩]').hasMatch(AppFormat.date(friday, 'ar')), isFalse);
+    });
+  });
+
+  group('money', () {
+    test('whole pounds drop the fraction', () {
+      expect(AppFormat.money(const Money.pounds(12400)), '12,400');
+      expect(AppFormat.money(Money.zero), '0');
+    });
+
+    test('piasters keep two decimals', () {
+      expect(AppFormat.money(const Money(36750)), '367.50');
+      expect(AppFormat.money(const Money(5)), '0.05');
+    });
+
+    test('a negative keeps its sign first under RTL', () {
+      expect(AppFormat.money(const Money.pounds(-1300)), '\u200E-1,300');
+      expect(AppFormat.money(const Money(-50)), '\u200E-0.50');
+    });
+  });
+
+  group('isolate', () {
+    test('wraps user text in first-strong isolates', () {
       expect(
-        RegExp(r'[٠-٩]').hasMatch(AppFormat.date(friday, 'ar')),
-        isFalse,
+        AppFormat.isolate('Castrol GTX 20W-50'),
+        '\u2068Castrol GTX 20W-50\u2069',
       );
     });
   });

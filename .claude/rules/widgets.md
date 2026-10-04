@@ -1,0 +1,104 @@
+---
+description: Core widget kit catalogue — check before writing any widget; kit rules, tone meanings, admission, gallery and tests
+paths: ["lib/core/widgets/**/*.dart", "lib/app/widgets/**/*.dart", "lib/features/**/view/**/*.dart"]
+---
+
+# Widgets
+
+Ported from wakil's `core-widgets.md`; named `widgets.md` because it covers `lib/core/widgets/`
+and `lib/app/widgets/`. Design and reasoning:
+`docs/superpowers/specs/2026-09-26-design-system-and-app-patterns-design.md`.
+
+**Before creating ANY widget, check this list. If a match exists, use it.** Features never use
+a raw `FilledButton`, `OutlinedButton`, `TextButton`, `IconButton`, `TextField`,
+`SegmentedButton`, `ChoiceChip`, `SnackBar` or `showModalBottomSheet` — the kit wraps each one.
+
+## Catalogue
+
+### Scaffolding
+- **MainNavScaffold** (`app/widgets/`) — the 5-tab shell (`navigationShell`)
+- **CustomBottomNavBar** — the tab bar (`currentIndex, onDestinationTap`)
+- **AppScaffold** — every screen but the home tab, whose blue header replaces the app bar and paints under the status bar; back button only when the route can pop (`title, subtitle, actions, body, bottomBar`)
+- **FormFooter** — sticky bottom bar, primary first; beside a `leading` summary the primary is capped at 65% of the width (`onPrimary, primaryLabel, primaryIcon, onSecondary, secondaryLabel, secondaryIcon, leading, isLoading, decorated`)
+
+### Buttons
+- **CustomElevatedButton** — every text button (`onPressed, child, icon, variant: filled|tonal|ghost|text, size: compact 36|regular 40|xl 48, tone, width, isLoading`)
+- **CustomIconButton** — every icon-only button, tooltip required (`icon, onTap, tooltip, style: soft|filled|neutral|outlined|plain, tone, size`)
+
+### Inputs
+- **CustomTextInput** — a forced `textDirection` still aligns to the page's start (`label, controller, isRequired, isOptional, hint, helper, errorText, validator, keyboardType, prefix, suffix, textDirection, onChanged, onSubmitted, focusNode, textInputAction`)
+- **CustomNumericInput** — normalises Arabic-Indic digits; a comma groups thousands, never a decimal point; the number lays out left-to-right, aligned to the start (`label, controller, allowDecimal, prefix, suffix, suffixIcon, …`)
+- **AppSearchBar** — owns the debounce (`onChanged, hintText, debounce`)
+- **AppAutocompleteField<T>** — normalises digits; filter options with `AppAutocompleteField.matches(option, query)`, which finds the query anywhere in the name and ignores case and Arabic spelling variants (`SearchText.fold`); Done keeps the typed text, only a tap picks an option (`label, controller, optionsBuilder, displayString, onSelected, isRequired, hint, helper, errorText, prefix, suffix`)
+- **FieldLabel** — a field's label row (red star when required, the optional chip) above a control that is not a text field; `CustomTextInput` draws its own (`label, isRequired, isOptional`)
+- **ChoiceChips<T>** — quick-fill pills under a field, solid when selected; they wrap (`label, options, selected, onSelected`)
+- **CustomSegmentedControl<T>** — keyboard-focusable (`selected, segments, onSegmentChanged, compact`)
+- **QuantityStepper** — buttons always left-to-right, the value in the page direction; `semanticLabel` names the line it changes (`semanticLabel, value, onChanged, min, max, unit`)
+
+### Surfaces and data
+- **CardContainer** — not a semantics container, so its rows stay separate stops (`child, margin, onTap`) · **SectionCard** (`child, padding`) · **DividedList** — a header gets no divider under it (`header, children`)
+- **SectionHeader** — a trailing control moves below the title under large text (`title, badge, trailing`)
+- **AppListTile** — `badge` ends the title line, `meta` is a third line the caller composes (`title, subtitle, meta, badge, leading, trailing, onTap`)
+- **CustomBadge** (`text, tone, solid, icon`)
+- **MoneyText** (`amount, size: sm|md|lg|xl|xxl, tone, inlineStyle, symbol`)
+- **SummaryRow** — a sheet's computed total above its button, in a tone's container; one stop (`label, amount, tone, badge`)
+- **MetricTile** (`label, value | money, icon, caption, tone, style: bordered|filled|tinted, large`)
+- **CalloutPanel** (`tone, title, icon, body, child, actions`)
+
+### Feedback
+- **showAppBottomSheet · AppBottomSheet · SheetHeader · SheetDragHandle** — root navigator, below the status bar (`title, subtitle, icon, tone, headerAction, showClose, footer, child`)
+- **CustomSnackBar.showSuccess · showError** — its own live-region node (`message, duration`)
+- **CustomErrorView** (`message, onRetry, icon`) · **CustomEmptyView** (`title, message, icon, action`) · **ScrollableCenter** (`child, padding`)
+
+The debug-only gallery (Settings → "معرض المكونات", or `/gallery`) shows every one of them in
+both languages.
+
+## Rules for kit widgets
+
+- Data in through the constructor, events out through callbacks. No `context.read`/`watch`,
+  no `sl<T>()`, no feature imports.
+- Strings arrive localized; default labels come from `context.l10n` inside `build`.
+- Tokens only: `context.colorScheme` or `AppTone`, `TS`, `AppRadii`, `AppSpacing`, `AppIcons`.
+  No hex, no bare radius, no bare padding or gap number, no `Icons.*`.
+- Colour, shape and padding belong to the component themes in `light_theme.dart`; a widget
+  picks variant, size and tone. Per-instance tone is the one colour a widget sets itself.
+- Directional insets and alignment only; children in logical order.
+- Every interactive element has a 48 × 48 hit area and a semantic label; icon-only controls
+  take a `tooltip`. Group a row's texts and tap with `MergeSemantics`.
+- Heights are minimums (`BoxConstraints(minHeight:)`), so text scaling grows a control.
+- Values that can outgrow their box (money in tiles and footers) sit in
+  `FittedBox(fit: BoxFit.scaleDown)`.
+- A label beside a control sits in a `Wrap` with `WrapAlignment.spaceBetween`, so large text
+  moves the control to its own line instead of breaking the label mid-word.
+- A tappable element built without a Material button is still reachable with Tab and fires on
+  Enter: wrap it in `FocusableActionDetector` with an `ActivateIntent` action.
+
+## Tone meanings
+
+| Meaning | Tone |
+|---|---|
+| آجل (deferred payment) | `warning` |
+| كاش, sale mode, "on the invoice" | `info` |
+| errors, negative stock, shortage threshold | `danger` |
+| plate, optional, other meta | `neutral` |
+| success feedback | `success` |
+
+## Admission to `core/widgets/`
+
+A widget joins the kit when the design shows it in **two or more features** (03 and 03b are one
+feature). Otherwise it lives in `features/<f>/view/widgets/` and is promoted on its second real
+caller.
+
+The row 7 audit (`docs/review/2026-10-03-row-7-widget-audit.md`) lists the kit parameters and
+feature-local widgets each feature still needs. Read its rows for a feature before building it.
+
+## Adding a kit widget
+
+1. Add it to the catalogue above.
+2. Add a section to `lib/app/gallery/gallery_view.dart`.
+3. Add `test/core/widgets/<file>_test.dart` that loops over `testLocales` and calls
+   `expectMeetsGuidelines` from `test/support/pump_app.dart`.
+
+`expectMeetsGuidelines` checks tap targets and labels. Pass `contrast: true` only for a Latin
+text sample: the text-contrast guideline samples rasterised glyphs and misreads Arabic and small
+text. Colour pairs are pinned exactly by `color_contrast_test.dart` and `app_tone_test.dart`.

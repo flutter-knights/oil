@@ -1,3 +1,8 @@
 abstract final class AppRoutes {
   static const homePath = '/home';
+  static const salesPath = '/sales';
+  static const productsPath = '/products';
+  static const debtsPath = '/debts';
+  static const settingsPath = '/settings';
+  static const galleryPath = '/gallery';
 }

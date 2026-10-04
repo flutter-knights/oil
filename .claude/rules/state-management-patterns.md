@@ -1,6 +1,6 @@
 ---
 description: Cubit-as-ViewModel usage patterns — BlocBuilder vs BlocSelector vs BlocListener, state design, side effects, cubit communication
-paths: ["lib/features/**/view/**/*.dart", "lib/features/**/view_model/**/*.dart", "lib/core/widgets/**/*.dart"]
+paths: ["lib/features/**/view/**/*.dart", "lib/features/**/view_model/**/*.dart", "lib/core/widgets/**/*.dart", "lib/app/widgets/**/*.dart", "lib/core/presentation/**/*.dart"]
 ---
 
 # State Management Patterns
@@ -15,6 +15,8 @@ DI registration); here we cover **how to USE** ViewModels and states in widgets.
 - Every state class must extend `Equatable` (or override `==`/`hashCode`) and list all
   fields in `props`. Without this, `buildWhen` / `BlocSelector` / `listenWhen` cannot detect
   "no change" and the UI rebuilds on every `emit()`.
+- `equatable` is added with `flutter pub add equatable` alongside the first sealed feature
+  state. `LocaleCubit`'s `Locale` state is the one exemption.
 - Use `const` constructors for every variant.
 
 ```dart
@@ -37,13 +39,17 @@ final class FooLoaded extends FooState {
 ## ViewModel (Cubit) body rules
 
 - **`if (isClosed) return;` before EVERY `emit()`** — required because async work outlives
-  the screen. Apply both before the leading "loading" emit and inside `result.fold(...)`.
+  the screen. Apply both before the leading "loading" emit and inside `result.fold(...)` —
+  including inside stream `listen` callbacks.
 - One public method per user intent (`load()`, `refresh()`, `submit()`, `delete(id)`). The
   method calls the repository and maps `Either<Failure, T>` to states.
 - No `BuildContext`, no widgets, no navigation, no snackbars inside a Cubit — see
   `architecture.md`. The Cubit emits a state; the View reacts.
-- Don't put ephemeral UI state (focus, expand/collapse, transient form input, hover) in a
-  Cubit. Use a local `StatefulWidget` or `ValueNotifier` instead.
+- Form drafts: the validated values a submit needs live in the Cubit, changed through intent
+  methods (`quantityChanged(int)`). `TextEditingController`s, focus and raw keystrokes stay in
+  the View. Validation yields a `FieldError` per field; the View shows
+  `error.localized(context.l10n)` through `CustomTextInput.errorText`. Other ephemeral UI state
+  (expand/collapse, hover) stays in a `StatefulWidget` or `ValueNotifier`.
 - Don't `setState` for data that already lives in a Cubit reachable from the same scope.
 
 ## Choosing between BlocBuilder, BlocSelector, BlocListener, BlocConsumer
@@ -76,7 +82,8 @@ Decision rules (in order):
   Reuse and testability decide the file, not line count. Keep an extracted widget promotable:
   data in via the constructor, events out via callbacks — a widget that calls
   `context.read<C>()` internally is welded to one feature and can't move to `core/widgets/`.
-  Don't pre-place widgets in `core/widgets/` speculatively; promote on the second real caller.
+  The core kit (`widgets.md`) was admitted from a Figma audit with two or more features per
+  widget; anything else is promoted on its second real caller.
   See `.claude/skills/new-screen/SKILL.md` §5.
 - Mark every leaf widget inside a reactive subtree `const` whenever its arguments are
   compile-time constants — otherwise it rebuilds on every emit for no reason.
@@ -95,9 +102,9 @@ Decision rules (in order):
 
 These ALL belong in `BlocListener`, never inside `builder`:
 
-- Showing a `SnackBar`
+- Showing a `CustomSnackBar`
 - `Navigator.*`, `context.go`, `context.push`, `context.pop`
-- `showDialog`, `showModalBottomSheet`
+- `showDialog`, `showAppBottomSheet` (never raw `showModalBottomSheet`)
 - `FocusScope.of(context).requestFocus(...)`
 - Any method that mutates another Cubit (`context.read<X>().doThing()`)
 
@@ -109,12 +116,13 @@ BlocListener<FooCubit, FooState>(
   listener: (context, state) {
     switch (state) {
       case FooSaved():
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Saved')));
+        CustomSnackBar.showSuccess(context, message: context.l10n.fooSaved);
         context.pop();
-      case FooSaveError(:final message):
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(message)));
+      case FooSaveError(:final failure):
+        CustomSnackBar.showError(
+          context,
+          message: failure.localized(context.l10n),
+        );
       default:
         break;
     }
@@ -123,7 +131,14 @@ BlocListener<FooCubit, FooState>(
 )
 ```
 
+`Failure.localized(AppLocalizations)` lands with the data layer, alongside `guardStream()`.
+Until then only `FieldError` has `localized`; `Failure.message` is a hardcoded English literal
+and never reaches the screen.
+
 ## ViewModel-to-ViewModel communication after writes
+
+Local-first list Cubits subscribe to a repository `Stream`, so a write anywhere refreshes them
+with no listener and no pop result. The two patterns below are for data that is not a stream.
 
 After a create / update / delete, the list ViewModel driving the previous screen must
 resync. Two acceptable patterns:
@@ -144,6 +159,54 @@ resync. Two acceptable patterns:
 
 Never call `setState` on the previous screen to refresh — let the Cubit own list state.
 
+## Stream-subscribing Cubits
+
+```dart
+class ProductsCubit extends Cubit<ProductsState> {
+  final ProductsRepository _repository;
+  StreamSubscription<Either<Failure, List<Product>>>? _subscription;
+
+  ProductsCubit(this._repository) : super(const ProductsLoading());
+
+  void watch() {
+    final previous = _subscription;
+    _subscription = _repository.watchActive().listen((result) {
+      if (isClosed) return;
+      emit(
+        result.fold(
+          (failure) => ProductsError(failure: failure),
+          (products) => ProductsLoaded(products: products),
+        ),
+      );
+    });
+    previous?.cancel();
+  }
+
+  @override
+  Future<void> close() async {
+    await _subscription?.cancel();
+    return super.close();
+  }
+}
+```
+
+`watch()` swaps the subscription synchronously and cancels the old one afterwards. Awaiting the
+cancel first leaves a gap in which `close()` or a second `watch()` strands a live subscription
+that nothing ever cancels.
+
+## Confirm-then-continue
+
+`submit({bool confirmed = false})` emits a `NeedsConfirmation` variant that carries the draft. A
+`BlocListener` opens `showAppBottomSheet<bool>`; `true` calls `submit(confirmed: true)`; anything
+else calls `cancelConfirmation()`, which re-emits the editing state — without it an equal
+`NeedsConfirmation` is dropped by `emit`'s equality check and the sheet never reopens.
+`buildWhen` keeps the form rendered under the sheet.
+
+## Search
+
+`AppSearchBar` owns the debounce and normalises digits; the Cubit's `search(query)` receives
+only the settled query.
+
 ## What `flutter analyze` won't catch
 
 Check these by hand in review:
@@ -155,3 +218,6 @@ Check these by hand in review:
 - `BlocConsumer` with a trivial builder
 - `setState` duplicating a Cubit's data
 - A Cubit importing `material.dart` or touching `BuildContext`
+- A stream subscription not cancelled in `close()`
+- A `NeedsConfirmation` state with no cancel path
+- A Cubit emitting localized text instead of a `FieldError` or `Failure`

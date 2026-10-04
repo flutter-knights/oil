@@ -1,18 +1,58 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/debts/view/debts_view.dart';
 import '../../features/home/view/home_view.dart';
+import '../../features/products/view/products_view.dart';
+import '../../features/sales/view/sales_view.dart';
+import '../../features/settings/view/settings_view.dart';
+import '../gallery/gallery_view.dart';
+import '../widgets/main_nav_scaffold.dart';
 import 'app_routes.dart';
+import 'route_error_view.dart';
 
 abstract final class AppRouter {
-  static final router = GoRouter(
+  static final router = create();
+
+  static GoRouter create() => GoRouter(
+    navigatorKey: GlobalKey(debugLabel: 'root'),
     initialLocation: AppRoutes.homePath,
     debugLogDiagnostics: kDebugMode,
+    errorPageBuilder: (context, state) => _page(state, const RouteErrorView()),
     routes: [
-      GoRoute(
-        path: AppRoutes.homePath,
-        builder: (context, state) => const HomeView(),
+      if (kDebugMode)
+        GoRoute(
+          path: AppRoutes.galleryPath,
+          pageBuilder: (context, state) => _page(state, const GalleryView()),
+        ),
+      StatefulShellRoute.indexedStack(
+        pageBuilder: (context, state, navigationShell) =>
+            _page(state, MainNavScaffold(navigationShell: navigationShell)),
+        branches: [
+          _branch('home', AppRoutes.homePath, const HomeView()),
+          _branch('sales', AppRoutes.salesPath, const SalesView()),
+          _branch('products', AppRoutes.productsPath, const ProductsView()),
+          _branch('debts', AppRoutes.debtsPath, const DebtsView()),
+          _branch('settings', AppRoutes.settingsPath, const SettingsView()),
+        ],
       ),
     ],
   );
+
+  static StatefulShellBranch _branch(String name, String path, Widget view) {
+    return StatefulShellBranch(
+      navigatorKey: GlobalKey(debugLabel: name),
+      routes: [
+        GoRoute(
+          path: path,
+          pageBuilder: (context, state) => _page(state, view),
+        ),
+      ],
+    );
+  }
+
+  static Page<void> _page(GoRouterState state, Widget child) {
+    return MaterialPage(key: state.pageKey, child: child);
+  }
 }

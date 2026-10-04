@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Sheikh Oil Shop';
+  String get appTitle => 'El Ganzory Oil Shop';
 
   @override
   String get navHome => 'Home';
@@ -34,4 +34,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageEnglish => 'English';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get searchHint => 'Search';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get optional => 'Optional';
+
+  @override
+  String get loading => 'Loading';
+
+  @override
+  String get genericError => 'Something went wrong. Try again.';
+
+  @override
+  String get emptyTitle => 'Nothing here yet';
+
+  @override
+  String get currencySymbol => 'EGP';
+
+  @override
+  String moneySemantics(String amount) {
+    return '$amount pounds';
+  }
+
+  @override
+  String get fieldRequired => 'Required';
+
+  @override
+  String get fieldInvalidNumber => 'Enter a valid number';
+
+  @override
+  String get settingsGallery => 'Widget gallery';
+
+  @override
+  String get increase => 'Increase';
+
+  @override
+  String get decrease => 'Decrease';
 }

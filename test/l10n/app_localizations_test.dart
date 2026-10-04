@@ -15,14 +15,14 @@ void main() {
   test('Arabic delegate loads the Arabic copy', () async {
     final l10n = await AppLocalizations.delegate.load(const Locale('ar'));
 
-    expect(l10n.appTitle, 'محل الشيخ للزيوت');
+    expect(l10n.appTitle, 'محل الجنزوري للزيوت');
     expect(l10n.navHome, 'الرئيسية');
   });
 
   test('English delegate loads the English copy', () async {
     final l10n = await AppLocalizations.delegate.load(const Locale('en'));
 
-    expect(l10n.appTitle, 'Sheikh Oil Shop');
+    expect(l10n.appTitle, 'El Ganzory Oil Shop');
     expect(l10n.navHome, 'Home');
   });
 }

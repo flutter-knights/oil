@@ -57,6 +57,9 @@ flutter:
   uses-material-design: true
   generate: true
 
+  assets:
+    - assets/fonts/LUCIDE_LICENSE.txt
+
   fonts:
     - family: Cairo
       fonts:
@@ -68,3 +71,6 @@ flutter:
           weight: 600
         - asset: assets/fonts/Cairo-Bold.ttf
           weight: 700
+    - family: Lucide
+      fonts:
+        - asset: assets/fonts/Lucide.ttf

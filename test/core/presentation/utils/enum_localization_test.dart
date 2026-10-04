@@ -1,0 +1,30 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/core/error/field_error.dart';
+import 'package:oil/core/presentation/utils/enum_localization.dart';
+import 'package:oil/l10n/gen/app_localizations.dart';
+
+void main() {
+  test('field errors localize in Arabic', () {
+    final l10n = lookupAppLocalizations(const Locale('ar'));
+    expect(FieldError.required.localized(l10n), 'مطلوب');
+    expect(FieldError.invalidNumber.localized(l10n), 'رقم مش صحيح');
+  });
+
+  test('field errors localize in English', () {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    expect(FieldError.required.localized(l10n), 'Required');
+    expect(FieldError.invalidNumber.localized(l10n), 'Enter a valid number');
+  });
+
+  test('money is spoken with the currency name', () {
+    expect(
+      lookupAppLocalizations(const Locale('ar')).moneySemantics('12,400'),
+      '12,400 جنيه',
+    );
+    expect(
+      lookupAppLocalizations(const Locale('en')).moneySemantics('12,400'),
+      '12,400 pounds',
+    );
+  });
+}

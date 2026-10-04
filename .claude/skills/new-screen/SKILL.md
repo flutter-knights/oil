@@ -7,9 +7,15 @@ argument-hint: "<screen-name>"
 
 # Add New Screen
 
-> **Prerequisite:** assumes `lib/core/` exists (`guard()`, `Failure`, `ApiClient`, `sl`) and
-> that `flutter_bloc`, `equatable`, `dartz`, and `get_it` are in `pubspec.yaml`. Neither is
-> true yet — see CLAUDE.md "Current state".
+> **Prerequisite:** the widget kit (`.claude/rules/widgets.md`) and the shell
+> (`.claude/rules/routing-and-navigation.md`) exist. Add `equatable` to `pubspec.yaml` before
+> the first sealed state.
+
+## 0. Compose from the kit
+
+Read `.claude/rules/widgets.md` first. A screen is a `AppScaffold`; rows are
+`AppListTile`s in a `DividedList`; states use `CustomErrorView` and `CustomEmptyView` inside
+`ScrollableCenter`.
 
 ## 1. Create the view file
 
@@ -37,17 +43,29 @@ class _WellsBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Wells')),
+    return AppScaffold(
+      title: context.l10n.wellsTitle,
       body: BlocBuilder<WellsCubit, WellsState>(
         builder: (context, state) => switch (state) {
           WellsInitial() || WellsLoading() =>
             const Center(child: CircularProgressIndicator()),
-          WellsError(:final message) => Center(child: Text(message)),
-          WellsLoaded(:final wells) => ListView.builder(
-              itemCount: wells.length,
-              itemBuilder: (context, i) => WellTile(well: wells[i]),
+          WellsError(:final failure) => ScrollableCenter(
+            child: CustomErrorView(
+              message: failure.localized(context.l10n),
+              onRetry: () => context.read<WellsCubit>().load(),
             ),
+          ),
+          WellsLoaded(:final wells) when wells.isEmpty => ScrollableCenter(
+            child: CustomEmptyView(title: context.l10n.emptyTitle),
+          ),
+          WellsLoaded(:final wells) => ListView(
+            padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
+            children: [
+              DividedList(
+                children: [for (final well in wells) WellTile(well: well)],
+              ),
+            ],
+          ),
         },
       ),
     );
@@ -55,15 +73,23 @@ class _WellsBody extends StatelessWidget {
 }
 ```
 
+`failure.localized(context.l10n)` lands with the data layer — see
+`.claude/rules/state-management-patterns.md`.
+
 ## 2. Side effects go in a BlocListener
 
 Never call a snackbar, dialog, or navigation from `builder`. Add a sibling `BlocListener`
 with a `listenWhen` predicate — see `.claude/rules/state-management-patterns.md`.
+Use `CustomSnackBar.showSuccess`/`showError`, and `showAppBottomSheet` for confirm-then-continue
+(see `state-management-patterns.md`).
 
 ## 3. Add the route
 
-Register the screen in the router config under `lib/app/routes/`, using a route constant —
-never a hardcoded path string at the call site.
+A tab root registers inside its `StatefulShellBranch` in `lib/app/routes/app_router.dart`; a
+full-screen flow registers as a top-level `GoRoute` beside the shell so it covers the bar.
+Always add an `AppRoutes` `…Path` constant, always use
+`pageBuilder: (context, state) => _page(state, const XView())`, and pass typed arguments
+through `state.extra`. See `.claude/rules/routing-and-navigation.md`.
 
 ## 4. Reaching the ViewModel
 
@@ -79,7 +105,7 @@ Do **not** give every small widget its own file. Three tiers, promoted on demand
 | --- | --- | --- |
 | Private `_Foo` | same file as the screen | a one-off structural split nothing else uses — `_WellsBody`, an app bar, a form section, a header |
 | Public `Foo` | `features/<f>/view/widgets/` | used by 2+ places in the feature, **or** it's a list item/tile, **or** it needs its own widget test |
-| Public `Foo` | `core/widgets/` | used by 2+ features |
+| Public `Foo` | `core/widgets/` | used by 2+ features — check `widgets.md` first; the kit may already have it |
 
 The discriminator is **reuse and testability, not line count**. A private `_Foo` can't be
 imported by another file and can't be instantiated from `test/` — that is the real reason to
@@ -105,7 +131,8 @@ change **as long as the widget stays promotable**. Write every extracted widget 
   state. If it needs `Well`, it belongs in `features/wells/view/widgets/`, not `core/`.
 
 Never place a widget in `core/widgets/` speculatively on the theory that another feature might
-want it. Promote on the *second* real caller, not the first guess.
+want it. Promote on the *second* real caller, not the first guess. A new kit widget also needs
+a gallery section and a test in `test/core/widgets/` (see `widgets.md`).
 
 ## Rules
 

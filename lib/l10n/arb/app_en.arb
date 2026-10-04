@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Sheikh Oil Shop",
+  "appTitle": "El Ganzory Oil Shop",
   "navHome": "Home",
   "navSales": "Sales",
   "navProducts": "Products",
@@ -8,5 +8,19 @@
   "navSettings": "Settings",
   "settingsLanguage": "Language",
   "languageArabic": "العربية",
-  "languageEnglish": "English"
+  "languageEnglish": "English",
+  "retry": "Try again",
+  "searchHint": "Search",
+  "clear": "Clear",
+  "optional": "Optional",
+  "loading": "Loading",
+  "genericError": "Something went wrong. Try again.",
+  "emptyTitle": "Nothing here yet",
+  "currencySymbol": "EGP",
+  "moneySemantics": "{amount} pounds",
+  "fieldRequired": "Required",
+  "fieldInvalidNumber": "Enter a valid number",
+  "settingsGallery": "Widget gallery",
+  "increase": "Increase",
+  "decrease": "Decrease"
 }
