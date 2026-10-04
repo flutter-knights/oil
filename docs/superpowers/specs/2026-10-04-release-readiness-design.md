@@ -105,8 +105,9 @@ Whichever of #6 and #7 merges second carries these, so neither branch touches th
 |---|---|
 | `flutter analyze`, `flutter test` | clean; 364 tests, as on `main` |
 | `flutter build apk --debug` | builds |
-| `flutter build apk --release`, no `key.properties` | builds; `keytool -printcert -jarfile` shows the debug certificate |
-| same, with a throwaway keystore and `key.properties` | `keytool -printcert -jarfile` shows the throwaway certificate |
+| `flutter build apk --release`, no `key.properties` | builds; `apksigner verify --print-certs` shows the debug certificate |
+| same, with a throwaway keystore and `key.properties` | `apksigner verify --print-certs` shows the throwaway certificate |
+| same, with `key.properties` naming a missing keystore | the build fails; no debug-signed fallback |
 | `aapt2 dump badging` (or `apkanalyzer`) on the APK | package `com.flutterknights.oil`, label «الجنزوري» |
 | run on an Android phone | launches; «الجنزوري» under the icon |
 | CI on the PR | green |
