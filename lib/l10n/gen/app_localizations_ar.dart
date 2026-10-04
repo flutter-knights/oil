@@ -81,4 +81,130 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get decrease => 'قلّل';
+
+  @override
+  String get productsSearchHint => 'ابحث بالاسم أو الماركة أو اللزوجة';
+
+  @override
+  String get newProduct => 'منتج جديد';
+
+  @override
+  String get productsEmpty => 'لسه مفيش منتجات';
+
+  @override
+  String get noResults => 'مفيش نتايج';
+
+  @override
+  String get saleModeWhole => 'جركن بس';
+
+  @override
+  String get saleModeLiter => 'لتر بس';
+
+  @override
+  String get saleModeBothBadge => 'جركن + لتر';
+
+  @override
+  String productAutoName(String brandGrade, String litres) {
+    return '$brandGrade — $litres لتر';
+  }
+
+  @override
+  String productIdentity(String brand, String grade, String litres) {
+    return '$brand · $grade · $litres لتر';
+  }
+
+  @override
+  String stockJerrycans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جركن',
+      many: '$count جركن',
+      few: '$count جراكن',
+      two: 'جركنين',
+      one: 'جركن واحد',
+      zero: '0 جركن',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stockBottles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عبوة',
+      many: '$count عبوة',
+      few: '$count عبوات',
+      two: 'عبوتين',
+      one: 'عبوة واحدة',
+      zero: '0 عبوة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stockLoose(String litres) {
+    return '$litres لتر سايب';
+  }
+
+  @override
+  String stockNegative(String stock) {
+    return 'سالب $stock';
+  }
+
+  @override
+  String stockNegativeLitres(String litres) {
+    return 'سالب $litres لتر';
+  }
+
+  @override
+  String get stockRecount => 'راجع العدّ';
+
+  @override
+  String priceJerrycan(String price) {
+    return 'جركن $price';
+  }
+
+  @override
+  String priceBottle(String price) {
+    return 'عبوة $price';
+  }
+
+  @override
+  String priceLitre(String price) {
+    return 'لتر $price';
+  }
+
+  @override
+  String get stoppedProducts => 'منتجات موقوفة';
+
+  @override
+  String get stoppedProductsHint => 'مخفية من البيع والنقص · تاريخها محفوظ';
+
+  @override
+  String stoppedOn(String date) {
+    return 'اتوقف $date';
+  }
+
+  @override
+  String get reactivate => 'تفعيل';
+
+  @override
+  String get stopProductTitle => 'إيقاف المنتج؟';
+
+  @override
+  String get stopProductBody => 'هيتخفى من البيع والنقص، وتاريخه محفوظ.';
+
+  @override
+  String get stopProduct => 'إيقاف';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get productStopped => 'اتوقف المنتج';
+
+  @override
+  String get productReactivated => 'اتفعّل المنتج';
 }

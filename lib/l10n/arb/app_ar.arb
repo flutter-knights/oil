@@ -50,5 +50,82 @@
   "increase": "زوّد",
   "@increase": { "description": "Tooltip of a stepper's plus button" },
   "decrease": "قلّل",
-  "@decrease": { "description": "Tooltip of a stepper's minus button" }
+  "@decrease": { "description": "Tooltip of a stepper's minus button" },
+  "productsSearchHint": "ابحث بالاسم أو الماركة أو اللزوجة",
+  "@productsSearchHint": { "description": "Search field hint on the products tab" },
+  "newProduct": "منتج جديد",
+  "@newProduct": { "description": "Products tab action and the new-product screen title" },
+  "productsEmpty": "لسه مفيش منتجات",
+  "@productsEmpty": { "description": "Products tab when the shop has no products" },
+  "noResults": "مفيش نتايج",
+  "@noResults": { "description": "A search that matches nothing" },
+  "saleModeWhole": "جركن بس",
+  "@saleModeWhole": { "description": "Sale mode: sold only as sealed containers" },
+  "saleModeLiter": "لتر بس",
+  "@saleModeLiter": { "description": "Sale mode: sold only by the litre" },
+  "saleModeBothBadge": "جركن + لتر",
+  "@saleModeBothBadge": { "description": "Product-row badge for a product sold both ways" },
+  "productAutoName": "{brandGrade} — {litres} لتر",
+  "@productAutoName": {
+    "description": "A product's name when none was typed",
+    "placeholders": { "brandGrade": { "type": "String", "example": "Castrol GTX 20W-50" }, "litres": { "type": "String", "example": "4" } }
+  },
+  "productIdentity": "{brand} · {grade} · {litres} لتر",
+  "@productIdentity": {
+    "description": "Brand, grade and size under a product's name",
+    "placeholders": { "brand": { "type": "String", "example": "Mobil" }, "grade": { "type": "String", "example": "5W-30" }, "litres": { "type": "String", "example": "4" } }
+  },
+  "stockJerrycans": "{count, plural, =0{0 جركن} =1{جركن واحد} =2{جركنين} few{{count} جراكن} many{{count} جركن} other{{count} جركن}}",
+  "@stockJerrycans": {
+    "description": "Sealed stock of a product larger than 1 L",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "stockBottles": "{count, plural, =0{0 عبوة} =1{عبوة واحدة} =2{عبوتين} few{{count} عبوات} many{{count} عبوة} other{{count} عبوة}}",
+  "@stockBottles": {
+    "description": "Sealed stock of a product of 1 L or less",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "stockLoose": "{litres} لتر سايب",
+  "@stockLoose": {
+    "description": "Loose stock in litres",
+    "placeholders": { "litres": { "type": "String", "example": "2.5" } }
+  },
+  "stockNegative": "سالب {stock}",
+  "@stockNegative": {
+    "description": "Sealed stock below zero",
+    "placeholders": { "stock": { "type": "String", "example": "2 جركن" } }
+  },
+  "stockNegativeLitres": "سالب {litres} لتر",
+  "@stockNegativeLitres": {
+    "description": "Loose stock below zero",
+    "placeholders": { "litres": { "type": "String", "example": "2" } }
+  },
+  "stockRecount": "راجع العدّ",
+  "@stockRecount": { "description": "Appended to a negative stock line" },
+  "priceJerrycan": "جركن {price}",
+  "@priceJerrycan": { "description": "Price of a sealed container over 1 L", "placeholders": { "price": { "type": "String", "example": "950" } } },
+  "priceBottle": "عبوة {price}",
+  "@priceBottle": { "description": "Price of a sealed bottle of 1 L or less", "placeholders": { "price": { "type": "String", "example": "240" } } },
+  "priceLitre": "لتر {price}",
+  "@priceLitre": { "description": "Price of one loose litre", "placeholders": { "price": { "type": "String", "example": "260" } } },
+  "stoppedProducts": "منتجات موقوفة",
+  "@stoppedProducts": { "description": "Title of the collapsed stopped-products card" },
+  "stoppedProductsHint": "مخفية من البيع والنقص · تاريخها محفوظ",
+  "@stoppedProductsHint": { "description": "Line under the stopped-products title" },
+  "stoppedOn": "اتوقف {date}",
+  "@stoppedOn": { "description": "When a product was stopped", "placeholders": { "date": { "type": "String", "example": "10 سبتمبر" } } },
+  "reactivate": "تفعيل",
+  "@reactivate": { "description": "Button that brings a stopped product back" },
+  "stopProductTitle": "إيقاف المنتج؟",
+  "@stopProductTitle": { "description": "Title of the stop-product confirmation sheet" },
+  "stopProductBody": "هيتخفى من البيع والنقص، وتاريخه محفوظ.",
+  "@stopProductBody": { "description": "What stopping a product does" },
+  "stopProduct": "إيقاف",
+  "@stopProduct": { "description": "Confirms stopping a product" },
+  "cancel": "إلغاء",
+  "@cancel": { "description": "Dismisses a sheet without acting" },
+  "productStopped": "اتوقف المنتج",
+  "@productStopped": { "description": "Snackbar after stopping a product" },
+  "productReactivated": "اتفعّل المنتج",
+  "@productReactivated": { "description": "Snackbar after reactivating a product" }
 }

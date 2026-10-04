@@ -241,6 +241,174 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'قلّل'**
   String get decrease;
+
+  /// Search field hint on the products tab
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو الماركة أو اللزوجة'**
+  String get productsSearchHint;
+
+  /// Products tab action and the new-product screen title
+  ///
+  /// In ar, this message translates to:
+  /// **'منتج جديد'**
+  String get newProduct;
+
+  /// Products tab when the shop has no products
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش منتجات'**
+  String get productsEmpty;
+
+  /// A search that matches nothing
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش نتايج'**
+  String get noResults;
+
+  /// Sale mode: sold only as sealed containers
+  ///
+  /// In ar, this message translates to:
+  /// **'جركن بس'**
+  String get saleModeWhole;
+
+  /// Sale mode: sold only by the litre
+  ///
+  /// In ar, this message translates to:
+  /// **'لتر بس'**
+  String get saleModeLiter;
+
+  /// Product-row badge for a product sold both ways
+  ///
+  /// In ar, this message translates to:
+  /// **'جركن + لتر'**
+  String get saleModeBothBadge;
+
+  /// A product's name when none was typed
+  ///
+  /// In ar, this message translates to:
+  /// **'{brandGrade} — {litres} لتر'**
+  String productAutoName(String brandGrade, String litres);
+
+  /// Brand, grade and size under a product's name
+  ///
+  /// In ar, this message translates to:
+  /// **'{brand} · {grade} · {litres} لتر'**
+  String productIdentity(String brand, String grade, String litres);
+
+  /// Sealed stock of a product larger than 1 L
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{0 جركن} =1{جركن واحد} =2{جركنين} few{{count} جراكن} many{{count} جركن} other{{count} جركن}}'**
+  String stockJerrycans(int count);
+
+  /// Sealed stock of a product of 1 L or less
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{0 عبوة} =1{عبوة واحدة} =2{عبوتين} few{{count} عبوات} many{{count} عبوة} other{{count} عبوة}}'**
+  String stockBottles(int count);
+
+  /// Loose stock in litres
+  ///
+  /// In ar, this message translates to:
+  /// **'{litres} لتر سايب'**
+  String stockLoose(String litres);
+
+  /// Sealed stock below zero
+  ///
+  /// In ar, this message translates to:
+  /// **'سالب {stock}'**
+  String stockNegative(String stock);
+
+  /// Loose stock below zero
+  ///
+  /// In ar, this message translates to:
+  /// **'سالب {litres} لتر'**
+  String stockNegativeLitres(String litres);
+
+  /// Appended to a negative stock line
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع العدّ'**
+  String get stockRecount;
+
+  /// Price of a sealed container over 1 L
+  ///
+  /// In ar, this message translates to:
+  /// **'جركن {price}'**
+  String priceJerrycan(String price);
+
+  /// Price of a sealed bottle of 1 L or less
+  ///
+  /// In ar, this message translates to:
+  /// **'عبوة {price}'**
+  String priceBottle(String price);
+
+  /// Price of one loose litre
+  ///
+  /// In ar, this message translates to:
+  /// **'لتر {price}'**
+  String priceLitre(String price);
+
+  /// Title of the collapsed stopped-products card
+  ///
+  /// In ar, this message translates to:
+  /// **'منتجات موقوفة'**
+  String get stoppedProducts;
+
+  /// Line under the stopped-products title
+  ///
+  /// In ar, this message translates to:
+  /// **'مخفية من البيع والنقص · تاريخها محفوظ'**
+  String get stoppedProductsHint;
+
+  /// When a product was stopped
+  ///
+  /// In ar, this message translates to:
+  /// **'اتوقف {date}'**
+  String stoppedOn(String date);
+
+  /// Button that brings a stopped product back
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل'**
+  String get reactivate;
+
+  /// Title of the stop-product confirmation sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف المنتج؟'**
+  String get stopProductTitle;
+
+  /// What stopping a product does
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتخفى من البيع والنقص، وتاريخه محفوظ.'**
+  String get stopProductBody;
+
+  /// Confirms stopping a product
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف'**
+  String get stopProduct;
+
+  /// Dismisses a sheet without acting
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get cancel;
+
+  /// Snackbar after stopping a product
+  ///
+  /// In ar, this message translates to:
+  /// **'اتوقف المنتج'**
+  String get productStopped;
+
+  /// Snackbar after reactivating a product
+  ///
+  /// In ar, this message translates to:
+  /// **'اتفعّل المنتج'**
+  String get productReactivated;
 }
 
 class _AppLocalizationsDelegate

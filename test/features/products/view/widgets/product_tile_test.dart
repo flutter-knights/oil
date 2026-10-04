@@ -1,0 +1,55 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/app/theme/app_colors.dart';
+import 'package:oil/features/products/view/widgets/product_tile.dart';
+
+import '../../../../support/products.dart';
+import '../../../../support/pump_app.dart';
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  for (final locale in testLocales) {
+    group(locale.languageCode, () {
+      testWidgets('holds at 320 wide and 1.3x text', (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            SizedBox(
+              width: 288,
+              child: ProductTile(
+                product: sampleProduct(name: 'Mobil Super 5W-30'),
+                onLongPress: () {},
+              ),
+            ),
+            locale: locale,
+            textScale: 1.3,
+          ),
+        );
+
+        expect(tester.takeException(), isNull);
+      });
+    });
+  }
+
+  testWidgets('negative stock is red and a long-press fires', (tester) async {
+    var presses = 0;
+    await tester.pumpWidget(
+      testApp(
+        SizedBox(
+          width: 328,
+          child: ProductTile(
+            product: sampleProduct(sealedQty: 0, looseMl: -2000),
+            onLongPress: () => presses++,
+          ),
+        ),
+      ),
+    );
+
+    final stock = tester.widget<Text>(
+      find.text('0 جركن · سالب 2 لتر · راجع العدّ'),
+    );
+    expect(stock.style!.color, AppColors.red700);
+    await tester.longPress(find.text('0 جركن · سالب 2 لتر · راجع العدّ'));
+    expect(presses, 1);
+  });
+}

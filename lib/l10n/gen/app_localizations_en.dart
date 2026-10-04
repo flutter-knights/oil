@@ -81,4 +81,124 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get decrease => 'Decrease';
+
+  @override
+  String get productsSearchHint => 'Search by name, brand or grade';
+
+  @override
+  String get newProduct => 'New product';
+
+  @override
+  String get productsEmpty => 'No products yet';
+
+  @override
+  String get noResults => 'No results';
+
+  @override
+  String get saleModeWhole => 'Sealed only';
+
+  @override
+  String get saleModeLiter => 'By the litre';
+
+  @override
+  String get saleModeBothBadge => 'Sealed + litre';
+
+  @override
+  String productAutoName(String brandGrade, String litres) {
+    return '$brandGrade — $litres L';
+  }
+
+  @override
+  String productIdentity(String brand, String grade, String litres) {
+    return '$brand · $grade · $litres L';
+  }
+
+  @override
+  String stockJerrycans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jerrycans',
+      one: '1 jerrycan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stockBottles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bottles',
+      one: '1 bottle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stockLoose(String litres) {
+    return '$litres L loose';
+  }
+
+  @override
+  String stockNegative(String stock) {
+    return 'minus $stock';
+  }
+
+  @override
+  String stockNegativeLitres(String litres) {
+    return 'minus $litres L';
+  }
+
+  @override
+  String get stockRecount => 'recount';
+
+  @override
+  String priceJerrycan(String price) {
+    return 'jerrycan $price';
+  }
+
+  @override
+  String priceBottle(String price) {
+    return 'bottle $price';
+  }
+
+  @override
+  String priceLitre(String price) {
+    return 'litre $price';
+  }
+
+  @override
+  String get stoppedProducts => 'Stopped products';
+
+  @override
+  String get stoppedProductsHint =>
+      'Hidden from sales and shortages · history kept';
+
+  @override
+  String stoppedOn(String date) {
+    return 'Stopped $date';
+  }
+
+  @override
+  String get reactivate => 'Reactivate';
+
+  @override
+  String get stopProductTitle => 'Stop this product?';
+
+  @override
+  String get stopProductBody =>
+      'It leaves sales and shortages; its history stays.';
+
+  @override
+  String get stopProduct => 'Stop';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get productStopped => 'Product stopped';
+
+  @override
+  String get productReactivated => 'Product reactivated';
 }

@@ -1,0 +1,62 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/features/products/model/sale_mode.dart';
+import 'package:oil/features/products/view/widgets/product_text.dart';
+import 'package:oil/l10n/gen/app_localizations.dart';
+
+import '../../../../support/products.dart';
+
+void main() {
+  final ar = lookupAppLocalizations(const Locale('ar'));
+  final en = lookupAppLocalizations(const Locale('en'));
+
+  test('a product sold both ways shows sealed and loose stock', () {
+    expect(sampleProduct().stockLine(ar), '12 جركن · 2.5 لتر سايب');
+    expect(sampleProduct().stockLine(en), '12 jerrycans · 2.5 L loose');
+  });
+
+  test('a 1 L product counts bottles, and sealed-only hides loose stock', () {
+    final total = sampleProduct(
+      sizeMl: 1000,
+      saleMode: SaleMode.whole,
+      sealedQty: 18,
+      looseMl: 0,
+    );
+
+    expect(total.stockLine(ar), '18 عبوة');
+    expect(total.priceLine(ar), 'عبوة 950');
+  });
+
+  test('counts take the Arabic plural forms', () {
+    String sealed(int count) => sampleProduct(
+      saleMode: SaleMode.whole,
+      sealedQty: count,
+      looseMl: 0,
+    ).stockLine(ar);
+
+    expect(sealed(1), 'جركن واحد');
+    expect(sealed(2), 'جركنين');
+    expect(sealed(6), '6 جراكن');
+    expect(sealed(12), '12 جركن');
+  });
+
+  test('negative stock says so and asks for a recount', () {
+    final castrol = sampleProduct(sealedQty: 0, looseMl: -2000);
+
+    expect(castrol.stockLine(ar), '0 جركن · سالب 2 لتر · راجع العدّ');
+  });
+
+  test('prices follow the sale mode', () {
+    expect(sampleProduct().priceLine(ar), 'جركن 950 · لتر 260');
+    expect(sampleProduct(saleMode: SaleMode.liter).priceLine(ar), 'لتر 260');
+  });
+
+  test('an unnamed product gets a name from brand, grade and size', () {
+    expect(sampleProduct().title(ar), '\u2068Mobil 5W-30\u2069 — 4 لتر');
+    expect(
+      sampleProduct(name: 'Mobil Super 5W-30').title(ar),
+      'Mobil Super 5W-30',
+    );
+    expect(sampleProduct().identity(en), '\u2068Mobil\u2069 · \u20685W-30\u2069 · 4 L');
+  });
+}
