@@ -46,7 +46,7 @@ Each is real (the sceptic could not refute it) but has one feature behind it, or
 | `SectionHeader` subtitle | products (04) | A sibling `Text` works meanwhile |
 | Group thousands while typing ("1,000") | sales (03), debts (07b) | A behaviour change with caret remapping; record a decision first |
 | `AppFormat`: time, short date, relative day, numeric date | all | Spec P1: build with the first caller |
-| Stock line with ICU plurals ("12 جركن · 2.5 لتر سايب") | home, sales, products | Needs the product model; 01 and 04 word it differently |
+| Stock line with ICU plurals ("12 جركن · 2.5 لتر سايب") | home, sales, products | Built for products in issue #6 (`ProductText.stockLine`); home and sales reuse it. 01 and 04 word it differently |
 | `AppListTile` title emphasis (bold / regular / muted) | sales, products | A design question; normalise to `TS.semi14` unless the owner objects |
 
 ## Feature-local, not yet in the spec's table
@@ -55,7 +55,7 @@ Each is real (the sceptic could not refute it) but has one feature behind it, or
 |---|---|---|
 | `StruckPrice` | sales (03, 03b) | List price struck through, no symbol, read as "كان 950" |
 | `DeferredRemainderField` | sales (03) | "الباقي آجل": `FieldLabel` over a danger-tinted, field-shaped box with `MoneyText` |
-| `StoppedProductsSection` | products (04) | Collapsible card, collapsed by default: `DividedList(header:)` + `AnimatedSize`, the whole header one tappable target with `Semantics(expanded:)` |
+| `StoppedProductsSection` (built, issue #6) | products (04) | Collapsible card, collapsed by default: `DividedList(header:)` + `AnimatedSize`, the whole header one tappable target with `Semantics(expanded:)` |
 | `PaymentAllocationPreview` | debts (07b) | Borderless grey panel: a `SectionHeader` with "اختيار فاتورة معينة" and allocation rows |
 
 `SaleLineCard` also gains a danger-tinted shortage variant (03's Castrol line).

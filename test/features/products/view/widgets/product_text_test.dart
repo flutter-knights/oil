@@ -57,6 +57,9 @@ void main() {
       sampleProduct(name: 'Mobil Super 5W-30').title(ar),
       'Mobil Super 5W-30',
     );
-    expect(sampleProduct().identity(en), '\u2068Mobil\u2069 · \u20685W-30\u2069 · 4 L');
+    expect(
+      sampleProduct().identity(en),
+      '\u2068Mobil\u2069 · \u20685W-30\u2069 · 4 L',
+    );
   });
 }

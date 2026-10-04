@@ -32,7 +32,7 @@ View  ←→  ViewModel (Cubit)  →  Repository  →  LocalDataSource   →  Ap
   - ❌ Never imports `view/` or `view_model/`.
   - ✅ Returns `Either<Failure, T>`; every method body is a `guard()` call.
   - ✅ List methods named `watch…` return `Stream<Either<Failure, T>>` through
-    `guardStream()`, which lands with the data layer.
+    `guardStream()` in `core/utils/guard.dart`.
 - **LocalDataSource** (`features/<f>/data/<f>_local_data_source.dart`) — `AppDatabase` +
   models only. Maps Drift rows to plain models; throws on failure, never catches.
 - **RemoteDataSource** (`features/<f>/data/<f>_remote_data_source.dart`) — (later — a
@@ -55,6 +55,8 @@ code generation.
 - Data sources & repositories: **`registerLazySingleton`**
 - Cubits (ViewModels): **`registerFactory`** — a fresh instance per screen
 - Register in `features/<f>/<f>_di.dart`, call it from `core/di/dependency_injection.dart`
+- `initializeDependencies({AppDatabase? database})` registers the database; tests that mount the
+  app pass `AppDatabase(NativeDatabase.memory())`, which `sl.reset()` closes
 - A ViewModel receives its repository through its constructor. Never call `sl<T>()` from
   inside a ViewModel or a widget's `build()` — resolve at the `BlocProvider` boundary.
 - App-scoped Cubits shared above the router (`LocaleCubit`, later `BackupCubit`) are
