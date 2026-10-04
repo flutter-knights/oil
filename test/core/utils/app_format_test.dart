@@ -73,4 +73,9 @@ void main() {
       );
     });
   });
+
+  test('dayMonth gives the day and month name', () {
+    expect(AppFormat.dayMonth(DateTime(2026, 9, 10), 'ar'), '10 سبتمبر');
+    expect(AppFormat.dayMonth(DateTime(2026, 9, 10), 'en'), '10 September');
+  });
 }

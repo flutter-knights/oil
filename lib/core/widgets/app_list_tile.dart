@@ -13,6 +13,7 @@ class AppListTile extends StatelessWidget {
   final Widget? leading;
   final Widget? trailing;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   const AppListTile({
     super.key,
@@ -23,6 +24,7 @@ class AppListTile extends StatelessWidget {
     this.leading,
     this.trailing,
     this.onTap,
+    this.onLongPress,
   });
 
   @override
@@ -77,11 +79,11 @@ class AppListTile extends StatelessWidget {
         ),
       ),
     );
-    if (onTap == null) return row;
+    if (onTap == null && onLongPress == null) return row;
     return MergeSemantics(
       child: Semantics(
-        button: true,
-        child: InkWell(onTap: onTap, child: row),
+        button: onTap != null,
+        child: InkWell(onTap: onTap, onLongPress: onLongPress, child: row),
       ),
     );
   }
