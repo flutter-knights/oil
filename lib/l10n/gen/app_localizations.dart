@@ -409,6 +409,132 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اتفعّل المنتج'**
   String get productReactivated;
+
+  /// Optional name field on the new-product screen
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المنتج'**
+  String get productName;
+
+  /// Hint showing the name used when none is typed
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقائي: {name}'**
+  String autoNameHint(String name);
+
+  /// Name hint before brand, grade and size are typed
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقائي من الماركة واللزوجة والحجم'**
+  String get autoNameEmpty;
+
+  /// Brand field label
+  ///
+  /// In ar, this message translates to:
+  /// **'الماركة'**
+  String get brand;
+
+  /// Oil grade (viscosity) field label
+  ///
+  /// In ar, this message translates to:
+  /// **'اللزوجة'**
+  String get grade;
+
+  /// Container size field label
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم'**
+  String get size;
+
+  /// Unit shown inside litre fields
+  ///
+  /// In ar, this message translates to:
+  /// **'لتر'**
+  String get litreUnit;
+
+  /// Sale mode control label
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة البيع'**
+  String get saleMode;
+
+  /// Sale mode: sold both sealed and by the litre
+  ///
+  /// In ar, this message translates to:
+  /// **'الاتنين'**
+  String get saleModeBoth;
+
+  /// Cost of one sealed container
+  ///
+  /// In ar, this message translates to:
+  /// **'التكلفة'**
+  String get cost;
+
+  /// Price of one sealed container
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الجركن'**
+  String get wholePrice;
+
+  /// Price of one loose litre
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر اللتر'**
+  String get literPrice;
+
+  /// Sealed containers in stock
+  ///
+  /// In ar, this message translates to:
+  /// **'جراكن مقفولة'**
+  String get sealedQty;
+
+  /// Loose litres in stock
+  ///
+  /// In ar, this message translates to:
+  /// **'لتر سايب'**
+  String get looseLitres;
+
+  /// Shortage threshold in sealed containers
+  ///
+  /// In ar, this message translates to:
+  /// **'حد النقص'**
+  String get minSealed;
+
+  /// Saves the new product
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ المنتج'**
+  String get saveProduct;
+
+  /// Snackbar after saving a new product
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظ المنتج'**
+  String get productSaved;
+
+  /// Banner title when a stopped product matches the form
+  ///
+  /// In ar, this message translates to:
+  /// **'في منتج موقوف بنفس البيانات'**
+  String get matchTitle;
+
+  /// Banner body offering the stopped product
+  ///
+  /// In ar, this message translates to:
+  /// **'{identity} — تفعّله بدل ما تضيف منتج جديد؟'**
+  String matchBody(String identity);
+
+  /// Reactivates the matching stopped product
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل المنتج'**
+  String get reactivateProduct;
+
+  /// Dismisses the match banner
+  ///
+  /// In ar, this message translates to:
+  /// **'لا، منتج جديد'**
+  String get notThisOne;
 }
 
 class _AppLocalizationsDelegate

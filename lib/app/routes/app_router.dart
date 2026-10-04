@@ -6,7 +6,9 @@ import 'package:go_router/go_router.dart';
 import '../../core/di/dependency_injection.dart';
 import '../../features/debts/view/debts_view.dart';
 import '../../features/home/view/home_view.dart';
+import '../../features/products/view/new_product_view.dart';
 import '../../features/products/view/products_view.dart';
+import '../../features/products/view_model/new_product_cubit.dart';
 import '../../features/products/view_model/products_cubit.dart';
 import '../../features/sales/view/sales_view.dart';
 import '../../features/settings/view/settings_view.dart';
@@ -29,6 +31,16 @@ abstract final class AppRouter {
           path: AppRoutes.galleryPath,
           pageBuilder: (context, state) => _page(state, const GalleryView()),
         ),
+      GoRoute(
+        path: AppRoutes.newProductPath,
+        pageBuilder: (context, state) => _page(
+          state,
+          BlocProvider(
+            create: (_) => sl<NewProductCubit>()..start(),
+            child: const NewProductView(),
+          ),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         pageBuilder: (context, state, navigationShell) =>
             _page(state, MainNavScaffold(navigationShell: navigationShell)),

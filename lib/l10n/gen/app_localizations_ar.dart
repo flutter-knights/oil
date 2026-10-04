@@ -207,4 +207,71 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get productReactivated => 'اتفعّل المنتج';
+
+  @override
+  String get productName => 'اسم المنتج';
+
+  @override
+  String autoNameHint(String name) {
+    return 'تلقائي: $name';
+  }
+
+  @override
+  String get autoNameEmpty => 'تلقائي من الماركة واللزوجة والحجم';
+
+  @override
+  String get brand => 'الماركة';
+
+  @override
+  String get grade => 'اللزوجة';
+
+  @override
+  String get size => 'الحجم';
+
+  @override
+  String get litreUnit => 'لتر';
+
+  @override
+  String get saleMode => 'طريقة البيع';
+
+  @override
+  String get saleModeBoth => 'الاتنين';
+
+  @override
+  String get cost => 'التكلفة';
+
+  @override
+  String get wholePrice => 'سعر الجركن';
+
+  @override
+  String get literPrice => 'سعر اللتر';
+
+  @override
+  String get sealedQty => 'جراكن مقفولة';
+
+  @override
+  String get looseLitres => 'لتر سايب';
+
+  @override
+  String get minSealed => 'حد النقص';
+
+  @override
+  String get saveProduct => 'حفظ المنتج';
+
+  @override
+  String get productSaved => 'اتحفظ المنتج';
+
+  @override
+  String get matchTitle => 'في منتج موقوف بنفس البيانات';
+
+  @override
+  String matchBody(String identity) {
+    return '$identity — تفعّله بدل ما تضيف منتج جديد؟';
+  }
+
+  @override
+  String get reactivateProduct => 'تفعيل المنتج';
+
+  @override
+  String get notThisOne => 'لا، منتج جديد';
 }

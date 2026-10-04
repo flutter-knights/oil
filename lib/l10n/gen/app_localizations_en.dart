@@ -201,4 +201,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productReactivated => 'Product reactivated';
+
+  @override
+  String get productName => 'Product name';
+
+  @override
+  String autoNameHint(String name) {
+    return 'Automatic: $name';
+  }
+
+  @override
+  String get autoNameEmpty => 'Automatic from brand, grade and size';
+
+  @override
+  String get brand => 'Brand';
+
+  @override
+  String get grade => 'Grade';
+
+  @override
+  String get size => 'Size';
+
+  @override
+  String get litreUnit => 'L';
+
+  @override
+  String get saleMode => 'Sold as';
+
+  @override
+  String get saleModeBoth => 'Both';
+
+  @override
+  String get cost => 'Cost';
+
+  @override
+  String get wholePrice => 'Jerrycan price';
+
+  @override
+  String get literPrice => 'Litre price';
+
+  @override
+  String get sealedQty => 'Sealed jerrycans';
+
+  @override
+  String get looseLitres => 'Loose litres';
+
+  @override
+  String get minSealed => 'Shortage at';
+
+  @override
+  String get saveProduct => 'Save product';
+
+  @override
+  String get productSaved => 'Product saved';
+
+  @override
+  String get matchTitle => 'A stopped product has the same details';
+
+  @override
+  String matchBody(String identity) {
+    return '$identity — reactivate it instead of adding a new one?';
+  }
+
+  @override
+  String get reactivateProduct => 'Reactivate it';
+
+  @override
+  String get notThisOne => 'No, a new product';
 }

@@ -12,6 +12,7 @@ import 'package:oil/core/database/app_database.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/presentation/manager/locale/locale_cubit.dart';
 import 'package:oil/features/home/view/home_view.dart';
+import 'package:oil/features/products/view/new_product_view.dart';
 import 'package:oil/features/sales/view/sales_view.dart';
 
 import '../../support/hydrated_storage_stub.dart';
@@ -125,6 +126,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('لسه مفيش منتجات'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(Duration.zero);
+  });
+
+  testWidgets('new product covers the bar', (tester) async {
+    final router = await pumpRouter(tester);
+
+    router.push(AppRoutes.newProductPath);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(NewProductView), findsOneWidget);
+    expect(find.byType(NavigationBar).hitTestable(), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(Duration.zero);
   });

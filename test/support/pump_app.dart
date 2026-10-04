@@ -55,6 +55,7 @@ Widget testApp(
 Widget testRouterApp(
   RouterConfig<Object> router, {
   Locale locale = AppLocales.arabic,
+  double textScale = 1,
 }) {
   return MaterialApp.router(
     routerConfig: router,
@@ -62,6 +63,12 @@ Widget testRouterApp(
     supportedLocales: AppLocales.all,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     theme: lightTheme,
+    builder: (context, app) => MediaQuery(
+      data: MediaQuery.of(
+        context,
+      ).copyWith(textScaler: TextScaler.linear(textScale)),
+      child: app!,
+    ),
   );
 }
 

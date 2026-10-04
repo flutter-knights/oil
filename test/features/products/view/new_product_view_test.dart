@@ -1,0 +1,158 @@
+import 'package:dartz/dartz.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/products/data/products_repository.dart';
+import 'package:oil/features/products/model/product_draft.dart';
+import 'package:oil/features/products/model/sale_mode.dart';
+import 'package:oil/features/products/view/new_product_view.dart';
+import 'package:oil/features/products/view_model/new_product_cubit.dart';
+
+import '../../../support/products.dart';
+import '../../../support/pump_app.dart';
+
+class _MockRepository extends Mock implements ProductsRepository {}
+
+void main() {
+  late _MockRepository repository;
+
+  setUpAll(() async {
+    await loadAppFonts();
+    registerFallbackValue(
+      const ProductDraft(
+        brand: 'b',
+        grade: 'g',
+        sizeMl: 1,
+        saleMode: SaleMode.both,
+        cost: Money.zero,
+        sealedQty: 0,
+        looseMl: 0,
+        minSealed: 0,
+      ),
+    );
+  });
+
+  setUp(() {
+    repository = _MockRepository();
+    when(() => repository.getAll()).thenAnswer(
+      (_) async =>
+          Right([sampleProduct(id: 7, stoppedAt: DateTime(2026, 9, 10))]),
+    );
+  });
+
+  Future<GoRouter> pump(
+    WidgetTester tester, {
+    Locale locale = const Locale('ar'),
+    double textScale = 1,
+  }) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (context, state) => const Text('home')),
+        GoRoute(
+          path: '/new',
+          builder: (context, state) => BlocProvider(
+            create: (_) => NewProductCubit(repository: repository)..start(),
+            child: const NewProductView(),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      testRouterApp(router, locale: locale, textScale: textScale),
+    );
+    router.push('/new');
+    await tester.pumpAndSettle();
+    return router;
+  }
+
+  Future<void> type(WidgetTester tester, String label, String text) =>
+      tester.enterText(
+        find.descendant(
+          of: find
+              .ancestor(of: find.text(label), matching: find.byType(Column))
+              .first,
+          matching: find.byType(TextField),
+        ),
+        text,
+      );
+
+  testWidgets('an empty save marks the required fields', (tester) async {
+    await pump(tester);
+
+    await tester.tap(find.text('حفظ المنتج'));
+    await tester.pump();
+
+    expect(find.text('مطلوب'), findsNWidgets(7));
+  });
+
+  testWidgets('sealed-only hides the litre price and loose litres', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    await tester.tap(find.text('جركن بس'));
+    await tester.pump();
+
+    expect(find.text('سعر اللتر'), findsNothing);
+    expect(find.text('لتر سايب'), findsNothing);
+    expect(find.text('سعر الجركن'), findsOneWidget);
+  });
+
+  testWidgets('a matching stopped product offers itself and reactivates', (
+    tester,
+  ) async {
+    when(
+      () => repository.reactivate(7),
+    ).thenAnswer((_) async => const Right(unit));
+    await pump(tester);
+
+    await type(tester, 'الماركة', 'Mobil');
+    await type(tester, 'اللزوجة', '5W-30');
+    await type(tester, 'الحجم', '4');
+    await tester.pump();
+    expect(find.text('في منتج موقوف بنفس البيانات'), findsOneWidget);
+
+    await tester.tap(find.text('تفعيل المنتج'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('home'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('a valid product saves and closes the screen', (tester) async {
+    when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
+    await pump(tester);
+
+    await type(tester, 'الماركة', 'Shell');
+    await type(tester, 'اللزوجة', '5W-40');
+    await type(tester, 'الحجم', '4');
+    await type(tester, 'التكلفة', '700');
+    await type(tester, 'سعر الجركن', '900');
+    await type(tester, 'سعر اللتر', '260');
+    await type(tester, 'جراكن مقفولة', '6');
+    await tester.tap(find.text('حفظ المنتج'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('home'), findsOneWidget);
+    expect(find.text('اتحفظ المنتج'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  for (final locale in testLocales) {
+    testWidgets('holds at 320 wide and 1.3x text, ${locale.languageCode}', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await pump(tester, locale: locale, textScale: 1.3);
+
+      expect(tester.takeException(), isNull);
+    });
+  }
+}
