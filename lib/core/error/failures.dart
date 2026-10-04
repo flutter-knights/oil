@@ -1,4 +1,8 @@
 import 'package:dio/dio.dart';
+import 'package:drift/drift.dart'
+    show DriftWrappedException, InvalidDataException;
+import 'package:drift/remote.dart' show DriftRemoteException;
+import 'package:sqlite3/common.dart' show SqliteException;
 
 import '../utils/dio_error_handler.dart';
 
@@ -6,11 +10,14 @@ abstract class Failure {
   final String message;
   const Failure(this.message);
   factory Failure.fromException(dynamic exception) {
-    if (exception is DioException) {
-      return DioErrorHandler.handle(exception);
-    } else {
-      return UnknownFailure("Unexpected error occurred.");
+    if (exception is DioException) return DioErrorHandler.handle(exception);
+    if (exception is SqliteException ||
+        exception is DriftRemoteException ||
+        exception is DriftWrappedException ||
+        exception is InvalidDataException) {
+      return const DatabaseFailure('Database error.');
     }
+    return UnknownFailure("Unexpected error occurred.");
   }
 }
 
@@ -56,4 +63,8 @@ class PlatformNotSupportedFailure extends Failure {
 
 class UnknownNotificationFailure extends Failure {
   const UnknownNotificationFailure(super.message);
+}
+
+class DatabaseFailure extends Failure {
+  const DatabaseFailure(super.message);
 }

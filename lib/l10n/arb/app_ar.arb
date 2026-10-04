@@ -30,6 +30,8 @@
   "@loading": { "description": "Screen-reader label of a loading spinner" },
   "genericError": "حصلت مشكلة، حاول تاني",
   "@genericError": { "description": "Message shown when an operation fails for an unknown reason" },
+  "databaseError": "حصلت مشكلة في بيانات المحل، حاول تاني",
+  "@databaseError": { "description": "Snackbar or error view text when the local database fails" },
   "emptyTitle": "لسه مفيش حاجة هنا",
   "@emptyTitle": { "description": "Title of an empty list or screen" },
   "currencySymbol": "ج.م",

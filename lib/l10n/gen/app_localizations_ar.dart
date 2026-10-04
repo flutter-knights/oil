@@ -54,6 +54,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get genericError => 'حصلت مشكلة، حاول تاني';
 
   @override
+  String get databaseError => 'حصلت مشكلة في بيانات المحل، حاول تاني';
+
+  @override
   String get emptyTitle => 'لسه مفيش حاجة هنا';
 
   @override

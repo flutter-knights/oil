@@ -188,6 +188,12 @@ abstract class AppLocalizations {
   /// **'حصلت مشكلة، حاول تاني'**
   String get genericError;
 
+  /// Snackbar or error view text when the local database fails
+  ///
+  /// In ar, this message translates to:
+  /// **'حصلت مشكلة في بيانات المحل، حاول تاني'**
+  String get databaseError;
+
   /// Title of an empty list or screen
   ///
   /// In ar, this message translates to:

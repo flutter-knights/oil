@@ -54,6 +54,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get genericError => 'Something went wrong. Try again.';
 
   @override
+  String get databaseError => 'Couldn\'t reach the shop\'s data. Try again.';
+
+  @override
   String get emptyTitle => 'Nothing here yet';
 
   @override

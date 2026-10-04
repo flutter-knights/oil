@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import '../error/failures.dart';
 
@@ -21,5 +23,19 @@ Future<Either<Failure, T>> guard<T>(Future<T> Function() action) async {
     return Right(await action());
   } catch (e) {
     return Left(Failure.fromException(e));
+  }
+}
+
+Stream<Either<Failure, T>> guardStream<T>(Stream<T> Function() source) {
+  try {
+    return source().transform(
+      StreamTransformer<T, Either<Failure, T>>.fromHandlers(
+        handleData: (data, sink) => sink.add(Right(data)),
+        handleError: (error, _, sink) =>
+            sink.add(Left(Failure.fromException(error))),
+      ),
+    );
+  } catch (e) {
+    return Stream.value(Left(Failure.fromException(e)));
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/error/field_error.dart';
 import 'package:oil/core/presentation/utils/enum_localization.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
@@ -26,5 +27,14 @@ void main() {
       lookupAppLocalizations(const Locale('en')).moneySemantics('12,400'),
       '12,400 pounds',
     );
+  });
+
+  test('failures localize by type', () {
+    final ar = lookupAppLocalizations(const Locale('ar'));
+    final en = lookupAppLocalizations(const Locale('en'));
+
+    expect(const DatabaseFailure('x').localized(ar), ar.databaseError);
+    expect(const DatabaseFailure('x').localized(en), en.databaseError);
+    expect(const UnknownFailure('x').localized(ar), ar.genericError);
   });
 }

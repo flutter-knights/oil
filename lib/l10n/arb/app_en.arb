@@ -15,6 +15,7 @@
   "optional": "Optional",
   "loading": "Loading",
   "genericError": "Something went wrong. Try again.",
+  "databaseError": "Couldn't reach the shop's data. Try again.",
   "emptyTitle": "Nothing here yet",
   "currencySymbol": "EGP",
   "moneySemantics": "{amount} pounds",
