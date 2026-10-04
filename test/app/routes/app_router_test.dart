@@ -117,4 +117,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(RouteErrorView), findsOneWidget);
   });
+
+  testWidgets('the products tab reads the database', (tester) async {
+    await pumpRouter(tester);
+
+    await tester.tap(navLabel('المنتجات'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('لسه مفيش منتجات'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(Duration.zero);
+  });
 }

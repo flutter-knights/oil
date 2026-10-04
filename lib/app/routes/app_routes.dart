@@ -5,4 +5,5 @@ abstract final class AppRoutes {
   static const debtsPath = '/debts';
   static const settingsPath = '/settings';
   static const galleryPath = '/gallery';
+  static const newProductPath = '/new-product';
 }
