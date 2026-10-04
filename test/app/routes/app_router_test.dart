@@ -1,3 +1,4 @@
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +8,7 @@ import 'package:oil/app/routes/app_router.dart';
 import 'package:oil/app/routes/app_routes.dart';
 import 'package:oil/app/routes/route_error_view.dart';
 import 'package:oil/app/widgets/main_nav_scaffold.dart';
+import 'package:oil/core/database/app_database.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/presentation/manager/locale/locale_cubit.dart';
 import 'package:oil/features/home/view/home_view.dart';
@@ -21,7 +23,9 @@ void main() {
   setUp(() async {
     installHydratedStorageStub();
     await sl.reset();
-    await initializeDependencies();
+    await initializeDependencies(
+      database: AppDatabase(NativeDatabase.memory()),
+    );
   });
 
   Future<GoRouter> pumpRouter(WidgetTester tester) async {
