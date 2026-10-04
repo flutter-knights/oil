@@ -1,10 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/di/dependency_injection.dart';
 import '../../features/debts/view/debts_view.dart';
 import '../../features/home/view/home_view.dart';
+import '../../features/products/view/new_product_view.dart';
 import '../../features/products/view/products_view.dart';
+import '../../features/products/view_model/new_product_cubit.dart';
+import '../../features/products/view_model/products_cubit.dart';
 import '../../features/sales/view/sales_view.dart';
 import '../../features/settings/view/settings_view.dart';
 import '../gallery/gallery_view.dart';
@@ -26,13 +31,30 @@ abstract final class AppRouter {
           path: AppRoutes.galleryPath,
           pageBuilder: (context, state) => _page(state, const GalleryView()),
         ),
+      GoRoute(
+        path: AppRoutes.newProductPath,
+        pageBuilder: (context, state) => _page(
+          state,
+          BlocProvider(
+            create: (_) => sl<NewProductCubit>()..start(),
+            child: const NewProductView(),
+          ),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         pageBuilder: (context, state, navigationShell) =>
             _page(state, MainNavScaffold(navigationShell: navigationShell)),
         branches: [
           _branch('home', AppRoutes.homePath, const HomeView()),
           _branch('sales', AppRoutes.salesPath, const SalesView()),
-          _branch('products', AppRoutes.productsPath, const ProductsView()),
+          _branch(
+            'products',
+            AppRoutes.productsPath,
+            BlocProvider(
+              create: (_) => sl<ProductsCubit>()..watch(),
+              child: const ProductsView(),
+            ),
+          ),
           _branch('debts', AppRoutes.debtsPath, const DebtsView()),
           _branch('settings', AppRoutes.settingsPath, const SettingsView()),
         ],

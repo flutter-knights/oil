@@ -10,18 +10,17 @@ import 'package:oil/app/widgets/main_nav_scaffold.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/presentation/manager/locale/locale_cubit.dart';
 import 'package:oil/features/home/view/home_view.dart';
+import 'package:oil/features/products/view/new_product_view.dart';
 import 'package:oil/features/sales/view/sales_view.dart';
 
-import '../../support/hydrated_storage_stub.dart';
+import '../../support/dependencies.dart';
 import '../../support/pump_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() async {
-    installHydratedStorageStub();
-    await sl.reset();
-    await initializeDependencies();
+    await initTestDependencies();
   });
 
   Future<GoRouter> pumpRouter(WidgetTester tester) async {
@@ -112,5 +111,25 @@ void main() {
     router.go('/nowhere');
     await tester.pumpAndSettle();
     expect(find.byType(RouteErrorView), findsOneWidget);
+  });
+
+  testWidgets('the products tab reads the database', (tester) async {
+    await pumpRouter(tester);
+
+    await tester.tap(navLabel('المنتجات'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('لسه مفيش منتجات'), findsOneWidget);
+  });
+
+  testWidgets('new product covers the bar', (tester) async {
+    final router = await pumpRouter(tester);
+
+    router.push(AppRoutes.newProductPath);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(NewProductView), findsOneWidget);
+    expect(find.byType(NavigationBar).hitTestable(), findsNothing);
   });
 }

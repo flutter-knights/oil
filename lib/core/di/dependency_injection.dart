@@ -1,12 +1,21 @@
 import 'package:get_it/get_it.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import '../../features/products/products_di.dart';
+import '../database/app_database.dart';
 import '../presentation/manager/locale/locale_cubit.dart';
 
 final sl = GetIt.instance;
 
-Future<void> initializeDependencies() async {
+Future<void> initializeDependencies({AppDatabase? database}) async {
   await initializeDateFormatting();
 
   sl.registerLazySingleton(() => LocaleCubit());
+  if (database == null) {
+    sl.registerLazySingleton(AppDatabase.new, dispose: (db) => db.close());
+  } else {
+    sl.registerSingleton(database, dispose: (db) => db.close());
+  }
+
+  initProducts();
 }

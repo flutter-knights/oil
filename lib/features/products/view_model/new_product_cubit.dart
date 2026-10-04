@@ -1,0 +1,198 @@
+import 'package:dartz/dartz.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../core/error/failures.dart';
+import '../../../core/error/field_error.dart';
+import '../../../core/utils/money.dart';
+import '../../../core/utils/search_text.dart';
+import '../data/products_repository.dart';
+import '../model/product.dart';
+import '../model/product_draft.dart';
+import '../model/sale_mode.dart';
+import 'new_product_state.dart';
+
+class NewProductCubit extends Cubit<NewProductState> {
+  final ProductsRepository repository;
+  Map<String, Product> _stopped = const {};
+  String? _dismissed;
+
+  NewProductCubit({required this.repository}) : super(const NewProductState());
+
+  Future<void> start() async {
+    final result = await repository.getAll();
+    if (isClosed) return;
+    result.fold((_) {}, (products) {
+      _stopped = {
+        for (final product in products)
+          if (product.isStopped) _identity(product): product,
+      };
+      emit(
+        _withMatch(
+          state.copyWith(
+            brands: {for (final product in products) product.brand}.toList()
+              ..sort(),
+          ),
+        ),
+      );
+    });
+  }
+
+  void fieldChanged(ProductField field, String text) {
+    if ((state.input[field] ?? '') == text) return;
+    emit(
+      _withMatch(
+        state.copyWith(
+          input: {...state.input, field: text},
+          errors: state.errors.containsKey(field)
+              ? ({...state.errors}..remove(field))
+              : null,
+        ),
+      ),
+    );
+  }
+
+  void saleModeChanged(SaleMode saleMode) {
+    emit(
+      state.copyWith(
+        saleMode: saleMode,
+        errors: {...state.errors}
+          ..remove(ProductField.wholePrice)
+          ..remove(ProductField.literPrice)
+          ..remove(ProductField.loose),
+      ),
+    );
+  }
+
+  void dismissMatch() {
+    final match = state.match;
+    if (match != null) _dismissed = _identity(match);
+    emit(state.copyWith(match: () => null));
+  }
+
+  Future<void> submit() async {
+    if (state.isBusy) return;
+    final errors = <ProductField, FieldError>{};
+    final draft = _validate(errors);
+    if (draft == null) {
+      emit(state.copyWith(errors: errors, status: NewProductStatus.editing));
+      return;
+    }
+    await _save(() => repository.add(draft), NewProductStatus.saved);
+  }
+
+  Future<void> reactivateMatch() async {
+    final match = state.match;
+    if (match == null || state.isBusy) return;
+    await _save(
+      () => repository.reactivate(match.id),
+      NewProductStatus.reactivated,
+    );
+  }
+
+  Future<void> _save(
+    Future<Either<Failure, Object>> Function() write,
+    NewProductStatus done,
+  ) async {
+    emit(state.copyWith(errors: const {}, status: NewProductStatus.inProgress));
+    final result = await write();
+    if (isClosed) return;
+    emit(
+      result.fold(
+        (failure) => state.copyWith(
+          status: NewProductStatus.failed,
+          failure: () => failure,
+        ),
+        (_) => state.copyWith(status: done),
+      ),
+    );
+  }
+
+  NewProductState _withMatch(NewProductState next) {
+    final brand = next.text(ProductField.brand);
+    final grade = next.text(ProductField.grade);
+    final sizeMl = next.sizeMl;
+    if (brand.isEmpty || grade.isEmpty || sizeMl == null) {
+      return next.copyWith(match: () => null);
+    }
+    final key = _key(brand, grade, sizeMl);
+    return next.copyWith(match: () => key == _dismissed ? null : _stopped[key]);
+  }
+
+  String _identity(Product product) =>
+      _key(product.brand, product.grade, product.sizeMl);
+
+  String _key(String brand, String grade, int sizeMl) =>
+      '${SearchText.fold(brand)}|${SearchText.fold(grade)}|$sizeMl';
+
+  ProductDraft? _validate(Map<ProductField, FieldError> errors) {
+    String? word(ProductField field) {
+      final value = state.text(field);
+      if (value.isNotEmpty) return value;
+      errors[field] = FieldError.required;
+      return null;
+    }
+
+    int? whole(ProductField field, {bool needed = true}) {
+      final value = state.text(field);
+      if (value.isEmpty) {
+        if (needed) errors[field] = FieldError.required;
+        return null;
+      }
+      final number = int.tryParse(value);
+      if (number == null || number < 0) {
+        errors[field] = FieldError.invalidNumber;
+        return null;
+      }
+      return number;
+    }
+
+    int? millilitres(
+      ProductField field, {
+      bool needed = true,
+      bool positive = false,
+    }) {
+      final value = state.text(field);
+      if (value.isEmpty) {
+        if (needed) errors[field] = FieldError.required;
+        return null;
+      }
+      final litres = double.tryParse(value);
+      if (litres == null || litres < 0 || (positive && litres == 0)) {
+        errors[field] = FieldError.invalidNumber;
+        return null;
+      }
+      return (litres * 1000).round();
+    }
+
+    final brand = word(ProductField.brand);
+    final grade = word(ProductField.grade);
+    final sizeMl = millilitres(ProductField.size, positive: true);
+    final cost = whole(ProductField.cost);
+    final wholePrice = state.shows(ProductField.wholePrice)
+        ? whole(ProductField.wholePrice)
+        : null;
+    final literPrice = state.shows(ProductField.literPrice)
+        ? whole(ProductField.literPrice)
+        : null;
+    final sealed = whole(ProductField.sealed);
+    final looseMl = state.shows(ProductField.loose)
+        ? millilitres(ProductField.loose, needed: false) ?? 0
+        : 0;
+    final minSealed = whole(ProductField.minSealed, needed: false) ?? 0;
+    if (errors.isNotEmpty) return null;
+    final name = state.text(ProductField.name);
+    return ProductDraft(
+      name: name.isEmpty ? null : name,
+      brand: brand!,
+      grade: grade!,
+      sizeMl: sizeMl!,
+      saleMode: state.saleMode,
+      cost: Money.pounds(cost!),
+      wholePrice: wholePrice == null ? null : Money.pounds(wholePrice),
+      literPrice: literPrice == null ? null : Money.pounds(literPrice),
+      sealedQty: sealed!,
+      looseMl: looseMl,
+      minSealed: minSealed,
+    );
+  }
+}

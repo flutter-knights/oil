@@ -38,7 +38,7 @@ a raw `FilledButton`, `OutlinedButton`, `TextButton`, `IconButton`, `TextField`,
 ### Surfaces and data
 - **CardContainer** — not a semantics container, so its rows stay separate stops (`child, margin, onTap`) · **SectionCard** (`child, padding`) · **DividedList** — a header gets no divider under it (`header, children`)
 - **SectionHeader** — a trailing control moves below the title under large text (`title, badge, trailing`)
-- **AppListTile** — `badge` ends the title line, `meta` is a third line the caller composes (`title, subtitle, meta, badge, leading, trailing, onTap`)
+- **AppListTile** — `badge` ends the title line, `meta` is a third line the caller composes; `onLongPress` is also a screen-reader action, but a keyboard cannot reach it (`title, subtitle, meta, badge, leading, trailing, onTap, onLongPress`)
 - **CustomBadge** (`text, tone, solid, icon`)
 - **MoneyText** (`amount, size: sm|md|lg|xl|xxl, tone, inlineStyle, symbol`)
 - **SummaryRow** — a sheet's computed total above its button, in a tone's container; one stop (`label, amount, tone, badge`)

@@ -339,6 +339,11 @@ class _GalleryBodyState extends State<_GalleryBody> {
               DividedList(
                 children: [
                   AppListTile(
+                    title: 'Shell Helix 5W-40',
+                    subtitle: 'اضغط مطوّل للإيقاف',
+                    onLongPress: () {},
+                  ),
+                  AppListTile(
                     title: 'محمود عبد الله',
                     subtitle: '01122334455 · 1 فاتورة',
                     trailing: const MoneyText(

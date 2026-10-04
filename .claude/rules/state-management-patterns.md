@@ -108,20 +108,22 @@ These ALL belong in `BlocListener`, never inside `builder`:
 - `FocusScope.of(context).requestFocus(...)`
 - Any method that mutates another Cubit (`context.read<X>().doThing()`)
 
-The standard pattern after a successful action (save, publish, delete):
+The standard pattern after a write (save, stop, reactivate). A state a write can change carries a
+`status` (`idle`/`editing`, `inProgress`, the outcomes, `failed`) and the `Failure`. Every write
+emits `inProgress` first, so a repeated failure is still a change and reaches the listener:
 
 ```dart
-BlocListener<FooCubit, FooState>(
-  listenWhen: (prev, next) => next is FooSaved || next is FooSaveError,
+BlocListener<NewProductCubit, NewProductState>(
+  listenWhen: (previous, current) => previous.status != current.status,
   listener: (context, state) {
-    switch (state) {
-      case FooSaved():
-        CustomSnackBar.showSuccess(context, message: context.l10n.fooSaved);
+    switch (state.status) {
+      case NewProductStatus.saved:
+        CustomSnackBar.showSuccess(context, message: context.l10n.productSaved);
         context.pop();
-      case FooSaveError(:final failure):
+      case NewProductStatus.failed:
         CustomSnackBar.showError(
           context,
-          message: failure.localized(context.l10n),
+          message: state.failure?.localized(context.l10n) ?? context.l10n.genericError,
         );
       default:
         break;
@@ -131,9 +133,11 @@ BlocListener<FooCubit, FooState>(
 )
 ```
 
-`Failure.localized(AppLocalizations)` lands with the data layer, alongside `guardStream()`.
-Until then only `FieldError` has `localized`; `Failure.message` is a hardcoded English literal
-and never reaches the screen.
+A form state is one `final class` with `copyWith` and a status; a list state is sealed, and its
+`Loaded` variant carries the write status (`ProductsLoaded.write`). This replaces wakil's signal
+states (`FooSaved`, then a restore), which need every builder to exclude them.
+
+`Failure.localized(AppLocalizations)` lives in `core/presentation/utils/enum_localization.dart`.
 
 ## ViewModel-to-ViewModel communication after writes
 
@@ -163,21 +167,22 @@ Never call `setState` on the previous screen to refresh — let the Cubit own li
 
 ```dart
 class ProductsCubit extends Cubit<ProductsState> {
-  final ProductsRepository _repository;
+  final ProductsRepository repository;
   StreamSubscription<Either<Failure, List<Product>>>? _subscription;
+  List<Product> _all = const [];
 
-  ProductsCubit(this._repository) : super(const ProductsLoading());
+  ProductsCubit({required this.repository}) : super(const ProductsLoading());
 
   void watch() {
     final previous = _subscription;
-    _subscription = _repository.watchActive().listen((result) {
+    _subscription = repository.watchAll().listen((result) {
       if (isClosed) return;
-      emit(
-        result.fold(
-          (failure) => ProductsError(failure: failure),
-          (products) => ProductsLoaded(products: products),
-        ),
-      );
+      result.fold((failure) => emit(ProductsError(failure: failure)), (
+        products,
+      ) {
+        _all = products;
+        _emitLoaded();
+      });
     });
     previous?.cancel();
   }
@@ -190,7 +195,8 @@ class ProductsCubit extends Cubit<ProductsState> {
 }
 ```
 
-`watch()` swaps the subscription synchronously and cancels the old one afterwards. Awaiting the
+The whole Cubit — `_emitLoaded()`, search and the write status — is
+`lib/features/products/view_model/products_cubit.dart`. `watch()` swaps the subscription synchronously and cancels the old one afterwards. Awaiting the
 cancel first leaves a gap in which `close()` or a second `watch()` strands a live subscription
 that nothing ever cancels.
 
@@ -220,4 +226,5 @@ Check these by hand in review:
 - A Cubit importing `material.dart` or touching `BuildContext`
 - A stream subscription not cancelled in `close()`
 - A `NeedsConfirmation` state with no cancel path
+- A write that does not emit `inProgress` before its result
 - A Cubit emitting localized text instead of a `FieldError` or `Failure`

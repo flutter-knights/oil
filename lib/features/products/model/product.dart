@@ -1,0 +1,57 @@
+import 'package:equatable/equatable.dart';
+
+import '../../../core/utils/money.dart';
+import 'sale_mode.dart';
+
+class Product extends Equatable {
+  final int id;
+  final String? name;
+  final String brand;
+  final String grade;
+  final int sizeMl;
+  final SaleMode saleMode;
+  final Money cost;
+  final Money? wholePrice;
+  final Money? literPrice;
+  final int sealedQty;
+  final int looseMl;
+  final int minSealed;
+  final DateTime? stoppedAt;
+
+  const Product({
+    required this.id,
+    this.name,
+    required this.brand,
+    required this.grade,
+    required this.sizeMl,
+    required this.saleMode,
+    required this.cost,
+    this.wholePrice,
+    this.literPrice,
+    required this.sealedQty,
+    required this.looseMl,
+    required this.minSealed,
+    this.stoppedAt,
+  });
+
+  bool get isStopped => stoppedAt != null;
+
+  bool get isNegative => sealedQty < 0 || looseMl < 0;
+
+  @override
+  List<Object?> get props => [
+    id,
+    name,
+    brand,
+    grade,
+    sizeMl,
+    saleMode,
+    cost,
+    wholePrice,
+    literPrice,
+    sealedQty,
+    looseMl,
+    minSealed,
+    stoppedAt,
+  ];
+}

@@ -19,6 +19,14 @@ Future<void> loadAppFonts() async {
   )..addFont(rootBundle.load(AssetsDir.fontsDir('Lucide'.ttf)))).load();
 }
 
+TransitionBuilder _textScaled(double textScale) =>
+    (context, app) => MediaQuery(
+      data: MediaQuery.of(
+        context,
+      ).copyWith(textScaler: TextScaler.linear(textScale)),
+      child: app!,
+    );
+
 Widget testApp(
   Widget child, {
   Locale locale = AppLocales.arabic,
@@ -30,12 +38,7 @@ Widget testApp(
     supportedLocales: AppLocales.all,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     theme: lightTheme,
-    builder: (context, app) => MediaQuery(
-      data: MediaQuery.of(
-        context,
-      ).copyWith(textScaler: TextScaler.linear(textScale)),
-      child: app!,
-    ),
+    builder: _textScaled(textScale),
     home: framed
         ? Scaffold(
             body: SafeArea(
@@ -55,6 +58,7 @@ Widget testApp(
 Widget testRouterApp(
   RouterConfig<Object> router, {
   Locale locale = AppLocales.arabic,
+  double textScale = 1,
 }) {
   return MaterialApp.router(
     routerConfig: router,
@@ -62,6 +66,7 @@ Widget testRouterApp(
     supportedLocales: AppLocales.all,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     theme: lightTheme,
+    builder: _textScaled(textScale),
   );
 }
 
@@ -92,4 +97,9 @@ Future<void> expectMeetsGuidelines(
   if (contrast) {
     await expectLater(tester, meetsGuideline(textContrastGuideline));
   }
+}
+
+Future<void> settleSnackBar(WidgetTester tester) async {
+  await tester.pump(const Duration(seconds: 3));
+  await tester.pumpAndSettle();
 }

@@ -2,8 +2,8 @@
 
 Guidance for Claude Code (claude.ai/code) when working in this repository.
 
-`oil` is an Arabic-first Flutter application for an Egyptian oil shop. The app shell, theme and
-localization are built; the data layer is not. The architecture below is partly built and partly
+`oil` is an Arabic-first Flutter application for an Egyptian oil shop. The app shell, theme,
+localization and the local database are built; Products is the one feature with data. The architecture below is partly built and partly
 the **target** — see "Current state" for which is which before assuming anything is there.
 
 ## Build & Run Commands
@@ -42,8 +42,8 @@ View  ←→  ViewModel (Cubit)  →  Repository  →  LocalDataSource   →  Ap
 - **LocalDataSource** — Drift queries against `AppDatabase`, mapped to plain models. Throws;
   never catches. List methods return streams. **RemoteDataSource** (later) — a concrete
   Supabase class composed by the same repository.
-- **Model** — plain data class with manual `fromJson`/`toJson`. No code generation for models;
-  the Drift schema is the one generated layer.
+- **Model** — plain `Equatable` data class; no `fromJson`/`toJson` until a remote data source
+  needs them. No code generation for models; the Drift schema is the one generated layer.
 
 Repositories and data sources are **concrete classes** — no abstract interface + `Impl`
 pair. That pairing exists to let a domain layer depend on an abstraction; with no domain
@@ -67,7 +67,7 @@ lib/
 │   ├── utils/              # guard() → Either<Failure, T>, app_format.dart
 │   └── widgets/            # The widget kit — see .claude/rules/widgets.md
 └── features/<feature>/
-    ├── model/              # Plain models, manual fromJson/toJson
+    ├── model/              # Plain Equatable models (JSON only with a remote source)
     ├── data/               # <feature>_local_data_source.dart
     │                       # <feature>_repository.dart
     ├── view/               # Screens + feature-local widgets
@@ -93,9 +93,8 @@ lib/
 - **DI**: GetIt (`sl`). Data sources and repositories are `registerLazySingleton`; Cubits are
   `registerFactory` (a fresh instance per screen). Each feature registers in its own
   `<feature>_di.dart`, called from `core/di/dependency_injection.dart`.
-- **Models**: manual `fromJson`/`toJson`, no `build_runner` outside the Drift schema. API keys
-  are `snake_case`, Dart fields are `camelCase`. Handle nulls defensively — the API may return
-  null.
+- **Models**: plain classes with `Equatable`; no `fromJson`/`toJson` until a remote data source
+  needs them. The Drift schema in `lib/core/database/` is the one generated layer.
 - **API**: every endpoint lives in `core/network/api_constants.dart`. Never hardcode a URL.
 - **UI**: compose screens from the kit in `lib/core/widgets/` — see `.claude/rules/widgets.md`.
   Never a raw Material button, field, snackbar or sheet in a feature.
@@ -105,8 +104,8 @@ lib/
 
 ## Current state
 
-The app shell, theme and localization are built. `flutter analyze` is clean and the suite
-passes.
+The app shell, theme, localization, the Drift database and the Products feature are built.
+`flutter analyze` is clean and the suite passes.
 
 **Built:**
 - `lib/app/theme/` — `app_colors.dart` (the only file with hex literals, named on a numeric
@@ -117,8 +116,8 @@ passes.
   `.claude/rules/theming.md`.
 - `lib/core/widgets/` — the widget kit, and `lib/app/widgets/main_nav_scaffold.dart`. See
   `.claude/rules/widgets.md`.
-- `lib/app/routes/` — the 5-tab shell with placeholder tab views under `lib/features/*/view/`,
-  and the debug-only gallery at `/gallery`. See `.claude/rules/routing-and-navigation.md`.
+- `lib/app/routes/` — the 5-tab shell (Products is live; the other tab views are placeholders
+  under `lib/features/*/view/`), `/new-product`, and the debug-only gallery at `/gallery`. See `.claude/rules/routing-and-navigation.md`.
 - `lib/core/utils/money.dart`, `digits_input_formatter.dart`, `search_text.dart` and
   `lib/core/presentation/utils/enum_localization.dart`.
 - `test/support/pump_app.dart` — `testApp`, `testLocales` and `expectMeetsGuidelines`.
@@ -132,22 +131,30 @@ passes.
   `context.isArabic`, `context.l10n`), `assets_dir.dart`, `device_size_info.dart`.
 - `lib/core/utils/` — `guard.dart`, `dio_error_handler.dart`, `app_format.dart` (all number and
   date formatting; no screen calls `NumberFormat`/`DateFormat` directly).
-- `lib/core/error/failures.dart` — `Failure` and its subclasses.
+- `lib/core/error/failures.dart` — `Failure` and its subclasses, including `DatabaseFailure`;
+  `Failure.localized(l10n)` in `enum_localization.dart`. On a device, `drift_flutter` runs SQLite on
+  a background isolate whose errors arrive as `DriftRemoteException`, which only the experimental
+  `package:drift/remote.dart` exports, so they surface as `UnknownFailure` (the same "try again"
+  copy); `DatabaseFailure` is reached by Drift's client-side errors and in tests.
+- `lib/core/database/` — `AppDatabase` (Drift, schema 1) with the `products` table; code
+  generation is limited to this folder by `build.yaml`, and `app_database.g.dart` is committed.
+  `guardStream()` sits beside `guard()`.
+- `lib/features/products/` — the Products tab (04) and new product (05) end to end: model, local
+  data source, repository, `ProductsCubit`, `NewProductCubit`, views. Spec and plan:
+  `docs/superpowers/specs/2026-10-04-data-layer-and-products-design.md` and the matching plan.
 - Cairo is vendored at `assets/fonts/` in four weights (400/500/600/700) and declared per weight
   in `pubspec.yaml`. `google_fonts` is deliberately not a dependency.
 
 **Not built yet:** `core/network/` — so `ApiClient` and `ApiConstants` are still names the docs
-use that the code has not defined. No feature has data yet — the tab views are placeholders
-(issue #3 built the kit and the shell).
+use that the code has not defined. Home, sales, debts and settings have no data yet; each adds its
+tables to `AppDatabase` (issue #3 built the kit and the shell, issue #6 the database and Products).
 
-`equatable` is **not** in `pubspec.yaml`, though
-`.claude/rules/state-management-patterns.md` mandates it for every state class — add it with the
-first real Cubit state. `LocaleCubit` does not need it: its state is a `Locale`, which already
-has value equality.
+Every Cubit state extends `Equatable`, which arrived with Products. `LocaleCubit` is the exception:
+its state is a `Locale`, which already has value equality.
 
 Two known issues in `core/`, neither a blocker: every `Failure.message` is a hardcoded English
 literal in an Arabic-first app, and `guard()`'s bare `catch (e)` also catches `Error` subtypes
-and drops the stack trace, so a bad `fromJson` presents as a generic `UnknownFailure`.
+and drops the stack trace, so a bad row mapping presents as a generic `UnknownFailure`.
 
 Issue #1 tracks the remaining bootstrap work (platform trimming, CI, README, and the
 `flutter create` defaults — `com.example.oil`, debug-key release signing, the placeholder web
@@ -175,6 +182,6 @@ Skills in `.claude/skills/` are user-invocable:
 
 - `/new-feature` — scaffold a full feature (model, data, view, view_model, DI) (remote-first;
   rewritten with the data layer — do not use yet)
-- `/new-model` — add a model with manual JSON mapping
+- `/new-model` — add a plain model (JSON mapping waits for a remote source)
 - `/new-view-model` — add a Cubit + state to an existing feature
 - `/new-screen` — add a screen to an existing feature

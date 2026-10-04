@@ -87,6 +87,36 @@ void main() {
         );
       });
 
+      testWidgets(
+        'a long-press fires, shows no chevron and is offered to screen readers',
+        (tester) async {
+          final handle = tester.ensureSemantics();
+          var presses = 0;
+          await tester.pumpWidget(
+            testApp(
+              SizedBox(
+                width: 328,
+                child: AppListTile(
+                  title: 'Mobil',
+                  onLongPress: () => presses++,
+                ),
+              ),
+              locale: locale,
+            ),
+          );
+
+          await tester.longPress(find.text('Mobil'));
+
+          expect(presses, 1);
+          expect(find.byIcon(AppIcons.forward), findsNothing);
+          expect(
+            tester.getSemantics(find.byType(AppListTile)),
+            isSemantics(hasLongPressAction: true),
+          );
+          handle.dispose();
+        },
+      );
+
       testWidgets('a long title does not overflow at 320 wide', (tester) async {
         await tester.pumpWidget(
           testApp(

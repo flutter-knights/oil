@@ -5,6 +5,7 @@ import 'package:oil/app/routes/app_router.dart';
 import 'package:oil/app/routes/app_routes.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 
+import '../support/dependencies.dart';
 import '../support/hydrated_storage_stub.dart';
 import '../support/pump_app.dart';
 
@@ -19,7 +20,7 @@ void main() {
   setUp(() async {
     storage = installHydratedStorageStub();
     await sl.reset();
-    await initializeDependencies();
+    await initializeDependencies(database: testDatabase());
     AppRouter.router.go(AppRoutes.homePath);
   });
 
