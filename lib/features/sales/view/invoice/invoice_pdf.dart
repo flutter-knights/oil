@@ -40,6 +40,12 @@ Future<Uint8List> buildInvoicePdf(Invoice invoice, AppLocalizations ar) async {
       pageFormat: _pageFormat,
       textDirection: pw.TextDirection.rtl,
       crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      header: (context) => context.pageNumber == 1
+          ? pw.SizedBox()
+          : pw.Padding(
+              padding: const pw.EdgeInsets.only(bottom: 8),
+              child: _text(ar.invoiceTitle(invoice.id), size: 9, color: _muted),
+            ),
       footer: (context) => context.pageNumber == context.pagesCount
           ? pw.Center(child: _text(ar.invoiceThanks, size: 9, color: _muted))
           : pw.SizedBox(),
@@ -69,17 +75,20 @@ Future<Uint8List> buildInvoicePdf(Invoice invoice, AppLocalizations ar) async {
             _head(ar.total),
           ]),
         ),
-        for (final (index, line) in invoice.lines.indexed) ...[
-          if (index > 0)
-            pw.Divider(height: 0.5, thickness: 0.5, color: _hairline),
-          _lineRow(ar, line),
-        ],
-        _rule(),
-        _total(ar, ar.total, invoice.total, color: _ink, bold: true),
-        if (invoice.isDebt) ...[
-          _total(ar, ar.invoicePaid, invoice.paid, color: _paid),
-          _total(ar, ar.newSaleRemaining, invoice.remaining, color: _owed),
-        ],
+        for (final (index, line) in invoice.lines.indexed)
+          _unbroken([
+            if (index > 0)
+              pw.Divider(height: 0.5, thickness: 0.5, color: _hairline),
+            _lineRow(ar, line),
+          ]),
+        _unbroken([
+          _rule(),
+          _total(ar, ar.total, invoice.total, color: _ink, bold: true),
+          if (invoice.isDebt) ...[
+            _total(ar, ar.invoicePaid, invoice.paid, color: _paid),
+            _total(ar, ar.newSaleRemaining, invoice.remaining, color: _owed),
+          ],
+        ]),
       ],
     ),
   );
@@ -101,6 +110,13 @@ pw.Widget _text(
     fontSize: size,
     fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
     color: color ?? _ink,
+  ),
+);
+
+pw.Widget _unbroken(List<pw.Widget> children) => pw.Inseparable(
+  child: pw.Column(
+    crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+    children: children,
   ),
 );
 

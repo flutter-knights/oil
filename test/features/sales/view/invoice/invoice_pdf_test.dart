@@ -24,25 +24,29 @@ void main() {
     await initializeDateFormatting();
   });
 
-  Future<({List<String> pages, String drawing})> render(Invoice invoice) async {
+  Future<({List<String> pages, List<String> streams, String drawing})> render(
+    Invoice invoice,
+  ) async {
     final pdf = await buildInvoicePdf(invoice, ar);
     final text = latin1.decode(pdf);
     expect(text, startsWith('%PDF-'));
+    final streams = [
+      for (final stream in RegExp(
+        r'/FlateDecode/Length (\d+)>>stream\n',
+      ).allMatches(text))
+        latin1.decode(
+          zlib.decode(
+            pdf.sublist(stream.end, stream.end + int.parse(stream[1]!)),
+          ),
+        ),
+    ];
     return (
       pages: [
         for (final box in RegExp(r'/MediaBox\[[^\]]*\]').allMatches(text))
           box[0]!,
       ],
-      drawing: [
-        for (final stream in RegExp(
-          r'/FlateDecode/Length (\d+)>>stream\n',
-        ).allMatches(text))
-          latin1.decode(
-            zlib.decode(
-              pdf.sublist(stream.end, stream.end + int.parse(stream[1]!)),
-            ),
-          ),
-      ].join('\n'),
+      streams: streams,
+      drawing: streams.join('\n'),
     );
   }
 
@@ -67,7 +71,7 @@ void main() {
     },
   );
 
-  test('a long invoice runs onto more A5 pages and keeps its totals', () async {
+  test('a long invoice runs onto more A5 pages and draws its totals', () async {
     final pdf = await render(
       sampleInvoice(isDebt: true, lines: List.filled(30, sampleInvoiceLine())),
     );
@@ -77,4 +81,20 @@ void main() {
     expect(pdf.drawing, contains(_green700));
     expect(pdf.drawing, contains(_red700));
   });
+
+  for (final count in [7, 8]) {
+    test('$count آجل lines keep the three totals on one page', () async {
+      final pdf = await render(
+        sampleInvoice(
+          isDebt: true,
+          lines: List.filled(count, sampleInvoiceLine()),
+        ),
+      );
+
+      expect(pdf.pages.length, greaterThan(1));
+      final owed = pdf.streams.where((s) => s.contains(_red700));
+      expect(owed, hasLength(1));
+      expect(owed.single, contains(_green700));
+    });
+  }
 }
