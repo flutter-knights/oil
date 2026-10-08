@@ -36,7 +36,7 @@ when a root flow is pushed over it. `test/app/routes/app_router_test.dart` pins 
 ## Paths
 
 - Every path is an `AppRoutes` constant named `<name>Path`, kebab-case: `/sales`,
-  `/sales/new-sale`, `/debts/customer-statement`.
+  `/new-product`, `/new-sale`. A root flow is a flat top-level path, not nested under its tab.
 - Never a string literal at a `GoRoute` or a `go`/`push` call.
 - Typed arguments travel in `state.extra` (an `int` id); a route redirects home when `extra`
   has the wrong type.

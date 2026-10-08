@@ -15,8 +15,7 @@ DI registration); here we cover **how to USE** ViewModels and states in widgets.
 - Every state class must extend `Equatable` (or override `==`/`hashCode`) and list all
   fields in `props`. Without this, `buildWhen` / `BlocSelector` / `listenWhen` cannot detect
   "no change" and the UI rebuilds on every `emit()`.
-- `equatable` is added with `flutter pub add equatable` alongside the first sealed feature
-  state. `LocaleCubit`'s `Locale` state is the one exemption.
+- `LocaleCubit`'s `Locale` state is the one exemption: `Locale` already has value equality.
 - Use `const` constructors for every variant.
 
 ```dart

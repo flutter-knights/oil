@@ -14,14 +14,15 @@ flutter run                          # Run the app
 flutter analyze                      # Static analysis (flutter_lints ^6.0.0)
 flutter test                         # Run all tests
 flutter test test/widget_test.dart   # Run a single test file
-flutter build apk                    # Build Android APK
-flutter build web                    # Build the web target
+flutter build apk --debug --target-platform android-arm64   # The APK CI builds
 ```
 
-`pubspec.yaml` declares `environment: sdk: ^3.12.2` (Flutter 3.44.x or newer).
+The app is Android only. Flutter is pinned to 3.44.6 (Dart 3.12.2), the version CI and the
+README use.
 
-There is no CI workflow yet — run `flutter analyze` and `flutter test` locally before
-pushing. Both must be clean.
+CI (`.github/workflows/ci.yml`) runs `pub get`, `analyze`, `test` and the debug APK build on
+every pull request and every push to `main`. Run `flutter analyze` and `flutter test` locally
+before pushing; both must be clean.
 
 ## Architecture — MVVM
 
@@ -60,9 +61,11 @@ lib/
 │   ├── theme/
 │   └── widgets/            # MainNavScaffold
 ├── core/                   # Shared across all features
+│   ├── constants/          # Locales, context.l10n/locale, assets, device size
+│   ├── database/           # AppDatabase (Drift) and tables/
 │   ├── di/                 # GetIt service locator (sl) setup
 │   ├── error/              # Failure
-│   ├── network/            # ApiClient (Dio), api_constants.dart
+│   ├── network/            # ApiClient (Dio), api_constants.dart — not built
 │   ├── presentation/       # Shared cubits: manager/<name>/, enum localization: utils/
 │   ├── utils/              # guard() → Either<Failure, T>, app_format.dart
 │   └── widgets/            # The widget kit — see .claude/rules/widgets.md
@@ -87,15 +90,16 @@ lib/
   Future<Either<Failure, T>> guard<T>(Future<T> Function() call);
   ```
 
-  It runs `call()`, returns `Right(value)` on success, and maps any thrown
-  `DioException`/`Exception` to `Left(Failure(...))`. `Failure` carries a user-facing
-  `message`.
+  It runs `call()`, returns `Right(value)` on success, and maps anything thrown to
+  `Left(Failure.fromException(e))`. `guardStream()` does the same for a stream without ending
+  it. Views show `failure.localized(l10n)`, never `Failure.message`.
 - **DI**: GetIt (`sl`). Data sources and repositories are `registerLazySingleton`; Cubits are
   `registerFactory` (a fresh instance per screen). Each feature registers in its own
   `<feature>_di.dart`, called from `core/di/dependency_injection.dart`.
 - **Models**: plain classes with `Equatable`; no `fromJson`/`toJson` until a remote data source
   needs them. The Drift schema in `lib/core/database/` is the one generated layer.
-- **API**: every endpoint lives in `core/network/api_constants.dart`. Never hardcode a URL.
+- **API** (not built): every endpoint will live in `core/network/api_constants.dart`. Never
+  hardcode a URL.
 - **UI**: compose screens from the kit in `lib/core/widgets/` — see `.claude/rules/widgets.md`.
   Never a raw Material button, field, snackbar or sheet in a feature.
 - **Routing**: a 5-tab `StatefulShellRoute`; every route uses a `MaterialPage` page builder —
@@ -105,7 +109,9 @@ lib/
 ## Current state
 
 The app shell, theme, localization, the Drift database and the Products feature are built.
-`flutter analyze` is clean and the suite passes.
+`flutter analyze` is clean and the suite passes. The app is Android only: the id is
+`com.flutterknights.oil`, the launcher label «الجنزوري», and release builds sign with
+`android/key.properties` when it exists (the README has the steps).
 
 **Built:**
 - `lib/app/theme/` — `app_colors.dart` (the only file with hex literals, named on a numeric
@@ -152,13 +158,9 @@ tables to `AppDatabase` (issue #3 built the kit and the shell, issue #6 the data
 Every Cubit state extends `Equatable`, which arrived with Products. `LocaleCubit` is the exception:
 its state is a `Locale`, which already has value equality.
 
-Two known issues in `core/`, neither a blocker: every `Failure.message` is a hardcoded English
-literal in an Arabic-first app, and `guard()`'s bare `catch (e)` also catches `Error` subtypes
-and drops the stack trace, so a bad row mapping presents as a generic `UnknownFailure`.
-
-Issue #1 tracks the remaining bootstrap work (platform trimming, CI, README, and the
-`flutter create` defaults — `com.example.oil`, debug-key release signing, the placeholder web
-manifest).
+One known issue in `core/`, not a blocker: `guard()`'s bare `catch (e)` also catches `Error`
+subtypes and drops the stack trace, so a bad row mapping presents as a generic `UnknownFailure`.
+`Failure.message` is an English literal, but no screen shows it.
 
 The design lives in Figma `mUmZTRKRYhOp2bUMrQWm5D`, node `2067-2`. The spec and plan for this
 work are in `docs/superpowers/`.
@@ -180,8 +182,8 @@ each one governs):
 
 Skills in `.claude/skills/` are user-invocable:
 
-- `/new-feature` — scaffold a full feature (model, data, view, view_model, DI) (remote-first;
-  rewritten with the data layer — do not use yet)
+- `/new-feature` — scaffold a full feature (model, data, view, view_model, DI) (still
+  remote-first; rewritten once sales gives a second local-database feature — do not use yet)
 - `/new-model` — add a plain model (JSON mapping waits for a remote source)
 - `/new-view-model` — add a Cubit + state to an existing feature
 - `/new-screen` — add a screen to an existing feature

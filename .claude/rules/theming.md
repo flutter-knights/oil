@@ -117,7 +117,7 @@ Every text pairing meets WCAG AA (4.5:1) and every control boundary 3:1;
   or on the grey page, and `blue600` on the page is 4.32:1.
 - Control boundaries — fields, search, the segmented track, outlined buttons — use `outline`
   (`grey400`). Cards and dividers use `outlineVariant` (`grey200`).
-- The darker shades await Figma sign-off on issue #3. Change them there, not by editing a test.
+- The darker shades are not in Figma yet. Change them with the designer, not by editing a test.
 
 ## Spacing
 

@@ -8,8 +8,8 @@ argument-hint: "<screen-name>"
 # Add New Screen
 
 > **Prerequisite:** the widget kit (`.claude/rules/widgets.md`) and the shell
-> (`.claude/rules/routing-and-navigation.md`) exist. Add `equatable` to `pubspec.yaml` before
-> the first sealed state.
+> (`.claude/rules/routing-and-navigation.md`) exist, and so does the screen's ViewModel
+> (`/new-view-model`).
 
 ## 0. Compose from the kit
 
@@ -22,8 +22,8 @@ Read `.claude/rules/widgets.md` first. A screen is a `AppScaffold`; rows are
 Place it at `lib/features/<feature>/view/<name>_view.dart`. Sub-widgets start as private
 classes in that same file — see "5. Where widgets live" for when one earns its own file.
 
-The outer widget resolves the ViewModel from GetIt and provides it; the body consumes it.
-Splitting the two means the body can `context.read` the Cubit and stays easy to test.
+The route creates the ViewModel (step 3) and the view consumes it, so a test can pump the view
+with a fake Cubit.
 
 ```dart
 class WellsView extends StatelessWidget {
@@ -31,28 +31,15 @@ class WellsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<WellsCubit>()..load(),
-      child: const _WellsBody(),
-    );
-  }
-}
-
-class _WellsBody extends StatelessWidget {
-  const _WellsBody();
-
-  @override
-  Widget build(BuildContext context) {
     return AppScaffold(
       title: context.l10n.wellsTitle,
       body: BlocBuilder<WellsCubit, WellsState>(
         builder: (context, state) => switch (state) {
-          WellsInitial() || WellsLoading() =>
-            const Center(child: CircularProgressIndicator()),
+          WellsLoading() => const Center(child: CircularProgressIndicator()),
           WellsError(:final failure) => ScrollableCenter(
             child: CustomErrorView(
               message: failure.localized(context.l10n),
-              onRetry: () => context.read<WellsCubit>().load(),
+              onRetry: () => context.read<WellsCubit>().watch(),
             ),
           ),
           WellsLoaded(:final wells) when wells.isEmpty => ScrollableCenter(
@@ -73,8 +60,8 @@ class _WellsBody extends StatelessWidget {
 }
 ```
 
-`failure.localized(context.l10n)` lands with the data layer — see
-`.claude/rules/state-management-patterns.md`.
+`failure.localized(context.l10n)` is in `core/presentation/utils/enum_localization.dart`.
+`lib/features/products/view/products_view.dart` is the full reference.
 
 ## 2. Side effects go in a BlocListener
 
@@ -86,7 +73,9 @@ Use `CustomSnackBar.showSuccess`/`showError`, and `showAppBottomSheet` for confi
 ## 3. Add the route
 
 A tab root registers inside its `StatefulShellBranch` in `lib/app/routes/app_router.dart`; a
-full-screen flow registers as a top-level `GoRoute` beside the shell so it covers the bar.
+full-screen flow registers as a top-level `GoRoute` beside the shell so it covers the bar. The
+route is the `BlocProvider` boundary:
+`BlocProvider(create: (_) => sl<WellsCubit>()..watch(), child: const WellsView())`.
 Always add an `AppRoutes` `…Path` constant, always use
 `pageBuilder: (context, state) => _page(state, const XView())`, and pass typed arguments
 through `state.extra`. See `.claude/rules/routing-and-navigation.md`.
@@ -103,7 +92,7 @@ Do **not** give every small widget its own file. Three tiers, promoted on demand
 
 | Tier | Where | When |
 | --- | --- | --- |
-| Private `_Foo` | same file as the screen | a one-off structural split nothing else uses — `_WellsBody`, an app bar, a form section, a header |
+| Private `_Foo` | same file as the screen | a one-off structural split nothing else uses — an app bar, a form section, a header |
 | Public `Foo` | `features/<f>/view/widgets/` | used by 2+ places in the feature, **or** it's a list item/tile, **or** it needs its own widget test |
 | Public `Foo` | `core/widgets/` | used by 2+ features — check `widgets.md` first; the kit may already have it |
 
@@ -112,8 +101,8 @@ imported by another file and can't be instantiated from `test/` — that is the 
 promote it. The "~30 lines" threshold below is a smell that tells you to *look*, not a rule
 that mandates a file.
 
-The example above shows both tiers on purpose: `_WellsBody` is a one-off split and stays
-private; `WellTile` is a list item and lives in `view/widgets/`.
+`WellTile` in the example is a list item, so it lives in `view/widgets/`; a one-off section of
+the screen stays a private class in the view's file.
 
 Fifteen one-off 12-line files under `widgets/` is the same ceremony CLAUDE.md rejects when it
 kills the abstract-interface + `Impl` pairing. See `.claude/rules/design-principles.md` (KISS).
@@ -136,8 +125,7 @@ a gallery section and a test in `test/core/widgets/` (see `widgets.md`).
 
 ## Rules
 
-- The View imports its ViewModel and models only — **never** a repository, data source, or
-  `ApiClient`
+- The View imports its ViewModel and models only — **never** a repository or data source
 - No business logic and no JSON parsing in a widget
 - Extract any reactive subtree over ~30 lines into a **named widget** so siblings stay
   `const` — extraction is what buys the `const`, not the file it lands in. `const _Foo()`

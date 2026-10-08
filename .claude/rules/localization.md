@@ -15,7 +15,7 @@ sections carry over unchanged — they are framework facts, not tooling choices.
   `app_en.arb` carries translations only.
 - Regenerate with `flutter gen-l10n` after editing an ARB file. Generated output under
   `lib/l10n/gen/` **is committed**, so `flutter analyze` is clean on a fresh clone.
-- Pure-Dart enums a Cubit emits (`FieldError`, later a failure kind) are localized by
+- Pure-Dart values a Cubit emits (`FieldError`, `Failure`) are localized by
   extensions in `lib/core/presentation/utils/enum_localization.dart` with the signature
   `String localized(AppLocalizations l10n)` — never a global accessor.
 - The debug-only gallery's sample data is the one exemption from "every string is localized";
