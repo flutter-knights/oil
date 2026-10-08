@@ -1,0 +1,80 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/sales/model/invoice.dart';
+import 'package:oil/features/sales/view/invoice/invoice_pdf.dart';
+import 'package:oil/l10n/gen/app_localizations.dart';
+
+import '../../../../support/sales.dart';
+
+const _a5 = '/MediaBox[0 0 419.52756 595.27559]';
+const _green700 = '0.08235 0.50196 0.23922 rg';
+const _red700 = '0.76863 0.12549 0.12549 rg';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  final ar = lookupAppLocalizations(const Locale('ar'));
+
+  setUpAll(() async {
+    await initializeDateFormatting();
+  });
+
+  Future<({List<String> pages, String drawing})> render(Invoice invoice) async {
+    final pdf = await buildInvoicePdf(invoice, ar);
+    final text = latin1.decode(pdf);
+    expect(text, startsWith('%PDF-'));
+    return (
+      pages: [
+        for (final box in RegExp(r'/MediaBox\[[^\]]*\]').allMatches(text))
+          box[0]!,
+      ],
+      drawing: [
+        for (final stream in RegExp(
+          r'/FlateDecode/Length (\d+)>>stream\n',
+        ).allMatches(text))
+          latin1.decode(
+            zlib.decode(
+              pdf.sublist(stream.end, stream.end + int.parse(stream[1]!)),
+            ),
+          ),
+      ].join('\n'),
+    );
+  }
+
+  test('a cash invoice is one A5 page that draws only the total', () async {
+    final pdf = await render(
+      sampleInvoice(isDebt: false, plate: null, paid: Money.zero),
+    );
+
+    expect(pdf.pages, [_a5]);
+    expect(pdf.drawing, isNot(contains(_green700)));
+    expect(pdf.drawing, isNot(contains(_red700)));
+  });
+
+  test(
+    'a آجل invoice with nothing paid still draws المدفوع and الباقي آجل',
+    () async {
+      final pdf = await render(sampleInvoice(isDebt: true, paid: Money.zero));
+
+      expect(pdf.pages, [_a5]);
+      expect(pdf.drawing, contains(_green700));
+      expect(pdf.drawing, contains(_red700));
+    },
+  );
+
+  test('a long invoice runs onto more A5 pages and keeps its totals', () async {
+    final pdf = await render(
+      sampleInvoice(isDebt: true, lines: List.filled(30, sampleInvoiceLine())),
+    );
+
+    expect(pdf.pages.length, greaterThan(1));
+    expect(pdf.pages, everyElement(_a5));
+    expect(pdf.drawing, contains(_green700));
+    expect(pdf.drawing, contains(_red700));
+  });
+}
