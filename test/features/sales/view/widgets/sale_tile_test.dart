@@ -25,10 +25,14 @@ void main() {
 
   Widget tile(
     SaleSummary sale, {
+    VoidCallback? onTap,
     Locale locale = AppLocales.arabic,
     double textScale = 1,
   }) => testApp(
-    SizedBox(width: 288, child: SaleTile(sale: sale)),
+    SizedBox(
+      width: 288,
+      child: SaleTile(sale: sale, onTap: onTap),
+    ),
     locale: locale,
     textScale: textScale,
   );
@@ -72,6 +76,25 @@ void main() {
     expect(find.textContaining('مدفوع'), findsNothing);
     expect(find.text('صنف واحد'), findsOneWidget);
     expect(find.text('950 ج.م'), findsOneWidget);
+  });
+
+  testWidgets('a tap opens the invoice, as one button with no chevron', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    var taps = 0;
+    await tester.pumpWidget(tile(_partial, onTap: () => taps++));
+
+    await tester.tap(find.text('محمد فتحي'));
+
+    expect(taps, 1);
+    expect(find.byIcon(AppIcons.forward), findsNothing);
+    expect(
+      tester.getSemantics(find.byType(SaleTile)),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
+    await expectMeetsGuidelines(tester);
+    handle.dispose();
   });
 
   for (final locale in testLocales) {

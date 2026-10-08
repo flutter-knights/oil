@@ -402,10 +402,8 @@
     "description": "Footer line above the save button: what the discounts save in all",
     "placeholders": { "amount": { "type": "String", "example": "100" } }
   },
-  "newSaleSave": "حفظ الفاتورة",
-  "@newSaleSave": { "description": "Saves the new sale" },
-  "newSaleSaved": "اتحفظت الفاتورة",
-  "@newSaleSaved": { "description": "Snackbar after a sale is saved" },
+  "newSaleSave": "حفظ وإصدار الفاتورة",
+  "@newSaleSave": { "description": "Saves the new sale and opens its invoice" },
   "invoiceTitle": "فاتورة {number}",
   "@invoiceTitle": {
     "description": "Title of the invoice screen: the invoice number, without #",

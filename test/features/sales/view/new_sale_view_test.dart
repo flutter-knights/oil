@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oil/app/routes/app_routes.dart';
+import 'package:oil/app/theme/app_icons.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/error/failures.dart';
@@ -143,6 +145,10 @@ void main() {
             child: const NewSaleView(),
           ),
         ),
+        GoRoute(
+          path: AppRoutes.invoicePath,
+          builder: (context, state) => Text('invoice ${state.extra}'),
+        ),
       ],
     );
     addTearDown(router.dispose);
@@ -228,7 +234,7 @@ void main() {
     expect(find.text('الإجمالي'), findsOneWidget);
     expect(find.text('3,090'), findsOneWidget);
     expect(find.text('وفّر 100 ج.م'), findsOneWidget);
-    expect(find.text('حفظ الفاتورة'), findsOneWidget);
+    expect(find.text('حفظ وإصدار الفاتورة'), findsOneWidget);
   });
 
   testWidgets('a cash sale has no deferred panel and no discount lines', (
@@ -304,7 +310,7 @@ void main() {
       _ready.copyWith(lines: [sampleLine(product: _mobil)]),
     );
 
-    await tester.tap(find.text('حفظ الفاتورة'));
+    await tester.tap(find.text('حفظ وإصدار الفاتورة'));
     await tester.pump();
     expect(cubit.submits, 1);
 
@@ -320,15 +326,22 @@ void main() {
     );
   });
 
-  testWidgets('a saved sale says so and closes the screen', (tester) async {
+  testWidgets('a saved sale opens its invoice in place of 03', (tester) async {
     final cubit = await pump(tester, _ready);
 
-    cubit.push(cubit.state.copyWith(status: NewSaleStatus.saved));
+    cubit.push(
+      cubit.state.copyWith(status: NewSaleStatus.saved, savedId: 1065),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('invoice 1065'), findsOneWidget);
+    expect(find.byType(NewSaleView, skipOffstage: false), findsNothing);
+    expect(find.byIcon(AppIcons.success), findsNothing);
+
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
     expect(find.text('home'), findsOneWidget);
-    expect(find.text('اتحفظت الفاتورة'), findsOneWidget);
-    await settleSnackBar(tester);
   });
 
   testWidgets('a failed save shows the failure and stays', (tester) async {

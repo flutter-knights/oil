@@ -610,10 +610,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get newSaleSave => 'حفظ الفاتورة';
-
-  @override
-  String get newSaleSaved => 'اتحفظت الفاتورة';
+  String get newSaleSave => 'حفظ وإصدار الفاتورة';
 
   @override
   String invoiceTitle(int number) {

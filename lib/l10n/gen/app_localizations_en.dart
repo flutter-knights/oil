@@ -588,10 +588,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get newSaleSave => 'Save invoice';
-
-  @override
-  String get newSaleSaved => 'Invoice saved';
+  String get newSaleSave => 'Save and issue invoice';
 
   @override
   String invoiceTitle(int number) {

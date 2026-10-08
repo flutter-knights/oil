@@ -34,6 +34,7 @@ final class NewSaleState extends Equatable {
   final bool phoneFromMatch;
   final NewSaleStatus status;
   final Failure? failure;
+  final int? savedId;
 
   const NewSaleState({
     this.customers = const [],
@@ -47,6 +48,7 @@ final class NewSaleState extends Equatable {
     this.phoneFromMatch = false,
     this.status = NewSaleStatus.loading,
     this.failure,
+    this.savedId,
   });
 
   String text(SaleField field) => (input[field] ?? '').trim();
@@ -103,6 +105,7 @@ final class NewSaleState extends Equatable {
     bool? phoneFromMatch,
     NewSaleStatus? status,
     Failure? Function()? failure,
+    int? savedId,
   }) {
     return NewSaleState(
       customers: customers ?? this.customers,
@@ -116,6 +119,7 @@ final class NewSaleState extends Equatable {
       phoneFromMatch: phoneFromMatch ?? this.phoneFromMatch,
       status: status ?? this.status,
       failure: failure == null ? this.failure : failure(),
+      savedId: savedId ?? this.savedId,
     );
   }
 
@@ -132,5 +136,6 @@ final class NewSaleState extends Equatable {
     phoneFromMatch,
     status,
     failure,
+    savedId,
   ];
 }

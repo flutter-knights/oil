@@ -1034,17 +1034,11 @@ abstract class AppLocalizations {
   /// **'وفّر {amount} ج.م'**
   String newSaleSaving(String amount);
 
-  /// Saves the new sale
+  /// Saves the new sale and opens its invoice
   ///
   /// In ar, this message translates to:
-  /// **'حفظ الفاتورة'**
+  /// **'حفظ وإصدار الفاتورة'**
   String get newSaleSave;
-
-  /// Snackbar after a sale is saved
-  ///
-  /// In ar, this message translates to:
-  /// **'اتحفظت الفاتورة'**
-  String get newSaleSaved;
 
   /// Title of the invoice screen: the invoice number, without #
   ///

@@ -126,7 +126,7 @@ class NewSaleCubit extends Cubit<NewSaleState> {
           status: NewSaleStatus.failed,
           failure: () => failure,
         ),
-        (_) => state.copyWith(status: NewSaleStatus.saved),
+        (id) => state.copyWith(status: NewSaleStatus.saved, savedId: id),
       ),
     );
   }
