@@ -54,6 +54,37 @@ void main() {
         await expectMeetsGuidelines(tester);
       });
 
+      testWidgets('a row without its chevron still fires as a button', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        var taps = 0;
+        await tester.pumpWidget(
+          testApp(
+            SizedBox(
+              width: 328,
+              child: AppListTile(
+                title: 'محمد فتحي',
+                subtitle: 'فاتورة 1065 · 3:40 م',
+                onTap: () => taps++,
+                showChevron: false,
+              ),
+            ),
+            locale: locale,
+          ),
+        );
+
+        expect(find.byIcon(AppIcons.forward), findsNothing);
+        await tester.tap(find.text('محمد فتحي'));
+        expect(taps, 1);
+        expect(
+          tester.getSemantics(find.byType(AppListTile)),
+          isSemantics(isButton: true, hasTapAction: true),
+        );
+        await expectMeetsGuidelines(tester);
+        handle.dispose();
+      });
+
       testWidgets('a badge ends the title line', (tester) async {
         await tester.pumpWidget(
           testApp(

@@ -30,14 +30,18 @@ void main() {
   tearDown(() => db.close());
 
   Future<Product> addProduct({
+    String? name,
     String brand = 'Mobil',
+    String grade = '5W-30',
     SaleMode saleMode = SaleMode.both,
     int sealedQty = 12,
     int looseMl = 2500,
   }) async {
     final id = await products.add(
       sampleDraft(
+        name: name,
         brand: brand,
+        grade: grade,
         saleMode: saleMode,
         sealedQty: sealedQty,
         looseMl: looseMl,
@@ -511,5 +515,105 @@ void main() {
       ['أحمد', 'كريم', 'محمود حسن'],
     );
     expect(customers.last.phone, '01012345678');
+  });
+
+  test(
+    'an invoice reads a part-paid debt sale with its lines in sale order',
+    () async {
+      final castrol = await addProduct(brand: 'Castrol', grade: 'GTX 20W-50');
+      final mobil = await addProduct(name: 'Mobil Super 5W-30');
+      final id = await source.add(
+        debt([
+          sampleLine(product: mobil, unitPrice: const Money.pounds(900)),
+          sampleLine(
+            product: castrol,
+            unit: LineUnit.liter,
+            qty: 6000,
+            unitPrice: const Money.pounds(215),
+          ),
+        ], paidNow: const Money.pounds(1000)),
+      );
+      final sale = await db.select(db.sales).getSingle();
+
+      final invoice = await source.getInvoice(id);
+
+      expect(
+        invoice,
+        sampleInvoice(
+          id: id,
+          createdAt: sale.createdAt,
+          customerName: 'محمود حسن',
+          plate: 'ق ط ر 1234',
+        ),
+      );
+      expect(invoice.remaining, const Money.pounds(2090));
+    },
+  );
+
+  test(
+    'a cash invoice has no plate, owes nothing and keeps to its own lines',
+    () async {
+      final castrol = await addProduct(brand: 'Castrol', grade: 'GTX 20W-50');
+      final mobil = await addProduct(name: 'Mobil Super 5W-30');
+      await source.add(
+        debt([sampleLine(product: castrol)], paidNow: const Money.pounds(500)),
+      );
+      final id = await source.add(cash([sampleLine(product: mobil, qty: 1)]));
+
+      final invoice = await source.getInvoice(id);
+
+      expect(
+        (invoice.id, invoice.customerName, invoice.plate, invoice.isDebt),
+        (id, 'محمود حسن', null, false),
+      );
+      expect(
+        (invoice.total, invoice.paid, invoice.remaining),
+        (const Money.pounds(950), Money.zero, Money.zero),
+      );
+      expect(invoice.lines, [
+        sampleInvoiceLine(qty: 1, unitPrice: const Money.pounds(950)),
+      ]);
+    },
+  );
+
+  test('an unpaid debt invoice owes its total until payments land', () async {
+    final mobil = await addProduct();
+    final id = await source.add(debt([sampleLine(product: mobil)]));
+
+    final unpaid = await source.getInvoice(id);
+
+    expect(
+      (
+        unpaid.isDebt,
+        unpaid.plate,
+        unpaid.total,
+        unpaid.paid,
+        unpaid.remaining,
+      ),
+      (
+        true,
+        'ق ط ر 1234',
+        const Money.pounds(1900),
+        Money.zero,
+        const Money.pounds(1900),
+      ),
+    );
+
+    final customer = await db.select(db.customers).getSingle();
+    await allocate(customer.id, id, const Money.pounds(600));
+    await allocate(customer.id, id, const Money.pounds(400));
+    final paid = await source.getInvoice(id);
+
+    expect(
+      (paid.paid, paid.remaining),
+      (const Money.pounds(1000), const Money.pounds(900)),
+    );
+  });
+
+  test('an unknown invoice id throws', () async {
+    final mobil = await addProduct();
+    final id = await source.add(cash([sampleLine(product: mobil)]));
+
+    await expectLater(source.getInvoice(id + 1), throwsStateError);
   });
 }

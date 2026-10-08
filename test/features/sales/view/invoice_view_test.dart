@@ -1,0 +1,366 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:oil/app/theme/app_icons.dart';
+import 'package:oil/app/theme/color_scheme.dart';
+import 'package:oil/core/constants/app_locales.dart';
+import 'package:oil/core/error/failures.dart';
+import 'package:oil/core/widgets/form_footer.dart';
+import 'package:oil/features/sales/data/sales_repository.dart';
+import 'package:oil/features/sales/view/invoice/invoice_pdf.dart';
+import 'package:oil/features/sales/view/invoice_view.dart';
+import 'package:oil/features/sales/view_model/invoice_cubit.dart';
+import 'package:oil/features/sales/view_model/invoice_state.dart';
+import 'package:oil/l10n/gen/app_localizations.dart';
+import 'package:pdf/pdf.dart';
+import 'package:printing/printing.dart';
+
+import '../../../support/pdf.dart';
+import '../../../support/pump_app.dart';
+import '../../../support/sales.dart';
+
+class _FakeInvoiceCubit extends Cubit<InvoiceState> implements InvoiceCubit {
+  _FakeInvoiceCubit(super.initialState);
+
+  final loads = <int>[];
+
+  @override
+  SalesRepository get repository => throw UnimplementedError();
+
+  @override
+  Future<void> load(int id) async => loads.add(id);
+
+  void push(InvoiceState state) => emit(state);
+}
+
+const _channel = MethodChannel('net.nfet.printing');
+const _genericError = 'حصلت مشكلة، حاول تاني';
+final _loaded = InvoiceLoaded(invoice: sampleInvoice());
+
+Future<Object?> _fromPlatform(
+  String method,
+  Map<String, Object?> arguments,
+) async {
+  final reply = await TestDefaultBinaryMessengerBinding
+      .instance
+      .defaultBinaryMessenger
+      .handlePlatformMessage(
+        _channel.name,
+        _channel.codec.encodeMethodCall(MethodCall(method, arguments)),
+        null,
+      );
+  return reply == null ? null : _channel.codec.decodeEnvelope(reply);
+}
+
+Future<void> _raster(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.pump();
+}
+
+Future<void> _dismissSnackBar(WidgetTester tester) async {
+  await tester.pump(const Duration(seconds: 3));
+  await tester.pump(const Duration(milliseconds: 300));
+}
+
+void main() {
+  late List<MethodCall> calls;
+  late bool shareFails;
+
+  setUpAll(() async {
+    await loadAppFonts();
+    await initializeDateFormatting();
+  });
+
+  setUp(() {
+    calls = [];
+    shareFails = false;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_channel, (call) async {
+          calls.add(call);
+          switch (call.method) {
+            case 'printingInfo':
+              return {'canPrint': true, 'canShare': true, 'canRaster': true};
+            case 'rasterPdf':
+              _fromPlatform('onPageRasterEnd', {
+                'job': (call.arguments as Map)['job'],
+              });
+            case 'printPdf':
+              return 1;
+            case 'sharePdf':
+              if (shareFails) throw PlatformException(code: 'share');
+              return 1;
+          }
+          return null;
+        });
+  });
+
+  List<Uint8List> rastered() => [
+    for (final call in calls)
+      if (call.method == 'rasterPdf')
+        (call.arguments as Map)['doc'] as Uint8List,
+  ];
+
+  Map<Object?, Object?> lastCall(String method) =>
+      calls.lastWhere((call) => call.method == method).arguments
+          as Map<Object?, Object?>;
+
+  _FakeInvoiceCubit cubitWith(InvoiceState state) {
+    final cubit = _FakeInvoiceCubit(state);
+    addTearDown(cubit.close);
+    return cubit;
+  }
+
+  Future<void> pump(
+    WidgetTester tester,
+    _FakeInvoiceCubit cubit, {
+    Locale locale = AppLocales.arabic,
+    double textScale = 1,
+  }) => tester.pumpWidget(
+    testApp(
+      BlocProvider<InvoiceCubit>.value(
+        value: cubit,
+        child: const InvoiceView(id: 1065),
+      ),
+      framed: false,
+      locale: locale,
+      textScale: textScale,
+    ),
+  );
+
+  Future<Object?> completePrint(
+    WidgetTester tester,
+    Map<String, Object?> outcome,
+  ) async {
+    final job = lastCall('printPdf')['job'];
+    final printed = await _fromPlatform('onLayout', {
+      'job': job,
+      'width': PdfPageFormat.a5.width,
+      'height': PdfPageFormat.a5.height,
+      'marginLeft': 0.0,
+      'marginTop': 0.0,
+      'marginRight': 0.0,
+      'marginBottom': 0.0,
+    });
+    await _fromPlatform('onCompleted', {'job': job, ...outcome});
+    await tester.pump();
+    return printed;
+  }
+
+  testWidgets('loading shows the title over a spinner, with no footer', (
+    tester,
+  ) async {
+    await pump(tester, cubitWith(const InvoiceLoading()));
+
+    expect(find.text('فاتورة 1065'), findsOneWidget);
+    expect(find.text('معاينة PDF · A5'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(PdfPreview), findsNothing);
+    expect(find.byType(FormFooter), findsNothing);
+  });
+
+  testWidgets('an error shows the localized message and retries the invoice', (
+    tester,
+  ) async {
+    final cubit = cubitWith(const InvoiceError(failure: DatabaseFailure('x')));
+    await pump(tester, cubit);
+
+    expect(find.text('فاتورة 1065'), findsOneWidget);
+    expect(find.text('حصلت مشكلة في بيانات المحل، حاول تاني'), findsOneWidget);
+    expect(find.byType(FormFooter), findsNothing);
+
+    await tester.tap(find.text('حاول تاني'));
+    expect(cubit.loads, [1065]);
+  });
+
+  testWidgets(
+    'the invoice, once it arrives, previews on A5 once with print and share',
+    (tester) async {
+      final cubit = cubitWith(const InvoiceLoading());
+      await pump(tester, cubit);
+      expect(calls, isEmpty);
+
+      cubit.push(_loaded);
+      await _raster(tester);
+
+      final preview = tester.widget<PdfPreview>(find.byType(PdfPreview));
+      expect(preview.useActions, isFalse);
+      expect(preview.initialPageFormat, PdfPageFormat.a5);
+      expect(
+        preview.scrollViewDecoration,
+        BoxDecoration(color: lightColorScheme.surface),
+      );
+      expect(rastered(), hasLength(1));
+      expect(String.fromCharCodes(rastered().single.take(5)), '%PDF-');
+      expect(find.text('طباعة'), findsOneWidget);
+      expect(find.text('مشاركة'), findsOneWidget);
+    },
+  );
+
+  testWidgets('a screen reader hears the invoice, its customer and its total', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, cubitWith(_loaded));
+    await _raster(tester);
+
+    expect(
+      find.bySemanticsLabel(
+        RegExp('فاتورة 1065 · \u2068محمد فتحي\u2069 · 3,090 جنيه'),
+      ),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
+
+  testWidgets('the invoice is always Arabic, whatever the app language', (
+    tester,
+  ) async {
+    await pump(tester, cubitWith(_loaded), locale: AppLocales.english);
+    await _raster(tester);
+    final arabic = await buildInvoicePdf(
+      sampleInvoice(),
+      lookupAppLocalizations(const Locale('ar')),
+    );
+
+    List<String> drawn(Uint8List pdf) =>
+        pdfStreams(pdf).where((stream) => stream.contains(' Tf')).toList();
+    expect(drawn(rastered().single), drawn(arabic));
+  });
+
+  testWidgets(
+    'a PDF that fails to build shows the error, and a retry rebuilds it',
+    (tester) async {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.allMessagesHandler = (channel, handler, message) =>
+          channel == 'flutter/assets' ? null : handler?.call(message);
+      addTearDown(() => messenger.allMessagesHandler = null);
+      final cubit = cubitWith(_loaded);
+      await pump(tester, cubit);
+      await _raster(tester);
+
+      expect(tester.takeException(), isNotNull);
+      expect(find.text(_genericError), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(_genericError)), findsOneWidget);
+      expect(rastered(), isEmpty);
+
+      messenger.allMessagesHandler = null;
+      await tester.tap(find.text('حاول تاني'));
+      expect(cubit.loads, [1065]);
+      cubit.push(const InvoiceLoading());
+      await tester.pump();
+      cubit.push(_loaded);
+      await _raster(tester);
+
+      expect(find.text(_genericError), findsNothing);
+      expect(rastered(), hasLength(1));
+    },
+  );
+
+  testWidgets(
+    'another language or text size keeps the one PDF, and print and share hand over its bytes',
+    (tester) async {
+      final cubit = cubitWith(_loaded);
+      await pump(tester, cubit);
+      await _raster(tester);
+      final pdf = rastered().single;
+
+      await pump(tester, cubit, locale: AppLocales.english);
+      await _raster(tester);
+      expect(find.text('فاتورة 1065'), findsNothing);
+      expect(rastered(), hasLength(1));
+
+      await pump(tester, cubit, locale: AppLocales.english, textScale: 1.3);
+      await _raster(tester);
+      expect(rastered(), everyElement(pdf));
+
+      await tester.tap(find.byIcon(AppIcons.print));
+      await tester.pump();
+      expect(await completePrint(tester, {'completed': true}), pdf);
+
+      await tester.tap(find.byIcon(AppIcons.share));
+      await tester.pump();
+      expect(lastCall('sharePdf')['doc'], pdf);
+    },
+  );
+
+  testWidgets(
+    '«طباعة» sends the invoice on A5, and a cancelled print says nothing',
+    (tester) async {
+      await pump(tester, cubitWith(_loaded));
+      await _raster(tester);
+
+      await tester.tap(find.text('طباعة'));
+      await tester.pump();
+
+      expect(
+        lastCall('printPdf'),
+        allOf(
+          containsPair('name', 'فاتورة 1065'),
+          containsPair('width', PdfPageFormat.a5.width),
+          containsPair('height', PdfPageFormat.a5.height),
+        ),
+      );
+      await completePrint(tester, {'completed': false});
+      expect(find.text(_genericError), findsNothing);
+    },
+  );
+
+  testWidgets('a print the platform fails shows the error', (tester) async {
+    await pump(tester, cubitWith(_loaded));
+    await _raster(tester);
+
+    await tester.tap(find.text('طباعة'));
+    await tester.pump();
+    await completePrint(tester, {
+      'completed': false,
+      'error': 'Printer offline',
+    });
+
+    expect(find.text(_genericError), findsOneWidget);
+    await _dismissSnackBar(tester);
+  });
+
+  testWidgets('«مشاركة» shares the invoice as a named PDF', (tester) async {
+    await pump(tester, cubitWith(_loaded));
+    await _raster(tester);
+
+    await tester.tap(find.text('مشاركة'));
+    await tester.pump();
+
+    expect(lastCall('sharePdf'), containsPair('name', 'invoice-1065.pdf'));
+    expect(lastCall('sharePdf')['doc'], rastered().single);
+    expect(find.text(_genericError), findsNothing);
+  });
+
+  testWidgets('a share the platform refuses shows the error', (tester) async {
+    shareFails = true;
+    await pump(tester, cubitWith(_loaded));
+    await _raster(tester);
+
+    await tester.tap(find.text('مشاركة'));
+    await tester.pump();
+
+    expect(find.text(_genericError), findsOneWidget);
+    await _dismissSnackBar(tester);
+  });
+
+  for (final locale in testLocales) {
+    testWidgets('holds at 320 wide and 1.3x text, ${locale.languageCode}', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await pump(tester, cubitWith(_loaded), locale: locale, textScale: 1.3);
+      await _raster(tester);
+
+      expect(find.byType(FormFooter), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+}

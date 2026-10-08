@@ -13,8 +13,9 @@ import 'sale_text.dart';
 
 class SaleTile extends StatelessWidget {
   final SaleSummary sale;
+  final VoidCallback? onTap;
 
-  const SaleTile({super.key, required this.sale});
+  const SaleTile({super.key, required this.sale, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +57,8 @@ class SaleTile extends StatelessWidget {
           ),
         ],
       ),
+      onTap: onTap,
+      showChevron: false,
     );
   }
 }

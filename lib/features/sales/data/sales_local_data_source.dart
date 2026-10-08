@@ -5,6 +5,8 @@ import '../../../core/utils/money.dart';
 import '../model/customer.dart';
 import '../model/expense.dart';
 import '../model/expense_draft.dart';
+import '../model/invoice.dart';
+import '../model/line_unit.dart';
 import '../model/sale_draft.dart';
 import '../model/sale_line.dart';
 import '../model/sale_summary.dart';
@@ -19,12 +21,7 @@ class SalesLocalDataSource {
     final sales = db.sales;
     final customers = db.customers;
     final lines = db.saleLines;
-    final allocations = db.paymentAllocations;
-    final paid = subqueryExpression<int>(
-      db.selectOnly(allocations)
-        ..addColumns([allocations.amount.sum()])
-        ..where(allocations.saleId.equalsExp(sales.id)),
-    );
+    final paid = _paid();
     final lineCount = subqueryExpression<int>(
       db.selectOnly(lines)
         ..addColumns([countAll()])
@@ -95,6 +92,51 @@ class SalesLocalDataSource {
       ])
       ..limit(4);
     return query.map((row) => row.read(title)!).get();
+  }
+
+  Future<Invoice> getInvoice(int id) async {
+    final sales = db.sales;
+    final customers = db.customers;
+    final lines = db.saleLines;
+    final products = db.products;
+    final paid = _paid();
+    final saleQuery =
+        db.select(sales).join([
+            innerJoin(customers, customers.id.equalsExp(sales.customerId)),
+          ])
+          ..addColumns([paid])
+          ..where(sales.id.equals(id));
+    final lineQuery =
+        db.select(lines).join([
+            innerJoin(products, products.id.equalsExp(lines.productId)),
+          ])
+          ..where(lines.saleId.equals(id))
+          ..orderBy([OrderingTerm.asc(lines.id)]);
+    final saleRow = await saleQuery.getSingle();
+    final sale = saleRow.readTable(sales);
+    final invoiceLines = await lineQuery.map((row) {
+      final line = row.readTable(lines);
+      final product = row.readTable(products);
+      return InvoiceLine(
+        name: product.name,
+        brand: product.brand,
+        grade: product.grade,
+        sizeMl: product.sizeMl,
+        unit: LineUnit.values.byName(line.unit),
+        qty: line.qty,
+        unitPrice: Money(line.unitPrice),
+      );
+    }).get();
+    return Invoice(
+      id: sale.id,
+      createdAt: sale.createdAt,
+      customerName: saleRow.readTable(customers).name,
+      plate: sale.plate,
+      isDebt: sale.isDebt,
+      total: Money(sale.total),
+      paid: Money(saleRow.read(paid) ?? 0),
+      lines: invoiceLines,
+    );
   }
 
   Future<int> add(SaleDraft draft) {
@@ -220,6 +262,15 @@ class SalesLocalDataSource {
         sealedQty: Value(stock.sealedQty),
         looseMl: Value(stock.looseMl),
       ),
+    );
+  }
+
+  Expression<int> _paid() {
+    final allocations = db.paymentAllocations;
+    return subqueryExpression<int>(
+      db.selectOnly(allocations)
+        ..addColumns([allocations.amount.sum()])
+        ..where(allocations.saleId.equalsExp(db.sales.id)),
     );
   }
 

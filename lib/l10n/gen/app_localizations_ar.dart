@@ -610,8 +610,40 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get newSaleSave => 'حفظ الفاتورة';
+  String get newSaleSave => 'حفظ وإصدار الفاتورة';
 
   @override
-  String get newSaleSaved => 'اتحفظت الفاتورة';
+  String invoiceTitle(int number) {
+    return 'فاتورة $number';
+  }
+
+  @override
+  String get invoicePreview => 'معاينة PDF · A5';
+
+  @override
+  String get invoicePrint => 'طباعة';
+
+  @override
+  String get invoiceShare => 'مشاركة';
+
+  @override
+  String get invoiceNumber => 'فاتورة رقم';
+
+  @override
+  String get invoiceDate => 'التاريخ';
+
+  @override
+  String get invoiceCustomer => 'العميل';
+
+  @override
+  String get invoicePrice => 'السعر';
+
+  @override
+  String get invoicePaid => 'المدفوع';
+
+  @override
+  String get invoiceLoose => 'سايب';
+
+  @override
+  String get invoiceThanks => 'شكرًا لتعاملكم معنا';
 }

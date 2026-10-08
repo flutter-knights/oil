@@ -2,8 +2,11 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:oil/app/routes/app_routes.dart';
+import 'package:oil/app/theme/app_icons.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/error/failures.dart';
@@ -331,6 +334,49 @@ void main() {
     verify(() => repository.deleteExpense(1)).called(1);
     expect(find.text('اتمسح المصروف'), findsOneWidget);
     await settleSnackBar(tester);
+  });
+
+  testWidgets('an invoice row opens its invoice and shows no chevron', (
+    tester,
+  ) async {
+    final cubit = _FakeSalesCubit(_loaded());
+    addTearDown(cubit.close);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => BlocProvider<SalesCubit>.value(
+            value: cubit,
+            child: const SalesView(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.invoicePath,
+          builder: (context, state) => Text('invoice ${state.extra}'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(testRouterApp(router));
+
+    expect(
+      find.descendant(
+        of: find.byType(SaleTile),
+        matching: find.byIcon(AppIcons.forward),
+      ),
+      findsNothing,
+    );
+
+    await tester.ensureVisible(find.text('محمود عبد الله'));
+    await tester.tap(find.text('محمود عبد الله'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('invoice 1064'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SalesView), findsOneWidget);
   });
 
   for (final locale in testLocales) {

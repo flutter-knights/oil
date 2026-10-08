@@ -1034,17 +1034,77 @@ abstract class AppLocalizations {
   /// **'وفّر {amount} ج.م'**
   String newSaleSaving(String amount);
 
-  /// Saves the new sale
+  /// Saves the new sale and opens its invoice
   ///
   /// In ar, this message translates to:
-  /// **'حفظ الفاتورة'**
+  /// **'حفظ وإصدار الفاتورة'**
   String get newSaleSave;
 
-  /// Snackbar after a sale is saved
+  /// Title of the invoice screen: the invoice number, without #
   ///
   /// In ar, this message translates to:
-  /// **'اتحفظت الفاتورة'**
-  String get newSaleSaved;
+  /// **'فاتورة {number}'**
+  String invoiceTitle(int number);
+
+  /// Subtitle of the invoice screen: what the preview shows
+  ///
+  /// In ar, this message translates to:
+  /// **'معاينة PDF · A5'**
+  String get invoicePreview;
+
+  /// Prints the invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'طباعة'**
+  String get invoicePrint;
+
+  /// Shares the invoice PDF
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة'**
+  String get invoiceShare;
+
+  /// Label above the invoice number on the printed invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة رقم'**
+  String get invoiceNumber;
+
+  /// Label above the sale's date on the printed invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get invoiceDate;
+
+  /// Label above the customer's name on the printed invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل'**
+  String get invoiceCustomer;
+
+  /// Column of the printed invoice's table: the agreed price per unit
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر'**
+  String get invoicePrice;
+
+  /// What a deferred invoice has paid so far, on the printed invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع'**
+  String get invoicePaid;
+
+  /// Size piece of a line sold by the litre on the printed invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'سايب'**
+  String get invoiceLoose;
+
+  /// Thank-you line at the foot of the printed invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'شكرًا لتعاملكم معنا'**
+  String get invoiceThanks;
 }
 
 class _AppLocalizationsDelegate

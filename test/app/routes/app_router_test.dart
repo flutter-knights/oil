@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -10,12 +11,19 @@ import 'package:oil/app/widgets/main_nav_scaffold.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/presentation/manager/locale/locale_cubit.dart';
 import 'package:oil/features/home/view/home_view.dart';
+import 'package:oil/features/products/data/products_local_data_source.dart';
 import 'package:oil/features/products/view/new_product_view.dart';
+import 'package:oil/features/sales/data/sales_local_data_source.dart';
+import 'package:oil/features/sales/view/invoice_view.dart';
 import 'package:oil/features/sales/view/new_sale_view.dart';
 import 'package:oil/features/sales/view/sales_view.dart';
+import 'package:oil/features/sales/view_model/new_sale_cubit.dart';
+import 'package:oil/features/sales/view_model/new_sale_state.dart';
 
 import '../../support/dependencies.dart';
+import '../../support/products.dart';
 import '../../support/pump_app.dart';
+import '../../support/sales.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -139,6 +147,83 @@ void main() {
     expect(find.byType(NewSaleView), findsOneWidget);
   });
 
+  void stubPrinting() {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const channel = MethodChannel('net.nfet.printing');
+    messenger.setMockMethodCallHandler(
+      channel,
+      (call) async =>
+          call.method == 'printingInfo' ? {'canRaster': false} : null,
+    );
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+  }
+
+  testWidgets('a saved sale opens its invoice; back lands on the sales tab', (
+    tester,
+  ) async {
+    stubPrinting();
+    await sl<ProductsLocalDataSource>().add(sampleDraft());
+    await pumpRouter(tester);
+
+    await tester.tap(navLabel('المبيعات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('بيع جديد'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    final newSale = tester
+        .element(find.byType(NewSaleView))
+        .read<NewSaleCubit>();
+    newSale
+      ..fieldChanged(SaleField.customerName, 'كريم')
+      ..addLine(sampleLine(product: newSale.state.products.single, qty: 1));
+    await tester.pump();
+    await tester.tap(find.text('حفظ وإصدار الفاتورة'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('فاتورة 1'), findsOneWidget);
+    expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+    expect(find.byType(NewSaleView, skipOffstage: false), findsNothing);
+
+    await tester.tap(find.byTooltip('رجوع'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SalesView), findsOneWidget);
+    expect(find.byType(NavigationBar).hitTestable(), findsOneWidget);
+    expect(find.text('كريم'), findsOneWidget);
+  });
+
+  testWidgets('an invoice row on the sales tab opens its invoice', (
+    tester,
+  ) async {
+    stubPrinting();
+    final products = sl<ProductsLocalDataSource>();
+    await products.add(sampleDraft());
+    final product = (await products.getAll()).single;
+    final id = await sl<SalesLocalDataSource>().add(
+      sampleSaleDraft(
+        customerName: 'كريم',
+        lines: [sampleLine(product: product, qty: 1)],
+      ),
+    );
+    await pumpRouter(tester);
+
+    await tester.tap(navLabel('المبيعات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('كريم'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('فاتورة $id'), findsOneWidget);
+    expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SalesView), findsOneWidget);
+    expect(find.byType(NavigationBar).hitTestable(), findsOneWidget);
+  });
+
   testWidgets('new product covers the bar', (tester) async {
     final router = await pumpRouter(tester);
 
@@ -163,4 +248,53 @@ void main() {
     expect(find.byType(NavigationBar).hitTestable(), findsNothing);
     expect(find.text('اسم العميل'), findsOneWidget);
   });
+
+  testWidgets('an invoice covers the bar and reads the database', (
+    tester,
+  ) async {
+    final router = await pumpRouter(tester);
+
+    router.push(AppRoutes.invoicePath, extra: 1065);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(InvoiceView), findsOneWidget);
+    expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+    expect(find.text('فاتورة 1065'), findsOneWidget);
+    expect(find.text('حاول تاني'), findsOneWidget);
+  });
+
+  testWidgets('/invoice without an int id lands on the sales tab', (
+    tester,
+  ) async {
+    final router = await pumpRouter(tester);
+
+    for (final extra in [null, '1065']) {
+      router.go(AppRoutes.homePath);
+      await tester.pumpAndSettle();
+
+      router.go(AppRoutes.invoicePath, extra: extra);
+      await tester.pumpAndSettle();
+
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        AppRoutes.salesPath,
+      );
+      expect(find.byType(SalesView), findsOneWidget);
+      expect(find.byType(InvoiceView), findsNothing);
+    }
+  });
+
+  testWidgets(
+    'a push to /invoice without an id shows the sales view, not a crash',
+    (tester) async {
+      final router = await pumpRouter(tester);
+
+      router.push(AppRoutes.invoicePath);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SalesView), findsOneWidget);
+      expect(find.byType(InvoiceView), findsNothing);
+    },
+  );
 }

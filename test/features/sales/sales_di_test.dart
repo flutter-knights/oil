@@ -5,6 +5,7 @@ import 'package:oil/features/products/data/products_repository.dart';
 import 'package:oil/features/sales/data/sales_local_data_source.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/sales/view_model/expense_cubit.dart';
+import 'package:oil/features/sales/view_model/invoice_cubit.dart';
 import 'package:oil/features/sales/view_model/new_sale_cubit.dart';
 import 'package:oil/features/sales/view_model/sale_line_cubit.dart';
 import 'package:oil/features/sales/view_model/sales_cubit.dart';
@@ -67,4 +68,14 @@ void main() {
       expect(first.productsRepository, same(sl<ProductsRepository>()));
     },
   );
+
+  test('every invoice gets its own InvoiceCubit on the shared repository', () {
+    final first = sl<InvoiceCubit>();
+    final second = sl<InvoiceCubit>();
+    addTearDown(first.close);
+    addTearDown(second.close);
+
+    expect(first, isNot(same(second)));
+    expect(first.repository, same(sl<SalesRepository>()));
+  });
 }

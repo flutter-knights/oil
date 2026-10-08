@@ -1,0 +1,67 @@
+import 'package:equatable/equatable.dart';
+
+import '../../../core/utils/money.dart';
+import 'line_unit.dart';
+
+class InvoiceLine extends Equatable {
+  final String? name;
+  final String brand;
+  final String grade;
+  final int sizeMl;
+  final LineUnit unit;
+  final int qty;
+  final Money unitPrice;
+
+  const InvoiceLine({
+    this.name,
+    required this.brand,
+    required this.grade,
+    required this.sizeMl,
+    required this.unit,
+    required this.qty,
+    required this.unitPrice,
+  });
+
+  int get count => unit.count(qty);
+
+  Money get total => unit.times(unitPrice, qty);
+
+  @override
+  List<Object?> get props => [name, brand, grade, sizeMl, unit, qty, unitPrice];
+}
+
+class Invoice extends Equatable {
+  final int id;
+  final DateTime createdAt;
+  final String customerName;
+  final String? plate;
+  final bool isDebt;
+  final Money total;
+  final Money paid;
+  final List<InvoiceLine> lines;
+
+  const Invoice({
+    required this.id,
+    required this.createdAt,
+    required this.customerName,
+    this.plate,
+    required this.isDebt,
+    required this.total,
+    required this.paid,
+    required this.lines,
+  });
+
+  Money get remaining => isDebt ? total - paid : Money.zero;
+
+  @override
+  List<Object?> get props => [
+    id,
+    createdAt,
+    customerName,
+    plate,
+    isDebt,
+    total,
+    paid,
+    lines,
+  ];
+}

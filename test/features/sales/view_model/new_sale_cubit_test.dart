@@ -309,6 +309,7 @@ void main() {
         ),
       ).called(1);
       expect(cubit.state.status, NewSaleStatus.saved);
+      expect(cubit.state.savedId, 1065);
     },
   );
 
@@ -501,6 +502,25 @@ void main() {
     );
   });
 
+  test('saved arrives together with the id the database gave', () async {
+    when(
+      () => repository.add(any()),
+    ).thenAnswer((_) async => const Right(1065));
+    final savedIds = <int?>[];
+    cubit.stream
+        .where((state) => state.status == NewSaleStatus.saved)
+        .listen((state) => savedIds.add(state.savedId));
+    await cubit.start();
+    typeName('محمد فتحي');
+    cubit.addLine(sampleLine(product: mobil));
+    expect(cubit.state.savedId, isNull);
+
+    await cubit.submit();
+    await settle();
+
+    expect(savedIds, [1065]);
+  });
+
   test(
     'a failed save keeps the input, and a second failure fires again',
     () async {
@@ -523,6 +543,7 @@ void main() {
       expect(cubit.state.failure, isA<DatabaseFailure>());
       expect(cubit.state.text(SaleField.customerName), 'محمد فتحي');
       expect(cubit.state.lines, [line]);
+      expect(cubit.state.savedId, isNull);
     },
   );
 }

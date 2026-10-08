@@ -196,7 +196,14 @@ class _SalesDay extends StatelessWidget {
           else
             _section(
               SectionHeader(title: l10n.invoicesHeader(state.matches.length)),
-              [for (final sale in state.matches) SaleTile(sale: sale)],
+              [
+                for (final sale in state.matches)
+                  SaleTile(
+                    sale: sale,
+                    onTap: () =>
+                        context.push(AppRoutes.invoicePath, extra: sale.id),
+                  ),
+              ],
             ),
           if (state.expenses.isNotEmpty)
             _section(

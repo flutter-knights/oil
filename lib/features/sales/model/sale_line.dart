@@ -19,14 +19,11 @@ class SaleLine extends Equatable {
     required this.unitPrice,
   });
 
-  int get count => switch (unit) {
-    LineUnit.whole => qty,
-    LineUnit.liter => qty ~/ 1000,
-  };
+  int get count => unit.count(qty);
 
-  Money get total => _times(unitPrice);
+  Money get total => unit.times(unitPrice, qty);
 
-  Money get listTotal => _times(listPrice);
+  Money get listTotal => unit.times(listPrice, qty);
 
   Money get discount => listPrice - unitPrice;
 
@@ -35,11 +32,6 @@ class SaleLine extends Equatable {
     LineUnit.liter => Money(
       (product.cost.piasters * 1000 / product.sizeMl).round(),
     ),
-  };
-
-  Money _times(Money price) => switch (unit) {
-    LineUnit.whole => price * qty,
-    LineUnit.liter => Money(price.piasters * qty ~/ 1000),
   };
 
   @override
