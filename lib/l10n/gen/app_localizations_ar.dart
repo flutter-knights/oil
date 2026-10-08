@@ -326,4 +326,36 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get expenseUntitled => 'مصروف';
+
+  @override
+  String get newExpense => 'مصروف جديد';
+
+  @override
+  String get editExpense => 'تعديل المصروف';
+
+  @override
+  String expenseSheetDay(String date) {
+    return '$date · بيتسجل على اليوم المعروض';
+  }
+
+  @override
+  String get expenseAmount => 'المبلغ';
+
+  @override
+  String get expenseTitle => 'الوصف';
+
+  @override
+  String get expenseUsedBefore => 'اتكتب قبل كده';
+
+  @override
+  String get expenseUntitledHint => 'لو الوصف فاضي هيتسجل «مصروف»';
+
+  @override
+  String get saveExpense => 'حفظ المصروف';
+
+  @override
+  String get saveEdit => 'حفظ التعديل';
+
+  @override
+  String get delete => 'حذف';
 }

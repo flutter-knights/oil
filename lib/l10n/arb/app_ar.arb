@@ -202,5 +202,28 @@
   "nextDay": "اليوم اللي بعده",
   "@nextDay": { "description": "Tooltip of the day navigator's next-day button" },
   "expenseUntitled": "مصروف",
-  "@expenseUntitled": { "description": "Name of an expense saved without a description" }
+  "@expenseUntitled": { "description": "Name of an expense saved without a description" },
+  "newExpense": "مصروف جديد",
+  "@newExpense": { "description": "Title of the expense sheet when adding one" },
+  "editExpense": "تعديل المصروف",
+  "@editExpense": { "description": "Title of the expense sheet when editing one" },
+  "expenseSheetDay": "{date} · بيتسجل على اليوم المعروض",
+  "@expenseSheetDay": {
+    "description": "Subtitle of the expense sheet: the day shown on the sales tab, which the expense is recorded on",
+    "placeholders": { "date": { "type": "String", "example": "الجمعة 25 سبتمبر 2026" } }
+  },
+  "expenseAmount": "المبلغ",
+  "@expenseAmount": { "description": "Amount field of an expense" },
+  "expenseTitle": "الوصف",
+  "@expenseTitle": { "description": "Optional description field of an expense" },
+  "expenseUsedBefore": "اتكتب قبل كده",
+  "@expenseUsedBefore": { "description": "Label over the chips of recent expense descriptions" },
+  "expenseUntitledHint": "لو الوصف فاضي هيتسجل «مصروف»",
+  "@expenseUntitledHint": { "description": "Note under the description: an empty one is saved as «مصروف»" },
+  "saveExpense": "حفظ المصروف",
+  "@saveExpense": { "description": "Saves a new expense" },
+  "saveEdit": "حفظ التعديل",
+  "@saveEdit": { "description": "Saves the changes in a sheet opened to edit something" },
+  "delete": "حذف",
+  "@delete": { "description": "Deletes the thing a sheet was opened to edit" }
 }

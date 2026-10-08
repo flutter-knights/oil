@@ -607,6 +607,66 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مصروف'**
   String get expenseUntitled;
+
+  /// Title of the expense sheet when adding one
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف جديد'**
+  String get newExpense;
+
+  /// Title of the expense sheet when editing one
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل المصروف'**
+  String get editExpense;
+
+  /// Subtitle of the expense sheet: the day shown on the sales tab, which the expense is recorded on
+  ///
+  /// In ar, this message translates to:
+  /// **'{date} · بيتسجل على اليوم المعروض'**
+  String expenseSheetDay(String date);
+
+  /// Amount field of an expense
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get expenseAmount;
+
+  /// Optional description field of an expense
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصف'**
+  String get expenseTitle;
+
+  /// Label over the chips of recent expense descriptions
+  ///
+  /// In ar, this message translates to:
+  /// **'اتكتب قبل كده'**
+  String get expenseUsedBefore;
+
+  /// Note under the description: an empty one is saved as «مصروف»
+  ///
+  /// In ar, this message translates to:
+  /// **'لو الوصف فاضي هيتسجل «مصروف»'**
+  String get expenseUntitledHint;
+
+  /// Saves a new expense
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ المصروف'**
+  String get saveExpense;
+
+  /// Saves the changes in a sheet opened to edit something
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التعديل'**
+  String get saveEdit;
+
+  /// Deletes the thing a sheet was opened to edit
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get delete;
 }
 
 class _AppLocalizationsDelegate

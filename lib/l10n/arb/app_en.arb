@@ -84,5 +84,15 @@
   "dayYesterday": "Yesterday",
   "previousDay": "Previous day",
   "nextDay": "Next day",
-  "expenseUntitled": "Expense"
+  "expenseUntitled": "Expense",
+  "newExpense": "New expense",
+  "editExpense": "Edit expense",
+  "expenseSheetDay": "{date} · recorded on the day shown",
+  "expenseAmount": "Amount",
+  "expenseTitle": "Description",
+  "expenseUsedBefore": "Used before",
+  "expenseUntitledHint": "Left empty, it is saved as “Expense”",
+  "saveExpense": "Save expense",
+  "saveEdit": "Save changes",
+  "delete": "Delete"
 }

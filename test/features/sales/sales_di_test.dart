@@ -3,6 +3,7 @@ import 'package:oil/core/database/app_database.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/features/sales/data/sales_local_data_source.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
+import 'package:oil/features/sales/view_model/expense_cubit.dart';
 import 'package:oil/features/sales/view_model/sales_cubit.dart';
 
 import '../../support/dependencies.dart';
@@ -27,4 +28,17 @@ void main() {
     expect(first, isNot(same(second)));
     expect(first.repository, same(sl<SalesRepository>()));
   });
+
+  test(
+    'every expense sheet gets its own ExpenseCubit on the shared repository',
+    () {
+      final first = sl<ExpenseCubit>();
+      final second = sl<ExpenseCubit>();
+      addTearDown(first.close);
+      addTearDown(second.close);
+
+      expect(first, isNot(same(second)));
+      expect(first.repository, same(sl<SalesRepository>()));
+    },
+  );
 }

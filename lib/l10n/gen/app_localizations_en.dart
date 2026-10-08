@@ -316,4 +316,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expenseUntitled => 'Expense';
+
+  @override
+  String get newExpense => 'New expense';
+
+  @override
+  String get editExpense => 'Edit expense';
+
+  @override
+  String expenseSheetDay(String date) {
+    return '$date · recorded on the day shown';
+  }
+
+  @override
+  String get expenseAmount => 'Amount';
+
+  @override
+  String get expenseTitle => 'Description';
+
+  @override
+  String get expenseUsedBefore => 'Used before';
+
+  @override
+  String get expenseUntitledHint => 'Left empty, it is saved as “Expense”';
+
+  @override
+  String get saveExpense => 'Save expense';
+
+  @override
+  String get saveEdit => 'Save changes';
+
+  @override
+  String get delete => 'Delete';
 }
