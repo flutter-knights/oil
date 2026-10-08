@@ -157,5 +157,16 @@
   "newSaleListTotal": "Items {amount} before discount",
   "newSaleSaving": "You save {amount} EGP",
   "newSaleSave": "Save invoice",
-  "newSaleSaved": "Invoice saved"
+  "newSaleSaved": "Invoice saved",
+  "invoiceTitle": "Invoice {number}",
+  "invoicePreview": "PDF preview · A5",
+  "invoicePrint": "Print",
+  "invoiceShare": "Share",
+  "invoiceNumber": "Invoice no.",
+  "invoiceDate": "Date",
+  "invoiceCustomer": "Customer",
+  "invoicePrice": "Price",
+  "invoicePaid": "Paid",
+  "invoiceLoose": "Loose",
+  "invoiceThanks": "Thank you for your business"
 }

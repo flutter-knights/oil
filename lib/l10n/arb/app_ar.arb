@@ -405,5 +405,30 @@
   "newSaleSave": "حفظ الفاتورة",
   "@newSaleSave": { "description": "Saves the new sale" },
   "newSaleSaved": "اتحفظت الفاتورة",
-  "@newSaleSaved": { "description": "Snackbar after a sale is saved" }
+  "@newSaleSaved": { "description": "Snackbar after a sale is saved" },
+  "invoiceTitle": "فاتورة {number}",
+  "@invoiceTitle": {
+    "description": "Title of the invoice screen: the invoice number, without #",
+    "placeholders": { "number": { "type": "int" } }
+  },
+  "invoicePreview": "معاينة PDF · A5",
+  "@invoicePreview": { "description": "Subtitle of the invoice screen: what the preview shows" },
+  "invoicePrint": "طباعة",
+  "@invoicePrint": { "description": "Prints the invoice" },
+  "invoiceShare": "مشاركة",
+  "@invoiceShare": { "description": "Shares the invoice PDF" },
+  "invoiceNumber": "فاتورة رقم",
+  "@invoiceNumber": { "description": "Label above the invoice number on the printed invoice" },
+  "invoiceDate": "التاريخ",
+  "@invoiceDate": { "description": "Label above the sale's date on the printed invoice" },
+  "invoiceCustomer": "العميل",
+  "@invoiceCustomer": { "description": "Label above the customer's name on the printed invoice" },
+  "invoicePrice": "السعر",
+  "@invoicePrice": { "description": "Column of the printed invoice's table: the agreed price per unit" },
+  "invoicePaid": "المدفوع",
+  "@invoicePaid": { "description": "What a deferred invoice has paid so far, on the printed invoice" },
+  "invoiceLoose": "سايب",
+  "@invoiceLoose": { "description": "Size piece of a line sold by the litre on the printed invoice" },
+  "invoiceThanks": "شكرًا لتعاملكم معنا",
+  "@invoiceThanks": { "description": "Thank-you line at the foot of the printed invoice" }
 }

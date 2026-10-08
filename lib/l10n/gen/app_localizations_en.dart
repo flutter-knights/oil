@@ -592,4 +592,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newSaleSaved => 'Invoice saved';
+
+  @override
+  String invoiceTitle(int number) {
+    return 'Invoice $number';
+  }
+
+  @override
+  String get invoicePreview => 'PDF preview · A5';
+
+  @override
+  String get invoicePrint => 'Print';
+
+  @override
+  String get invoiceShare => 'Share';
+
+  @override
+  String get invoiceNumber => 'Invoice no.';
+
+  @override
+  String get invoiceDate => 'Date';
+
+  @override
+  String get invoiceCustomer => 'Customer';
+
+  @override
+  String get invoicePrice => 'Price';
+
+  @override
+  String get invoicePaid => 'Paid';
+
+  @override
+  String get invoiceLoose => 'Loose';
+
+  @override
+  String get invoiceThanks => 'Thank you for your business';
 }
