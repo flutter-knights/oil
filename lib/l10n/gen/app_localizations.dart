@@ -541,6 +541,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا، منتج جديد'**
   String get notThisOne;
+
+  /// Badge on an invoice paid in cash
+  ///
+  /// In ar, this message translates to:
+  /// **'كاش'**
+  String get saleBadgeCash;
+
+  /// Badge on a deferred invoice with nothing paid yet
+  ///
+  /// In ar, this message translates to:
+  /// **'آجل'**
+  String get saleBadgeDebt;
+
+  /// Badge on a deferred invoice that is partly paid
+  ///
+  /// In ar, this message translates to:
+  /// **'آجل جزئي'**
+  String get saleBadgePartial;
+
+  /// Invoice number and time under the customer's name on the sales tab
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة {number} · {time}'**
+  String saleSubtitle(int number, String time);
+
+  /// What a partly paid invoice has paid and still owes
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوع {paid} · باقي {remaining}'**
+  String salePaidLine(String paid, String remaining);
+
+  /// How many lines an invoice has
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{0 صنف} =1{صنف واحد} =2{صنفين} few{{count} أصناف} many{{count} صنف} other{{count} صنف}}'**
+  String saleLines(int count);
+
+  /// Day navigator title for today
+  ///
+  /// In ar, this message translates to:
+  /// **'النهارده'**
+  String get dayToday;
+
+  /// Day navigator title for yesterday
+  ///
+  /// In ar, this message translates to:
+  /// **'امبارح'**
+  String get dayYesterday;
+
+  /// Tooltip of the day navigator's previous-day button
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم اللي قبله'**
+  String get previousDay;
+
+  /// Tooltip of the day navigator's next-day button
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم اللي بعده'**
+  String get nextDay;
+
+  /// Name of an expense saved without a description
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف'**
+  String get expenseUntitled;
 }
 
 class _AppLocalizationsDelegate

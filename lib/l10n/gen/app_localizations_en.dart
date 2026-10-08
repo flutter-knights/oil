@@ -271,4 +271,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notThisOne => 'No, a new product';
+
+  @override
+  String get saleBadgeCash => 'Cash';
+
+  @override
+  String get saleBadgeDebt => 'Deferred';
+
+  @override
+  String get saleBadgePartial => 'Part paid';
+
+  @override
+  String saleSubtitle(int number, String time) {
+    return 'Invoice $number · $time';
+  }
+
+  @override
+  String salePaidLine(String paid, String remaining) {
+    return 'Paid $paid · $remaining left';
+  }
+
+  @override
+  String saleLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dayToday => 'Today';
+
+  @override
+  String get dayYesterday => 'Yesterday';
+
+  @override
+  String get previousDay => 'Previous day';
+
+  @override
+  String get nextDay => 'Next day';
+
+  @override
+  String get expenseUntitled => 'Expense';
 }

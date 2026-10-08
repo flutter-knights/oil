@@ -277,4 +277,53 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notThisOne => 'لا، منتج جديد';
+
+  @override
+  String get saleBadgeCash => 'كاش';
+
+  @override
+  String get saleBadgeDebt => 'آجل';
+
+  @override
+  String get saleBadgePartial => 'آجل جزئي';
+
+  @override
+  String saleSubtitle(int number, String time) {
+    return 'فاتورة $number · $time';
+  }
+
+  @override
+  String salePaidLine(String paid, String remaining) {
+    return 'مدفوع $paid · باقي $remaining';
+  }
+
+  @override
+  String saleLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صنف',
+      many: '$count صنف',
+      few: '$count أصناف',
+      two: 'صنفين',
+      one: 'صنف واحد',
+      zero: '0 صنف',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dayToday => 'النهارده';
+
+  @override
+  String get dayYesterday => 'امبارح';
+
+  @override
+  String get previousDay => 'اليوم اللي قبله';
+
+  @override
+  String get nextDay => 'اليوم اللي بعده';
+
+  @override
+  String get expenseUntitled => 'مصروف';
 }

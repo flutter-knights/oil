@@ -73,5 +73,16 @@
   "matchTitle": "A stopped product has the same details",
   "matchBody": "{identity} — reactivate it instead of adding a new one?",
   "reactivateProduct": "Reactivate it",
-  "notThisOne": "No, a new product"
+  "notThisOne": "No, a new product",
+  "saleBadgeCash": "Cash",
+  "saleBadgeDebt": "Deferred",
+  "saleBadgePartial": "Part paid",
+  "saleSubtitle": "Invoice {number} · {time}",
+  "salePaidLine": "Paid {paid} · {remaining} left",
+  "saleLines": "{count, plural, =1{1 item} other{{count} items}}",
+  "dayToday": "Today",
+  "dayYesterday": "Yesterday",
+  "previousDay": "Previous day",
+  "nextDay": "Next day",
+  "expenseUntitled": "Expense"
 }
