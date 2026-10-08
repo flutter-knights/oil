@@ -217,6 +217,26 @@ void main() {
     );
   });
 
+  testWidgets('editing a picked name drops the pick, so it cannot submit', (
+    tester,
+  ) async {
+    await open(tester);
+    await pick(tester, 'Mobil', mobilTitle);
+
+    await tester.enterText(
+      field('الصنف'),
+      mobilTitle.substring(0, mobilTitle.length - 1),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إضافة للفاتورة'));
+    await tester.pumpAndSettle();
+
+    expect(closed, isFalse);
+    expect(result, isNull);
+    expect(find.text('مطلوب'), findsWidgets);
+    expect(find.textContaining('متاح:'), findsNothing);
+  });
+
   testWidgets('«حذف» closes the sheet with the line removed', (tester) async {
     await open(tester, initial: sampleLine(product: mobil), editing: true);
 
