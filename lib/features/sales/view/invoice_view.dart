@@ -83,26 +83,25 @@ class _InvoiceViewState extends State<InvoiceView> {
               ),
             ),
             InvoiceLoaded(:final invoice) => Semantics(
+              container: true,
               label:
                   '${l10n.invoiceTitle(widget.id)} · '
                   '${AppFormat.isolate(invoice.customerName)} · '
                   '${l10n.moneySemantics(AppFormat.money(invoice.total))}',
-              child: ExcludeSemantics(
-                child: PdfPreview(
-                  build: _layout,
-                  useActions: false,
-                  initialPageFormat: PdfPageFormat.a5,
-                  scrollViewDecoration: BoxDecoration(
-                    color: context.colorScheme.surface,
-                  ),
-                  onError: (context, _) => ScrollableCenter(
-                    child: CustomErrorView(
-                      message: context.l10n.genericError,
-                      onRetry: () {
-                        _pdf = null;
-                        context.read<InvoiceCubit>().load(widget.id);
-                      },
-                    ),
+              child: PdfPreview(
+                build: _layout,
+                useActions: false,
+                initialPageFormat: PdfPageFormat.a5,
+                scrollViewDecoration: BoxDecoration(
+                  color: context.colorScheme.surface,
+                ),
+                onError: (context, _) => ScrollableCenter(
+                  child: CustomErrorView(
+                    message: context.l10n.genericError,
+                    onRetry: () {
+                      _pdf = null;
+                      context.read<InvoiceCubit>().load(widget.id);
+                    },
                   ),
                 ),
               ),

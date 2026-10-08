@@ -244,6 +244,7 @@ void main() {
 
       expect(tester.takeException(), isNotNull);
       expect(find.text(_genericError), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(_genericError)), findsOneWidget);
       expect(rastered(), isEmpty);
 
       messenger.allMessagesHandler = null;
