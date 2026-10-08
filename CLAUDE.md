@@ -14,14 +14,14 @@ flutter run                          # Run the app
 flutter analyze                      # Static analysis (flutter_lints ^6.0.0)
 flutter test                         # Run all tests
 flutter test test/widget_test.dart   # Run a single test file
-flutter build apk --debug --target-platform android-arm64   # The APK CI builds
+flutter build apk --debug --target-platform android-arm64   # A debug APK for one phone
 ```
 
 The app is Android only. Flutter is pinned to 3.44.6 (Dart 3.12.2), the version CI and the
 README use.
 
-CI (`.github/workflows/ci.yml`) runs `pub get`, `analyze`, `test` and the debug APK build on
-every pull request and every push to `main`. Run `flutter analyze` and `flutter test` locally
+CI (`.github/workflows/ci.yml`) runs `pub get`, `analyze` and `test` on every pull request and
+every push to `main`; it builds no APK. Run `flutter analyze` and `flutter test` locally
 before pushing; both must be clean.
 
 ## Architecture — MVVM
