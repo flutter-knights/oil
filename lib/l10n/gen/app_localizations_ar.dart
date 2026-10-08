@@ -358,4 +358,59 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get delete => 'حذف';
+
+  @override
+  String get expenseAction => 'مصروف';
+
+  @override
+  String get newSale => 'بيع جديد';
+
+  @override
+  String get salesSearchHint => 'ابحث باسم العميل أو رقم الفاتورة أو اللوحة';
+
+  @override
+  String get dayTotal => 'إجمالي اليوم';
+
+  @override
+  String get expensesMetric => 'مصروفات';
+
+  @override
+  String get deferredMetric => 'آجل';
+
+  @override
+  String invoiceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فاتورة',
+      many: '$count فاتورة',
+      few: '$count فواتير',
+      two: 'فاتورتين',
+      one: 'فاتورة واحدة',
+      zero: '0 فاتورة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String invoicesHeader(int count) {
+    return 'الفواتير · $count';
+  }
+
+  @override
+  String get noSalesOnDay => 'مفيش فواتير في اليوم ده';
+
+  @override
+  String dayExpensesHeader(int count) {
+    return 'مصروفات اليوم · $count';
+  }
+
+  @override
+  String get total => 'الإجمالي';
+
+  @override
+  String get expenseSaved => 'اتسجل المصروف';
+
+  @override
+  String get expenseDeleted => 'اتمسح المصروف';
 }

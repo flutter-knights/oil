@@ -348,4 +348,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get delete => 'Delete';
+
+  @override
+  String get expenseAction => 'Expense';
+
+  @override
+  String get newSale => 'New sale';
+
+  @override
+  String get salesSearchHint => 'Search by customer, invoice number or plate';
+
+  @override
+  String get dayTotal => 'Day total';
+
+  @override
+  String get expensesMetric => 'Expenses';
+
+  @override
+  String get deferredMetric => 'Deferred';
+
+  @override
+  String invoiceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count invoices',
+      one: '1 invoice',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String invoicesHeader(int count) {
+    return 'Invoices · $count';
+  }
+
+  @override
+  String get noSalesOnDay => 'No invoices on this day';
+
+  @override
+  String dayExpensesHeader(int count) {
+    return 'Day\'s expenses · $count';
+  }
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String get expenseSaved => 'Expense recorded';
+
+  @override
+  String get expenseDeleted => 'Expense deleted';
 }

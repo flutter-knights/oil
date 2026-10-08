@@ -6,4 +6,5 @@ abstract final class AppRoutes {
   static const settingsPath = '/settings';
   static const galleryPath = '/gallery';
   static const newProductPath = '/new-product';
+  static const newSalePath = '/new-sale';
 }

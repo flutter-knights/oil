@@ -122,6 +122,16 @@ void main() {
     expect(find.text('لسه مفيش منتجات'), findsOneWidget);
   });
 
+  testWidgets('the sales tab reads the database', (tester) async {
+    await pumpRouter(tester);
+
+    await tester.tap(navLabel('المبيعات'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('النهارده'), findsOneWidget);
+    expect(find.text('مفيش فواتير في اليوم ده'), findsOneWidget);
+  });
+
   testWidgets('new product covers the bar', (tester) async {
     final router = await pumpRouter(tester);
 

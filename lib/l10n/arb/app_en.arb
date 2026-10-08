@@ -94,5 +94,18 @@
   "expenseUntitledHint": "Left empty, it is saved as “Expense”",
   "saveExpense": "Save expense",
   "saveEdit": "Save changes",
-  "delete": "Delete"
+  "delete": "Delete",
+  "expenseAction": "Expense",
+  "newSale": "New sale",
+  "salesSearchHint": "Search by customer, invoice number or plate",
+  "dayTotal": "Day total",
+  "expensesMetric": "Expenses",
+  "deferredMetric": "Deferred",
+  "invoiceCount": "{count, plural, =1{1 invoice} other{{count} invoices}}",
+  "invoicesHeader": "Invoices · {count}",
+  "noSalesOnDay": "No invoices on this day",
+  "dayExpensesHeader": "Day's expenses · {count}",
+  "total": "Total",
+  "expenseSaved": "Expense recorded",
+  "expenseDeleted": "Expense deleted"
 }

@@ -667,6 +667,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حذف'**
   String get delete;
+
+  /// Sales tab action that opens the new-expense sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف'**
+  String get expenseAction;
+
+  /// Sales tab action and the new-sale screen title
+  ///
+  /// In ar, this message translates to:
+  /// **'بيع جديد'**
+  String get newSale;
+
+  /// Search field hint on the sales tab
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث باسم العميل أو رقم الفاتورة أو اللوحة'**
+  String get salesSearchHint;
+
+  /// Metric: the day's invoiced total
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي اليوم'**
+  String get dayTotal;
+
+  /// Metric: the day's expenses
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروفات'**
+  String get expensesMetric;
+
+  /// Metric: how many of the day's invoices are deferred
+  ///
+  /// In ar, this message translates to:
+  /// **'آجل'**
+  String get deferredMetric;
+
+  /// A number of invoices
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{0 فاتورة} =1{فاتورة واحدة} =2{فاتورتين} few{{count} فواتير} many{{count} فاتورة} other{{count} فاتورة}}'**
+  String invoiceCount(int count);
+
+  /// Header over the day's invoices, with how many are shown
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواتير · {count}'**
+  String invoicesHeader(int count);
+
+  /// Sales tab on a day without invoices
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش فواتير في اليوم ده'**
+  String get noSalesOnDay;
+
+  /// Header over the day's expenses, with how many there are
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروفات اليوم · {count}'**
+  String dayExpensesHeader(int count);
+
+  /// Label beside a total amount
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get total;
+
+  /// Snackbar after saving an expense
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجل المصروف'**
+  String get expenseSaved;
+
+  /// Snackbar after deleting an expense
+  ///
+  /// In ar, this message translates to:
+  /// **'اتمسح المصروف'**
+  String get expenseDeleted;
 }
 
 class _AppLocalizationsDelegate
