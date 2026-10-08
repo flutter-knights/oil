@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,11 +8,15 @@ import 'package:oil/features/sales/model/invoice.dart';
 import 'package:oil/features/sales/view/invoice/invoice_pdf.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
 
+import '../../../../support/pdf.dart';
 import '../../../../support/sales.dart';
 
 const _a5 = '/MediaBox[0 0 419.52756 595.27559]';
 const _green700 = '0.08235 0.50196 0.23922 rg';
 const _red700 = '0.76863 0.12549 0.12549 rg';
+const _grey500 = '0.41961 0.44706 0.50196 rg';
+const _grey050 = '0.96078 0.96863 0.98039 rg';
+const _totalSize = ' 14 Tf';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -30,16 +33,7 @@ void main() {
     final pdf = await buildInvoicePdf(invoice, ar);
     final text = latin1.decode(pdf);
     expect(text, startsWith('%PDF-'));
-    final streams = [
-      for (final stream in RegExp(
-        r'/FlateDecode/Length (\d+)>>stream\n',
-      ).allMatches(text))
-        latin1.decode(
-          zlib.decode(
-            pdf.sublist(stream.end, stream.end + int.parse(stream[1]!)),
-          ),
-        ),
-    ];
+    final streams = pdfStreams(pdf);
     return (
       pages: [
         for (final box in RegExp(r'/MediaBox\[[^\]]*\]').allMatches(text))
@@ -56,6 +50,7 @@ void main() {
     );
 
     expect(pdf.pages, [_a5]);
+    expect(pdf.drawing, contains(_totalSize));
     expect(pdf.drawing, isNot(contains(_green700)));
     expect(pdf.drawing, isNot(contains(_red700)));
   });
@@ -66,6 +61,7 @@ void main() {
       final pdf = await render(sampleInvoice(isDebt: true, paid: Money.zero));
 
       expect(pdf.pages, [_a5]);
+      expect(pdf.drawing, contains(_totalSize));
       expect(pdf.drawing, contains(_green700));
       expect(pdf.drawing, contains(_red700));
     },
@@ -80,6 +76,10 @@ void main() {
     expect(pdf.pages, everyElement(_a5));
     expect(pdf.drawing, contains(_green700));
     expect(pdf.drawing, contains(_red700));
+    final continued = pdf.streams.where((s) => s.contains(' Tf')).skip(1);
+    expect(continued, isNotEmpty);
+    expect(continued, everyElement(contains(_grey500)));
+    expect(continued, everyElement(contains(_grey050)));
   });
 
   for (final count in [7, 8]) {
@@ -95,6 +95,7 @@ void main() {
       final owed = pdf.streams.where((s) => s.contains(_red700));
       expect(owed, hasLength(1));
       expect(owed.single, contains(_green700));
+      expect(owed.single, contains(_totalSize));
     });
   }
 }

@@ -171,10 +171,10 @@ The route builds `BlocProvider(create: (_) => sl<InvoiceCubit>()..load(id), chil
   right-to-left, and returns `doc.save()`. An ordinary sale fits one page; a long one continues on further A5 pages
   (`pw.MultiPage`), because a single `pw.Page` drops what does not fit without an error. Each line row (with its
   hairline) and the totals block (rule, «الإجمالي», «المدفوع», «الباقي آجل») are wrapped in `pw.Inseparable`, so a
-  page break never splits them, and pages after the first carry a small grey «فاتورة {id}» header. In this order: the
-  shop name, a rule, the header block, the table, a rule, the totals, the thank-you (D6), which ends the last page. A
-  label that mixes Latin and Arabic, and each amount with «ج.م», is laid out
-  as separate pieces in a right-to-left row, not left to `pdf`'s bidi.
+  page break never splits them, and pages after the first carry a small grey «فاتورة {id}» header and repeat the
+  table's header band. In this order: the shop name, a rule, the header block, the table, a rule, the totals, the
+  thank-you (D6), which ends the last page. A label that mixes Latin and Arabic, and each amount with «ج.م», is laid
+  out as separate pieces in a right-to-left row, not left to `pdf`'s bidi.
 
 ## Strings
 

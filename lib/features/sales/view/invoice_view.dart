@@ -9,6 +9,7 @@ import '../../../app/theme/app_icons.dart';
 import '../../../app/theme/color_scheme.dart';
 import '../../../core/constants/locale_info.dart';
 import '../../../core/presentation/utils/enum_localization.dart';
+import '../../../core/utils/app_format.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/custom_error_view.dart';
 import '../../../core/widgets/custom_snackbar.dart';
@@ -66,7 +67,7 @@ class _InvoiceViewState extends State<InvoiceView> {
           _pdf ??= buildInvoicePdf(
             state.invoice,
             lookupAppLocalizations(const Locale('ar')),
-          );
+          )..ignore();
         }
         return AppScaffold(
           title: l10n.invoiceTitle(widget.id),
@@ -81,12 +82,29 @@ class _InvoiceViewState extends State<InvoiceView> {
                 onRetry: () => context.read<InvoiceCubit>().load(widget.id),
               ),
             ),
-            InvoiceLoaded() => PdfPreview(
-              build: _layout,
-              useActions: false,
-              initialPageFormat: PdfPageFormat.a5,
-              scrollViewDecoration: BoxDecoration(
-                color: context.colorScheme.surface,
+            InvoiceLoaded(:final invoice) => Semantics(
+              label:
+                  '${l10n.invoiceTitle(widget.id)} · '
+                  '${AppFormat.isolate(invoice.customerName)} · '
+                  '${l10n.moneySemantics(AppFormat.money(invoice.total))}',
+              child: ExcludeSemantics(
+                child: PdfPreview(
+                  build: _layout,
+                  useActions: false,
+                  initialPageFormat: PdfPageFormat.a5,
+                  scrollViewDecoration: BoxDecoration(
+                    color: context.colorScheme.surface,
+                  ),
+                  onError: (context, _) => ScrollableCenter(
+                    child: CustomErrorView(
+                      message: context.l10n.genericError,
+                      onRetry: () {
+                        _pdf = null;
+                        context.read<InvoiceCubit>().load(widget.id);
+                      },
+                    ),
+                  ),
+                ),
               ),
             ),
           },

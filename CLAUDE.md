@@ -164,9 +164,10 @@ The app shell, theme, localization, the Drift database, Products and Sales are b
   `buildInvoicePdf` (`view/invoice/`) lays out A5 pages, always in Arabic: one for an ordinary
   sale, more when the lines overflow. Each line row and the totals block are `pw.Inseparable`, so
   a page break never splits them, and pages after the first carry a small grey «فاتورة {id}»
-  header. The screen previews it and prints and shares the same bytes through `printing`. Every
-  string reaches the PDF through `pdfText` — see `.claude/rules/localization.md`. Spec and plan:
-  `docs/superpowers/specs/2026-10-08-invoice-design.md` and the matching plan.
+  header and repeat the column band. The screen previews it and prints and shares the same bytes
+  through `printing`. Every string reaches the PDF through `pdfText` — see
+  `.claude/rules/localization.md`. Spec and plan: `docs/superpowers/specs/2026-10-08-invoice-design.md`
+  and the matching plan.
 - `pdf` 3.13.1 and `printing` 5.15.1 are dependencies. `printing` does not export its platform
   interface, so tests mock its method channel, `net.nfet.printing`.
 - Cairo is vendored at `assets/fonts/` in four weights (400/500/600/700) and declared per weight

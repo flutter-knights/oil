@@ -9,12 +9,15 @@ import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/widgets/form_footer.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
+import 'package:oil/features/sales/view/invoice/invoice_pdf.dart';
 import 'package:oil/features/sales/view/invoice_view.dart';
 import 'package:oil/features/sales/view_model/invoice_cubit.dart';
 import 'package:oil/features/sales/view_model/invoice_state.dart';
+import 'package:oil/l10n/gen/app_localizations.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 
+import '../../../support/pdf.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/sales.dart';
 
@@ -193,6 +196,66 @@ void main() {
       expect(String.fromCharCodes(rastered().single.take(5)), '%PDF-');
       expect(find.text('طباعة'), findsOneWidget);
       expect(find.text('مشاركة'), findsOneWidget);
+    },
+  );
+
+  testWidgets('a screen reader hears the invoice, its customer and its total', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, cubitWith(_loaded));
+    await _raster(tester);
+
+    expect(
+      find.bySemanticsLabel(
+        RegExp('فاتورة 1065 · \u2068محمد فتحي\u2069 · 3,090 جنيه'),
+      ),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
+
+  testWidgets('the invoice is always Arabic, whatever the app language', (
+    tester,
+  ) async {
+    await pump(tester, cubitWith(_loaded), locale: AppLocales.english);
+    await _raster(tester);
+    final arabic = await buildInvoicePdf(
+      sampleInvoice(),
+      lookupAppLocalizations(const Locale('ar')),
+    );
+
+    List<String> drawn(Uint8List pdf) =>
+        pdfStreams(pdf).where((stream) => stream.contains(' Tf')).toList();
+    expect(drawn(rastered().single), drawn(arabic));
+  });
+
+  testWidgets(
+    'a PDF that fails to build shows the error, and a retry rebuilds it',
+    (tester) async {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.allMessagesHandler = (channel, handler, message) =>
+          channel == 'flutter/assets' ? null : handler?.call(message);
+      addTearDown(() => messenger.allMessagesHandler = null);
+      final cubit = cubitWith(_loaded);
+      await pump(tester, cubit);
+      await _raster(tester);
+
+      expect(tester.takeException(), isNotNull);
+      expect(find.text(_genericError), findsOneWidget);
+      expect(rastered(), isEmpty);
+
+      messenger.allMessagesHandler = null;
+      await tester.tap(find.text('حاول تاني'));
+      expect(cubit.loads, [1065]);
+      cubit.push(const InvoiceLoading());
+      await tester.pump();
+      cubit.push(_loaded);
+      await _raster(tester);
+
+      expect(find.text(_genericError), findsNothing);
+      expect(rastered(), hasLength(1));
     },
   );
 

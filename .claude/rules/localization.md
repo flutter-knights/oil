@@ -112,11 +112,13 @@ isolate into «ى». `pdf` draws an isolated «ى» with Cairo's dotted «ي» g
   label («Mobil Super 5W-30 — 4 لتر») and an amount with «ج.م» out as separate `pw.Text` pieces
   in a right-to-left `pw.Row`.
 - A piece with no Arabic letter takes `textDirection: pw.TextDirection.ltr`; otherwise a Latin
-  name that wraps prints its lines in reverse order.
+  name that wraps prints its lines in reverse order. It also takes `textAlign: pw.TextAlign.right`,
+  so its wrapped lines align to the cell's start edge like the Arabic ones.
 - `pw.Table` places its columns left to right whatever the page's direction; only `pw.Row` and
   the other `Flex` widgets flip. Build a right-to-left table from rows.
 - The layout is a `pw.MultiPage`. Wrap each line row (with its hairline) and the totals block in
   `pw.Inseparable`: a bare `pw.Column` still splits across a page break in `pdf` 3.13.1. Pages
-  after the first carry a small grey «فاتورة {id}» header so a continuation sheet is identifiable.
+  after the first carry a small grey «فاتورة {id}» header so a continuation sheet is identifiable,
+  and repeat the grey column band under it, so their number columns stay labelled.
 - No test sees a dropped glyph. When the invoice gains text, render a sample with `pdftoppm` and
   look at it.

@@ -42,9 +42,19 @@ Future<Uint8List> buildInvoicePdf(Invoice invoice, AppLocalizations ar) async {
       crossAxisAlignment: pw.CrossAxisAlignment.stretch,
       header: (context) => context.pageNumber == 1
           ? pw.SizedBox()
-          : pw.Padding(
-              padding: const pw.EdgeInsets.only(bottom: 8),
-              child: _text(ar.invoiceTitle(invoice.id), size: 9, color: _muted),
+          : pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+              children: [
+                pw.Padding(
+                  padding: const pw.EdgeInsets.only(bottom: 8),
+                  child: _text(
+                    ar.invoiceTitle(invoice.id),
+                    size: 9,
+                    color: _muted,
+                  ),
+                ),
+                _tableHead(ar),
+              ],
             ),
       footer: (context) => context.pageNumber == context.pagesCount
           ? pw.Center(child: _text(ar.invoiceThanks, size: 9, color: _muted))
@@ -66,15 +76,7 @@ Future<Uint8List> buildInvoicePdf(Invoice invoice, AppLocalizations ar) async {
           plate == null ? null : _field(ar.newSalePlate, plate, end: true),
         ),
         pw.SizedBox(height: 16),
-        pw.Container(
-          color: _band,
-          padding: _cellPadding,
-          child: _columns(_head(ar.saleLineProduct), [
-            _head(ar.saleLineQuantity),
-            _head(ar.invoicePrice),
-            _head(ar.total),
-          ]),
-        ),
+        _tableHead(ar),
         for (final (index, line) in invoice.lines.indexed)
           _unbroken([
             if (index > 0)
@@ -103,15 +105,19 @@ pw.Widget _text(
   double size = 10,
   bool bold = false,
   PdfColor? color,
-}) => pw.Text(
-  pdfText(text),
-  textDirection: _arabic.hasMatch(text) ? null : pw.TextDirection.ltr,
-  style: pw.TextStyle(
-    fontSize: size,
-    fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
-    color: color ?? _ink,
-  ),
-);
+}) {
+  final latin = !_arabic.hasMatch(text);
+  return pw.Text(
+    pdfText(text),
+    textDirection: latin ? pw.TextDirection.ltr : null,
+    textAlign: latin ? pw.TextAlign.right : null,
+    style: pw.TextStyle(
+      fontSize: size,
+      fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
+      color: color ?? _ink,
+    ),
+  );
+}
 
 pw.Widget _unbroken(List<pw.Widget> children) => pw.Inseparable(
   child: pw.Column(
@@ -138,6 +144,16 @@ pw.Widget _field(String label, String value, {bool end = false}) => pw.Column(
     _text(label, size: 9, color: _muted),
     _text(value, size: 12),
   ],
+);
+
+pw.Widget _tableHead(AppLocalizations ar) => pw.Container(
+  color: _band,
+  padding: _cellPadding,
+  child: _columns(_head(ar.saleLineProduct), [
+    _head(ar.saleLineQuantity),
+    _head(ar.invoicePrice),
+    _head(ar.total),
+  ]),
 );
 
 pw.Widget _head(String label) =>
