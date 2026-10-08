@@ -22,15 +22,9 @@ class InvoiceLine extends Equatable {
     required this.unitPrice,
   });
 
-  int get count => switch (unit) {
-    LineUnit.whole => qty,
-    LineUnit.liter => qty ~/ 1000,
-  };
+  int get count => unit.count(qty);
 
-  Money get total => switch (unit) {
-    LineUnit.whole => unitPrice * qty,
-    LineUnit.liter => Money(unitPrice.piasters * qty ~/ 1000),
-  };
+  Money get total => unit.times(unitPrice, qty);
 
   @override
   List<Object?> get props => [name, brand, grade, sizeMl, unit, qty, unitPrice];
