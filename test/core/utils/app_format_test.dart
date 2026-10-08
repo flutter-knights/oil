@@ -102,4 +102,9 @@ void main() {
       expect(AppFormat.time(afternoon, 'fr'), AppFormat.time(afternoon, 'ar'));
     });
   });
+
+  test('numericDate gives a zero-padded day, month and year', () {
+    expect(AppFormat.numericDate(DateTime(2026, 9, 25, 15, 40)), '25/09/2026');
+    expect(AppFormat.numericDate(DateTime(2026, 1, 5)), '05/01/2026');
+  });
 }

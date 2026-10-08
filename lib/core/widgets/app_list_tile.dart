@@ -14,6 +14,7 @@ class AppListTile extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
+  final bool showChevron;
 
   const AppListTile({
     super.key,
@@ -25,6 +26,7 @@ class AppListTile extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.onLongPress,
+    this.showChevron = true,
   });
 
   @override
@@ -73,7 +75,7 @@ class AppListTile extends StatelessWidget {
               ),
             ),
             ?trailing,
-            if (onTap != null)
+            if (onTap != null && showChevron)
               Icon(AppIcons.forward, size: 18, color: colors.onSurfaceVariant),
           ],
         ),

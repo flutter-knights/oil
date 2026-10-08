@@ -372,11 +372,19 @@ class _GalleryBodyState extends State<_GalleryBody> {
                       solid: true,
                     ),
                   ),
-                  const AppListTile(
+                  AppListTile(
                     title: 'محمد فتحي',
                     subtitle: 'فاتورة 1065 · 3:40 م',
-                    badge: CustomBadge(text: 'آجل جزئي', tone: AppTone.warning),
-                    meta: MoneyText(Money.pounds(3090), size: MoneySize.sm),
+                    badge: const CustomBadge(
+                      text: 'آجل جزئي',
+                      tone: AppTone.warning,
+                    ),
+                    meta: const MoneyText(
+                      Money.pounds(3090),
+                      size: MoneySize.sm,
+                    ),
+                    onTap: () {},
+                    showChevron: false,
                   ),
                 ],
               ),
