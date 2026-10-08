@@ -122,5 +122,22 @@
   "shortageAfter": "After the sale",
   "shortageBody": "The item is added anyway and shows under “Running low” marked “negative” until you recount or add stock.",
   "shortageAddAnyway": "Add anyway",
-  "shortageEditQuantity": "Change quantity"
+  "shortageEditQuantity": "Change quantity",
+  "saleLineAddTitle": "Add item",
+  "saleLineProduct": "Item",
+  "saleLineAvailable": "In stock: {stock}",
+  "saleLineUnit": "Sold by",
+  "saleLineJerrycan": "Jerrycan",
+  "saleLineBottle": "Bottle",
+  "saleLineLitre": "Litre",
+  "saleLineQuantity": "Quantity",
+  "saleLineBottlePrice": "Bottle price",
+  "saleLineListPrice": "List price",
+  "saleLineResetPrice": "Back to list price",
+  "saleLineDiscountJerrycan": "{amount} off each jerrycan",
+  "saleLineDiscountBottle": "{amount} off each bottle",
+  "saleLineDiscountLitre": "{amount} off each litre",
+  "saleLineTotal": "Item total",
+  "saleLineSaving": "Save {amount}",
+  "saleLineSubmit": "Add to invoice"
 }

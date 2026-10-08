@@ -471,4 +471,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shortageEditQuantity => 'Change quantity';
+
+  @override
+  String get saleLineAddTitle => 'Add item';
+
+  @override
+  String get saleLineProduct => 'Item';
+
+  @override
+  String saleLineAvailable(String stock) {
+    return 'In stock: $stock';
+  }
+
+  @override
+  String get saleLineUnit => 'Sold by';
+
+  @override
+  String get saleLineJerrycan => 'Jerrycan';
+
+  @override
+  String get saleLineBottle => 'Bottle';
+
+  @override
+  String get saleLineLitre => 'Litre';
+
+  @override
+  String get saleLineQuantity => 'Quantity';
+
+  @override
+  String get saleLineBottlePrice => 'Bottle price';
+
+  @override
+  String get saleLineListPrice => 'List price';
+
+  @override
+  String get saleLineResetPrice => 'Back to list price';
+
+  @override
+  String saleLineDiscountJerrycan(String amount) {
+    return '$amount off each jerrycan';
+  }
+
+  @override
+  String saleLineDiscountBottle(String amount) {
+    return '$amount off each bottle';
+  }
+
+  @override
+  String saleLineDiscountLitre(String amount) {
+    return '$amount off each litre';
+  }
+
+  @override
+  String get saleLineTotal => 'Item total';
+
+  @override
+  String saleLineSaving(String amount) {
+    return 'Save $amount';
+  }
+
+  @override
+  String get saleLineSubmit => 'Add to invoice';
 }

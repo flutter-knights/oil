@@ -1,0 +1,219 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/core/error/field_error.dart';
+import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/products/model/sale_mode.dart';
+import 'package:oil/features/sales/model/line_unit.dart';
+import 'package:oil/features/sales/view_model/sale_line_cubit.dart';
+import 'package:oil/features/sales/view_model/sale_line_state.dart';
+
+import '../../../support/products.dart';
+import '../../../support/sales.dart';
+
+void main() {
+  final mobil = sampleProduct(name: 'Mobil Super 5W-30');
+  final castrol = sampleProduct(
+    id: 2,
+    name: 'Castrol GTX 20W-50',
+    brand: 'Castrol',
+    grade: '20W-50',
+    saleMode: SaleMode.liter,
+    sealedQty: 0,
+    looseMl: 4000,
+  );
+  final products = [mobil, castrol];
+  late SaleLineCubit cubit;
+
+  setUp(() {
+    cubit = SaleLineCubit()..start(products: products, earlierLines: const []);
+  });
+
+  tearDown(() => cubit.close());
+
+  test('a new line starts with no item, a count of one and no price', () {
+    expect(cubit.state, SaleLineState(products: products));
+    expect(cubit.state.units, isEmpty);
+    expect(cubit.state.available, isNull);
+    expect(cubit.state.line, isNull);
+  });
+
+  test('picking an item takes the first unit it sells at its list price', () {
+    cubit.productSelected(mobil);
+
+    expect(cubit.state.units, [LineUnit.whole, LineUnit.liter]);
+    expect((cubit.state.unit, cubit.state.price), (LineUnit.whole, '950'));
+    expect(cubit.state.line, sampleLine(product: mobil, qty: 1));
+
+    cubit.productSelected(castrol);
+
+    expect(cubit.state.units, [LineUnit.liter]);
+    expect((cubit.state.unit, cubit.state.price), (LineUnit.liter, '260'));
+  });
+
+  test('a lower price is a discount on each unit', () {
+    cubit
+      ..productSelected(mobil)
+      ..qtyChanged(2)
+      ..priceChanged('900');
+
+    final line = cubit.state.line!;
+    expect(
+      line,
+      sampleLine(product: mobil, unitPrice: const Money.pounds(900)),
+    );
+    expect(
+      (line.discount, line.total, line.listTotal),
+      (
+        const Money.pounds(50),
+        const Money.pounds(1800),
+        const Money.pounds(1900),
+      ),
+    );
+  });
+
+  test('resetting the price puts the list price back', () {
+    cubit
+      ..productSelected(mobil)
+      ..priceChanged('900')
+      ..resetPrice();
+
+    expect(cubit.state.price, '950');
+  });
+
+  test('changing the unit keeps the count and resets the price', () {
+    cubit
+      ..productSelected(mobil)
+      ..qtyChanged(3)
+      ..priceChanged('900')
+      ..unitChanged(LineUnit.liter);
+
+    expect((cubit.state.count, cubit.state.price), (3, '260'));
+    expect(
+      cubit.state.line,
+      sampleLine(product: mobil, unit: LineUnit.liter, qty: 3000),
+    );
+  });
+
+  test('the stock offered leaves out the earlier lines of the same item', () {
+    cubit
+      ..start(
+        products: products,
+        earlierLines: [
+          sampleLine(product: mobil),
+          sampleLine(product: mobil, unit: LineUnit.liter, qty: 3000),
+          sampleLine(product: castrol, unit: LineUnit.liter, qty: 1000),
+        ],
+      )
+      ..productSelected(mobil);
+
+    expect(cubit.state.available, (sealedQty: 9, looseMl: 3500));
+
+    cubit.productSelected(castrol);
+
+    expect(cubit.state.available, (sealedQty: 0, looseMl: 3000));
+  });
+
+  test('an empty submit asks for the item and the price', () {
+    cubit.submit();
+
+    expect(cubit.state.errors, {
+      SaleLineField.product: FieldError.required,
+      SaleLineField.price: FieldError.required,
+    });
+    expect(cubit.state.result, isNull);
+  });
+
+  test('a price must be a whole number above zero', () {
+    cubit
+      ..productSelected(mobil)
+      ..priceChanged('0')
+      ..submit();
+
+    expect(cubit.state.errors, {SaleLineField.price: FieldError.invalidNumber});
+
+    cubit
+      ..priceChanged('9.5')
+      ..submit();
+
+    expect(cubit.state.errors, {SaleLineField.price: FieldError.invalidNumber});
+    expect(cubit.state.result, isNull);
+  });
+
+  test('typing a price clears its error, and picking an item clears both', () {
+    cubit
+      ..submit()
+      ..priceChanged('900');
+
+    expect(cubit.state.errors, {SaleLineField.product: FieldError.required});
+
+    cubit.productSelected(mobil);
+
+    expect(cubit.state.errors, isEmpty);
+  });
+
+  test('a valid submit hands back the line', () {
+    cubit
+      ..productSelected(mobil)
+      ..qtyChanged(2)
+      ..priceChanged('900')
+      ..submit();
+
+    expect(
+      cubit.state.result,
+      sampleLine(product: mobil, unitPrice: const Money.pounds(900)),
+    );
+    expect(cubit.state.errors, isEmpty);
+  });
+
+  test('a grouped price parses', () {
+    cubit
+      ..productSelected(mobil)
+      ..priceChanged('1,000');
+
+    expect(cubit.state.unitPrice, const Money.pounds(1000));
+  });
+
+  test('editing starts from the line, its litres as a count', () {
+    final initial = sampleLine(
+      product: castrol,
+      unit: LineUnit.liter,
+      qty: 6000,
+      unitPrice: const Money.pounds(215),
+    );
+
+    cubit.start(products: products, earlierLines: const [], initial: initial);
+
+    expect(
+      (
+        cubit.state.product,
+        cubit.state.unit,
+        cubit.state.count,
+        cubit.state.price,
+      ),
+      (castrol, LineUnit.liter, 6, '215'),
+    );
+    expect(cubit.state.line, initial);
+  });
+
+  test('clearing the item clears its price', () {
+    cubit
+      ..productSelected(mobil)
+      ..productCleared();
+
+    expect(
+      (cubit.state.product, cubit.state.price, cubit.state.line),
+      (null, '', null),
+    );
+  });
+
+  test('an unchanged price emits nothing, so the field never echoes', () async {
+    cubit.productSelected(mobil);
+    final emitted = <SaleLineState>[];
+    final subscription = cubit.stream.listen(emitted.add);
+
+    cubit.priceChanged('950');
+    await Future<void>.delayed(Duration.zero);
+
+    expect(emitted, isEmpty);
+    await subscription.cancel();
+  });
+}

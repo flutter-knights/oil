@@ -1,0 +1,260 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/core/constants/app_locales.dart';
+import 'package:oil/core/di/dependency_injection.dart';
+import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/products/model/sale_mode.dart';
+import 'package:oil/features/sales/model/line_unit.dart';
+import 'package:oil/features/sales/model/sale_line.dart';
+import 'package:oil/features/sales/view/widgets/sale_line_sheet.dart';
+import 'package:oil/features/sales/view/widgets/struck_price.dart';
+import 'package:oil/features/sales/view_model/sale_line_cubit.dart';
+
+import '../../../../support/products.dart';
+import '../../../../support/pump_app.dart';
+import '../../../../support/sales.dart';
+
+void main() {
+  final mobil = sampleProduct(name: 'Mobil Super 5W-30');
+  final castrol = sampleProduct(
+    id: 2,
+    name: 'Castrol GTX 20W-50',
+    brand: 'Castrol',
+    grade: '20W-50',
+    saleMode: SaleMode.liter,
+    sealedQty: 0,
+    looseMl: 4000,
+  );
+  const mobilTitle = '\u2068Mobil Super 5W-30\u2069 — 4 لتر';
+  const castrolTitle = '\u2068Castrol GTX 20W-50\u2069 — 4 لتر';
+  SaleLineResult? result;
+  var closed = false;
+
+  setUpAll(loadAppFonts);
+
+  setUp(() {
+    result = null;
+    closed = false;
+    sl.registerFactory(SaleLineCubit.new);
+  });
+
+  tearDown(() => sl.reset());
+
+  Future<void> open(
+    WidgetTester tester, {
+    List<SaleLine> earlierLines = const [],
+    SaleLine? initial,
+    bool editing = false,
+    Locale locale = AppLocales.arabic,
+    double textScale = 1,
+  }) async {
+    await tester.pumpWidget(
+      testApp(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () async {
+              result = await showSaleLineSheet(
+                context,
+                products: [mobil, castrol],
+                earlierLines: earlierLines,
+                initial: initial,
+                editing: editing,
+              );
+              closed = true;
+            },
+            child: const Text('افتح'),
+          ),
+        ),
+        locale: locale,
+        textScale: textScale,
+      ),
+    );
+    await tester.tap(find.text('افتح'));
+    await tester.pumpAndSettle();
+  }
+
+  Finder field(String label) => find.descendant(
+    of: find
+        .ancestor(of: find.text(label), matching: find.byType(Column))
+        .first,
+    matching: find.byType(TextField),
+  );
+
+  String textOf(WidgetTester tester, String label) =>
+      tester.widget<TextField>(field(label)).controller!.text;
+
+  Future<void> pick(WidgetTester tester, String query, String title) async {
+    await tester.enterText(field('الصنف'), query);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(title));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a picked item comes in at its list price and is added', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(find.text('إضافة صنف'), findsOneWidget);
+
+    await pick(tester, 'Mobil', mobilTitle);
+
+    expect(find.text('متاح: 12 جركن · 2.5 لتر سايب'), findsOneWidget);
+    expect(find.text('نوع البيع'), findsOneWidget);
+    expect(textOf(tester, 'سعر الجركن'), '950');
+    expect(find.byType(StruckPrice), findsNothing);
+
+    await tester.tap(find.text('إضافة للفاتورة'));
+    await tester.pumpAndSettle();
+
+    expect(closed, isTrue);
+    expect(result, LineSaved(sampleLine(product: mobil, qty: 1)));
+  });
+
+  testWidgets(
+    'a lower price shows the discount and goes back to the list price',
+    (tester) async {
+      await open(tester);
+      await pick(tester, 'Mobil', mobilTitle);
+      await tester.tap(find.byTooltip('زوّد'));
+      await tester.enterText(field('سعر الجركن'), '900');
+      await tester.pump();
+
+      expect(find.text('السعر الأساسي'), findsOneWidget);
+      expect(find.byType(StruckPrice), findsOneWidget);
+      expect(find.text('خصم 50 على الجركن'), findsOneWidget);
+      expect(find.text('وفّر 100'), findsOneWidget);
+      expect(find.text('1,800'), findsOneWidget);
+      await expectMeetsGuidelines(tester);
+
+      await tester.tap(find.text('رجوع للأساسي'));
+      await tester.pump();
+
+      expect(textOf(tester, 'سعر الجركن'), '950');
+      expect(find.text('خصم 50 على الجركن'), findsNothing);
+    },
+  );
+
+  testWidgets('switching to litres prices the litre', (tester) async {
+    await open(tester);
+    await pick(tester, 'Mobil', mobilTitle);
+    await tester.enterText(field('سعر الجركن'), '900');
+    await tester.tap(find.text('لتر'));
+    await tester.pump();
+
+    expect(textOf(tester, 'سعر اللتر'), '260');
+  });
+
+  testWidgets('an item sold only by the litre has no unit control', (
+    tester,
+  ) async {
+    await open(tester);
+    await pick(tester, 'Castrol', castrolTitle);
+
+    expect(find.text('نوع البيع'), findsNothing);
+    expect(find.text('الكمية'), findsOneWidget);
+    expect(textOf(tester, 'سعر اللتر'), '260');
+  });
+
+  testWidgets('the stock offered leaves out the invoice\'s earlier lines', (
+    tester,
+  ) async {
+    await open(tester, earlierLines: [sampleLine(product: mobil)]);
+    await pick(tester, 'Mobil', mobilTitle);
+
+    expect(find.text('متاح: 10 جراكن · 2.5 لتر سايب'), findsOneWidget);
+  });
+
+  testWidgets('clearing the item empties the field and its price', (
+    tester,
+  ) async {
+    await open(tester);
+    await pick(tester, 'Mobil', mobilTitle);
+
+    await tester.tap(find.byTooltip('مسح'));
+    await tester.pump();
+
+    expect(textOf(tester, 'الصنف'), isEmpty);
+    expect(textOf(tester, 'سعر الجركن'), isEmpty);
+    expect(find.textContaining('متاح:'), findsNothing);
+  });
+
+  testWidgets(
+    'an empty submit asks for the item and the price and stays open',
+    (tester) async {
+      await open(tester);
+
+      await tester.tap(find.text('إضافة للفاتورة'));
+      await tester.pump();
+
+      expect(find.text('مطلوب'), findsNWidgets(2));
+      expect(closed, isFalse);
+    },
+  );
+
+  testWidgets('editing starts from the line and saves the change', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      initial: sampleLine(product: castrol, unit: LineUnit.liter, qty: 6000),
+      editing: true,
+    );
+
+    expect(find.text('تعديل الصنف'), findsOneWidget);
+    expect(textOf(tester, 'الصنف'), castrolTitle);
+    expect(textOf(tester, 'سعر اللتر'), '260');
+    expect(find.text('6'), findsOneWidget);
+    expect(find.text('حذف'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('زوّد'));
+    await tester.pump();
+    await tester.tap(find.text('حفظ التعديل'));
+    await tester.pumpAndSettle();
+
+    expect(
+      result,
+      LineSaved(sampleLine(product: castrol, unit: LineUnit.liter, qty: 7000)),
+    );
+  });
+
+  testWidgets('«حذف» closes the sheet with the line removed', (tester) async {
+    await open(tester, initial: sampleLine(product: mobil), editing: true);
+
+    await tester.tap(find.text('حذف'));
+    await tester.pumpAndSettle();
+
+    expect(result, const LineRemoved());
+  });
+
+  testWidgets('dismissing the sheet answers nothing', (tester) async {
+    await open(tester);
+
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+
+    expect(closed, isTrue);
+    expect(result, isNull);
+  });
+
+  for (final locale in testLocales) {
+    testWidgets('holds at 320 wide and 1.3x text, ${locale.languageCode}', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await open(
+        tester,
+        earlierLines: [sampleLine(product: mobil)],
+        initial: sampleLine(product: mobil, unitPrice: const Money.pounds(900)),
+        editing: true,
+        locale: locale,
+        textScale: 1.3,
+      );
+
+      expect(find.byType(StruckPrice), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+}

@@ -493,4 +493,65 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shortageEditQuantity => 'عدّل الكمية';
+
+  @override
+  String get saleLineAddTitle => 'إضافة صنف';
+
+  @override
+  String get saleLineProduct => 'الصنف';
+
+  @override
+  String saleLineAvailable(String stock) {
+    return 'متاح: $stock';
+  }
+
+  @override
+  String get saleLineUnit => 'نوع البيع';
+
+  @override
+  String get saleLineJerrycan => 'جركن';
+
+  @override
+  String get saleLineBottle => 'عبوة';
+
+  @override
+  String get saleLineLitre => 'لتر';
+
+  @override
+  String get saleLineQuantity => 'الكمية';
+
+  @override
+  String get saleLineBottlePrice => 'سعر العبوة';
+
+  @override
+  String get saleLineListPrice => 'السعر الأساسي';
+
+  @override
+  String get saleLineResetPrice => 'رجوع للأساسي';
+
+  @override
+  String saleLineDiscountJerrycan(String amount) {
+    return 'خصم $amount على الجركن';
+  }
+
+  @override
+  String saleLineDiscountBottle(String amount) {
+    return 'خصم $amount على العبوة';
+  }
+
+  @override
+  String saleLineDiscountLitre(String amount) {
+    return 'خصم $amount على اللتر';
+  }
+
+  @override
+  String get saleLineTotal => 'إجمالي الصنف';
+
+  @override
+  String saleLineSaving(String amount) {
+    return 'وفّر $amount';
+  }
+
+  @override
+  String get saleLineSubmit => 'إضافة للفاتورة';
 }

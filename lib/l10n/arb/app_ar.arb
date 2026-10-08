@@ -311,5 +311,54 @@
   "shortageAddAnyway": "أضِف برضه",
   "@shortageAddAnyway": { "description": "Adds the line although the stock does not cover it" },
   "shortageEditQuantity": "عدّل الكمية",
-  "@shortageEditQuantity": { "description": "Goes back to the add-item sheet to change the line" }
+  "@shortageEditQuantity": { "description": "Goes back to the add-item sheet to change the line" },
+  "saleLineAddTitle": "إضافة صنف",
+  "@saleLineAddTitle": { "description": "Title of the add-item sheet" },
+  "saleLineProduct": "الصنف",
+  "@saleLineProduct": { "description": "Label of the item picker on the add-item sheet" },
+  "saleLineAvailable": "متاح: {stock}",
+  "@saleLineAvailable": {
+    "description": "Under the item picker: the stock left after the invoice's earlier lines",
+    "placeholders": { "stock": { "type": "String", "example": "12 جركن · 2.5 لتر سايب" } }
+  },
+  "saleLineUnit": "نوع البيع",
+  "@saleLineUnit": { "description": "Label of the container-or-litre control on the add-item sheet" },
+  "saleLineJerrycan": "جركن",
+  "@saleLineJerrycan": { "description": "Segment: sell sealed containers over 1 L" },
+  "saleLineBottle": "عبوة",
+  "@saleLineBottle": { "description": "Segment: sell sealed bottles of 1 L or less" },
+  "saleLineLitre": "لتر",
+  "@saleLineLitre": { "description": "Segment: sell loose litres" },
+  "saleLineQuantity": "الكمية",
+  "@saleLineQuantity": { "description": "Label of the quantity stepper on the add-item sheet" },
+  "saleLineBottlePrice": "سعر العبوة",
+  "@saleLineBottlePrice": { "description": "Price field label for a bottle of 1 L or less" },
+  "saleLineListPrice": "السعر الأساسي",
+  "@saleLineListPrice": { "description": "Before the struck-through list price when the typed price differs" },
+  "saleLineResetPrice": "رجوع للأساسي",
+  "@saleLineResetPrice": { "description": "Puts the list price back in the price field" },
+  "saleLineDiscountJerrycan": "خصم {amount} على الجركن",
+  "@saleLineDiscountJerrycan": {
+    "description": "Badge: the discount on each container over 1 L",
+    "placeholders": { "amount": { "type": "String", "example": "50" } }
+  },
+  "saleLineDiscountBottle": "خصم {amount} على العبوة",
+  "@saleLineDiscountBottle": {
+    "description": "Badge: the discount on each bottle of 1 L or less",
+    "placeholders": { "amount": { "type": "String", "example": "10" } }
+  },
+  "saleLineDiscountLitre": "خصم {amount} على اللتر",
+  "@saleLineDiscountLitre": {
+    "description": "Badge: the discount on each loose litre",
+    "placeholders": { "amount": { "type": "String", "example": "5" } }
+  },
+  "saleLineTotal": "إجمالي الصنف",
+  "@saleLineTotal": { "description": "The line total above the add-item sheet's button" },
+  "saleLineSaving": "وفّر {amount}",
+  "@saleLineSaving": {
+    "description": "Badge beside the line total: what the discount saves on the whole line",
+    "placeholders": { "amount": { "type": "String", "example": "100" } }
+  },
+  "saleLineSubmit": "إضافة للفاتورة",
+  "@saleLineSubmit": { "description": "Adds the line to the invoice" }
 }

@@ -4,6 +4,7 @@ import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/features/sales/data/sales_local_data_source.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/sales/view_model/expense_cubit.dart';
+import 'package:oil/features/sales/view_model/sale_line_cubit.dart';
 import 'package:oil/features/sales/view_model/sales_cubit.dart';
 
 import '../../support/dependencies.dart';
@@ -41,4 +42,13 @@ void main() {
       expect(first.repository, same(sl<SalesRepository>()));
     },
   );
+
+  test('every add-item sheet gets its own SaleLineCubit', () {
+    final first = sl<SaleLineCubit>();
+    final second = sl<SaleLineCubit>();
+    addTearDown(first.close);
+    addTearDown(second.close);
+
+    expect(first, isNot(same(second)));
+  });
 }

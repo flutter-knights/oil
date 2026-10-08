@@ -835,6 +835,108 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عدّل الكمية'**
   String get shortageEditQuantity;
+
+  /// Title of the add-item sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة صنف'**
+  String get saleLineAddTitle;
+
+  /// Label of the item picker on the add-item sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'الصنف'**
+  String get saleLineProduct;
+
+  /// Under the item picker: the stock left after the invoice's earlier lines
+  ///
+  /// In ar, this message translates to:
+  /// **'متاح: {stock}'**
+  String saleLineAvailable(String stock);
+
+  /// Label of the container-or-litre control on the add-item sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع البيع'**
+  String get saleLineUnit;
+
+  /// Segment: sell sealed containers over 1 L
+  ///
+  /// In ar, this message translates to:
+  /// **'جركن'**
+  String get saleLineJerrycan;
+
+  /// Segment: sell sealed bottles of 1 L or less
+  ///
+  /// In ar, this message translates to:
+  /// **'عبوة'**
+  String get saleLineBottle;
+
+  /// Segment: sell loose litres
+  ///
+  /// In ar, this message translates to:
+  /// **'لتر'**
+  String get saleLineLitre;
+
+  /// Label of the quantity stepper on the add-item sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية'**
+  String get saleLineQuantity;
+
+  /// Price field label for a bottle of 1 L or less
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر العبوة'**
+  String get saleLineBottlePrice;
+
+  /// Before the struck-through list price when the typed price differs
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر الأساسي'**
+  String get saleLineListPrice;
+
+  /// Puts the list price back in the price field
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع للأساسي'**
+  String get saleLineResetPrice;
+
+  /// Badge: the discount on each container over 1 L
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم {amount} على الجركن'**
+  String saleLineDiscountJerrycan(String amount);
+
+  /// Badge: the discount on each bottle of 1 L or less
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم {amount} على العبوة'**
+  String saleLineDiscountBottle(String amount);
+
+  /// Badge: the discount on each loose litre
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم {amount} على اللتر'**
+  String saleLineDiscountLitre(String amount);
+
+  /// The line total above the add-item sheet's button
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الصنف'**
+  String get saleLineTotal;
+
+  /// Badge beside the line total: what the discount saves on the whole line
+  ///
+  /// In ar, this message translates to:
+  /// **'وفّر {amount}'**
+  String saleLineSaving(String amount);
+
+  /// Adds the line to the invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة للفاتورة'**
+  String get saleLineSubmit;
 }
 
 class _AppLocalizationsDelegate
