@@ -1,5 +1,7 @@
+import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/products/model/product.dart';
+import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/sales/model/customer.dart';
 import 'package:oil/features/sales/model/expense.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
@@ -83,3 +85,5 @@ Expense sampleExpense({
   amount: amount,
   title: title,
 );
+
+class MockSalesRepository extends Mock implements SalesRepository {}
