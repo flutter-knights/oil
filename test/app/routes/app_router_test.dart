@@ -11,6 +11,7 @@ import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/presentation/manager/locale/locale_cubit.dart';
 import 'package:oil/features/home/view/home_view.dart';
 import 'package:oil/features/products/view/new_product_view.dart';
+import 'package:oil/features/sales/view/invoice_view.dart';
 import 'package:oil/features/sales/view/new_sale_view.dart';
 import 'package:oil/features/sales/view/sales_view.dart';
 
@@ -163,4 +164,53 @@ void main() {
     expect(find.byType(NavigationBar).hitTestable(), findsNothing);
     expect(find.text('اسم العميل'), findsOneWidget);
   });
+
+  testWidgets('an invoice covers the bar and reads the database', (
+    tester,
+  ) async {
+    final router = await pumpRouter(tester);
+
+    router.push(AppRoutes.invoicePath, extra: 1065);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(InvoiceView), findsOneWidget);
+    expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+    expect(find.text('فاتورة 1065'), findsOneWidget);
+    expect(find.text('حاول تاني'), findsOneWidget);
+  });
+
+  testWidgets('/invoice without an int id lands on the sales tab', (
+    tester,
+  ) async {
+    final router = await pumpRouter(tester);
+
+    for (final extra in [null, '1065']) {
+      router.go(AppRoutes.homePath);
+      await tester.pumpAndSettle();
+
+      router.go(AppRoutes.invoicePath, extra: extra);
+      await tester.pumpAndSettle();
+
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        AppRoutes.salesPath,
+      );
+      expect(find.byType(SalesView), findsOneWidget);
+      expect(find.byType(InvoiceView), findsNothing);
+    }
+  });
+
+  testWidgets(
+    'a push to /invoice without an id shows the sales view, not a crash',
+    (tester) async {
+      final router = await pumpRouter(tester);
+
+      router.push(AppRoutes.invoicePath);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SalesView), findsOneWidget);
+      expect(find.byType(InvoiceView), findsNothing);
+    },
+  );
 }

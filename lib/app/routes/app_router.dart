@@ -10,8 +10,10 @@ import '../../features/products/view/new_product_view.dart';
 import '../../features/products/view/products_view.dart';
 import '../../features/products/view_model/new_product_cubit.dart';
 import '../../features/products/view_model/products_cubit.dart';
+import '../../features/sales/view/invoice_view.dart';
 import '../../features/sales/view/new_sale_view.dart';
 import '../../features/sales/view/sales_view.dart';
+import '../../features/sales/view_model/invoice_cubit.dart';
 import '../../features/sales/view_model/new_sale_cubit.dart';
 import '../../features/sales/view_model/sales_cubit.dart';
 import '../../features/settings/view/settings_view.dart';
@@ -53,6 +55,21 @@ abstract final class AppRouter {
             child: const NewSaleView(),
           ),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.invoicePath,
+        redirect: (context, state) =>
+            state.extra is int ? null : AppRoutes.salesPath,
+        pageBuilder: (context, state) {
+          final id = state.extra as int;
+          return _page(
+            state,
+            BlocProvider(
+              create: (_) => sl<InvoiceCubit>()..load(id),
+              child: InvoiceView(id: id),
+            ),
+          );
+        },
       ),
       StatefulShellRoute.indexedStack(
         pageBuilder: (context, state, navigationShell) =>
