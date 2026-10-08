@@ -17,7 +17,7 @@ Place the files at `lib/features/<feature>/view_model/<name>_cubit.dart` and
 > (`guardStream()`) and `guard()` writes.
 
 A list screen subscribes to the repository's stream, so a write anywhere refreshes it. A write's
-outcome is a `status` field on the loaded state, never a separate state. The full reference is
+outcome is a write-status field on the loaded state (`write`), never a separate state. The full reference is
 `lib/features/products/view_model/products_cubit.dart`; a form Cubit is
 `new_product_cubit.dart`.
 
@@ -140,7 +140,8 @@ sl.registerFactory(() => WellsCubit(repository: sl()));
   `listen` callback
 - Every write emits `inProgress` first, so a repeated failure is still a change and reaches the
   View's `BlocListener`, whose `listenWhen` compares the write status
-- `sealed class` base, `final class` variants, all extending `Equatable` with complete `props`
+- A list state is a `sealed class` base with `final class` variants; a form state is one
+  `final class` with `copyWith` and a status. Both extend `Equatable` with complete `props`
 - The repository comes in through the constructor — never call `sl<T>()` inside a Cubit
 - **No `material.dart`, no `BuildContext`, no navigation, no snackbars.** The Cubit emits a
   state; the View reacts to it in a `BlocListener`. A Cubit that imports a widget is a bug.

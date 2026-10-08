@@ -37,9 +37,9 @@ final class FooLoaded extends FooState {
 
 ## ViewModel (Cubit) body rules
 
-- **`if (isClosed) return;` before EVERY `emit()`** — required because async work outlives
-  the screen. Apply both before the leading "loading" emit and inside `result.fold(...)` —
-  including inside stream `listen` callbacks.
+- **`if (isClosed) return;` before every `emit()` that follows an `await`, and first thing
+  inside a stream's `listen` callback** — async work outlives the screen. A synchronous emit
+  inside an intent method needs no check.
 - One public method per user intent (`load()`, `refresh()`, `submit()`, `delete(id)`). The
   method calls the repository and maps `Either<Failure, T>` to states.
 - No `BuildContext`, no widgets, no navigation, no snackbars inside a Cubit — see
@@ -148,10 +148,11 @@ resync. Two acceptable patterns:
 
 1. **Listener-driven** (preferred when both Cubits live in the same `MultiBlocProvider`): in
    the screen that owns the action, place a `BlocListener` for the action Cubit's success
-   state and call the list Cubit's method:
+   status and call the list Cubit's method:
    ```dart
    BlocListener<WellEditCubit, WellEditState>(
-     listenWhen: (_, n) => n is WellSaved,
+     listenWhen: (previous, current) =>
+         previous.status != current.status && current.status == WellEditStatus.saved,
      listener: (context, _) => context.read<WellsCubit>().load(),
      child: ...,
    )

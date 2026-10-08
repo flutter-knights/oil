@@ -34,6 +34,10 @@ class WellsView extends StatelessWidget {
     return AppScaffold(
       title: context.l10n.wellsTitle,
       body: BlocBuilder<WellsCubit, WellsState>(
+        buildWhen: (previous, current) =>
+            previous is! WellsLoaded ||
+            current is! WellsLoaded ||
+            previous.wells != current.wells,
         builder: (context, state) => switch (state) {
           WellsLoading() => const Center(child: CircularProgressIndicator()),
           WellsError(:final failure) => ScrollableCenter(
@@ -74,11 +78,11 @@ Use `CustomSnackBar.showSuccess`/`showError`, and `showAppBottomSheet` for confi
 
 A tab root registers inside its `StatefulShellBranch` in `lib/app/routes/app_router.dart`; a
 full-screen flow registers as a top-level `GoRoute` beside the shell so it covers the bar. The
-route is the `BlocProvider` boundary:
-`BlocProvider(create: (_) => sl<WellsCubit>()..watch(), child: const WellsView())`.
-Always add an `AppRoutes` `…Path` constant, always use
-`pageBuilder: (context, state) => _page(state, const XView())`, and pass typed arguments
-through `state.extra`. See `.claude/rules/routing-and-navigation.md`.
+route is the `BlocProvider` boundary. A root flow uses
+`pageBuilder: (context, state) => _page(state, BlocProvider(create: (_) => sl<WellsCubit>()..watch(), child: const WellsView()))`;
+a tab root passes that same `BlocProvider` as the `view` of `_branch(name, path, view)`. Always
+add an `AppRoutes` `…Path` constant and pass typed arguments through `state.extra`. See
+`.claude/rules/routing-and-navigation.md`.
 
 ## 4. Reaching the ViewModel
 
