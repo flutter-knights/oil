@@ -1,0 +1,510 @@
+import 'dart:async';
+
+import 'package:dartz/dartz.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:oil/core/error/failures.dart';
+import 'package:oil/core/error/field_error.dart';
+import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/products/model/sale_mode.dart';
+import 'package:oil/features/sales/model/line_unit.dart';
+import 'package:oil/features/sales/model/sale_draft.dart';
+import 'package:oil/features/sales/model/stock.dart';
+import 'package:oil/features/sales/view_model/new_sale_cubit.dart';
+import 'package:oil/features/sales/view_model/new_sale_state.dart';
+
+import '../../../support/products.dart';
+import '../../../support/sales.dart';
+
+void main() {
+  final mobil = sampleProduct(name: 'Mobil Super 5W-30');
+  final castrol = sampleProduct(
+    id: 2,
+    name: 'Castrol GTX 20W-50',
+    brand: 'Castrol',
+    grade: '20W-50',
+    saleMode: SaleMode.liter,
+    sealedQty: 0,
+    looseMl: 4000,
+  );
+  final stopped = sampleProduct(
+    id: 3,
+    brand: 'Valvoline',
+    grade: '15W-40',
+    stoppedAt: DateTime(2026, 8, 2),
+  );
+  final mohamed = sampleCustomer(phone: '01012345678');
+  final hassan = sampleCustomer(id: 2, name: 'حسن علي', phone: '01198765432');
+  final mahmoud = sampleCustomer(id: 3, name: 'محمود عبد الله');
+  final short = sampleLine(product: castrol, unit: LineUnit.liter, qty: 6000);
+
+  late MockSalesRepository repository;
+  late MockProductsRepository productsRepository;
+  late NewSaleCubit cubit;
+  late List<NewSaleStatus> statuses;
+
+  setUpAll(() => registerFallbackValue(sampleSaleDraft()));
+
+  setUp(() {
+    repository = MockSalesRepository();
+    productsRepository = MockProductsRepository();
+    when(
+      () => repository.getCustomers(),
+    ).thenAnswer((_) async => Right([mohamed, hassan, mahmoud]));
+    when(
+      () => productsRepository.getAll(),
+    ).thenAnswer((_) async => Right([mobil, castrol, stopped]));
+    cubit = NewSaleCubit(
+      repository: repository,
+      productsRepository: productsRepository,
+    );
+    statuses = [];
+    cubit.stream.listen((state) => statuses.add(state.status));
+  });
+
+  tearDown(() => cubit.close());
+
+  void typeName(String text) =>
+      cubit.fieldChanged(SaleField.customerName, text);
+
+  Future<void> settle() => Future<void>.delayed(Duration.zero);
+
+  String phone() => cubit.state.text(SaleField.phone);
+
+  test('start loads the customers and only the active products', () async {
+    await cubit.start();
+
+    expect(cubit.state.status, NewSaleStatus.editing);
+    expect(cubit.state.customers, [mohamed, hassan, mahmoud]);
+    expect(cubit.state.products, [mobil, castrol]);
+  });
+
+  test('a failed read stops the load, and a retry loads again', () async {
+    when(
+      () => repository.getCustomers(),
+    ).thenAnswer((_) async => const Left(DatabaseFailure('x')));
+    await cubit.start();
+
+    expect(cubit.state.status, NewSaleStatus.loadFailed);
+    expect(cubit.state.failure, isA<DatabaseFailure>());
+
+    when(
+      () => repository.getCustomers(),
+    ).thenAnswer((_) async => Right([mohamed]));
+    await cubit.start();
+    await settle();
+
+    expect(
+      statuses,
+      containsAllInOrder([
+        NewSaleStatus.loadFailed,
+        NewSaleStatus.loading,
+        NewSaleStatus.editing,
+      ]),
+    );
+    expect(cubit.state.failure, isNull);
+  });
+
+  test('a failed product read stops the load too', () async {
+    when(
+      () => productsRepository.getAll(),
+    ).thenAnswer((_) async => const Left(DatabaseFailure('x')));
+
+    await cubit.start();
+
+    expect(cubit.state.status, NewSaleStatus.loadFailed);
+    expect(cubit.state.failure, isA<DatabaseFailure>());
+  });
+
+  test(
+    'a typed name matches a customer whatever the spacing or spelling',
+    () async {
+      await cubit.start();
+
+      typeName(' محمد  فتحى ');
+      expect(cubit.state.match, mohamed);
+
+      typeName('محمد');
+      expect(cubit.state.match, isNull);
+    },
+  );
+
+  group('the phone a customer brings', () {
+    setUp(() => cubit.start());
+
+    test('typing their name fills an empty phone', () {
+      typeName('محمد فتحي');
+
+      expect((phone(), cubit.state.phoneFromMatch), ('01012345678', true));
+    });
+
+    test('a name that stops matching clears the phone it filled', () {
+      typeName('محمد فتحي');
+      typeName('محمد فتحي السيد');
+
+      expect((phone(), cubit.state.phoneFromMatch), ('', false));
+    });
+
+    test('another customer brings their own phone, or none', () {
+      typeName('محمد فتحي');
+      typeName('حسن علي');
+
+      expect((phone(), cubit.state.phoneFromMatch), ('01198765432', true));
+
+      typeName('محمود عبد الله');
+
+      expect((phone(), cubit.state.phoneFromMatch), ('', false));
+    });
+
+    test('a phone the user typed is never replaced or cleared', () {
+      cubit.fieldChanged(SaleField.phone, '01000000000');
+      typeName('محمد فتحي');
+
+      expect((phone(), cubit.state.phoneFromMatch), ('01000000000', false));
+
+      cubit.fieldChanged(SaleField.phone, '');
+      typeName('محمد');
+      typeName('محمد فتحي');
+      cubit.fieldChanged(SaleField.phone, '01011111111');
+      typeName('كريم مصطفى');
+
+      expect((phone(), cubit.state.phoneFromMatch), ('01011111111', false));
+    });
+  });
+
+  test(
+    'an empty sale asks for the name and a line, and saves nothing',
+    () async {
+      await cubit.start();
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, {
+        SaleField.customerName: FieldError.required,
+        SaleField.lines: FieldError.required,
+      });
+      verifyNever(() => repository.add(any()));
+    },
+  );
+
+  test('typing the name or adding a line clears its error', () async {
+    await cubit.start();
+    await cubit.submit();
+
+    typeName('م');
+    cubit.addLine(sampleLine(product: mobil));
+
+    expect(cubit.state.errors, isEmpty);
+  });
+
+  test(
+    'a deferred sale needs a plate and pays less than the total now',
+    () async {
+      await cubit.start();
+      typeName('محمد فتحي');
+      cubit
+        ..addLine(sampleLine(product: mobil))
+        ..paymentChanged(true);
+
+      await cubit.submit();
+      expect(cubit.state.errors, {SaleField.plate: FieldError.required});
+
+      cubit
+        ..fieldChanged(SaleField.plate, 'ن ص ق 7310')
+        ..fieldChanged(SaleField.paidNow, '1,900');
+      await cubit.submit();
+      expect(cubit.state.errors, {SaleField.paidNow: FieldError.tooLarge});
+
+      cubit.fieldChanged(SaleField.paidNow, '-5');
+      await cubit.submit();
+      expect(cubit.state.errors, {SaleField.paidNow: FieldError.invalidNumber});
+
+      verifyNever(() => repository.add(any()));
+    },
+  );
+
+  test(
+    'a cash sale sends no phone, plate or payment, whatever was typed',
+    () async {
+      when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
+      await cubit.start();
+      final line = sampleLine(product: mobil);
+      typeName('  كريم مصطفى ');
+      cubit
+        ..addLine(line)
+        ..paymentChanged(true)
+        ..fieldChanged(SaleField.phone, '01000000000')
+        ..fieldChanged(SaleField.paidNow, '5000');
+      await cubit.submit();
+
+      cubit.paymentChanged(false);
+      expect(cubit.state.errors, isEmpty);
+
+      await cubit.submit();
+      await settle();
+
+      verify(
+        () => repository.add(
+          SaleDraft(
+            customerName: 'كريم مصطفى',
+            isDebt: false,
+            paidNow: Money.zero,
+            lines: [line],
+          ),
+        ),
+      ).called(1);
+      expect(
+        statuses,
+        containsAllInOrder([NewSaleStatus.inProgress, NewSaleStatus.saved]),
+      );
+    },
+  );
+
+  test(
+    'a deferred sale sends the customer, the phone, the plate and the payment',
+    () async {
+      when(
+        () => repository.add(any()),
+      ).thenAnswer((_) async => const Right(1065));
+      await cubit.start();
+      final line = sampleLine(product: mobil);
+      typeName('محمد فتحي');
+      cubit
+        ..addLine(line)
+        ..paymentChanged(true)
+        ..fieldChanged(SaleField.plate, ' ن ص ق 7310 ')
+        ..fieldChanged(SaleField.paidNow, '1,000');
+
+      await cubit.submit();
+
+      verify(
+        () => repository.add(
+          SaleDraft(
+            customerId: 1,
+            customerName: 'محمد فتحي',
+            phone: '01012345678',
+            isDebt: true,
+            plate: 'ن ص ق 7310',
+            paidNow: const Money.pounds(1000),
+            lines: [line],
+          ),
+        ),
+      ).called(1);
+      expect(cubit.state.status, NewSaleStatus.saved);
+    },
+  );
+
+  test(
+    'a deferred sale with nothing paid and no phone sends zero and no phone',
+    () async {
+      when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
+      await cubit.start();
+      final line = sampleLine(product: mobil);
+      typeName('كريم مصطفى');
+      cubit
+        ..addLine(line)
+        ..paymentChanged(true)
+        ..fieldChanged(SaleField.plate, 'ن ص ق 7310');
+
+      await cubit.submit();
+
+      verify(
+        () => repository.add(
+          SaleDraft(
+            customerName: 'كريم مصطفى',
+            isDebt: true,
+            plate: 'ن ص ق 7310',
+            paidNow: Money.zero,
+            lines: [line],
+          ),
+        ),
+      ).called(1);
+    },
+  );
+
+  test(
+    'frame 03 adds up: 3,090, 3,190 at list prices, 100 saved, 2,090 left',
+    () async {
+      await cubit.start();
+      cubit
+        ..addLine(
+          sampleLine(product: mobil, unitPrice: const Money.pounds(900)),
+        )
+        ..addLine(
+          sampleLine(
+            product: castrol,
+            unit: LineUnit.liter,
+            qty: 6000,
+            listPrice: const Money.pounds(215),
+          ),
+        )
+        ..confirmShortage()
+        ..paymentChanged(true)
+        ..fieldChanged(SaleField.paidNow, '1,000');
+
+      final state = cubit.state;
+      expect(
+        (
+          state.total,
+          state.listTotal,
+          state.saving,
+          state.paidNow,
+          state.remaining,
+        ),
+        (
+          const Money.pounds(3090),
+          const Money.pounds(3190),
+          const Money.pounds(100),
+          const Money.pounds(1000),
+          const Money.pounds(2090),
+        ),
+      );
+      expect(state.shortageAt(0), isNull);
+      expect(
+        state.shortageAt(1),
+        isA<Shortage>().having(
+          (shortage) =>
+              (shortage.requested, shortage.available, shortage.after),
+          'requested, available, after',
+          (6000, 4000, -2000),
+        ),
+      );
+    },
+  );
+
+  test(
+    '3 L from 12 jerrycans and 2.5 L loose opens one and is no shortage',
+    () async {
+      await cubit.start();
+      final line = sampleLine(product: mobil, unit: LineUnit.liter, qty: 3000);
+
+      cubit.addLine(line);
+
+      expect(cubit.state.lines, [line]);
+      expect(cubit.state.status, NewSaleStatus.editing);
+      expect(cubit.state.pending, isNull);
+      expect(cubit.state.shortageAt(0), isNull);
+    },
+  );
+
+  test('a line beyond the stock waits, and a confirmation adds it', () async {
+    await cubit.start();
+
+    cubit.addLine(short);
+
+    expect(cubit.state.status, NewSaleStatus.confirmShortage);
+    expect(cubit.state.pending, short);
+    expect(cubit.state.pendingIndex, isNull);
+    expect(cubit.state.pendingShortage?.after, -2000);
+    expect(cubit.state.lines, isEmpty);
+
+    cubit.confirmShortage();
+
+    expect(cubit.state.lines, [short]);
+    expect(cubit.state.status, NewSaleStatus.editing);
+    expect(cubit.state.pending, isNull);
+    expect(cubit.state.shortageAt(0), isNotNull);
+  });
+
+  test('a cancelled shortage fires again for the same line', () async {
+    await cubit.start();
+
+    cubit
+      ..addLine(short)
+      ..cancelShortage();
+
+    expect(cubit.state.status, NewSaleStatus.editing);
+    expect(cubit.state.pending, isNull);
+    expect(cubit.state.lines, isEmpty);
+
+    cubit.addLine(short);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(
+      statuses.where((status) => status == NewSaleStatus.confirmShortage),
+      hasLength(2),
+    );
+  });
+
+  test('an edit is checked against the lines before it only', () async {
+    await cubit.start();
+    cubit
+      ..addLine(sampleLine(product: mobil, qty: 10))
+      ..addLine(sampleLine(product: mobil))
+      ..updateLine(0, sampleLine(product: mobil, qty: 11));
+
+    expect(cubit.state.status, NewSaleStatus.editing);
+    expect(cubit.state.lines.first, sampleLine(product: mobil, qty: 11));
+    expect(cubit.state.shortageAt(1), isNotNull);
+
+    final more = sampleLine(product: mobil, qty: 3);
+    cubit.updateLine(1, more);
+
+    expect(cubit.state.status, NewSaleStatus.confirmShortage);
+    expect((cubit.state.pending, cubit.state.pendingIndex), (more, 1));
+    expect(cubit.state.lines[1], sampleLine(product: mobil));
+
+    cubit.confirmShortage();
+
+    expect(cubit.state.lines, [sampleLine(product: mobil, qty: 11), more]);
+    expect(cubit.state.pendingIndex, isNull);
+  });
+
+  test('removing a line drops just that one', () async {
+    await cubit.start();
+    final litres = sampleLine(product: mobil, unit: LineUnit.liter, qty: 1000);
+
+    cubit
+      ..addLine(sampleLine(product: mobil))
+      ..addLine(litres)
+      ..removeLine(0);
+
+    expect(cubit.state.lines, [litres]);
+  });
+
+  test('a second tap while saving, or after, saves one sale', () async {
+    final saving = Completer<Either<Failure, int>>();
+    when(() => repository.add(any())).thenAnswer((_) => saving.future);
+    await cubit.start();
+    typeName('محمد فتحي');
+    cubit.addLine(sampleLine(product: mobil));
+
+    final first = cubit.submit();
+    await cubit.submit();
+    saving.complete(const Right(1));
+    await first;
+    await cubit.submit();
+    await settle();
+
+    verify(() => repository.add(any())).called(1);
+    expect(
+      statuses,
+      containsAllInOrder([NewSaleStatus.inProgress, NewSaleStatus.saved]),
+    );
+  });
+
+  test(
+    'a failed save keeps the input, and a second failure fires again',
+    () async {
+      when(
+        () => repository.add(any()),
+      ).thenAnswer((_) async => const Left(DatabaseFailure('x')));
+      await cubit.start();
+      final line = sampleLine(product: mobil);
+      typeName('محمد فتحي');
+      cubit.addLine(line);
+
+      await cubit.submit();
+      await cubit.submit();
+      await settle();
+
+      expect(
+        statuses.where((status) => status == NewSaleStatus.failed),
+        hasLength(2),
+      );
+      expect(cubit.state.failure, isA<DatabaseFailure>());
+      expect(cubit.state.text(SaleField.customerName), 'محمد فتحي');
+      expect(cubit.state.lines, [line]);
+    },
+  );
+}
