@@ -10,6 +10,7 @@ import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/sales/model/customer.dart';
 import 'package:oil/features/sales/model/expense.dart';
 import 'package:oil/features/sales/model/expense_draft.dart';
+import 'package:oil/features/sales/model/invoice.dart';
 import 'package:oil/features/sales/model/sale_summary.dart';
 import 'package:sqlite3/common.dart' show SqliteException;
 
@@ -155,5 +156,16 @@ void main() {
 
     expect(await repository.updateExpense(4, _expenseDraft), _failed<Unit>());
     expect(await repository.deleteExpense(4), _failed<Unit>());
+  });
+
+  test('getInvoice returns the invoice or a failure', () async {
+    final invoice = sampleInvoice();
+    when(() => source.getInvoice(1065)).thenAnswer((_) async => invoice);
+
+    expect(await repository.getInvoice(1065), Right<Failure, Invoice>(invoice));
+
+    when(() => source.getInvoice(1065)).thenThrow(_sqlite);
+
+    expect(await repository.getInvoice(1065), _failed<Invoice>());
   });
 }

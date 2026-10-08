@@ -4,6 +4,7 @@ import 'package:oil/features/products/model/product.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/sales/model/customer.dart';
 import 'package:oil/features/sales/model/expense.dart';
+import 'package:oil/features/sales/model/invoice.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
 import 'package:oil/features/sales/model/sale_draft.dart';
 import 'package:oil/features/sales/model/sale_line.dart';
@@ -84,6 +85,56 @@ Expense sampleExpense({
   spentAt: spentAt ?? DateTime(2026, 9, 25, 11, 20),
   amount: amount,
   title: title,
+);
+
+InvoiceLine sampleInvoiceLine({
+  String? name = 'Mobil Super 5W-30',
+  String brand = 'Mobil',
+  String grade = '5W-30',
+  int sizeMl = 4000,
+  LineUnit unit = LineUnit.whole,
+  int qty = 2,
+  Money unitPrice = const Money.pounds(900),
+}) => InvoiceLine(
+  name: name,
+  brand: brand,
+  grade: grade,
+  sizeMl: sizeMl,
+  unit: unit,
+  qty: qty,
+  unitPrice: unitPrice,
+);
+
+Invoice sampleInvoice({
+  int id = 1065,
+  DateTime? createdAt,
+  String customerName = 'محمد فتحي',
+  String? plate = 'ن ص ق 7310',
+  bool isDebt = true,
+  Money total = const Money.pounds(3090),
+  Money paid = const Money.pounds(1000),
+  List<InvoiceLine>? lines,
+}) => Invoice(
+  id: id,
+  createdAt: createdAt ?? DateTime(2026, 9, 25, 15, 40),
+  customerName: customerName,
+  plate: plate,
+  isDebt: isDebt,
+  total: total,
+  paid: paid,
+  lines:
+      lines ??
+      [
+        sampleInvoiceLine(),
+        sampleInvoiceLine(
+          name: null,
+          brand: 'Castrol',
+          grade: 'GTX 20W-50',
+          unit: LineUnit.liter,
+          qty: 6000,
+          unitPrice: const Money.pounds(215),
+        ),
+      ],
 );
 
 class MockSalesRepository extends Mock implements SalesRepository {}
