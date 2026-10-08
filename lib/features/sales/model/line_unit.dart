@@ -1,0 +1,1 @@
+enum LineUnit { whole, liter }
