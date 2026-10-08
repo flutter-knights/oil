@@ -14,6 +14,7 @@ import '../../../support/sales.dart';
 
 final _today = DateTime(2026, 9, 25);
 final _yesterday = DateTime(2026, 9, 24);
+final _tomorrow = DateTime(2026, 9, 26);
 
 final _partial = sampleSummary(
   isDebt: true,
@@ -47,6 +48,7 @@ void main() {
   sales;
   late Map<DateTime, StreamController<Either<Failure, List<Expense>>>> expenses;
   late List<StreamController<Object>> opened;
+  late DateTime clock;
   late SalesCubit cubit;
   late List<SalesState> states;
 
@@ -67,10 +69,8 @@ void main() {
       opened.add(controller);
       return controller.stream;
     });
-    cubit = SalesCubit(
-      repository: repository,
-      now: () => DateTime(2026, 9, 25, 15, 40),
-    );
+    clock = DateTime(2026, 9, 25, 15, 40);
+    cubit = SalesCubit(repository: repository, now: () => clock);
     states = [];
     cubit.stream.listen(states.add);
   });
@@ -204,6 +204,67 @@ void main() {
       verify(() => repository.watchDay(_today)).called(1);
     },
   );
+
+  test('refreshing after midnight moves today to the new day', () async {
+    cubit.watch();
+    await deliver(_today, [_partial], [_tea]);
+    final todaySales = sales[_today]!;
+    final todayExpenses = expenses[_today]!;
+
+    clock = DateTime(2026, 9, 26, 7, 30);
+    cubit.refreshDay();
+
+    expect(cubit.state, SalesLoading(day: _tomorrow, today: _tomorrow));
+    verify(() => repository.watchDay(_tomorrow)).called(1);
+    verify(() => repository.watchExpenses(_tomorrow)).called(1);
+    expect(todaySales.hasListener, isFalse);
+    expect(todayExpenses.hasListener, isFalse);
+  });
+
+  test(
+    'refreshing after midnight keeps an earlier day and updates today',
+    () async {
+      cubit.watch();
+      cubit.previousDay();
+      await deliver(_yesterday, [_cash], const []);
+
+      clock = DateTime(2026, 9, 26, 7, 30);
+      cubit.refreshDay();
+
+      expect(cubit.state, SalesLoading(day: _yesterday, today: _tomorrow));
+      verify(() => repository.watchDay(_yesterday)).called(2);
+      verify(() => repository.watchExpenses(_yesterday)).called(2);
+    },
+  );
+
+  test('refreshing on the same day changes nothing', () async {
+    cubit.watch();
+    await deliver(_today, [_partial], [_tea]);
+    final before = cubit.state;
+    final emitted = states.length;
+    verify(() => repository.watchDay(_today)).called(1);
+    verify(() => repository.watchExpenses(_today)).called(1);
+
+    clock = DateTime(2026, 9, 25, 23, 59);
+    cubit.refreshDay();
+
+    expect(cubit.state, before);
+    expect(states, hasLength(emitted));
+    verifyNever(() => repository.watchDay(any()));
+    verifyNever(() => repository.watchExpenses(any()));
+  });
+
+  test('the next day after midnight moves to the new today', () async {
+    cubit.watch();
+    await deliver(_today, [_partial], [_tea]);
+
+    clock = DateTime(2026, 9, 26, 0, 5);
+    cubit.nextDay();
+
+    expect(cubit.state, SalesLoading(day: _tomorrow, today: _tomorrow));
+    verify(() => repository.watchDay(_tomorrow)).called(1);
+    verify(() => repository.watchExpenses(_tomorrow)).called(1);
+  });
 
   test(
     'search folds the name and matches the invoice number and the plate',

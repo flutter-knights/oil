@@ -28,6 +28,7 @@ class _FakeSalesCubit extends Cubit<SalesState> implements SalesCubit {
   _FakeSalesCubit(super.initialState);
 
   final calls = <String>[];
+  SalesState? refreshed;
 
   @override
   SalesRepository get repository => throw UnimplementedError();
@@ -46,6 +47,13 @@ class _FakeSalesCubit extends Cubit<SalesState> implements SalesCubit {
 
   @override
   void search(String query) => calls.add('search $query');
+
+  @override
+  void refreshDay() {
+    calls.add('refresh');
+    final next = refreshed;
+    if (next != null) emit(next);
+  }
 }
 
 final _today = DateTime(2026, 9, 25);
@@ -82,6 +90,7 @@ final _freight = sampleExpense(
 
 SalesLoaded _loaded({
   DateTime? day,
+  DateTime? today,
   List<SaleSummary>? sales,
   List<SaleSummary>? matches,
   List<Expense>? expenses,
@@ -90,7 +99,7 @@ SalesLoaded _loaded({
   final all = sales ?? [_partial, _cash, _nile];
   return SalesLoaded(
     day: day ?? _today,
-    today: _today,
+    today: today ?? _today,
     sales: all,
     matches: matches ?? all,
     expenses: expenses ?? [_tea, _freight],
@@ -272,6 +281,35 @@ void main() {
     ).called(1);
     expect(find.text('اتسجل المصروف'), findsOneWidget);
     await settleSnackBar(tester);
+  });
+
+  testWidgets('«+ مصروف» moves a stale today to the new day before the sheet', (
+    tester,
+  ) async {
+    final cubit = await pump(
+      tester,
+      _loaded(day: _yesterday, today: _yesterday),
+    );
+    cubit.refreshed = _loaded();
+
+    await tester.tap(find.widgetWithText(CustomElevatedButton, 'مصروف'));
+    await tester.pumpAndSettle();
+
+    expect(cubit.calls, ['refresh']);
+    expect(
+      find.text('الجمعة 25 سبتمبر 2026 · بيتسجل على اليوم المعروض'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('coming back to the app refreshes the day', (tester) async {
+    final cubit = await pump(tester, _loaded());
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    expect(cubit.calls, isEmpty);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    expect(cubit.calls, ['refresh']);
   });
 
   testWidgets('an expense row opens it for editing, and «حذف» deletes it', (

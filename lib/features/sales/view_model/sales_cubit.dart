@@ -32,8 +32,14 @@ class SalesCubit extends Cubit<SalesState> {
   void previousDay() => _show(_shift(state.day, -1));
 
   void nextDay() {
-    if (!state.day.isBefore(state.today)) return;
+    if (!state.day.isBefore(_today())) return;
     _show(_shift(state.day, 1));
+  }
+
+  void refreshDay() {
+    final today = _today();
+    if (today == state.today) return;
+    _show(state.day == state.today ? today : state.day);
   }
 
   void search(String query) {
@@ -44,7 +50,7 @@ class SalesCubit extends Cubit<SalesState> {
   void _show(DateTime day) {
     _sales = null;
     _expenses = null;
-    final loading = SalesLoading(day: day, today: state.today);
+    final loading = SalesLoading(day: day, today: _today());
     if (state != loading) emit(loading);
     final previousSales = _salesSubscription;
     final previousExpenses = _expensesSubscription;
@@ -99,6 +105,11 @@ class SalesCubit extends Cubit<SalesState> {
     '${sale.id}',
     ?sale.plate,
   ].any((field) => SearchText.fold(field).contains(query));
+
+  DateTime _today() {
+    final clock = now();
+    return DateTime(clock.year, clock.month, clock.day);
+  }
 
   DateTime _shift(DateTime day, int days) =>
       DateTime(day.year, day.month, day.day + days);

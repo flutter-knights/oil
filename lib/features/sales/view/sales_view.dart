@@ -29,8 +29,29 @@ import 'widgets/expense_sheet.dart';
 import 'widgets/expense_tile.dart';
 import 'widgets/sale_tile.dart';
 
-class SalesView extends StatelessWidget {
+class SalesView extends StatefulWidget {
   const SalesView({super.key});
+
+  @override
+  State<SalesView> createState() => _SalesViewState();
+}
+
+class _SalesViewState extends State<SalesView> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => context.read<SalesCubit>().refreshDay(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +68,10 @@ class SalesView extends StatelessWidget {
               variant: ButtonVariant.ghost,
               size: ButtonSize.compact,
               icon: AppIcons.add,
-              onPressed: () => _openExpense(context),
+              onPressed: () {
+                cubit.refreshDay();
+                _openExpense(context);
+              },
               child: Text(l10n.expenseAction),
             ),
             CustomElevatedButton(
