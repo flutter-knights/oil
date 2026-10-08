@@ -43,6 +43,16 @@ View  ←→  ViewModel (Cubit)  →  Repository  →  LocalDataSource   →  Ap
 Dependencies point one direction only: `view → view_model → data → model`. Nothing below
 ever imports something above it.
 
+## Imports across features
+
+A feature may import another feature's `model/`, its repository and its view text helpers
+(`view/widgets/<name>_text.dart`), never its screens, sheets or ViewModels, and only one way:
+sales imports products, products never imports sales. `NewSaleCubit` takes `ProductsRepository`
+and reads `getAll()`; the sales views use `Product`, `SaleMode` and `ProductText` (`sizedTitle`,
+`countsBottles`, `stockLine`), so no product wording is copied into sales. Wording a second feature
+needs goes into the owner's text helper. The layer rules still hold across the line: a sales view
+never imports `ProductsRepository`.
+
 ## Concrete classes, not interface + Impl
 
 Repositories and data sources are **concrete**. Do not create a
@@ -61,8 +71,11 @@ code generation.
   inside a ViewModel or a widget's `build()` — resolve at the `BlocProvider` boundary.
 - App-scoped Cubits shared above the router (`LocaleCubit`, later `BackupCubit`) are
   `registerLazySingleton` and provided once in `OilApp` with `BlocProvider.value`.
-- Route builders and shell branch builders are the `BlocProvider` boundary where `sl<T>()` may
-  be called.
+- Route builders, shell branch builders and sheet launchers are the `BlocProvider` boundary where
+  `sl<T>()` may be called. A sheet launcher (`showExpenseSheet`, `showSaleLineSheet`) creates its
+  sheet's Cubit from `sl` in a `BlocProvider` and returns what the sheet pops with; the caller acts
+  on that result. Its test registers the factory itself (`sl.registerFactory`) or calls
+  `initTestDependencies()`.
 
 ## Naming conventions
 
@@ -74,6 +87,7 @@ code generation.
 | Data source | `<Feature>LocalDataSource` (later `…RemoteDataSource`) | `ProductsLocalDataSource` |
 | Model | plain noun, no suffix | `Well`, `WellReading` |
 | View | noun + `View` | `WellsView`, `WellDetailsView` |
+| Sheet launcher | `show` + noun + `Sheet`, returns the outcome | `showExpenseSheet`, `showSaleLineSheet` |
 
 Models carry no `Model` suffix — there is no entity to disambiguate them from.
 

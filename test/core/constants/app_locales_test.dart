@@ -4,10 +4,7 @@ import 'package:oil/l10n/gen/app_localizations.dart';
 
 void main() {
   test('does not drift from the generated localizations', () {
-    expect(
-      AppLocales.all.toSet(),
-      AppLocalizations.supportedLocales.toSet(),
-    );
+    expect(AppLocales.all.toSet(), AppLocalizations.supportedLocales.toSet());
   });
 
   test('Arabic is first and is the fallback', () {
