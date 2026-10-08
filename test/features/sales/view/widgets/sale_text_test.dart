@@ -1,10 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/sales/model/line_unit.dart';
+import 'package:oil/features/sales/model/stock.dart';
 import 'package:oil/features/sales/view/widgets/sale_text.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
 
+import '../../../../support/products.dart';
 import '../../../../support/sales.dart';
 
 void main() {
@@ -69,5 +73,119 @@ void main() {
     expect(lines(11), '11 صنف');
     expect(sampleSummary(lineCount: 1).linesLabel(en), '1 item');
     expect(sampleSummary().linesLabel(en), '2 items');
+  });
+
+  group('SaleLineText', () {
+    final ar = lookupAppLocalizations(AppLocales.arabic);
+    final en = lookupAppLocalizations(AppLocales.english);
+
+    test('a container line keeps its digit before the price', () {
+      final line = sampleLine(unitPrice: const Money.pounds(900));
+
+      expect(line.quantityText(ar), '2 جركن × 900');
+      expect(line.quantityText(en), '2 jerrycans × 900');
+      expect(sampleLine(qty: 1).quantityText(ar), '1 جركن × 950');
+      expect(sampleLine(qty: 3).quantityText(ar), '3 جراكن × 950');
+    });
+
+    test('a product of 1 L or less counts bottles', () {
+      final line = sampleLine(
+        product: sampleProduct(sizeMl: 1000),
+        unitPrice: const Money.pounds(120),
+      );
+
+      expect(line.quantityText(ar), '2 عبوة × 120');
+      expect(line.quantityText(en), '2 bottles × 120');
+    });
+
+    test('a litre line reads in loose litres', () {
+      final line = sampleLine(
+        unit: LineUnit.liter,
+        qty: 6000,
+        listPrice: const Money.pounds(215),
+      );
+
+      expect(line.quantityText(ar), '6 لتر سايب × 215');
+      expect(line.quantityText(en), '6 L loose × 215');
+    });
+  });
+
+  group('shortage texts', () {
+    final ar = lookupAppLocalizations(AppLocales.arabic);
+    final en = lookupAppLocalizations(AppLocales.english);
+
+    test('6 L of Castrol against 4 L loose reads as frame 03 draws it', () {
+      final castrol = sampleProduct(
+        id: 2,
+        brand: 'Castrol',
+        grade: '20W-50',
+        sealedQty: 0,
+        looseMl: 4000,
+      );
+      final shortage = shortageFor(
+        sampleLine(
+          product: castrol,
+          unit: LineUnit.liter,
+          qty: 6000,
+          listPrice: const Money.pounds(215),
+        ),
+        const [],
+      )!;
+
+      expect(
+        shortageNote(ar, shortage),
+        'المتاح 4 لتر بس · بعد البيع هيبقى سالب 2 لتر',
+      );
+      expect(
+        shortageNote(en, shortage),
+        'Only 4 L available · minus 2 L after the sale',
+      );
+      expect(shortageAmount(ar, shortage, shortage.requested), '6 لتر');
+    });
+
+    test('a container line counts containers', () {
+      final shortage = shortageFor(
+        sampleLine(product: sampleProduct(sealedQty: 1), qty: 3),
+        const [],
+      )!;
+
+      expect(
+        shortageNote(ar, shortage),
+        'المتاح جركن واحد بس · بعد البيع هيبقى سالب جركنين',
+      );
+      expect(shortageAmount(ar, shortage, shortage.requested), '3 جراكن');
+    });
+
+    test('half litres keep their fraction', () {
+      final shortage = shortageFor(
+        sampleLine(
+          product: sampleProduct(sealedQty: 0),
+          unit: LineUnit.liter,
+          qty: 4000,
+        ),
+        const [],
+      )!;
+
+      expect(
+        shortageNote(ar, shortage),
+        'المتاح 2.5 لتر بس · بعد البيع هيبقى سالب 1.5 لتر',
+      );
+    });
+
+    test('a stock already below zero reads as a negative available', () {
+      final shortage = shortageFor(
+        sampleLine(
+          product: sampleProduct(sealedQty: 0, looseMl: -2000),
+          unit: LineUnit.liter,
+          qty: 1000,
+        ),
+        const [],
+      )!;
+
+      expect(
+        shortageNote(ar, shortage),
+        'المتاح سالب 2 لتر بس · بعد البيع هيبقى سالب 3 لتر',
+      );
+    });
   });
 }

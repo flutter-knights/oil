@@ -399,4 +399,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expenseDeleted => 'Expense deleted';
+
+  @override
+  String saleLineJerrycans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jerrycans',
+      one: '1 jerrycan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String saleLineBottles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bottles',
+      one: '1 bottle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String saleLineTimesPrice(String quantity, String price) {
+    return '$quantity × $price';
+  }
+
+  @override
+  String saleLineDiscount(String amount) {
+    return '$amount off';
+  }
+
+  @override
+  String saleLinePriceWas(String price) {
+    return 'was $price';
+  }
+
+  @override
+  String get saleLineEdit => 'Edit item';
+
+  @override
+  String shortageLitres(String litres) {
+    return '$litres L';
+  }
+
+  @override
+  String shortageNote(String available, String after) {
+    return 'Only $available available · $after after the sale';
+  }
+
+  @override
+  String get shortageTitle => 'Not enough stock';
+
+  @override
+  String get shortageRequested => 'Requested';
+
+  @override
+  String get shortageAvailable => 'Available';
+
+  @override
+  String get shortageAfter => 'After the sale';
+
+  @override
+  String get shortageBody =>
+      'The item is added anyway and shows under “Running low” marked “negative” until you recount or add stock.';
+
+  @override
+  String get shortageAddAnyway => 'Add anyway';
+
+  @override
+  String get shortageEditQuantity => 'Change quantity';
 }

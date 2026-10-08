@@ -745,6 +745,96 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اتمسح المصروف'**
   String get expenseDeleted;
+
+  /// Containers over 1 L on a sale line, before «× price»; the digit always stays
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{0 جركن} =1{1 جركن} =2{2 جركن} few{{count} جراكن} many{{count} جركن} other{{count} جركن}}'**
+  String saleLineJerrycans(int count);
+
+  /// Bottles of 1 L or less on a sale line, before «× price»; the digit always stays
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{0 عبوة} =1{1 عبوة} =2{2 عبوة} few{{count} عبوات} many{{count} عبوة} other{{count} عبوة}}'**
+  String saleLineBottles(int count);
+
+  /// A sale line's quantity times its agreed unit price
+  ///
+  /// In ar, this message translates to:
+  /// **'{quantity} × {price}'**
+  String saleLineTimesPrice(String quantity, String price);
+
+  /// Badge on a sale line priced below its list price; the discount per unit
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم {amount}'**
+  String saleLineDiscount(String amount);
+
+  /// How a screen reader speaks a struck-through list price
+  ///
+  /// In ar, this message translates to:
+  /// **'كان {price}'**
+  String saleLinePriceWas(String price);
+
+  /// Pencil tooltip on a sale line, and the title of the add-item sheet in edit mode
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الصنف'**
+  String get saleLineEdit;
+
+  /// An amount of oil in litres on the stock-shortage sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'{litres} لتر'**
+  String shortageLitres(String litres);
+
+  /// Red note on a sale line the stock does not cover
+  ///
+  /// In ar, this message translates to:
+  /// **'المتاح {available} بس · بعد البيع هيبقى {after}'**
+  String shortageNote(String available, String after);
+
+  /// Title of the stock-shortage sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزون مش كفاية'**
+  String get shortageTitle;
+
+  /// Shortage sheet tile: the quantity on the line
+  ///
+  /// In ar, this message translates to:
+  /// **'المطلوب'**
+  String get shortageRequested;
+
+  /// Shortage sheet tile: the stock left before this line
+  ///
+  /// In ar, this message translates to:
+  /// **'المتاح'**
+  String get shortageAvailable;
+
+  /// Shortage sheet tile: the stock this line leaves
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد البيع'**
+  String get shortageAfter;
+
+  /// What adding a line beyond the stock does
+  ///
+  /// In ar, this message translates to:
+  /// **'الصنف هيتضاف عادي، وهيظهر في «قرب يخلص» بعلامة «بالسالب» لحد ما تراجع العدّ أو تزوّد المخزون.'**
+  String get shortageBody;
+
+  /// Adds the line although the stock does not cover it
+  ///
+  /// In ar, this message translates to:
+  /// **'أضِف برضه'**
+  String get shortageAddAnyway;
+
+  /// Goes back to the add-item sheet to change the line
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّل الكمية'**
+  String get shortageEditQuantity;
 }
 
 class _AppLocalizationsDelegate

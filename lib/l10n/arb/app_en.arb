@@ -107,5 +107,20 @@
   "dayExpensesHeader": "Day's expenses · {count}",
   "total": "Total",
   "expenseSaved": "Expense recorded",
-  "expenseDeleted": "Expense deleted"
+  "expenseDeleted": "Expense deleted",
+  "saleLineJerrycans": "{count, plural, =1{1 jerrycan} other{{count} jerrycans}}",
+  "saleLineBottles": "{count, plural, =1{1 bottle} other{{count} bottles}}",
+  "saleLineTimesPrice": "{quantity} × {price}",
+  "saleLineDiscount": "{amount} off",
+  "saleLinePriceWas": "was {price}",
+  "saleLineEdit": "Edit item",
+  "shortageLitres": "{litres} L",
+  "shortageNote": "Only {available} available · {after} after the sale",
+  "shortageTitle": "Not enough stock",
+  "shortageRequested": "Requested",
+  "shortageAvailable": "Available",
+  "shortageAfter": "After the sale",
+  "shortageBody": "The item is added anyway and shows under “Running low” marked “negative” until you recount or add stock.",
+  "shortageAddAnyway": "Add anyway",
+  "shortageEditQuantity": "Change quantity"
 }

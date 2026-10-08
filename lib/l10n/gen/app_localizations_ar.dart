@@ -413,4 +413,84 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get expenseDeleted => 'اتمسح المصروف';
+
+  @override
+  String saleLineJerrycans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جركن',
+      many: '$count جركن',
+      few: '$count جراكن',
+      two: '2 جركن',
+      one: '1 جركن',
+      zero: '0 جركن',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String saleLineBottles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عبوة',
+      many: '$count عبوة',
+      few: '$count عبوات',
+      two: '2 عبوة',
+      one: '1 عبوة',
+      zero: '0 عبوة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String saleLineTimesPrice(String quantity, String price) {
+    return '$quantity × $price';
+  }
+
+  @override
+  String saleLineDiscount(String amount) {
+    return 'خصم $amount';
+  }
+
+  @override
+  String saleLinePriceWas(String price) {
+    return 'كان $price';
+  }
+
+  @override
+  String get saleLineEdit => 'تعديل الصنف';
+
+  @override
+  String shortageLitres(String litres) {
+    return '$litres لتر';
+  }
+
+  @override
+  String shortageNote(String available, String after) {
+    return 'المتاح $available بس · بعد البيع هيبقى $after';
+  }
+
+  @override
+  String get shortageTitle => 'المخزون مش كفاية';
+
+  @override
+  String get shortageRequested => 'المطلوب';
+
+  @override
+  String get shortageAvailable => 'المتاح';
+
+  @override
+  String get shortageAfter => 'بعد البيع';
+
+  @override
+  String get shortageBody =>
+      'الصنف هيتضاف عادي، وهيظهر في «قرب يخلص» بعلامة «بالسالب» لحد ما تراجع العدّ أو تزوّد المخزون.';
+
+  @override
+  String get shortageAddAnyway => 'أضِف برضه';
+
+  @override
+  String get shortageEditQuantity => 'عدّل الكمية';
 }
