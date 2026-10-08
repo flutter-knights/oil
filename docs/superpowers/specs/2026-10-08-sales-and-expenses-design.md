@@ -197,7 +197,8 @@ Each gets its `widgets.md` line, a gallery entry and a test.
     negative «المتاح».
 - **`data/sales_local_data_source.dart`** — `SalesLocalDataSource({required this.db})`:
   - `watchDay(DateTime day)` — the day's sales, newest first (`created_at DESC, id DESC`), each with
-    its customer name, paid (Σ allocations) and line count, in one query.
+    its customer name, paid (Σ allocations) and line count, in one query with correlated subqueries
+    (a join across lines and allocations would multiply rows).
   - `watchExpenses(DateTime day)` — oldest first (`spent_at, id`).
   - `getCustomers()` — by name.
   - `recentExpenseTitles()` — the four most recent distinct non-empty titles.
@@ -387,7 +388,7 @@ Test paths mirror `lib/`. `test/support/sales.dart` holds sample models and the 
 | `test/core/database/app_database_test.dart` | foreign keys reject an unknown customer or product; the CHECKs reject a آجل sale without a plate, a non-positive amount or quantity, an unknown unit or source |
 | `test/features/sales/model/stock_test.dart` | containers; loose only; opening one and several containers; nothing sealed, so loose goes negative; containers going negative; `shortageFor` over earlier lines |
 | `test/features/products/view/widgets/product_text_test.dart` (extended) | `sizedTitle` carries the size for a named and an unnamed product; `stockLine` over a given stock |
-| `test/features/sales/data/sales_local_data_source_test.dart` | against an in-memory database: a sale writes every table and the stock; a draft without `customerId` inserts the customer, one with it reuses that row and saves a آجل sale's non-empty phone; payment rows only for a part-paid آجل sale; a forced failure rolls back (no sale, stock unchanged); `watchDay` keeps to the day's bounds (rows inserted with set times), orders newest first and computes paid, remaining and line count; it emits after a sale; expenses add, update, delete, `watchExpenses` and the recent titles |
+| `test/features/sales/data/sales_local_data_source_test.dart` | against an in-memory database: a sale writes every table and the stock; a draft without `customerId` inserts the customer, one with it reuses that row and saves a آجل sale's non-empty phone; payment rows only for a part-paid آجل sale; a forced failure rolls back (no sale, stock unchanged); `watchDay` keeps to the day's bounds (rows inserted with set times), orders newest first and computes paid, remaining and line count on a sale with two lines and a partial payment; it emits after a sale; expenses add, update, delete, `watchExpenses` and the recent titles |
 | `test/features/sales/data/sales_repository_test.dart` | mocked data source: `Right` and `Left` for each method; the streams through `guardStream` |
 | `test/features/sales/view_model/*_cubit_test.dart` | `SalesCubit`: Loading → Loaded once both streams deliver, day swap cancels the old subscriptions, search, metrics over the whole day, `close()`; `NewSaleCubit`: load failure, customer match, a matched phone cleared when the match is lost, validation, totals, shortage confirm and cancel firing twice, save → `inProgress` then `saved`, a double tap saves once, a failure keeps the input; `SaleLineCubit`: unit and price defaults, discount, edit and remove; `ExpenseCubit`: add, edit, delete, validation, the shown day's time |
 | `test/features/sales/view/*_test.dart` | fake Cubits; ar and en; 320 wide at 1.3× text in the densest state (a partial invoice, expenses, the آجل panel with errors, a shortage card); the sheets' results; 03c's buttons |
@@ -402,7 +403,7 @@ added, edited and deleted, with the Products tab showing the new stock.
 ## Risks
 
 - **Size:** about two to two and a half times #6. If the plan runs long, ask before dropping anything;
-  the order is 02b and its parts of 02, then grouping while typing, then one-line `MetricTile` money.
+  the order is grouping while typing, then one-line `MetricTile` money, then 02b and its parts of 02.
 - **The first transaction and foreign keys.** On a device a failed write arrives as
   `DriftRemoteException`, and `guard()`'s bare `catch` makes it `UnknownFailure`, so a failed sale shows
   «حصلت مشكلة، حاول تاني». The rollback test is what proves nothing partial stays behind.
