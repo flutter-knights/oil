@@ -45,6 +45,8 @@
   "@fieldRequired": { "description": "Error under an empty required field, also spoken after a required label" },
   "fieldInvalidNumber": "رقم مش صحيح",
   "@fieldInvalidNumber": { "description": "Error under a numeric field that does not hold a number" },
+  "fieldTooLarge": "لازم يكون أقل من الإجمالي",
+  "@fieldTooLarge": { "description": "Error under the amount paid now on a deferred sale when it is not below the invoice total" },
   "settingsGallery": "معرض المكونات",
   "@settingsGallery": { "description": "Debug-only settings row that opens the widget gallery" },
   "increase": "زوّد",

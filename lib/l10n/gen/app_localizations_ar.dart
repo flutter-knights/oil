@@ -74,6 +74,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fieldInvalidNumber => 'رقم مش صحيح';
 
   @override
+  String get fieldTooLarge => 'لازم يكون أقل من الإجمالي';
+
+  @override
   String get settingsGallery => 'معرض المكونات';
 
   @override

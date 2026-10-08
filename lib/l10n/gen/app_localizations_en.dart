@@ -74,6 +74,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldInvalidNumber => 'Enter a valid number';
 
   @override
+  String get fieldTooLarge => 'Must be less than the total';
+
+  @override
   String get settingsGallery => 'Widget gallery';
 
   @override

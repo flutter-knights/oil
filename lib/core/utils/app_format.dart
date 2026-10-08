@@ -6,6 +6,7 @@ import 'money.dart';
 abstract final class AppFormat {
   static const _datePattern = 'EEEE d MMMM y';
   static const _dayMonthPattern = 'd MMMM';
+  static const _timePattern = 'h:mm a';
   static final _wholeMoney = NumberFormat('#,##0', 'en');
   static final _fractionMoney = NumberFormat('#,##0.00', 'en');
   static final _decimal = NumberFormat.decimalPattern('en');
@@ -27,6 +28,9 @@ abstract final class AppFormat {
 
   static String dayMonth(DateTime value, String languageCode) =>
       DateFormat(_dayMonthPattern, _resolve(languageCode)).format(value);
+
+  static String time(DateTime value, String languageCode) =>
+      DateFormat(_timePattern, _resolve(languageCode)).format(value);
 
   static String _resolve(String languageCode) =>
       AppLocales.isSupported(languageCode)

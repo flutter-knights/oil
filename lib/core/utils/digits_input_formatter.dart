@@ -27,6 +27,11 @@ class DigitsInputFormatter extends TextInputFormatter {
     return buffer.toString();
   }
 
+  static int? wholeNumber(String text) => int.tryParse(
+    normalizeDigits(text).replaceAll(_separators, '').trim(),
+    radix: 10,
+  );
+
   String _normalize(String input) {
     final digits = normalizeDigits(input).replaceAll(_separators, '');
     return decimal ? digits.replaceAll('٫', '.') : digits;

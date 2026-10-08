@@ -1,1 +1,1 @@
-enum FieldError { required, invalidNumber }
+enum FieldError { required, invalidNumber, tooLarge }

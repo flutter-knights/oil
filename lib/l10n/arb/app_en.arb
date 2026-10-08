@@ -21,6 +21,7 @@
   "moneySemantics": "{amount} pounds",
   "fieldRequired": "Required",
   "fieldInvalidNumber": "Enter a valid number",
+  "fieldTooLarge": "Must be less than the total",
   "settingsGallery": "Widget gallery",
   "increase": "Increase",
   "decrease": "Decrease",

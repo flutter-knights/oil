@@ -224,6 +224,12 @@ abstract class AppLocalizations {
   /// **'رقم مش صحيح'**
   String get fieldInvalidNumber;
 
+  /// Error under the amount paid now on a deferred sale when it is not below the invoice total
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم يكون أقل من الإجمالي'**
+  String get fieldTooLarge;
+
   /// Debug-only settings row that opens the widget gallery
   ///
   /// In ar, this message translates to:

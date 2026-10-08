@@ -55,4 +55,21 @@ void main() {
   test('normalizeDigits keeps everything but digits as typed', () {
     expect(DigitsInputFormatter.normalizeDigits('فاتورة ١٠٤٢'), 'فاتورة 1042');
   });
+
+  group('wholeNumber', () {
+    test('reads a typed whole number with its separators and digits', () {
+      expect(DigitsInputFormatter.wholeNumber('1,000'), 1000);
+      expect(DigitsInputFormatter.wholeNumber('١٬٥٠٠'), 1500);
+      expect(DigitsInputFormatter.wholeNumber(' 1 500 '), 1500);
+      expect(DigitsInputFormatter.wholeNumber('0'), 0);
+    });
+
+    test('is null for empty or non-whole text', () {
+      expect(DigitsInputFormatter.wholeNumber(''), isNull);
+      expect(DigitsInputFormatter.wholeNumber('   '), isNull);
+      expect(DigitsInputFormatter.wholeNumber('1.5'), isNull);
+      expect(DigitsInputFormatter.wholeNumber('12a'), isNull);
+      expect(DigitsInputFormatter.wholeNumber('0x10'), isNull);
+    });
+  });
 }
