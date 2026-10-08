@@ -10,7 +10,7 @@ class CustomIconButton extends StatelessWidget {
   final VoidCallback? onTap;
   final String tooltip;
   final CustomIconButtonStyle style;
-  final AppTone tone;
+  final AppTone? tone;
   final double size;
 
   const CustomIconButton({
@@ -19,14 +19,14 @@ class CustomIconButton extends StatelessWidget {
     required this.onTap,
     required this.tooltip,
     this.style = CustomIconButtonStyle.soft,
-    this.tone = AppTone.info,
+    this.tone,
     this.size = 36,
   });
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
-    final colors = tone.colors;
+    final colors = (tone ?? AppTone.info).colors;
     final background = switch (style) {
       CustomIconButtonStyle.soft => colors.container,
       CustomIconButtonStyle.filled => colors.solid,
@@ -54,8 +54,9 @@ class CustomIconButton extends StatelessWidget {
         foregroundColor: switch (style) {
           CustomIconButtonStyle.soft => colors.onContainer,
           CustomIconButtonStyle.filled => colors.onSolid,
-          CustomIconButtonStyle.neutral ||
-          CustomIconButtonStyle.outlined => scheme.onSurface,
+          CustomIconButtonStyle.neutral => scheme.onSurface,
+          CustomIconButtonStyle.outlined =>
+            tone?.colors.color ?? scheme.onSurface,
           CustomIconButtonStyle.plain => scheme.onSurfaceVariant,
         },
         disabledForegroundColor: scheme.outline,

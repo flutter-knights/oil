@@ -19,11 +19,11 @@ a raw `FilledButton`, `OutlinedButton`, `TextButton`, `IconButton`, `TextField`,
 - **MainNavScaffold** (`app/widgets/`) — the 5-tab shell (`navigationShell`)
 - **CustomBottomNavBar** — the tab bar (`currentIndex, onDestinationTap`)
 - **AppScaffold** — every screen but the home tab, whose blue header replaces the app bar and paints under the status bar; back button only when the route can pop (`title, subtitle, actions, body, bottomBar`)
-- **FormFooter** — sticky bottom bar, primary first; beside a `leading` summary the primary is capped at 65% of the width (`onPrimary, primaryLabel, primaryIcon, onSecondary, secondaryLabel, secondaryIcon, leading, isLoading, decorated`)
+- **FormFooter** — sticky bottom bar, primary first; beside a `leading` summary the primary is capped at 65% of the width; a `caption` the caller styles sits just above the primary, aligned with its end (`onPrimary, primaryLabel, primaryIcon, onSecondary, secondaryLabel, secondaryIcon, leading, caption, isLoading, decorated`)
 
 ### Buttons
-- **CustomElevatedButton** — every text button (`onPressed, child, icon, variant: filled|tonal|ghost|text, size: compact 36|regular 40|xl 48, tone, width, isLoading`)
-- **CustomIconButton** — every icon-only button, tooltip required (`icon, onTap, tooltip, style: soft|filled|neutral|outlined|plain, tone, size`)
+- **CustomElevatedButton** — every text button; `tone` recolours filled, tonal and text, never ghost (`onPressed, child, icon, variant: filled|tonal|ghost|text, size: compact 36|regular 40|xl 48, tone, width, isLoading`)
+- **CustomIconButton** — every icon-only button, tooltip required; `tone` colours soft and filled (info when unset), and outlined draws its icon in the tone's colour only when one is given, so the app bar's back button stays dark (`icon, onTap, tooltip, style: soft|filled|neutral|outlined|plain, tone, size`)
 
 ### Inputs
 - **CustomTextInput** — a forced `textDirection` still aligns to the page's start; `emphasized` draws the value large and bold in a taller field (`label, controller, isRequired, isOptional, hint, helper, errorText, validator, keyboardType, prefix, suffix, textDirection, onChanged, onSubmitted, focusNode, textInputAction, emphasized`)

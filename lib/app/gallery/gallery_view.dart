@@ -173,6 +173,12 @@ class _GalleryBodyState extends State<_GalleryBody> {
                     onPressed: () {},
                     child: const Text('loading'),
                   ),
+                  CustomElevatedButton(
+                    variant: ButtonVariant.text,
+                    tone: AppTone.neutral,
+                    onPressed: () {},
+                    child: const Text('إلغاء'),
+                  ),
                 ],
               ),
               CustomElevatedButton(
@@ -202,6 +208,13 @@ class _GalleryBodyState extends State<_GalleryBody> {
                     tooltip: 'disabled',
                     style: CustomIconButtonStyle.neutral,
                     onTap: null,
+                  ),
+                  CustomIconButton(
+                    icon: AppIcons.edit,
+                    tooltip: 'تعديل',
+                    style: CustomIconButtonStyle.outlined,
+                    tone: AppTone.info,
+                    onTap: () {},
                   ),
                 ],
               ),
@@ -671,6 +684,21 @@ class _GalleryBodyState extends State<_GalleryBody> {
                 leading: const MoneyText(
                   Money.pounds(3190),
                   size: MoneySize.lg,
+                ),
+              ),
+              FormFooter(
+                onPrimary: () {},
+                primaryLabel: 'حفظ الفاتورة',
+                primaryIcon: AppIcons.sales,
+                leading: const MoneyText(
+                  Money.pounds(3090),
+                  size: MoneySize.lg,
+                ),
+                caption: Text(
+                  'وفّر 100 ج.م',
+                  style: TS.semi12.copyWith(
+                    color: AppTone.success.colors.color,
+                  ),
                 ),
               ),
               FormFooter(

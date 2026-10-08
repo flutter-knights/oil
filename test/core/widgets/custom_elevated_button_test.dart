@@ -154,4 +154,47 @@ void main() {
 
     expect(tester.widget<Material>(_surface()).color, AppColors.green050);
   });
+
+  testWidgets('a tone recolours a text button and leaves ghost alone', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        Column(
+          children: [
+            CustomElevatedButton(
+              variant: ButtonVariant.text,
+              tone: AppTone.neutral,
+              icon: AppIcons.close,
+              onPressed: () {},
+              child: const Text('إلغاء'),
+            ),
+            CustomElevatedButton(
+              variant: ButtonVariant.text,
+              onPressed: () {},
+              child: const Text('إضافة صنف'),
+            ),
+            CustomElevatedButton(
+              variant: ButtonVariant.ghost,
+              tone: AppTone.danger,
+              onPressed: () {},
+              child: const Text('حذف'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    Color? colorOf(Finder finder) => tester
+        .widget<RichText>(
+          find.descendant(of: finder, matching: find.byType(RichText)),
+        )
+        .text
+        .style!
+        .color;
+    expect(colorOf(find.text('إلغاء')), AppColors.grey500);
+    expect(colorOf(find.byIcon(AppIcons.close)), AppColors.grey500);
+    expect(colorOf(find.text('إضافة صنف')), AppColors.blue700);
+    expect(colorOf(find.text('حذف')), AppColors.grey950);
+  });
 }
