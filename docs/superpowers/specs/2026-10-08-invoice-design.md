@@ -52,7 +52,8 @@ APK, so the last task runs `flutter build apk --debug` locally to prove the Grad
 the `implementation_imports` lint; tests therefore mock its method channel, `net.nfet.printing`.
 
 A spike (a throwaway Dart package outside the repo, rendered with `pdftoppm`) showed `pdf` shapes Arabic with
-Cairo and lays out right-to-left tables correctly, and found the gaps D3 handles.
+Cairo, and found the gaps D3 handles. Its table came out mirrored: `pw.Table` places its columns left to right
+whatever the page's direction, so the invoice builds its table from right-to-left rows.
 
 ### D3 — One text rule for what Cairo cannot draw in a PDF
 
@@ -166,9 +167,13 @@ The route builds `BlocProvider(create: (_) => sl<InvoiceCubit>()..load(id), chil
   (the product name, or brand and grade; then «— 4 لتر» for a container line or «— سايب» for a litre line), the
   quantity («2 جركن», «2 عبوة», «6 لتر»), the money. Each returns text already passed through `pdfText`.
 - **`invoice_pdf.dart`** — `Future<Uint8List> buildInvoicePdf(Invoice invoice, AppLocalizations ar)`: loads Cairo
-  regular and bold from the bundled assets, builds one page on `PdfPageFormat.a5` with 1 cm margins,
-  right-to-left, and returns `doc.save()`. In this order: the shop name, a rule, the header block, the table, a
-  rule, the totals, the thank-you (D6). A label that mixes Latin and Arabic, and each amount with «ج.م», is laid out
+  regular and bold from the bundled assets, lays the invoice out on `PdfPageFormat.a5` with 1 cm margins,
+  right-to-left, and returns `doc.save()`. An ordinary sale fits one page; a long one continues on further A5 pages
+  (`pw.MultiPage`), because a single `pw.Page` drops what does not fit without an error. Each line row (with its
+  hairline) and the totals block (rule, «الإجمالي», «المدفوع», «الباقي آجل») are wrapped in `pw.Inseparable`, so a
+  page break never splits them, and pages after the first carry a small grey «فاتورة {id}» header. In this order: the
+  shop name, a rule, the header block, the table, a rule, the totals, the thank-you (D6), which ends the last page. A
+  label that mixes Latin and Arabic, and each amount with «ج.م», is laid out
   as separate pieces in a right-to-left row, not left to `pdf`'s bidi.
 
 ## Strings

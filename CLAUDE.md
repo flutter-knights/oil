@@ -124,8 +124,9 @@ The app shell, theme, localization, the Drift database, Products and Sales are b
 - `lib/core/widgets/` — the widget kit, and `lib/app/widgets/main_nav_scaffold.dart`. See
   `.claude/rules/widgets.md`.
 - `lib/app/routes/` — the 5-tab shell (Sales and Products are live; the home, debts and settings
-  tab views are placeholders under `lib/features/*/view/`), `/new-product`, `/new-sale`, and the
-  debug-only gallery at `/gallery`. See `.claude/rules/routing-and-navigation.md`.
+  tab views are placeholders under `lib/features/*/view/`), `/new-product`, `/new-sale`,
+  `/invoice` (the sale id in `extra`), and the debug-only gallery at `/gallery`. See
+  `.claude/rules/routing-and-navigation.md`.
 - `lib/core/utils/money.dart`, `digits_input_formatter.dart`, `search_text.dart` and
   `lib/core/presentation/utils/enum_localization.dart`.
 - `test/support/pump_app.dart` — `testApp`, `testLocales` and `expectMeetsGuidelines`.
@@ -158,15 +159,25 @@ The app shell, theme, localization, the Drift database, Products and Sales are b
   `ExpenseCubit`, `SaleLineCubit`, `NewSaleCubit`, views. Sales imports Products' model,
   `ProductsRepository` and `ProductText`; Products never imports Sales. Spec and plan:
   `docs/superpowers/specs/2026-10-08-sales-and-expenses-design.md` and the matching plan.
+- The invoice (08), inside `lib/features/sales/`: `getInvoice`, `InvoiceCubit` and `InvoiceView`,
+  opened after a save on 03 (which replaces itself with it) and from 02's rows.
+  `buildInvoicePdf` (`view/invoice/`) lays out A5 pages, always in Arabic: one for an ordinary
+  sale, more when the lines overflow. Each line row and the totals block are `pw.Inseparable`, so
+  a page break never splits them, and pages after the first carry a small grey «فاتورة {id}»
+  header. The screen previews it and prints and shares the same bytes through `printing`. Every
+  string reaches the PDF through `pdfText` — see `.claude/rules/localization.md`. Spec and plan:
+  `docs/superpowers/specs/2026-10-08-invoice-design.md` and the matching plan.
+- `pdf` 3.13.1 and `printing` 5.15.1 are dependencies. `printing` does not export its platform
+  interface, so tests mock its method channel, `net.nfet.printing`.
 - Cairo is vendored at `assets/fonts/` in four weights (400/500/600/700) and declared per weight
   in `pubspec.yaml`. `google_fonts` is deliberately not a dependency.
 
 **Not built yet:** `core/network/` — so `ApiClient` and `ApiConstants` are still names the docs
-use that the code has not defined. The invoice (08) is next: it reads a saved sale, and until it
-lands 03 saves with «حفظ الفاتورة» and 02's invoice rows open nothing. Debts adds collections on
-the `payments` and `payment_allocations` tables Sales created; home and settings have no data yet
-and add their own tables to `AppDatabase`. Issue #3 built the kit and the shell, issue #6 the
-database and Products, issue #12 Sales.
+use that the code has not defined. Debts adds collections on the `payments` and
+`payment_allocations` tables Sales created; home and settings have no data yet and add their own
+tables to `AppDatabase`. The invoice prints the shop's name only: its phone and address wait for
+Settings (09), and thermal printing stays deferred. Issue #3 built the kit and the shell, issue #6
+the database and Products, issue #12 Sales and issue #14 the invoice.
 
 No screen restocks, recounts or edits a product, because no frame draws one, so stock only goes
 down. That gap is with the design owner.

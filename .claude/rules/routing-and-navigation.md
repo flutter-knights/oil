@@ -38,13 +38,20 @@ when a root flow is pushed over it. `test/app/routes/app_router_test.dart` pins 
 - Every path is an `AppRoutes` constant named `<name>Path`, kebab-case: `/sales`,
   `/new-product`, `/new-sale`. A root flow is a flat top-level path, not nested under its tab.
 - Never a string literal at a `GoRoute` or a `go`/`push` call.
-- Typed arguments travel in `state.extra` (an `int` id); a route redirects home when `extra`
-  has the wrong type.
+- Typed arguments travel in `state.extra`. `/invoice` is the first route that takes one: the
+  sale id, an `int`. A route-level `redirect` sends a missing or wrongly typed `extra` to the
+  flow's origin tab (`/invoice` → the sales tab), so the page builder can cast safely:
+  `redirect: (context, state) => state.extra is int ? null : AppRoutes.salesPath`. A `go`
+  lands on that tab; a `push` stacks the tab's page over the current branch, so callers always
+  pass the `int`.
 
 ## Navigation calls
 
 - `context.go` for tab roots, `context.push` for stacked screens, `context.pop(result)` to close.
   Never `Navigator.push(MaterialPageRoute(...))`.
+- A flow that ends by opening another screen replaces itself with `context.pushReplacement`, so
+  back skips the finished flow: a saved sale replaces 03 with its invoice, and back lands on the
+  sales tab.
 - Navigation happens in callbacks or `BlocListener.listener`, never in `builder`.
 - Tabs switch with `navigationShell.goBranch(i, initialLocation: i == navigationShell.currentIndex)`;
   re-tapping a tab pops it to its root.
@@ -55,3 +62,6 @@ when a root flow is pushed over it. `test/app/routes/app_router_test.dart` pins 
 
 After a push, `pump()` once before pumping the transition. `HeroController` keeps the new route
 offstage for its first frame, so a single `pump(duration)` leaves it invisible to finders.
+
+Go back with `tester.binding.handlePopRoute()` (Android's back) or a tap on the app bar's back
+tooltip («رجوع»), then assert the screen it lands on.

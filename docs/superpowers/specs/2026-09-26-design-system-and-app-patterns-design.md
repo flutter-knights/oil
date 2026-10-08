@@ -633,7 +633,7 @@ Designed now, built by their feature spec from the kit above:
 | home | `HomeHeader` (blue hero; date in white, D6), `BackupStatusChip` (solid `blue700` fill, white text — the design's alpha pill fails contrast) |
 | sales | `DayNavigator`, `SaleLineCard` (two rows below 360 dp — the one-row layout overflows at 320), stock-shortage sheet body |
 | debts | `DeferredInvoiceCard`, `PaymentProgressBar` (a `LinearProgressIndicator`, so it fills from the start) |
-| invoice | `InvoicePaper` via `printing`'s `PdfPreview` |
+| invoice | No widget. `buildInvoicePdf` lays the invoice out on A5 with `pdf`; the screen shows it in `printing`'s `PdfPreview` and prints and shares the same bytes (issue #14, invoice spec D1) |
 | settings | `ExportButtonGrid` (`CustomElevatedButton(tonal, tone: success, compact)`), backup card |
 
 ## App shell and routing
@@ -841,7 +841,9 @@ normalised sizes (D7); primary-first button pairs (D8); آجل is amber everywhe
 - **Drift on device**: the `sqlite3` native-assets hook and `build_runner` codegen were resolved,
   not run. The data spec verifies both first.
 - **PDF bidi**: whether the `pdf` package honours U+2068/2069 isolates is untested; keeping names
-  and sizes in separate cells avoids the question.
+  and sizes in separate cells avoids the question. Settled in issue #14: Cairo has no glyph for
+  them, so `pdfText` drops them, and the invoice lays a mixed label out as separate pieces in a
+  right-to-left row (invoice spec D3, D6).
 - **Lucide codepoints** come from `lucide_icons_flutter` 3.1.20's font. Updating the font means
   re-checking the table in D5 against that version's `assets/codepoints.json`, as the vendoring
   step does; a widget test cannot tell a missing glyph from a present one.

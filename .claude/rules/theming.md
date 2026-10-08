@@ -59,7 +59,7 @@ extension ColorSchemeExtension on BuildContext {
 
 **Read colours as `context.colorScheme.primary`.** Not `Theme.of(context).colorScheme.primary`.
 Colours Material has no role for stay on `AppColors` and are read directly.
-Status colours go through `AppTone`, never a direct `AppColors` pick.
+Status colours go through `AppTone`, never a direct `AppColors` pick. The one exception is the invoice PDF builder, `lib/features/sales/view/invoice/invoice_pdf.dart`: a PDF has no `BuildContext` and prints on paper, so it converts `AppColors` values (`green700`, `red700`, the greys) to `PdfColor` directly; there is still no hex literal outside `AppColors`.
 
 ## `typography_styles.dart` — `TS.bold16`, built one call at a time
 

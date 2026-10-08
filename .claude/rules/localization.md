@@ -91,3 +91,32 @@ numbering system, so no transliteration is needed. `AppFormat` pins an explicit
 - A numeric field lays out left-to-right, so a trailing `.` stays after the number in Arabic.
 - Counts use ICU plurals with all six Arabic categories (`=0`, `one`, `two`, `few`, `many`,
   `other`): "فاتورتين", "3 فواتير", "11 فاتورة".
+
+## The invoice PDF
+
+The invoice is always Arabic: the screen hands `buildInvoicePdf` the result of
+`lookupAppLocalizations(const Locale('ar'))`, whatever the app's language. Its dates are
+`AppFormat.numericDate` («25/09/2026»).
+
+`pdf` shapes Arabic into presentation forms and draws Cairo's glyph for each, and Cairo lacks
+some: the isolated «ي» (U+FEF1), the shadda-with-vowel ligatures (U+FC5E–FC63) and the
+U+2068/2069 marks `AppFormat.isolate` adds. A missing glyph drops without an error, so every
+string reaches the PDF through `pdfText` (`lib/features/sales/view/invoice/pdf_text.dart`). It
+drops U+2068/2069, drops every Arabic mark (U+064B–U+0652), and turns a «ي» the shaper would
+isolate into «ى». `pdf` draws an isolated «ى» with Cairo's dotted «ي» glyph, so «الجنزوري» and
+«مجدي» print as written.
+
+- Never hand a `pw.Text` a string that skipped `pdfText`. It is idempotent, so a piece that
+  already went through it can pass again.
+- With the isolation marks gone, `pdf`'s bidi can reorder mixed Latin and Arabic. Lay a mixed
+  label («Mobil Super 5W-30 — 4 لتر») and an amount with «ج.م» out as separate `pw.Text` pieces
+  in a right-to-left `pw.Row`.
+- A piece with no Arabic letter takes `textDirection: pw.TextDirection.ltr`; otherwise a Latin
+  name that wraps prints its lines in reverse order.
+- `pw.Table` places its columns left to right whatever the page's direction; only `pw.Row` and
+  the other `Flex` widgets flip. Build a right-to-left table from rows.
+- The layout is a `pw.MultiPage`. Wrap each line row (with its hairline) and the totals block in
+  `pw.Inseparable`: a bare `pw.Column` still splits across a page break in `pdf` 3.13.1. Pages
+  after the first carry a small grey «فاتورة {id}» header so a continuation sheet is identifiable.
+- No test sees a dropped glyph. When the invoice gains text, render a sample with `pdftoppm` and
+  look at it.

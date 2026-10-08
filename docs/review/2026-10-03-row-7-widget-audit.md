@@ -41,11 +41,11 @@ Each is real (the sceptic could not refute it) but has one feature behind it, or
 | `CustomIconButton` outlined style takes a tone (blue pencil) | sales (03) | Built in issue #12; without a tone the icon stays `onSurface`, so the app bar's back button keeps its look |
 | `CustomElevatedButton` text/ghost honour `tone` (grey "إلغاء", red "حذف") | sales (03) | Built in issue #12 for the text variant (grey «إلغاء»). «حذف» is an untoned outlined button (sales spec D10), so ghost still ignores `tone` |
 | `CustomElevatedButton` tonal icon colour (green icon, dark label) | settings (09) | |
-| `AppListTile(showChevron:)` | sales (02) | Still open: 02's invoice rows open nothing until the invoice (08) lands (sales spec D1) |
+| `AppListTile(showChevron:)` | sales (02) | Built in issue #14: `showChevron: false` hides the chevron and keeps the row tappable, so 02's invoice rows open their invoice (08) without one |
 | `MetricTile` inline money (full-size bold ج.م) | sales (02) | Built in issue #12: `MetricTile(inlineMoney:)` |
 | `SectionHeader` subtitle | products (04) | A sibling `Text` works meanwhile |
 | Group thousands while typing ("1,000") | sales (03), debts (07b) | Built in issue #12: a whole-number `CustomNumericInput` groups while typing and keeps the caret after the same digit; `DigitsInputFormatter.wholeNumber` reads it and `DigitsInputFormatter.grouped` writes a Cubit's value; debts reuses it |
-| `AppFormat`: time, short date, relative day, numeric date | all | Spec P1: build with the first caller. `AppFormat.time` built in issue #12; 02's «النهارده» and «امبارح» are strings in `DayNavigator`; the short and numeric dates wait for their callers |
+| `AppFormat`: time, short date, relative day, numeric date | all | Spec P1: build with the first caller. `AppFormat.time` built in issue #12 and `AppFormat.numericDate` («25/09/2026», Latin digits) in issue #14, for the invoice; 02's «النهارده» and «امبارح» are strings in `DayNavigator`; the short date waits for its caller |
 | Stock line with ICU plurals ("12 جركن · 2.5 لتر سايب") | home, sales, products | Built for products in issue #6 (`ProductText.stockLine`); sales reuses it in issue #12 over a given stock (`stockLine(l10n, [stock])`), and home will. 01 and 04 word it differently |
 | `AppListTile` title emphasis (bold / regular / muted) | sales, products | A design question; normalise to `TS.semi14` unless the owner objects |
 
