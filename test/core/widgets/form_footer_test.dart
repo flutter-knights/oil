@@ -151,4 +151,32 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets('a summary keeps a bottom bar as tall as its content', (
+    tester,
+  ) async {
+    Future<double> barHeight({Widget? leading}) async {
+      await tester.pumpWidget(
+        testApp(
+          Scaffold(
+            body: const SizedBox.expand(),
+            bottomNavigationBar: FormFooter(
+              onPrimary: () {},
+              primaryLabel: 'حفظ الفاتورة',
+              leading: leading,
+            ),
+          ),
+          framed: false,
+        ),
+      );
+      return tester.getSize(find.byType(FormFooter)).height;
+    }
+
+    expect(
+      await barHeight(
+        leading: const MoneyText(Money.pounds(3090), size: MoneySize.lg),
+      ),
+      await barHeight(),
+    );
+  });
 }

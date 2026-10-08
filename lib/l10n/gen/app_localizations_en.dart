@@ -532,4 +532,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saleLineSubmit => 'Add to invoice';
+
+  @override
+  String get newSaleCustomer => 'Customer name';
+
+  @override
+  String newSaleLinesHeader(int count) {
+    return 'Items · $count';
+  }
+
+  @override
+  String get newSaleAddLine => 'Add item';
+
+  @override
+  String get newSaleNoLines => 'Add at least one item';
+
+  @override
+  String get newSalePayment => 'Payment';
+
+  @override
+  String get newSaleCash => 'Cash';
+
+  @override
+  String get newSaleDebt => 'Deferred';
+
+  @override
+  String get newSaleDebtDetails => 'Deferred payment';
+
+  @override
+  String get newSalePaidNow => 'Paid now';
+
+  @override
+  String get newSaleRemaining => 'Left to pay';
+
+  @override
+  String get newSalePlate => 'Plate number';
+
+  @override
+  String get newSalePhone => 'Phone number';
+
+  @override
+  String get newSalePhoneHint => '01xxxxxxxxx';
+
+  @override
+  String get newSaleNoPhone => 'Without a phone the debt is hard to follow up';
+
+  @override
+  String newSaleListTotal(String amount) {
+    return 'Items $amount before discount';
+  }
+
+  @override
+  String newSaleSaving(String amount) {
+    return 'You save $amount EGP';
+  }
+
+  @override
+  String get newSaleSave => 'Save invoice';
+
+  @override
+  String get newSaleSaved => 'Invoice saved';
 }

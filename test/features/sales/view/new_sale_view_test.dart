@@ -1,0 +1,540 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:oil/core/constants/app_locales.dart';
+import 'package:oil/core/di/dependency_injection.dart';
+import 'package:oil/core/error/failures.dart';
+import 'package:oil/core/error/field_error.dart';
+import 'package:oil/core/utils/money.dart';
+import 'package:oil/core/widgets/custom_text_input.dart';
+import 'package:oil/core/widgets/form_footer.dart';
+import 'package:oil/features/products/data/products_repository.dart';
+import 'package:oil/features/products/model/sale_mode.dart';
+import 'package:oil/features/sales/data/sales_repository.dart';
+import 'package:oil/features/sales/model/line_unit.dart';
+import 'package:oil/features/sales/model/sale_line.dart';
+import 'package:oil/features/sales/view/new_sale_view.dart';
+import 'package:oil/features/sales/view_model/new_sale_cubit.dart';
+import 'package:oil/features/sales/view_model/new_sale_state.dart';
+import 'package:oil/features/sales/view_model/sale_line_cubit.dart';
+
+import '../../../support/products.dart';
+import '../../../support/pump_app.dart';
+import '../../../support/sales.dart';
+
+class _FakeNewSaleCubit extends Cubit<NewSaleState> implements NewSaleCubit {
+  _FakeNewSaleCubit(super.initialState);
+
+  final fields = <(SaleField, String)>[];
+  final payments = <bool>[];
+  final added = <SaleLine>[];
+  final updated = <(int, SaleLine)>[];
+  final removed = <int>[];
+  var starts = 0;
+  var submits = 0;
+  var confirms = 0;
+  var cancels = 0;
+
+  @override
+  SalesRepository get repository => throw UnimplementedError();
+
+  @override
+  ProductsRepository get productsRepository => throw UnimplementedError();
+
+  @override
+  Future<void> start() async {
+    starts++;
+  }
+
+  @override
+  void fieldChanged(SaleField field, String text) => fields.add((field, text));
+
+  @override
+  void paymentChanged(bool isDebt) => payments.add(isDebt);
+
+  @override
+  void addLine(SaleLine line) => added.add(line);
+
+  @override
+  void updateLine(int index, SaleLine line) => updated.add((index, line));
+
+  @override
+  void removeLine(int index) => removed.add(index);
+
+  @override
+  void confirmShortage() {
+    confirms++;
+    _settle();
+  }
+
+  @override
+  void cancelShortage() {
+    cancels++;
+    _settle();
+  }
+
+  @override
+  Future<void> submit() async {
+    submits++;
+  }
+
+  void push(NewSaleState state) => emit(state);
+
+  void _settle() => emit(
+    state.copyWith(
+      status: NewSaleStatus.editing,
+      pending: () => null,
+      pendingIndex: () => null,
+    ),
+  );
+}
+
+final _mobil = sampleProduct(name: 'Mobil Super 5W-30');
+final _castrol = sampleProduct(
+  id: 2,
+  name: 'Castrol GTX 20W-50',
+  brand: 'Castrol',
+  grade: '20W-50',
+  saleMode: SaleMode.liter,
+  sealedQty: 0,
+  looseMl: 4000,
+);
+const _mobilTitle = '\u2068Mobil Super 5W-30\u2069 — 4 لتر';
+const _castrolTitle = '\u2068Castrol GTX 20W-50\u2069 — 4 لتر';
+final _discounted = sampleLine(
+  product: _mobil,
+  unitPrice: const Money.pounds(900),
+);
+final _short = sampleLine(
+  product: _castrol,
+  unit: LineUnit.liter,
+  qty: 6000,
+  listPrice: const Money.pounds(215),
+);
+final _ready = NewSaleState(
+  customers: [sampleCustomer(phone: '01012345678')],
+  products: [_mobil, _castrol],
+  status: NewSaleStatus.editing,
+);
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  setUp(() => sl.registerFactory(SaleLineCubit.new));
+
+  tearDown(() => sl.reset());
+
+  Future<_FakeNewSaleCubit> pump(
+    WidgetTester tester,
+    NewSaleState initial, {
+    Locale locale = AppLocales.arabic,
+    double textScale = 1,
+  }) async {
+    final cubit = _FakeNewSaleCubit(initial);
+    addTearDown(cubit.close);
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (context, state) => const Text('home')),
+        GoRoute(
+          path: '/new',
+          builder: (context, state) => BlocProvider<NewSaleCubit>.value(
+            value: cubit,
+            child: const NewSaleView(),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      testRouterApp(router, locale: locale, textScale: textScale),
+    );
+    router.push('/new');
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    return cubit;
+  }
+
+  Finder field(String label) => find.descendant(
+    of: find.widgetWithText(CustomTextInput, label),
+    matching: find.byType(EditableText),
+  );
+
+  String textOf(WidgetTester tester, String label) =>
+      tester.widget<EditableText>(field(label)).controller.text;
+
+  Future<void> tapText(WidgetTester tester, String text) async {
+    await tester.ensureVisible(find.text(text));
+    await tester.tap(find.text(text));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('loading shows a spinner and no footer', (tester) async {
+    await pump(tester, const NewSaleState());
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(FormFooter), findsNothing);
+    expect(find.text('اسم العميل'), findsNothing);
+  });
+
+  testWidgets('a failed read shows the failure and retries', (tester) async {
+    final cubit = await pump(
+      tester,
+      const NewSaleState(
+        status: NewSaleStatus.loadFailed,
+        failure: DatabaseFailure('x'),
+      ),
+    );
+
+    expect(find.text('حصلت مشكلة في بيانات المحل، حاول تاني'), findsOneWidget);
+    expect(find.byType(FormFooter), findsNothing);
+
+    await tester.tap(find.text('حاول تاني'));
+    await tester.pump();
+
+    expect(cubit.starts, 1);
+  });
+
+  testWidgets('draws frame 03: the lines, the deferred panel and the footer', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      _ready.copyWith(
+        lines: [_discounted, _short],
+        isDebt: true,
+        input: {
+          SaleField.customerName: 'محمد فتحي',
+          SaleField.paidNow: '1,000',
+          SaleField.plate: 'ن ص ق 7310',
+        },
+      ),
+    );
+
+    expect(find.text('بيع جديد'), findsOneWidget);
+    expect(find.text('إلغاء'), findsOneWidget);
+    expect(find.text('الأصناف · 2'), findsOneWidget);
+    expect(find.text(_mobilTitle), findsOneWidget);
+    expect(find.text(_castrolTitle), findsOneWidget);
+    expect(
+      find.text('المتاح 4 لتر بس · بعد البيع هيبقى سالب 2 لتر'),
+      findsOneWidget,
+    );
+    expect(find.text('بيانات الآجل'), findsOneWidget);
+    expect(find.text('2,090'), findsOneWidget);
+    expect(find.text('من غير تليفون هيبقى صعب تتابع الدين'), findsOneWidget);
+    expect(textOf(tester, 'المدفوع دلوقتي'), '1,000');
+    expect(find.text('الأصناف 3,190 قبل الخصم'), findsOneWidget);
+    expect(find.text('الإجمالي'), findsOneWidget);
+    expect(find.text('3,090'), findsOneWidget);
+    expect(find.text('وفّر 100 ج.م'), findsOneWidget);
+    expect(find.text('حفظ الفاتورة'), findsOneWidget);
+  });
+
+  testWidgets('a cash sale has no deferred panel and no discount lines', (
+    tester,
+  ) async {
+    final cubit = await pump(
+      tester,
+      _ready.copyWith(lines: [sampleLine(product: _mobil)]),
+    );
+
+    expect(find.text('بيانات الآجل'), findsNothing);
+    expect(find.textContaining('قبل الخصم'), findsNothing);
+    expect(find.textContaining('وفّر'), findsNothing);
+    expect(find.text('1,900'), findsNWidgets(2));
+
+    await tapText(tester, 'آجل');
+
+    expect(cubit.payments, [true]);
+  });
+
+  testWidgets('typing reaches the Cubit, and a matched phone comes back', (
+    tester,
+  ) async {
+    final cubit = await pump(tester, _ready.copyWith(isDebt: true));
+
+    await tester.enterText(field('اسم العميل'), 'محمد فتحي');
+    await tester.pump();
+
+    expect(cubit.fields, contains((SaleField.customerName, 'محمد فتحي')));
+    expect(find.text('من غير تليفون هيبقى صعب تتابع الدين'), findsOneWidget);
+
+    cubit.push(
+      cubit.state.copyWith(
+        input: {
+          SaleField.customerName: 'محمد فتحي',
+          SaleField.phone: '01012345678',
+        },
+        phoneFromMatch: true,
+      ),
+    );
+    await tester.pump();
+
+    expect(textOf(tester, 'رقم التليفون'), '01012345678');
+    expect(find.text('من غير تليفون هيبقى صعب تتابع الدين'), findsNothing);
+  });
+
+  testWidgets('errors show under their fields and under the lines header', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      _ready.copyWith(
+        isDebt: true,
+        errors: {
+          SaleField.customerName: FieldError.required,
+          SaleField.lines: FieldError.required,
+          SaleField.plate: FieldError.required,
+          SaleField.paidNow: FieldError.tooLarge,
+        },
+      ),
+    );
+
+    expect(find.text('مطلوب'), findsNWidgets(2));
+    expect(find.text('ضيف صنف واحد على الأقل'), findsOneWidget);
+    expect(find.text('لازم يكون أقل من الإجمالي'), findsOneWidget);
+  });
+
+  testWidgets('saving submits, and the button spins while it saves', (
+    tester,
+  ) async {
+    final cubit = await pump(
+      tester,
+      _ready.copyWith(lines: [sampleLine(product: _mobil)]),
+    );
+
+    await tester.tap(find.text('حفظ الفاتورة'));
+    await tester.pump();
+    expect(cubit.submits, 1);
+
+    cubit.push(cubit.state.copyWith(status: NewSaleStatus.inProgress));
+    await tester.pump();
+
+    expect(
+      find.descendant(
+        of: find.byType(FormFooter),
+        matching: find.byType(CircularProgressIndicator),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a saved sale says so and closes the screen', (tester) async {
+    final cubit = await pump(tester, _ready);
+
+    cubit.push(cubit.state.copyWith(status: NewSaleStatus.saved));
+    await tester.pumpAndSettle();
+
+    expect(find.text('home'), findsOneWidget);
+    expect(find.text('اتحفظت الفاتورة'), findsOneWidget);
+    await settleSnackBar(tester);
+  });
+
+  testWidgets('a failed save shows the failure and stays', (tester) async {
+    final cubit = await pump(tester, _ready);
+
+    cubit.push(
+      cubit.state.copyWith(
+        status: NewSaleStatus.failed,
+        failure: () => const DatabaseFailure('x'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('حصلت مشكلة في بيانات المحل، حاول تاني'), findsOneWidget);
+    expect(find.byType(NewSaleView), findsOneWidget);
+    await settleSnackBar(tester);
+  });
+
+  testWidgets('«إلغاء» closes the screen', (tester) async {
+    await pump(tester, _ready);
+
+    await tester.tap(find.text('إلغاء'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('home'), findsOneWidget);
+  });
+
+  testWidgets('«+ إضافة صنف» opens 03b and adds the line it returns', (
+    tester,
+  ) async {
+    final cubit = await pump(tester, _ready);
+
+    await tapText(tester, 'إضافة صنف');
+    await tester.enterText(field('الصنف'), 'Mobil');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_mobilTitle));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إضافة للفاتورة'));
+    await tester.pumpAndSettle();
+
+    expect(cubit.added, [sampleLine(product: _mobil, qty: 1)]);
+  });
+
+  testWidgets('a line\'s pencil opens 03b to edit it, and sends the change', (
+    tester,
+  ) async {
+    final cubit = await pump(
+      tester,
+      _ready.copyWith(lines: [sampleLine(product: _mobil)]),
+    );
+
+    await tester.tap(find.byTooltip('تعديل الصنف'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('تعديل الصنف'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('زوّد'));
+    await tester.pump();
+    await tester.tap(find.text('حفظ التعديل'));
+    await tester.pumpAndSettle();
+
+    expect(cubit.updated, [(0, sampleLine(product: _mobil, qty: 3))]);
+  });
+
+  testWidgets('a shortage asks, and «أضِف برضه» confirms', (tester) async {
+    final cubit = await pump(tester, _ready);
+
+    cubit.push(
+      _ready.copyWith(
+        status: NewSaleStatus.confirmShortage,
+        pending: () => _short,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('المخزون مش كفاية'), findsOneWidget);
+
+    await tester.tap(find.text('أضِف برضه'));
+    await tester.pumpAndSettle();
+
+    expect((cubit.confirms, cubit.cancels), (1, 0));
+    expect(find.text('المخزون مش كفاية'), findsNothing);
+  });
+
+  testWidgets(
+    '«عدّل الكمية» reopens 03b with the new line and adds the change',
+    (tester) async {
+      final short = sampleLine(
+        product: _castrol,
+        unit: LineUnit.liter,
+        qty: 6000,
+      );
+      final cubit = await pump(tester, _ready);
+
+      cubit.push(
+        _ready.copyWith(
+          status: NewSaleStatus.confirmShortage,
+          pending: () => short,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('عدّل الكمية'));
+      await tester.pumpAndSettle();
+
+      expect(cubit.cancels, 1);
+      expect(find.text('إضافة للفاتورة'), findsOneWidget);
+      expect(textOf(tester, 'الصنف'), _castrolTitle);
+
+      await tester.tap(find.byTooltip('قلّل'));
+      await tester.pump();
+      await tester.tap(find.byTooltip('قلّل'));
+      await tester.pump();
+      await tester.tap(find.text('إضافة للفاتورة'));
+      await tester.pumpAndSettle();
+
+      expect(cubit.added, [
+        sampleLine(product: _castrol, unit: LineUnit.liter, qty: 4000),
+      ]);
+    },
+  );
+
+  testWidgets('a short edit reopens 03b in edit mode, which can remove it', (
+    tester,
+  ) async {
+    final litre = sampleLine(
+      product: _castrol,
+      unit: LineUnit.liter,
+      qty: 1000,
+    );
+    final more = sampleLine(product: _castrol, unit: LineUnit.liter, qty: 6000);
+    final cubit = await pump(tester, _ready.copyWith(lines: [litre]));
+
+    cubit.push(
+      cubit.state.copyWith(
+        status: NewSaleStatus.confirmShortage,
+        pending: () => more,
+        pendingIndex: () => 0,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('عدّل الكمية'));
+    await tester.pumpAndSettle();
+
+    expect(cubit.cancels, 1);
+    expect(find.text('تعديل الصنف'), findsOneWidget);
+    expect(find.text('6'), findsOneWidget);
+
+    await tester.tap(find.text('حذف'));
+    await tester.pumpAndSettle();
+
+    expect(cubit.removed, [0]);
+  });
+
+  testWidgets('dismissing the shortage sheet also goes back to 03b', (
+    tester,
+  ) async {
+    final cubit = await pump(tester, _ready);
+
+    cubit.push(
+      _ready.copyWith(
+        status: NewSaleStatus.confirmShortage,
+        pending: () => _short,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+
+    expect((cubit.confirms, cubit.cancels), (0, 1));
+    expect(find.text('إضافة للفاتورة'), findsOneWidget);
+
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+
+    expect(find.text('إضافة للفاتورة'), findsNothing);
+    expect(cubit.added, isEmpty);
+  });
+
+  for (final locale in testLocales) {
+    testWidgets('holds at 320 wide and 1.3x text, ${locale.languageCode}', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await pump(
+        tester,
+        _ready.copyWith(
+          lines: [_discounted, _short],
+          isDebt: true,
+          input: {
+            SaleField.customerName: 'شركة النيل للنقل والتوريدات',
+            SaleField.paidNow: '3,090',
+          },
+          errors: {
+            SaleField.plate: FieldError.required,
+            SaleField.paidNow: FieldError.tooLarge,
+          },
+        ),
+        locale: locale,
+        textScale: 1.3,
+      );
+
+      expect(find.byType(FormFooter), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+}

@@ -360,5 +360,50 @@
     "placeholders": { "amount": { "type": "String", "example": "100" } }
   },
   "saleLineSubmit": "إضافة للفاتورة",
-  "@saleLineSubmit": { "description": "Adds the line to the invoice" }
+  "@saleLineSubmit": { "description": "Adds the line to the invoice" },
+  "newSaleCustomer": "اسم العميل",
+  "@newSaleCustomer": { "description": "Customer name field on the new-sale screen" },
+  "newSaleLinesHeader": "الأصناف · {count}",
+  "@newSaleLinesHeader": {
+    "description": "Header over the invoice's lines, with how many there are",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "newSaleAddLine": "إضافة صنف",
+  "@newSaleAddLine": { "description": "New-sale screen button that opens the add-item sheet" },
+  "newSaleNoLines": "ضيف صنف واحد على الأقل",
+  "@newSaleNoLines": { "description": "Error under the lines header when an invoice is saved without lines" },
+  "newSalePayment": "طريقة الدفع",
+  "@newSalePayment": { "description": "Header of the payment card on the new-sale screen" },
+  "newSaleCash": "كاش",
+  "@newSaleCash": { "description": "Payment choice: paid in full now" },
+  "newSaleDebt": "آجل",
+  "@newSaleDebt": { "description": "Payment choice: deferred, all or part paid later" },
+  "newSaleDebtDetails": "بيانات الآجل",
+  "@newSaleDebtDetails": { "description": "Title of the deferred-payment panel" },
+  "newSalePaidNow": "المدفوع دلوقتي",
+  "@newSalePaidNow": { "description": "What the customer pays now on a deferred sale" },
+  "newSaleRemaining": "الباقي آجل",
+  "@newSaleRemaining": { "description": "What stays owed on a deferred sale after the amount paid now" },
+  "newSalePlate": "رقم اللوحة",
+  "@newSalePlate": { "description": "Car plate field on a deferred sale" },
+  "newSalePhone": "رقم التليفون",
+  "@newSalePhone": { "description": "Customer phone field on a deferred sale" },
+  "newSalePhoneHint": "01xxxxxxxxx",
+  "@newSalePhoneHint": { "description": "Hint showing the shape of an Egyptian mobile number" },
+  "newSaleNoPhone": "من غير تليفون هيبقى صعب تتابع الدين",
+  "@newSaleNoPhone": { "description": "Warning under the deferred-payment fields while the phone is empty" },
+  "newSaleListTotal": "الأصناف {amount} قبل الخصم",
+  "@newSaleListTotal": {
+    "description": "Footer line: the invoice at list prices, shown only when there is a discount",
+    "placeholders": { "amount": { "type": "String", "example": "3,190" } }
+  },
+  "newSaleSaving": "وفّر {amount} ج.م",
+  "@newSaleSaving": {
+    "description": "Footer line above the save button: what the discounts save in all",
+    "placeholders": { "amount": { "type": "String", "example": "100" } }
+  },
+  "newSaleSave": "حفظ الفاتورة",
+  "@newSaleSave": { "description": "Saves the new sale" },
+  "newSaleSaved": "اتحفظت الفاتورة",
+  "@newSaleSaved": { "description": "Snackbar after a sale is saved" }
 }

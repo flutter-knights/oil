@@ -937,6 +937,114 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إضافة للفاتورة'**
   String get saleLineSubmit;
+
+  /// Customer name field on the new-sale screen
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم العميل'**
+  String get newSaleCustomer;
+
+  /// Header over the invoice's lines, with how many there are
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصناف · {count}'**
+  String newSaleLinesHeader(int count);
+
+  /// New-sale screen button that opens the add-item sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة صنف'**
+  String get newSaleAddLine;
+
+  /// Error under the lines header when an invoice is saved without lines
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف صنف واحد على الأقل'**
+  String get newSaleNoLines;
+
+  /// Header of the payment card on the new-sale screen
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الدفع'**
+  String get newSalePayment;
+
+  /// Payment choice: paid in full now
+  ///
+  /// In ar, this message translates to:
+  /// **'كاش'**
+  String get newSaleCash;
+
+  /// Payment choice: deferred, all or part paid later
+  ///
+  /// In ar, this message translates to:
+  /// **'آجل'**
+  String get newSaleDebt;
+
+  /// Title of the deferred-payment panel
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات الآجل'**
+  String get newSaleDebtDetails;
+
+  /// What the customer pays now on a deferred sale
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع دلوقتي'**
+  String get newSalePaidNow;
+
+  /// What stays owed on a deferred sale after the amount paid now
+  ///
+  /// In ar, this message translates to:
+  /// **'الباقي آجل'**
+  String get newSaleRemaining;
+
+  /// Car plate field on a deferred sale
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم اللوحة'**
+  String get newSalePlate;
+
+  /// Customer phone field on a deferred sale
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم التليفون'**
+  String get newSalePhone;
+
+  /// Hint showing the shape of an Egyptian mobile number
+  ///
+  /// In ar, this message translates to:
+  /// **'01xxxxxxxxx'**
+  String get newSalePhoneHint;
+
+  /// Warning under the deferred-payment fields while the phone is empty
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير تليفون هيبقى صعب تتابع الدين'**
+  String get newSaleNoPhone;
+
+  /// Footer line: the invoice at list prices, shown only when there is a discount
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصناف {amount} قبل الخصم'**
+  String newSaleListTotal(String amount);
+
+  /// Footer line above the save button: what the discounts save in all
+  ///
+  /// In ar, this message translates to:
+  /// **'وفّر {amount} ج.م'**
+  String newSaleSaving(String amount);
+
+  /// Saves the new sale
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الفاتورة'**
+  String get newSaleSave;
+
+  /// Snackbar after a sale is saved
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظت الفاتورة'**
+  String get newSaleSaved;
 }
 
 class _AppLocalizationsDelegate

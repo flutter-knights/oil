@@ -11,6 +11,7 @@ import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/presentation/manager/locale/locale_cubit.dart';
 import 'package:oil/features/home/view/home_view.dart';
 import 'package:oil/features/products/view/new_product_view.dart';
+import 'package:oil/features/sales/view/new_sale_view.dart';
 import 'package:oil/features/sales/view/sales_view.dart';
 
 import '../../support/dependencies.dart';
@@ -141,5 +142,19 @@ void main() {
 
     expect(find.byType(NewProductView), findsOneWidget);
     expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+  });
+
+  testWidgets('new sale covers the bar and loads from the database', (
+    tester,
+  ) async {
+    final router = await pumpRouter(tester);
+
+    router.push(AppRoutes.newSalePath);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(NewSaleView), findsOneWidget);
+    expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+    expect(find.text('اسم العميل'), findsOneWidget);
   });
 }

@@ -10,7 +10,9 @@ import '../../features/products/view/new_product_view.dart';
 import '../../features/products/view/products_view.dart';
 import '../../features/products/view_model/new_product_cubit.dart';
 import '../../features/products/view_model/products_cubit.dart';
+import '../../features/sales/view/new_sale_view.dart';
 import '../../features/sales/view/sales_view.dart';
+import '../../features/sales/view_model/new_sale_cubit.dart';
 import '../../features/sales/view_model/sales_cubit.dart';
 import '../../features/settings/view/settings_view.dart';
 import '../gallery/gallery_view.dart';
@@ -39,6 +41,16 @@ abstract final class AppRouter {
           BlocProvider(
             create: (_) => sl<NewProductCubit>()..start(),
             child: const NewProductView(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.newSalePath,
+        pageBuilder: (context, state) => _page(
+          state,
+          BlocProvider(
+            create: (_) => sl<NewSaleCubit>()..start(),
+            child: const NewSaleView(),
           ),
         ),
       ),

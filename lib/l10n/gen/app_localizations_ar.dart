@@ -554,4 +554,64 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get saleLineSubmit => 'إضافة للفاتورة';
+
+  @override
+  String get newSaleCustomer => 'اسم العميل';
+
+  @override
+  String newSaleLinesHeader(int count) {
+    return 'الأصناف · $count';
+  }
+
+  @override
+  String get newSaleAddLine => 'إضافة صنف';
+
+  @override
+  String get newSaleNoLines => 'ضيف صنف واحد على الأقل';
+
+  @override
+  String get newSalePayment => 'طريقة الدفع';
+
+  @override
+  String get newSaleCash => 'كاش';
+
+  @override
+  String get newSaleDebt => 'آجل';
+
+  @override
+  String get newSaleDebtDetails => 'بيانات الآجل';
+
+  @override
+  String get newSalePaidNow => 'المدفوع دلوقتي';
+
+  @override
+  String get newSaleRemaining => 'الباقي آجل';
+
+  @override
+  String get newSalePlate => 'رقم اللوحة';
+
+  @override
+  String get newSalePhone => 'رقم التليفون';
+
+  @override
+  String get newSalePhoneHint => '01xxxxxxxxx';
+
+  @override
+  String get newSaleNoPhone => 'من غير تليفون هيبقى صعب تتابع الدين';
+
+  @override
+  String newSaleListTotal(String amount) {
+    return 'الأصناف $amount قبل الخصم';
+  }
+
+  @override
+  String newSaleSaving(String amount) {
+    return 'وفّر $amount ج.م';
+  }
+
+  @override
+  String get newSaleSave => 'حفظ الفاتورة';
+
+  @override
+  String get newSaleSaved => 'اتحفظت الفاتورة';
 }

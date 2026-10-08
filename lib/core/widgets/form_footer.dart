@@ -59,6 +59,7 @@ class FormFooter extends StatelessWidget {
             Expanded(
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
+                heightFactor: 1,
                 child: FittedBox(fit: BoxFit.scaleDown, child: leading),
               ),
             ),
