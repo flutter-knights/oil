@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/app/theme/app_icons.dart';
 import 'package:oil/app/theme/color_scheme.dart';
+import 'package:oil/app/theme/typography_styles.dart';
 import 'package:oil/core/widgets/custom_icon_button.dart';
 import 'package:oil/core/widgets/custom_text_input.dart';
 
@@ -25,6 +26,7 @@ void main() {
         String? errorText,
         ValueChanged<String>? onChanged,
         TextDirection? textDirection,
+        bool emphasized = false,
       }) {
         return testApp(
           SizedBox(
@@ -39,6 +41,7 @@ void main() {
               errorText: errorText,
               onChanged: onChanged,
               textDirection: textDirection,
+              emphasized: emphasized,
             ),
           ),
           locale: locale,
@@ -109,6 +112,29 @@ void main() {
           Directionality.of(tester.element(find.text('اسم العميل'))),
           arabic ? TextDirection.rtl : TextDirection.ltr,
         );
+      });
+
+      testWidgets('emphasized draws a large bold value in a taller field', (
+        tester,
+      ) async {
+        await tester.pumpWidget(field());
+        final regular = tester.widget<EditableText>(find.byType(EditableText));
+        final regularHeight = tester.getSize(find.byType(TextField)).height;
+        expect(regular.style.fontSize, TS.medium14.fontSize);
+        expect(regular.style.fontWeight, TS.medium14.fontWeight);
+
+        await tester.pumpWidget(field(emphasized: true));
+
+        final emphasized = tester.widget<EditableText>(
+          find.byType(EditableText),
+        );
+        expect(emphasized.style.fontSize, TS.bold22.fontSize);
+        expect(emphasized.style.fontWeight, TS.bold22.fontWeight);
+        expect(
+          tester.getSize(find.byType(TextField)).height,
+          greaterThan(regularHeight),
+        );
+        await expectMeetsGuidelines(tester);
       });
 
       testWidgets('is accessible', (tester) async {

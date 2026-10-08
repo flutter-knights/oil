@@ -85,6 +85,7 @@ class _GalleryBodyState extends State<_GalleryBody> {
   final _product = TextEditingController();
   final _phone = TextEditingController();
   final _price = TextEditingController(text: '950');
+  final _expense = TextEditingController(text: '50');
   final _brand = TextEditingController();
   final _picker = TextEditingController();
   String _payment = 'cash';
@@ -99,6 +100,7 @@ class _GalleryBodyState extends State<_GalleryBody> {
     _product.dispose();
     _phone.dispose();
     _price.dispose();
+    _expense.dispose();
     _brand.dispose();
     _picker.dispose();
     super.dispose();
@@ -297,6 +299,33 @@ class _GalleryBodyState extends State<_GalleryBody> {
                   ),
                 ],
               ),
+              Row(
+                spacing: AppSpacing.s8,
+                children: [
+                  Expanded(
+                    child: MetricTile(
+                      label: 'إجمالي اليوم',
+                      money: Money.pounds(6675),
+                      inlineMoney: true,
+                    ),
+                  ),
+                  Expanded(
+                    child: MetricTile(
+                      label: 'مصروفات',
+                      money: Money.pounds(150),
+                      tone: AppTone.danger,
+                      inlineMoney: true,
+                    ),
+                  ),
+                  Expanded(
+                    child: MetricTile(
+                      label: 'آجل',
+                      value: 'فاتورتين',
+                      tone: AppTone.warning,
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
           _Section(
@@ -421,6 +450,14 @@ class _GalleryBodyState extends State<_GalleryBody> {
                 suffix: l10n.currencySymbol,
                 helper: 'افتراضي',
               ),
+              CustomNumericInput(
+                label: 'المبلغ',
+                controller: _expense,
+                isRequired: true,
+                allowDecimal: false,
+                emphasized: true,
+                suffix: l10n.currencySymbol,
+              ),
               AppSearchBar(onChanged: (_) {}),
               AppAutocompleteField(
                 label: 'الماركة',
@@ -499,6 +536,43 @@ class _GalleryBodyState extends State<_GalleryBody> {
                     min: 1,
                     unit: 'لتر',
                     onChanged: (value) => setState(() => _quantity = value),
+                  ),
+                ],
+              ),
+              Row(
+                spacing: AppSpacing.s10,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: AppSpacing.s4,
+                      children: [
+                        const FieldLabel(label: 'نوع البيع'),
+                        CustomSegmentedControl(
+                          selected: _unit,
+                          segments: const [('whole', 'جركن'), ('liter', 'لتر')],
+                          onSegmentChanged: (value) =>
+                              setState(() => _unit = value),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: AppSpacing.s4,
+                      children: [
+                        const FieldLabel(label: 'الكمية'),
+                        QuantityStepper(
+                          semanticLabel: 'Mobil Super 5W-30',
+                          value: _quantity,
+                          min: 1,
+                          framed: true,
+                          onChanged: (value) =>
+                              setState(() => _quantity = value),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

@@ -19,6 +19,7 @@ class MetricTile extends StatelessWidget {
   final AppTone? tone;
   final MetricTileStyle style;
   final bool large;
+  final bool inlineMoney;
 
   const MetricTile({
     super.key,
@@ -30,6 +31,7 @@ class MetricTile extends StatelessWidget {
     this.tone,
     this.style = MetricTileStyle.bordered,
     this.large = false,
+    this.inlineMoney = false,
   }) : assert((value == null) != (money == null)),
        assert(style != MetricTileStyle.tinted || tone != null);
 
@@ -45,16 +47,15 @@ class MetricTile extends StatelessWidget {
         ? toneColors!.onContainer
         : toneColors?.color ?? scheme.onSurface;
     final amount = money;
+    final valueStyle = large ? TS.bold22 : TS.bold15;
     final valueWidget = amount != null
         ? MoneyText(
             amount,
             size: large ? MoneySize.md : MoneySize.sm,
             tone: tone,
+            inlineStyle: inlineMoney ? valueStyle : null,
           )
-        : Text(
-            value!,
-            style: (large ? TS.bold22 : TS.bold15).copyWith(color: valueColor),
-          );
+        : Text(value!, style: valueStyle.copyWith(color: valueColor));
     return Container(
       padding: EdgeInsetsDirectional.symmetric(
         horizontal: large ? AppSpacing.s12 : AppSpacing.s8,

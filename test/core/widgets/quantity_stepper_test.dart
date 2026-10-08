@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/app/theme/app_colors.dart';
+import 'package:oil/app/theme/app_icons.dart';
+import 'package:oil/app/theme/app_radii.dart';
 import 'package:oil/core/widgets/quantity_stepper.dart';
 
 import '../../support/pump_app.dart';
@@ -23,6 +26,21 @@ void main() {
               max: max,
               unit: 'لتر',
               onChanged: (next) => setState(() => value = next),
+            ),
+          ),
+          locale: locale,
+        );
+      }
+
+      Widget sized({bool framed = false}) {
+        return testApp(
+          SizedBox(
+            width: 300,
+            child: QuantityStepper(
+              semanticLabel: 'Castrol GTX',
+              value: 2,
+              framed: framed,
+              onChanged: (_) {},
             ),
           ),
           locale: locale,
@@ -92,6 +110,57 @@ void main() {
         );
       });
 
+      testWidgets('framed fills its slot with the buttons at the ends', (
+        tester,
+      ) async {
+        await tester.pumpWidget(sized(framed: true));
+
+        final box = tester.getRect(find.byType(QuantityStepper));
+        final track = tester.widget<DecoratedBox>(
+          find
+              .descendant(
+                of: find.byType(QuantityStepper),
+                matching: find.byType(DecoratedBox),
+              )
+              .first,
+        );
+        expect(box.width, 300);
+        expect(
+          tester.getRect(find.widgetWithIcon(IconButton, AppIcons.remove)).left,
+          moreOrLessEquals(box.left),
+        );
+        expect(
+          tester.getRect(find.widgetWithIcon(IconButton, AppIcons.add)).right,
+          moreOrLessEquals(box.right),
+        );
+        expect(
+          tester.getCenter(find.text('2')).dx,
+          moreOrLessEquals(box.center.dx),
+        );
+        expect(
+          track.decoration,
+          BoxDecoration(
+            color: AppColors.white,
+            border: Border.all(color: AppColors.grey400),
+            borderRadius: BorderRadius.circular(AppRadii.field),
+          ),
+        );
+        await expectMeetsGuidelines(tester);
+      });
+
+      testWidgets('unframed keeps the buttons beside the value', (
+        tester,
+      ) async {
+        await tester.pumpWidget(sized());
+
+        final box = tester.getRect(find.byType(QuantityStepper));
+        expect(
+          tester.getRect(find.widgetWithIcon(IconButton, AppIcons.add)).right -
+              box.left,
+          lessThan(150),
+        );
+      });
+
       testWidgets('is accessible', (tester) async {
         await tester.pumpWidget(stepper());
 
@@ -99,4 +168,26 @@ void main() {
       });
     });
   }
+
+  testWidgets('a framed value scales down in a narrow slot at 1.3x text', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        SizedBox(
+          width: 110,
+          child: QuantityStepper(
+            semanticLabel: 'Castrol GTX',
+            value: 1000,
+            unit: 'لتر',
+            framed: true,
+            onChanged: (_) {},
+          ),
+        ),
+        textScale: 1.3,
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+  });
 }
