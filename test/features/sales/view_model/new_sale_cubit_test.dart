@@ -156,6 +156,22 @@ void main() {
       expect((phone(), cubit.state.phoneFromMatch), ('', false));
     });
 
+    test('the view writing the filled phone back keeps it from the match', () {
+      typeName('محمد فتحي');
+      cubit.fieldChanged(SaleField.phone, '01012345678');
+
+      expect((phone(), cubit.state.phoneFromMatch), ('01012345678', true));
+
+      typeName('حسن علي');
+
+      expect((phone(), cubit.state.phoneFromMatch), ('01198765432', true));
+
+      cubit.fieldChanged(SaleField.phone, '01198765432');
+      typeName('كريم مصطفى');
+
+      expect((phone(), cubit.state.phoneFromMatch), ('', false));
+    });
+
     test('a phone the user typed is never replaced or cleared', () {
       cubit.fieldChanged(SaleField.phone, '01000000000');
       typeName('محمد فتحي');
@@ -234,8 +250,10 @@ void main() {
         ..addLine(line)
         ..paymentChanged(true)
         ..fieldChanged(SaleField.phone, '01000000000')
+        ..fieldChanged(SaleField.plate, 'ن ص ق 7310')
         ..fieldChanged(SaleField.paidNow, '5000');
       await cubit.submit();
+      expect(cubit.state.errors, {SaleField.paidNow: FieldError.tooLarge});
 
       cubit.paymentChanged(false);
       expect(cubit.state.errors, isEmpty);

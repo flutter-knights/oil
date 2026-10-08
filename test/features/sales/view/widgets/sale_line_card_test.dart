@@ -97,6 +97,23 @@ void main() {
     },
   );
 
+  testWidgets('a screen reader hears one card that starts with the product', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    var edits = 0;
+    await tester.pumpWidget(card(discounted, onEdit: () => edits++));
+
+    final node = tester.getSemantics(find.byType(SaleLineCard));
+    expect(node.label, startsWith('\u2068Mobil Super 5W-30\u2069 — 4 لتر'));
+    expect(node.label, contains('1,800'));
+    expect(node, isSemantics(hasTapAction: true));
+
+    tester.semantics.tap(find.semantics.byLabel(node.label));
+    expect(edits, 1);
+    handle.dispose();
+  });
+
   testWidgets('a line at its list price sits on the grey surface, plain', (
     tester,
   ) async {

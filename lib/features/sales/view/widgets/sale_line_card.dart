@@ -87,35 +87,37 @@ class SaleLineCard extends StatelessWidget {
         ),
       ],
     );
-    return LayoutBuilder(
-      builder: (context, constraints) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: short == null ? scheme.surface : danger.container,
-          border: short == null ? null : Border.all(color: danger.border),
-          borderRadius: BorderRadius.circular(AppRadii.button),
-        ),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
-          child: constraints.maxWidth < _oneRowWidth
-              ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: AppSpacing.s4,
-                  children: [
-                    details,
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: end,
-                    ),
-                  ],
-                )
-              : Row(
-                  spacing: AppSpacing.s8,
-                  children: [
-                    Expanded(child: details),
-                    end,
-                  ],
-                ),
+    return MergeSemantics(
+      child: LayoutBuilder(
+        builder: (context, constraints) => DecoratedBox(
+          decoration: BoxDecoration(
+            color: short == null ? scheme.surface : danger.container,
+            border: short == null ? null : Border.all(color: danger.border),
+            borderRadius: BorderRadius.circular(AppRadii.button),
+          ),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
+            child: constraints.maxWidth < _oneRowWidth
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: AppSpacing.s4,
+                    children: [
+                      details,
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: end,
+                      ),
+                    ],
+                  )
+                : Row(
+                    spacing: AppSpacing.s8,
+                    children: [
+                      Expanded(child: details),
+                      end,
+                    ],
+                  ),
+          ),
         ),
       ),
     );

@@ -131,6 +131,12 @@ void main() {
 
     expect(find.text('النهارده'), findsOneWidget);
     expect(find.text('مفيش فواتير في اليوم ده'), findsOneWidget);
+
+    await tester.tap(find.text('بيع جديد'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(NewSaleView), findsOneWidget);
   });
 
   testWidgets('new product covers the bar', (tester) async {
