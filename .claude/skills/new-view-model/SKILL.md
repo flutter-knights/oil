@@ -13,23 +13,26 @@ per user intent, and calls a repository directly — there are no use cases.
 Place the files at `lib/features/<feature>/view_model/<name>_cubit.dart` and
 `<name>_state.dart`.
 
-> **Prerequisite:** `lib/core/` exists (`guard()`, `Failure`, `sl`). Add `equatable` with
-> `flutter pub add equatable` before the first sealed state.
+> **Prerequisite:** the feature's repository exists, with a `watch…` stream for its list
+> (`guardStream()`) and `guard()` writes.
+
+A list screen subscribes to the repository's stream, so a write anywhere refreshes it. A write's
+outcome is a write-status field on the loaded state (`write`), never a separate state. The full reference is
+`lib/features/products/view_model/products_cubit.dart`; a form Cubit is
+`new_product_cubit.dart`.
 
 ## State file
 
 `wells_state.dart`:
 
 ```dart
+enum WellWrite { idle, inProgress, deleted, failed }
+
 sealed class WellsState extends Equatable {
   const WellsState();
 
   @override
   List<Object?> get props => const [];
-}
-
-final class WellsInitial extends WellsState {
-  const WellsInitial();
 }
 
 final class WellsLoading extends WellsState {
@@ -38,14 +41,22 @@ final class WellsLoading extends WellsState {
 
 final class WellsLoaded extends WellsState {
   final List<Well> wells;
-  const WellsLoaded({required this.wells});
+  final WellWrite write;
+  final Failure? writeFailure;
+
+  const WellsLoaded({
+    required this.wells,
+    this.write = WellWrite.idle,
+    this.writeFailure,
+  });
 
   @override
-  List<Object?> get props => [wells];
+  List<Object?> get props => [wells, write, writeFailure];
 }
 
 final class WellsError extends WellsState {
   final Failure failure;
+
   const WellsError({required this.failure});
 
   @override
@@ -53,51 +64,64 @@ final class WellsError extends WellsState {
 }
 ```
 
+An empty list is `WellsLoaded`, not a separate variant.
+
 ## ViewModel file
 
 `wells_cubit.dart`:
 
 ```dart
 class WellsCubit extends Cubit<WellsState> {
-  final WellsRepository _repository;
+  final WellsRepository repository;
+  StreamSubscription<Either<Failure, List<Well>>>? _subscription;
+  List<Well> _wells = const [];
+  WellWrite _write = WellWrite.idle;
+  Failure? _writeFailure;
 
-  WellsCubit({required WellsRepository repository})
-      : _repository = repository,
-        super(const WellsInitial());
+  WellsCubit({required this.repository}) : super(const WellsLoading());
 
-  Future<void> load() async {
-    if (isClosed) return;
-    emit(const WellsLoading());
-
-    final result = await _repository.getWells();
-
-    if (isClosed) return;
-    result.fold(
-      (failure) => emit(WellsError(failure: failure)),
-      (wells) => emit(WellsLoaded(wells: wells)),
-    );
+  void watch() {
+    final previous = _subscription;
+    _subscription = repository.watchAll().listen((result) {
+      if (isClosed) return;
+      result.fold((failure) => emit(WellsError(failure: failure)), (wells) {
+        _wells = wells;
+        _emitLoaded();
+      });
+    });
+    previous?.cancel();
   }
 
   Future<void> delete(int id) async {
-    if (isClosed) return;
-    final current = state;
-
-    final result = await _repository.deleteWell(id);
-
+    _setWrite(WellWrite.inProgress);
+    final result = await repository.delete(id);
     if (isClosed) return;
     result.fold(
-      (failure) => emit(WellsError(failure: failure)),
-      (_) {
-        if (current is WellsLoaded) {
-          emit(WellsLoaded(
-            wells: current.wells.where((w) => w.id != id).toList(),
-          ));
-        }
-      },
+      (failure) => _setWrite(WellWrite.failed, failure),
+      (_) => _setWrite(WellWrite.deleted),
     );
+  }
+
+  void _setWrite(WellWrite write, [Failure? failure]) {
+    _write = write;
+    _writeFailure = failure;
+    _emitLoaded();
+  }
+
+  void _emitLoaded() {
+    emit(WellsLoaded(wells: _wells, write: _write, writeFailure: _writeFailure));
+  }
+
+  @override
+  Future<void> close() async {
+    await _subscription?.cancel();
+    return super.close();
   }
 }
 ```
+
+The route creates it with a cascade: `BlocProvider(create: (_) => sl<WellsCubit>()..watch())`.
+The stream refreshes the list after `delete`; the Cubit never patches `_wells` by hand.
 
 ## DI registration
 
@@ -112,9 +136,12 @@ sl.registerFactory(() => WellsCubit(repository: sl()));
 
 ## Rules
 
-- `if (isClosed) return;` before EVERY `emit()` — both before the loading emit and inside
-  `result.fold(...)`
-- `sealed class` base, `final class` variants, all extending `Equatable` with complete `props`
+- `if (isClosed) return;` before EVERY `emit()` after an `await` and inside a stream's
+  `listen` callback
+- Every write emits `inProgress` first, so a repeated failure is still a change and reaches the
+  View's `BlocListener`, whose `listenWhen` compares the write status
+- A list state is a `sealed class` base with `final class` variants; a form state is one
+  `final class` with `copyWith` and a status. Both extend `Equatable` with complete `props`
 - The repository comes in through the constructor — never call `sl<T>()` inside a Cubit
 - **No `material.dart`, no `BuildContext`, no navigation, no snackbars.** The Cubit emits a
   state; the View reacts to it in a `BlocListener`. A Cubit that imports a widget is a bug.

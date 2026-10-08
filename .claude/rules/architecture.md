@@ -71,16 +71,18 @@ code generation.
 | ViewModel | noun + `Cubit` | `WellsCubit`, `WellDetailsCubit` |
 | State | ViewModel name + `State` | `WellsState` (sealed base) |
 | Repository | `<Feature>Repository` | `WellsRepository` |
-| Data source | `<Feature>RemoteDataSource` | `WellsRemoteDataSource` |
+| Data source | `<Feature>LocalDataSource` (later `…RemoteDataSource`) | `ProductsLocalDataSource` |
 | Model | plain noun, no suffix | `Well`, `WellReading` |
 | View | noun + `View` | `WellsView`, `WellDetailsView` |
 
 Models carry no `Model` suffix — there is no entity to disambiguate them from.
 
-## API
+## Error handling
 
-- ALL endpoints live in `core/network/api_constants.dart` — never hardcode a URL
-- ALL repository methods use `guard()` — never write `try`/`catch` by hand in a repository
+- ALL repository methods use `guard()` (or `guardStream()` for a `watch…`) — never write
+  `try`/`catch` by hand in a repository
+- With the remote data source, every endpoint lives in `core/network/api_constants.dart` —
+  never a hardcoded URL
 
 ## Code generation
 

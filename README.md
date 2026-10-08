@@ -22,8 +22,8 @@ flutter analyze
 flutter test
 ```
 
-Both must be clean before a push. CI (`.github/workflows/ci.yml`) runs them, plus a debug APK
-build, on every pull request and every push to `main`.
+Both must be clean before a push. CI (`.github/workflows/ci.yml`) runs them on every pull request
+and every push to `main`.
 
 ## Release builds
 

@@ -15,8 +15,7 @@ DI registration); here we cover **how to USE** ViewModels and states in widgets.
 - Every state class must extend `Equatable` (or override `==`/`hashCode`) and list all
   fields in `props`. Without this, `buildWhen` / `BlocSelector` / `listenWhen` cannot detect
   "no change" and the UI rebuilds on every `emit()`.
-- `equatable` is added with `flutter pub add equatable` alongside the first sealed feature
-  state. `LocaleCubit`'s `Locale` state is the one exemption.
+- `LocaleCubit`'s `Locale` state is the one exemption: `Locale` already has value equality.
 - Use `const` constructors for every variant.
 
 ```dart
@@ -38,9 +37,9 @@ final class FooLoaded extends FooState {
 
 ## ViewModel (Cubit) body rules
 
-- **`if (isClosed) return;` before EVERY `emit()`** — required because async work outlives
-  the screen. Apply both before the leading "loading" emit and inside `result.fold(...)` —
-  including inside stream `listen` callbacks.
+- **`if (isClosed) return;` before every `emit()` that follows an `await`, and first thing
+  inside a stream's `listen` callback** — async work outlives the screen. A synchronous emit
+  inside an intent method needs no check.
 - One public method per user intent (`load()`, `refresh()`, `submit()`, `delete(id)`). The
   method calls the repository and maps `Either<Failure, T>` to states.
 - No `BuildContext`, no widgets, no navigation, no snackbars inside a Cubit — see
@@ -149,10 +148,11 @@ resync. Two acceptable patterns:
 
 1. **Listener-driven** (preferred when both Cubits live in the same `MultiBlocProvider`): in
    the screen that owns the action, place a `BlocListener` for the action Cubit's success
-   state and call the list Cubit's method:
+   status and call the list Cubit's method:
    ```dart
    BlocListener<WellEditCubit, WellEditState>(
-     listenWhen: (_, n) => n is WellSaved,
+     listenWhen: (previous, current) =>
+         previous.status != current.status && current.status == WellEditStatus.saved,
      listener: (context, _) => context.read<WellsCubit>().load(),
      child: ...,
    )

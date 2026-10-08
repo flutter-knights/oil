@@ -32,7 +32,7 @@ doc updates, tests.
 
 **Out:** the other seven tables in frame 10 (each lands with its feature), settings (the shortage
 threshold defaults to 3 until Settings is built), product edit, restock and recount (no frame),
-backup, PDF and Excel, JSON on models (nothing remote exists), the web target for the database.
+backup, PDF and Excel, JSON on models (nothing remote exists).
 
 ## Decisions
 
@@ -133,7 +133,7 @@ nesting, hand-styled rows, `Form`/`GlobalKey` validation, entity pickers, popup 
 
 ## Base (`lib/core/`)
 
-- **Dependencies:** `drift ^2.35.1`, `drift_flutter ^0.3.1`, `sqlite3 ^3.5.2` (for the web-safe
+- **Dependencies:** `drift ^2.35.1`, `drift_flutter ^0.3.1`, `sqlite3 ^3.5.2` (for
   `SqliteException` in `package:sqlite3/common.dart`), `equatable`; dev `drift_dev ^2.35.1`,
   `build_runner ^2.15.1`, `mocktail ^1.0.5`.
 - **`build.yaml`** restricts Drift's builder to `lib/core/database/**`; the generated `*.g.dart` is
@@ -286,8 +286,7 @@ phone adding, searching, stopping and reactivating a product in both languages.
 ## Risks
 
 - **First build needs network:** the `sqlite3` hook downloads its binary. CI will need it too.
-- **iOS and web are untested.** The database is native-only in this phase; `flutter build web` must still
-  compile, and the Products tab is not expected to work on the web.
+- **Android only.** PR #8 removed the other platforms; iOS and web are not targets.
 - **`dartz` is unmaintained** (last release December 2021). It works and the codebase uses it
   throughout; `fpdart` is the maintained successor if it ever breaks.
 - **The stop flow is invented** (D6) and the unit-noun rule (≤ 1 L → عبوة) is inferred from two frames;
