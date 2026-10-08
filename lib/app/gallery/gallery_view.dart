@@ -85,6 +85,8 @@ class _GalleryBodyState extends State<_GalleryBody> {
   final _product = TextEditingController();
   final _phone = TextEditingController();
   final _price = TextEditingController(text: '950');
+  final _expense = TextEditingController(text: '50');
+  final _paid = TextEditingController(text: '1,000');
   final _brand = TextEditingController();
   final _picker = TextEditingController();
   String _payment = 'cash';
@@ -99,6 +101,8 @@ class _GalleryBodyState extends State<_GalleryBody> {
     _product.dispose();
     _phone.dispose();
     _price.dispose();
+    _expense.dispose();
+    _paid.dispose();
     _brand.dispose();
     _picker.dispose();
     super.dispose();
@@ -171,6 +175,12 @@ class _GalleryBodyState extends State<_GalleryBody> {
                     onPressed: () {},
                     child: const Text('loading'),
                   ),
+                  CustomElevatedButton(
+                    variant: ButtonVariant.text,
+                    tone: AppTone.neutral,
+                    onPressed: () {},
+                    child: const Text('إلغاء'),
+                  ),
                 ],
               ),
               CustomElevatedButton(
@@ -200,6 +210,13 @@ class _GalleryBodyState extends State<_GalleryBody> {
                     tooltip: 'disabled',
                     style: CustomIconButtonStyle.neutral,
                     onTap: null,
+                  ),
+                  CustomIconButton(
+                    icon: AppIcons.edit,
+                    tooltip: 'تعديل',
+                    style: CustomIconButtonStyle.outlined,
+                    tone: AppTone.info,
+                    onTap: () {},
                   ),
                 ],
               ),
@@ -293,6 +310,33 @@ class _GalleryBodyState extends State<_GalleryBody> {
                       value: 'سالب 2 لتر',
                       tone: AppTone.danger,
                       style: MetricTileStyle.tinted,
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                spacing: AppSpacing.s8,
+                children: [
+                  Expanded(
+                    child: MetricTile(
+                      label: 'إجمالي اليوم',
+                      money: Money.pounds(6675),
+                      inlineMoney: true,
+                    ),
+                  ),
+                  Expanded(
+                    child: MetricTile(
+                      label: 'مصروفات',
+                      money: Money.pounds(150),
+                      tone: AppTone.danger,
+                      inlineMoney: true,
+                    ),
+                  ),
+                  Expanded(
+                    child: MetricTile(
+                      label: 'آجل',
+                      value: 'فاتورتين',
+                      tone: AppTone.warning,
                     ),
                   ),
                 ],
@@ -421,6 +465,20 @@ class _GalleryBodyState extends State<_GalleryBody> {
                 suffix: l10n.currencySymbol,
                 helper: 'افتراضي',
               ),
+              CustomNumericInput(
+                label: 'المبلغ',
+                controller: _expense,
+                isRequired: true,
+                allowDecimal: false,
+                emphasized: true,
+                suffix: l10n.currencySymbol,
+              ),
+              CustomNumericInput(
+                label: 'المدفوع دلوقتي',
+                controller: _paid,
+                allowDecimal: false,
+                suffix: l10n.currencySymbol,
+              ),
               AppSearchBar(onChanged: (_) {}),
               AppAutocompleteField(
                 label: 'الماركة',
@@ -499,6 +557,43 @@ class _GalleryBodyState extends State<_GalleryBody> {
                     min: 1,
                     unit: 'لتر',
                     onChanged: (value) => setState(() => _quantity = value),
+                  ),
+                ],
+              ),
+              Row(
+                spacing: AppSpacing.s10,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: AppSpacing.s4,
+                      children: [
+                        const FieldLabel(label: 'نوع البيع'),
+                        CustomSegmentedControl(
+                          selected: _unit,
+                          segments: const [('whole', 'جركن'), ('liter', 'لتر')],
+                          onSegmentChanged: (value) =>
+                              setState(() => _unit = value),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: AppSpacing.s4,
+                      children: [
+                        const FieldLabel(label: 'الكمية'),
+                        QuantityStepper(
+                          semanticLabel: 'Mobil Super 5W-30',
+                          value: _quantity,
+                          min: 1,
+                          framed: true,
+                          onChanged: (value) =>
+                              setState(() => _quantity = value),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -597,6 +692,21 @@ class _GalleryBodyState extends State<_GalleryBody> {
                 leading: const MoneyText(
                   Money.pounds(3190),
                   size: MoneySize.lg,
+                ),
+              ),
+              FormFooter(
+                onPrimary: () {},
+                primaryLabel: 'حفظ الفاتورة',
+                primaryIcon: AppIcons.sales,
+                leading: const MoneyText(
+                  Money.pounds(3090),
+                  size: MoneySize.lg,
+                ),
+                caption: Text(
+                  'وفّر 100 ج.م',
+                  style: TS.semi12.copyWith(
+                    color: AppTone.success.colors.color,
+                  ),
                 ),
               ),
               FormFooter(

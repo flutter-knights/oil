@@ -3,6 +3,8 @@ import 'package:equatable/equatable.dart';
 import '../../../core/utils/money.dart';
 import 'sale_mode.dart';
 
+typedef StockLevel = ({int sealedQty, int looseMl});
+
 class Product extends Equatable {
   final int id;
   final String? name;
@@ -37,6 +39,8 @@ class Product extends Equatable {
   bool get isStopped => stoppedAt != null;
 
   bool get isNegative => sealedQty < 0 || looseMl < 0;
+
+  StockLevel get stock => (sealedQty: sealedQty, looseMl: looseMl);
 
   @override
   List<Object?> get props => [

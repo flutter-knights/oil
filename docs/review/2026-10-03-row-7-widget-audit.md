@@ -35,30 +35,30 @@ Each is real (the sceptic could not refute it) but has one feature behind it, or
 
 | Gap | Feature | Note |
 |---|---|---|
-| `CustomNumericInput` emphasized value (~bold22, taller) | sales (02b, 03b) | |
-| `FormFooter` caption above the primary ("وفّر 100 ج.م") | sales (03) | |
-| `QuantityStepper` field style (bordered, full width) | sales (03b) | Also decide: are loose litres fractional? `value` is `int` |
-| `CustomIconButton` outlined style takes a tone (blue pencil) | sales (03) | |
-| `CustomElevatedButton` text/ghost honour `tone` (grey "إلغاء", red "حذف") | sales (03) | |
+| `CustomNumericInput` emphasized value (~bold22, taller) | sales (02b, 03b) | Built in issue #12: `CustomTextInput`/`CustomNumericInput(emphasized:)` |
+| `FormFooter` caption above the primary ("وفّر 100 ج.م") | sales (03) | Built in issue #12: `FormFooter(caption:)` |
+| `QuantityStepper` field style (bordered, full width) | sales (03b) | Built in issue #12: `QuantityStepper(framed:)`. Litres step by whole units and are stored in millilitres (sales spec D4) |
+| `CustomIconButton` outlined style takes a tone (blue pencil) | sales (03) | Built in issue #12; without a tone the icon stays `onSurface`, so the app bar's back button keeps its look |
+| `CustomElevatedButton` text/ghost honour `tone` (grey "إلغاء", red "حذف") | sales (03) | Built in issue #12 for the text variant (grey «إلغاء»). «حذف» is an untoned outlined button (sales spec D10), so ghost still ignores `tone` |
 | `CustomElevatedButton` tonal icon colour (green icon, dark label) | settings (09) | |
-| `AppListTile(showChevron:)` | sales (02) | Invoice rows are tappable without a chevron |
-| `MetricTile` inline money (full-size bold ج.م) | sales (02) | |
+| `AppListTile(showChevron:)` | sales (02) | Still open: 02's invoice rows open nothing until the invoice (08) lands (sales spec D1) |
+| `MetricTile` inline money (full-size bold ج.م) | sales (02) | Built in issue #12: `MetricTile(inlineMoney:)` |
 | `SectionHeader` subtitle | products (04) | A sibling `Text` works meanwhile |
-| Group thousands while typing ("1,000") | sales (03), debts (07b) | A behaviour change with caret remapping; record a decision first |
-| `AppFormat`: time, short date, relative day, numeric date | all | Spec P1: build with the first caller |
-| Stock line with ICU plurals ("12 جركن · 2.5 لتر سايب") | home, sales, products | Built for products in issue #6 (`ProductText.stockLine`); home and sales reuse it. 01 and 04 word it differently |
+| Group thousands while typing ("1,000") | sales (03), debts (07b) | Built in issue #12: a whole-number `CustomNumericInput` groups while typing and keeps the caret after the same digit; `DigitsInputFormatter.wholeNumber` reads it and `DigitsInputFormatter.grouped` writes a Cubit's value; debts reuses it |
+| `AppFormat`: time, short date, relative day, numeric date | all | Spec P1: build with the first caller. `AppFormat.time` built in issue #12; 02's «النهارده» and «امبارح» are strings in `DayNavigator`; the short and numeric dates wait for their callers |
+| Stock line with ICU plurals ("12 جركن · 2.5 لتر سايب") | home, sales, products | Built for products in issue #6 (`ProductText.stockLine`); sales reuses it in issue #12 over a given stock (`stockLine(l10n, [stock])`), and home will. 01 and 04 word it differently |
 | `AppListTile` title emphasis (bold / regular / muted) | sales, products | A design question; normalise to `TS.semi14` unless the owner objects |
 
 ## Feature-local, not yet in the spec's table
 
 | Widget | Feature | Shape |
 |---|---|---|
-| `StruckPrice` | sales (03, 03b) | List price struck through, no symbol, read as "كان 950" |
-| `DeferredRemainderField` | sales (03) | "الباقي آجل": `FieldLabel` over a danger-tinted, field-shaped box with `MoneyText` |
+| `StruckPrice` (built, issue #12) | sales (03, 03b) | List price struck through, no symbol, read as "كان 950" |
+| `DeferredRemainderField` (built, issue #12) | sales (03) | "الباقي آجل": `FieldLabel` over a danger-tinted, field-shaped box, the amount at its start and «ج.م» at its end, read as one stop |
 | `StoppedProductsSection` (built, issue #6) | products (04) | Collapsible card, collapsed by default: `DividedList(header:)` + `AnimatedSize`, the whole header one tappable target with `Semantics(expanded:)` |
 | `PaymentAllocationPreview` | debts (07b) | Borderless grey panel: a `SectionHeader` with "اختيار فاتورة معينة" and allocation rows |
 
-`SaleLineCard` also gains a danger-tinted shortage variant (03's Castrol line).
+`SaleLineCard` and its danger-tinted shortage variant (03's Castrol line) are built (issue #12).
 
 ## Refuted
 
@@ -72,7 +72,8 @@ Each is real (the sceptic could not refute it) but has one feature behind it, or
 - The data model (page 4) says **sqflite**; the kit spec chose **Drift**.
 - `settings` holds `language`; the app keeps it in `LocaleCubit`'s hydrated storage, out of backups.
 - `profit_entries` stores per-sale cost and price sums that `sale_lines` already carries
-  (`cost_snapshot`, `unit_price`).
+  (`cost_snapshot`, `unit_price`). Settled in issue #12 (sales spec D2): there is no
+  `profit_entries`; 12 computes profit from `sale_lines`.
 - The stock line reads "0 جركن مقفول · سالب 2 لتر سايب" in 01 and "0 جركن · سالب 2 لتر · راجع العدّ" in
   04; "2 عبوة مقفولة" should be "عبوتين مقفولتين".
 - 04's stopped-products description ends "مقفولة افتراضيًا", which reads like a designer's note.

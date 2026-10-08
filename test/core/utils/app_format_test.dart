@@ -78,4 +78,28 @@ void main() {
     expect(AppFormat.dayMonth(DateTime(2026, 9, 10), 'ar'), '10 سبتمبر');
     expect(AppFormat.dayMonth(DateTime(2026, 9, 10), 'en'), '10 September');
   });
+
+  group('time', () {
+    final afternoon = DateTime(2026, 9, 25, 15, 40);
+    final morning = DateTime(2026, 9, 25, 11, 10);
+
+    test('Arabic marks ص and م with Latin digits', () {
+      expect(AppFormat.time(afternoon, 'ar'), '3:40 م');
+      expect(AppFormat.time(morning, 'ar'), '11:10 ص');
+    });
+
+    test('English marks AM and PM', () {
+      expect(AppFormat.time(afternoon, 'en'), '3:40 PM');
+      expect(AppFormat.time(morning, 'en'), '11:10 AM');
+    });
+
+    test('midnight and noon read as 12', () {
+      expect(AppFormat.time(DateTime(2026, 9, 25), 'ar'), '12:00 ص');
+      expect(AppFormat.time(DateTime(2026, 9, 25, 12, 5), 'en'), '12:05 PM');
+    });
+
+    test('an unsupported language code falls back to Arabic', () {
+      expect(AppFormat.time(afternoon, 'fr'), AppFormat.time(afternoon, 'ar'));
+    });
+  });
 }

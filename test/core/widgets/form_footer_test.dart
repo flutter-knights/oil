@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/core/widgets/custom_elevated_button.dart';
 import 'package:oil/core/widgets/form_footer.dart';
 import 'package:oil/core/widgets/money_text.dart';
 
@@ -76,6 +77,34 @@ void main() {
         final button = tester.getCenter(find.text('حفظ وإصدار الفاتورة')).dx;
         expect(arabic ? summary > button : summary < button, isTrue);
       });
+
+      testWidgets('a caption sits above the primary, aligned with its end', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          testApp(
+            SizedBox(
+              width: 390,
+              child: FormFooter(
+                onPrimary: () {},
+                primaryLabel: 'حفظ الفاتورة',
+                leading: const Text('3,090'),
+                caption: const Text('وفّر 100'),
+              ),
+            ),
+            locale: locale,
+          ),
+        );
+
+        final caption = tester.getRect(find.text('وفّر 100'));
+        final button = tester.getRect(find.byType(CustomElevatedButton));
+        expect(caption.bottom, lessThanOrEqualTo(button.top));
+        expect(
+          arabic ? caption.left : caption.right,
+          moreOrLessEquals(arabic ? button.left : button.right),
+        );
+        await expectMeetsGuidelines(tester);
+      });
     });
   }
 
@@ -90,6 +119,7 @@ void main() {
             onPrimary: () {},
             primaryLabel: 'حفظ وإصدار الفاتورة',
             leading: const MoneyText(Money.pounds(1234567), size: MoneySize.lg),
+            caption: const Text('وفّر 100 ج.م'),
           ),
         ),
         textScale: 1.3,
@@ -119,6 +149,34 @@ void main() {
         matching: find.byType(SafeArea),
       ),
       findsNothing,
+    );
+  });
+
+  testWidgets('a summary keeps a bottom bar as tall as its content', (
+    tester,
+  ) async {
+    Future<double> barHeight({Widget? leading}) async {
+      await tester.pumpWidget(
+        testApp(
+          Scaffold(
+            body: const SizedBox.expand(),
+            bottomNavigationBar: FormFooter(
+              onPrimary: () {},
+              primaryLabel: 'حفظ الفاتورة',
+              leading: leading,
+            ),
+          ),
+          framed: false,
+        ),
+      );
+      return tester.getSize(find.byType(FormFooter)).height;
+    }
+
+    expect(
+      await barHeight(
+        leading: const MoneyText(Money.pounds(3090), size: MoneySize.lg),
+      ),
+      await barHeight(),
     );
   });
 }

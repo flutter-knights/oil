@@ -6,6 +6,7 @@ extension FieldErrorLocalization on FieldError {
   String localized(AppLocalizations l10n) => switch (this) {
     FieldError.required => l10n.fieldRequired,
     FieldError.invalidNumber => l10n.fieldInvalidNumber,
+    FieldError.tooLarge => l10n.fieldTooLarge,
   };
 }
 

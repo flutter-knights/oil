@@ -10,12 +10,14 @@ void main() {
     final l10n = lookupAppLocalizations(const Locale('ar'));
     expect(FieldError.required.localized(l10n), 'مطلوب');
     expect(FieldError.invalidNumber.localized(l10n), 'رقم مش صحيح');
+    expect(FieldError.tooLarge.localized(l10n), 'لازم يكون أقل من الإجمالي');
   });
 
   test('field errors localize in English', () {
     final l10n = lookupAppLocalizations(const Locale('en'));
     expect(FieldError.required.localized(l10n), 'Required');
     expect(FieldError.invalidNumber.localized(l10n), 'Enter a valid number');
+    expect(FieldError.tooLarge.localized(l10n), 'Must be less than the total');
   });
 
   test('money is spoken with the currency name', () {

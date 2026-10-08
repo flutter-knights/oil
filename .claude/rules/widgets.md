@@ -19,21 +19,21 @@ a raw `FilledButton`, `OutlinedButton`, `TextButton`, `IconButton`, `TextField`,
 - **MainNavScaffold** (`app/widgets/`) — the 5-tab shell (`navigationShell`)
 - **CustomBottomNavBar** — the tab bar (`currentIndex, onDestinationTap`)
 - **AppScaffold** — every screen but the home tab, whose blue header replaces the app bar and paints under the status bar; back button only when the route can pop (`title, subtitle, actions, body, bottomBar`)
-- **FormFooter** — sticky bottom bar, primary first; beside a `leading` summary the primary is capped at 65% of the width (`onPrimary, primaryLabel, primaryIcon, onSecondary, secondaryLabel, secondaryIcon, leading, isLoading, decorated`)
+- **FormFooter** — sticky bottom bar, primary first; beside a `leading` summary the primary is capped at 65% of the width; a `caption` the caller styles sits just above the primary, aligned with its end (`onPrimary, primaryLabel, primaryIcon, onSecondary, secondaryLabel, secondaryIcon, leading, caption, isLoading, decorated`)
 
 ### Buttons
-- **CustomElevatedButton** — every text button (`onPressed, child, icon, variant: filled|tonal|ghost|text, size: compact 36|regular 40|xl 48, tone, width, isLoading`)
-- **CustomIconButton** — every icon-only button, tooltip required (`icon, onTap, tooltip, style: soft|filled|neutral|outlined|plain, tone, size`)
+- **CustomElevatedButton** — every text button; `tone` recolours filled, tonal and text, never ghost (`onPressed, child, icon, variant: filled|tonal|ghost|text, size: compact 36|regular 40|xl 48, tone, width, isLoading`)
+- **CustomIconButton** — every icon-only button, tooltip required; `tone` colours soft and filled (info when unset), and outlined draws its icon in the tone's colour only when one is given, so the app bar's back button stays dark (`icon, onTap, tooltip, style: soft|filled|neutral|outlined|plain, tone, size`)
 
 ### Inputs
-- **CustomTextInput** — a forced `textDirection` still aligns to the page's start (`label, controller, isRequired, isOptional, hint, helper, errorText, validator, keyboardType, prefix, suffix, textDirection, onChanged, onSubmitted, focusNode, textInputAction`)
-- **CustomNumericInput** — normalises Arabic-Indic digits; a comma groups thousands, never a decimal point; the number lays out left-to-right, aligned to the start (`label, controller, allowDecimal, prefix, suffix, suffixIcon, …`)
+- **CustomTextInput** — a forced `textDirection` still aligns to the page's start; `emphasized` draws the value large and bold in a taller field (`label, controller, isRequired, isOptional, hint, helper, errorText, validator, keyboardType, prefix, suffix, textDirection, onChanged, onSubmitted, focusNode, textInputAction, emphasized`)
+- **CustomNumericInput** — normalises Arabic-Indic digits; a comma groups thousands, never a decimal point; a whole-number field (`allowDecimal: false`) groups thousands while it is typed and keeps the caret after the same digit; the number lays out left-to-right, aligned to the start (`label, controller, allowDecimal, prefix, suffix, suffixIcon, emphasized, …`)
 - **AppSearchBar** — owns the debounce (`onChanged, hintText, debounce`)
 - **AppAutocompleteField<T>** — normalises digits; filter options with `AppAutocompleteField.matches(option, query)`, which finds the query anywhere in the name and ignores case and Arabic spelling variants (`SearchText.fold`); Done keeps the typed text, only a tap picks an option (`label, controller, optionsBuilder, displayString, onSelected, isRequired, hint, helper, errorText, prefix, suffix`)
 - **FieldLabel** — a field's label row (red star when required, the optional chip) above a control that is not a text field; `CustomTextInput` draws its own (`label, isRequired, isOptional`)
 - **ChoiceChips<T>** — quick-fill pills under a field, solid when selected; they wrap (`label, options, selected, onSelected`)
 - **CustomSegmentedControl<T>** — keyboard-focusable (`selected, segments, onSegmentChanged, compact`)
-- **QuantityStepper** — buttons always left-to-right, the value in the page direction; `semanticLabel` names the line it changes (`semanticLabel, value, onChanged, min, max, unit`)
+- **QuantityStepper** — buttons always left-to-right, the value in the page direction; `semanticLabel` names the line it changes; `framed` draws a field-shaped track as tall as `CustomSegmentedControl`'s that fills its slot, the buttons at its ends (`semanticLabel, value, onChanged, min, max, unit, framed`)
 
 ### Surfaces and data
 - **CardContainer** — not a semantics container, so its rows stay separate stops (`child, margin, onTap`) · **SectionCard** (`child, padding`) · **DividedList** — a header gets no divider under it (`header, children`)
@@ -42,7 +42,7 @@ a raw `FilledButton`, `OutlinedButton`, `TextButton`, `IconButton`, `TextField`,
 - **CustomBadge** (`text, tone, solid, icon`)
 - **MoneyText** (`amount, size: sm|md|lg|xl|xxl, tone, inlineStyle, symbol`)
 - **SummaryRow** — a sheet's computed total above its button, in a tone's container; one stop (`label, amount, tone, badge`)
-- **MetricTile** (`label, value | money, icon, caption, tone, style: bordered|filled|tinted, large`)
+- **MetricTile** — `inlineMoney` draws the amount and its symbol as one line at the value's size (`label, value | money, icon, caption, tone, style: bordered|filled|tinted, large, inlineMoney`)
 - **CalloutPanel** (`tone, title, icon, body, child, actions`)
 
 ### Feedback

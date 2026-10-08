@@ -74,6 +74,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fieldInvalidNumber => 'رقم مش صحيح';
 
   @override
+  String get fieldTooLarge => 'لازم يكون أقل من الإجمالي';
+
+  @override
   String get settingsGallery => 'معرض المكونات';
 
   @override
@@ -274,4 +277,341 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notThisOne => 'لا، منتج جديد';
+
+  @override
+  String get saleBadgeCash => 'كاش';
+
+  @override
+  String get saleBadgeDebt => 'آجل';
+
+  @override
+  String get saleBadgePartial => 'آجل جزئي';
+
+  @override
+  String saleSubtitle(int number, String time) {
+    return 'فاتورة $number · $time';
+  }
+
+  @override
+  String salePaidLine(String paid, String remaining) {
+    return 'مدفوع $paid · باقي $remaining';
+  }
+
+  @override
+  String saleLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صنف',
+      many: '$count صنف',
+      few: '$count أصناف',
+      two: 'صنفين',
+      one: 'صنف واحد',
+      zero: '0 صنف',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dayToday => 'النهارده';
+
+  @override
+  String get dayYesterday => 'امبارح';
+
+  @override
+  String get previousDay => 'اليوم اللي قبله';
+
+  @override
+  String get nextDay => 'اليوم اللي بعده';
+
+  @override
+  String get expenseUntitled => 'مصروف';
+
+  @override
+  String get newExpense => 'مصروف جديد';
+
+  @override
+  String get editExpense => 'تعديل المصروف';
+
+  @override
+  String expenseSheetDay(String date) {
+    return '$date · بيتسجل على اليوم المعروض';
+  }
+
+  @override
+  String get expenseAmount => 'المبلغ';
+
+  @override
+  String get expenseTitle => 'الوصف';
+
+  @override
+  String get expenseUsedBefore => 'اتكتب قبل كده';
+
+  @override
+  String get expenseUntitledHint => 'لو الوصف فاضي هيتسجل «مصروف»';
+
+  @override
+  String get saveExpense => 'حفظ المصروف';
+
+  @override
+  String get saveEdit => 'حفظ التعديل';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get expenseAction => 'مصروف';
+
+  @override
+  String get newSale => 'بيع جديد';
+
+  @override
+  String get salesSearchHint => 'ابحث باسم العميل أو رقم الفاتورة أو اللوحة';
+
+  @override
+  String get dayTotal => 'إجمالي اليوم';
+
+  @override
+  String get expensesMetric => 'مصروفات';
+
+  @override
+  String get deferredMetric => 'آجل';
+
+  @override
+  String invoiceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فاتورة',
+      many: '$count فاتورة',
+      few: '$count فواتير',
+      two: 'فاتورتين',
+      one: 'فاتورة واحدة',
+      zero: '0 فاتورة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String invoicesHeader(int count) {
+    return 'الفواتير · $count';
+  }
+
+  @override
+  String get noSalesOnDay => 'مفيش فواتير في اليوم ده';
+
+  @override
+  String dayExpensesHeader(int count) {
+    return 'مصروفات اليوم · $count';
+  }
+
+  @override
+  String get total => 'الإجمالي';
+
+  @override
+  String get expenseSaved => 'اتسجل المصروف';
+
+  @override
+  String get expenseDeleted => 'اتمسح المصروف';
+
+  @override
+  String saleLineJerrycans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جركن',
+      many: '$count جركن',
+      few: '$count جراكن',
+      two: '2 جركن',
+      one: '1 جركن',
+      zero: '0 جركن',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String saleLineBottles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عبوة',
+      many: '$count عبوة',
+      few: '$count عبوات',
+      two: '2 عبوة',
+      one: '1 عبوة',
+      zero: '0 عبوة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String saleLineTimesPrice(String quantity, String price) {
+    return '$quantity × $price';
+  }
+
+  @override
+  String saleLineDiscount(String amount) {
+    return 'خصم $amount';
+  }
+
+  @override
+  String saleLinePriceWas(String price) {
+    return 'كان $price';
+  }
+
+  @override
+  String get saleLineEdit => 'تعديل الصنف';
+
+  @override
+  String shortageLitres(String litres) {
+    return '$litres لتر';
+  }
+
+  @override
+  String shortageNote(String available, String after) {
+    return 'المتاح $available بس · بعد البيع هيبقى $after';
+  }
+
+  @override
+  String get shortageTitle => 'المخزون مش كفاية';
+
+  @override
+  String get shortageRequested => 'المطلوب';
+
+  @override
+  String get shortageAvailable => 'المتاح';
+
+  @override
+  String get shortageAfter => 'بعد البيع';
+
+  @override
+  String get shortageBody =>
+      'الصنف هيتضاف عادي، وهيظهر في «قرب يخلص» بعلامة «بالسالب» لحد ما تراجع العدّ أو تزوّد المخزون.';
+
+  @override
+  String get shortageAddAnyway => 'أضِف برضه';
+
+  @override
+  String get shortageEditQuantity => 'عدّل الكمية';
+
+  @override
+  String get saleLineAddTitle => 'إضافة صنف';
+
+  @override
+  String get saleLineProduct => 'الصنف';
+
+  @override
+  String saleLineAvailable(String stock) {
+    return 'متاح: $stock';
+  }
+
+  @override
+  String get saleLineUnit => 'نوع البيع';
+
+  @override
+  String get saleLineJerrycan => 'جركن';
+
+  @override
+  String get saleLineBottle => 'عبوة';
+
+  @override
+  String get saleLineLitre => 'لتر';
+
+  @override
+  String get saleLineQuantity => 'الكمية';
+
+  @override
+  String get saleLineBottlePrice => 'سعر العبوة';
+
+  @override
+  String get saleLineListPrice => 'السعر الأساسي';
+
+  @override
+  String get saleLineResetPrice => 'رجوع للأساسي';
+
+  @override
+  String saleLineDiscountJerrycan(String amount) {
+    return 'خصم $amount على الجركن';
+  }
+
+  @override
+  String saleLineDiscountBottle(String amount) {
+    return 'خصم $amount على العبوة';
+  }
+
+  @override
+  String saleLineDiscountLitre(String amount) {
+    return 'خصم $amount على اللتر';
+  }
+
+  @override
+  String get saleLineTotal => 'إجمالي الصنف';
+
+  @override
+  String saleLineSaving(String amount) {
+    return 'وفّر $amount';
+  }
+
+  @override
+  String get saleLineSubmit => 'إضافة للفاتورة';
+
+  @override
+  String get newSaleCustomer => 'اسم العميل';
+
+  @override
+  String newSaleLinesHeader(int count) {
+    return 'الأصناف · $count';
+  }
+
+  @override
+  String get newSaleAddLine => 'إضافة صنف';
+
+  @override
+  String get newSaleNoLines => 'ضيف صنف واحد على الأقل';
+
+  @override
+  String get newSalePayment => 'طريقة الدفع';
+
+  @override
+  String get newSaleCash => 'كاش';
+
+  @override
+  String get newSaleDebt => 'آجل';
+
+  @override
+  String get newSaleDebtDetails => 'بيانات الآجل';
+
+  @override
+  String get newSalePaidNow => 'المدفوع دلوقتي';
+
+  @override
+  String get newSaleRemaining => 'الباقي آجل';
+
+  @override
+  String get newSalePlate => 'رقم اللوحة';
+
+  @override
+  String get newSalePhone => 'رقم التليفون';
+
+  @override
+  String get newSalePhoneHint => '01xxxxxxxxx';
+
+  @override
+  String get newSaleNoPhone => 'من غير تليفون هيبقى صعب تتابع الدين';
+
+  @override
+  String newSaleListTotal(String amount) {
+    return 'الأصناف $amount قبل الخصم';
+  }
+
+  @override
+  String newSaleSaving(String amount) {
+    return 'وفّر $amount ج.م';
+  }
+
+  @override
+  String get newSaleSave => 'حفظ الفاتورة';
+
+  @override
+  String get newSaleSaved => 'اتحفظت الفاتورة';
 }

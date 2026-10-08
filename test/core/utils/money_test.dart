@@ -30,4 +30,11 @@ void main() {
     expect(const Money(250), const Money(250));
     expect(const Money(250).hashCode, const Money(250).hashCode);
   });
+
+  test('multiplies by a whole count', () {
+    expect(const Money.pounds(900) * 2, const Money.pounds(1800));
+    expect(const Money(50) * 3, const Money(150));
+    expect(const Money(95000) * 0, Money.zero);
+    expect(const Money(-50) * 2, const Money(-100));
+  });
 }

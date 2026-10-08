@@ -12,6 +12,7 @@ class FormFooter extends StatelessWidget {
   final String? secondaryLabel;
   final IconData? secondaryIcon;
   final Widget? leading;
+  final Widget? caption;
   final bool isLoading;
   final bool decorated;
 
@@ -24,6 +25,7 @@ class FormFooter extends StatelessWidget {
     this.secondaryLabel,
     this.secondaryIcon,
     this.leading,
+    this.caption,
     this.isLoading = false,
     this.decorated = true,
   });
@@ -31,7 +33,8 @@ class FormFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final secondary = secondaryLabel;
-    final primary = CustomElevatedButton(
+    final note = caption;
+    final button = CustomElevatedButton(
       onPressed: onPrimary,
       icon: primaryIcon,
       size: ButtonSize.xl,
@@ -39,6 +42,14 @@ class FormFooter extends StatelessWidget {
       width: leading == null ? double.infinity : null,
       child: Text(primaryLabel),
     );
+    final primary = note == null
+        ? button
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            spacing: AppSpacing.s4,
+            children: [note, button],
+          );
     final Widget content;
     if (leading != null) {
       content = LayoutBuilder(
@@ -48,6 +59,7 @@ class FormFooter extends StatelessWidget {
             Expanded(
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
+                heightFactor: 1,
                 child: FittedBox(fit: BoxFit.scaleDown, child: leading),
               ),
             ),
@@ -62,6 +74,7 @@ class FormFooter extends StatelessWidget {
       );
     } else if (secondary != null) {
       content = Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
         spacing: AppSpacing.s10,
         children: [
           Expanded(child: primary),

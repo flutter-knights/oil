@@ -65,7 +65,10 @@ class CustomElevatedButton extends StatelessWidget {
           foregroundColor: colors.onContainer,
         ),
       ),
-      ButtonVariant.ghost || ButtonVariant.text => base,
+      ButtonVariant.ghost => base,
+      ButtonVariant.text => base.merge(
+        TextButton.styleFrom(foregroundColor: colors.color),
+      ),
     };
   }
 

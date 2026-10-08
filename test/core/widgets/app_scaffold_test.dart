@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/app/theme/app_colors.dart';
+import 'package:oil/app/theme/app_icons.dart';
 import 'package:oil/core/widgets/app_scaffold.dart';
 
 import '../../support/pump_app.dart';
@@ -73,4 +75,39 @@ void main() {
       });
     });
   }
+
+  testWidgets('the back button keeps its dark arrow on a white outlined tile', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      launcherApp(
+        (context) => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                const AppScaffold(title: 'بيع جديد', body: SizedBox()),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('افتح'));
+    await tester.pumpAndSettle();
+
+    final tile = tester.widget<Material>(
+      find
+          .descendant(
+            of: find.widgetWithIcon(IconButton, AppIcons.back),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    final glyph = tester.widget<RichText>(
+      find.descendant(
+        of: find.byIcon(AppIcons.back),
+        matching: find.byType(RichText),
+      ),
+    );
+    expect(glyph.text.style!.color, AppColors.grey950);
+    expect(tile.color, AppColors.white);
+    expect((tile.shape! as OutlinedBorder).side.color, AppColors.grey400);
+  });
 }

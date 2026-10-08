@@ -1,0 +1,63 @@
+import '../../../../core/utils/app_format.dart';
+import '../../../../l10n/gen/app_localizations.dart';
+import '../../../products/view/widgets/product_text.dart';
+import '../../model/line_unit.dart';
+import '../../model/sale_line.dart';
+import '../../model/sale_summary.dart';
+import '../../model/stock.dart';
+
+enum SaleBadge { cash, debt, partial }
+
+extension SaleSummaryText on SaleSummary {
+  SaleBadge get badge {
+    if (!isDebt) return SaleBadge.cash;
+    return paid.isZero ? SaleBadge.debt : SaleBadge.partial;
+  }
+
+  String badgeLabel(AppLocalizations l10n) => switch (badge) {
+    SaleBadge.cash => l10n.saleBadgeCash,
+    SaleBadge.debt => l10n.saleBadgeDebt,
+    SaleBadge.partial => l10n.saleBadgePartial,
+  };
+
+  String subtitle(AppLocalizations l10n, String languageCode) =>
+      l10n.saleSubtitle(id, AppFormat.time(createdAt, languageCode));
+
+  String? paidLine(AppLocalizations l10n) => badge == SaleBadge.partial
+      ? l10n.salePaidLine(AppFormat.money(paid), AppFormat.money(remaining))
+      : null;
+
+  String linesLabel(AppLocalizations l10n) => l10n.saleLines(lineCount);
+}
+
+extension SaleLineText on SaleLine {
+  String quantityText(AppLocalizations l10n) {
+    final quantity = switch (unit) {
+      LineUnit.whole =>
+        product.countsBottles
+            ? l10n.saleLineBottles(count)
+            : l10n.saleLineJerrycans(count),
+      LineUnit.liter => l10n.stockLoose(AppFormat.decimal(qty / 1000)),
+    };
+    return l10n.saleLineTimesPrice(quantity, AppFormat.money(unitPrice));
+  }
+}
+
+String shortageAmount(AppLocalizations l10n, Shortage shortage, int value) {
+  final line = shortage.line;
+  final size = value.abs();
+  final amount = switch (line.unit) {
+    LineUnit.whole =>
+      line.product.countsBottles
+          ? l10n.stockBottles(size)
+          : l10n.stockJerrycans(size),
+    LineUnit.liter => l10n.shortageLitres(AppFormat.decimal(size / 1000)),
+  };
+  return value < 0 ? l10n.stockNegative(amount) : amount;
+}
+
+String shortageNote(AppLocalizations l10n, Shortage shortage) =>
+    l10n.shortageNote(
+      shortageAmount(l10n, shortage, shortage.available),
+      shortageAmount(l10n, shortage, shortage.after),
+    );

@@ -62,4 +62,48 @@ void main() {
       '\u2068Mobil\u2069 · \u20685W-30\u2069 · 4 L',
     );
   });
+
+  test('a sized title always ends with the size', () {
+    final named = sampleProduct(name: 'Mobil Super 5W-30');
+
+    expect(named.sizedTitle(ar), '\u2068Mobil Super 5W-30\u2069 — 4 لتر');
+    expect(named.sizedTitle(en), '\u2068Mobil Super 5W-30\u2069 — 4 L');
+    expect(sampleProduct().sizedTitle(ar), sampleProduct().title(ar));
+  });
+
+  test('a product of 1 L or less counts bottles', () {
+    expect(sampleProduct(sizeMl: 1000).countsBottles, isTrue);
+    expect(sampleProduct(sizeMl: 4000).countsBottles, isFalse);
+  });
+
+  test('the stock line can show a given stock', () {
+    final mobil = sampleProduct();
+    final bottles = sampleProduct(
+      sizeMl: 1000,
+      saleMode: SaleMode.whole,
+      sealedQty: 18,
+      looseMl: 0,
+    );
+
+    expect(
+      mobil.stockLine(ar, (sealedQty: 11, looseMl: 3500)),
+      '11 جركن · 3.5 لتر سايب',
+    );
+    expect(
+      mobil.stockLine(en, (sealedQty: 11, looseMl: 3500)),
+      '11 jerrycans · 3.5 L loose',
+    );
+    expect(bottles.stockLine(ar, (sealedQty: 16, looseMl: 0)), '16 عبوة');
+  });
+
+  test('a given stock decides the recount, not the product', () {
+    expect(
+      sampleProduct().stockLine(ar, (sealedQty: 0, looseMl: -2000)),
+      '0 جركن · سالب 2 لتر · راجع العدّ',
+    );
+    expect(
+      sampleProduct(sealedQty: -1).stockLine(ar, (sealedQty: 2, looseMl: 0)),
+      'جركنين · 0 لتر سايب',
+    );
+  });
 }

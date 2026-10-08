@@ -19,6 +19,7 @@ class CustomNumericInput extends StatelessWidget {
   final bool enabled;
   final ValueChanged<String>? onChanged;
   final TextInputAction? textInputAction;
+  final bool emphasized;
 
   const CustomNumericInput({
     super.key,
@@ -37,6 +38,7 @@ class CustomNumericInput extends StatelessWidget {
     this.enabled = true,
     this.onChanged,
     this.textInputAction,
+    this.emphasized = false,
   });
 
   @override
@@ -57,9 +59,12 @@ class CustomNumericInput extends StatelessWidget {
       textInputAction: textInputAction,
       textDirection: TextDirection.ltr,
       keyboardType: TextInputType.numberWithOptions(decimal: allowDecimal),
-      inputFormatters: [DigitsInputFormatter(decimal: allowDecimal)],
+      inputFormatters: [
+        DigitsInputFormatter(decimal: allowDecimal, group: !allowDecimal),
+      ],
       prefix: start == null ? null : Text(start),
       suffix: suffixIcon ?? (end == null ? null : Text(end)),
+      emphasized: emphasized,
     );
   }
 }

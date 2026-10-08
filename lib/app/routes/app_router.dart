@@ -10,7 +10,10 @@ import '../../features/products/view/new_product_view.dart';
 import '../../features/products/view/products_view.dart';
 import '../../features/products/view_model/new_product_cubit.dart';
 import '../../features/products/view_model/products_cubit.dart';
+import '../../features/sales/view/new_sale_view.dart';
 import '../../features/sales/view/sales_view.dart';
+import '../../features/sales/view_model/new_sale_cubit.dart';
+import '../../features/sales/view_model/sales_cubit.dart';
 import '../../features/settings/view/settings_view.dart';
 import '../gallery/gallery_view.dart';
 import '../widgets/main_nav_scaffold.dart';
@@ -41,12 +44,29 @@ abstract final class AppRouter {
           ),
         ),
       ),
+      GoRoute(
+        path: AppRoutes.newSalePath,
+        pageBuilder: (context, state) => _page(
+          state,
+          BlocProvider(
+            create: (_) => sl<NewSaleCubit>()..start(),
+            child: const NewSaleView(),
+          ),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         pageBuilder: (context, state, navigationShell) =>
             _page(state, MainNavScaffold(navigationShell: navigationShell)),
         branches: [
           _branch('home', AppRoutes.homePath, const HomeView()),
-          _branch('sales', AppRoutes.salesPath, const SalesView()),
+          _branch(
+            'sales',
+            AppRoutes.salesPath,
+            BlocProvider(
+              create: (_) => sl<SalesCubit>()..watch(),
+              child: const SalesView(),
+            ),
+          ),
           _branch(
             'products',
             AppRoutes.productsPath,

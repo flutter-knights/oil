@@ -200,6 +200,10 @@ The whole Cubit — `_emitLoaded()`, search and the write status — is
 cancel first leaves a gap in which `close()` or a second `watch()` strands a live subscription
 that nothing ever cancels.
 
+`SalesCubit` watches two streams, the day's sales and its expenses, the same way. A day change
+swaps both subscriptions and emits `SalesLoading` for the new day. `SalesLoaded` waits until both
+streams have delivered for that day, and `close()` cancels both.
+
 ## Confirm-then-continue
 
 `submit({bool confirmed = false})` emits a `NeedsConfirmation` variant that carries the draft. A
@@ -207,6 +211,15 @@ that nothing ever cancels.
 else calls `cancelConfirmation()`, which re-emits the editing state — without it an equal
 `NeedsConfirmation` is dropped by `emit`'s equality check and the sheet never reopens.
 `buildWhen` keeps the form rendered under the sheet.
+
+A form Cubit, whose state is one class, makes the confirmation a status that carries the pending
+value instead of a variant. `NewSaleCubit.addLine` and `updateLine` check `shortageFor`; a shortage
+emits `status: NewSaleStatus.confirmShortage` with `pending`, plus `pendingIndex` for an edited
+line. The listener opens 03c with `showStockShortageSheet`; `true` calls `confirmShortage()`, which
+applies the pending line and returns to `editing`. For anything else, the View keeps its own copy of
+`pending` and `pendingIndex` and calls `cancelShortage()`, which clears both and returns to `editing`,
+so an equal confirmation fires again. The View then reopens 03b with the pending line. `buildWhen` keeps the form under the
+sheet here too.
 
 ## Search
 
@@ -225,6 +238,6 @@ Check these by hand in review:
 - `setState` duplicating a Cubit's data
 - A Cubit importing `material.dart` or touching `BuildContext`
 - A stream subscription not cancelled in `close()`
-- A `NeedsConfirmation` state with no cancel path
+- A `NeedsConfirmation` state or a confirmation status with no cancel path
 - A write that does not emit `inProgress` before its result
 - A Cubit emitting localized text instead of a `FieldError` or `Failure`

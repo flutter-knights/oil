@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/app/theme/typography_styles.dart';
 import 'package:oil/core/widgets/custom_numeric_input.dart';
 
 import '../../support/pump_app.dart';
@@ -10,7 +11,11 @@ void main() {
   setUp(() => controller = TextEditingController());
   tearDown(() => controller.dispose());
 
-  Widget field({bool allowDecimal = true, String? suffix}) {
+  Widget field({
+    bool allowDecimal = true,
+    String? suffix,
+    bool emphasized = false,
+  }) {
     return testApp(
       SizedBox(
         width: 146,
@@ -19,6 +24,7 @@ void main() {
           controller: controller,
           allowDecimal: allowDecimal,
           suffix: suffix,
+          emphasized: emphasized,
         ),
       ),
     );
@@ -65,5 +71,32 @@ void main() {
 
     expect(find.text('لتر'), findsOneWidget);
     await expectMeetsGuidelines(tester);
+  });
+
+  testWidgets('emphasized reaches the text field', (tester) async {
+    await tester.pumpWidget(field(suffix: 'ج.م', emphasized: true));
+
+    final style = tester.widget<EditableText>(find.byType(EditableText)).style;
+    expect(style.fontSize, TS.bold22.fontSize);
+    expect(style.fontWeight, TS.bold22.fontWeight);
+    await expectMeetsGuidelines(tester);
+  });
+
+  testWidgets('a whole-number field groups thousands as it is typed', (
+    tester,
+  ) async {
+    await tester.pumpWidget(field(allowDecimal: false));
+
+    await tester.enterText(find.byType(TextField), '١٢٥٠٠٠٠');
+    expect(controller.text, '1,250,000');
+    expect(controller.selection.isCollapsed, isTrue);
+    expect(controller.selection.baseOffset, 9);
+  });
+
+  testWidgets('a decimal field does not group', (tester) async {
+    await tester.pumpWidget(field());
+
+    await tester.enterText(find.byType(TextField), '1250.5');
+    expect(controller.text, '1250.5');
   });
 }

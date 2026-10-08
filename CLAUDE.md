@@ -3,8 +3,9 @@
 Guidance for Claude Code (claude.ai/code) when working in this repository.
 
 `oil` is an Arabic-first Flutter application for an Egyptian oil shop. The app shell, theme,
-localization and the local database are built; Products is the one feature with data. The architecture below is partly built and partly
-the **target** — see "Current state" for which is which before assuming anything is there.
+localization and the local database are built; Products and Sales are the features with data. The
+architecture below is partly built and partly the **target** — see "Current state" for which is
+which before assuming anything is there.
 
 ## Build & Run Commands
 
@@ -108,7 +109,7 @@ lib/
 
 ## Current state
 
-The app shell, theme, localization, the Drift database and the Products feature are built.
+The app shell, theme, localization, the Drift database, Products and Sales are built.
 `flutter analyze` is clean and the suite passes. The app is Android only: the id is
 `com.flutterknights.oil`, the launcher label «الجنزوري», and release builds sign with
 `android/key.properties` when it exists (the README has the steps).
@@ -122,8 +123,9 @@ The app shell, theme, localization, the Drift database and the Products feature 
   `.claude/rules/theming.md`.
 - `lib/core/widgets/` — the widget kit, and `lib/app/widgets/main_nav_scaffold.dart`. See
   `.claude/rules/widgets.md`.
-- `lib/app/routes/` — the 5-tab shell (Products is live; the other tab views are placeholders
-  under `lib/features/*/view/`), `/new-product`, and the debug-only gallery at `/gallery`. See `.claude/rules/routing-and-navigation.md`.
+- `lib/app/routes/` — the 5-tab shell (Sales and Products are live; the home, debts and settings
+  tab views are placeholders under `lib/features/*/view/`), `/new-product`, `/new-sale`, and the
+  debug-only gallery at `/gallery`. See `.claude/rules/routing-and-navigation.md`.
 - `lib/core/utils/money.dart`, `digits_input_formatter.dart`, `search_text.dart` and
   `lib/core/presentation/utils/enum_localization.dart`.
 - `test/support/pump_app.dart` — `testApp`, `testLocales` and `expectMeetsGuidelines`.
@@ -142,18 +144,32 @@ The app shell, theme, localization, the Drift database and the Products feature 
   a background isolate whose errors arrive as `DriftRemoteException`, which only the experimental
   `package:drift/remote.dart` exports, so they surface as `UnknownFailure` (the same "try again"
   copy); `DatabaseFailure` is reached by Drift's client-side errors and in tests.
-- `lib/core/database/` — `AppDatabase` (Drift, schema 1) with the `products` table; code
+- `lib/core/database/` — `AppDatabase` (Drift, schema 1) with seven tables: `products`,
+  `customers`, `sales`, `sale_lines`, `payments`, `payment_allocations` and `expenses`. Code
   generation is limited to this folder by `build.yaml`, and `app_database.g.dart` is committed.
-  `guardStream()` sits beside `guard()`.
+  `guardStream()` sits beside `guard()`. The schema stays at version 1 until the first release, so a
+  phone that ran an older build needs its app data cleared once.
 - `lib/features/products/` — the Products tab (04) and new product (05) end to end: model, local
   data source, repository, `ProductsCubit`, `NewProductCubit`, views. Spec and plan:
   `docs/superpowers/specs/2026-10-04-data-layer-and-products-design.md` and the matching plan.
+- `lib/features/sales/` — the Sales tab (02), the expense sheet (02b), new sale (03), the add-item
+  sheet (03b) and the shortage sheet (03c) end to end: models with `stockAfter` and `shortageFor`,
+  one local data source whose `add()` is one transaction, one repository, `SalesCubit`,
+  `ExpenseCubit`, `SaleLineCubit`, `NewSaleCubit`, views. Sales imports Products' model,
+  `ProductsRepository` and `ProductText`; Products never imports Sales. Spec and plan:
+  `docs/superpowers/specs/2026-10-08-sales-and-expenses-design.md` and the matching plan.
 - Cairo is vendored at `assets/fonts/` in four weights (400/500/600/700) and declared per weight
   in `pubspec.yaml`. `google_fonts` is deliberately not a dependency.
 
 **Not built yet:** `core/network/` — so `ApiClient` and `ApiConstants` are still names the docs
-use that the code has not defined. Home, sales, debts and settings have no data yet; each adds its
-tables to `AppDatabase` (issue #3 built the kit and the shell, issue #6 the database and Products).
+use that the code has not defined. The invoice (08) is next: it reads a saved sale, and until it
+lands 03 saves with «حفظ الفاتورة» and 02's invoice rows open nothing. Debts adds collections on
+the `payments` and `payment_allocations` tables Sales created; home and settings have no data yet
+and add their own tables to `AppDatabase`. Issue #3 built the kit and the shell, issue #6 the
+database and Products, issue #12 Sales.
+
+No screen restocks, recounts or edits a product, because no frame draws one, so stock only goes
+down. That gap is with the design owner.
 
 Every Cubit state extends `Equatable`, which arrived with Products. `LocaleCubit` is the exception:
 its state is a `Locale`, which already has value equality.
@@ -183,7 +199,8 @@ each one governs):
 Skills in `.claude/skills/` are user-invocable:
 
 - `/new-feature` — scaffold a full feature (model, data, view, view_model, DI) (still
-  remote-first; rewritten once sales gives a second local-database feature — do not use yet)
+  remote-first; Products and Sales are the two local-database features to rewrite it from, and
+  that rewrite is not done — do not use yet)
 - `/new-model` — add a plain model (JSON mapping waits for a remote source)
 - `/new-view-model` — add a Cubit + state to an existing feature
 - `/new-screen` — add a screen to an existing feature

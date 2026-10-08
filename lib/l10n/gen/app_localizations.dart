@@ -224,6 +224,12 @@ abstract class AppLocalizations {
   /// **'رقم مش صحيح'**
   String get fieldInvalidNumber;
 
+  /// Error under the amount paid now on a deferred sale when it is not below the invoice total
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم يكون أقل من الإجمالي'**
+  String get fieldTooLarge;
+
   /// Debug-only settings row that opens the widget gallery
   ///
   /// In ar, this message translates to:
@@ -535,6 +541,510 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا، منتج جديد'**
   String get notThisOne;
+
+  /// Badge on an invoice paid in cash
+  ///
+  /// In ar, this message translates to:
+  /// **'كاش'**
+  String get saleBadgeCash;
+
+  /// Badge on a deferred invoice with nothing paid yet
+  ///
+  /// In ar, this message translates to:
+  /// **'آجل'**
+  String get saleBadgeDebt;
+
+  /// Badge on a deferred invoice that is partly paid
+  ///
+  /// In ar, this message translates to:
+  /// **'آجل جزئي'**
+  String get saleBadgePartial;
+
+  /// Invoice number and time under the customer's name on the sales tab
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة {number} · {time}'**
+  String saleSubtitle(int number, String time);
+
+  /// What a partly paid invoice has paid and still owes
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوع {paid} · باقي {remaining}'**
+  String salePaidLine(String paid, String remaining);
+
+  /// How many lines an invoice has
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{0 صنف} =1{صنف واحد} =2{صنفين} few{{count} أصناف} many{{count} صنف} other{{count} صنف}}'**
+  String saleLines(int count);
+
+  /// Day navigator title for today
+  ///
+  /// In ar, this message translates to:
+  /// **'النهارده'**
+  String get dayToday;
+
+  /// Day navigator title for yesterday
+  ///
+  /// In ar, this message translates to:
+  /// **'امبارح'**
+  String get dayYesterday;
+
+  /// Tooltip of the day navigator's previous-day button
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم اللي قبله'**
+  String get previousDay;
+
+  /// Tooltip of the day navigator's next-day button
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم اللي بعده'**
+  String get nextDay;
+
+  /// Name of an expense saved without a description
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف'**
+  String get expenseUntitled;
+
+  /// Title of the expense sheet when adding one
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف جديد'**
+  String get newExpense;
+
+  /// Title of the expense sheet when editing one
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل المصروف'**
+  String get editExpense;
+
+  /// Subtitle of the expense sheet: the day shown on the sales tab, which the expense is recorded on
+  ///
+  /// In ar, this message translates to:
+  /// **'{date} · بيتسجل على اليوم المعروض'**
+  String expenseSheetDay(String date);
+
+  /// Amount field of an expense
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get expenseAmount;
+
+  /// Optional description field of an expense
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصف'**
+  String get expenseTitle;
+
+  /// Label over the chips of recent expense descriptions
+  ///
+  /// In ar, this message translates to:
+  /// **'اتكتب قبل كده'**
+  String get expenseUsedBefore;
+
+  /// Note under the description: an empty one is saved as «مصروف»
+  ///
+  /// In ar, this message translates to:
+  /// **'لو الوصف فاضي هيتسجل «مصروف»'**
+  String get expenseUntitledHint;
+
+  /// Saves a new expense
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ المصروف'**
+  String get saveExpense;
+
+  /// Saves the changes in a sheet opened to edit something
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التعديل'**
+  String get saveEdit;
+
+  /// Deletes the thing a sheet was opened to edit
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get delete;
+
+  /// Sales tab action that opens the new-expense sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف'**
+  String get expenseAction;
+
+  /// Sales tab action and the new-sale screen title
+  ///
+  /// In ar, this message translates to:
+  /// **'بيع جديد'**
+  String get newSale;
+
+  /// Search field hint on the sales tab
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث باسم العميل أو رقم الفاتورة أو اللوحة'**
+  String get salesSearchHint;
+
+  /// Metric: the day's invoiced total
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي اليوم'**
+  String get dayTotal;
+
+  /// Metric: the day's expenses
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروفات'**
+  String get expensesMetric;
+
+  /// Metric: how many of the day's invoices are deferred
+  ///
+  /// In ar, this message translates to:
+  /// **'آجل'**
+  String get deferredMetric;
+
+  /// A number of invoices
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{0 فاتورة} =1{فاتورة واحدة} =2{فاتورتين} few{{count} فواتير} many{{count} فاتورة} other{{count} فاتورة}}'**
+  String invoiceCount(int count);
+
+  /// Header over the day's invoices, with how many are shown
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواتير · {count}'**
+  String invoicesHeader(int count);
+
+  /// Sales tab on a day without invoices
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش فواتير في اليوم ده'**
+  String get noSalesOnDay;
+
+  /// Header over the day's expenses, with how many there are
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروفات اليوم · {count}'**
+  String dayExpensesHeader(int count);
+
+  /// Label beside a total amount
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get total;
+
+  /// Snackbar after saving an expense
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجل المصروف'**
+  String get expenseSaved;
+
+  /// Snackbar after deleting an expense
+  ///
+  /// In ar, this message translates to:
+  /// **'اتمسح المصروف'**
+  String get expenseDeleted;
+
+  /// Containers over 1 L on a sale line, before «× price»; the digit always stays
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{0 جركن} =1{1 جركن} =2{2 جركن} few{{count} جراكن} many{{count} جركن} other{{count} جركن}}'**
+  String saleLineJerrycans(int count);
+
+  /// Bottles of 1 L or less on a sale line, before «× price»; the digit always stays
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{0 عبوة} =1{1 عبوة} =2{2 عبوة} few{{count} عبوات} many{{count} عبوة} other{{count} عبوة}}'**
+  String saleLineBottles(int count);
+
+  /// A sale line's quantity times its agreed unit price
+  ///
+  /// In ar, this message translates to:
+  /// **'{quantity} × {price}'**
+  String saleLineTimesPrice(String quantity, String price);
+
+  /// Badge on a sale line priced below its list price; the discount per unit
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم {amount}'**
+  String saleLineDiscount(String amount);
+
+  /// How a screen reader speaks a struck-through list price
+  ///
+  /// In ar, this message translates to:
+  /// **'كان {price}'**
+  String saleLinePriceWas(String price);
+
+  /// Pencil tooltip on a sale line, and the title of the add-item sheet in edit mode
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الصنف'**
+  String get saleLineEdit;
+
+  /// An amount of oil in litres on the stock-shortage sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'{litres} لتر'**
+  String shortageLitres(String litres);
+
+  /// Red note on a sale line the stock does not cover
+  ///
+  /// In ar, this message translates to:
+  /// **'المتاح {available} بس · بعد البيع هيبقى {after}'**
+  String shortageNote(String available, String after);
+
+  /// Title of the stock-shortage sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزون مش كفاية'**
+  String get shortageTitle;
+
+  /// Shortage sheet tile: the quantity on the line
+  ///
+  /// In ar, this message translates to:
+  /// **'المطلوب'**
+  String get shortageRequested;
+
+  /// Shortage sheet tile: the stock left before this line
+  ///
+  /// In ar, this message translates to:
+  /// **'المتاح'**
+  String get shortageAvailable;
+
+  /// Shortage sheet tile: the stock this line leaves
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد البيع'**
+  String get shortageAfter;
+
+  /// What adding a line beyond the stock does
+  ///
+  /// In ar, this message translates to:
+  /// **'الصنف هيتضاف عادي، وهيظهر في «قرب يخلص» بعلامة «بالسالب» لحد ما تراجع العدّ أو تزوّد المخزون.'**
+  String get shortageBody;
+
+  /// Adds the line although the stock does not cover it
+  ///
+  /// In ar, this message translates to:
+  /// **'أضِف برضه'**
+  String get shortageAddAnyway;
+
+  /// Goes back to the add-item sheet to change the line
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّل الكمية'**
+  String get shortageEditQuantity;
+
+  /// Title of the add-item sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة صنف'**
+  String get saleLineAddTitle;
+
+  /// Label of the item picker on the add-item sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'الصنف'**
+  String get saleLineProduct;
+
+  /// Under the item picker: the stock left after the invoice's earlier lines
+  ///
+  /// In ar, this message translates to:
+  /// **'متاح: {stock}'**
+  String saleLineAvailable(String stock);
+
+  /// Label of the container-or-litre control on the add-item sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع البيع'**
+  String get saleLineUnit;
+
+  /// Segment: sell sealed containers over 1 L
+  ///
+  /// In ar, this message translates to:
+  /// **'جركن'**
+  String get saleLineJerrycan;
+
+  /// Segment: sell sealed bottles of 1 L or less
+  ///
+  /// In ar, this message translates to:
+  /// **'عبوة'**
+  String get saleLineBottle;
+
+  /// Segment: sell loose litres
+  ///
+  /// In ar, this message translates to:
+  /// **'لتر'**
+  String get saleLineLitre;
+
+  /// Label of the quantity stepper on the add-item sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية'**
+  String get saleLineQuantity;
+
+  /// Price field label for a bottle of 1 L or less
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر العبوة'**
+  String get saleLineBottlePrice;
+
+  /// Before the struck-through list price when the typed price differs
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر الأساسي'**
+  String get saleLineListPrice;
+
+  /// Puts the list price back in the price field
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع للأساسي'**
+  String get saleLineResetPrice;
+
+  /// Badge: the discount on each container over 1 L
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم {amount} على الجركن'**
+  String saleLineDiscountJerrycan(String amount);
+
+  /// Badge: the discount on each bottle of 1 L or less
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم {amount} على العبوة'**
+  String saleLineDiscountBottle(String amount);
+
+  /// Badge: the discount on each loose litre
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم {amount} على اللتر'**
+  String saleLineDiscountLitre(String amount);
+
+  /// The line total above the add-item sheet's button
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الصنف'**
+  String get saleLineTotal;
+
+  /// Badge beside the line total: what the discount saves on the whole line
+  ///
+  /// In ar, this message translates to:
+  /// **'وفّر {amount}'**
+  String saleLineSaving(String amount);
+
+  /// Adds the line to the invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة للفاتورة'**
+  String get saleLineSubmit;
+
+  /// Customer name field on the new-sale screen
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم العميل'**
+  String get newSaleCustomer;
+
+  /// Header over the invoice's lines, with how many there are
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصناف · {count}'**
+  String newSaleLinesHeader(int count);
+
+  /// New-sale screen button that opens the add-item sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة صنف'**
+  String get newSaleAddLine;
+
+  /// Error under the lines header when an invoice is saved without lines
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف صنف واحد على الأقل'**
+  String get newSaleNoLines;
+
+  /// Header of the payment card on the new-sale screen
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الدفع'**
+  String get newSalePayment;
+
+  /// Payment choice: paid in full now
+  ///
+  /// In ar, this message translates to:
+  /// **'كاش'**
+  String get newSaleCash;
+
+  /// Payment choice: deferred, all or part paid later
+  ///
+  /// In ar, this message translates to:
+  /// **'آجل'**
+  String get newSaleDebt;
+
+  /// Title of the deferred-payment panel
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات الآجل'**
+  String get newSaleDebtDetails;
+
+  /// What the customer pays now on a deferred sale
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع دلوقتي'**
+  String get newSalePaidNow;
+
+  /// What stays owed on a deferred sale after the amount paid now
+  ///
+  /// In ar, this message translates to:
+  /// **'الباقي آجل'**
+  String get newSaleRemaining;
+
+  /// Car plate field on a deferred sale
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم اللوحة'**
+  String get newSalePlate;
+
+  /// Customer phone field on a deferred sale
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم التليفون'**
+  String get newSalePhone;
+
+  /// Hint showing the shape of an Egyptian mobile number
+  ///
+  /// In ar, this message translates to:
+  /// **'01xxxxxxxxx'**
+  String get newSalePhoneHint;
+
+  /// Warning under the deferred-payment fields while the phone is empty
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير تليفون هيبقى صعب تتابع الدين'**
+  String get newSaleNoPhone;
+
+  /// Footer line: the invoice at list prices, shown only when there is a discount
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصناف {amount} قبل الخصم'**
+  String newSaleListTotal(String amount);
+
+  /// Footer line above the save button: what the discounts save in all
+  ///
+  /// In ar, this message translates to:
+  /// **'وفّر {amount} ج.م'**
+  String newSaleSaving(String amount);
+
+  /// Saves the new sale
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الفاتورة'**
+  String get newSaleSave;
+
+  /// Snackbar after a sale is saved
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظت الفاتورة'**
+  String get newSaleSaved;
 }
 
 class _AppLocalizationsDelegate

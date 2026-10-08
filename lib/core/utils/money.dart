@@ -17,6 +17,8 @@ final class Money implements Comparable<Money> {
 
   Money operator -() => Money(-piasters);
 
+  Money operator *(int factor) => Money(piasters * factor);
+
   @override
   int compareTo(Money other) => piasters.compareTo(other.piasters);
 

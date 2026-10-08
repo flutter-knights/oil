@@ -74,6 +74,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldInvalidNumber => 'Enter a valid number';
 
   @override
+  String get fieldTooLarge => 'Must be less than the total';
+
+  @override
   String get settingsGallery => 'Widget gallery';
 
   @override
@@ -268,4 +271,325 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notThisOne => 'No, a new product';
+
+  @override
+  String get saleBadgeCash => 'Cash';
+
+  @override
+  String get saleBadgeDebt => 'Deferred';
+
+  @override
+  String get saleBadgePartial => 'Part paid';
+
+  @override
+  String saleSubtitle(int number, String time) {
+    return 'Invoice $number · $time';
+  }
+
+  @override
+  String salePaidLine(String paid, String remaining) {
+    return 'Paid $paid · $remaining left';
+  }
+
+  @override
+  String saleLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dayToday => 'Today';
+
+  @override
+  String get dayYesterday => 'Yesterday';
+
+  @override
+  String get previousDay => 'Previous day';
+
+  @override
+  String get nextDay => 'Next day';
+
+  @override
+  String get expenseUntitled => 'Expense';
+
+  @override
+  String get newExpense => 'New expense';
+
+  @override
+  String get editExpense => 'Edit expense';
+
+  @override
+  String expenseSheetDay(String date) {
+    return '$date · recorded on the day shown';
+  }
+
+  @override
+  String get expenseAmount => 'Amount';
+
+  @override
+  String get expenseTitle => 'Description';
+
+  @override
+  String get expenseUsedBefore => 'Used before';
+
+  @override
+  String get expenseUntitledHint => 'Left empty, it is saved as “Expense”';
+
+  @override
+  String get saveExpense => 'Save expense';
+
+  @override
+  String get saveEdit => 'Save changes';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get expenseAction => 'Expense';
+
+  @override
+  String get newSale => 'New sale';
+
+  @override
+  String get salesSearchHint => 'Search by customer, invoice number or plate';
+
+  @override
+  String get dayTotal => 'Day total';
+
+  @override
+  String get expensesMetric => 'Expenses';
+
+  @override
+  String get deferredMetric => 'Deferred';
+
+  @override
+  String invoiceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count invoices',
+      one: '1 invoice',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String invoicesHeader(int count) {
+    return 'Invoices · $count';
+  }
+
+  @override
+  String get noSalesOnDay => 'No invoices on this day';
+
+  @override
+  String dayExpensesHeader(int count) {
+    return 'Day\'s expenses · $count';
+  }
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String get expenseSaved => 'Expense recorded';
+
+  @override
+  String get expenseDeleted => 'Expense deleted';
+
+  @override
+  String saleLineJerrycans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jerrycans',
+      one: '1 jerrycan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String saleLineBottles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bottles',
+      one: '1 bottle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String saleLineTimesPrice(String quantity, String price) {
+    return '$quantity × $price';
+  }
+
+  @override
+  String saleLineDiscount(String amount) {
+    return '$amount off';
+  }
+
+  @override
+  String saleLinePriceWas(String price) {
+    return 'was $price';
+  }
+
+  @override
+  String get saleLineEdit => 'Edit item';
+
+  @override
+  String shortageLitres(String litres) {
+    return '$litres L';
+  }
+
+  @override
+  String shortageNote(String available, String after) {
+    return 'Only $available available · $after after the sale';
+  }
+
+  @override
+  String get shortageTitle => 'Not enough stock';
+
+  @override
+  String get shortageRequested => 'Requested';
+
+  @override
+  String get shortageAvailable => 'Available';
+
+  @override
+  String get shortageAfter => 'After the sale';
+
+  @override
+  String get shortageBody =>
+      'The item is added anyway and shows under “Running low” marked “negative” until you recount or add stock.';
+
+  @override
+  String get shortageAddAnyway => 'Add anyway';
+
+  @override
+  String get shortageEditQuantity => 'Change quantity';
+
+  @override
+  String get saleLineAddTitle => 'Add item';
+
+  @override
+  String get saleLineProduct => 'Item';
+
+  @override
+  String saleLineAvailable(String stock) {
+    return 'In stock: $stock';
+  }
+
+  @override
+  String get saleLineUnit => 'Sold by';
+
+  @override
+  String get saleLineJerrycan => 'Jerrycan';
+
+  @override
+  String get saleLineBottle => 'Bottle';
+
+  @override
+  String get saleLineLitre => 'Litre';
+
+  @override
+  String get saleLineQuantity => 'Quantity';
+
+  @override
+  String get saleLineBottlePrice => 'Bottle price';
+
+  @override
+  String get saleLineListPrice => 'List price';
+
+  @override
+  String get saleLineResetPrice => 'Back to list price';
+
+  @override
+  String saleLineDiscountJerrycan(String amount) {
+    return '$amount off each jerrycan';
+  }
+
+  @override
+  String saleLineDiscountBottle(String amount) {
+    return '$amount off each bottle';
+  }
+
+  @override
+  String saleLineDiscountLitre(String amount) {
+    return '$amount off each litre';
+  }
+
+  @override
+  String get saleLineTotal => 'Item total';
+
+  @override
+  String saleLineSaving(String amount) {
+    return 'Save $amount';
+  }
+
+  @override
+  String get saleLineSubmit => 'Add to invoice';
+
+  @override
+  String get newSaleCustomer => 'Customer name';
+
+  @override
+  String newSaleLinesHeader(int count) {
+    return 'Items · $count';
+  }
+
+  @override
+  String get newSaleAddLine => 'Add item';
+
+  @override
+  String get newSaleNoLines => 'Add at least one item';
+
+  @override
+  String get newSalePayment => 'Payment';
+
+  @override
+  String get newSaleCash => 'Cash';
+
+  @override
+  String get newSaleDebt => 'Deferred';
+
+  @override
+  String get newSaleDebtDetails => 'Deferred payment';
+
+  @override
+  String get newSalePaidNow => 'Paid now';
+
+  @override
+  String get newSaleRemaining => 'Left to pay';
+
+  @override
+  String get newSalePlate => 'Plate number';
+
+  @override
+  String get newSalePhone => 'Phone number';
+
+  @override
+  String get newSalePhoneHint => '01xxxxxxxxx';
+
+  @override
+  String get newSaleNoPhone => 'Without a phone the debt is hard to follow up';
+
+  @override
+  String newSaleListTotal(String amount) {
+    return 'Items $amount before discount';
+  }
+
+  @override
+  String newSaleSaving(String amount) {
+    return 'You save $amount EGP';
+  }
+
+  @override
+  String get newSaleSave => 'Save invoice';
+
+  @override
+  String get newSaleSaved => 'Invoice saved';
 }

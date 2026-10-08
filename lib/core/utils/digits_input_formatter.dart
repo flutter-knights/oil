@@ -3,11 +3,17 @@ import 'package:flutter/services.dart';
 class DigitsInputFormatter extends TextInputFormatter {
   final bool decimal;
   final int maxDecimals;
+  final bool group;
 
-  const DigitsInputFormatter({this.decimal = false, this.maxDecimals = 2});
+  const DigitsInputFormatter({
+    this.decimal = false,
+    this.maxDecimals = 2,
+    this.group = false,
+  }) : assert(!decimal || !group);
 
   static final _separators = RegExp('[٬, ]');
   static final _integer = RegExp(r'^\d*$');
+  static final _thousands = RegExp(r'\B(?=(\d{3})+(?!\d))');
 
   static final asciiDigits = TextInputFormatter.withFunction(
     (_, value) => value.copyWith(text: normalizeDigits(value.text)),
@@ -27,6 +33,26 @@ class DigitsInputFormatter extends TextInputFormatter {
     return buffer.toString();
   }
 
+  static int? wholeNumber(String text) => int.tryParse(
+    normalizeDigits(text).replaceAll(_separators, '').trim(),
+    radix: 10,
+  );
+
+  static String grouped(String text) {
+    final digits = normalizeDigits(text).replaceAll(_separators, '');
+    return _integer.hasMatch(digits)
+        ? digits.replaceAll(_thousands, ',')
+        : text;
+  }
+
+  static int _offsetAfter(String text, int digits) {
+    var offset = 0;
+    for (var seen = 0; seen < digits; offset++) {
+      if (text[offset] != ',') seen++;
+    }
+    return offset;
+  }
+
   String _normalize(String input) {
     final digits = normalizeDigits(input).replaceAll(_separators, '');
     return decimal ? digits.replaceAll('٫', '.') : digits;
@@ -35,20 +61,46 @@ class DigitsInputFormatter extends TextInputFormatter {
   RegExp get _pattern =>
       decimal ? RegExp('^\\d*(\\.\\d{0,$maxDecimals})?\$') : _integer;
 
+  TextEditingValue _deleteThroughSeparator(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final cursor = newValue.selection.end;
+    final backspacedSeparator =
+        cursor > 0 &&
+        oldValue.selection.isCollapsed &&
+        oldValue.selection.end == cursor + 1 &&
+        newValue.text.length == oldValue.text.length - 1 &&
+        _normalize(newValue.text) == _normalize(oldValue.text);
+    if (!backspacedSeparator) return newValue;
+    return TextEditingValue(
+      text: newValue.text.replaceRange(cursor - 1, cursor, ''),
+      selection: TextSelection.collapsed(offset: cursor - 1),
+    );
+  }
+
   @override
   TextEditingValue formatEditUpdate(
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    final text = _normalize(newValue.text);
+    final edit = group ? _deleteThroughSeparator(oldValue, newValue) : newValue;
+    final text = _normalize(edit.text);
     if (!_pattern.hasMatch(text)) return oldValue;
-    final cursor = newValue.selection.isValid
-        ? newValue.selection.end
-        : newValue.text.length;
-    final offset = _normalize(newValue.text.substring(0, cursor)).length;
+    final cursor = edit.selection.isValid
+        ? edit.selection.end
+        : edit.text.length;
+    final digits = _normalize(edit.text.substring(0, cursor)).length;
+    if (!group) {
+      return TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: digits),
+      );
+    }
+    final shown = text.replaceAll(_thousands, ',');
     return TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(offset: offset),
+      text: shown,
+      selection: TextSelection.collapsed(offset: _offsetAfter(shown, digits)),
     );
   }
 }

@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/error/field_error.dart';
+import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/products/model/product_draft.dart';
 import 'package:oil/features/products/model/sale_mode.dart';
 import 'package:oil/features/products/view_model/new_product_cubit.dart';
 import 'package:oil/features/products/view_model/new_product_state.dart';
@@ -214,5 +216,36 @@ void main() {
 
     verify(() => repository.reactivate(7)).called(1);
     expect(cubit.state.status, NewProductStatus.reactivated);
+  });
+
+  test('grouped whole numbers save as their value', () async {
+    when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
+    fillMobil();
+    fill({
+      ProductField.cost: '1,820',
+      ProductField.wholePrice: '1,950',
+      ProductField.sealed: '1,000',
+    });
+
+    await cubit.submit();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(cubit.state.errors, isEmpty);
+    verify(
+      () => repository.add(
+        const ProductDraft(
+          brand: 'Mobil',
+          grade: '5W-30',
+          sizeMl: 4000,
+          saleMode: SaleMode.both,
+          cost: Money.pounds(1820),
+          wholePrice: Money.pounds(1950),
+          literPrice: Money.pounds(260),
+          sealedQty: 1000,
+          looseMl: 2500,
+          minSealed: 3,
+        ),
+      ),
+    ).called(1);
   });
 }

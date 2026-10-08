@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/app/theme/app_colors.dart';
 import 'package:oil/app/theme/app_icons.dart';
 import 'package:oil/app/theme/app_tone.dart';
+import 'package:oil/app/theme/typography_styles.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/core/widgets/metric_tile.dart';
 import 'package:oil/core/widgets/money_text.dart';
@@ -23,6 +24,9 @@ Color? _background(WidgetTester tester) {
 
 void main() {
   for (final locale in testLocales) {
+    final arabic = locale.languageCode == 'ar';
+    final symbol = arabic ? 'ج.م' : 'EGP';
+
     group(locale.languageCode, () {
       testWidgets('a large tile shows icon, value and caption', (tester) async {
         await tester.pumpWidget(
@@ -64,6 +68,33 @@ void main() {
         );
 
         expect(find.byType(MoneyText), findsOneWidget);
+        expect(find.text('12,400'), findsOneWidget);
+        expect(find.text(symbol), findsOneWidget);
+      });
+
+      testWidgets('inline money is one line at the value size', (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            const SizedBox(
+              width: 104,
+              child: MetricTile(
+                label: 'إجمالي اليوم',
+                money: Money.pounds(6675),
+                inlineMoney: true,
+              ),
+            ),
+            locale: locale,
+          ),
+        );
+
+        final amount = tester.widget<Text>(find.text('6,675 $symbol'));
+        expect(amount.style!.fontSize, TS.bold15.fontSize);
+        expect(amount.style!.fontWeight, TS.bold15.fontWeight);
+        expect(
+          find.bySemanticsLabel(arabic ? '6,675 جنيه' : '6,675 pounds'),
+          findsOneWidget,
+        );
+        await expectMeetsGuidelines(tester);
       });
 
       testWidgets('a tinted tile colours label and value on the container', (

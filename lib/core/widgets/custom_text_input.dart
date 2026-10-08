@@ -28,6 +28,7 @@ class CustomTextInput extends StatelessWidget {
   final TextInputAction? textInputAction;
   final FocusNode? focusNode;
   final TextDirection? textDirection;
+  final bool emphasized;
 
   const CustomTextInput({
     super.key,
@@ -52,6 +53,7 @@ class CustomTextInput extends StatelessWidget {
     this.textInputAction,
     this.focusNode,
     this.textDirection,
+    this.emphasized = false,
   });
 
   @override
@@ -101,11 +103,19 @@ class CustomTextInput extends StatelessWidget {
             onChanged: onChanged,
             onFieldSubmitted: onSubmitted,
             onTapOutside: (_) => FocusScope.of(context).unfocus(),
-            style: TS.medium14.copyWith(color: scheme.onSurface),
+            style: (emphasized ? TS.bold22 : TS.medium14).copyWith(
+              color: scheme.onSurface,
+            ),
             decoration: InputDecoration(
               hintText: hint,
               helperText: helper,
               errorText: errorText,
+              contentPadding: emphasized
+                  ? const EdgeInsetsDirectional.symmetric(
+                      horizontal: AppSpacing.s12,
+                      vertical: AppSpacing.s14,
+                    )
+                  : null,
               prefixIcon: start == null ? null : _Adornment(child: start),
               suffixIcon: end == null ? null : _Adornment(child: end),
             ),
