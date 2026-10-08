@@ -8,6 +8,7 @@ import '../../../../core/constants/locale_info.dart';
 import '../../../../core/di/dependency_injection.dart';
 import '../../../../core/presentation/utils/enum_localization.dart';
 import '../../../../core/utils/app_format.dart';
+import '../../../../core/utils/digits_input_formatter.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
 import '../../../../core/widgets/choice_chips.dart';
 import '../../../../core/widgets/custom_numeric_input.dart';
@@ -49,8 +50,9 @@ class _ExpenseSheetState extends State<_ExpenseSheet> {
   void initState() {
     super.initState();
     final cubit = context.read<ExpenseCubit>();
-    _amount = TextEditingController(text: cubit.state.amount)
-      ..addListener(() => cubit.amountChanged(_amount.text));
+    _amount = TextEditingController(
+      text: DigitsInputFormatter.grouped(cubit.state.amount),
+    )..addListener(() => cubit.amountChanged(_amount.text));
     _title = TextEditingController(text: cubit.state.title)
       ..addListener(() => cubit.titleChanged(_title.text));
   }

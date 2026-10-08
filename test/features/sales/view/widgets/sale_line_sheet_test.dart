@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/products/model/product.dart';
 import 'package:oil/features/products/model/sale_mode.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
 import 'package:oil/features/sales/model/sale_line.dart';
@@ -277,4 +278,33 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('the price shows thousands grouped, seeded, typed or reset', (
+    tester,
+  ) async {
+    const edge = Product(
+      id: 3,
+      brand: 'Castrol',
+      grade: 'Edge 5W-30',
+      sizeMl: 4000,
+      saleMode: SaleMode.whole,
+      cost: Money.pounds(1100),
+      wholePrice: Money.pounds(1250),
+      sealedQty: 12,
+      looseMl: 0,
+      minSealed: 3,
+    );
+    await open(tester, initial: sampleLine(product: edge, qty: 1));
+
+    expect(textOf(tester, 'سعر الجركن'), '1,250');
+
+    await tester.enterText(field('سعر الجركن'), '1100');
+    await tester.pump();
+    expect(textOf(tester, 'سعر الجركن'), '1,100');
+
+    await tester.ensureVisible(find.text('رجوع للأساسي'));
+    await tester.tap(find.text('رجوع للأساسي'));
+    await tester.pump();
+    expect(textOf(tester, 'سعر الجركن'), '1,250');
+  });
 }

@@ -537,4 +537,20 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('the amount paid now groups as it is typed, the phone does not', (
+    tester,
+  ) async {
+    final cubit = await pump(tester, _ready.copyWith(isDebt: true));
+
+    await tester.ensureVisible(field('المدفوع دلوقتي'));
+    await tester.enterText(field('المدفوع دلوقتي'), '1000');
+    expect(textOf(tester, 'المدفوع دلوقتي'), '1,000');
+    expect(cubit.fields.last, (SaleField.paidNow, '1,000'));
+
+    await tester.ensureVisible(field('رقم التليفون'));
+    await tester.enterText(field('رقم التليفون'), '01012345678');
+    expect(textOf(tester, 'رقم التليفون'), '01012345678');
+    expect(cubit.fields.last, (SaleField.phone, '01012345678'));
+  });
 }

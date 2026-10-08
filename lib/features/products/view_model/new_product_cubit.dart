@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/failures.dart';
 import '../../../core/error/field_error.dart';
+import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/search_text.dart';
 import '../data/products_repository.dart';
@@ -138,7 +139,7 @@ class NewProductCubit extends Cubit<NewProductState> {
         if (needed) errors[field] = FieldError.required;
         return null;
       }
-      final number = int.tryParse(value);
+      final number = DigitsInputFormatter.wholeNumber(value);
       if (number == null || number < 0) {
         errors[field] = FieldError.invalidNumber;
         return null;

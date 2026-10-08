@@ -81,4 +81,22 @@ void main() {
     expect(style.fontWeight, TS.bold22.fontWeight);
     await expectMeetsGuidelines(tester);
   });
+
+  testWidgets('a whole-number field groups thousands as it is typed', (
+    tester,
+  ) async {
+    await tester.pumpWidget(field(allowDecimal: false));
+
+    await tester.enterText(find.byType(TextField), '١٢٥٠٠٠٠');
+    expect(controller.text, '1,250,000');
+    expect(controller.selection.isCollapsed, isTrue);
+    expect(controller.selection.baseOffset, 9);
+  });
+
+  testWidgets('a decimal field does not group', (tester) async {
+    await tester.pumpWidget(field());
+
+    await tester.enterText(find.byType(TextField), '1250.5');
+    expect(controller.text, '1250.5');
+  });
 }

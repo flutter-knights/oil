@@ -223,4 +223,35 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('an amount of a thousand or more shows grouped and saves', (
+    tester,
+  ) async {
+    when(
+      () => repository.updateExpense(any(), any()),
+    ).thenAnswer((_) async => const Right(unit));
+    await open(
+      tester,
+      expense: sampleExpense(amount: const Money.pounds(1500)),
+    );
+
+    expect(textOf(tester, 'المبلغ'), '1,500');
+
+    await tester.enterText(_field('المبلغ'), '2500');
+    expect(textOf(tester, 'المبلغ'), '2,500');
+
+    await tester.tap(find.text('حفظ التعديل'));
+    await tester.pumpAndSettle();
+
+    verify(
+      () => repository.updateExpense(
+        1,
+        ExpenseDraft(
+          spentAt: DateTime(2026, 9, 25, 11, 20),
+          amount: const Money.pounds(2500),
+          title: 'شاي وقهوة',
+        ),
+      ),
+    ).called(1);
+  });
 }

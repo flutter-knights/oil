@@ -11,6 +11,7 @@ import '../../../../core/constants/locale_info.dart';
 import '../../../../core/di/dependency_injection.dart';
 import '../../../../core/presentation/utils/enum_localization.dart';
 import '../../../../core/utils/app_format.dart';
+import '../../../../core/utils/digits_input_formatter.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/app_autocomplete_field.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
@@ -96,8 +97,9 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
     final cubit = context.read<SaleLineCubit>();
     _product = TextEditingController(text: widget.productText)
       ..addListener(_productEdited);
-    _price = TextEditingController(text: cubit.state.price)
-      ..addListener(() => cubit.priceChanged(_price.text));
+    _price = TextEditingController(
+      text: DigitsInputFormatter.grouped(cubit.state.price),
+    )..addListener(() => cubit.priceChanged(_price.text));
   }
 
   @override
@@ -116,7 +118,7 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
   }
 
   void _writePrice(BuildContext context, SaleLineState state) {
-    final text = state.price;
+    final text = DigitsInputFormatter.grouped(state.price);
     if (_price.text == text) return;
     _price.value = TextEditingValue(
       text: text,

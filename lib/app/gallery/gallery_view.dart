@@ -86,6 +86,7 @@ class _GalleryBodyState extends State<_GalleryBody> {
   final _phone = TextEditingController();
   final _price = TextEditingController(text: '950');
   final _expense = TextEditingController(text: '50');
+  final _paid = TextEditingController(text: '1,000');
   final _brand = TextEditingController();
   final _picker = TextEditingController();
   String _payment = 'cash';
@@ -101,6 +102,7 @@ class _GalleryBodyState extends State<_GalleryBody> {
     _phone.dispose();
     _price.dispose();
     _expense.dispose();
+    _paid.dispose();
     _brand.dispose();
     _picker.dispose();
     super.dispose();
@@ -469,6 +471,12 @@ class _GalleryBodyState extends State<_GalleryBody> {
                 isRequired: true,
                 allowDecimal: false,
                 emphasized: true,
+                suffix: l10n.currencySymbol,
+              ),
+              CustomNumericInput(
+                label: 'المدفوع دلوقتي',
+                controller: _paid,
+                allowDecimal: false,
                 suffix: l10n.currencySymbol,
               ),
               AppSearchBar(onChanged: (_) {}),

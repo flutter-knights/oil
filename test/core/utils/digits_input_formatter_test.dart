@@ -17,6 +17,17 @@ TextEditingValue _type(
   );
 }
 
+TextEditingValue _caret(String text) => TextEditingValue(
+  text: text.replaceFirst('|', ''),
+  selection: TextSelection.collapsed(offset: text.indexOf('|')),
+);
+
+String _marked(TextEditingValue value) => value.text.replaceRange(
+  value.selection.baseOffset,
+  value.selection.baseOffset,
+  '|',
+);
+
 void main() {
   const integer = DigitsInputFormatter();
   const decimal = DigitsInputFormatter(decimal: true);
@@ -70,6 +81,77 @@ void main() {
       expect(DigitsInputFormatter.wholeNumber('1.5'), isNull);
       expect(DigitsInputFormatter.wholeNumber('12a'), isNull);
       expect(DigitsInputFormatter.wholeNumber('0x10'), isNull);
+    });
+  });
+
+  group('grouping', () {
+    const grouping = DigitsInputFormatter(group: true);
+
+    String edit(String before, String after) =>
+        _marked(grouping.formatEditUpdate(_caret(before), _caret(after)));
+
+    test('typing groups thousands with the caret at the end', () {
+      expect(edit('|', '1|'), '1|');
+      expect(edit('123|', '1234|'), '1,234|');
+      expect(edit('1,234|', '1,2345|'), '12,345|');
+      expect(edit('123,456|', '123,4567|'), '1,234,567|');
+    });
+
+    test('a digit typed in the middle keeps the caret after it', () {
+      expect(edit('1,2|34', '1,29|34'), '12,9|34');
+      expect(edit('12,|345', '12,9|345'), '129|,345');
+    });
+
+    test('a paste is grouped as a whole', () {
+      expect(edit('|', '1234567|'), '1,234,567|');
+      expect(edit('|', '١٬٥٠٠|'), '1,500|');
+      expect(edit('|', '12,400|'), '12,400|');
+      expect(edit('|', '1 500|'), '1,500|');
+      expect(edit('1|,000', '123|,000'), '123|,000');
+    });
+
+    test('pasting the same digits over a selection deletes nothing', () {
+      final value = grouping.formatEditUpdate(
+        const TextEditingValue(
+          text: '1,234',
+          selection: TextSelection(baseOffset: 0, extentOffset: 5),
+        ),
+        _caret('1234|'),
+      );
+
+      expect(_marked(value), '1,234|');
+    });
+
+    test('deleting a digit regroups and keeps the caret in place', () {
+      expect(edit('12|,345', '1|,345'), '1|,345');
+      expect(edit('1|,234', '|,234'), '|234');
+      expect(edit('1,2|34', '1,|34'), '1|34');
+    });
+
+    test('backspace on a comma deletes the digit before it', () {
+      expect(edit('1,|234', '1|234'), '|234');
+      expect(edit('12,|345', '12|345'), '1|,345');
+      expect(edit('1,234,|567', '1,234|567'), '123|,567');
+    });
+
+    test('anything but a whole number is rejected', () {
+      expect(edit('1,234|', '1,234.|'), '1,234|');
+      expect(edit('12|', '12a|'), '12|');
+    });
+
+    test('grouped writes a value the way the field shows it', () {
+      expect(DigitsInputFormatter.grouped('1250'), '1,250');
+      expect(DigitsInputFormatter.grouped('1,250'), '1,250');
+      expect(DigitsInputFormatter.grouped('١٢٥٠٠٠٠'), '1,250,000');
+      expect(DigitsInputFormatter.grouped('950'), '950');
+      expect(DigitsInputFormatter.grouped(''), '');
+      expect(DigitsInputFormatter.grouped('9.5'), '9.5');
+      expect(
+        DigitsInputFormatter.wholeNumber(
+          DigitsInputFormatter.grouped('1234567'),
+        ),
+        1234567,
+      );
     });
   });
 }
