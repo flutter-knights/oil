@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:excel_plus/excel_plus.dart' as xl;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/utils/money.dart';
@@ -58,3 +61,5 @@ class FakeExportCubit extends Cubit<ExportState> implements ExportCubit {
 
   void push(ExportState state) => emit(state);
 }
+
+xl.Excel decodeXlsx(Uint8List bytes) => xl.Excel.decodeBytes(bytes);
