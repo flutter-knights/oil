@@ -4,6 +4,7 @@ import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/features/debts/data/debts_local_data_source.dart';
 import 'package:oil/features/debts/data/debts_repository.dart';
 import 'package:oil/features/debts/view_model/debts_cubit.dart';
+import 'package:oil/features/debts/view_model/statement_cubit.dart';
 
 import '../../support/dependencies.dart';
 
@@ -27,4 +28,17 @@ void main() {
     expect(first, isNot(same(second)));
     expect(first.repository, same(sl<DebtsRepository>()));
   });
+
+  test(
+    'every statement gets its own StatementCubit on the shared repository',
+    () {
+      final first = sl<StatementCubit>();
+      final second = sl<StatementCubit>();
+      addTearDown(first.close);
+      addTearDown(second.close);
+
+      expect(first, isNot(same(second)));
+      expect(first.repository, same(sl<DebtsRepository>()));
+    },
+  );
 }
