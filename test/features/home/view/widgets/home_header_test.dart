@@ -1,0 +1,104 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:oil/app/theme/app_colors.dart';
+import 'package:oil/app/theme/app_spacing.dart';
+import 'package:oil/core/constants/app_locales.dart';
+import 'package:oil/features/home/view/widgets/home_header.dart';
+
+import '../../../../support/debts.dart';
+import '../../../../support/pump_app.dart';
+
+void main() {
+  setUpAll(() async {
+    await loadAppFonts();
+    await initializeDateFormatting();
+  });
+
+  Future<void> pump(WidgetTester tester, {Locale locale = AppLocales.arabic}) =>
+      tester.pumpWidget(
+        testApp(
+          Scaffold(
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [HomeHeader(today: sampleToday)],
+            ),
+          ),
+          framed: false,
+          locale: locale,
+        ),
+      );
+
+  for (final (locale, name, date) in [
+    (AppLocales.arabic, 'محل الجنزوري للزيوت', 'الجمعة 25 سبتمبر 2026'),
+    (AppLocales.english, 'El Ganzory Oil Shop', 'Friday 25 September 2026'),
+  ]) {
+    testWidgets(
+      'the shop name heads today\'s date, white on blue, ${locale.languageCode}',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await pump(tester, locale: locale);
+
+        expect(
+          tester.getSemantics(find.text(name)),
+          isSemantics(label: name, isHeader: true),
+        );
+        expect(
+          tester.widget<Text>(find.text(name)).style!.color,
+          AppColors.white,
+        );
+        expect(
+          tester.widget<Text>(find.text(date)).style!.color,
+          AppColors.white,
+        );
+        expect(
+          tester
+              .widget<ColoredBox>(
+                find.descendant(
+                  of: find.byType(HomeHeader),
+                  matching: find.byType(ColoredBox),
+                ),
+              )
+              .color,
+          AppColors.blue600,
+        );
+        await expectMeetsGuidelines(tester);
+        handle.dispose();
+      },
+    );
+  }
+
+  testWidgets('light status-bar icons over a transparent bar', (tester) async {
+    await pump(tester);
+
+    expect(
+      tester
+          .widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+            find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+          )
+          .value,
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+    );
+  });
+
+  testWidgets('the blue runs under the status bar and the text below it', (
+    tester,
+  ) async {
+    tester.view.padding = const FakeViewPadding(top: 141);
+    tester.view.viewPadding = const FakeViewPadding(top: 141);
+    addTearDown(tester.view.reset);
+    await pump(tester);
+
+    final inset = 141 / tester.view.devicePixelRatio;
+    expect(tester.getTopLeft(find.byType(HomeHeader)).dy, 0);
+    expect(
+      tester.getTopLeft(find.text('محل الجنزوري للزيوت')).dy,
+      inset + AppSpacing.s16,
+    );
+  });
+}
