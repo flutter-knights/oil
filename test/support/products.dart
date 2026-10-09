@@ -14,6 +14,7 @@ Product sampleProduct({
   SaleMode saleMode = SaleMode.both,
   int sealedQty = 12,
   int looseMl = 2500,
+  int minSealed = 3,
   DateTime? stoppedAt,
 }) {
   return Product(
@@ -28,7 +29,7 @@ Product sampleProduct({
     literPrice: saleMode == SaleMode.whole ? null : const Money.pounds(260),
     sealedQty: sealedQty,
     looseMl: looseMl,
-    minSealed: 3,
+    minSealed: minSealed,
     stoppedAt: stoppedAt,
   );
 }
