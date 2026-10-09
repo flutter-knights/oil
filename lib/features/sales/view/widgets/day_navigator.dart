@@ -5,6 +5,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/color_scheme.dart';
 import '../../../../app/theme/typography_styles.dart';
 import '../../../../core/constants/locale_info.dart';
+import '../../../../core/presentation/utils/relative_day.dart';
 import '../../../../core/utils/app_format.dart';
 import '../../../../core/widgets/custom_icon_button.dart';
 import '../../../../core/widgets/section_card.dart';
@@ -28,11 +29,7 @@ class DayNavigator extends StatelessWidget {
     final l10n = context.l10n;
     final scheme = context.colorScheme;
     final isToday = DateUtils.isSameDay(day, today);
-    final title = isToday
-        ? l10n.dayToday
-        : DateUtils.isSameDay(day, DateUtils.addDaysToDate(today, -1))
-        ? l10n.dayYesterday
-        : AppFormat.dayMonth(day, context.locale);
+    final title = relativeDay(l10n, context.locale, day, today: today);
     return SectionCard(
       padding: const EdgeInsetsDirectional.all(AppSpacing.s4),
       child: Row(

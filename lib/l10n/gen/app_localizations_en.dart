@@ -624,4 +624,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invoiceThanks => 'Thank you for your business';
+
+  @override
+  String get fieldAboveRemaining => 'More than the customer owes';
 }

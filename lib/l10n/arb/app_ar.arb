@@ -428,5 +428,7 @@
   "invoiceLoose": "سايب",
   "@invoiceLoose": { "description": "Size piece of a line sold by the litre on the printed invoice" },
   "invoiceThanks": "شكرًا لتعاملكم معنا",
-  "@invoiceThanks": { "description": "Thank-you line at the foot of the printed invoice" }
+  "@invoiceThanks": { "description": "Thank-you line at the foot of the printed invoice" },
+  "fieldAboveRemaining": "أكبر من المتبقي عليه",
+  "@fieldAboveRemaining": { "description": "Field error when a payment is more than the customer owes" }
 }

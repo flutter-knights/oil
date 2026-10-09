@@ -646,4 +646,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get invoiceThanks => 'شكرًا لتعاملكم معنا';
+
+  @override
+  String get fieldAboveRemaining => 'أكبر من المتبقي عليه';
 }

@@ -7,6 +7,7 @@ extension FieldErrorLocalization on FieldError {
     FieldError.required => l10n.fieldRequired,
     FieldError.invalidNumber => l10n.fieldInvalidNumber,
     FieldError.tooLarge => l10n.fieldTooLarge,
+    FieldError.aboveRemaining => l10n.fieldAboveRemaining,
   };
 }
 

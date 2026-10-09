@@ -167,5 +167,6 @@
   "invoicePrice": "Price",
   "invoicePaid": "Paid",
   "invoiceLoose": "Loose",
-  "invoiceThanks": "Thank you for your business"
+  "invoiceThanks": "Thank you for your business",
+  "fieldAboveRemaining": "More than the customer owes"
 }

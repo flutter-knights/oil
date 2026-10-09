@@ -1105,6 +1105,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'شكرًا لتعاملكم معنا'**
   String get invoiceThanks;
+
+  /// Field error when a payment is more than the customer owes
+  ///
+  /// In ar, this message translates to:
+  /// **'أكبر من المتبقي عليه'**
+  String get fieldAboveRemaining;
 }
 
 class _AppLocalizationsDelegate
