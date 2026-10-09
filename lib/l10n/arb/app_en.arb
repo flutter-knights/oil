@@ -205,5 +205,14 @@
   "confirmPayment": "Confirm payment",
   "collectionSaved": "Payment of {amount} EGP recorded",
   "collectionSavedClosedOne": "Payment of {amount} EGP recorded · invoice {number} closed",
-  "collectionSavedClosedMany": "Payment of {amount} EGP recorded · {count, plural, =1{1 invoice} other{{count} invoices}} closed"
+  "collectionSavedClosedMany": "Payment of {amount} EGP recorded · {count, plural, =1{1 invoice} other{{count} invoices}} closed",
+  "homeDebts": "Debts due",
+  "homeDebtors": "{count, plural, =0{No debts} =1{1 customer owes} other{{count} customers owe}}",
+  "homeCustomers": "Customers",
+  "homeThisMonth": "This month",
+  "lowStockHeader": "Running low",
+  "viewAll": "View all",
+  "lowStockNegative": "Negative",
+  "lowStockMin": "Min {threshold}",
+  "lowStockFooter": "Counted in sealed containers · “Negative” = recount"
 }

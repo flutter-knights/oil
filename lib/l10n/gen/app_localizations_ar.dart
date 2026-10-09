@@ -813,4 +813,46 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return 'اتسجلت دفعة $amount ج.م · $_temp0';
   }
+
+  @override
+  String get homeDebts => 'الديون المستحقة';
+
+  @override
+  String homeDebtors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'على $count عميل',
+      many: 'على $count عميل',
+      few: 'على $count عملاء',
+      two: 'على عميلين',
+      one: 'على عميل واحد',
+      zero: 'مفيش ديون',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeCustomers => 'العملاء';
+
+  @override
+  String get homeThisMonth => 'الشهر ده';
+
+  @override
+  String get lowStockHeader => 'قرب يخلص';
+
+  @override
+  String get viewAll => 'عرض الكل';
+
+  @override
+  String get lowStockNegative => 'بالسالب';
+
+  @override
+  String lowStockMin(int threshold) {
+    return 'الحد $threshold';
+  }
+
+  @override
+  String get lowStockFooter =>
+      'النقص بالجراكن المقفولة · «بالسالب» = راجع العدّ';
 }

@@ -98,7 +98,7 @@ abstract class AppLocalizations {
     Locale('en'),
   ];
 
-  /// Application title shown in the OS task switcher
+  /// The shop's name: the task switcher, the home header, the error page and the printed invoice
   ///
   /// In ar, this message translates to:
   /// **'محل الجنزوري للزيوت'**
@@ -1333,6 +1333,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اتسجلت دفعة {amount} ج.م · {count, plural, =0{0 فاتورة اتقفلت} =1{فاتورة واحدة اتقفلت} =2{فاتورتين اتقفلوا} few{{count} فواتير اتقفلت} many{{count} فاتورة اتقفلت} other{{count} فاتورة اتقفلت}}'**
   String collectionSavedClosedMany(String amount, int count);
+
+  /// Home tile label: what all the debtors owe together
+  ///
+  /// In ar, this message translates to:
+  /// **'الديون المستحقة'**
+  String get homeDebts;
+
+  /// Caption under the home debts tile: how many customers owe
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{مفيش ديون} =1{على عميل واحد} =2{على عميلين} few{على {count} عملاء} many{على {count} عميل} other{على {count} عميل}}'**
+  String homeDebtors(int count);
+
+  /// Home tile label: how many customers bought this month
+  ///
+  /// In ar, this message translates to:
+  /// **'العملاء'**
+  String get homeCustomers;
+
+  /// Caption under the home customers tile: the count covers this calendar month
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر ده'**
+  String get homeThisMonth;
+
+  /// Header of the home card that lists the products running low
+  ///
+  /// In ar, this message translates to:
+  /// **'قرب يخلص'**
+  String get lowStockHeader;
+
+  /// Card header button that opens the full list behind the card
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الكل'**
+  String get viewAll;
+
+  /// Badge on a running-low product whose stock is below zero
+  ///
+  /// In ar, this message translates to:
+  /// **'بالسالب'**
+  String get lowStockNegative;
+
+  /// Badge on a running-low product: its threshold in sealed containers
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد {threshold}'**
+  String lowStockMin(int threshold);
+
+  /// Foot of the running-low card: thresholds count sealed containers, and a negative product needs a recount
+  ///
+  /// In ar, this message translates to:
+  /// **'النقص بالجراكن المقفولة · «بالسالب» = راجع العدّ'**
+  String get lowStockFooter;
 }
 
 class _AppLocalizationsDelegate

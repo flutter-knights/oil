@@ -783,4 +783,43 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return 'Payment of $amount EGP recorded · $_temp0 closed';
   }
+
+  @override
+  String get homeDebts => 'Debts due';
+
+  @override
+  String homeDebtors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count customers owe',
+      one: '1 customer owes',
+      zero: 'No debts',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeCustomers => 'Customers';
+
+  @override
+  String get homeThisMonth => 'This month';
+
+  @override
+  String get lowStockHeader => 'Running low';
+
+  @override
+  String get viewAll => 'View all';
+
+  @override
+  String get lowStockNegative => 'Negative';
+
+  @override
+  String lowStockMin(int threshold) {
+    return 'Min $threshold';
+  }
+
+  @override
+  String get lowStockFooter =>
+      'Counted in sealed containers · “Negative” = recount';
 }

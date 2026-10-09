@@ -1,7 +1,7 @@
 {
   "@@locale": "ar",
   "appTitle": "محل الجنزوري للزيوت",
-  "@appTitle": { "description": "Application title shown in the OS task switcher" },
+  "@appTitle": { "description": "The shop's name: the task switcher, the home header, the error page and the printed invoice" },
   "navHome": "الرئيسية",
   "@navHome": { "description": "Bottom navigation label for the home tab" },
   "navSales": "المبيعات",
@@ -552,5 +552,29 @@
   "@collectionSavedClosedMany": {
     "description": "Snackbar after a payment that pays off two or more invoices, with how many",
     "placeholders": { "amount": { "type": "String", "example": "1,300" }, "count": { "type": "int" } }
-  }
+  },
+  "homeDebts": "الديون المستحقة",
+  "@homeDebts": { "description": "Home tile label: what all the debtors owe together" },
+  "homeDebtors": "{count, plural, =0{مفيش ديون} =1{على عميل واحد} =2{على عميلين} few{على {count} عملاء} many{على {count} عميل} other{على {count} عميل}}",
+  "@homeDebtors": {
+    "description": "Caption under the home debts tile: how many customers owe",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "homeCustomers": "العملاء",
+  "@homeCustomers": { "description": "Home tile label: how many customers bought this month" },
+  "homeThisMonth": "الشهر ده",
+  "@homeThisMonth": { "description": "Caption under the home customers tile: the count covers this calendar month" },
+  "lowStockHeader": "قرب يخلص",
+  "@lowStockHeader": { "description": "Header of the home card that lists the products running low" },
+  "viewAll": "عرض الكل",
+  "@viewAll": { "description": "Card header button that opens the full list behind the card" },
+  "lowStockNegative": "بالسالب",
+  "@lowStockNegative": { "description": "Badge on a running-low product whose stock is below zero" },
+  "lowStockMin": "الحد {threshold}",
+  "@lowStockMin": {
+    "description": "Badge on a running-low product: its threshold in sealed containers",
+    "placeholders": { "threshold": { "type": "int" } }
+  },
+  "lowStockFooter": "النقص بالجراكن المقفولة · «بالسالب» = راجع العدّ",
+  "@lowStockFooter": { "description": "Foot of the running-low card: thresholds count sealed containers, and a negative product needs a recount" }
 }
