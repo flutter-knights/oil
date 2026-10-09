@@ -158,6 +158,23 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('the currency and the threshold labels each read as one', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, _loaded());
+
+    expect(
+      tester.getSemantics(find.text('العملة')),
+      same(tester.getSemantics(find.text('جنيه مصري · ج.م'))),
+    );
+    expect(
+      tester.getSemantics(find.text('حد النقص الافتراضي')),
+      same(tester.getSemantics(find.text('للمنتجات الجديدة · بالجراكن'))),
+    );
+    handle.dispose();
+  });
+
   testWidgets('the stepper shows the default and each step asks to save it', (
     tester,
   ) async {
@@ -178,6 +195,7 @@ void main() {
   ) async {
     final handle = tester.ensureSemantics();
     final cubit = await pump(tester, _loaded(defaultMinSealed: 0));
+    await tester.tap(find.byTooltip('قلّل'), warnIfMissed: false);
 
     expect(_button(tester, AppIcons.remove).onPressed, isNull);
     expect(_button(tester, AppIcons.add).onPressed, isNotNull);
@@ -193,6 +211,7 @@ void main() {
 
     cubit.push(_loaded(defaultMinSealed: 99));
     await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('زوّد'), warnIfMissed: false);
 
     expect(_button(tester, AppIcons.remove).onPressed, isNotNull);
     expect(_button(tester, AppIcons.add).onPressed, isNull);
@@ -222,6 +241,42 @@ void main() {
     expect(find.text(_failureText), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
     await settleSnackBar(tester);
+  });
+
+  testWidgets('a settings emission while failed shows no second error', (
+    tester,
+  ) async {
+    final cubit = await pump(tester, _loaded());
+    cubit.push(_loaded(write: SettingsWrite.failed, writeFailure: _failure));
+    await tester.pumpAndSettle();
+    expect(find.text(_failureText), findsOneWidget);
+    await settleSnackBar(tester);
+
+    cubit.push(
+      _loaded(
+        defaultMinSealed: 4,
+        write: SettingsWrite.failed,
+        writeFailure: _failure,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('4'), findsOneWidget);
+    expect(find.text(_failureText), findsNothing);
+  });
+
+  testWidgets('dismissing the shop sheet says nothing', (tester) async {
+    await pump(tester, _loaded());
+
+    await tester.tap(find.text('بيانات المحل'));
+    await tester.pumpAndSettle();
+    expect(find.text('اسم المحل'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text('اسم المحل'), findsNothing);
+    expect(find.text('اتحفظت بيانات المحل'), findsNothing);
   });
 
   testWidgets('the shop row opens the sheet, and a save says so', (

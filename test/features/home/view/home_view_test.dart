@@ -215,6 +215,16 @@ void main() {
     },
   );
 
+  testWidgets('a settings error keeps appTitle on the hero', (tester) async {
+    await pump(
+      tester,
+      _loaded(),
+      settings: const SettingsError(failure: DatabaseFailure('x')),
+    );
+
+    expect(find.text('محل الجنزوري للزيوت'), findsOneWidget);
+  });
+
   testWidgets('a rename redraws the hero alone, and a new threshold nothing', (
     tester,
   ) async {

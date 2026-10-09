@@ -125,13 +125,23 @@ The stream refreshes the list after `delete`; the Cubit never patches `_wells` b
 
 ## DI registration
 
-ViewModels are always **Factory** (a fresh instance per screen), never Singleton. The exception
-is an app-scoped Cubit shared above the router (`LocaleCubit`, later `BackupCubit`):
-`registerLazySingleton`, provided once in `OilApp` with `BlocProvider.value`. Add to the
+ViewModels are always **Factory** (a fresh instance per screen), never Singleton. Add to the
 feature's `<feature>_di.dart`:
 
 ```dart
 sl.registerFactory(() => WellsCubit(repository: sl()));
+```
+
+The exception is an app-scoped Cubit shared above the router (`LocaleCubit`, `SettingsCubit`,
+later `BackupCubit`): `registerLazySingleton`, provided once in `OilApp` with
+`BlocProvider.value`. A stream-watching one is started by its registration (`..watch()`) with a
+`dispose:` that closes it, so `sl.reset()` closes it before the database:
+
+```dart
+sl.registerLazySingleton(
+  () => SettingsCubit(repository: sl())..watch(),
+  dispose: (cubit) => cubit.close(),
+);
 ```
 
 ## Rules

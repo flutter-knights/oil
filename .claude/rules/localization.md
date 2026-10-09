@@ -124,7 +124,9 @@ isolate into «ى». `pdf` draws an isolated «ى» with Cairo's dotted «ي» g
   the stored one, as typed; `appTitle` prints only while `SettingsCubit` has not loaded.
 - A piece with no Arabic letter takes `textDirection: pw.TextDirection.ltr`; otherwise a Latin
   name that wraps prints its lines in reverse order. It also takes `textAlign: pw.TextAlign.right`,
-  so its wrapped lines align to the cell's start edge like the Arabic ones.
+  so its wrapped lines align to the cell's start edge like the Arabic ones. The shop's name in the
+  header is the one exception: it passes `align: pw.TextAlign.center`, so every line of a name
+  that wraps is centred, Arabic or Latin.
 - `pw.Table` places its columns left to right whatever the page's direction; only `pw.Row` and
   the other `Flex` widgets flip. Build a right-to-left table from rows.
 - The layout is a `pw.MultiPage`. Wrap each line row (with its hairline) and the totals block in

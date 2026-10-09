@@ -126,27 +126,31 @@ class _SettingsBody extends StatelessWidget {
                     context.read<LocaleCubit>().setLocale(locale),
               ),
             ),
-            AppListTile(
-              title: l10n.settingsCurrency,
-              subtitle: l10n.settingsCurrencyValue,
+            MergeSemantics(
+              child: AppListTile(
+                title: l10n.settingsCurrency,
+                subtitle: l10n.settingsCurrencyValue,
+              ),
             ),
             _labelled(
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSpacing.s2,
-                children: [
-                  Text(
-                    l10n.settingsMinSealed,
-                    style: TS.semi14.copyWith(color: scheme.onSurface),
-                  ),
-                  Text(
-                    l10n.settingsMinSealedHint,
-                    style: TS.regular12.copyWith(
-                      color: scheme.onSurfaceVariant,
+              MergeSemantics(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: AppSpacing.s2,
+                  children: [
+                    Text(
+                      l10n.settingsMinSealed,
+                      style: TS.semi14.copyWith(color: scheme.onSurface),
                     ),
-                  ),
-                ],
+                    Text(
+                      l10n.settingsMinSealedHint,
+                      style: TS.regular12.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               QuantityStepper(
                 semanticLabel: l10n.settingsMinSealed,

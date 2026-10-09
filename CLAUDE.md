@@ -97,8 +97,10 @@ lib/
   `Left(Failure.fromException(e))`. `guardStream()` does the same for a stream without ending
   it. Views show `failure.localized(l10n)`, never `Failure.message`.
 - **DI**: GetIt (`sl`). Data sources and repositories are `registerLazySingleton`; Cubits are
-  `registerFactory` (a fresh instance per screen). Each feature registers in its own
-  `<feature>_di.dart`, called from `core/di/dependency_injection.dart`.
+  `registerFactory` (a fresh instance per screen), except the app-scoped `LocaleCubit` and
+  `SettingsCubit`: `registerLazySingleton`, provided once in `OilApp`. A stream-watching one is
+  started by its registration (`..watch()`) with a `dispose:` that closes it. Each feature
+  registers in its own `<feature>_di.dart`, called from `core/di/dependency_injection.dart`.
 - **Models**: plain classes with `Equatable`; no `fromJson`/`toJson` until a remote data source
   needs them. The Drift schema in `lib/core/database/` is the one generated layer.
 - **API** (not built): every endpoint will live in `core/network/api_constants.dart`. Never

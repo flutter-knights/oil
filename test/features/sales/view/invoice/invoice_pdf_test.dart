@@ -79,6 +79,45 @@ void main() {
     expect(neither.drawing, isNot(fallback.drawing));
   });
 
+  test('a shop with neither contact draws only its name', () async {
+    final neither = await render(
+      sampleInvoice(),
+      shop: sampleSettings(
+        shopName: ar.appTitle,
+        shopPhone: null,
+        shopAddress: null,
+      ),
+    );
+    final fallback = await render(sampleInvoice());
+
+    expect(neither.drawing, fallback.drawing);
+  });
+
+  test('a shop name that wraps centres every line', () async {
+    double middle(List<double> xs) {
+      final sorted = [...xs]..sort();
+      return (sorted.first + sorted.last) / 2;
+    }
+
+    for (final word in ['زيت', 'Oil']) {
+      final pdf = await render(
+        sampleInvoice(),
+        shop: sampleSettings(shopName: List.filled(14, word).join(' ')),
+      );
+      final lines = <String, List<double>>{};
+      for (final drawn in RegExp(
+        r' 20 Tf 0 Tc (\S+) (\S+) Td',
+      ).allMatches(pdf.drawing)) {
+        lines.putIfAbsent(drawn[2]!, () => []).add(double.parse(drawn[1]!));
+      }
+
+      expect(lines, hasLength(2), reason: word);
+      final [first, second] = lines.values.toList();
+      expect(first.length, isNot(second.length), reason: word);
+      expect(middle(second), closeTo(middle(first), 0.01), reason: word);
+    }
+  });
+
   test('a cash invoice is one A5 page that draws only the total', () async {
     final pdf = await render(
       sampleInvoice(isDebt: false, plate: null, paid: Money.zero),

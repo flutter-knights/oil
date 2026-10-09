@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -203,6 +205,30 @@ void main() {
           ),
       _rejected,
     );
+  });
+
+  test('a settings row with no id is rejected', () async {
+    await expectLater(
+      db
+          .into(db.settings)
+          .insert(SettingsCompanion.insert(shopName: 'زيوت التحرير')),
+      _rejected,
+    );
+  });
+
+  test('onCreate running again keeps the one settings row', () async {
+    await db.close();
+    final dir = await Directory.systemTemp.createTemp('oil_db');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/oil.sqlite');
+    db = AppDatabase(NativeDatabase(file));
+    await db.customStatement('PRAGMA user_version = 0');
+    await db.close();
+
+    db = AppDatabase(NativeDatabase(file));
+
+    expect(await db.select(db.settings).get(), hasLength(1));
+    expect(await db.select(db.products).get(), isEmpty);
   });
 
   test('a negative default threshold is rejected', () async {

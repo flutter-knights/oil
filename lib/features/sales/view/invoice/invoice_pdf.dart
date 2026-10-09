@@ -68,7 +68,12 @@ Future<Uint8List> buildInvoicePdf(
           : pw.SizedBox(),
       build: (context) => [
         pw.Center(
-          child: _text(shop?.shopName ?? ar.appTitle, size: 20, bold: true),
+          child: _text(
+            shop?.shopName ?? ar.appTitle,
+            size: 20,
+            bold: true,
+            align: pw.TextAlign.center,
+          ),
         ),
         if (phone != null || address != null)
           pw.Padding(
@@ -132,12 +137,13 @@ pw.Widget _text(
   double size = 10,
   bool bold = false,
   PdfColor? color,
+  pw.TextAlign? align,
 }) {
   final latin = !_arabic.hasMatch(text);
   return pw.Text(
     pdfText(text),
     textDirection: latin ? pw.TextDirection.ltr : null,
-    textAlign: latin ? pw.TextAlign.right : null,
+    textAlign: align ?? (latin ? pw.TextAlign.right : null),
     style: pw.TextStyle(
       fontSize: size,
       fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,

@@ -87,7 +87,9 @@ void main() {
   ) async {
     await pump(tester);
 
-    expect(tester.widget<TextField>(field('حد النقص')).controller!.text, '5');
+    final controller = tester.widget<TextField>(field('حد النقص')).controller!;
+    expect(controller.text, '5');
+    expect(controller.selection.baseOffset, 1);
 
     await type(tester, 'حد النقص', '12');
 

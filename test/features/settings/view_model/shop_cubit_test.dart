@@ -75,8 +75,17 @@ void main() {
     verifyNever(anyUpdate);
   });
 
+  test('the same blank name again keeps the required error', () async {
+    cubit.nameChanged('');
+    await cubit.submit();
+
+    cubit.nameChanged('');
+
+    expect(cubit.state.error, FieldError.required);
+  });
+
   test(
-    'typing clears the error, and an unchanged text emits nothing',
+    'typing a new name clears the error, and a repeat changes nothing',
     () async {
       cubit.nameChanged('');
       await cubit.submit();

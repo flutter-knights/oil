@@ -40,6 +40,7 @@ class AppDatabase extends _$AppDatabase {
           id: const Value(1),
           shopName: 'محل الجنزوري للزيوت',
         ),
+        mode: InsertMode.insertOrIgnore,
       );
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

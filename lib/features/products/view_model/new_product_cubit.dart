@@ -23,7 +23,7 @@ class NewProductCubit extends Cubit<NewProductState> {
     : super(const NewProductState());
 
   Future<void> start() async {
-    final (settings, products) = await (
+    final (settings, loaded) = await (
       settingsRepository.get(),
       repository.getAll(),
     ).wait;
@@ -39,7 +39,7 @@ class NewProductCubit extends Cubit<NewProductState> {
         ),
       );
     });
-    products.fold((_) {}, (products) {
+    loaded.fold((_) {}, (products) {
       _stopped = {
         for (final product in products)
           if (product.isStopped) _identity(product): product,

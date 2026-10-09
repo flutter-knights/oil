@@ -258,13 +258,14 @@ _ShopSheet())`. The State owns three controllers, filled from `cubit.state` in `
 ## Invoice (08) change
 
 - `Future<Uint8List> buildInvoicePdf(Invoice invoice, AppLocalizations ar, {required ShopSettings? shop})`.
-- The header prints `_text(shop?.shopName ?? ar.appTitle, size: 20, bold: true)`, centred; then, when `final contact =
-  [?shop?.shopPhone, ?shop?.shopAddress];` is not empty, a centred `pw.Row` padded 4 on top, aligned to the top, with the phone as `_text(phone, size: 9, color: _muted)`, a bare
-  `_text('·', size: 9, color: _muted)` padded 4 on each side between, and only the address wrapped in
-  `pw.Flexible(child: _text(address, size: 9, color: _muted))`; then
-  `_rule()`. Separate pieces in the right-to-left row (localization.md): the phone has no Arabic letter, so `_text` lays
-  it left-to-right, and the row puts it first, at the right, as 08 draws; a long address wraps in its `Flexible`, the
-  only flexible child, since `Flex` splits free width evenly between flexible children.
+- The header prints `_text(shop?.shopName ?? ar.appTitle, size: 20, bold: true, align: pw.TextAlign.center)`,
+  centred, so a name that wraps centres every line; then, when `final contact = [?shop?.shopPhone, ?shop?.shopAddress];`
+  is not empty, a centred `pw.Row` padded 4 on top, aligned to the top, with the phone as
+  `_text(phone, size: 9, color: _muted)`, a bare `_text('·', size: 9, color: _muted)` padded 4 on each side between,
+  and only the address wrapped in `pw.Flexible(child: _text(address, size: 9, color: _muted))`; then `_rule()`.
+  Separate pieces in the right-to-left row (localization.md): the phone has no Arabic letter, so `_text` lays it
+  left-to-right, and the row puts it first, at the right, as 08 draws; a long address wraps in its `Flexible`, the only
+  flexible child, since `Flex` splits free width evenly between flexible children.
   Every piece passes `pdfText` inside `_text`.
 - `InvoiceView` passes `shop: context.read<SettingsCubit>().state.settings` where it first builds `_pdf`. The PDF is
   built once per open; 08 covers the tab bar, so nothing edits settings while it is open.
