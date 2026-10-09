@@ -44,8 +44,8 @@ Each is real (the sceptic could not refute it) but has one feature behind it, or
 | `AppListTile(showChevron:)` | sales (02) | Built in issue #14: `showChevron: false` hides the chevron and keeps the row tappable, so 02's invoice rows open their invoice (08) without one |
 | `MetricTile` inline money (full-size bold ج.م) | sales (02) | Built in issue #12: `MetricTile(inlineMoney:)` |
 | `SectionHeader` subtitle | products (04) | A sibling `Text` works meanwhile |
-| Group thousands while typing ("1,000") | sales (03), debts (07b) | Built in issue #12: a whole-number `CustomNumericInput` groups while typing and keeps the caret after the same digit; `DigitsInputFormatter.wholeNumber` reads it and `DigitsInputFormatter.grouped` writes a Cubit's value; debts reuses it |
-| `AppFormat`: time, short date, relative day, numeric date | all | Spec P1: build with the first caller. `AppFormat.time` built in issue #12 and `AppFormat.numericDate` («25/09/2026», Latin digits) in issue #14, for the invoice; 02's «النهارده» and «امبارح» are strings in `DayNavigator`; the short date waits for its caller |
+| Group thousands while typing ("1,000") | sales (03), debts (07b) | Built in issue #12: a whole-number `CustomNumericInput` groups while typing and keeps the caret after the same digit; `DigitsInputFormatter.wholeNumber` reads it and `DigitsInputFormatter.grouped` writes a Cubit's value. Debts reuses it in issue #16: 07b's amount groups as it is typed, and a pill writes «1,000» through `grouped` |
+| `AppFormat`: time, short date, relative day, numeric date | all | Spec P1: build with the first caller. `AppFormat.time` built in issue #12 and `AppFormat.numericDate` («25/09/2026», Latin digits) in issue #14, for the invoice. Issue #16 built the short date, `AppFormat.dayMonthYear` («12 سبتمبر 2026»), and the relative day, `relativeDay` in `core/presentation/utils/` («النهارده», «امبارح», else «15 سبتمبر»), which 02's `DayNavigator` now calls |
 | Stock line with ICU plurals ("12 جركن · 2.5 لتر سايب") | home, sales, products | Built for products in issue #6 (`ProductText.stockLine`); sales reuses it in issue #12 over a given stock (`stockLine(l10n, [stock])`), and home will. 01 and 04 word it differently |
 | `AppListTile` title emphasis (bold / regular / muted) | sales, products | A design question; normalise to `TS.semi14` unless the owner objects |
 
@@ -56,7 +56,7 @@ Each is real (the sceptic could not refute it) but has one feature behind it, or
 | `StruckPrice` (built, issue #12) | sales (03, 03b) | List price struck through, no symbol, read as "كان 950" |
 | `DeferredRemainderField` (built, issue #12) | sales (03) | "الباقي آجل": `FieldLabel` over a danger-tinted, field-shaped box, the amount at its start and «ج.م» at its end, read as one stop |
 | `StoppedProductsSection` (built, issue #6) | products (04) | Collapsible card, collapsed by default: `DividedList(header:)` + `AnimatedSize`, the whole header one tappable target with `Semantics(expanded:)` |
-| `PaymentAllocationPreview` | debts (07b) | Borderless grey panel: a `SectionHeader` with "اختيار فاتورة معينة" and allocation rows |
+| `PaymentAllocationPreview` (built, issue #16) | debts (07b) | Borderless grey panel: a `SectionHeader` and allocation rows. Built without "اختيار فاتورة معينة": no frame draws where picking an invoice goes (debts spec D10) |
 
 `SaleLineCard` and its danger-tinted shortage variant (03's Castrol line) are built (issue #12).
 

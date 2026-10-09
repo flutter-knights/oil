@@ -322,7 +322,7 @@ DateTime today})` creates `sl<CollectionCubit>()..start(statement)` (sales D7) a
 - `ChoiceChips<Money>(options:, selected: state.typed, onSelected: (amount) => _amount.text =
   DigitsInputFormatter.grouped('${amount.piasters ~/ 100}'))`, options in the frame's order (D10).
 - While the amount is valid:
-  - **`PaymentAllocationPreview(rows, today)`** (`view/widgets/`): a borderless panel (`scheme.surface`,
+  - **`PaymentAllocationPreview(open, allocations, today)`** (`view/widgets/`): a borderless panel (`scheme.surface`,
     `AppRadii.button`, `AppSpacing.s12`) with `SectionHeader(title: allocationHeader)` and the rows divided by
     `Divider()`. Each row is `AppListTile(title: invoiceTitle(id), subtitle: «12 سبتمبر · متبقي 300», trailing:)` where
     the trailing column, end-aligned, holds `MoneyText(amount, tone: AppTone.success, inlineStyle: TS.bold15)` over

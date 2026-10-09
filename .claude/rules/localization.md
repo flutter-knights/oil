@@ -74,6 +74,11 @@ numbering system, so no transliteration is needed. `AppFormat` pins an explicit
 
 - Every amount goes through `AppFormat.money(Money)` (`MoneyText` does it). A negative carries
   U+200E so its sign stays on the left in RTL.
+- A sale's date on a card or a row is `AppFormat.dayMonthYear` («12 سبتمبر 2026»). A day told
+  against today goes through `relativeDay(l10n, languageCode, day, today:)` in
+  `core/presentation/utils/relative_day.dart`: «النهارده», «امبارح», else `AppFormat.dayMonth`
+  («15 سبتمبر»). 02's `DayNavigator` and the debts screens share it; it sits beside
+  `enum_localization.dart` because it reads `AppLocalizations`, which `core/utils/` never imports.
 - Wrap user or brand text inside a composed string in `AppFormat.isolate` — `Castrol GTX 20W-50`
   inside `… — 4 لتر` renders scrambled in RTL without it.
 - Numeric input goes through `DigitsInputFormatter` (`CustomNumericInput` does it); search and

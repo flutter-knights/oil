@@ -38,9 +38,10 @@ when a root flow is pushed over it. `test/app/routes/app_router_test.dart` pins 
 - Every path is an `AppRoutes` constant named `<name>Path`, kebab-case: `/sales`,
   `/new-product`, `/new-sale`. A root flow is a flat top-level path, not nested under its tab.
 - Never a string literal at a `GoRoute` or a `go`/`push` call.
-- Typed arguments travel in `state.extra`. `/invoice` is the first route that takes one: the
-  sale id, an `int`. A route-level `redirect` sends a missing or wrongly typed `extra` to the
-  flow's origin tab (`/invoice` → the sales tab), so the page builder can cast safely:
+- Typed arguments travel in `state.extra`: `/invoice` takes the sale id and
+  `/customer-statement` the customer id, each an `int`. A route-level `redirect` sends a missing
+  or wrongly typed `extra` to the flow's origin tab (`/invoice` → the sales tab,
+  `/customer-statement` → the debts tab), so the page builder can cast safely:
   `redirect: (context, state) => state.extra is int ? null : AppRoutes.salesPath`. A `go`
   lands on that tab; a `push` stacks the tab's page over the current branch, so callers always
   pass the `int`.
