@@ -1,0 +1,8 @@
+import '../../core/di/dependency_injection.dart';
+import 'data/debts_local_data_source.dart';
+import 'data/debts_repository.dart';
+
+void initDebts() {
+  sl.registerLazySingleton(() => DebtsLocalDataSource(db: sl()));
+  sl.registerLazySingleton(() => DebtsRepository(local: sl()));
+}

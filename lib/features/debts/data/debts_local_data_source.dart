@@ -26,6 +26,38 @@ class DebtsLocalDataSource {
     return _ledgerOf(customerId).watch().map((rows) => _fold(rows).single);
   }
 
+  Future<List<int>> addCollection(int customerId, Money amount) {
+    return db.transaction(() async {
+      final open = _fold(await _ledgerOf(customerId).get()).single.open;
+      final allocations = allocate(amount, open);
+      final paymentId = await db
+          .into(db.payments)
+          .insert(
+            PaymentsCompanion.insert(
+              customerId: customerId,
+              amount: amount.piasters,
+              createdAt: DateTime.now(),
+              source: 'collection',
+            ),
+          );
+      for (final allocation in allocations) {
+        await db
+            .into(db.paymentAllocations)
+            .insert(
+              PaymentAllocationsCompanion.insert(
+                paymentId: paymentId,
+                saleId: allocation.saleId,
+                amount: allocation.amount.piasters,
+              ),
+            );
+      }
+      return [
+        for (final (index, allocation) in allocations.indexed)
+          if (allocation.amount == open[index].remaining) allocation.saleId,
+      ];
+    });
+  }
+
   JoinedSelectStatement _ledger() {
     final customers = db.customers;
     final sales = db.sales;

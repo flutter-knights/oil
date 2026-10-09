@@ -1,4 +1,6 @@
+import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/debts/data/debts_repository.dart';
 import 'package:oil/features/debts/model/allocation.dart';
 import 'package:oil/features/debts/model/debt_invoice.dart';
 import 'package:oil/features/debts/model/payment.dart';
@@ -8,6 +10,8 @@ import 'package:oil/features/sales/model/customer.dart';
 import 'sales.dart';
 
 final sampleToday = DateTime(2026, 9, 25);
+
+class MockDebtsRepository extends Mock implements DebtsRepository {}
 
 DebtInvoice sampleDebtInvoice({
   int id = 1042,

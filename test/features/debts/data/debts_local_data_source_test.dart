@@ -6,6 +6,7 @@ import 'package:oil/core/database/app_database.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/debts/data/debts_local_data_source.dart';
 import 'package:oil/features/debts/model/allocation.dart';
+import 'package:sqlite3/common.dart' show SqliteException;
 
 import '../../../support/debts.dart';
 import '../../../support/dependencies.dart';
@@ -458,5 +459,113 @@ void main() {
     expect(await statement.moveNext(), isTrue);
     expect(debtors.current.single.remaining, const Money.pounds(1200));
     expect(statement.current.paidOff.single.id, 1042);
+  });
+
+  test(
+    'a collection writes one payment, spreads it oldest first and returns the invoices it closed',
+    () async {
+      await addAhmed();
+
+      final closed = await source.addCollection(12, const Money.pounds(1000));
+
+      expect(closed, [1042]);
+      final payment = (await db.select(db.payments).get()).last;
+      expect(
+        (payment.customerId, payment.amount, payment.source),
+        (12, 100000, 'collection'),
+      );
+      expect(
+        DateTime.now().difference(payment.createdAt),
+        lessThan(const Duration(minutes: 1)),
+      );
+      expect(
+        [
+          for (final row in await db.select(db.paymentAllocations).get())
+            (row.paymentId, row.saleId, row.amount),
+        ],
+        [
+          (7, 1042, 20000),
+          (payment.id, 1042, 30000),
+          (payment.id, 1057, 70000),
+        ],
+      );
+    },
+  );
+
+  test('two sales saved in the same second are paid by id', () async {
+    final id = await addCustomer('محمود حسن');
+    final at = DateTime(2026, 9, 1, 9);
+    await addSale(id, at, id: 2001);
+    await addSale(id, at, id: 2000);
+
+    expect(await source.addCollection(id, const Money.pounds(600)), [2000]);
+    expect(
+      [
+        for (final row in await db.select(db.paymentAllocations).get())
+          (row.saleId, row.amount),
+      ],
+      [(2000, 50000), (2001, 10000)],
+    );
+  });
+
+  test(
+    'paying the whole remaining closes every invoice and drops the debtor live',
+    () async {
+      await addAhmed();
+      final debtors = StreamIterator(source.watchDebtors());
+      final statement = StreamIterator(source.watchStatement(12));
+      addTearDown(debtors.cancel);
+      addTearDown(statement.cancel);
+      expect(await debtors.moveNext(), isTrue);
+      expect(debtors.current.single.customer.id, 12);
+      expect(await statement.moveNext(), isTrue);
+
+      final closed = await source.addCollection(12, const Money.pounds(1300));
+
+      expect(closed, [1042, 1057]);
+      expect(await debtors.moveNext(), isTrue);
+      expect(debtors.current, isEmpty);
+      expect(await statement.moveNext(), isTrue);
+      expect(statement.current.remaining, Money.zero);
+      expect(statement.current.open, isEmpty);
+      expect(
+        [for (final invoice in statement.current.paidOff) invoice.id],
+        [1057, 1042],
+      );
+      expect(statement.current.payments.first.allocations, const [
+        Allocation(saleId: 1042, amount: Money.pounds(300)),
+        Allocation(saleId: 1057, amount: Money.pounds(1000)),
+      ]);
+    },
+  );
+
+  test('more than the remaining throws and writes nothing', () async {
+    await addAhmed();
+
+    await expectLater(
+      source.addCollection(12, const Money.pounds(1301)),
+      throwsArgumentError,
+    );
+
+    expect((await db.select(db.payments).getSingle()).id, 7);
+    expect((await db.select(db.paymentAllocations).getSingle()).paymentId, 7);
+  });
+
+  test('a failed allocation rolls the payment back', () async {
+    final id = await addCustomer('محمود حسن');
+    await addSale(id, DateTime(2026, 9, 1, 9));
+    await addSale(id, DateTime(2026, 9, 2, 9));
+    await db.customStatement(
+      'CREATE TEMP TRIGGER fail_allocation BEFORE INSERT ON payment_allocations '
+      "BEGIN SELECT RAISE(ABORT, 'forced'); END",
+    );
+
+    await expectLater(
+      source.addCollection(id, const Money.pounds(700)),
+      throwsA(isA<SqliteException>()),
+    );
+
+    expect(await db.select(db.payments).get(), isEmpty);
+    expect(await db.select(db.paymentAllocations).get(), isEmpty);
   });
 }
