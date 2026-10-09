@@ -11,10 +11,12 @@ import 'package:oil/app/widgets/main_nav_scaffold.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/presentation/manager/locale/locale_cubit.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/debts/data/debts_local_data_source.dart';
 import 'package:oil/features/debts/view/statement_view.dart';
 import 'package:oil/features/home/view/home_view.dart';
 import 'package:oil/features/products/data/products_local_data_source.dart';
 import 'package:oil/features/products/view/new_product_view.dart';
+import 'package:oil/features/products/view/products_view.dart';
 import 'package:oil/features/sales/data/sales_local_data_source.dart';
 import 'package:oil/features/sales/view/invoice_view.dart';
 import 'package:oil/features/sales/view/new_sale_view.dart';
@@ -123,6 +125,79 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(RouteErrorView), findsOneWidget);
   });
+
+  testWidgets('the home tab follows a deferred sale and its collection', (
+    tester,
+  ) async {
+    await pumpRouter(tester);
+
+    expect(find.text('محل الجنزوري للزيوت'), findsOneWidget);
+    expect(find.bySemanticsLabel('0 جنيه'), findsOneWidget);
+    expect(find.text('مفيش ديون'), findsOneWidget);
+    expect(find.text('0'), findsNWidgets(2));
+    expect(find.text('قرب يخلص'), findsNothing);
+
+    final products = sl<ProductsLocalDataSource>();
+    await products.add(sampleDraft());
+    final product = (await products.getAll()).single;
+    await sl<SalesLocalDataSource>().add(
+      sampleSaleDraft(
+        customerName: 'كريم',
+        isDebt: true,
+        plate: 'ن ص ق 7310',
+        lines: [sampleLine(product: product, qty: 1)],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel('950 جنيه'), findsOneWidget);
+    expect(find.text('على عميل واحد'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('قرب يخلص'), findsNothing);
+
+    final karim = (await sl<SalesLocalDataSource>().getCustomers()).single;
+    await sl<DebtsLocalDataSource>().addCollection(
+      karim.id,
+      const Money.pounds(950),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel('0 جنيه'), findsOneWidget);
+    expect(find.text('مفيش ديون'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+  });
+
+  testWidgets(
+    'a product at its threshold shows on home until it is stopped, and «عرض الكل» opens the products tab',
+    (tester) async {
+      await pumpRouter(tester);
+
+      final products = sl<ProductsLocalDataSource>();
+      await products.add(sampleDraft(sealedQty: 3));
+      await tester.pumpAndSettle();
+
+      expect(find.text('قرب يخلص'), findsOneWidget);
+      expect(find.text('الحد 3'), findsOneWidget);
+
+      await tester.tap(find.text('عرض الكل'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ProductsView), findsOneWidget);
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        2,
+      );
+      expect(find.byType(HomeView), findsNothing);
+      expect(find.byType(HomeView, skipOffstage: false), findsOneWidget);
+
+      await products.stop((await products.getAll()).single.id);
+      await tester.tap(navLabel('الرئيسية'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HomeView), findsOneWidget);
+      expect(find.text('قرب يخلص'), findsNothing);
+    },
+  );
 
   testWidgets('the products tab reads the database', (tester) async {
     await pumpRouter(tester);

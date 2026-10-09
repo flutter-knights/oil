@@ -9,6 +9,7 @@ import '../../features/debts/view/statement_view.dart';
 import '../../features/debts/view_model/debts_cubit.dart';
 import '../../features/debts/view_model/statement_cubit.dart';
 import '../../features/home/view/home_view.dart';
+import '../../features/home/view_model/home_cubit.dart';
 import '../../features/products/view/new_product_view.dart';
 import '../../features/products/view/products_view.dart';
 import '../../features/products/view_model/new_product_cubit.dart';
@@ -93,7 +94,14 @@ abstract final class AppRouter {
         pageBuilder: (context, state, navigationShell) =>
             _page(state, MainNavScaffold(navigationShell: navigationShell)),
         branches: [
-          _branch('home', AppRoutes.homePath, const HomeView()),
+          _branch(
+            'home',
+            AppRoutes.homePath,
+            BlocProvider(
+              create: (_) => sl<HomeCubit>()..watch(),
+              child: const HomeView(),
+            ),
+          ),
           _branch(
             'sales',
             AppRoutes.salesPath,

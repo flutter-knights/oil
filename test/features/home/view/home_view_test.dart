@@ -1,0 +1,299 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:oil/app/routes/app_routes.dart';
+import 'package:oil/app/theme/app_colors.dart';
+import 'package:oil/app/theme/color_scheme.dart';
+import 'package:oil/core/constants/app_locales.dart';
+import 'package:oil/core/error/failures.dart';
+import 'package:oil/core/utils/money.dart';
+import 'package:oil/core/widgets/metric_tile.dart';
+import 'package:oil/features/debts/data/debts_repository.dart';
+import 'package:oil/features/home/view/home_view.dart';
+import 'package:oil/features/home/view/widgets/low_stock_card.dart';
+import 'package:oil/features/home/view_model/home_cubit.dart';
+import 'package:oil/features/home/view_model/home_state.dart';
+import 'package:oil/features/products/data/products_repository.dart';
+import 'package:oil/features/products/model/product.dart';
+import 'package:oil/features/sales/data/sales_repository.dart';
+
+import '../../../support/debts.dart';
+import '../../../support/products.dart';
+import '../../../support/pump_app.dart';
+
+class _FakeHomeCubit extends Cubit<HomeState> implements HomeCubit {
+  _FakeHomeCubit(super.initialState);
+
+  final calls = <String>[];
+
+  @override
+  ProductsRepository get productsRepository => throw UnimplementedError();
+
+  @override
+  DebtsRepository get debtsRepository => throw UnimplementedError();
+
+  @override
+  SalesRepository get salesRepository => throw UnimplementedError();
+
+  @override
+  DateTime Function() get now => throw UnimplementedError();
+
+  @override
+  void watch() => calls.add('watch');
+
+  @override
+  void refreshDay() => calls.add('refresh');
+
+  void push(HomeState state) => emit(state);
+}
+
+final _castrol = sampleProduct(
+  brand: 'Castrol',
+  grade: 'GTX 20W-50',
+  sealedQty: 0,
+  looseMl: -2000,
+);
+final _mobil = sampleProduct(
+  id: 2,
+  brand: 'Mobil 1',
+  grade: '0W-20',
+  sizeMl: 1000,
+  sealedQty: 2,
+  looseMl: 0,
+  minSealed: 5,
+);
+final _valvoline = sampleProduct(
+  id: 3,
+  brand: 'Valvoline',
+  grade: '10W-40',
+  sealedQty: 2,
+  looseMl: 1500,
+);
+final _lowStock = [_castrol, _mobil, _valvoline];
+
+HomeLoaded _loaded({
+  DateTime? today,
+  Money debt = const Money.pounds(14490),
+  int debtors = 6,
+  int customers = 143,
+  List<Product>? lowStock,
+}) => HomeLoaded(
+  today: today ?? sampleToday,
+  debt: debt,
+  debtors: debtors,
+  customers: customers,
+  lowStock: lowStock ?? _lowStock,
+);
+
+Color? _colorOf(WidgetTester tester, String text) =>
+    tester.widget<Text>(find.text(text)).style!.color;
+
+void main() {
+  setUpAll(() async {
+    await loadAppFonts();
+    await initializeDateFormatting();
+  });
+
+  Future<_FakeHomeCubit> pump(
+    WidgetTester tester,
+    HomeState state, {
+    Locale locale = AppLocales.arabic,
+    double textScale = 1,
+  }) async {
+    final cubit = _FakeHomeCubit(state);
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      testApp(
+        BlocProvider<HomeCubit>.value(value: cubit, child: const HomeView()),
+        framed: false,
+        locale: locale,
+        textScale: textScale,
+      ),
+    );
+    return cubit;
+  }
+
+  testWidgets('loading shows the hero over a spinner', (tester) async {
+    await pump(tester, HomeLoading(today: sampleToday));
+
+    expect(find.text('محل الجنزوري للزيوت'), findsOneWidget);
+    expect(find.text('الجمعة 25 سبتمبر 2026'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(MetricTile), findsNothing);
+  });
+
+  testWidgets('an error keeps the hero, shows the message and retries', (
+    tester,
+  ) async {
+    final cubit = await pump(
+      tester,
+      HomeError(today: sampleToday, failure: const DatabaseFailure('x')),
+    );
+
+    expect(find.text('محل الجنزوري للزيوت'), findsOneWidget);
+    expect(find.text('الجمعة 25 سبتمبر 2026'), findsOneWidget);
+    expect(find.text('حصلت مشكلة في بيانات المحل، حاول تاني'), findsOneWidget);
+
+    await tester.tap(find.text('حاول تاني'));
+    expect(cubit.calls, ['watch']);
+  });
+
+  testWidgets('the tiles show the debts first, then this month\'s customers', (
+    tester,
+  ) async {
+    await pump(tester, _loaded());
+
+    expect(find.text('محل الجنزوري للزيوت'), findsOneWidget);
+    expect(find.text('الجمعة 25 سبتمبر 2026'), findsOneWidget);
+    expect(find.text('الديون المستحقة'), findsOneWidget);
+    expect(find.bySemanticsLabel('14,490 جنيه'), findsOneWidget);
+    expect(_colorOf(tester, '14,490'), AppColors.red700);
+    expect(find.text('على 6 عملاء'), findsOneWidget);
+    expect(_colorOf(tester, 'على 6 عملاء'), AppColors.red700);
+    expect(find.text('العملاء'), findsOneWidget);
+    expect(find.text('143'), findsOneWidget);
+    expect(find.text('الشهر ده'), findsOneWidget);
+    expect(
+      tester.getCenter(find.text('الديون المستحقة')).dx,
+      greaterThan(tester.getCenter(find.text('العملاء')).dx),
+    );
+  });
+
+  testWidgets('no debtor reads «مفيش ديون» without the danger tone', (
+    tester,
+  ) async {
+    await pump(tester, _loaded(debt: Money.zero, debtors: 0));
+
+    expect(find.bySemanticsLabel('0 جنيه'), findsOneWidget);
+    expect(_colorOf(tester, '0'), lightColorScheme.onSurface);
+    expect(find.text('مفيش ديون'), findsOneWidget);
+    expect(_colorOf(tester, 'مفيش ديون'), lightColorScheme.onSurfaceVariant);
+  });
+
+  testWidgets('the card lists the low products and goes when none is low', (
+    tester,
+  ) async {
+    final cubit = await pump(tester, _loaded());
+
+    expect(find.text('قرب يخلص'), findsOneWidget);
+    expect(
+      tester.widget<LowStockCard>(find.byType(LowStockCard)).products,
+      _lowStock,
+    );
+
+    cubit.push(_loaded(lowStock: const []));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LowStockCard), findsNothing);
+    expect(find.text('قرب يخلص'), findsNothing);
+    expect(find.byType(MetricTile), findsNWidgets(2));
+  });
+
+  testWidgets('a new day moves the hero\'s date and keeps the tiles', (
+    tester,
+  ) async {
+    final cubit = await pump(tester, _loaded());
+    final tile = tester.widget(find.byType(MetricTile).first);
+
+    cubit.push(_loaded(today: DateTime(2026, 9, 26)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('السبت 26 سبتمبر 2026'), findsOneWidget);
+    expect(find.text('الجمعة 25 سبتمبر 2026'), findsNothing);
+    expect(tester.widget(find.byType(MetricTile).first), same(tile));
+
+    cubit.push(_loaded(today: DateTime(2026, 9, 26), customers: 144));
+    await tester.pumpAndSettle();
+
+    expect(find.text('144'), findsOneWidget);
+    expect(tester.widget(find.byType(MetricTile).first), isNot(same(tile)));
+  });
+
+  testWidgets('«عرض الكل» switches to the products tab', (tester) async {
+    final cubit = _FakeHomeCubit(_loaded());
+    addTearDown(cubit.close);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => BlocProvider<HomeCubit>.value(
+            value: cubit,
+            child: const HomeView(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.productsPath,
+          builder: (context, state) => const Text('products'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(testRouterApp(router));
+
+    await tester.tap(find.text('عرض الكل'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('products'), findsOneWidget);
+    expect(find.byType(HomeView), findsNothing);
+  });
+
+  testWidgets('coming back to the app refreshes the day', (tester) async {
+    final cubit = await pump(tester, _loaded());
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    expect(cubit.calls, isEmpty);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    expect(cubit.calls, ['refresh']);
+  });
+
+  for (final locale in testLocales) {
+    testWidgets(
+      'holds at 320 wide and 1.3x text with tiles of one height, ${locale.languageCode}',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        await pump(
+          tester,
+          _loaded(debt: const Money.pounds(123450)),
+          locale: locale,
+          textScale: 1.3,
+        );
+
+        expect(tester.takeException(), isNull);
+        final tiles = find.byType(MetricTile);
+        expect(
+          tester.getSize(tiles.first).height,
+          tester.getSize(tiles.last).height,
+        );
+        await expectMeetsGuidelines(tester);
+      },
+    );
+  }
+
+  for (final (locale, title, viewAll) in [
+    (AppLocales.arabic, 'قرب يخلص', 'عرض الكل'),
+    (AppLocales.english, 'Running low', 'View all'),
+  ]) {
+    testWidgets(
+      'at 320 wide and 2x text «عرض الكل» moves under the title, ${locale.languageCode}',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        await pump(tester, _loaded(), locale: locale, textScale: 2);
+
+        expect(tester.takeException(), isNull);
+        expect(
+          tester.getTopLeft(find.text(viewAll)).dy,
+          greaterThan(tester.getBottomLeft(find.text(title)).dy),
+        );
+      },
+    );
+  }
+}
