@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:oil/app/routes/app_routes.dart';
 import 'package:oil/app/theme/app_colors.dart';
+import 'package:oil/app/theme/app_spacing.dart';
 import 'package:oil/app/theme/color_scheme.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/error/failures.dart';
@@ -12,6 +13,7 @@ import 'package:oil/core/utils/money.dart';
 import 'package:oil/core/widgets/metric_tile.dart';
 import 'package:oil/features/debts/data/debts_repository.dart';
 import 'package:oil/features/home/view/home_view.dart';
+import 'package:oil/features/home/view/widgets/home_header.dart';
 import 'package:oil/features/home/view/widgets/low_stock_card.dart';
 import 'package:oil/features/home/view_model/home_cubit.dart';
 import 'package:oil/features/home/view_model/home_state.dart';
@@ -158,6 +160,26 @@ void main() {
     expect(
       tester.getCenter(find.text('الديون المستحقة')).dx,
       greaterThan(tester.getCenter(find.text('العملاء')).dx),
+    );
+  });
+
+  testWidgets('the hero takes the top inset once, and the tiles sit under it', (
+    tester,
+  ) async {
+    tester.view.padding = const FakeViewPadding(top: 141);
+    tester.view.viewPadding = const FakeViewPadding(top: 141);
+    addTearDown(tester.view.reset);
+    await pump(tester, _loaded());
+
+    final inset = 141 / tester.view.devicePixelRatio;
+    expect(tester.getTopLeft(find.byType(HomeHeader)).dy, 0);
+    expect(
+      tester.getTopLeft(find.text('محل الجنزوري للزيوت')).dy,
+      inset + AppSpacing.s16,
+    );
+    expect(
+      tester.getTopLeft(find.byType(MetricTile).first).dy,
+      tester.getBottomLeft(find.byType(HomeHeader)).dy + AppSpacing.s12,
     );
   });
 

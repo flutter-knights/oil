@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -23,30 +24,40 @@ class HomeHeader extends StatelessWidget {
       ),
       child: ColoredBox(
         color: scheme.primary,
-        child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            AppSpacing.s16,
-            MediaQuery.paddingOf(context).top + AppSpacing.s16,
-            AppSpacing.s16,
-            AppSpacing.s20,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.s2,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  context.l10n.appTitle,
-                  style: TS.bold20.copyWith(color: scheme.onPrimary),
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.s16,
+              AppSpacing.s16,
+              AppSpacing.s16,
+              AppSpacing.s20,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: AppSpacing.s2,
+              children: [
+                Semantics(
+                  namesRoute: switch (defaultTargetPlatform) {
+                    TargetPlatform.android ||
+                    TargetPlatform.fuchsia ||
+                    TargetPlatform.linux ||
+                    TargetPlatform.windows => true,
+                    TargetPlatform.iOS || TargetPlatform.macOS => null,
+                  },
+                  header: true,
+                  child: Text(
+                    context.l10n.appTitle,
+                    style: TS.bold20.copyWith(color: scheme.onPrimary),
+                  ),
                 ),
-              ),
-              Text(
-                AppFormat.date(today, context.locale),
-                style: TS.regular12.copyWith(color: scheme.onPrimary),
-              ),
-            ],
+                Text(
+                  AppFormat.date(today, context.locale),
+                  style: TS.regular12.copyWith(color: scheme.onPrimary),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -242,6 +242,24 @@ void main() {
   );
 
   test(
+    'low stock keeps the stream order within both groups past 32 products',
+    () async {
+      final stock = [
+        for (var id = 1; id <= 48; id++)
+          sampleProduct(id: id, sealedQty: id % 3 == 0 ? -1 : 1),
+      ];
+      cubit.watch();
+
+      await deliver(stock: stock, owing: _owing, count: 143);
+
+      expect(loaded().lowStock, [
+        ...stock.where((product) => product.id % 3 == 0),
+        ...stock.where((product) => product.id % 3 != 0),
+      ]);
+    },
+  );
+
+  test(
     'a sale, a stop and the last debtor paying off update home live',
     () async {
       final stoppedValvoline = sampleProduct(
@@ -310,6 +328,7 @@ void main() {
     () async {
       cubit.watch();
       await fail('debtors');
+      await deliver(stock: _shelf, count: 143);
       final failed = [
         productStreams.single,
         debtorStreams.single,
@@ -344,12 +363,14 @@ void main() {
     'a new day in the month moves today and keeps every subscription',
     () async {
       await loadOn(DateTime(2026, 9, 25, 15, 40));
+      final lowStock = loaded().lowStock;
 
       clock = DateTime(2026, 9, 26, 7, 30);
       cubit.refreshDay();
       await settle();
 
       expect(states, [_home(DateTime(2026, 9, 26))]);
+      expect(loaded().lowStock, same(lowStock));
       verify(() => salesRepository.watchMonthCustomers(any())).called(1);
       expect(customerStreams[sampleToday]!.hasListener, isTrue);
     },
@@ -376,7 +397,7 @@ void main() {
     },
   );
 
-  test('a new month while loading waits for October\'s count', () async {
+  test('a new month before any count arrives loads on October\'s', () async {
     clock = DateTime(2026, 9, 30, 21, 15);
     cubit.watch();
     await deliver(stock: _shelf, owing: _owing);
@@ -408,6 +429,30 @@ void main() {
 
       expect(cubit.state, HomeLoading(today: _oct1));
       verify(() => salesRepository.watchMonthCustomers(_oct1)).called(1);
+    },
+  );
+
+  test(
+    'a month that turned on the error is watched on the next refresh once home loads',
+    () async {
+      clock = DateTime(2026, 9, 30, 21, 15);
+      cubit.watch();
+      await fail('products');
+      clock = DateTime(2026, 10, 1, 8);
+      cubit.refreshDay();
+      expect(cubit.state, HomeError(today: _oct1, failure: _failure));
+      verifyNever(() => salesRepository.watchMonthCustomers(_oct1));
+
+      await deliver(stock: _shelf, owing: _owing, count: 150, month: _sep30);
+      expect(cubit.state, _home(_oct1, customers: 150));
+
+      clock = DateTime(2026, 10, 1, 13);
+      cubit.refreshDay();
+
+      verify(() => salesRepository.watchMonthCustomers(_oct1)).called(1);
+      expect(customerStreams[_sep30]!.hasListener, isFalse);
+      await deliver(count: 4, month: _oct1);
+      expect(cubit.state, _home(_oct1, customers: 4));
     },
   );
 

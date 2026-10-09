@@ -175,6 +175,19 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('a row is one stop: title, stock line and badge', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester);
+
+    final row = tester.getSemantics(find.text(_mobilTitle));
+    expect(tester.getSemantics(find.text('الحد 5')), same(row));
+    expect(
+      row.label,
+      allOf(contains(_mobilTitle), contains('عبوتين'), contains('الحد 5')),
+    );
+    handle.dispose();
+  });
+
   for (final locale in testLocales) {
     testWidgets(
       'holds at 320 wide and 1.3x text and meets the guidelines, ${locale.languageCode}',

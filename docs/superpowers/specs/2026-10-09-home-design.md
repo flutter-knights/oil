@@ -99,18 +99,20 @@ on it is lost; its search and scroll stay.
   wins.
 - **The status bar.** Home is the one tab without `AppScaffold` (widgets.md). No `AppBar` means no
   `AnnotatedRegion`, so `HomeHeader` adds its own with what the M3 `AppBar` would give a blue bar: light icons, a
-  transparent bar, no navigation-bar fields. Its top inset is `MediaQuery.paddingOf(context).top`, never a literal.
+  transparent bar, no navigation-bar fields. The fill stays full bleed; a `SafeArea(bottom: false)` inside it insets
+  the text, never a literal.
 
 ### D7 — Today and the month
 
 `HomeCubit` takes an injectable clock, `this.now = DateTime.now`, as `SalesCubit` does. `today` (date only) sits on
 every state, so the hero renders while loading and on error. `HomeView` mirrors `SalesView`: an
 `AppLifecycleListener(onResume: () => context.read<HomeCubit>().refreshDay())`, disposed with the State.
-`refreshDay()` does nothing on the same day; on a new day it re-emits the current state with the new `today`.
+`refreshDay()` emits nothing on the same day; on a new day it re-emits the current state with the new `today`.
 
-- **Loading or Loaded, and the month changed:** it first swaps the month subscription (subscribes to the new month,
-  then cancels the old one) and keeps the held count. In Loaded the last count stays on screen until the new stream
-  delivers, so a resume never flashes a spinner.
+- **Loading or Loaded, and the month is not the one the customers stream watches** (also on the same day, after an
+  error moved `today`): it first swaps the month subscription (subscribes to the new month, then cancels the old one)
+  and keeps the held count. In Loaded the last count stays on screen until the new stream delivers, so a resume never
+  flashes a spinner.
 - **Error:** it moves `today` only and subscribes to nothing; retry's `watch()` subscribes all three for `_today()`.
 
 ### D8 — The tiles
@@ -245,10 +247,10 @@ AppSpacing.s12)` of:
 - `AnnotatedRegion<SystemUiOverlayStyle>(value: const SystemUiOverlayStyle(statusBarColor: Colors.transparent,
   statusBarIconBrightness: Brightness.light, statusBarBrightness: Brightness.dark))`: the M3 `AppBar`'s own transparent
   bar, not a palette colour.
-- `ColoredBox(color: scheme.primary)`, padded `fromSTEB(s16, MediaQuery.paddingOf(context).top + s16, s16, s20)`.
+- `ColoredBox(color: scheme.primary)` around `SafeArea(bottom: false)`, padded `fromSTEB(s16, s16, s16, s20)`.
 - A start-aligned `Column(spacing: AppSpacing.s2)`: `appTitle` in `TS.bold20` `onPrimary` inside `Semantics(header:
-  true)`, over `AppFormat.date(today, context.locale)` in `TS.regular12` `onPrimary` (`2070:58`/`2070:59`: 30 and 18
-  high).
+  true)` with the `namesRoute` `AppBar` gives its title per platform, over `AppFormat.date(today, context.locale)` in
+  `TS.regular12` `onPrimary` (`2070:58`/`2070:59`: 30 and 18 high).
 
 **`LowStockCard(products, onViewAll)`** (`view/widgets/`) — one `DividedList`:
 

@@ -23,6 +23,7 @@ class HomeCubit extends Cubit<HomeState> {
   List<Product>? _lowStock;
   List<Statement>? _debtors;
   int? _customers;
+  DateTime? _month;
 
   HomeCubit({
     required this.productsRepository,
@@ -62,10 +63,12 @@ class HomeCubit extends Cubit<HomeState> {
   void refreshDay() {
     final today = _today();
     final current = state;
-    if (today == current.today) return;
+    final month = _month;
     final newMonth =
-        today.year != current.today.year || today.month != current.today.month;
+        month != null &&
+        (today.year != month.year || today.month != month.month);
     if (newMonth && current is! HomeError) _watchCustomers(today);
+    if (today == current.today) return;
     emit(switch (current) {
       HomeLoading() => HomeLoading(today: today),
       HomeLoaded() => HomeLoaded(
@@ -80,6 +83,7 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   void _watchCustomers(DateTime today) {
+    _month = today;
     final previous = _customersSubscription;
     _customersSubscription = salesRepository.watchMonthCustomers(today).listen((
       result,

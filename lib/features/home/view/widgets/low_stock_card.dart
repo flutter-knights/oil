@@ -40,26 +40,28 @@ class LowStockCard extends StatelessWidget {
       ),
       children: [
         for (final product in products)
-          AppListTile(
-            title: product.sizedTitle(l10n),
-            meta: Text(
-              product.stockLine(l10n),
-              style: TS.regular12.copyWith(
-                color: product.isNegative
-                    ? AppTone.danger.colors.color
-                    : scheme.onSurfaceVariant,
+          MergeSemantics(
+            child: AppListTile(
+              title: product.sizedTitle(l10n),
+              meta: Text(
+                product.stockLine(l10n),
+                style: TS.regular12.copyWith(
+                  color: product.isNegative
+                      ? AppTone.danger.colors.color
+                      : scheme.onSurfaceVariant,
+                ),
               ),
+              trailing: product.isNegative
+                  ? CustomBadge(
+                      text: l10n.lowStockNegative,
+                      tone: AppTone.danger,
+                      solid: true,
+                    )
+                  : CustomBadge(
+                      text: l10n.lowStockMin(product.minSealed),
+                      tone: AppTone.danger,
+                    ),
             ),
-            trailing: product.isNegative
-                ? CustomBadge(
-                    text: l10n.lowStockNegative,
-                    tone: AppTone.danger,
-                    solid: true,
-                  )
-                : CustomBadge(
-                    text: l10n.lowStockMin(product.minSealed),
-                    tone: AppTone.danger,
-                  ),
           ),
         Padding(
           padding: const EdgeInsetsDirectional.symmetric(

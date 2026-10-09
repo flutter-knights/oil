@@ -42,7 +42,7 @@ void main() {
 
         expect(
           tester.getSemantics(find.text(name)),
-          isSemantics(label: name, isHeader: true),
+          isSemantics(label: name, isHeader: true, namesRoute: true),
         );
         expect(
           tester.widget<Text>(find.text(name)).style!.color,
@@ -100,6 +100,22 @@ void main() {
     expect(tester.getTopLeft(find.byType(HomeHeader)).dy, 0);
     expect(
       tester.getTopLeft(find.text('محل الجنزوري للزيوت')).dy,
+      inset + AppSpacing.s16,
+    );
+  });
+
+  testWidgets('the blue runs under a side cutout and the text clears it', (
+    tester,
+  ) async {
+    tester.view.padding = const FakeViewPadding(left: 141);
+    tester.view.viewPadding = const FakeViewPadding(left: 141);
+    addTearDown(tester.view.reset);
+    await pump(tester, locale: AppLocales.english);
+
+    final inset = 141 / tester.view.devicePixelRatio;
+    expect(tester.getTopLeft(find.byType(HomeHeader)).dx, 0);
+    expect(
+      tester.getTopLeft(find.text('El Ganzory Oil Shop')).dx,
       inset + AppSpacing.s16,
     );
   });
