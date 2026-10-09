@@ -555,10 +555,11 @@ const MoneyText(
 ```
 
 Split form (default): amount and a smaller symbol in a `Row` aligned on the baseline, symbol at
-the end, gap 4 — `sm` `TS.bold15`/`TS.regular11` (debt rows), `md` `bold22`/`medium12` (home),
-`lg` `bold24`/`regular13` (footer total), `xl` `bold28`/`medium14` (debts total), `xxl`
-`bold30`/`medium14` (statement). Inline form: `inlineStyle` renders `"3,190 ج.م"` as one text
-(sale lines, sales rows). Colour is `tone.colors.color`, else `onSurface`. One
+the end, gap 4 — `sm` `TS.bold15`/`TS.regular11` (debt rows), `md` `bold22`/`semi11` (home),
+`lg` `bold24`/`semi12` (footer total), `xl` `bold28`/`semi14` (debts total), `xxl`
+`bold30`/`semi15` (statement), as the code and `money_text_test.dart` pin them. Inline form:
+`inlineStyle` renders `"3,190 ج.م"` as one text (sale lines, sales rows). Colour is
+`tone.colors.color`, else `onSurface`. One
 `Semantics(label:)` with the spoken amount (`context.l10n.moneySemantics`), excluding the two
 texts, so a screen reader does not spell "ج.م". Formatting is `AppFormat.money` (D9).
 
@@ -631,7 +632,7 @@ Designed now, built by their feature spec from the kit above:
 
 | Feature | Widgets |
 |---|---|
-| home | `HomeHeader` (blue hero; date in white, D6), `BackupStatusChip` (solid `blue700` fill, white text — the design's alpha pill fails contrast) |
+| home | `HomeHeader` (blue hero; date in white, D6; built in issue #18, full bleed under the status bar) and `LowStockCard` (issue #18); `BackupStatusChip` (solid `blue700` fill, white text — the design's alpha pill fails contrast) waits for backup |
 | sales | `DayNavigator`, `SaleLineCard` (two rows below 360 dp — the one-row layout overflows at 320), stock-shortage sheet body |
 | debts | `DeferredInvoiceCard`, whose progress bar is a private part of it (`_PaymentProgressBar`, a `LinearProgressIndicator`, so it fills from the start; one caller), and `PaymentAllocationPreview` (issue #16) |
 | invoice | No widget. `buildInvoicePdf` lays the invoice out on A5 with `pdf`; the screen shows it in `printing`'s `PdfPreview` and prints and shares the same bytes (issue #14, invoice spec D1) |
@@ -699,8 +700,9 @@ l10n keys).
   (`لتر 4 — Castrol GTX 20W-50` otherwise renders scrambled in RTL). Views never concatenate a
   name and a size into one string without it. A `Cubit` receives none of these — it emits
   values; the View formats. `relativeDay` (النهارده / امبارح, then the weekday within a week,
-  then the full date; `l10n` and `now` passed in) is specified here and built with its first
-  caller, the home header.
+  then the full date; `l10n` and `now` passed in) was specified here for the home header.
+  Issue #16 built it for 02 and the debts screens («النهارده», «امبارح», else the day and
+  month), and the home header shows the full date through `AppFormat.date` instead (issue #18).
 - **P2 — Confirm-then-continue.** `submit({bool confirmed = false})` emits a `NeedsConfirmation`
   variant that carries the draft; a `BlocListener` opens `showAppBottomSheet<bool>`; `true` calls
   `submit(confirmed: true)`, anything else calls `cancelConfirmation()`, which re-emits the

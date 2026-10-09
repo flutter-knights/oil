@@ -27,7 +27,7 @@ features / it is not worth a widget); each API gap faced one sceptic reading the
 | `CustomIconButton` disabled colours | 02, 03b, 09 | A disabled soft or neutral tile lost its fill; `QuantityStepper` hits it at its bounds |
 | `AppAutocompleteField` forwards `prefix`, `suffix`, `helper` | 03, 03b | Customer icon, product search icon, clear button and stock helper; `CustomTextInput` already had them |
 | `AppIcons.edit`, `expand`, `collapse` | 03, 04 | Sale-line edit, stopped-products toggle (chevron down and up, named by meaning). They do not mirror |
-| `AppScaffold` home exception (docs) | 01 | The home hero replaces the app bar and paints under the status bar |
+| `AppScaffold` home exception (docs) | 01 | The home hero replaces the app bar and paints under the status bar. Built in issue #18: `HomeView` is a plain `Scaffold`, and `HomeHeader` asks for light status-bar icons through an `AnnotatedRegion` |
 
 ## Deferred to the feature that first needs it
 
@@ -46,7 +46,7 @@ Each is real (the sceptic could not refute it) but has one feature behind it, or
 | `SectionHeader` subtitle | products (04) | A sibling `Text` works meanwhile |
 | Group thousands while typing ("1,000") | sales (03), debts (07b) | Built in issue #12: a whole-number `CustomNumericInput` groups while typing and keeps the caret after the same digit; `DigitsInputFormatter.wholeNumber` reads it and `DigitsInputFormatter.grouped` writes a Cubit's value. Debts reuses it in issue #16: 07b's amount groups as it is typed, and a pill writes «1,000» through `grouped` |
 | `AppFormat`: time, short date, relative day, numeric date | all | Spec P1: build with the first caller. `AppFormat.time` built in issue #12 and `AppFormat.numericDate` («25/09/2026», Latin digits) in issue #14, for the invoice. Issue #16 built the short date, `AppFormat.dayMonthYear` («12 سبتمبر 2026»), and the relative day, `relativeDay` in `core/presentation/utils/` («النهارده», «امبارح», else «15 سبتمبر»), which 02's `DayNavigator` now calls |
-| Stock line with ICU plurals ("12 جركن · 2.5 لتر سايب") | home, sales, products | Built for products in issue #6 (`ProductText.stockLine`); sales reuses it in issue #12 over a given stock (`stockLine(l10n, [stock])`), and home will. 01 and 04 word it differently |
+| Stock line with ICU plurals ("12 جركن · 2.5 لتر سايب") | home, sales, products | Built for products in issue #6 (`ProductText.stockLine`); sales reuses it in issue #12 over a given stock (`stockLine(l10n, [stock])`), and home reuses it as is in issue #18 (home spec D4), so 01 words it as 04 does |
 | `AppListTile` title emphasis (bold / regular / muted) | sales, products | A design question; normalise to `TS.semi14` unless the owner objects |
 
 ## Feature-local, not yet in the spec's table
@@ -75,5 +75,7 @@ Each is real (the sceptic could not refute it) but has one feature behind it, or
   (`cost_snapshot`, `unit_price`). Settled in issue #12 (sales spec D2): there is no
   `profit_entries`; 12 computes profit from `sale_lines`.
 - The stock line reads "0 جركن مقفول · سالب 2 لتر سايب" in 01 and "0 جركن · سالب 2 لتر · راجع العدّ" in
-  04; "2 عبوة مقفولة" should be "عبوتين مقفولتين".
+  04; "2 عبوة مقفولة" should be "عبوتين مقفولتين". Settled in issue #18 (home spec D4): home reuses
+  04's line, so 01's rows read «0 جركن · سالب 2 لتر · راجع العدّ» and «عبوتين»; flagged to the
+  design owner.
 - 04's stopped-products description ends "مقفولة افتراضيًا", which reads like a designer's note.

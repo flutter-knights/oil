@@ -204,6 +204,14 @@ that nothing ever cancels.
 swaps both subscriptions and emits `SalesLoading` for the new day. `SalesLoaded` waits until both
 streams have delivered for that day, and `close()` cancels both.
 
+`HomeCubit` waits for three streams, the products, the debtors and this month's customers, as
+`SalesCubit` waits for two. A failure on any of them shows `HomeError`, and retry's `watch()`
+subscribes all three again. Its `refreshDay()`, called on resume, re-emits the state with the new
+`today`. On a new month it swaps only the customers stream, subscribing to the new month first and
+cancelling the old one afterwards, and `HomeLoaded` keeps the last count until the new stream
+delivers, so a resume never flashes a spinner. In `HomeError` it moves `today` and subscribes to
+nothing; retry subscribes all three for the new day.
+
 ## Confirm-then-continue
 
 `submit({bool confirmed = false})` emits a `NeedsConfirmation` variant that carries the draft. A

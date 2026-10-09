@@ -18,7 +18,7 @@ a raw `FilledButton`, `OutlinedButton`, `TextButton`, `IconButton`, `TextField`,
 ### Scaffolding
 - **MainNavScaffold** (`app/widgets/`) — the 5-tab shell (`navigationShell`)
 - **CustomBottomNavBar** — the tab bar (`currentIndex, onDestinationTap`)
-- **AppScaffold** — every screen but the home tab, whose blue header replaces the app bar and paints under the status bar; back button only when the route can pop (`title, subtitle, actions, body, bottomBar`)
+- **AppScaffold** — every screen but the home tab, whose blue header replaces the app bar and paints under the status bar: `HomeView` builds a plain `Scaffold`, and `HomeHeader` asks for light status-bar icons through its own `AnnotatedRegion`; back button only when the route can pop (`title, subtitle, actions, body, bottomBar`)
 - **FormFooter** — sticky bottom bar, primary first; beside a `leading` summary the primary is capped at 65% of the width; a `caption` the caller styles sits just above the primary, aligned with its end (`onPrimary, primaryLabel, primaryIcon, onSecondary, secondaryLabel, secondaryIcon, leading, caption, isLoading, decorated`)
 
 ### Buttons
