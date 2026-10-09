@@ -13,6 +13,9 @@ import 'package:oil/features/sales/view/invoice/invoice_pdf.dart';
 import 'package:oil/features/sales/view/invoice_view.dart';
 import 'package:oil/features/sales/view_model/invoice_cubit.dart';
 import 'package:oil/features/sales/view_model/invoice_state.dart';
+import 'package:oil/features/settings/model/shop_settings.dart';
+import 'package:oil/features/settings/view_model/settings_cubit.dart';
+import 'package:oil/features/settings/view_model/settings_state.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
@@ -20,6 +23,7 @@ import 'package:printing/printing.dart';
 import '../../../support/pdf.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/sales.dart';
+import '../../../support/settings.dart';
 
 class _FakeInvoiceCubit extends Cubit<InvoiceState> implements InvoiceCubit {
   _FakeInvoiceCubit(super.initialState);
@@ -65,9 +69,19 @@ Future<void> _dismissSnackBar(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 300));
 }
 
+List<String> _drawn(Uint8List pdf) =>
+    pdfStreams(pdf).where((stream) => stream.contains(' Tf')).toList();
+
+Future<Uint8List> _invoicePdf({required ShopSettings? shop}) => buildInvoicePdf(
+  sampleInvoice(),
+  lookupAppLocalizations(const Locale('ar')),
+  shop: shop,
+);
+
 void main() {
   late List<MethodCall> calls;
   late bool shareFails;
+  late FakeSettingsCubit settings;
 
   setUpAll(() async {
     await loadAppFonts();
@@ -77,6 +91,8 @@ void main() {
   setUp(() {
     calls = [];
     shareFails = false;
+    settings = FakeSettingsCubit(SettingsLoaded(settings: sampleSettings()));
+    addTearDown(settings.close);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_channel, (call) async {
           calls.add(call);
@@ -120,8 +136,11 @@ void main() {
     double textScale = 1,
   }) => tester.pumpWidget(
     testApp(
-      BlocProvider<InvoiceCubit>.value(
-        value: cubit,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<SettingsCubit>.value(value: settings),
+          BlocProvider<InvoiceCubit>.value(value: cubit),
+        ],
         child: const InvoiceView(id: 1065),
       ),
       framed: false,
@@ -215,19 +234,26 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('an invoice opened while settings load prints the app title', (
+    tester,
+  ) async {
+    settings.push(const SettingsLoading());
+    await pump(tester, cubitWith(_loaded));
+    await _raster(tester);
+
+    expect(_drawn(rastered().single), _drawn(await _invoicePdf(shop: null)));
+  });
+
   testWidgets('the invoice is always Arabic, whatever the app language', (
     tester,
   ) async {
     await pump(tester, cubitWith(_loaded), locale: AppLocales.english);
     await _raster(tester);
-    final arabic = await buildInvoicePdf(
-      sampleInvoice(),
-      lookupAppLocalizations(const Locale('ar')),
-    );
 
-    List<String> drawn(Uint8List pdf) =>
-        pdfStreams(pdf).where((stream) => stream.contains(' Tf')).toList();
-    expect(drawn(rastered().single), drawn(arabic));
+    expect(
+      _drawn(rastered().single),
+      _drawn(await _invoicePdf(shop: sampleSettings())),
+    );
   });
 
   testWidgets(
