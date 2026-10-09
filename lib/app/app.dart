@@ -5,6 +5,7 @@ import '../core/constants/app_locales.dart';
 import '../core/constants/locale_info.dart';
 import '../core/di/dependency_injection.dart';
 import '../core/presentation/manager/locale/locale_cubit.dart';
+import '../features/settings/view_model/settings_cubit.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'routes/app_router.dart';
 import 'theme/light_theme.dart';
@@ -14,8 +15,11 @@ class OilApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: sl<LocaleCubit>(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: sl<LocaleCubit>()),
+        BlocProvider.value(value: sl<SettingsCubit>()),
+      ],
       child: const _OilAppView(),
     );
   }

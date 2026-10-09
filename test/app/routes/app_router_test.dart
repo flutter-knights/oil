@@ -23,6 +23,7 @@ import 'package:oil/features/sales/view/new_sale_view.dart';
 import 'package:oil/features/sales/view/sales_view.dart';
 import 'package:oil/features/sales/view_model/new_sale_cubit.dart';
 import 'package:oil/features/sales/view_model/new_sale_state.dart';
+import 'package:oil/features/settings/view_model/settings_cubit.dart';
 
 import '../../support/dependencies.dart';
 import '../../support/products.dart';
@@ -40,8 +41,11 @@ void main() {
     final router = AppRouter.create();
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      BlocProvider.value(
-        value: sl<LocaleCubit>(),
+      MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: sl<LocaleCubit>()),
+          BlocProvider.value(value: sl<SettingsCubit>()),
+        ],
         child: testRouterApp(router),
       ),
     );

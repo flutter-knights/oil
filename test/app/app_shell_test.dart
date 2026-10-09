@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/app/app.dart';
 import 'package:oil/app/theme/app_colors.dart';
@@ -6,6 +7,10 @@ import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/database/app_database.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/presentation/manager/locale/locale_cubit.dart';
+import 'package:oil/features/home/view/home_view.dart';
+import 'package:oil/features/settings/model/shop_settings.dart';
+import 'package:oil/features/settings/view_model/settings_cubit.dart';
+import 'package:oil/features/settings/view_model/settings_state.dart';
 
 import '../support/dependencies.dart';
 
@@ -18,6 +23,10 @@ void main() {
 
   test('the locale cubit is registered as a shared singleton', () {
     expect(sl<LocaleCubit>(), same(sl<LocaleCubit>()));
+  });
+
+  test('the settings cubit is registered as a shared singleton', () {
+    expect(sl<SettingsCubit>(), same(sl<SettingsCubit>()));
   });
 
   test('the database is one shared instance', () {
@@ -42,5 +51,27 @@ void main() {
 
     expect(app.locale, AppLocales.arabic);
     expect(app.supportedLocales, AppLocales.all);
+  });
+
+  testWidgets('the app provides the stored settings to every route', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const OilApp());
+    await tester.pumpAndSettle();
+
+    final settings = tester
+        .element(find.byType(HomeView))
+        .read<SettingsCubit>();
+
+    expect(settings, same(sl<SettingsCubit>()));
+    expect(
+      settings.state,
+      const SettingsLoaded(
+        settings: ShopSettings(
+          shopName: 'محل الجنزوري للزيوت',
+          defaultMinSealed: 3,
+        ),
+      ),
+    );
   });
 }
