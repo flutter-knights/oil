@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/app/theme/app_icons.dart';
+import 'package:oil/app/theme/app_spacing.dart';
 import 'package:oil/app/theme/app_tone.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/di/dependency_injection.dart';
@@ -12,6 +13,7 @@ import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/presentation/manager/locale/locale_cubit.dart';
 import 'package:oil/core/widgets/app_list_tile.dart';
 import 'package:oil/core/widgets/custom_badge.dart';
+import 'package:oil/core/widgets/divided_list.dart';
 import 'package:oil/core/widgets/quantity_stepper.dart';
 import 'package:oil/features/settings/view/settings_view.dart';
 import 'package:oil/features/settings/view_model/settings_cubit.dart';
@@ -24,6 +26,7 @@ import '../../../support/settings.dart';
 
 const _failure = DatabaseFailure('x');
 const _failureText = 'حصلت مشكلة في بيانات المحل، حاول تاني';
+const _extraKey = Key('extra');
 
 SettingsLoaded _loaded({
   String? shopPhone = '01000000000',
@@ -38,6 +41,10 @@ SettingsLoaded _loaded({
   write: write,
   writeFailure: writeFailure,
 );
+
+Finder get _preferences => find.byType(DividedList).at(1);
+
+Finder get _gallery => find.widgetWithText(DividedList, 'معرض المكونات');
 
 Finder _chevronOf(String title) => find.descendant(
   of: find.widgetWithText(AppListTile, title),
@@ -76,6 +83,7 @@ void main() {
   Future<FakeSettingsCubit> pump(
     WidgetTester tester,
     SettingsState state, {
+    Widget? extraCard,
     Locale locale = AppLocales.arabic,
     double textScale = 1,
   }) async {
@@ -90,7 +98,7 @@ void main() {
           BlocProvider<SettingsCubit>.value(value: cubit),
         ],
         child: testApp(
-          const SettingsView(),
+          SettingsView(extraCard: extraCard),
           locale: locale,
           framed: false,
           textScale: textScale,
@@ -263,6 +271,38 @@ void main() {
 
     expect(find.text('4'), findsOneWidget);
     expect(find.text(_failureText), findsNothing);
+  });
+
+  testWidgets(
+    'the extra card shows once settings load, between the preferences and the gallery row',
+    (tester) async {
+      final cubit = await pump(
+        tester,
+        const SettingsLoading(),
+        extraCard: const SizedBox(key: _extraKey, height: 40),
+      );
+
+      expect(find.byKey(_extraKey), findsNothing);
+
+      cubit.push(_loaded());
+      await tester.pumpAndSettle();
+
+      final card = tester.getRect(find.byKey(_extraKey));
+      expect(card.top, tester.getRect(_preferences).bottom + AppSpacing.s12);
+      expect(tester.getRect(_gallery).top, card.bottom + AppSpacing.s12);
+    },
+  );
+
+  testWidgets('without an extra card the gallery row follows the preferences', (
+    tester,
+  ) async {
+    await pump(tester, _loaded());
+
+    expect(find.byType(DividedList), findsNWidgets(3));
+    expect(
+      tester.getRect(_gallery).top,
+      tester.getRect(_preferences).bottom + AppSpacing.s12,
+    );
   });
 
   testWidgets('dismissing the shop sheet says nothing', (tester) async {

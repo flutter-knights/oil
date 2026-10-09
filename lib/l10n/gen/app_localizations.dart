@@ -1459,6 +1459,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اتحفظت بيانات المحل'**
   String get shopSaved;
+
+  /// Settings card title over the five buttons that share the shop's data as Excel files
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير Excel'**
+  String get exportTitle;
+
+  /// Export button for today's stock, and its file name and sheet name, always Arabic in the file
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزون'**
+  String get exportStock;
+
+  /// Export button for the products running low, and its file name and sheet name, always Arabic in the file
+  ///
+  /// In ar, this message translates to:
+  /// **'النواقص'**
+  String get exportShortages;
+
+  /// Export button for this month's profit, and its file name, always Arabic in the file
+  ///
+  /// In ar, this message translates to:
+  /// **'الأرباح'**
+  String get exportProfits;
+
+  /// Profit file sheet name: one row per day with its sales profit, expenses and net, always Arabic in the file
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص يومي'**
+  String get exportDaily;
+
+  /// Profit file sheet name: one row per sale with its cost and price, always Arabic in the file
+  ///
+  /// In ar, this message translates to:
+  /// **'الأرباح بالفاتورة'**
+  String get exportProfitByInvoice;
+
+  /// Profit file sheet name and the daily summary's expenses column header, always Arabic in the file
+  ///
+  /// In ar, this message translates to:
+  /// **'المصروفات'**
+  String get exportExpenses;
+
+  /// Daily summary column header: the day's sales price minus their cost, always Arabic in the file
+  ///
+  /// In ar, this message translates to:
+  /// **'ربح المبيعات'**
+  String get exportSalesProfit;
+
+  /// Daily summary column header: sales profit minus expenses, always Arabic in the file
+  ///
+  /// In ar, this message translates to:
+  /// **'الصافي'**
+  String get exportNet;
+
+  /// Sales file column header: the time of the sale, always Arabic in the file
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت'**
+  String get exportTime;
+
+  /// Sales and profit files column header: the invoice number, always Arabic in the file
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة'**
+  String get exportInvoice;
+
+  /// Sales file column header: cash or deferred, always Arabic in the file
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get exportSaleType;
+
+  /// Stock and shortages files column header: sealed containers in stock, always Arabic in the file
+  ///
+  /// In ar, this message translates to:
+  /// **'المقفول'**
+  String get exportSealed;
+
+  /// Stock and shortages files column header: the price of one jerrycan or bottle, always Arabic in the file
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الجركن/العبوة'**
+  String get exportUnitPrice;
 }
 
 class _AppLocalizationsDelegate

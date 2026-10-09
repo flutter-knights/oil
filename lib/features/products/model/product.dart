@@ -62,3 +62,10 @@ class Product extends Equatable {
     stoppedAt,
   ];
 }
+
+List<Product> runningLow(List<Product> products) => [
+  for (final product in products)
+    if (product.isRunningLow && product.isNegative) product,
+  for (final product in products)
+    if (product.isRunningLow && !product.isNegative) product,
+];

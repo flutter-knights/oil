@@ -893,4 +893,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shopSaved => 'اتحفظت بيانات المحل';
+
+  @override
+  String get exportTitle => 'تصدير Excel';
+
+  @override
+  String get exportStock => 'المخزون';
+
+  @override
+  String get exportShortages => 'النواقص';
+
+  @override
+  String get exportProfits => 'الأرباح';
+
+  @override
+  String get exportDaily => 'ملخص يومي';
+
+  @override
+  String get exportProfitByInvoice => 'الأرباح بالفاتورة';
+
+  @override
+  String get exportExpenses => 'المصروفات';
+
+  @override
+  String get exportSalesProfit => 'ربح المبيعات';
+
+  @override
+  String get exportNet => 'الصافي';
+
+  @override
+  String get exportTime => 'الوقت';
+
+  @override
+  String get exportInvoice => 'فاتورة';
+
+  @override
+  String get exportSaleType => 'النوع';
+
+  @override
+  String get exportSealed => 'المقفول';
+
+  @override
+  String get exportUnitPrice => 'سعر الجركن/العبوة';
 }

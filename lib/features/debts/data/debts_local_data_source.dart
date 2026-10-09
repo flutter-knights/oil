@@ -22,6 +22,9 @@ class DebtsLocalDataSource {
     );
   }
 
+  Future<List<Statement>> getStatements() async =>
+      _fold(await _ledger().get())..sort(_byDebtThenName);
+
   Stream<Statement> watchStatement(int customerId) {
     return _ledgerOf(customerId).watch().map((rows) => _fold(rows).single);
   }

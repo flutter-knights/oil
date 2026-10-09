@@ -860,4 +860,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopSaved => 'Shop details saved';
+
+  @override
+  String get exportTitle => 'Export to Excel';
+
+  @override
+  String get exportStock => 'Stock';
+
+  @override
+  String get exportShortages => 'Shortages';
+
+  @override
+  String get exportProfits => 'Profits';
+
+  @override
+  String get exportDaily => 'Daily summary';
+
+  @override
+  String get exportProfitByInvoice => 'Profit by invoice';
+
+  @override
+  String get exportExpenses => 'Expenses';
+
+  @override
+  String get exportSalesProfit => 'Sales profit';
+
+  @override
+  String get exportNet => 'Net';
+
+  @override
+  String get exportTime => 'Time';
+
+  @override
+  String get exportInvoice => 'Invoice';
+
+  @override
+  String get exportSaleType => 'Type';
+
+  @override
+  String get exportSealed => 'Sealed';
+
+  @override
+  String get exportUnitPrice => 'Jerrycan/bottle price';
 }

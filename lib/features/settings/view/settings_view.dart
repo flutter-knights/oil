@@ -28,7 +28,9 @@ import '../view_model/settings_state.dart';
 import 'widgets/shop_sheet.dart';
 
 class SettingsView extends StatelessWidget {
-  const SettingsView({super.key});
+  final Widget? extraCard;
+
+  const SettingsView({super.key, this.extraCard});
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +70,7 @@ class SettingsView extends StatelessWidget {
             ),
             SettingsLoaded(:final settings) => _SettingsBody(
               settings: settings,
+              extraCard: extraCard,
             ),
           },
         ),
@@ -78,8 +81,9 @@ class SettingsView extends StatelessWidget {
 
 class _SettingsBody extends StatelessWidget {
   final ShopSettings settings;
+  final Widget? extraCard;
 
-  const _SettingsBody({required this.settings});
+  const _SettingsBody({required this.settings, this.extraCard});
 
   @override
   Widget build(BuildContext context) {
@@ -161,6 +165,10 @@ class _SettingsBody extends StatelessWidget {
             ),
           ],
         ),
+        if (extraCard case final card?) ...[
+          const SizedBox(height: AppSpacing.s12),
+          card,
+        ],
         if (kDebugMode) ...[
           const SizedBox(height: AppSpacing.s12),
           DividedList(

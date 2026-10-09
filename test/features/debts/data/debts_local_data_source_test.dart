@@ -163,6 +163,61 @@ void main() {
     },
   );
 
+  test(
+    'statements list every customer, debtors first by debt, then by name',
+    () async {
+      await addAhmed();
+      final mahmoud = await addCustomer('محمود');
+      final mohamed = await addCustomer('محمد فتحي');
+      final karim = await addCustomer('كريم');
+      final sami = await addCustomer('سامي');
+      await addSale(
+        mohamed,
+        DateTime(2026, 9, 14, 9),
+        pounds: 300,
+        plate: 'ن ص ق 7310',
+      );
+      await addSale(
+        mahmoud,
+        DateTime(2026, 8, 31, 9),
+        pounds: 300,
+        plate: 'م ص ر 55',
+      );
+      await addSale(karim, DateTime(2026, 9, 17, 9), isDebt: false);
+      final paidOff = await addSale(sami, DateTime(2026, 9, 18, 9));
+      await pay(sami, DateTime(2026, 9, 18, 9), {paidOff: 500}, atSale: true);
+
+      final statements = await source.getStatements();
+
+      expect(
+        [
+          for (final statement in statements)
+            (
+              statement.customer.name,
+              statement.remaining,
+              statement.open.length,
+            ),
+        ],
+        [
+          ('أحمد سعيد', const Money.pounds(1300), 2),
+          ('محمد فتحي', const Money.pounds(300), 1),
+          ('محمود', const Money.pounds(300), 1),
+          ('سامي', Money.zero, 0),
+          ('كريم', Money.zero, 0),
+        ],
+      );
+      expect(statements.first, sampleStatement());
+      expect(
+        statements.last,
+        sampleStatement(
+          customer: sampleCustomer(id: karim, name: 'كريم'),
+          open: const [],
+          payments: const [],
+        ),
+      );
+    },
+  );
+
   test('debtors who owe the same under the same name list by id', () async {
     final second = await addCustomer('محمد فتحي', id: 31);
     final first = await addCustomer('محمد فتحي', id: 30);

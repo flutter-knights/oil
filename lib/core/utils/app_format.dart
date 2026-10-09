@@ -9,6 +9,8 @@ abstract final class AppFormat {
   static const _dayMonthYearPattern = 'd MMMM y';
   static const _timePattern = 'h:mm a';
   static const _numericDatePattern = 'dd/MM/yyyy';
+  static const _fileMonthPattern = 'MMMM_y';
+  static const _fileDatePattern = 'dd-MM-yyyy';
   static final _wholeMoney = NumberFormat('#,##0', 'en');
   static final _fractionMoney = NumberFormat('#,##0.00', 'en');
   static final _decimal = NumberFormat.decimalPattern('en');
@@ -39,6 +41,12 @@ abstract final class AppFormat {
 
   static String numericDate(DateTime value) =>
       DateFormat(_numericDatePattern, 'en').format(value);
+
+  static String fileMonth(DateTime value) =>
+      DateFormat(_fileMonthPattern, 'ar').format(value);
+
+  static String fileDate(DateTime value) =>
+      DateFormat(_fileDatePattern, 'en').format(value);
 
   static String _resolve(String languageCode) =>
       AppLocales.isSupported(languageCode)

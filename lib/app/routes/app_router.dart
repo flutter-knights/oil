@@ -8,6 +8,8 @@ import '../../features/debts/view/debts_view.dart';
 import '../../features/debts/view/statement_view.dart';
 import '../../features/debts/view_model/debts_cubit.dart';
 import '../../features/debts/view_model/statement_cubit.dart';
+import '../../features/export/view/widgets/export_card.dart';
+import '../../features/export/view_model/export_cubit.dart';
 import '../../features/home/view/home_view.dart';
 import '../../features/home/view_model/home_cubit.dart';
 import '../../features/products/view/new_product_view.dart';
@@ -126,7 +128,16 @@ abstract final class AppRouter {
               child: const DebtsView(),
             ),
           ),
-          _branch('settings', AppRoutes.settingsPath, const SettingsView()),
+          _branch(
+            'settings',
+            AppRoutes.settingsPath,
+            SettingsView(
+              extraCard: BlocProvider(
+                create: (_) => sl<ExportCubit>(),
+                child: const ExportCard(),
+              ),
+            ),
+          ),
         ],
       ),
     ],

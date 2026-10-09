@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,11 +12,14 @@ import 'package:oil/app/routes/route_error_view.dart';
 import 'package:oil/app/widgets/main_nav_scaffold.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/presentation/manager/locale/locale_cubit.dart';
+import 'package:oil/core/utils/app_format.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/core/widgets/custom_elevated_button.dart';
 import 'package:oil/core/widgets/custom_numeric_input.dart';
 import 'package:oil/core/widgets/custom_text_input.dart';
 import 'package:oil/features/debts/data/debts_local_data_source.dart';
 import 'package:oil/features/debts/view/statement_view.dart';
+import 'package:oil/features/export/view/widgets/export_card.dart';
 import 'package:oil/features/home/view/home_view.dart';
 import 'package:oil/features/products/data/products_local_data_source.dart';
 import 'package:oil/features/products/view/new_product_view.dart';
@@ -28,6 +33,7 @@ import 'package:oil/features/sales/view_model/new_sale_state.dart';
 import 'package:oil/features/settings/view_model/settings_cubit.dart';
 
 import '../../support/dependencies.dart';
+import '../../support/export.dart';
 import '../../support/products.dart';
 import '../../support/pump_app.dart';
 import '../../support/sales.dart';
@@ -117,6 +123,8 @@ void main() {
     await pumpRouter(tester);
 
     await tester.tap(navLabel('الإعدادات'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('معرض المكونات', skipOffstage: false));
     await tester.pumpAndSettle();
     await tester.tap(find.text('معرض المكونات'));
     await tester.pump();
@@ -224,6 +232,44 @@ void main() {
     expect(find.text('محل الجنزوري للزيوت'), findsOneWidget);
     expect(find.text('جنيه مصري · ج.م'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
+    expect(find.byType(ExportCard), findsOneWidget);
+    expect(find.text('تصدير Excel'), findsOneWidget);
+  });
+
+  testWidgets('«المخزون» on the settings tab shares today\'s stock file', (
+    tester,
+  ) async {
+    final shares = mockShare();
+    final today = DateTime.now();
+    await sl<ProductsLocalDataSource>().add(sampleDraft());
+    await pumpRouter(tester);
+
+    await tester.tap(navLabel('الإعدادات'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('المخزون'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('المخزون'));
+    await settleShare(tester, shares);
+    await tester.pumpAndSettle();
+
+    final arguments = shares.single.arguments as Map;
+    final path = (arguments['paths'] as List).single as String;
+    expect(path, endsWith('/المخزون_${AppFormat.fileDate(today)}.xlsx'));
+    expect(arguments['mimeTypes'], [xlsxMimeType]);
+    final sheet = decodeXlsx(File(path).readAsBytesSync()).tables['المخزون']!;
+    expect(sheet.maxRows, 2);
+    expect(
+      sheet.rows[1].first?.value.toString(),
+      '\u2068Mobil 5W-30\u2069 — 4 لتر',
+    );
+    expect(
+      tester
+          .widget<CustomElevatedButton>(
+            find.widgetWithText(CustomElevatedButton, 'المخزون'),
+          )
+          .onPressed,
+      isNotNull,
+    );
   });
 
   testWidgets('a step of the default threshold seeds the next new product', (

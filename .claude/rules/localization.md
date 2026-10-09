@@ -135,3 +135,19 @@ isolate into «ى». `pdf` draws an isolated «ى» with Cairo's dotted «ي» g
   and repeat the grey column band under it, so their number columns stay labelled.
 - No test sees a dropped glyph. When the invoice gains text, render a sample with `pdftoppm` and
   look at it.
+
+## The spreadsheets
+
+The export's `.xlsx` files are always Arabic too: `ExportCard` hands `exportFile` the result of
+`lookupAppLocalizations(const Locale('ar'))`, so headers, sheet names and file names stay Arabic
+in the English UI. A file name is the button's label and a period in Latin digits:
+`AppFormat.fileMonth` for the month files («الأرباح_سبتمبر_2026.xlsx») and `AppFormat.fileDate`
+for the snapshots («المخزون_25-09-2026.xlsx»; a file name cannot hold «/»).
+
+- Unlike the PDF, text cells keep `AppFormat.isolate`'s U+2068/2069: excel_plus has no per-cell
+  reading order, and a right-to-left cell shows «Mobil Super 5W-30 — 4 لتر» as «لتر Mobil Super
+  5W-30 — 4» without them.
+- Dates are date cells formatted `dd/mm/yyyy`, so a sheet sorts and filters by them; «الوقت» is
+  text from `AppFormat.time`. Money is a number in pounds, `#,##0`, or `#,##0.00` when it has
+  piasters.
+- Every sheet is right to left (`isRTL`).

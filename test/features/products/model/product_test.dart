@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/features/products/model/product.dart';
 
 import '../../../support/products.dart';
 
@@ -61,4 +62,26 @@ void main() {
       );
     });
   });
+
+  test(
+    'runningLow puts the negative first, then the rest, each in input order',
+    () {
+      final low = sampleProduct(id: 1, sealedQty: 2, looseMl: 0);
+      final healthy = sampleProduct(id: 2);
+      final negative = sampleProduct(id: 3, sealedQty: 0, looseMl: -1000);
+      final atThreshold = sampleProduct(id: 4, sealedQty: 3, looseMl: 0);
+      final stopped = sampleProduct(
+        id: 5,
+        sealedQty: -1,
+        stoppedAt: DateTime(2026, 9, 20),
+      );
+      final belowZero = sampleProduct(id: 6, sealedQty: -2, looseMl: 0);
+
+      expect(
+        runningLow([low, healthy, negative, atThreshold, stopped, belowZero]),
+        [negative, belowZero, low, atThreshold],
+      );
+      expect(runningLow([healthy, stopped]), isEmpty);
+    },
+  );
 }

@@ -115,4 +115,14 @@ void main() {
     expect(AppFormat.numericDate(DateTime(2026, 9, 25, 15, 40)), '25/09/2026');
     expect(AppFormat.numericDate(DateTime(2026, 1, 5)), '05/01/2026');
   });
+
+  test('fileMonth names the month in Arabic with a Latin year', () {
+    expect(AppFormat.fileMonth(DateTime(2026, 9, 25, 15, 40)), 'سبتمبر_2026');
+    expect(AppFormat.fileMonth(DateTime(2027, 1, 1)), 'يناير_2027');
+  });
+
+  test('fileDate joins a zero-padded day, month and year with hyphens', () {
+    expect(AppFormat.fileDate(DateTime(2026, 9, 5, 23, 59)), '05-09-2026');
+    expect(AppFormat.fileDate(DateTime(2026, 12, 31)), '31-12-2026');
+  });
 }

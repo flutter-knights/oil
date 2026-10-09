@@ -14,6 +14,14 @@ Finder _surface() => find
     )
     .first;
 
+Color? _colorOf(WidgetTester tester, Finder finder) => tester
+    .widget<RichText>(
+      find.descendant(of: finder, matching: find.byType(RichText)),
+    )
+    .text
+    .style!
+    .color;
+
 void main() {
   for (final locale in testLocales) {
     group(locale.languageCode, () {
@@ -140,20 +148,124 @@ void main() {
     }
   });
 
-  testWidgets('a success tone recolours a tonal button', (tester) async {
+  testWidgets('the icon and the spinner are iconSize square', (tester) async {
     await tester.pumpWidget(
       testApp(
-        CustomElevatedButton(
-          variant: ButtonVariant.tonal,
-          tone: AppTone.success,
-          onPressed: () {},
-          child: const Text('المخزون'),
+        Column(
+          children: [
+            CustomElevatedButton(
+              icon: AppIcons.add,
+              onPressed: () {},
+              child: const Text('منتج جديد'),
+            ),
+            CustomElevatedButton(
+              isLoading: true,
+              onPressed: () {},
+              child: const Text('حفظ'),
+            ),
+          ],
         ),
       ),
     );
 
-    expect(tester.widget<Material>(_surface()).color, AppColors.green050);
+    const square = Size.square(CustomElevatedButton.iconSize);
+    expect(CustomElevatedButton.iconSize, 18);
+    expect(tester.getSize(find.byIcon(AppIcons.add)), square);
+    expect(tester.getSize(find.byType(CircularProgressIndicator)), square);
   });
+
+  testWidgets(
+    'a success tone gives a tonal button a green icon over a dark label',
+    (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          CustomElevatedButton(
+            variant: ButtonVariant.tonal,
+            tone: AppTone.success,
+            icon: AppIcons.spreadsheet,
+            onPressed: () {},
+            child: const Text('المخزون'),
+          ),
+        ),
+      );
+
+      expect(tester.widget<Material>(_surface()).color, AppColors.green050);
+      expect(
+        _colorOf(tester, find.byIcon(AppIcons.spreadsheet)),
+        AppColors.green700,
+      );
+      expect(_colorOf(tester, find.text('المخزون')), AppColors.grey950);
+    },
+  );
+
+  testWidgets(
+    'a danger tonal button and an untoned one draw icon and label alike',
+    (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          Column(
+            children: [
+              CustomElevatedButton(
+                variant: ButtonVariant.tonal,
+                tone: AppTone.danger,
+                icon: AppIcons.close,
+                onPressed: () {},
+                child: const Text('حذف'),
+              ),
+              CustomElevatedButton(
+                variant: ButtonVariant.tonal,
+                icon: AppIcons.add,
+                onPressed: () {},
+                child: const Text('إضافة'),
+              ),
+            ],
+          ),
+        ),
+      );
+
+      expect(_colorOf(tester, find.byIcon(AppIcons.close)), AppColors.red700);
+      expect(_colorOf(tester, find.text('حذف')), AppColors.red700);
+      expect(
+        _colorOf(tester, find.byIcon(AppIcons.add)),
+        _colorOf(tester, find.text('إضافة')),
+      );
+    },
+  );
+
+  testWidgets(
+    'a disabled success tonal button keeps the theme\'s disabled colours',
+    (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          const Column(
+            children: [
+              CustomElevatedButton(
+                variant: ButtonVariant.tonal,
+                tone: AppTone.success,
+                icon: AppIcons.spreadsheet,
+                onPressed: null,
+                child: Text('المخزون'),
+              ),
+              CustomElevatedButton(
+                variant: ButtonVariant.tonal,
+                icon: AppIcons.add,
+                onPressed: null,
+                child: Text('النواقص'),
+              ),
+            ],
+          ),
+        ),
+      );
+
+      final icon = _colorOf(tester, find.byIcon(AppIcons.spreadsheet));
+      expect(icon, isNot(AppColors.green700));
+      expect(icon, _colorOf(tester, find.byIcon(AppIcons.add)));
+      expect(
+        _colorOf(tester, find.text('المخزون')),
+        _colorOf(tester, find.text('النواقص')),
+      );
+    },
+  );
 
   testWidgets('a tone recolours a text button and leaves ghost alone', (
     tester,
@@ -185,16 +297,9 @@ void main() {
       ),
     );
 
-    Color? colorOf(Finder finder) => tester
-        .widget<RichText>(
-          find.descendant(of: finder, matching: find.byType(RichText)),
-        )
-        .text
-        .style!
-        .color;
-    expect(colorOf(find.text('إلغاء')), AppColors.grey500);
-    expect(colorOf(find.byIcon(AppIcons.close)), AppColors.grey500);
-    expect(colorOf(find.text('إضافة صنف')), AppColors.blue700);
-    expect(colorOf(find.text('حذف')), AppColors.grey950);
+    expect(_colorOf(tester, find.text('إلغاء')), AppColors.grey500);
+    expect(_colorOf(tester, find.byIcon(AppIcons.close)), AppColors.grey500);
+    expect(_colorOf(tester, find.text('إضافة صنف')), AppColors.blue700);
+    expect(_colorOf(tester, find.text('حذف')), AppColors.grey950);
   });
 }

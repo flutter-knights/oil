@@ -4,9 +4,9 @@ Guidance for Claude Code (claude.ai/code) when working in this repository.
 
 `oil` is an Arabic-first Flutter application for an Egyptian oil shop. The app shell, theme,
 localization and the local database are built; Products, Sales and Debts are the features with
-data, Home shows the day across all three, and Settings holds the shop's details. The
-architecture below is partly built and partly the **target** — see "Current state" for which is
-which before assuming anything is there.
+data, Home shows the day across all three, Settings holds the shop's details, and Export hands
+the numbers out as spreadsheets. The architecture below is partly built and partly the
+**target** — see "Current state" for which is which before assuming anything is there.
 
 ## Build & Run Commands
 
@@ -113,10 +113,10 @@ lib/
 
 ## Current state
 
-The app shell, theme, localization, the Drift database, Products, Sales, Debts, Home and Settings
-are built. `flutter analyze` is clean and the suite passes. The app is Android only: the id is
-`com.flutterknights.oil`, the launcher label «الجنزوري», and release builds sign with
-`android/key.properties` when it exists (the README has the steps).
+The app shell, theme, localization, the Drift database, Products, Sales, Debts, Home, Settings
+and the Excel export are built. `flutter analyze` is clean and the suite passes. The app is
+Android only: the id is `com.flutterknights.oil`, the launcher label «الجنزوري», and release
+builds sign with `android/key.properties` when it exists (the README has the steps).
 
 **Built:**
 - `lib/app/theme/` — `app_colors.dart` (the only file with hex literals, named on a numeric
@@ -181,7 +181,8 @@ are built. `flutter analyze` is clean and the suite passes. The app is Android o
   interface, so tests mock its method channel, `net.nfet.printing`.
 - `lib/features/debts/` — the debts tab (06), the customer statement (07, 07c) and the payment
   sheet (07b) end to end, over the tables Sales created: models with `allocate()`, one local data
-  source whose one join (`_ledger()`) feeds both `watchDebtors()` and `watchStatement()` and whose
+  source whose one join (`_ledger()`) feeds `watchDebtors()`, `watchStatement()` and the
+  export's one-shot `getStatements()` (every customer, in 06's order) and whose
   `addCollection()` is one transaction, one repository, `DebtsCubit`, `StatementCubit`,
   `CollectionCubit`, views. Debts imports Sales' `Customer`; Sales never imports Debts. 02 marks a
   paid-off آجل sale «خالصة». Spec and plan:
@@ -192,7 +193,8 @@ are built. `flutter analyze` is clean and the suite passes. The app is Android o
   the debts and this month's customers, and «قرب يخلص». Home has no `data/`, no `model/` and no
   tables of its own: `HomeCubit` composes three existing streams, `ProductsRepository.watchAll()`,
   `DebtsRepository.watchDebtors()` and `SalesRepository.watchMonthCustomers(month)`, and its
-  `refreshDay()` re-reads today on resume. `Product.isRunningLow` decides who is running low.
+  `refreshDay()` re-reads today on resume. `Product.isRunningLow` decides who is running low,
+  and `runningLow()` beside it in `product.dart` lists them, negatives first.
   Home imports debts, sales and products, and reads the app-scoped `SettingsCubit` for the hero's
   name; nothing imports home. Spec and plan:
   `docs/superpowers/specs/2026-10-09-home-design.md` and the matching plan.
@@ -203,18 +205,37 @@ are built. `flutter analyze` is clean and the suite passes. The app is Android o
   row. `SettingsCubit` is app-scoped like `LocaleCubit`: a lazy singleton started by its
   registration and provided in `OilApp`, so 09, home's hero and the invoice header read one
   stream. New product (05) seeds «حد النقص» from `SettingsRepository.get()` while the field is
-  untouched. Settings imports no other feature. Spec and plan:
+  untouched. Settings imports no other feature: `SettingsView(extraCard:)` is a slot after the
+  preferences card, which the router's settings branch fills with export's card. Spec and plan:
   `docs/superpowers/specs/2026-10-09-settings-design.md` and the matching plan.
+- `lib/features/export/` — 09's «تصدير Excel» card and the five files (12): «المخزون»,
+  «النواقص» and «العملاء» snapshot today; «المبيعات» and «الأرباح» (12's sheets «ملخص يومي»,
+  «الأرباح بالفاتورة» and «المصروفات») cover the current calendar month. `ExportCubit` takes
+  `ExportRepository` (the month's sales with their cost and collections, and its expenses),
+  `ProductsRepository` and `DebtsRepository`, and emits `ready` with plain models; the card's
+  `BlocListener` builds the `.xlsx` with `exportFile` (`view/xlsx/`, always Arabic), shares it and
+  calls `done()`, so `ready` keeps all five buttons disabled until the share returns. Profit is
+  `ExportSale.profit` and `ProfitsExport.days`; the sheet builders only lay rows out. Export
+  imports products, sales and debts; only the router and DI import export. Spec and plan:
+  `docs/superpowers/specs/2026-10-09-excel-export-design.md` and the matching plan.
+- `excel_plus` 2.27.1 (imported `as xl`, only in `xlsx_writer.dart` and tests; `excel` conflicts
+  with `pdf` over `xml`) and `share_plus` 13.3.1 (only in `export_card.dart`) are dependencies.
+  share_plus writes the file through `path_provider`, so tests mock
+  `plugins.flutter.io/path_provider` and `dev.fluttercommunity.plus/share` (`mockShare` in
+  `test/support/export.dart`) and wait for a share with `settleShare`, which alternates real time
+  in `tester.runAsync` with `pump`: the card's listener runs in the fake zone, the file write in
+  the real one.
 - Cairo is vendored at `assets/fonts/` in four weights (400/500/600/700) and declared per weight
   in `pubspec.yaml`. `google_fonts` is deliberately not a dependency.
 
 **Not built yet:** `core/network/` — so `ApiClient` and `ApiConstants` are still names the docs
-use that the code has not defined. The Excel export (09's «تصدير Excel» card and 12) is next,
-then backup, which brings 09's backup card and home's backup pill (`BackupStatusChip`). Thermal
-printing stays deferred. Picking which invoice a payment goes to («اختيار فاتورة معينة») and
-voiding or editing a payment wait for a frame (debts spec D10). Issue #3 built the kit and the
-shell, issue #6 the database and Products, issue #12 Sales, issue #14 the invoice, issue #16
-Debts, issue #18 Home and issue #20 Settings.
+use that the code has not defined. Backup is next: it brings 09's backup card and home's backup
+pill (`BackupStatusChip`). The export has no period picker, so a month exports only while it is
+current (export spec D5). Thermal printing stays deferred. Picking which invoice a payment goes
+to («اختيار فاتورة معينة») and voiding or editing a payment wait for a frame (debts spec D10).
+Issue #3 built the kit and the shell, issue #6 the database and Products, issue #12 Sales, issue
+#14 the invoice, issue #16 Debts, issue #18 Home, issue #20 Settings and issue #22 the Excel
+export.
 
 No screen restocks, recounts or edits a product, because no frame draws one, so stock only goes
 down. That gap is with the design owner.

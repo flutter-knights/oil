@@ -226,5 +226,19 @@
   "shopPhone": "Phone",
   "shopAddress": "Address",
   "save": "Save",
-  "shopSaved": "Shop details saved"
+  "shopSaved": "Shop details saved",
+  "exportTitle": "Export to Excel",
+  "exportStock": "Stock",
+  "exportShortages": "Shortages",
+  "exportProfits": "Profits",
+  "exportDaily": "Daily summary",
+  "exportProfitByInvoice": "Profit by invoice",
+  "exportExpenses": "Expenses",
+  "exportSalesProfit": "Sales profit",
+  "exportNet": "Net",
+  "exportTime": "Time",
+  "exportInvoice": "Invoice",
+  "exportSaleType": "Type",
+  "exportSealed": "Sealed",
+  "exportUnitPrice": "Jerrycan/bottle price"
 }
