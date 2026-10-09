@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/di/dependency_injection.dart';
 import '../../features/debts/view/debts_view.dart';
+import '../../features/debts/view_model/debts_cubit.dart';
 import '../../features/home/view/home_view.dart';
 import '../../features/products/view/new_product_view.dart';
 import '../../features/products/view/products_view.dart';
@@ -92,7 +93,14 @@ abstract final class AppRouter {
               child: const ProductsView(),
             ),
           ),
-          _branch('debts', AppRoutes.debtsPath, const DebtsView()),
+          _branch(
+            'debts',
+            AppRoutes.debtsPath,
+            BlocProvider(
+              create: (_) => sl<DebtsCubit>()..watch(),
+              child: const DebtsView(),
+            ),
+          ),
           _branch('settings', AppRoutes.settingsPath, const SettingsView()),
         ],
       ),

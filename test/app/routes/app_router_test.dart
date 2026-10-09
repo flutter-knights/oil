@@ -147,6 +147,35 @@ void main() {
     expect(find.byType(NewSaleView), findsOneWidget);
   });
 
+  testWidgets('the debts tab reads the database and follows a deferred sale', (
+    tester,
+  ) async {
+    await pumpRouter(tester);
+
+    await tester.tap(navLabel('المديونيات'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مفيش ديون'), findsOneWidget);
+
+    final products = sl<ProductsLocalDataSource>();
+    await products.add(sampleDraft());
+    final product = (await products.getAll()).single;
+    await sl<SalesLocalDataSource>().add(
+      sampleSaleDraft(
+        customerName: 'كريم',
+        isDebt: true,
+        plate: 'ن ص ق 7310',
+        lines: [sampleLine(product: product, qty: 1)],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('كريم'), findsOneWidget);
+    expect(find.text('بدون تليفون'), findsOneWidget);
+    expect(find.text('فاتورة واحدة'), findsOneWidget);
+    expect(find.text('950'), findsNWidgets(2));
+  });
+
   void stubPrinting() {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
