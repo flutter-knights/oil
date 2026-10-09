@@ -82,6 +82,23 @@ void main() {
     },
   );
 
+  test('getStatements returns every statement or a failure', () async {
+    final statements = [sampleStatement()];
+    when(() => source.getStatements()).thenAnswer((_) async => statements);
+
+    expect(
+      await repository.getStatements(),
+      Right<Failure, List<Statement>>(statements),
+    );
+
+    when(() => source.getStatements()).thenThrow(_sqlite);
+
+    expect(
+      await repository.getStatements(),
+      _failed<List<Statement>, DatabaseFailure>(),
+    );
+  });
+
   test('addCollection returns the closed ids or a failure', () async {
     const amount = Money.pounds(1000);
     final closed = [1042];

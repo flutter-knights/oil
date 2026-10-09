@@ -14,6 +14,9 @@ class DebtsRepository {
   Stream<Either<Failure, List<Statement>>> watchDebtors() =>
       guardStream(local.watchDebtors);
 
+  Future<Either<Failure, List<Statement>>> getStatements() =>
+      guard(local.getStatements);
+
   Stream<Either<Failure, Statement>> watchStatement(int customerId) =>
       guardStream(() => local.watchStatement(customerId));
 

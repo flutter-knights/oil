@@ -44,7 +44,7 @@ class HomeCubit extends Cubit<HomeState> {
     _productsSubscription = productsRepository.watchAll().listen((result) {
       if (isClosed) return;
       result.fold(_fail, (products) {
-        _lowStock = _runningLow(products);
+        _lowStock = runningLow(products);
         _emitLoaded();
       });
     });
@@ -119,13 +119,6 @@ class HomeCubit extends Cubit<HomeState> {
       ),
     );
   }
-
-  List<Product> _runningLow(List<Product> products) => [
-    for (final product in products)
-      if (product.isRunningLow && product.isNegative) product,
-    for (final product in products)
-      if (product.isRunningLow && !product.isNegative) product,
-  ];
 
   DateTime _today() => _dateOf(now());
 
