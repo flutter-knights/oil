@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -179,5 +181,62 @@ void main() {
 
   test('a payment source outside sale and collection is rejected', () async {
     await expectLater(payment(await customer(), source: 'gift'), _rejected);
+  });
+
+  test('a fresh database holds the shop settings row', () async {
+    final row = await db.select(db.settings).getSingle();
+
+    expect(row.id, 1);
+    expect(row.shopName, 'محل الجنزوري للزيوت');
+    expect(row.shopPhone, isNull);
+    expect(row.shopAddress, isNull);
+    expect(row.defaultMinSealed, 3);
+  });
+
+  test('a second settings row is rejected', () async {
+    await expectLater(
+      db
+          .into(db.settings)
+          .insert(
+            SettingsCompanion.insert(
+              id: const Value(2),
+              shopName: 'زيوت التحرير',
+            ),
+          ),
+      _rejected,
+    );
+  });
+
+  test('a settings row with no id is rejected', () async {
+    await expectLater(
+      db
+          .into(db.settings)
+          .insert(SettingsCompanion.insert(shopName: 'زيوت التحرير')),
+      _rejected,
+    );
+  });
+
+  test('onCreate running again keeps the one settings row', () async {
+    await db.close();
+    final dir = await Directory.systemTemp.createTemp('oil_db');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/oil.sqlite');
+    db = AppDatabase(NativeDatabase(file));
+    await db.customStatement('PRAGMA user_version = 0');
+    await db.close();
+
+    db = AppDatabase(NativeDatabase(file));
+
+    expect(await db.select(db.settings).get(), hasLength(1));
+    expect(await db.select(db.products).get(), isEmpty);
+  });
+
+  test('a negative default threshold is rejected', () async {
+    await expectLater(
+      db
+          .update(db.settings)
+          .write(const SettingsCompanion(defaultMinSealed: Value(-1))),
+      _rejected,
+    );
   });
 }

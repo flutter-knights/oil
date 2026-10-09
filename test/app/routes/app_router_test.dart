@@ -11,6 +11,8 @@ import 'package:oil/app/widgets/main_nav_scaffold.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/presentation/manager/locale/locale_cubit.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/core/widgets/custom_numeric_input.dart';
+import 'package:oil/core/widgets/custom_text_input.dart';
 import 'package:oil/features/debts/data/debts_local_data_source.dart';
 import 'package:oil/features/debts/view/statement_view.dart';
 import 'package:oil/features/home/view/home_view.dart';
@@ -23,6 +25,7 @@ import 'package:oil/features/sales/view/new_sale_view.dart';
 import 'package:oil/features/sales/view/sales_view.dart';
 import 'package:oil/features/sales/view_model/new_sale_cubit.dart';
 import 'package:oil/features/sales/view_model/new_sale_state.dart';
+import 'package:oil/features/settings/view_model/settings_cubit.dart';
 
 import '../../support/dependencies.dart';
 import '../../support/products.dart';
@@ -40,8 +43,11 @@ void main() {
     final router = AppRouter.create();
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      BlocProvider.value(
-        value: sl<LocaleCubit>(),
+      MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: sl<LocaleCubit>()),
+          BlocProvider.value(value: sl<SettingsCubit>()),
+        ],
         child: testRouterApp(router),
       ),
     );
@@ -206,6 +212,71 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('لسه مفيش منتجات'), findsOneWidget);
+  });
+
+  testWidgets('the settings tab reads the database', (tester) async {
+    await pumpRouter(tester);
+
+    await tester.tap(navLabel('الإعدادات'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('بيانات المحل'), findsOneWidget);
+    expect(find.text('محل الجنزوري للزيوت'), findsOneWidget);
+    expect(find.text('جنيه مصري · ج.م'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+  });
+
+  testWidgets('a step of the default threshold seeds the next new product', (
+    tester,
+  ) async {
+    final router = await pumpRouter(tester);
+
+    await tester.tap(navLabel('الإعدادات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('زوّد'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('4'), findsOneWidget);
+
+    router.push(AppRoutes.newProductPath);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.widgetWithText(CustomNumericInput, 'حد النقص'),
+        matching: find.text('4'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('saving the shop sheet renames home\'s hero', (tester) async {
+    await pumpRouter(tester);
+
+    await tester.tap(navLabel('الإعدادات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('بيانات المحل'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.widgetWithText(CustomTextInput, 'اسم المحل'),
+        matching: find.byType(TextField),
+      ),
+      'زيوت الدقي',
+    );
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('اتحفظت بيانات المحل'), findsOneWidget);
+    expect(find.text('زيوت الدقي'), findsOneWidget);
+    await settleSnackBar(tester);
+
+    await tester.tap(navLabel('الرئيسية'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HomeView), findsOneWidget);
+    expect(find.text('زيوت الدقي'), findsOneWidget);
+    expect(find.text('محل الجنزوري للزيوت'), findsNothing);
   });
 
   testWidgets('the sales tab reads the database', (tester) async {

@@ -116,10 +116,17 @@ isolate into «ى». `pdf` draws an isolated «ى» with Cairo's dotted «ي» g
   already went through it can pass again.
 - With the isolation marks gone, `pdf`'s bidi can reorder mixed Latin and Arabic. Lay a mixed
   label («Mobil Super 5W-30 — 4 لتر») and an amount with «ج.م» out as separate `pw.Text` pieces
-  in a right-to-left `pw.Row`.
+  in a right-to-left `pw.Row`. The header's contact line does so too: the stored phone, a «·»
+  padded like `_lineRow`'s «—», and the stored address are separate pieces, and the phone, which
+  has no Arabic letter, comes first, at the right. Only the address is a `pw.Flexible`: `pdf`'s
+  `Flex` splits the free width evenly between flexible children, so a flexible phone would cut
+  the address to half the line. A long address wraps under itself. The name above the line is
+  the stored one, as typed; `appTitle` prints only while `SettingsCubit` has not loaded.
 - A piece with no Arabic letter takes `textDirection: pw.TextDirection.ltr`; otherwise a Latin
   name that wraps prints its lines in reverse order. It also takes `textAlign: pw.TextAlign.right`,
-  so its wrapped lines align to the cell's start edge like the Arabic ones.
+  so its wrapped lines align to the cell's start edge like the Arabic ones. The shop's name in the
+  header is the one exception: it passes `align: pw.TextAlign.center`, so every line of a name
+  that wraps is centred, Arabic or Latin.
 - `pw.Table` places its columns left to right whatever the page's direction; only `pw.Row` and
   the other `Flex` widgets flip. Build a right-to-left table from rows.
 - The layout is a `pw.MultiPage`. Wrap each line row (with its hairline) and the totals block in

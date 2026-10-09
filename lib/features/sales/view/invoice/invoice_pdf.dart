@@ -7,6 +7,7 @@ import '../../../../core/constants/assets_dir.dart';
 import '../../../../core/utils/app_format.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../settings/model/shop_settings.dart';
 import '../../model/invoice.dart';
 import 'invoice_text.dart';
 import 'pdf_text.dart';
@@ -27,7 +28,11 @@ final _arabic = RegExp('[\u0600-\u06FF]');
 const _numberWidth = 60.0;
 const _cellPadding = pw.EdgeInsets.symmetric(horizontal: 6, vertical: 7);
 
-Future<Uint8List> buildInvoicePdf(Invoice invoice, AppLocalizations ar) async {
+Future<Uint8List> buildInvoicePdf(
+  Invoice invoice,
+  AppLocalizations ar, {
+  required ShopSettings? shop,
+}) async {
   final doc = pw.Document(
     theme: pw.ThemeData.withFont(
       base: await _cairo('Regular'),
@@ -35,6 +40,8 @@ Future<Uint8List> buildInvoicePdf(Invoice invoice, AppLocalizations ar) async {
     ),
   );
   final plate = invoice.plate;
+  final phone = shop?.shopPhone;
+  final address = shop?.shopAddress;
   doc.addPage(
     pw.MultiPage(
       pageFormat: _pageFormat,
@@ -60,7 +67,32 @@ Future<Uint8List> buildInvoicePdf(Invoice invoice, AppLocalizations ar) async {
           ? pw.Center(child: _text(ar.invoiceThanks, size: 9, color: _muted))
           : pw.SizedBox(),
       build: (context) => [
-        pw.Center(child: _text(ar.appTitle, size: 20, bold: true)),
+        pw.Center(
+          child: _text(
+            shop?.shopName ?? ar.appTitle,
+            size: 20,
+            bold: true,
+            align: pw.TextAlign.center,
+          ),
+        ),
+        if (phone != null || address != null)
+          pw.Padding(
+            padding: const pw.EdgeInsets.only(top: 4),
+            child: pw.Row(
+              mainAxisAlignment: pw.MainAxisAlignment.center,
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                if (phone != null) _text(phone, size: 9, color: _muted),
+                if (phone != null && address != null)
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.symmetric(horizontal: 4),
+                    child: _text('·', size: 9, color: _muted),
+                  ),
+                if (address != null)
+                  pw.Flexible(child: _text(address, size: 9, color: _muted)),
+              ],
+            ),
+          ),
         _rule(),
         _pair(
           _field(ar.invoiceNumber, '${invoice.id}'),
@@ -105,12 +137,13 @@ pw.Widget _text(
   double size = 10,
   bool bold = false,
   PdfColor? color,
+  pw.TextAlign? align,
 }) {
   final latin = !_arabic.hasMatch(text);
   return pw.Text(
     pdfText(text),
     textDirection: latin ? pw.TextDirection.ltr : null,
-    textAlign: latin ? pw.TextAlign.right : null,
+    textAlign: align ?? (latin ? pw.TextAlign.right : null),
     style: pw.TextStyle(
       fontSize: size,
       fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,

@@ -49,6 +49,11 @@ final class FooLoaded extends FooState {
   the View. Validation yields a `FieldError` per field; the View shows
   `error.localized(context.l10n)` through `CustomTextInput.errorText`. Other ephemeral UI state
   (expand/collapse, hover) stays in a `StatefulWidget` or `ValueNotifier`.
+- A form Cubit that fills a field after `start()` reads it (`NewProductCubit` seeds «حد النقص»
+  from the default threshold) seeds it only while the user has not touched it: `input` has no
+  key for that field. The View built its controllers before the read landed, so a
+  `BlocListener` on that field writes the seeded text into the controller, as 03's `_syncPhone`
+  and 05's `_syncMinSealed` do.
 - Don't `setState` for data that already lives in a Cubit reachable from the same scope.
 
 ## Choosing between BlocBuilder, BlocSelector, BlocListener, BlocConsumer
@@ -211,6 +216,12 @@ subscribes all three again. Its `refreshDay()`, called on resume, re-emits the s
 cancelling the old one afterwards, and `HomeLoaded` keeps the last count until the new stream
 delivers, so a resume never flashes a spinner. In `HomeError` it moves `today` and subscribes to
 nothing; retry subscribes all three for the new day.
+
+`SettingsCubit` watches the one settings row the same way, and is app-scoped: its registration
+starts it, so 09, home's hero and the invoice share one stream. `SettingsLoaded` carries a write
+status for the threshold stepper, as `ProductsLoaded` does: a step emits `inProgress`, then
+`idle` or `failed` with the failure, and a stream emission keeps the held status. The stream
+redraws the stepper's value; nothing is optimistic.
 
 ## Confirm-then-continue
 

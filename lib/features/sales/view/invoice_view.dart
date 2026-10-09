@@ -16,6 +16,7 @@ import '../../../core/widgets/custom_snackbar.dart';
 import '../../../core/widgets/form_footer.dart';
 import '../../../core/widgets/scrollable_center.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../settings/view_model/settings_cubit.dart';
 import '../view_model/invoice_cubit.dart';
 import '../view_model/invoice_state.dart';
 import 'invoice/invoice_pdf.dart';
@@ -67,6 +68,7 @@ class _InvoiceViewState extends State<InvoiceView> {
           _pdf ??= buildInvoicePdf(
             state.invoice,
             lookupAppLocalizations(const Locale('ar')),
+            shop: context.read<SettingsCubit>().state.settings,
           )..ignore();
         }
         return AppScaffold(

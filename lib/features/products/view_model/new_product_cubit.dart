@@ -6,6 +6,7 @@ import '../../../core/error/field_error.dart';
 import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/search_text.dart';
+import '../../settings/data/settings_repository.dart';
 import '../data/products_repository.dart';
 import '../model/product.dart';
 import '../model/product_draft.dart';
@@ -14,15 +15,31 @@ import 'new_product_state.dart';
 
 class NewProductCubit extends Cubit<NewProductState> {
   final ProductsRepository repository;
+  final SettingsRepository settingsRepository;
   Map<String, Product> _stopped = const {};
   String? _dismissed;
 
-  NewProductCubit({required this.repository}) : super(const NewProductState());
+  NewProductCubit({required this.repository, required this.settingsRepository})
+    : super(const NewProductState());
 
   Future<void> start() async {
-    final result = await repository.getAll();
+    final (settings, loaded) = await (
+      settingsRepository.get(),
+      repository.getAll(),
+    ).wait;
     if (isClosed) return;
-    result.fold((_) {}, (products) {
+    settings.fold((_) {}, (shop) {
+      if (state.input.containsKey(ProductField.minSealed)) return;
+      emit(
+        state.copyWith(
+          input: {
+            ...state.input,
+            ProductField.minSealed: '${shop.defaultMinSealed}',
+          },
+        ),
+      );
+    });
+    loaded.fold((_) {}, (products) {
       _stopped = {
         for (final product in products)
           if (product.isStopped) _identity(product): product,

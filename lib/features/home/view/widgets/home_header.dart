@@ -9,9 +9,10 @@ import '../../../../core/constants/locale_info.dart';
 import '../../../../core/utils/app_format.dart';
 
 class HomeHeader extends StatelessWidget {
+  final String shopName;
   final DateTime today;
 
-  const HomeHeader({super.key, required this.today});
+  const HomeHeader({super.key, required this.shopName, required this.today});
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +49,7 @@ class HomeHeader extends StatelessWidget {
                   },
                   header: true,
                   child: Text(
-                    context.l10n.appTitle,
+                    shopName,
                     style: TS.bold20.copyWith(color: scheme.onPrimary),
                   ),
                 ),

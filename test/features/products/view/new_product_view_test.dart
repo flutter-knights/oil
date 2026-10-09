@@ -7,12 +7,15 @@ import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/features/products/view/new_product_view.dart';
 import 'package:oil/features/products/view_model/new_product_cubit.dart';
+import 'package:oil/features/products/view_model/new_product_state.dart';
 
 import '../../../support/products.dart';
 import '../../../support/pump_app.dart';
+import '../../../support/settings.dart';
 
 void main() {
   late MockProductsRepository repository;
+  late MockSettingsRepository settingsRepository;
 
   setUpAll(() async {
     await loadAppFonts();
@@ -25,6 +28,10 @@ void main() {
       (_) async =>
           Right([sampleProduct(id: 7, stoppedAt: DateTime(2026, 9, 10))]),
     );
+    settingsRepository = MockSettingsRepository();
+    when(
+      () => settingsRepository.get(),
+    ).thenAnswer((_) async => Right(sampleSettings(defaultMinSealed: 5)));
   });
 
   Future<GoRouter> pump(
@@ -38,7 +45,10 @@ void main() {
         GoRoute(
           path: '/new',
           builder: (context, state) => BlocProvider(
-            create: (_) => NewProductCubit(repository: repository)..start(),
+            create: (_) => NewProductCubit(
+              repository: repository,
+              settingsRepository: settingsRepository,
+            )..start(),
             child: const NewProductView(),
           ),
         ),
@@ -53,16 +63,15 @@ void main() {
     return router;
   }
 
+  Finder field(String label) => find.descendant(
+    of: find
+        .ancestor(of: find.text(label), matching: find.byType(Column))
+        .first,
+    matching: find.byType(TextField),
+  );
+
   Future<void> type(WidgetTester tester, String label, String text) =>
-      tester.enterText(
-        find.descendant(
-          of: find
-              .ancestor(of: find.text(label), matching: find.byType(Column))
-              .first,
-          matching: find.byType(TextField),
-        ),
-        text,
-      );
+      tester.enterText(field(label), text);
 
   testWidgets('an empty save marks the required fields', (tester) async {
     await pump(tester);
@@ -71,6 +80,27 @@ void main() {
     await tester.pump();
 
     expect(find.text('مطلوب'), findsNWidgets(7));
+  });
+
+  testWidgets('«حد النقص» opens on the default, and typing replaces it', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    final controller = tester.widget<TextField>(field('حد النقص')).controller!;
+    expect(controller.text, '5');
+    expect(controller.selection.baseOffset, 1);
+
+    await type(tester, 'حد النقص', '12');
+
+    expect(
+      tester
+          .element(find.byType(NewProductView))
+          .read<NewProductCubit>()
+          .state
+          .input[ProductField.minSealed],
+      '12',
+    );
   });
 
   testWidgets('sealed-only hides the litre price and loose litres', (

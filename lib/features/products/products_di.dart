@@ -8,5 +8,7 @@ void initProducts() {
   sl.registerLazySingleton(() => ProductsLocalDataSource(db: sl()));
   sl.registerLazySingleton(() => ProductsRepository(local: sl()));
   sl.registerFactory(() => ProductsCubit(repository: sl()));
-  sl.registerFactory(() => NewProductCubit(repository: sl()));
+  sl.registerFactory(
+    () => NewProductCubit(repository: sl(), settingsRepository: sl()),
+  );
 }

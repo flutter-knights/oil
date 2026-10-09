@@ -5,6 +5,7 @@ import '../../features/debts/debts_di.dart';
 import '../../features/home/home_di.dart';
 import '../../features/products/products_di.dart';
 import '../../features/sales/sales_di.dart';
+import '../../features/settings/settings_di.dart';
 import '../database/app_database.dart';
 import '../presentation/manager/locale/locale_cubit.dart';
 
@@ -20,6 +21,7 @@ Future<void> initializeDependencies({AppDatabase? database}) async {
     sl.registerSingleton(database, dispose: (db) => db.close());
   }
 
+  initSettings();
   initProducts();
   initSales();
   initDebts();

@@ -6,10 +6,12 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/sales/model/invoice.dart';
 import 'package:oil/features/sales/view/invoice/invoice_pdf.dart';
+import 'package:oil/features/settings/model/shop_settings.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
 
 import '../../../../support/pdf.dart';
 import '../../../../support/sales.dart';
+import '../../../../support/settings.dart';
 
 const _a5 = '/MediaBox[0 0 419.52756 595.27559]';
 const _green700 = '0.08235 0.50196 0.23922 rg';
@@ -28,9 +30,10 @@ void main() {
   });
 
   Future<({List<String> pages, List<String> streams, String drawing})> render(
-    Invoice invoice,
-  ) async {
-    final pdf = await buildInvoicePdf(invoice, ar);
+    Invoice invoice, {
+    ShopSettings? shop,
+  }) async {
+    final pdf = await buildInvoicePdf(invoice, ar, shop: shop);
     final text = latin1.decode(pdf);
     expect(text, startsWith('%PDF-'));
     final streams = pdfStreams(pdf);
@@ -43,6 +46,77 @@ void main() {
       drawing: streams.join('\n'),
     );
   }
+
+  test('the header prints the shop and only the contact it has', () async {
+    final both = await render(sampleInvoice(), shop: sampleSettings());
+    final phone = await render(
+      sampleInvoice(),
+      shop: sampleSettings(shopAddress: null),
+    );
+    final address = await render(
+      sampleInvoice(),
+      shop: sampleSettings(shopPhone: null),
+    );
+    final neither = await render(
+      sampleInvoice(),
+      shop: sampleSettings(shopPhone: null, shopAddress: null),
+    );
+    final fallback = await render(sampleInvoice());
+    int texts(String drawing) => RegExp(r'\bBT\b').allMatches(drawing).length;
+
+    for (final pdf in [both, phone, address, neither, fallback]) {
+      expect(pdf.pages, [_a5]);
+    }
+    expect(texts(phone.drawing), greaterThan(texts(neither.drawing)));
+    expect(texts(address.drawing), greaterThan(texts(neither.drawing)));
+    expect(
+      texts(both.drawing),
+      texts(phone.drawing) +
+          texts(address.drawing) -
+          texts(neither.drawing) +
+          1,
+    );
+    expect(neither.drawing, isNot(fallback.drawing));
+  });
+
+  test('a shop with neither contact draws only its name', () async {
+    final neither = await render(
+      sampleInvoice(),
+      shop: sampleSettings(
+        shopName: ar.appTitle,
+        shopPhone: null,
+        shopAddress: null,
+      ),
+    );
+    final fallback = await render(sampleInvoice());
+
+    expect(neither.drawing, fallback.drawing);
+  });
+
+  test('a shop name that wraps centres every line', () async {
+    double middle(List<double> xs) {
+      final sorted = [...xs]..sort();
+      return (sorted.first + sorted.last) / 2;
+    }
+
+    for (final word in ['زيت', 'Oil']) {
+      final pdf = await render(
+        sampleInvoice(),
+        shop: sampleSettings(shopName: List.filled(14, word).join(' ')),
+      );
+      final lines = <String, List<double>>{};
+      for (final drawn in RegExp(
+        r' 20 Tf 0 Tc (\S+) (\S+) Td',
+      ).allMatches(pdf.drawing)) {
+        lines.putIfAbsent(drawn[2]!, () => []).add(double.parse(drawn[1]!));
+      }
+
+      expect(lines, hasLength(2), reason: word);
+      final [first, second] = lines.values.toList();
+      expect(first.length, isNot(second.length), reason: word);
+      expect(middle(second), closeTo(middle(first), 0.01), reason: word);
+    }
+  });
 
   test('a cash invoice is one A5 page that draws only the total', () async {
     final pdf = await render(

@@ -20,10 +20,13 @@ import 'package:oil/features/home/view_model/home_state.dart';
 import 'package:oil/features/products/data/products_repository.dart';
 import 'package:oil/features/products/model/product.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
+import 'package:oil/features/settings/view_model/settings_cubit.dart';
+import 'package:oil/features/settings/view_model/settings_state.dart';
 
 import '../../../support/debts.dart';
 import '../../../support/products.dart';
 import '../../../support/pump_app.dart';
+import '../../../support/settings.dart';
 
 class _FakeHomeCubit extends Cubit<HomeState> implements HomeCubit {
   _FakeHomeCubit(super.initialState);
@@ -98,17 +101,30 @@ void main() {
     await initializeDateFormatting();
   });
 
+  late FakeSettingsCubit settingsCubit;
+
   Future<_FakeHomeCubit> pump(
     WidgetTester tester,
     HomeState state, {
+    SettingsState? settings,
     Locale locale = AppLocales.arabic,
     double textScale = 1,
   }) async {
     final cubit = _FakeHomeCubit(state);
     addTearDown(cubit.close);
+    settingsCubit = FakeSettingsCubit(
+      settings ?? SettingsLoaded(settings: sampleSettings()),
+    );
+    addTearDown(settingsCubit.close);
     await tester.pumpWidget(
       testApp(
-        BlocProvider<HomeCubit>.value(value: cubit, child: const HomeView()),
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<SettingsCubit>.value(value: settingsCubit),
+            BlocProvider<HomeCubit>.value(value: cubit),
+          ],
+          child: const HomeView(),
+        ),
         framed: false,
         locale: locale,
         textScale: textScale,
@@ -120,7 +136,7 @@ void main() {
   testWidgets('loading shows the hero over a spinner', (tester) async {
     await pump(tester, HomeLoading(today: sampleToday));
 
-    expect(find.text('محل الجنزوري للزيوت'), findsOneWidget);
+    expect(find.text('زيوت التحرير'), findsOneWidget);
     expect(find.text('الجمعة 25 سبتمبر 2026'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.byType(MetricTile), findsNothing);
@@ -134,7 +150,7 @@ void main() {
       HomeError(today: sampleToday, failure: const DatabaseFailure('x')),
     );
 
-    expect(find.text('محل الجنزوري للزيوت'), findsOneWidget);
+    expect(find.text('زيوت التحرير'), findsOneWidget);
     expect(find.text('الجمعة 25 سبتمبر 2026'), findsOneWidget);
     expect(find.text('حصلت مشكلة في بيانات المحل، حاول تاني'), findsOneWidget);
 
@@ -147,7 +163,7 @@ void main() {
   ) async {
     await pump(tester, _loaded());
 
-    expect(find.text('محل الجنزوري للزيوت'), findsOneWidget);
+    expect(find.text('زيوت التحرير'), findsOneWidget);
     expect(find.text('الجمعة 25 سبتمبر 2026'), findsOneWidget);
     expect(find.text('الديون المستحقة'), findsOneWidget);
     expect(find.bySemanticsLabel('14,490 جنيه'), findsOneWidget);
@@ -174,13 +190,65 @@ void main() {
     final inset = 141 / tester.view.devicePixelRatio;
     expect(tester.getTopLeft(find.byType(HomeHeader)).dy, 0);
     expect(
-      tester.getTopLeft(find.text('محل الجنزوري للزيوت')).dy,
+      tester.getTopLeft(find.text('زيوت التحرير')).dy,
       inset + AppSpacing.s16,
     );
     expect(
       tester.getTopLeft(find.byType(MetricTile).first).dy,
       tester.getBottomLeft(find.byType(HomeHeader)).dy + AppSpacing.s12,
     );
+  });
+
+  testWidgets(
+    'the hero shows appTitle until settings load, then the stored name',
+    (tester) async {
+      await pump(tester, _loaded(), settings: const SettingsLoading());
+
+      expect(find.text('محل الجنزوري للزيوت'), findsOneWidget);
+      expect(find.text('زيوت التحرير'), findsNothing);
+
+      settingsCubit.push(SettingsLoaded(settings: sampleSettings()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('زيوت التحرير'), findsOneWidget);
+      expect(find.text('محل الجنزوري للزيوت'), findsNothing);
+    },
+  );
+
+  testWidgets('a settings error keeps appTitle on the hero', (tester) async {
+    await pump(
+      tester,
+      _loaded(),
+      settings: const SettingsError(failure: DatabaseFailure('x')),
+    );
+
+    expect(find.text('محل الجنزوري للزيوت'), findsOneWidget);
+  });
+
+  testWidgets('a rename redraws the hero alone, and a new threshold nothing', (
+    tester,
+  ) async {
+    await pump(tester, _loaded());
+    final tile = tester.widget(find.byType(MetricTile).first);
+
+    settingsCubit.push(
+      SettingsLoaded(settings: sampleSettings(shopName: 'زيوت الدقي')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('زيوت الدقي'), findsOneWidget);
+    expect(find.text('زيوت التحرير'), findsNothing);
+    expect(tester.widget(find.byType(MetricTile).first), same(tile));
+
+    final header = tester.widget(find.byType(HomeHeader));
+    settingsCubit.push(
+      SettingsLoaded(
+        settings: sampleSettings(shopName: 'زيوت الدقي', defaultMinSealed: 5),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.widget(find.byType(HomeHeader)), same(header));
   });
 
   testWidgets('no debtor reads «مفيش ديون» without the danger tone', (
@@ -236,12 +304,19 @@ void main() {
   testWidgets('«عرض الكل» switches to the products tab', (tester) async {
     final cubit = _FakeHomeCubit(_loaded());
     addTearDown(cubit.close);
+    final settings = FakeSettingsCubit(
+      SettingsLoaded(settings: sampleSettings()),
+    );
+    addTearDown(settings.close);
     final router = GoRouter(
       routes: [
         GoRoute(
           path: '/',
-          builder: (context, state) => BlocProvider<HomeCubit>.value(
-            value: cubit,
+          builder: (context, state) => MultiBlocProvider(
+            providers: [
+              BlocProvider<SettingsCubit>.value(value: settings),
+              BlocProvider<HomeCubit>.value(value: cubit),
+            ],
             child: const HomeView(),
           ),
         ),

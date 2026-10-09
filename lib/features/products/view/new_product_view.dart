@@ -7,6 +7,7 @@ import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_tone.dart';
 import '../../../core/constants/locale_info.dart';
 import '../../../core/presentation/utils/enum_localization.dart';
+import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/widgets/app_autocomplete_field.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/callout_panel.dart';
@@ -61,28 +62,38 @@ class _NewProductViewState extends State<NewProductView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final cubit = context.read<NewProductCubit>();
-    return BlocListener<NewProductCubit, NewProductState>(
-      listenWhen: (previous, current) => previous.status != current.status,
-      listener: (context, state) {
-        switch (state.status) {
-          case NewProductStatus.saved:
-            CustomSnackBar.showSuccess(context, message: l10n.productSaved);
-            context.pop();
-          case NewProductStatus.reactivated:
-            CustomSnackBar.showSuccess(
-              context,
-              message: l10n.productReactivated,
-            );
-            context.pop();
-          case NewProductStatus.failed:
-            CustomSnackBar.showError(
-              context,
-              message: state.failure?.localized(l10n) ?? l10n.genericError,
-            );
-          case NewProductStatus.editing || NewProductStatus.inProgress:
-            break;
-        }
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<NewProductCubit, NewProductState>(
+          listenWhen: (previous, current) => previous.status != current.status,
+          listener: (context, state) {
+            switch (state.status) {
+              case NewProductStatus.saved:
+                CustomSnackBar.showSuccess(context, message: l10n.productSaved);
+                context.pop();
+              case NewProductStatus.reactivated:
+                CustomSnackBar.showSuccess(
+                  context,
+                  message: l10n.productReactivated,
+                );
+                context.pop();
+              case NewProductStatus.failed:
+                CustomSnackBar.showError(
+                  context,
+                  message: state.failure?.localized(l10n) ?? l10n.genericError,
+                );
+              case NewProductStatus.editing || NewProductStatus.inProgress:
+                break;
+            }
+          },
+        ),
+        BlocListener<NewProductCubit, NewProductState>(
+          listenWhen: (previous, current) =>
+              previous.input[ProductField.minSealed] !=
+              current.input[ProductField.minSealed],
+          listener: _syncMinSealed,
+        ),
+      ],
       child: AppScaffold(
         title: l10n.newProduct,
         body: BlocBuilder<NewProductCubit, NewProductState>(
@@ -133,6 +144,18 @@ class _NewProductViewState extends State<NewProductView> {
           ),
         ),
       ),
+    );
+  }
+
+  void _syncMinSealed(BuildContext context, NewProductState state) {
+    final text = DigitsInputFormatter.grouped(
+      state.input[ProductField.minSealed] ?? '',
+    );
+    final controller = _controllers[ProductField.minSealed]!;
+    if (controller.text == text) return;
+    controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
     );
   }
 

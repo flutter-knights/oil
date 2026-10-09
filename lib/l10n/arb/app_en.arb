@@ -214,5 +214,17 @@
   "viewAll": "View all",
   "lowStockNegative": "Negative",
   "lowStockMin": "Min {threshold}",
-  "lowStockFooter": "Counted in sealed containers · “Negative” = recount"
+  "lowStockFooter": "Counted in sealed containers · “Negative” = recount",
+  "settingsShop": "Shop details",
+  "settingsShopSubtitle": "{name} · {phone}",
+  "settingsOnInvoice": "On invoices",
+  "settingsCurrency": "Currency",
+  "settingsCurrencyValue": "Egyptian pound · EGP",
+  "settingsMinSealed": "Default low-stock threshold",
+  "settingsMinSealedHint": "For new products · sealed containers",
+  "shopName": "Shop name",
+  "shopPhone": "Phone",
+  "shopAddress": "Address",
+  "save": "Save",
+  "shopSaved": "Shop details saved"
 }

@@ -16,29 +16,32 @@ void main() {
     await initializeDateFormatting();
   });
 
-  Future<void> pump(WidgetTester tester, {Locale locale = AppLocales.arabic}) =>
-      tester.pumpWidget(
-        testApp(
-          Scaffold(
-            body: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [HomeHeader(today: sampleToday)],
-            ),
-          ),
-          framed: false,
-          locale: locale,
+  Future<void> pump(
+    WidgetTester tester, {
+    String shopName = 'زيوت التحرير',
+    Locale locale = AppLocales.arabic,
+  }) => tester.pumpWidget(
+    testApp(
+      Scaffold(
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [HomeHeader(shopName: shopName, today: sampleToday)],
         ),
-      );
+      ),
+      framed: false,
+      locale: locale,
+    ),
+  );
 
   for (final (locale, name, date) in [
-    (AppLocales.arabic, 'محل الجنزوري للزيوت', 'الجمعة 25 سبتمبر 2026'),
-    (AppLocales.english, 'El Ganzory Oil Shop', 'Friday 25 September 2026'),
+    (AppLocales.arabic, 'Tahrir Oils', 'الجمعة 25 سبتمبر 2026'),
+    (AppLocales.english, 'زيوت التحرير', 'Friday 25 September 2026'),
   ]) {
     testWidgets(
-      'the shop name heads today\'s date, white on blue, ${locale.languageCode}',
+      'the given name heads today\'s date as typed, white on blue, ${locale.languageCode}',
       (tester) async {
         final handle = tester.ensureSemantics();
-        await pump(tester, locale: locale);
+        await pump(tester, shopName: name, locale: locale);
 
         expect(
           tester.getSemantics(find.text(name)),
@@ -99,7 +102,7 @@ void main() {
     final inset = 141 / tester.view.devicePixelRatio;
     expect(tester.getTopLeft(find.byType(HomeHeader)).dy, 0);
     expect(
-      tester.getTopLeft(find.text('محل الجنزوري للزيوت')).dy,
+      tester.getTopLeft(find.text('زيوت التحرير')).dy,
       inset + AppSpacing.s16,
     );
   });
@@ -110,12 +113,12 @@ void main() {
     tester.view.padding = const FakeViewPadding(left: 141);
     tester.view.viewPadding = const FakeViewPadding(left: 141);
     addTearDown(tester.view.reset);
-    await pump(tester, locale: AppLocales.english);
+    await pump(tester, shopName: 'Tahrir Oils', locale: AppLocales.english);
 
     final inset = 141 / tester.view.devicePixelRatio;
     expect(tester.getTopLeft(find.byType(HomeHeader)).dx, 0);
     expect(
-      tester.getTopLeft(find.text('El Ganzory Oil Shop')).dx,
+      tester.getTopLeft(find.text('Tahrir Oils')).dx,
       inset + AppSpacing.s16,
     );
   });
