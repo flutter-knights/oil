@@ -1,0 +1,64 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/debts/model/allocation.dart';
+
+import '../../../support/debts.dart';
+
+void main() {
+  test('an invoice owes its total less what was paid', () {
+    expect(sampleDebtInvoice().remaining, const Money.pounds(300));
+    expect(
+      sampleDebtInvoice(paid: const Money.pounds(500)).remaining,
+      Money.zero,
+    );
+  });
+
+  test('a statement owes what its open invoices still owe', () {
+    final paidOff = sampleDebtInvoice(id: 1001, paid: const Money.pounds(500));
+
+    expect(sampleStatement().remaining, const Money.pounds(1300));
+    expect(
+      sampleStatement(paidOff: [paidOff]).remaining,
+      const Money.pounds(1300),
+    );
+    expect(
+      sampleStatement(open: const [], paidOff: [paidOff]).remaining,
+      Money.zero,
+    );
+  });
+
+  test('the last payment is the first in the list, newest first', () {
+    final collection = samplePayment(
+      id: 9,
+      createdAt: DateTime(2026, 9, 25, 9),
+      amount: const Money.pounds(1000),
+      allocations: const [
+        Allocation(saleId: 1042, amount: Money.pounds(300)),
+        Allocation(saleId: 1057, amount: Money.pounds(700)),
+      ],
+    );
+
+    expect(sampleStatement(payments: const []).lastPaymentAt, isNull);
+    expect(sampleStatement().lastPaymentAt, DateTime(2026, 9, 15, 11));
+    expect(
+      sampleStatement(payments: [collection, samplePayment()]).lastPaymentAt,
+      DateTime(2026, 9, 25, 9),
+    );
+  });
+
+  test('every model compares by value', () {
+    expect(sampleStatement(), sampleStatement());
+    expect(sampleDebtInvoice(), isNot(sampleStatement().open.first));
+    expect(
+      samplePayment(),
+      isNot(
+        samplePayment(
+          allocations: const [
+            Allocation(saleId: 1057, amount: Money.pounds(200)),
+          ],
+        ),
+      ),
+    );
+    expect(sampleStatement(payments: const []), isNot(sampleStatement()));
+  });
+}
