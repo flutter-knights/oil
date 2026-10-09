@@ -1,7 +1,9 @@
-import 'dart:typed_data';
+import 'dart:io';
 
 import 'package:excel_plus/excel_plus.dart' as xl;
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/debts/data/debts_repository.dart';
@@ -63,3 +65,40 @@ class FakeExportCubit extends Cubit<ExportState> implements ExportCubit {
 }
 
 xl.Excel decodeXlsx(Uint8List bytes) => xl.Excel.decodeBytes(bytes);
+
+const _pathProvider = MethodChannel('plugins.flutter.io/path_provider');
+const _share = MethodChannel('dev.fluttercommunity.plus/share');
+
+List<MethodCall> mockShare({PlatformException? error}) {
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  final temp = Directory.systemTemp.createTempSync();
+  final calls = <MethodCall>[];
+  messenger
+    ..setMockMethodCallHandler(
+      _pathProvider,
+      (call) async => call.method == 'getTemporaryDirectory' ? temp.path : null,
+    )
+    ..setMockMethodCallHandler(_share, (call) async {
+      calls.add(call);
+      if (error != null) throw error;
+      return null;
+    });
+  addTearDown(() {
+    messenger
+      ..setMockMethodCallHandler(_pathProvider, null)
+      ..setMockMethodCallHandler(_share, null);
+    temp.deleteSync(recursive: true);
+  });
+  return calls;
+}
+
+Future<void> settleShare(WidgetTester tester, List<MethodCall> calls) async {
+  for (var round = 0; round < 100 && calls.isEmpty; round++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump();
+  }
+  await tester.pump();
+}
