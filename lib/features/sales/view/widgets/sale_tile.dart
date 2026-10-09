@@ -26,7 +26,11 @@ class SaleTile extends StatelessWidget {
       title: sale.customerName,
       badge: CustomBadge(
         text: sale.badgeLabel(l10n),
-        tone: sale.badge == SaleBadge.cash ? AppTone.info : AppTone.warning,
+        tone: switch (sale.badge) {
+          SaleBadge.cash => AppTone.info,
+          SaleBadge.debt || SaleBadge.partial => AppTone.warning,
+          SaleBadge.paidOff => AppTone.success,
+        },
       ),
       subtitle: sale.subtitle(l10n, context.locale),
       meta: Column(

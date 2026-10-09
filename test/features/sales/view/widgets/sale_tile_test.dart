@@ -3,8 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:oil/app/theme/app_colors.dart';
 import 'package:oil/app/theme/app_icons.dart';
+import 'package:oil/app/theme/app_tone.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/core/widgets/custom_badge.dart';
 import 'package:oil/features/sales/model/sale_summary.dart';
 import 'package:oil/features/sales/view/widgets/sale_tile.dart';
 
@@ -76,6 +78,27 @@ void main() {
     expect(find.textContaining('مدفوع'), findsNothing);
     expect(find.text('صنف واحد'), findsOneWidget);
     expect(find.text('950 ج.م'), findsOneWidget);
+  });
+
+  testWidgets('a paid-off invoice has a green «خالصة» badge and no paid line', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      tile(
+        sampleSummary(
+          isDebt: true,
+          plate: 'ن ص ق 7310',
+          paid: const Money.pounds(3090),
+        ),
+      ),
+    );
+
+    final badge = tester.widget<CustomBadge>(find.byType(CustomBadge));
+    expect((badge.text, badge.tone), ('خالصة', AppTone.success));
+    expect(colorOf(tester, 'خالصة'), AppColors.grey950);
+    expect(find.textContaining('مدفوع'), findsNothing);
+    expect(find.text('صنفين'), findsOneWidget);
+    expect(find.text('3,090 ج.م'), findsOneWidget);
   });
 
   testWidgets('a tap opens the invoice, as one button with no chevron', (

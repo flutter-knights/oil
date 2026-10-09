@@ -31,18 +31,25 @@ void main() {
     paid: const Money.pounds(1000),
   );
 
+  final paidOff = sampleSummary(
+    isDebt: true,
+    plate: 'ن ص ق 7310',
+    paid: const Money.pounds(3090),
+  );
+  final sales = [cash, debt, partial, paidOff];
+
   test('the badge follows how the invoice was paid', () {
     expect(
-      [cash.badge, debt.badge, partial.badge],
-      [SaleBadge.cash, SaleBadge.debt, SaleBadge.partial],
+      [for (final sale in sales) sale.badge],
+      [SaleBadge.cash, SaleBadge.debt, SaleBadge.partial, SaleBadge.paidOff],
     );
     expect(
-      [cash.badgeLabel(ar), debt.badgeLabel(ar), partial.badgeLabel(ar)],
-      ['كاش', 'آجل', 'آجل جزئي'],
+      [for (final sale in sales) sale.badgeLabel(ar)],
+      ['كاش', 'آجل', 'آجل جزئي', 'خالصة'],
     );
     expect(
-      [cash.badgeLabel(en), debt.badgeLabel(en), partial.badgeLabel(en)],
-      ['Cash', 'Deferred', 'Part paid'],
+      [for (final sale in sales) sale.badgeLabel(en)],
+      ['Cash', 'Deferred', 'Part paid', 'Paid off'],
     );
   });
 
@@ -62,6 +69,7 @@ void main() {
     expect(partial.paidLine(en), 'Paid 1,000 · 2,090 left');
     expect(cash.paidLine(ar), isNull);
     expect(debt.paidLine(ar), isNull);
+    expect(paidOff.paidLine(ar), isNull);
   });
 
   test('the line count takes the Arabic plural forms', () {

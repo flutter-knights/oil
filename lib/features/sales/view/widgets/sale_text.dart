@@ -6,18 +6,20 @@ import '../../model/sale_line.dart';
 import '../../model/sale_summary.dart';
 import '../../model/stock.dart';
 
-enum SaleBadge { cash, debt, partial }
+enum SaleBadge { cash, debt, partial, paidOff }
 
 extension SaleSummaryText on SaleSummary {
   SaleBadge get badge {
     if (!isDebt) return SaleBadge.cash;
-    return paid.isZero ? SaleBadge.debt : SaleBadge.partial;
+    if (paid.isZero) return SaleBadge.debt;
+    return remaining.isZero ? SaleBadge.paidOff : SaleBadge.partial;
   }
 
   String badgeLabel(AppLocalizations l10n) => switch (badge) {
     SaleBadge.cash => l10n.saleBadgeCash,
     SaleBadge.debt => l10n.saleBadgeDebt,
     SaleBadge.partial => l10n.saleBadgePartial,
+    SaleBadge.paidOff => l10n.saleBadgePaidOff,
   };
 
   String subtitle(AppLocalizations l10n, String languageCode) =>
