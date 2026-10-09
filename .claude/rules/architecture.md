@@ -49,22 +49,31 @@ ever imports something above it.
 
 A feature may import another feature's `model/`, its repository and its view text helpers
 (`view/widgets/<name>_text.dart`), never its screens, sheets or ViewModels, and only one way:
-home → debts → sales → products → settings. Products never imports sales, sales never imports
-debts, nothing imports home, and settings imports no other feature.
+home → debts → sales → products → settings, and export → debts, sales and products. Products
+never imports sales, sales never imports debts, nothing imports home or export, and settings
+imports no other feature.
 `NewSaleCubit` takes `ProductsRepository` and reads `getAll()`; the sales views use `Product`,
 `SaleMode` and `ProductText` (`sizedTitle`, `countsBottles`, `stockLine`), so no product wording
 is copied into sales. Debts imports only sales' `Customer`: a statement's customer is the one a
 sale saved. Home imports all three and nothing imports home: `HomeCubit` takes
 `ProductsRepository`, `DebtsRepository` and `SalesRepository`, and its «قرب يخلص» card draws
 `ProductText`'s `sizedTitle` and `stockLine`. A ViewModel may take several features'
-repositories, as `NewSaleCubit` takes two and `HomeCubit` three. Wording a second feature needs
-goes into the owner's text helper. The layer rules still hold across the line: a sales view never
-imports `ProductsRepository`.
+repositories, as `NewSaleCubit` takes two and `HomeCubit` and `ExportCubit` three. Wording a
+second feature needs goes into the owner's text helper. The layer rules still hold across the
+line: a sales view never imports `ProductsRepository`.
+
+Export reads products, sales and debts the same way, and nothing imports it but the router and
+DI: `ExportCubit` takes `ExportRepository` (its own month reads over the sales tables),
+`ProductsRepository` and `DebtsRepository`; its files use `Product`, `runningLow` and
+`ProductText`, sales' `Expense` and `LineUnit`, and debts' `Statement`.
 
 Settings is the leaf the others read. Products imports `SettingsRepository` (`NewProductCubit`
 reads `get()` once); sales imports its model (in `invoice_pdf.dart`) and the app-scoped
 `SettingsCubit` (in `InvoiceView`); home imports only `SettingsCubit` and `SettingsState`. Any
 view may read an app-scoped Cubit from context, the one exception to "never its ViewModels".
+Settings names no feature that reads it: `SettingsView` takes one optional `extraCard`, drawn
+after the preferences card, and the router's settings branch fills it with
+`BlocProvider(create: (_) => sl<ExportCubit>(), child: const ExportCard())`.
 
 ## Concrete classes, not interface + Impl
 

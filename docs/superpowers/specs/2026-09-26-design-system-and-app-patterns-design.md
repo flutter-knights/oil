@@ -637,7 +637,7 @@ Designed now, built by their feature spec from the kit above:
 | sales | `DayNavigator`, `SaleLineCard` (two rows below 360 dp — the one-row layout overflows at 320), stock-shortage sheet body |
 | debts | `DeferredInvoiceCard`, whose progress bar is a private part of it (`_PaymentProgressBar`, a `LinearProgressIndicator`, so it fills from the start; one caller), and `PaymentAllocationPreview` (issue #16) |
 | invoice | No widget. `buildInvoicePdf` lays the invoice out on A5 with `pdf`; the screen shows it in `printing`'s `PdfPreview` and prints and shares the same bytes (issue #14, invoice spec D1) |
-| settings | `ExportButtonGrid` (`CustomElevatedButton(tonal, tone: success, compact)`) waits for the Excel export and the backup card for backup; issue #20 built 09's first two cards from the kit (`DividedList`, `AppListTile`, `CustomBadge`, `CustomSegmentedControl`, `QuantityStepper`) |
+| settings | Issue #20 built 09's first two cards from the kit (`DividedList`, `AppListTile`, `CustomBadge`, `CustomSegmentedControl`, `QuantityStepper`). Issue #22 built `ExportButtonGrid` as export's `ExportCard` (`CustomElevatedButton(tonal, tone: success, compact)`), which the router puts in `SettingsView.extraCard`. The backup card waits for backup |
 
 ## App shell and routing
 
@@ -743,9 +743,10 @@ Versions verified to resolve together on Flutter 3.44.6.
   `LocaleCubit`'s hydrated storage and is not part of a backup.
 - **Documents.** `pdf` 3.13.1 + `printing` 5.15.1, A5 via `PdfPageFormat.a5`, Cairo loaded from
   assets, `pw.TextDirection.rtl`, bidi control characters stripped (Cairo has no glyphs for
-  them). Excel via `excel_plus` 2.23 with `isRTL` — the `excel` package conflicts with `pdf` 3.13
-  over `xml`. One exporter driven by column specs serves all five exports. Thermal printing stays
-  deferred, as the notes frame says.
+  them). Excel via `excel_plus` 2.27.1 with `isRTL` — the `excel` package conflicts with `pdf`
+  3.13 over `xml` — shared through `share_plus` 13.3.1 (issue #22). One writer driven by column
+  specs (`buildXlsx`) serves all five exports. Thermal printing stays deferred, as the notes frame
+  says.
 - **Backup.** Google Drive's app-data folder (`google_sign_in` 7.2, `googleapis` 17,
   `extension_google_sign_in_as_googleapis_auth` 3, scope `drive.appdata`): one copy of the
   SQLite file per backup, the last three kept, a restore offered on first sign-in, restore

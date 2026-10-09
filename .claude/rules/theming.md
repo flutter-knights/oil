@@ -59,12 +59,16 @@ extension ColorSchemeExtension on BuildContext {
 
 **Read colours as `context.colorScheme.primary`.** Not `Theme.of(context).colorScheme.primary`.
 Colours Material has no role for stay on `AppColors` and are read directly.
-Status colours go through `AppTone`, never a direct `AppColors` pick. The one exception is the
-invoice PDF builder, `lib/features/sales/view/invoice/invoice_pdf.dart`: a PDF has no
-`BuildContext` and prints on paper, so it converts `AppColors` values (`green700`, `red700`, the
-greys) to `PdfColor` directly. It also lays out in paper points, so its insets, gaps, column widths
-and font sizes are its own constants, not `AppSpacing` or `TS` (`TS` styles are Flutter
-`TextStyle`s, which `pdf` cannot use). There is still no hex literal outside `AppColors`.
+Status colours go through `AppTone`, never a direct `AppColors` pick. The exceptions are the two
+document builders, which have no `BuildContext`. The invoice PDF builder,
+`lib/features/sales/view/invoice/invoice_pdf.dart`, prints on paper, so it converts `AppColors`
+values (`green700`, `red700`, the greys) to `PdfColor` directly. It also lays out in paper points,
+so its insets, gaps, column widths and font sizes are its own constants, not `AppSpacing` or `TS`
+(`TS` styles are Flutter `TextStyle`s, which `pdf` cannot use). The xlsx writer,
+`lib/features/export/view/xlsx/xlsx_writer.dart`, converts `AppColors` values (`green700`,
+`green050`, `red700`, `grey050`) to excel_plus's colour with
+`xl.ExcelColor.fromInt(color.toARGB32())`, and its column widths are spreadsheet character
+units. There is still no hex literal outside `AppColors`.
 
 ## `typography_styles.dart` — `TS.bold16`, built one call at a time
 

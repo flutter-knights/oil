@@ -141,6 +141,13 @@ A form state is one `final class` with `copyWith` and a status; a list state is 
 `Loaded` variant carries the write status (`ProductsLoaded.write`). This replaces wakil's signal
 states (`FooSaved`, then a restore), which need every builder to exclude them.
 
+A result that ends in a View side effect which itself takes time (a share) keeps the Cubit busy
+until the View says it is done. `ExportCubit.export` emits `inProgress`, then `ready` with the
+loaded data or `failed`; `isBusy` is `inProgress` or `ready`, so a second `export` returns at once
+and the card's five buttons stay disabled. The card's `BlocListener` builds the file from
+`ready`'s data, shares it, and then calls `done()`, which returns to `idle` whether the share
+returned or threw. A double tap shares once.
+
 `Failure.localized(AppLocalizations)` lives in `core/presentation/utils/enum_localization.dart`.
 
 ## ViewModel-to-ViewModel communication after writes

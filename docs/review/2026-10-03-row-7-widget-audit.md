@@ -40,7 +40,7 @@ Each is real (the sceptic could not refute it) but has one feature behind it, or
 | `QuantityStepper` field style (bordered, full width) | sales (03b) | Built in issue #12: `QuantityStepper(framed:)`. Litres step by whole units and are stored in millilitres (sales spec D4) |
 | `CustomIconButton` outlined style takes a tone (blue pencil) | sales (03) | Built in issue #12; without a tone the icon stays `onSurface`, so the app bar's back button keeps its look |
 | `CustomElevatedButton` text/ghost honour `tone` (grey "إلغاء", red "حذف") | sales (03) | Built in issue #12 for the text variant (grey «إلغاء»). «حذف» is an untoned outlined button (sales spec D10), so ghost still ignores `tone` |
-| `CustomElevatedButton` tonal icon colour (green icon, dark label) | settings (09) | Waits for the Excel export: 09's «تصدير Excel» buttons are its only caller, and issue #20 built 09 without that card |
+| `CustomElevatedButton` tonal icon colour (green icon, dark label) | settings (09) | Built in issue #22: a tonal button with a tone draws its icon in the tone's `color` and its label in `onContainer`; 09's «تصدير Excel» buttons are its only caller |
 | `AppListTile(showChevron:)` | sales (02) | Built in issue #14: `showChevron: false` hides the chevron and keeps the row tappable, so 02's invoice rows open their invoice (08) without one |
 | `MetricTile` inline money (full-size bold ج.م) | sales (02) | Built in issue #12: `MetricTile(inlineMoney:)` |
 | `SectionHeader` subtitle | products (04) | A sibling `Text` works meanwhile |
@@ -57,6 +57,7 @@ Each is real (the sceptic could not refute it) but has one feature behind it, or
 | `DeferredRemainderField` (built, issue #12) | sales (03) | "الباقي آجل": `FieldLabel` over a danger-tinted, field-shaped box, the amount at its start and «ج.م» at its end, read as one stop |
 | `StoppedProductsSection` (built, issue #6) | products (04) | Collapsible card, collapsed by default: `DividedList(header:)` + `AnimatedSize`, the whole header one tappable target with `Semantics(expanded:)` |
 | `PaymentAllocationPreview` (built, issue #16) | debts (07b) | Borderless grey panel: a `SectionHeader` and allocation rows. Built without "اختيار فاتورة معينة": no frame draws where picking an invoice goes (debts spec D10) |
+| `ExportCard` (built, issue #22) | export (09) | The kit spec's `ExportButtonGrid`: a `SectionCard` with «تصدير Excel» and five equal-width tonal success buttons, at most three per row, as many as fit the widest label on one line. It lives in `lib/features/export/view/widgets/`, and the router puts it in `SettingsView.extraCard`, since settings imports no other feature |
 
 `SaleLineCard` and its danger-tinted shortage variant (03's Castrol line) are built (issue #12).
 

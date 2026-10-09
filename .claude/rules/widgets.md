@@ -22,7 +22,7 @@ a raw `FilledButton`, `OutlinedButton`, `TextButton`, `IconButton`, `TextField`,
 - **FormFooter** — sticky bottom bar, primary first; beside a `leading` summary the primary is capped at 65% of the width; a `caption` the caller styles sits just above the primary, aligned with its end (`onPrimary, primaryLabel, primaryIcon, onSecondary, secondaryLabel, secondaryIcon, leading, caption, isLoading, decorated`)
 
 ### Buttons
-- **CustomElevatedButton** — every text button; `tone` recolours filled, tonal and text, never ghost (`onPressed, child, icon, variant: filled|tonal|ghost|text, size: compact 36|regular 40|xl 48, tone, width, isLoading`)
+- **CustomElevatedButton** — every text button; `tone` recolours filled, tonal and text, never ghost; a tonal button with a tone draws its icon in the tone's `color` and its label in `onContainer` (09's green icon over a dark label); `CustomElevatedButton.iconSize` (18) sizes the icon and the spinner, for a caller that measures a button (`onPressed, child, icon, variant: filled|tonal|ghost|text, size: compact 36|regular 40|xl 48, tone, width, isLoading`)
 - **CustomIconButton** — every icon-only button, tooltip required; `tone` colours soft and filled (info when unset), and outlined draws its icon in the tone's colour only when one is given, so the app bar's back button stays dark (`icon, onTap, tooltip, style: soft|filled|neutral|outlined|plain, tone, size`)
 
 ### Inputs
