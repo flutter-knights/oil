@@ -10,13 +10,26 @@ import 'package:oil/features/products/model/product_draft.dart';
 import 'package:oil/features/products/model/sale_mode.dart';
 import 'package:oil/features/products/view_model/new_product_cubit.dart';
 import 'package:oil/features/products/view_model/new_product_state.dart';
+import 'package:oil/features/settings/model/shop_settings.dart';
 
 import '../../../support/products.dart';
+import '../../../support/settings.dart';
 
 final _mobil = sampleDraft(sealedQty: 10);
+const _mobilFields = {
+  ProductField.brand: 'Mobil',
+  ProductField.grade: '5W-30',
+  ProductField.size: '4',
+  ProductField.cost: '820',
+  ProductField.wholePrice: '950',
+  ProductField.literPrice: '260',
+  ProductField.sealed: '10',
+  ProductField.loose: '2.5',
+};
 
 void main() {
   late MockProductsRepository repository;
+  late MockSettingsRepository settingsRepository;
   late NewProductCubit cubit;
   late List<NewProductStatus> statuses;
 
@@ -30,7 +43,14 @@ void main() {
         sampleProduct(id: 8, brand: 'Castrol', grade: '20W-50'),
       ]),
     );
-    cubit = NewProductCubit(repository: repository);
+    settingsRepository = MockSettingsRepository();
+    when(
+      () => settingsRepository.get(),
+    ).thenAnswer((_) async => Right(sampleSettings(defaultMinSealed: 5)));
+    cubit = NewProductCubit(
+      repository: repository,
+      settingsRepository: settingsRepository,
+    );
     statuses = [];
     cubit.stream.listen((state) => statuses.add(state.status));
   });
@@ -40,16 +60,13 @@ void main() {
   void fill(Map<ProductField, String> values) =>
       values.forEach(cubit.fieldChanged);
 
-  void fillMobil() => fill({
-    ProductField.brand: 'Mobil',
-    ProductField.grade: '5W-30',
-    ProductField.size: '4',
-    ProductField.cost: '820',
-    ProductField.wholePrice: '950',
-    ProductField.literPrice: '260',
-    ProductField.sealed: '10',
-    ProductField.loose: '2.5',
-  });
+  void fillMobil() => fill({..._mobilFields, ProductField.minSealed: '3'});
+
+  Future<ProductDraft> saved() async {
+    await cubit.submit();
+    return verify(() => repository.add(captureAny())).captured.single
+        as ProductDraft;
+  }
 
   test('an empty form flags every required field and saves nothing', () async {
     await cubit.submit();
@@ -139,6 +156,49 @@ void main() {
       );
       expect(cubit.state.input[ProductField.brand], 'Mobil');
       expect(cubit.state.failure, isA<DatabaseFailure>());
+    },
+  );
+
+  test('start seeds the default threshold, and a save keeps it', () async {
+    when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
+    await cubit.start();
+    fill(_mobilFields);
+
+    expect(cubit.state.input[ProductField.minSealed], '5');
+    expect((await saved()).minSealed, 5);
+  });
+
+  test('a threshold typed before the default lands is kept', () async {
+    final reading = Completer<Either<Failure, ShopSettings>>();
+    when(() => settingsRepository.get()).thenAnswer((_) => reading.future);
+
+    final starting = cubit.start();
+    cubit.fieldChanged(ProductField.minSealed, '8');
+    reading.complete(Right(sampleSettings(defaultMinSealed: 5)));
+    await starting;
+
+    expect(cubit.state.input[ProductField.minSealed], '8');
+  });
+
+  test('a cleared threshold saves 0', () async {
+    when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
+    await cubit.start();
+    fill({..._mobilFields, ProductField.minSealed: ''});
+
+    expect((await saved()).minSealed, 0);
+  });
+
+  test(
+    'a failed settings read leaves the threshold empty and loads the brands',
+    () async {
+      when(
+        () => settingsRepository.get(),
+      ).thenAnswer((_) async => const Left(DatabaseFailure('x')));
+
+      await cubit.start();
+
+      expect(cubit.state.input, isEmpty);
+      expect(cubit.state.brands, ['Castrol', 'Mobil']);
     },
   );
 

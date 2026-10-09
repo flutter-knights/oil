@@ -30,7 +30,7 @@ final class NewProductState extends Equatable {
   final Failure? failure;
 
   const NewProductState({
-    this.input = const {ProductField.minSealed: '3'},
+    this.input = const {},
     this.saleMode = SaleMode.both,
     this.errors = const {},
     this.brands = const [],
