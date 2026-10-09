@@ -171,5 +171,7 @@ int _byTime(PaymentRow a, PaymentRow b) {
 
 int _byDebtThenName(Statement a, Statement b) {
   final byDebt = b.remaining.compareTo(a.remaining);
-  return byDebt != 0 ? byDebt : a.customer.name.compareTo(b.customer.name);
+  if (byDebt != 0) return byDebt;
+  final byName = a.customer.name.compareTo(b.customer.name);
+  return byName != 0 ? byName : a.customer.id.compareTo(b.customer.id);
 }

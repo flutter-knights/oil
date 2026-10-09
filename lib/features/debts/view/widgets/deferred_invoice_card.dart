@@ -38,27 +38,25 @@ class DeferredInvoiceCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.s10,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.start,
               spacing: AppSpacing.s8,
+              runSpacing: AppSpacing.s4,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.invoiceTitle(invoice.id),
-                        style: TS.bold15.copyWith(color: scheme.onSurface),
-                      ),
-                      Text(
-                        AppFormat.dayMonthYear(
-                          invoice.createdAt,
-                          context.locale,
-                        ),
-                        style: grey,
-                      ),
-                    ],
-                  ),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.invoiceTitle(invoice.id),
+                      style: TS.bold15.copyWith(color: scheme.onSurface),
+                    ),
+                    Text(
+                      AppFormat.dayMonthYear(invoice.createdAt, context.locale),
+                      style: grey,
+                    ),
+                  ],
                 ),
                 CustomBadge(
                   text: l10n.plateLabel(AppFormat.isolate(invoice.plate)),

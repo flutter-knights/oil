@@ -39,7 +39,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('hands the dialer the number outside the app', (tester) async {
+  testWidgets('the tel: URL reaches the launcher', (tester) async {
     final calls = stubLauncher(() async => true);
 
     await launch(tester);

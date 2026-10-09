@@ -161,8 +161,8 @@ hides, as it already does for every badge but `partial`. 07's paid-off rows show
 ### Kit changes
 
 None. Every frame composes from the kit as it stands after 08 (`AppListTile(showChevron:)` included). The feature-local
-widgets the kit spec and the row 7 audit named are built here: `DeferredInvoiceCard` (with `PaymentProgressBar`, a
-private part of it, one caller) and `PaymentAllocationPreview`, without its «اختيار فاتورة معينة» link.
+widgets the kit spec and the row 7 audit named are built here: `DeferredInvoiceCard` (with the private
+`_PaymentProgressBar`, one caller) and `PaymentAllocationPreview`, without its «اختيار فاتورة معينة» link.
 
 ## Debts data (`lib/features/debts/`)
 
@@ -365,12 +365,12 @@ phone or plate inside a sentence arrives isolated.
 | `callCustomer` | اتصال | Call |
 | `statementOwes` | المتبقي عليه | Owes |
 | `openInvoiceCount` | {count, plural, =0{مفيش فواتير مفتوحة} =1{فاتورة واحدة مفتوحة} =2{فاتورتين مفتوحتين} few{{count} فواتير مفتوحة} many{{count} فاتورة مفتوحة} other{{count} فاتورة مفتوحة}} | {count, plural, =0{No open invoices} =1{1 open invoice} other{{count} open invoices}} |
-| `lastPayment` | آخر دفعة {day} | Last payment {day} |
+| `lastPayment` | آخر دفعة {day} | Last payment: {day} |
 | `recordPayment` | تسجيل دفعة | Record payment |
 | `allocationRule` | الدفعة بتتوزع تلقائي على الفواتير من الأقدم للأحدث | A payment goes to the oldest invoices first |
 | `openInvoicesHeader` | الفواتير المفتوحة | Open invoices |
 | `plateLabel` | لوحة {plate} | Plate {plate} |
-| `invoiceRemaining` | المتبقي | Remaining |
+| `invoiceRemaining` | المتبقي | Due |
 | `invoiceLatestPayment` | دفعة {amount} ج.م · {day} | Paid {amount} EGP · {day} |
 | `invoiceNoPayments` | لسه مفيش دفعات | No payments yet |
 | `paidOffHeader` | فواتير خالصة | Paid-off invoices |
@@ -383,7 +383,7 @@ phone or plate inside a sentence arrives isolated.
 | `recordPaymentSubtitle` | {name} · عليه {amount} ج.م | {name} · owes {amount} EGP |
 | `payAll` | كل المتبقي · {amount} | All of it · {amount} |
 | `allocationHeader` | التوزيع · الأقدم الأول | Allocation · oldest first |
-| `allocationSubtitle` | {day} · متبقي {amount} | {day} · {amount} left |
+| `allocationSubtitle` | {day} · متبقي {amount} | {day} · {amount} due |
 | `allocationCloses` | هتتقفل | Closes |
 | `allocationLeft` | يفضل {amount} ج.م | {amount} EGP left |
 | `owesAfterPayment` | المتبقي عليه بعد الدفعة | Owes after this payment |

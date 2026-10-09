@@ -11,6 +11,7 @@ import '../../../app/theme/typography_styles.dart';
 import '../../../core/constants/locale_info.dart';
 import '../../../core/presentation/utils/enum_localization.dart';
 import '../../../core/presentation/utils/url_launching.dart';
+import '../../../core/utils/app_format.dart';
 import '../../../core/widgets/app_list_tile.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/custom_badge.dart';
@@ -45,7 +46,7 @@ class StatementView extends StatelessWidget {
         final phone = customer?.phone;
         return AppScaffold(
           title: customer?.name ?? l10n.statementTitle,
-          subtitle: phone,
+          subtitle: phone == null ? null : AppFormat.isolate(phone),
           actions: [
             if (phone != null)
               CustomIconButton(
@@ -182,9 +183,11 @@ class _StatementBody extends StatelessWidget {
               DividedList(
                 children: [
                   for (final payment in statement.payments)
-                    AppListTile(
-                      title: payment.title(l10n, languageCode, today),
-                      subtitle: payment.allocationsLine(l10n),
+                    MergeSemantics(
+                      child: AppListTile(
+                        title: payment.title(l10n, languageCode, today),
+                        subtitle: payment.allocationsLine(l10n),
+                      ),
                     ),
                 ],
               ),

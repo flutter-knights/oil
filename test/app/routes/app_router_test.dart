@@ -219,7 +219,7 @@ void main() {
     expect(find.byType(StatementView), findsOneWidget);
     expect(find.byType(NavigationBar).hitTestable(), findsNothing);
     expect(find.text('أحمد سعيد'), findsOneWidget);
-    expect(find.text('01012345678'), findsOneWidget);
+    expect(find.text('\u206801012345678\u2069'), findsOneWidget);
     expect(find.text('750'), findsNWidgets(2));
     expect(find.text('فاتورة 1'), findsOneWidget);
 
@@ -308,6 +308,69 @@ void main() {
 
       expect(find.text('أحمد سعيد'), findsOneWidget);
       expect(find.text('خالصة'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'paying all of two open invoices on 07 closes both through the database',
+    (tester) async {
+      final products = sl<ProductsLocalDataSource>();
+      await products.add(sampleDraft());
+      final line = sampleLine(
+        product: (await products.getAll()).single,
+        qty: 1,
+      );
+      final sales = sl<SalesLocalDataSource>();
+      await sales.add(
+        sampleSaleDraft(
+          customerName: 'سامي',
+          isDebt: true,
+          plate: 'س ب ع 2190',
+          lines: [line],
+        ),
+      );
+      final sami = (await sales.getCustomers()).single;
+      await sales.add(
+        sampleSaleDraft(
+          customerId: sami.id,
+          customerName: sami.name,
+          isDebt: true,
+          plate: 'ط م ر 441',
+          lines: [line],
+        ),
+      );
+      await pumpRouter(tester);
+
+      await tester.tap(navLabel('المديونيات'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('سامي'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('الدفعة بتتوزع تلقائي على الفواتير من الأقدم للأحدث'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('تسجيل دفعة'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('كل المتبقي · 1,900'));
+      await tester.pump();
+      await tester.tap(find.text('تأكيد الدفعة'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('اتسجلت دفعة 1,900 ج.م · فاتورتين اتقفلوا'),
+        findsOneWidget,
+      );
+      expect(find.text('0'), findsOneWidget);
+      expect(find.textContaining('الدفعة بتتوزع'), findsNothing);
+      expect(find.text('تسجيل دفعة'), findsNothing);
+      expect(find.text('الفواتير المفتوحة'), findsNothing);
+      expect(find.text('فواتير خالصة'), findsOneWidget);
+      expect(find.text('فاتورة 1'), findsOneWidget);
+      expect(find.text('فاتورة 2'), findsOneWidget);
+      expect(find.text('خالصة'), findsNWidgets(2));
+      await settleSnackBar(tester);
     },
   );
 

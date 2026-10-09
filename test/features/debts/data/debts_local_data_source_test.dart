@@ -1,10 +1,13 @@
 import 'dart:async';
 
+import 'package:dartz/dartz.dart' show Right;
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/core/database/app_database.dart';
+import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/debts/data/debts_local_data_source.dart';
+import 'package:oil/features/debts/data/debts_repository.dart';
 import 'package:oil/features/debts/model/allocation.dart';
 import 'package:sqlite3/common.dart' show SqliteException;
 
@@ -117,8 +120,8 @@ void main() {
     'debtors leave out cash-only and paid-off customers and sort by debt, then name',
     () async {
       await addAhmed();
-      final mohamed = await addCustomer('محمد فتحي');
       final mahmoud = await addCustomer('محمود');
+      final mohamed = await addCustomer('محمد فتحي');
       final karim = await addCustomer('كريم');
       final sami = await addCustomer('سامي');
       final cleared = await addSale(mohamed, DateTime(2026, 9, 1, 9));
@@ -131,7 +134,7 @@ void main() {
       );
       await addSale(
         mahmoud,
-        DateTime(2026, 9, 16, 9),
+        DateTime(2026, 8, 31, 9),
         pounds: 300,
         plate: 'م ص ر 55',
       );
@@ -159,6 +162,17 @@ void main() {
       expect(debtors.first, sampleStatement());
     },
   );
+
+  test('debtors who owe the same under the same name list by id', () async {
+    final second = await addCustomer('محمد فتحي', id: 31);
+    final first = await addCustomer('محمد فتحي', id: 30);
+    await addSale(second, DateTime(2026, 9, 1, 9), pounds: 300);
+    await addSale(first, DateTime(2026, 9, 2, 9), pounds: 300);
+
+    final debtors = await source.watchDebtors().first;
+
+    expect([for (final debtor in debtors) debtor.customer.id], [first, second]);
+  });
 
   test(
     'a statement splits open invoices, oldest first, from paid-off ones, newest first',
@@ -359,6 +373,90 @@ void main() {
   );
 
   test(
+    'two sales part-paid at sale time and one collection over both fold three payments',
+    () async {
+      final id = await addCustomer('محمود حسن');
+      final first = await addSale(id, DateTime(2026, 9, 1, 9), pounds: 600);
+      final atFirst = await pay(id, DateTime(2026, 9, 1, 9), {
+        first: 100,
+      }, atSale: true);
+      final second = await addSale(
+        id,
+        DateTime(2026, 9, 3, 10),
+        pounds: 400,
+        plate: 'ن ص ق 7310',
+      );
+      final atSecond = await pay(id, DateTime(2026, 9, 3, 10), {
+        second: 150,
+      }, atSale: true);
+
+      expect(await source.addCollection(id, const Money.pounds(600)), [first]);
+      final collection = (await db.select(db.payments).get()).last;
+      final statement = await source.watchStatement(id).first;
+
+      expect(
+        statement,
+        sampleStatement(
+          customer: sampleCustomer(id: id, name: 'محمود حسن'),
+          open: [
+            sampleDebtInvoice(
+              id: second,
+              createdAt: DateTime(2026, 9, 3, 10),
+              plate: 'ن ص ق 7310',
+              total: const Money.pounds(400),
+              paid: const Money.pounds(250),
+              latest: (
+                amount: const Money.pounds(100),
+                paidAt: collection.createdAt,
+              ),
+            ),
+          ],
+          paidOff: [
+            sampleDebtInvoice(
+              id: first,
+              createdAt: DateTime(2026, 9, 1, 9),
+              total: const Money.pounds(600),
+              paid: const Money.pounds(600),
+              latest: (
+                amount: const Money.pounds(500),
+                paidAt: collection.createdAt,
+              ),
+            ),
+          ],
+          payments: [
+            samplePayment(
+              id: collection.id,
+              createdAt: collection.createdAt,
+              amount: const Money.pounds(600),
+              allocations: [
+                Allocation(saleId: first, amount: const Money.pounds(500)),
+                Allocation(saleId: second, amount: const Money.pounds(100)),
+              ],
+            ),
+            samplePayment(
+              id: atSecond,
+              createdAt: DateTime(2026, 9, 3, 10),
+              amount: const Money.pounds(150),
+              allocations: [
+                Allocation(saleId: second, amount: const Money.pounds(150)),
+              ],
+            ),
+            samplePayment(
+              id: atFirst,
+              createdAt: DateTime(2026, 9, 1, 9),
+              amount: const Money.pounds(100),
+              allocations: [
+                Allocation(saleId: first, amount: const Money.pounds(100)),
+              ],
+            ),
+          ],
+        ),
+      );
+      expect(statement.remaining, const Money.pounds(150));
+    },
+  );
+
+  test(
     'debtors whose sales interleave in time stay one statement each',
     () async {
       final ahmed = await addCustomer('أحمد سعيد');
@@ -409,7 +507,7 @@ void main() {
     await addSale(id, at, id: 2000);
     await addSale(id, at, id: 2003);
     await addSale(id, at, id: 2002);
-    await pay(id, at, {2002: 500, 2003: 500});
+    await pay(id, at, {2003: 500, 2002: 500});
 
     final statement = await source.watchStatement(id).first;
 
@@ -432,6 +530,33 @@ void main() {
         ),
       );
       expect(source.watchStatement(karim + 1), emitsError(isA<StateError>()));
+    },
+  );
+
+  test(
+    'a statement watched before its customer exists comes alive with their first آجل sale',
+    () async {
+      final statements = StreamIterator(
+        DebtsRepository(local: source).watchStatement(30),
+      );
+      addTearDown(statements.cancel);
+
+      expect(await statements.moveNext(), isTrue);
+      expect(
+        statements.current.fold((failure) => failure, (_) => null),
+        isA<UnknownFailure>(),
+      );
+
+      await db.transaction(() async {
+        await addCustomer('كريم', id: 30);
+        await addSale(30, DateTime(2026, 9, 1, 9));
+      });
+
+      expect(await statements.moveNext(), isTrue);
+      expect(
+        statements.current.map((statement) => statement.remaining),
+        const Right<Failure, Money>(Money.pounds(500)),
+      );
     },
   );
 
@@ -549,6 +674,38 @@ void main() {
 
     expect((await db.select(db.payments).getSingle()).id, 7);
     expect((await db.select(db.paymentAllocations).getSingle()).paymentId, 7);
+  });
+
+  test(
+    'a collection for an unknown customer throws and writes nothing',
+    () async {
+      await expectLater(
+        source.addCollection(30, const Money.pounds(100)),
+        throwsStateError,
+      );
+
+      expect(await db.select(db.payments).get(), isEmpty);
+      expect(await db.select(db.paymentAllocations).get(), isEmpty);
+    },
+  );
+
+  test('a collection with nothing open throws and writes nothing', () async {
+    final id = await addCustomer('سامي');
+    final sale = await addSale(id, DateTime(2026, 9, 18, 9));
+    final atSale = await pay(id, DateTime(2026, 9, 18, 9), {
+      sale: 500,
+    }, atSale: true);
+
+    await expectLater(
+      source.addCollection(id, const Money.pounds(100)),
+      throwsArgumentError,
+    );
+
+    expect((await db.select(db.payments).getSingle()).id, atSale);
+    expect(
+      (await db.select(db.paymentAllocations).getSingle()).paymentId,
+      atSale,
+    );
   });
 
   test('a failed allocation rolls the payment back', () async {

@@ -47,7 +47,7 @@ void main() {
         );
         expect(
           sampleStatement().lastPaymentText(en, 'en', sampleToday),
-          'Last payment 15 September',
+          'Last payment: 15 September',
         );
         expect(
           sampleStatement(
@@ -62,7 +62,7 @@ void main() {
           sampleStatement(
             payments: [samplePayment(createdAt: DateTime(2026, 9, 24, 18))],
           ).lastPaymentText(en, 'en', sampleToday),
-          'Last payment Yesterday',
+          'Last payment: Yesterday',
         );
         expect(
           sampleStatement(payments: []).lastPaymentText(ar, 'ar', sampleToday),
@@ -136,7 +136,7 @@ void main() {
       );
       expect(
         older.allocationSubtitle(en, 'en', sampleToday),
-        '12 September · 300 left',
+        '12 September · 300 due',
       );
       expect(
         newer.allocationSubtitle(ar, 'ar', sampleToday),

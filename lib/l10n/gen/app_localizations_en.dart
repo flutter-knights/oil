@@ -674,7 +674,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lastPayment(String day) {
-    return 'Last payment $day';
+    return 'Last payment: $day';
   }
 
   @override
@@ -692,7 +692,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get invoiceRemaining => 'Remaining';
+  String get invoiceRemaining => 'Due';
 
   @override
   String invoiceLatestPayment(String amount, String day) {
@@ -746,7 +746,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String allocationSubtitle(String day, String amount) {
-    return '$day · $amount left';
+    return '$day · $amount due';
   }
 
   @override

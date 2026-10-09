@@ -118,7 +118,7 @@ void main() {
 
     expect(find.text('Allocation · oldest first'), findsOneWidget);
     expect(find.text('Invoice 1042'), findsOneWidget);
-    expect(find.text('12 September · 300 left'), findsOneWidget);
+    expect(find.text('12 September · 300 due'), findsOneWidget);
     expect(find.text('Closes'), findsOneWidget);
     expect(find.text('700 EGP'), findsOneWidget);
     expect(find.text('300 EGP left'), findsOneWidget);

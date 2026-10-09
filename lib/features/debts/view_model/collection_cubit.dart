@@ -60,9 +60,6 @@ class CollectionCubit extends Cubit<CollectionState> {
     if (state.amount.trim().isEmpty) return FieldError.required;
     final typed = state.typed;
     if (typed == null || typed.piasters <= 0) return FieldError.invalidNumber;
-    if (typed.compareTo(state.statement.remaining) > 0) {
-      return FieldError.aboveRemaining;
-    }
-    return null;
+    return state.value == null ? FieldError.aboveRemaining : null;
   }
 }

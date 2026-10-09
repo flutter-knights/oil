@@ -145,9 +145,30 @@ void main() {
     expect(find.text('Plate \u2068س ب ع 2190\u2069'), findsOneWidget);
     expect(find.text('Total'), findsOneWidget);
     expect(find.text('Paid'), findsOneWidget);
-    expect(find.text('Remaining'), findsOneWidget);
+    expect(find.text('Due'), findsOneWidget);
     expect(find.text('Paid 200 EGP · 15 September'), findsOneWidget);
   });
+
+  testWidgets(
+    'a long plate drops under the title at 320 wide and 1.3x text, not over it',
+    (tester) async {
+      await tester.pumpWidget(card(_partlyPaid));
+      final width = tester.getSize(find.text('فاتورة 1042')).width;
+
+      await tester.pumpWidget(
+        card(
+          sampleDebtInvoice(plate: 'ملاكي القاهرة س ب ع 2190 رقم'),
+          textScale: 1.3,
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getSize(find.text('فاتورة 1042')).width,
+        greaterThanOrEqualTo(width),
+      );
+    },
+  );
 
   for (final locale in testLocales) {
     testWidgets('holds at 320 wide and 1.3x text, ${locale.languageCode}', (

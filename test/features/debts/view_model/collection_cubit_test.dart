@@ -74,6 +74,25 @@ void main() {
     expect(cubit.state.after, Money.zero);
   });
 
+  test('«١٬٣٠٠» in Arabic-Indic digits is the whole remaining', () async {
+    answer(const Money.pounds(1300), const Right([1042, 1057]));
+    cubit.amountChanged('١٬٣٠٠');
+
+    expect(cubit.state.value, const Money.pounds(1300));
+    expect(cubit.state.allocations, const [
+      Allocation(saleId: 1042, amount: Money.pounds(300)),
+      Allocation(saleId: 1057, amount: Money.pounds(1000)),
+    ]);
+
+    await cubit.submit();
+
+    expect(cubit.state.error, isNull);
+    expect(cubit.state.status, CollectionStatus.saved);
+    verify(
+      () => repository.addCollection(12, const Money.pounds(1300)),
+    ).called(1);
+  });
+
   test(
     'submit asks for an amount, a whole number above 0, within the remaining',
     () async {

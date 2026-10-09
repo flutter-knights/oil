@@ -233,6 +233,7 @@ void main() {
       tester.widget<TextField>(_field).controller!.text = '';
       await tester.tap(find.text('500'));
       await tester.pump();
+      expect(amountText(tester), '');
       expect(selected(tester, '500'), isFalse);
 
       saving.complete(const Right([1042]));

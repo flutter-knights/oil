@@ -165,7 +165,7 @@ void main() {
       await pump(tester, _loaded());
 
       expect(find.text('أحمد سعيد'), findsOneWidget);
-      expect(find.text('01012345678'), findsOneWidget);
+      expect(find.text('\u206801012345678\u2069'), findsOneWidget);
       expect(find.byTooltip('اتصال'), findsOneWidget);
       expect(find.text('المتبقي عليه'), findsOneWidget);
       expect(find.text('1,300'), findsOneWidget);
@@ -276,6 +276,40 @@ void main() {
     expect(find.text(_genericError), findsNothing);
   });
 
+  testWidgets(
+    'a phone with spaces and a «+» is isolated in the app bar and dialled as saved',
+    (tester) async {
+      await pump(
+        tester,
+        _loaded(
+          sampleStatement(
+            customer: sampleCustomer(
+              id: 12,
+              name: 'أحمد سعيد',
+              phone: '+20 101 234 5678',
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.text('\u2068+20 101 234 5678\u2069'),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byTooltip('اتصال'));
+      await tester.pump();
+
+      expect(
+        launches.single.arguments,
+        containsPair('url', 'tel:+20%20101%20234%205678'),
+      );
+    },
+  );
+
   testWidgets('a dial nothing can answer shows the error', (tester) async {
     dialerAnswers = false;
     await pump(tester, _loaded());
@@ -285,6 +319,20 @@ void main() {
 
     expect(find.text(_genericError), findsOneWidget);
     await settleSnackBar(tester);
+  });
+
+  testWidgets('a history row reads as one node', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester, _loaded());
+
+    await tester.ensureVisible(find.text('200 ج.م · 15 سبتمبر'));
+    await tester.pump();
+
+    expect(
+      tester.getSemantics(find.text('200 ج.م · 15 سبتمبر')).label,
+      allOf(contains('200 ج.م · 15 سبتمبر'), contains('على 1042')),
+    );
+    semantics.dispose();
   });
 
   testWidgets(
