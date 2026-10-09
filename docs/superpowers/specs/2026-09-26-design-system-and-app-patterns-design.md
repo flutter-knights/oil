@@ -329,7 +329,8 @@ and on grey050, `onContainer` on `container`, white on `solid` — all ≥ 4.5.
 **Tone meanings, fixed app-wide** (the Figma file disagrees with itself): آجل is `warning`
 everywhere (the invoice's red آجل chip becomes amber); كاش and sale-mode chips are `info`;
 `danger` is for errors, negative stock and shortage thresholds; plate and optional chips are
-`neutral`.
+`neutral`. An amount still owed (الباقي آجل, المتبقي, يفضل) is `danger` too, while the آجل badge
+and label stay `warning`, as sales' `DeferredRemainderField` already drew it (issue #16).
 
 ## Component themes (`light_theme.dart`)
 
@@ -632,7 +633,7 @@ Designed now, built by their feature spec from the kit above:
 |---|---|
 | home | `HomeHeader` (blue hero; date in white, D6), `BackupStatusChip` (solid `blue700` fill, white text — the design's alpha pill fails contrast) |
 | sales | `DayNavigator`, `SaleLineCard` (two rows below 360 dp — the one-row layout overflows at 320), stock-shortage sheet body |
-| debts | `DeferredInvoiceCard`, `PaymentProgressBar` (a `LinearProgressIndicator`, so it fills from the start) |
+| debts | `DeferredInvoiceCard`, whose progress bar is a private part of it (`_PaymentProgressBar`, a `LinearProgressIndicator`, so it fills from the start; one caller), and `PaymentAllocationPreview` (issue #16) |
 | invoice | No widget. `buildInvoicePdf` lays the invoice out on A5 with `pdf`; the screen shows it in `printing`'s `PdfPreview` and prints and shares the same bytes (issue #14, invoice spec D1) |
 | settings | `ExportButtonGrid` (`CustomElevatedButton(tonal, tone: success, compact)`), backup card |
 

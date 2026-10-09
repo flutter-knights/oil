@@ -34,7 +34,9 @@ View  ←→  ViewModel (Cubit)  →  Repository  →  LocalDataSource   →  Ap
   - ✅ List methods named `watch…` return `Stream<Either<Failure, T>>` through
     `guardStream()` in `core/utils/guard.dart`.
 - **LocalDataSource** (`features/<f>/data/<f>_local_data_source.dart`) — `AppDatabase` +
-  models only. Maps Drift rows to plain models; throws on failure, never catches.
+  models only. Maps Drift rows to plain models; throws on failure, never catches. One query may
+  feed several streams: `DebtsLocalDataSource` reads one join (`_ledger()`) and folds its rows in
+  Dart into both `watchDebtors()` and `watchStatement(id)`, so 06 and 07 cannot disagree.
 - **RemoteDataSource** (`features/<f>/data/<f>_remote_data_source.dart`) — (later — a
   concrete Supabase class composed by the same repository, no interface) `ApiClient` +
   models only. Throws on failure; never catches. `guard()` in the repository does the
@@ -47,11 +49,12 @@ ever imports something above it.
 
 A feature may import another feature's `model/`, its repository and its view text helpers
 (`view/widgets/<name>_text.dart`), never its screens, sheets or ViewModels, and only one way:
-sales imports products, products never imports sales. `NewSaleCubit` takes `ProductsRepository`
-and reads `getAll()`; the sales views use `Product`, `SaleMode` and `ProductText` (`sizedTitle`,
-`countsBottles`, `stockLine`), so no product wording is copied into sales. Wording a second feature
-needs goes into the owner's text helper. The layer rules still hold across the line: a sales view
-never imports `ProductsRepository`.
+debts → sales → products. Products never imports sales, and sales never imports debts.
+`NewSaleCubit` takes `ProductsRepository` and reads `getAll()`; the sales views use `Product`,
+`SaleMode` and `ProductText` (`sizedTitle`, `countsBottles`, `stockLine`), so no product wording
+is copied into sales. Debts imports only sales' `Customer`: a statement's customer is the one a
+sale saved. Wording a second feature needs goes into the owner's text helper. The layer rules
+still hold across the line: a sales view never imports `ProductsRepository`.
 
 ## Concrete classes, not interface + Impl
 

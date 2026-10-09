@@ -114,7 +114,7 @@ class _ExpenseSheetState extends State<_ExpenseSheet> {
               spacing: AppSpacing.s12,
               children: [
                 CustomNumericInput(
-                  label: l10n.expenseAmount,
+                  label: l10n.amount,
                   controller: _amount,
                   isRequired: true,
                   allowDecimal: false,

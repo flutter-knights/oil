@@ -79,6 +79,14 @@ void main() {
     expect(AppFormat.dayMonth(DateTime(2026, 9, 10), 'en'), '10 September');
   });
 
+  test('dayMonthYear adds the year, with no weekday and no comma', () {
+    final sale = DateTime(2026, 9, 12, 10);
+
+    expect(AppFormat.dayMonthYear(sale, 'ar'), '12 سبتمبر 2026');
+    expect(AppFormat.dayMonthYear(sale, 'en'), '12 September 2026');
+    expect(AppFormat.dayMonthYear(sale, 'fr'), '12 سبتمبر 2026');
+  });
+
   group('time', () {
     final afternoon = DateTime(2026, 9, 25, 15, 40);
     final morning = DateTime(2026, 9, 25, 11, 10);

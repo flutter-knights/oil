@@ -3,9 +3,9 @@
 Guidance for Claude Code (claude.ai/code) when working in this repository.
 
 `oil` is an Arabic-first Flutter application for an Egyptian oil shop. The app shell, theme,
-localization and the local database are built; Products and Sales are the features with data. The
-architecture below is partly built and partly the **target** — see "Current state" for which is
-which before assuming anything is there.
+localization and the local database are built; Products, Sales and Debts are the features with
+data. The architecture below is partly built and partly the **target** — see "Current state" for
+which is which before assuming anything is there.
 
 ## Build & Run Commands
 
@@ -67,7 +67,8 @@ lib/
 │   ├── di/                 # GetIt service locator (sl) setup
 │   ├── error/              # Failure
 │   ├── network/            # ApiClient (Dio), api_constants.dart — not built
-│   ├── presentation/       # Shared cubits: manager/<name>/, enum localization: utils/
+│   ├── presentation/       # Shared cubits: manager/<name>/; utils/: enum localization,
+│   │                       # the relative day, URL launching
 │   ├── utils/              # guard() → Either<Failure, T>, app_format.dart
 │   └── widgets/            # The widget kit — see .claude/rules/widgets.md
 └── features/<feature>/
@@ -109,7 +110,7 @@ lib/
 
 ## Current state
 
-The app shell, theme, localization, the Drift database, Products and Sales are built.
+The app shell, theme, localization, the Drift database, Products, Sales and Debts are built.
 `flutter analyze` is clean and the suite passes. The app is Android only: the id is
 `com.flutterknights.oil`, the launcher label «الجنزوري», and release builds sign with
 `android/key.properties` when it exists (the README has the steps).
@@ -123,12 +124,14 @@ The app shell, theme, localization, the Drift database, Products and Sales are b
   `.claude/rules/theming.md`.
 - `lib/core/widgets/` — the widget kit, and `lib/app/widgets/main_nav_scaffold.dart`. See
   `.claude/rules/widgets.md`.
-- `lib/app/routes/` — the 5-tab shell (Sales and Products are live; the home, debts and settings
+- `lib/app/routes/` — the 5-tab shell (Sales, Products and Debts are live; the home and settings
   tab views are placeholders under `lib/features/*/view/`), `/new-product`, `/new-sale`,
-  `/invoice` (the sale id in `extra`), and the debug-only gallery at `/gallery`. See
-  `.claude/rules/routing-and-navigation.md`.
-- `lib/core/utils/money.dart`, `digits_input_formatter.dart`, `search_text.dart` and
-  `lib/core/presentation/utils/enum_localization.dart`.
+  `/invoice` (the sale id in `extra`), `/customer-statement` (the customer id in `extra`), and the
+  debug-only gallery at `/gallery`. See `.claude/rules/routing-and-navigation.md`.
+- `lib/core/utils/money.dart`, `digits_input_formatter.dart` and `search_text.dart`; beside
+  `lib/core/presentation/utils/enum_localization.dart`, `relative_day.dart` (`relativeDay`:
+  «النهارده», «امبارح», else the day and month) and `url_launching.dart` (`launchExternalUri`).
+  These three read `AppLocalizations` or show a widget, which `core/utils/` never does.
 - `test/support/pump_app.dart` — `testApp`, `testLocales` and `expectMeetsGuidelines`.
 - `lib/app/config/hydrated_cubit_config.dart` — `initHydratedCubit()`, called from `main()`
   **before** `initializeDependencies()`.
@@ -170,15 +173,25 @@ The app shell, theme, localization, the Drift database, Products and Sales are b
   and the matching plan.
 - `pdf` 3.13.1 and `printing` 5.15.1 are dependencies. `printing` does not export its platform
   interface, so tests mock its method channel, `net.nfet.printing`.
+- `lib/features/debts/` — the debts tab (06), the customer statement (07, 07c) and the payment
+  sheet (07b) end to end, over the tables Sales created: models with `allocate()`, one local data
+  source whose one join (`_ledger()`) feeds both `watchDebtors()` and `watchStatement()` and whose
+  `addCollection()` is one transaction, one repository, `DebtsCubit`, `StatementCubit`,
+  `CollectionCubit`, views. Debts imports Sales' `Customer`; Sales never imports Debts. 02 marks a
+  paid-off آجل sale «خالصة». Spec and plan:
+  `docs/superpowers/specs/2026-10-09-debts-and-collections-design.md` and the matching plan.
+- `url_launcher` is a dependency, for 07's dial; the manifest's `<queries>` declares the `tel`
+  scheme. Tests mock its method channel, `plugins.flutter.io/url_launcher`.
 - Cairo is vendored at `assets/fonts/` in four weights (400/500/600/700) and declared per weight
   in `pubspec.yaml`. `google_fonts` is deliberately not a dependency.
 
 **Not built yet:** `core/network/` — so `ApiClient` and `ApiConstants` are still names the docs
-use that the code has not defined. Debts adds collections on the `payments` and
-`payment_allocations` tables Sales created; home and settings have no data yet and add their own
-tables to `AppDatabase`. The invoice prints the shop's name only: its phone and address wait for
-Settings (09), and thermal printing stays deferred. Issue #3 built the kit and the shell, issue #6
-the database and Products, issue #12 Sales and issue #14 the invoice.
+use that the code has not defined. Home (01) is next: its debt tiles reuse `watchDebtors()`. Home
+and settings have no data yet and add their own tables to `AppDatabase`. The invoice prints the
+shop's name only: its phone and address wait for Settings (09), and thermal printing stays
+deferred. Picking which invoice a payment goes to («اختيار فاتورة معينة») and voiding or editing a
+payment wait for a frame (debts spec D10). Issue #3 built the kit and the shell, issue #6 the
+database and Products, issue #12 Sales, issue #14 the invoice and issue #16 Debts.
 
 No screen restocks, recounts or edits a product, because no frame draws one, so stock only goes
 down. That gap is with the design owner.
@@ -211,7 +224,7 @@ each one governs):
 Skills in `.claude/skills/` are user-invocable:
 
 - `/new-feature` — scaffold a full feature (model, data, view, view_model, DI) (still
-  remote-first; Products and Sales are the two local-database features to rewrite it from, and
+  remote-first; Products, Sales and Debts are the local-database features to rewrite it from, and
   that rewrite is not done — do not use yet)
 - `/new-model` — add a plain model (JSON mapping waits for a remote source)
 - `/new-view-model` — add a Cubit + state to an existing feature

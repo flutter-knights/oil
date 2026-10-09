@@ -77,9 +77,10 @@ both languages.
 
 | Meaning | Tone |
 |---|---|
-| آجل (deferred payment) | `warning` |
+| آجل (deferred payment): its badge and label | `warning` |
 | كاش, sale mode, "on the invoice" | `info` |
 | errors, negative stock, shortage threshold | `danger` |
+| an amount still owed (الباقي آجل, المتبقي, يفضل) | `danger` |
 | plate, optional, other meta | `neutral` |
 | success feedback | `success` |
 

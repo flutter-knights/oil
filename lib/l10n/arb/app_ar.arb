@@ -194,9 +194,9 @@
     "placeholders": { "count": { "type": "int" } }
   },
   "dayToday": "النهارده",
-  "@dayToday": { "description": "Day navigator title for today" },
+  "@dayToday": { "description": "Today, written in place of its date" },
   "dayYesterday": "امبارح",
-  "@dayYesterday": { "description": "Day navigator title for yesterday" },
+  "@dayYesterday": { "description": "Yesterday, written in place of its date" },
   "previousDay": "اليوم اللي قبله",
   "@previousDay": { "description": "Tooltip of the day navigator's previous-day button" },
   "nextDay": "اليوم اللي بعده",
@@ -212,8 +212,8 @@
     "description": "Subtitle of the expense sheet: the day shown on the sales tab, which the expense is recorded on",
     "placeholders": { "date": { "type": "String", "example": "الجمعة 25 سبتمبر 2026" } }
   },
-  "expenseAmount": "المبلغ",
-  "@expenseAmount": { "description": "Amount field of an expense" },
+  "amount": "المبلغ",
+  "@amount": { "description": "Label of a field that takes an amount of money" },
   "expenseTitle": "الوصف",
   "@expenseTitle": { "description": "Optional description field of an expense" },
   "expenseUsedBefore": "اتكتب قبل كده",
@@ -406,7 +406,7 @@
   "@newSaleSave": { "description": "Saves the new sale and opens its invoice" },
   "invoiceTitle": "فاتورة {number}",
   "@invoiceTitle": {
-    "description": "Title of the invoice screen: the invoice number, without #",
+    "description": "An invoice by its number, without #",
     "placeholders": { "number": { "type": "int" } }
   },
   "invoicePreview": "معاينة PDF · A5",
@@ -424,9 +424,133 @@
   "invoicePrice": "السعر",
   "@invoicePrice": { "description": "Column of the printed invoice's table: the agreed price per unit" },
   "invoicePaid": "المدفوع",
-  "@invoicePaid": { "description": "What a deferred invoice has paid so far, on the printed invoice" },
+  "@invoicePaid": { "description": "What a deferred invoice has paid so far" },
   "invoiceLoose": "سايب",
   "@invoiceLoose": { "description": "Size piece of a line sold by the litre on the printed invoice" },
   "invoiceThanks": "شكرًا لتعاملكم معنا",
-  "@invoiceThanks": { "description": "Thank-you line at the foot of the printed invoice" }
+  "@invoiceThanks": { "description": "Thank-you line at the foot of the printed invoice" },
+  "fieldAboveRemaining": "أكبر من المتبقي عليه",
+  "@fieldAboveRemaining": { "description": "Field error when a payment is more than the customer owes" },
+  "debtsTotal": "إجمالي الديون",
+  "@debtsTotal": { "description": "Debts tab summary: what all the debtors owe together" },
+  "debtsCustomers": "عدد العملاء",
+  "@debtsCustomers": { "description": "Debts tab summary: how many customers owe" },
+  "debtsSearchHint": "ابحث بالاسم أو التليفون أو اللوحة",
+  "@debtsSearchHint": { "description": "Search field hint on the debts tab" },
+  "debtsOrder": "مرتبين من الأعلى مديونية",
+  "@debtsOrder": { "description": "Note over the debtors list: the largest debt comes first" },
+  "debtsEmpty": "مفيش ديون",
+  "@debtsEmpty": { "description": "Debts tab when no customer owes anything" },
+  "debtorSubtitle": "{phone} · {invoices}",
+  "@debtorSubtitle": {
+    "description": "Under a debtor's name: the phone and how many invoices are open",
+    "placeholders": { "phone": { "type": "String", "example": "01122334455" }, "invoices": { "type": "String", "example": "فاتورة واحدة" } }
+  },
+  "noPhone": "بدون تليفون",
+  "@noPhone": { "description": "Badge on a debtor saved without a phone" },
+  "statementTitle": "كشف حساب",
+  "@statementTitle": { "description": "Title of the customer statement until the customer's name loads" },
+  "callCustomer": "اتصال",
+  "@callCustomer": { "description": "Tooltip of the statement's button that dials the customer" },
+  "statementOwes": "المتبقي عليه",
+  "@statementOwes": { "description": "Statement summary: what the customer still owes" },
+  "openInvoiceCount": "{count, plural, =0{مفيش فواتير مفتوحة} =1{فاتورة واحدة مفتوحة} =2{فاتورتين مفتوحتين} few{{count} فواتير مفتوحة} many{{count} فاتورة مفتوحة} other{{count} فاتورة مفتوحة}}",
+  "@openInvoiceCount": {
+    "description": "Statement summary: how many of the customer's invoices are still open",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "lastPayment": "آخر دفعة {day}",
+  "@lastPayment": {
+    "description": "Statement summary: the day of the customer's latest payment",
+    "placeholders": { "day": { "type": "String", "example": "15 سبتمبر" } }
+  },
+  "recordPayment": "تسجيل دفعة",
+  "@recordPayment": { "description": "Statement button that opens the payment sheet, and the sheet's title" },
+  "allocationRule": "الدفعة بتتوزع تلقائي على الفواتير من الأقدم للأحدث",
+  "@allocationRule": { "description": "Caption under the record-payment button: a payment goes to the oldest open invoice first" },
+  "openInvoicesHeader": "الفواتير المفتوحة",
+  "@openInvoicesHeader": { "description": "Statement section header over the invoices still owed" },
+  "plateLabel": "لوحة {plate}",
+  "@plateLabel": {
+    "description": "A deferred invoice's car plate",
+    "placeholders": { "plate": { "type": "String", "example": "س ب ع 2190" } }
+  },
+  "invoiceRemaining": "المتبقي",
+  "@invoiceRemaining": { "description": "Statement card tile: what the invoice still owes" },
+  "invoiceLatestPayment": "دفعة {amount} ج.م · {day}",
+  "@invoiceLatestPayment": {
+    "description": "Foot of a statement card: the invoice's latest payment and its day",
+    "placeholders": { "amount": { "type": "String", "example": "200" }, "day": { "type": "String", "example": "15 سبتمبر" } }
+  },
+  "invoiceNoPayments": "لسه مفيش دفعات",
+  "@invoiceNoPayments": { "description": "Foot of a statement card when nothing is paid on the invoice yet" },
+  "paidOffHeader": "فواتير خالصة",
+  "@paidOffHeader": { "description": "Statement section header over the paid-off invoices" },
+  "paidOffSubtitle": "{date} · {plate}",
+  "@paidOffSubtitle": {
+    "description": "Under a paid-off invoice: its date and its plate",
+    "placeholders": { "date": { "type": "String", "example": "12 سبتمبر 2026" }, "plate": { "type": "String", "example": "لوحة س ب ع 2190" } }
+  },
+  "paymentsHeader": "سجل الدفعات",
+  "@paymentsHeader": { "description": "Statement section header over the payment history" },
+  "paymentTitle": "{amount} ج.م · {day}",
+  "@paymentTitle": {
+    "description": "A payment in the history: its amount and its day",
+    "placeholders": { "amount": { "type": "String", "example": "1,000" }, "day": { "type": "String", "example": "النهارده" } }
+  },
+  "paymentAllocation": "{amount} على {number}",
+  "@paymentAllocation": {
+    "description": "Part of a payment and the invoice it went to, without #",
+    "placeholders": { "amount": { "type": "String", "example": "300" }, "number": { "type": "int" } }
+  },
+  "paymentSingleAllocation": "على {number}",
+  "@paymentSingleAllocation": {
+    "description": "Under a payment that went to one invoice: that invoice, without #",
+    "placeholders": { "number": { "type": "int" } }
+  },
+  "saleBadgePaidOff": "خالصة",
+  "@saleBadgePaidOff": { "description": "Badge on a deferred invoice that is paid off" },
+  "recordPaymentSubtitle": "{name} · عليه {amount} ج.م",
+  "@recordPaymentSubtitle": {
+    "description": "Subtitle of the payment sheet: the customer and what they owe",
+    "placeholders": { "name": { "type": "String", "example": "أحمد سعيد" }, "amount": { "type": "String", "example": "1,300" } }
+  },
+  "payAll": "كل المتبقي · {amount}",
+  "@payAll": {
+    "description": "Chip that fills in everything the customer owes",
+    "placeholders": { "amount": { "type": "String", "example": "1,300" } }
+  },
+  "allocationHeader": "التوزيع · الأقدم الأول",
+  "@allocationHeader": { "description": "Header of the payment sheet's preview of how the payment is split" },
+  "allocationSubtitle": "{day} · متبقي {amount}",
+  "@allocationSubtitle": {
+    "description": "Under an invoice in the payment preview: its day and what it owes before the payment",
+    "placeholders": { "day": { "type": "String", "example": "12 سبتمبر" }, "amount": { "type": "String", "example": "300" } }
+  },
+  "allocationCloses": "هتتقفل",
+  "@allocationCloses": { "description": "Badge in the payment preview: the payment pays this invoice off" },
+  "allocationLeft": "يفضل {amount} ج.م",
+  "@allocationLeft": {
+    "description": "Payment preview: what an invoice still owes after the payment",
+    "placeholders": { "amount": { "type": "String", "example": "300" } }
+  },
+  "owesAfterPayment": "المتبقي عليه بعد الدفعة",
+  "@owesAfterPayment": { "description": "Payment sheet: what the customer will owe once the payment is saved" },
+  "confirmPayment": "تأكيد الدفعة",
+  "@confirmPayment": { "description": "Saves the payment" },
+  "collectionSaved": "اتسجلت دفعة {amount} ج.م",
+  "@collectionSaved": {
+    "description": "Snackbar after a payment that pays off no invoice",
+    "placeholders": { "amount": { "type": "String", "example": "200" } }
+  },
+  "collectionSavedClosedOne": "اتسجلت دفعة {amount} ج.م · فاتورة {number} اتقفلت",
+  "@collectionSavedClosedOne": {
+    "description": "Snackbar after a payment that pays off one invoice, without #",
+    "placeholders": { "amount": { "type": "String", "example": "300" }, "number": { "type": "int" } }
+  },
+  "collectionSavedClosedMany": "اتسجلت دفعة {amount} ج.م · {count, plural, =0{0 فاتورة اتقفلت} =1{فاتورة واحدة اتقفلت} =2{فاتورتين اتقفلوا} few{{count} فواتير اتقفلت} many{{count} فاتورة اتقفلت} other{{count} فاتورة اتقفلت}}",
+  "@collectionSavedClosedMany": {
+    "description": "Snackbar after a payment that pays off two or more invoices, with how many",
+    "placeholders": { "amount": { "type": "String", "example": "1,300" }, "count": { "type": "int" } }
+  }
 }

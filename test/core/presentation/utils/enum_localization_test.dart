@@ -11,6 +11,7 @@ void main() {
     expect(FieldError.required.localized(l10n), 'مطلوب');
     expect(FieldError.invalidNumber.localized(l10n), 'رقم مش صحيح');
     expect(FieldError.tooLarge.localized(l10n), 'لازم يكون أقل من الإجمالي');
+    expect(FieldError.aboveRemaining.localized(l10n), 'أكبر من المتبقي عليه');
   });
 
   test('field errors localize in English', () {
@@ -18,6 +19,10 @@ void main() {
     expect(FieldError.required.localized(l10n), 'Required');
     expect(FieldError.invalidNumber.localized(l10n), 'Enter a valid number');
     expect(FieldError.tooLarge.localized(l10n), 'Must be less than the total');
+    expect(
+      FieldError.aboveRemaining.localized(l10n),
+      'More than the customer owes',
+    );
   });
 
   test('money is spoken with the currency name', () {

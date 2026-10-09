@@ -10,6 +10,8 @@ import 'package:oil/app/routes/route_error_view.dart';
 import 'package:oil/app/widgets/main_nav_scaffold.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/presentation/manager/locale/locale_cubit.dart';
+import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/debts/view/statement_view.dart';
 import 'package:oil/features/home/view/home_view.dart';
 import 'package:oil/features/products/data/products_local_data_source.dart';
 import 'package:oil/features/products/view/new_product_view.dart';
@@ -146,6 +148,231 @@ void main() {
 
     expect(find.byType(NewSaleView), findsOneWidget);
   });
+
+  testWidgets('the debts tab reads the database and follows a deferred sale', (
+    tester,
+  ) async {
+    await pumpRouter(tester);
+
+    await tester.tap(navLabel('المديونيات'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مفيش ديون'), findsOneWidget);
+
+    final products = sl<ProductsLocalDataSource>();
+    await products.add(sampleDraft());
+    final product = (await products.getAll()).single;
+    await sl<SalesLocalDataSource>().add(
+      sampleSaleDraft(
+        customerName: 'كريم',
+        isDebt: true,
+        plate: 'ن ص ق 7310',
+        lines: [sampleLine(product: product, qty: 1)],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('كريم'), findsOneWidget);
+    expect(find.text('بدون تليفون'), findsOneWidget);
+    expect(find.text('فاتورة واحدة'), findsOneWidget);
+    expect(find.text('950'), findsNWidgets(2));
+  });
+
+  Future<void> addDebts() async {
+    final products = sl<ProductsLocalDataSource>();
+    await products.add(sampleDraft());
+    final line = sampleLine(product: (await products.getAll()).single, qty: 1);
+    final sales = sl<SalesLocalDataSource>();
+    await sales.add(
+      sampleSaleDraft(
+        customerName: 'أحمد سعيد',
+        phone: '01012345678',
+        isDebt: true,
+        plate: 'س ب ع 2190',
+        paidNow: const Money.pounds(200),
+        lines: [line],
+      ),
+    );
+    await sales.add(
+      sampleSaleDraft(
+        customerName: 'محمود عبد الله',
+        isDebt: true,
+        plate: 'ق ط ر 1234',
+        lines: [line],
+      ),
+    );
+  }
+
+  testWidgets('a debtor on 06 opens their statement over the bar', (
+    tester,
+  ) async {
+    await addDebts();
+    await pumpRouter(tester);
+
+    await tester.tap(navLabel('المديونيات'));
+    await tester.pumpAndSettle();
+    expect(find.text('1,700'), findsOneWidget);
+
+    await tester.tap(find.text('أحمد سعيد'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(StatementView), findsOneWidget);
+    expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+    expect(find.text('أحمد سعيد'), findsOneWidget);
+    expect(find.text('\u206801012345678\u2069'), findsOneWidget);
+    expect(find.text('750'), findsNWidgets(2));
+    expect(find.text('فاتورة 1'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(StatementView), findsNothing);
+    expect(find.byType(NavigationBar).hitTestable(), findsOneWidget);
+    expect(find.text('محمود عبد الله'), findsOneWidget);
+  });
+
+  testWidgets('/customer-statement without an int id lands on the debts tab', (
+    tester,
+  ) async {
+    final router = await pumpRouter(tester);
+
+    for (final extra in [null, '12']) {
+      router.go(AppRoutes.homePath);
+      await tester.pumpAndSettle();
+
+      router.go(AppRoutes.customerStatementPath, extra: extra);
+      await tester.pumpAndSettle();
+
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        AppRoutes.debtsPath,
+      );
+      expect(find.text('مفيش ديون'), findsOneWidget);
+      expect(find.byType(StatementView), findsNothing);
+    }
+  });
+
+  testWidgets(
+    'a push to /customer-statement without an id shows the debts tab, not a crash',
+    (tester) async {
+      final router = await pumpRouter(tester);
+
+      router.push(AppRoutes.customerStatementPath);
+      await tester.pumpAndSettle();
+
+      expect(find.text('مفيش ديون'), findsOneWidget);
+      expect(find.byType(StatementView), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'paying all the remaining on 07 updates 07, drops the customer from 06 and closes the sale on 02',
+    (tester) async {
+      await addDebts();
+      await pumpRouter(tester);
+
+      await tester.tap(navLabel('المديونيات'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('أحمد سعيد'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('تسجيل دفعة'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('كل المتبقي · 750'));
+      await tester.pump();
+      await tester.tap(find.text('تأكيد الدفعة'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('اتسجلت دفعة 750 ج.م · فاتورة 1 اتقفلت'),
+        findsOneWidget,
+      );
+      expect(find.byType(StatementView), findsOneWidget);
+      expect(find.text('0'), findsOneWidget);
+      expect(find.text('مفيش فواتير مفتوحة'), findsOneWidget);
+      expect(find.text('تسجيل دفعة'), findsNothing);
+      expect(find.text('الفواتير المفتوحة'), findsNothing);
+      expect(find.text('فواتير خالصة'), findsOneWidget);
+      expect(find.text('خالصة'), findsOneWidget);
+      await settleSnackBar(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.text('أحمد سعيد'), findsNothing);
+      expect(find.text('محمود عبد الله'), findsOneWidget);
+      expect(find.text('950'), findsNWidgets(2));
+
+      await tester.tap(navLabel('المبيعات'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('أحمد سعيد'), findsOneWidget);
+      expect(find.text('خالصة'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'paying all of two open invoices on 07 closes both through the database',
+    (tester) async {
+      final products = sl<ProductsLocalDataSource>();
+      await products.add(sampleDraft());
+      final line = sampleLine(
+        product: (await products.getAll()).single,
+        qty: 1,
+      );
+      final sales = sl<SalesLocalDataSource>();
+      await sales.add(
+        sampleSaleDraft(
+          customerName: 'سامي',
+          isDebt: true,
+          plate: 'س ب ع 2190',
+          lines: [line],
+        ),
+      );
+      final sami = (await sales.getCustomers()).single;
+      await sales.add(
+        sampleSaleDraft(
+          customerId: sami.id,
+          customerName: sami.name,
+          isDebt: true,
+          plate: 'ط م ر 441',
+          lines: [line],
+        ),
+      );
+      await pumpRouter(tester);
+
+      await tester.tap(navLabel('المديونيات'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('سامي'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('الدفعة بتتوزع تلقائي على الفواتير من الأقدم للأحدث'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('تسجيل دفعة'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('كل المتبقي · 1,900'));
+      await tester.pump();
+      await tester.tap(find.text('تأكيد الدفعة'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('اتسجلت دفعة 1,900 ج.م · فاتورتين اتقفلوا'),
+        findsOneWidget,
+      );
+      expect(find.text('0'), findsOneWidget);
+      expect(find.textContaining('الدفعة بتتوزع'), findsNothing);
+      expect(find.text('تسجيل دفعة'), findsNothing);
+      expect(find.text('الفواتير المفتوحة'), findsNothing);
+      expect(find.text('فواتير خالصة'), findsOneWidget);
+      expect(find.text('فاتورة 1'), findsOneWidget);
+      expect(find.text('فاتورة 2'), findsOneWidget);
+      expect(find.text('خالصة'), findsNWidgets(2));
+      await settleSnackBar(tester);
+    },
+  );
 
   void stubPrinting() {
     final messenger =

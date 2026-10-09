@@ -329,7 +329,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get expenseAmount => 'Amount';
+  String get amount => 'Amount';
 
   @override
   String get expenseTitle => 'Description';
@@ -624,4 +624,163 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invoiceThanks => 'Thank you for your business';
+
+  @override
+  String get fieldAboveRemaining => 'More than the customer owes';
+
+  @override
+  String get debtsTotal => 'Total owed';
+
+  @override
+  String get debtsCustomers => 'Customers';
+
+  @override
+  String get debtsSearchHint => 'Search by name, phone or plate';
+
+  @override
+  String get debtsOrder => 'Highest debt first';
+
+  @override
+  String get debtsEmpty => 'No debts';
+
+  @override
+  String debtorSubtitle(String phone, String invoices) {
+    return '$phone · $invoices';
+  }
+
+  @override
+  String get noPhone => 'No phone';
+
+  @override
+  String get statementTitle => 'Statement';
+
+  @override
+  String get callCustomer => 'Call';
+
+  @override
+  String get statementOwes => 'Owes';
+
+  @override
+  String openInvoiceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open invoices',
+      one: '1 open invoice',
+      zero: 'No open invoices',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lastPayment(String day) {
+    return 'Last payment: $day';
+  }
+
+  @override
+  String get recordPayment => 'Record payment';
+
+  @override
+  String get allocationRule => 'A payment goes to the oldest invoices first';
+
+  @override
+  String get openInvoicesHeader => 'Open invoices';
+
+  @override
+  String plateLabel(String plate) {
+    return 'Plate $plate';
+  }
+
+  @override
+  String get invoiceRemaining => 'Due';
+
+  @override
+  String invoiceLatestPayment(String amount, String day) {
+    return 'Paid $amount EGP · $day';
+  }
+
+  @override
+  String get invoiceNoPayments => 'No payments yet';
+
+  @override
+  String get paidOffHeader => 'Paid-off invoices';
+
+  @override
+  String paidOffSubtitle(String date, String plate) {
+    return '$date · $plate';
+  }
+
+  @override
+  String get paymentsHeader => 'Payments';
+
+  @override
+  String paymentTitle(String amount, String day) {
+    return '$amount EGP · $day';
+  }
+
+  @override
+  String paymentAllocation(String amount, int number) {
+    return '$amount to $number';
+  }
+
+  @override
+  String paymentSingleAllocation(int number) {
+    return 'To $number';
+  }
+
+  @override
+  String get saleBadgePaidOff => 'Paid off';
+
+  @override
+  String recordPaymentSubtitle(String name, String amount) {
+    return '$name · owes $amount EGP';
+  }
+
+  @override
+  String payAll(String amount) {
+    return 'All of it · $amount';
+  }
+
+  @override
+  String get allocationHeader => 'Allocation · oldest first';
+
+  @override
+  String allocationSubtitle(String day, String amount) {
+    return '$day · $amount due';
+  }
+
+  @override
+  String get allocationCloses => 'Closes';
+
+  @override
+  String allocationLeft(String amount) {
+    return '$amount EGP left';
+  }
+
+  @override
+  String get owesAfterPayment => 'Owes after this payment';
+
+  @override
+  String get confirmPayment => 'Confirm payment';
+
+  @override
+  String collectionSaved(String amount) {
+    return 'Payment of $amount EGP recorded';
+  }
+
+  @override
+  String collectionSavedClosedOne(String amount, int number) {
+    return 'Payment of $amount EGP recorded · invoice $number closed';
+  }
+
+  @override
+  String collectionSavedClosedMany(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count invoices',
+      one: '1 invoice',
+    );
+    return 'Payment of $amount EGP recorded · $_temp0 closed';
+  }
 }
