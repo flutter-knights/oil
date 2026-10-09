@@ -4,8 +4,8 @@ Guidance for Claude Code (claude.ai/code) when working in this repository.
 
 `oil` is an Arabic-first Flutter application for an Egyptian oil shop. The app shell, theme,
 localization and the local database are built; Products, Sales and Debts are the features with
-data. The architecture below is partly built and partly the **target** — see "Current state" for
-which is which before assuming anything is there.
+data, and Home shows the day across all three. The architecture below is partly built and partly
+the **target** — see "Current state" for which is which before assuming anything is there.
 
 ## Build & Run Commands
 
@@ -110,7 +110,7 @@ lib/
 
 ## Current state
 
-The app shell, theme, localization, the Drift database, Products, Sales and Debts are built.
+The app shell, theme, localization, the Drift database, Products, Sales, Debts and Home are built.
 `flutter analyze` is clean and the suite passes. The app is Android only: the id is
 `com.flutterknights.oil`, the launcher label «الجنزوري», and release builds sign with
 `android/key.properties` when it exists (the README has the steps).
@@ -124,8 +124,8 @@ The app shell, theme, localization, the Drift database, Products, Sales and Debt
   `.claude/rules/theming.md`.
 - `lib/core/widgets/` — the widget kit, and `lib/app/widgets/main_nav_scaffold.dart`. See
   `.claude/rules/widgets.md`.
-- `lib/app/routes/` — the 5-tab shell (Sales, Products and Debts are live; the home and settings
-  tab views are placeholders under `lib/features/*/view/`), `/new-product`, `/new-sale`,
+- `lib/app/routes/` — the 5-tab shell (Home, Sales, Products and Debts are live; the settings tab
+  view is a placeholder in `lib/features/settings/view/`), `/new-product`, `/new-sale`,
   `/invoice` (the sale id in `extra`), `/customer-statement` (the customer id in `extra`), and the
   debug-only gallery at `/gallery`. See `.claude/rules/routing-and-navigation.md`.
 - `lib/core/utils/money.dart`, `digits_input_formatter.dart` and `search_text.dart`; beside
@@ -182,16 +182,24 @@ The app shell, theme, localization, the Drift database, Products, Sales and Debt
   `docs/superpowers/specs/2026-10-09-debts-and-collections-design.md` and the matching plan.
 - `url_launcher` is a dependency, for 07's dial; the manifest's `<queries>` declares the `tel`
   scheme. Tests mock its method channel, `plugins.flutter.io/url_launcher`.
+- `lib/features/home/` — the home tab (01): the blue hero with the shop's name and today's date,
+  the debts and this month's customers, and «قرب يخلص». Home has no `data/`, no `model/` and no
+  tables of its own: `HomeCubit` composes three existing streams, `ProductsRepository.watchAll()`,
+  `DebtsRepository.watchDebtors()` and `SalesRepository.watchMonthCustomers(month)`, and its
+  `refreshDay()` re-reads today on resume. `Product.isRunningLow` decides who is running low.
+  Home imports debts, sales and products; nothing imports home. Spec and plan:
+  `docs/superpowers/specs/2026-10-09-home-design.md` and the matching plan.
 - Cairo is vendored at `assets/fonts/` in four weights (400/500/600/700) and declared per weight
   in `pubspec.yaml`. `google_fonts` is deliberately not a dependency.
 
 **Not built yet:** `core/network/` — so `ApiClient` and `ApiConstants` are still names the docs
-use that the code has not defined. Home (01) is next: its debt tiles reuse `watchDebtors()`. Home
-and settings have no data yet and add their own tables to `AppDatabase`. The invoice prints the
-shop's name only: its phone and address wait for Settings (09), and thermal printing stays
-deferred. Picking which invoice a payment goes to («اختيار فاتورة معينة») and voiding or editing a
-payment wait for a frame (debts spec D10). Issue #3 built the kit and the shell, issue #6 the
-database and Products, issue #12 Sales, issue #14 the invoice and issue #16 Debts.
+use that the code has not defined. Settings (09) is next, then the Excel export, then backup,
+which brings home's backup pill (`BackupStatusChip`). Settings has no data yet and adds its own
+tables to `AppDatabase`. The invoice prints the shop's name only: its phone and address wait for
+Settings, and thermal printing stays deferred. Picking which invoice a payment goes to
+(«اختيار فاتورة معينة») and voiding or editing a payment wait for a frame (debts spec D10).
+Issue #3 built the kit and the shell, issue #6 the database and Products, issue #12 Sales,
+issue #14 the invoice, issue #16 Debts and issue #18 Home.
 
 No screen restocks, recounts or edits a product, because no frame draws one, so stock only goes
 down. That gap is with the design owner.

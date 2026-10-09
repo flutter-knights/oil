@@ -49,12 +49,17 @@ ever imports something above it.
 
 A feature may import another feature's `model/`, its repository and its view text helpers
 (`view/widgets/<name>_text.dart`), never its screens, sheets or ViewModels, and only one way:
-debts → sales → products. Products never imports sales, and sales never imports debts.
+home → debts → sales → products. Products never imports sales, sales never imports debts, and
+nothing imports home.
 `NewSaleCubit` takes `ProductsRepository` and reads `getAll()`; the sales views use `Product`,
 `SaleMode` and `ProductText` (`sizedTitle`, `countsBottles`, `stockLine`), so no product wording
 is copied into sales. Debts imports only sales' `Customer`: a statement's customer is the one a
-sale saved. Wording a second feature needs goes into the owner's text helper. The layer rules
-still hold across the line: a sales view never imports `ProductsRepository`.
+sale saved. Home imports all three and nothing imports home: `HomeCubit` takes
+`ProductsRepository`, `DebtsRepository` and `SalesRepository`, and its «قرب يخلص» card draws
+`ProductText`'s `sizedTitle` and `stockLine`. A ViewModel may take several features'
+repositories, as `NewSaleCubit` takes two and `HomeCubit` three. Wording a second feature needs
+goes into the owner's text helper. The layer rules still hold across the line: a sales view never
+imports `ProductsRepository`.
 
 ## Concrete classes, not interface + Impl
 

@@ -54,8 +54,11 @@ when a root flow is pushed over it. `test/app/routes/app_router_test.dart` pins 
   back skips the finished flow: a saved sale replaces 03 with its invoice, and back lands on the
   sales tab.
 - Navigation happens in callbacks or `BlocListener.listener`, never in `builder`.
-- Tabs switch with `navigationShell.goBranch(i, initialLocation: i == navigationShell.currentIndex)`;
-  re-tapping a tab pops it to its root.
+- Tabs switch with `navigationShell.goBranch(i, initialLocation: i == navigationShell.currentIndex)`
+  in `MainNavScaffold`; re-tapping a tab pops it to its root. A screen inside a branch has no
+  `navigationShell`: it switches tabs with `context.go(<tab>Path)`, as home's «عرض الكل» goes to
+  `AppRoutes.productsPath`. The shell shows the branch that owns the path and the bar follows, so
+  the call names no branch index.
 - Sheets open with `showAppBottomSheet`, which uses the root navigator.
 - `/gallery` is registered only under `kDebugMode`.
 

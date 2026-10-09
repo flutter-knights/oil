@@ -435,6 +435,77 @@ void main() {
     expect(sales.current.single.remaining, const Money.pounds(1500));
   });
 
+  test('a month counts each customer who bought in it once', () async {
+    final month = DateTime(2026, 9, 25);
+
+    expect(await source.watchMonthCustomers(month).first, 0);
+
+    final mahmoud = await addCustomer('محمود حسن');
+    final karim = await addCustomer('كريم');
+    await addCustomer('أحمد سعيد');
+    await addSaleAt(DateTime(2026, 9, 3, 10), mahmoud);
+    await addSaleAt(DateTime(2026, 9, 20, 18), mahmoud);
+
+    expect(await source.watchMonthCustomers(month).first, 1);
+
+    await addSaleAt(DateTime(2026, 9, 21, 12), karim, isDebt: true);
+
+    expect(await source.watchMonthCustomers(month).first, 2);
+  });
+
+  test(
+    'a month runs from its first midnight to the second before the next',
+    () async {
+      final eve = await addCustomer('محمود حسن');
+      final first = await addCustomer('كريم');
+      final last = await addCustomer('أحمد سعيد');
+      final next = await addCustomer('محمد فتحي');
+      await addSaleAt(DateTime(2026, 8, 31, 23, 59, 59), eve);
+      await addSaleAt(DateTime(2026, 9), first);
+      await addSaleAt(DateTime(2026, 9, 30, 23, 59, 59), last);
+      await addSaleAt(DateTime(2026, 10), next);
+
+      Future<int> countIn(DateTime month) =>
+          source.watchMonthCustomers(month).first;
+
+      expect(await countIn(DateTime(2026, 8, 31)), 1);
+      expect(await countIn(DateTime(2026, 9, 25)), 2);
+      expect(await countIn(DateTime(2026, 10, 1)), 1);
+    },
+  );
+
+  test('December runs to the first of January', () async {
+    final december = await addCustomer('محمود حسن');
+    final january = await addCustomer('كريم');
+    await addSaleAt(DateTime(2026, 12, 31, 23, 59, 59), december);
+    await addSaleAt(DateTime(2027), january);
+
+    expect(await source.watchMonthCustomers(DateTime(2026, 12, 15)).first, 1);
+    expect(await source.watchMonthCustomers(DateTime(2027, 1, 2)).first, 1);
+  });
+
+  test('the month follows new sales and counts a customer once', () async {
+    final mobil = await addProduct();
+    final customers = StreamIterator(
+      source.watchMonthCustomers(DateTime.now()),
+    );
+    addTearDown(customers.cancel);
+
+    expect(await customers.moveNext(), isTrue);
+    expect(customers.current, 0);
+
+    await source.add(cash([sampleLine(product: mobil)]));
+
+    expect(await customers.moveNext(), isTrue);
+    expect(customers.current, 1);
+
+    final known = await db.select(db.customers).getSingle();
+    await source.add(debt([sampleLine(product: mobil)], customerId: known.id));
+
+    expect(await customers.moveNext(), isTrue);
+    expect(customers.current, 1);
+  });
+
   test('expenses list oldest first and keep to their day', () async {
     await source.addExpense(
       spending(DateTime(2026, 10, 7, 23, 59, 59), title: 'شاي'),
