@@ -339,7 +339,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get expenseAmount => 'المبلغ';
+  String get amount => 'المبلغ';
 
   @override
   String get expenseTitle => 'الوصف';
@@ -649,4 +649,168 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fieldAboveRemaining => 'أكبر من المتبقي عليه';
+
+  @override
+  String get debtsTotal => 'إجمالي الديون';
+
+  @override
+  String get debtsCustomers => 'عدد العملاء';
+
+  @override
+  String get debtsSearchHint => 'ابحث بالاسم أو التليفون أو اللوحة';
+
+  @override
+  String get debtsOrder => 'مرتبين من الأعلى مديونية';
+
+  @override
+  String get debtsEmpty => 'مفيش ديون';
+
+  @override
+  String debtorSubtitle(String phone, String invoices) {
+    return '$phone · $invoices';
+  }
+
+  @override
+  String get noPhone => 'بدون تليفون';
+
+  @override
+  String get statementTitle => 'كشف حساب';
+
+  @override
+  String get callCustomer => 'اتصال';
+
+  @override
+  String get statementOwes => 'المتبقي عليه';
+
+  @override
+  String openInvoiceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فاتورة مفتوحة',
+      many: '$count فاتورة مفتوحة',
+      few: '$count فواتير مفتوحة',
+      two: 'فاتورتين مفتوحتين',
+      one: 'فاتورة واحدة مفتوحة',
+      zero: 'مفيش فواتير مفتوحة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lastPayment(String day) {
+    return 'آخر دفعة $day';
+  }
+
+  @override
+  String get recordPayment => 'تسجيل دفعة';
+
+  @override
+  String get allocationRule =>
+      'الدفعة بتتوزع تلقائي على الفواتير من الأقدم للأحدث';
+
+  @override
+  String get openInvoicesHeader => 'الفواتير المفتوحة';
+
+  @override
+  String plateLabel(String plate) {
+    return 'لوحة $plate';
+  }
+
+  @override
+  String get invoiceRemaining => 'المتبقي';
+
+  @override
+  String invoiceLatestPayment(String amount, String day) {
+    return 'دفعة $amount ج.م · $day';
+  }
+
+  @override
+  String get invoiceNoPayments => 'لسه مفيش دفعات';
+
+  @override
+  String get paidOffHeader => 'فواتير خالصة';
+
+  @override
+  String paidOffSubtitle(String date, String plate) {
+    return '$date · $plate';
+  }
+
+  @override
+  String get paymentsHeader => 'سجل الدفعات';
+
+  @override
+  String paymentTitle(String amount, String day) {
+    return '$amount ج.م · $day';
+  }
+
+  @override
+  String paymentAllocation(String amount, int number) {
+    return '$amount على $number';
+  }
+
+  @override
+  String paymentSingleAllocation(int number) {
+    return 'على $number';
+  }
+
+  @override
+  String get saleBadgePaidOff => 'خالصة';
+
+  @override
+  String recordPaymentSubtitle(String name, String amount) {
+    return '$name · عليه $amount ج.م';
+  }
+
+  @override
+  String payAll(String amount) {
+    return 'كل المتبقي · $amount';
+  }
+
+  @override
+  String get allocationHeader => 'التوزيع · الأقدم الأول';
+
+  @override
+  String allocationSubtitle(String day, String amount) {
+    return '$day · متبقي $amount';
+  }
+
+  @override
+  String get allocationCloses => 'هتتقفل';
+
+  @override
+  String allocationLeft(String amount) {
+    return 'يفضل $amount ج.م';
+  }
+
+  @override
+  String get owesAfterPayment => 'المتبقي عليه بعد الدفعة';
+
+  @override
+  String get confirmPayment => 'تأكيد الدفعة';
+
+  @override
+  String collectionSaved(String amount) {
+    return 'اتسجلت دفعة $amount ج.م';
+  }
+
+  @override
+  String collectionSavedClosedOne(String amount, int number) {
+    return 'اتسجلت دفعة $amount ج.م · فاتورة $number اتقفلت';
+  }
+
+  @override
+  String collectionSavedClosedMany(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فاتورة اتقفلت',
+      many: '$count فاتورة اتقفلت',
+      few: '$count فواتير اتقفلت',
+      two: 'فاتورتين اتقفلوا',
+      one: 'فاتورة واحدة اتقفلت',
+      zero: '0 فاتورة اتقفلت',
+    );
+    return 'اتسجلت دفعة $amount ج.م · $_temp0';
+  }
 }

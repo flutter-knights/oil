@@ -578,13 +578,13 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{0 صنف} =1{صنف واحد} =2{صنفين} few{{count} أصناف} many{{count} صنف} other{{count} صنف}}'**
   String saleLines(int count);
 
-  /// Day navigator title for today
+  /// Today, written in place of its date
   ///
   /// In ar, this message translates to:
   /// **'النهارده'**
   String get dayToday;
 
-  /// Day navigator title for yesterday
+  /// Yesterday, written in place of its date
   ///
   /// In ar, this message translates to:
   /// **'امبارح'**
@@ -626,11 +626,11 @@ abstract class AppLocalizations {
   /// **'{date} · بيتسجل على اليوم المعروض'**
   String expenseSheetDay(String date);
 
-  /// Amount field of an expense
+  /// Label of a field that takes an amount of money
   ///
   /// In ar, this message translates to:
   /// **'المبلغ'**
-  String get expenseAmount;
+  String get amount;
 
   /// Optional description field of an expense
   ///
@@ -1040,7 +1040,7 @@ abstract class AppLocalizations {
   /// **'حفظ وإصدار الفاتورة'**
   String get newSaleSave;
 
-  /// Title of the invoice screen: the invoice number, without #
+  /// An invoice by its number, without #
   ///
   /// In ar, this message translates to:
   /// **'فاتورة {number}'**
@@ -1088,7 +1088,7 @@ abstract class AppLocalizations {
   /// **'السعر'**
   String get invoicePrice;
 
-  /// What a deferred invoice has paid so far, on the printed invoice
+  /// What a deferred invoice has paid so far
   ///
   /// In ar, this message translates to:
   /// **'المدفوع'**
@@ -1111,6 +1111,228 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أكبر من المتبقي عليه'**
   String get fieldAboveRemaining;
+
+  /// Debts tab summary: what all the debtors owe together
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الديون'**
+  String get debtsTotal;
+
+  /// Debts tab summary: how many customers owe
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد العملاء'**
+  String get debtsCustomers;
+
+  /// Search field hint on the debts tab
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو التليفون أو اللوحة'**
+  String get debtsSearchHint;
+
+  /// Note over the debtors list: the largest debt comes first
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتبين من الأعلى مديونية'**
+  String get debtsOrder;
+
+  /// Debts tab when no customer owes anything
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش ديون'**
+  String get debtsEmpty;
+
+  /// Under a debtor's name: the phone and how many invoices are open
+  ///
+  /// In ar, this message translates to:
+  /// **'{phone} · {invoices}'**
+  String debtorSubtitle(String phone, String invoices);
+
+  /// Badge on a debtor saved without a phone
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون تليفون'**
+  String get noPhone;
+
+  /// Title of the customer statement until the customer's name loads
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف حساب'**
+  String get statementTitle;
+
+  /// Tooltip of the statement's button that dials the customer
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصال'**
+  String get callCustomer;
+
+  /// Statement summary: what the customer still owes
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي عليه'**
+  String get statementOwes;
+
+  /// Statement summary: how many of the customer's invoices are still open
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{مفيش فواتير مفتوحة} =1{فاتورة واحدة مفتوحة} =2{فاتورتين مفتوحتين} few{{count} فواتير مفتوحة} many{{count} فاتورة مفتوحة} other{{count} فاتورة مفتوحة}}'**
+  String openInvoiceCount(int count);
+
+  /// Statement summary: the day of the customer's latest payment
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر دفعة {day}'**
+  String lastPayment(String day);
+
+  /// Statement button that opens the payment sheet, and the sheet's title
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل دفعة'**
+  String get recordPayment;
+
+  /// Caption under the record-payment button: a payment goes to the oldest open invoice first
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة بتتوزع تلقائي على الفواتير من الأقدم للأحدث'**
+  String get allocationRule;
+
+  /// Statement section header over the invoices still owed
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواتير المفتوحة'**
+  String get openInvoicesHeader;
+
+  /// A deferred invoice's car plate
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحة {plate}'**
+  String plateLabel(String plate);
+
+  /// Statement card tile: what the invoice still owes
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي'**
+  String get invoiceRemaining;
+
+  /// Foot of a statement card: the invoice's latest payment and its day
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة {amount} ج.م · {day}'**
+  String invoiceLatestPayment(String amount, String day);
+
+  /// Foot of a statement card when nothing is paid on the invoice yet
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش دفعات'**
+  String get invoiceNoPayments;
+
+  /// Statement section header over the paid-off invoices
+  ///
+  /// In ar, this message translates to:
+  /// **'فواتير خالصة'**
+  String get paidOffHeader;
+
+  /// Under a paid-off invoice: its date and its plate
+  ///
+  /// In ar, this message translates to:
+  /// **'{date} · {plate}'**
+  String paidOffSubtitle(String date, String plate);
+
+  /// Statement section header over the payment history
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل الدفعات'**
+  String get paymentsHeader;
+
+  /// A payment in the history: its amount and its day
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} ج.م · {day}'**
+  String paymentTitle(String amount, String day);
+
+  /// Part of a payment and the invoice it went to, without #
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} على {number}'**
+  String paymentAllocation(String amount, int number);
+
+  /// Under a payment that went to one invoice: that invoice, without #
+  ///
+  /// In ar, this message translates to:
+  /// **'على {number}'**
+  String paymentSingleAllocation(int number);
+
+  /// Badge on a deferred invoice that is paid off
+  ///
+  /// In ar, this message translates to:
+  /// **'خالصة'**
+  String get saleBadgePaidOff;
+
+  /// Subtitle of the payment sheet: the customer and what they owe
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} · عليه {amount} ج.م'**
+  String recordPaymentSubtitle(String name, String amount);
+
+  /// Chip that fills in everything the customer owes
+  ///
+  /// In ar, this message translates to:
+  /// **'كل المتبقي · {amount}'**
+  String payAll(String amount);
+
+  /// Header of the payment sheet's preview of how the payment is split
+  ///
+  /// In ar, this message translates to:
+  /// **'التوزيع · الأقدم الأول'**
+  String get allocationHeader;
+
+  /// Under an invoice in the payment preview: its day and what it owes before the payment
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} · متبقي {amount}'**
+  String allocationSubtitle(String day, String amount);
+
+  /// Badge in the payment preview: the payment pays this invoice off
+  ///
+  /// In ar, this message translates to:
+  /// **'هتتقفل'**
+  String get allocationCloses;
+
+  /// Payment preview: what an invoice still owes after the payment
+  ///
+  /// In ar, this message translates to:
+  /// **'يفضل {amount} ج.م'**
+  String allocationLeft(String amount);
+
+  /// Payment sheet: what the customer will owe once the payment is saved
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي عليه بعد الدفعة'**
+  String get owesAfterPayment;
+
+  /// Saves the payment
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الدفعة'**
+  String get confirmPayment;
+
+  /// Snackbar after a payment that pays off no invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجلت دفعة {amount} ج.م'**
+  String collectionSaved(String amount);
+
+  /// Snackbar after a payment that pays off one invoice, without #
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجلت دفعة {amount} ج.م · فاتورة {number} اتقفلت'**
+  String collectionSavedClosedOne(String amount, int number);
+
+  /// Snackbar after a payment that pays off two or more invoices, with how many
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجلت دفعة {amount} ج.م · {count, plural, =0{0 فاتورة اتقفلت} =1{فاتورة واحدة اتقفلت} =2{فاتورتين اتقفلوا} few{{count} فواتير اتقفلت} many{{count} فاتورة اتقفلت} other{{count} فاتورة اتقفلت}}'**
+  String collectionSavedClosedMany(String amount, int count);
 }
 
 class _AppLocalizationsDelegate
