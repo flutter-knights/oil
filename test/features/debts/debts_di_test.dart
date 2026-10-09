@@ -3,6 +3,7 @@ import 'package:oil/core/database/app_database.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/features/debts/data/debts_local_data_source.dart';
 import 'package:oil/features/debts/data/debts_repository.dart';
+import 'package:oil/features/debts/view_model/debts_cubit.dart';
 
 import '../../support/dependencies.dart';
 
@@ -15,5 +16,15 @@ void main() {
     expect(sl<DebtsRepository>(), same(sl<DebtsRepository>()));
     expect(sl<DebtsRepository>().local, same(sl<DebtsLocalDataSource>()));
     expect(sl<DebtsLocalDataSource>().db, same(sl<AppDatabase>()));
+  });
+
+  test('every debts tab gets its own DebtsCubit on the shared repository', () {
+    final first = sl<DebtsCubit>();
+    final second = sl<DebtsCubit>();
+    addTearDown(first.close);
+    addTearDown(second.close);
+
+    expect(first, isNot(same(second)));
+    expect(first.repository, same(sl<DebtsRepository>()));
   });
 }
