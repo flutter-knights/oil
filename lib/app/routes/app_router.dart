@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/di/dependency_injection.dart';
 import '../../features/debts/view/debts_view.dart';
+import '../../features/debts/view/statement_view.dart';
 import '../../features/debts/view_model/debts_cubit.dart';
+import '../../features/debts/view_model/statement_cubit.dart';
 import '../../features/home/view/home_view.dart';
 import '../../features/products/view/new_product_view.dart';
 import '../../features/products/view/products_view.dart';
@@ -68,6 +70,21 @@ abstract final class AppRouter {
             BlocProvider(
               create: (_) => sl<InvoiceCubit>()..load(id),
               child: InvoiceView(id: id),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.customerStatementPath,
+        redirect: (context, state) =>
+            state.extra is int ? null : AppRoutes.debtsPath,
+        pageBuilder: (context, state) {
+          final id = state.extra as int;
+          return _page(
+            state,
+            BlocProvider(
+              create: (_) => sl<StatementCubit>()..watch(id),
+              child: StatementView(id: id),
             ),
           );
         },

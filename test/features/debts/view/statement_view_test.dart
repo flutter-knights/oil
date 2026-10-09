@@ -1,0 +1,408 @@
+import 'package:dartz/dartz.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:oil/app/routes/app_routes.dart';
+import 'package:oil/core/constants/app_locales.dart';
+import 'package:oil/core/di/dependency_injection.dart';
+import 'package:oil/core/error/failures.dart';
+import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/debts/data/debts_repository.dart';
+import 'package:oil/features/debts/model/allocation.dart';
+import 'package:oil/features/debts/model/statement.dart';
+import 'package:oil/features/debts/view/statement_view.dart';
+import 'package:oil/features/debts/view/widgets/deferred_invoice_card.dart';
+import 'package:oil/features/debts/view_model/collection_cubit.dart';
+import 'package:oil/features/debts/view_model/statement_cubit.dart';
+import 'package:oil/features/debts/view_model/statement_state.dart';
+
+import '../../../support/debts.dart';
+import '../../../support/pump_app.dart';
+import '../../../support/sales.dart';
+
+class _FakeStatementCubit extends Cubit<StatementState>
+    implements StatementCubit {
+  _FakeStatementCubit(super.initialState);
+
+  final watches = <int>[];
+
+  @override
+  DebtsRepository get repository => throw UnimplementedError();
+
+  @override
+  DateTime Function() get now => throw UnimplementedError();
+
+  @override
+  void watch(int customerId) => watches.add(customerId);
+}
+
+const _launcher = MethodChannel('plugins.flutter.io/url_launcher');
+const _genericError = 'حصلت مشكلة، حاول تاني';
+
+final _paidOff = sampleDebtInvoice(
+  paid: const Money.pounds(500),
+  latest: (amount: const Money.pounds(300), paidAt: DateTime(2026, 9, 25, 14)),
+);
+final _collection = samplePayment(
+  id: 8,
+  createdAt: DateTime(2026, 9, 25, 14),
+  amount: const Money.pounds(1000),
+  allocations: const [
+    Allocation(saleId: 1042, amount: Money.pounds(300)),
+    Allocation(saleId: 1057, amount: Money.pounds(700)),
+  ],
+);
+final _afterCollection = sampleStatement(
+  open: [
+    sampleDebtInvoice(
+      id: 1057,
+      createdAt: DateTime(2026, 9, 20, 10),
+      plate: 'ط م ر 441',
+      total: const Money.pounds(1000),
+      paid: const Money.pounds(700),
+      latest: (
+        amount: const Money.pounds(700),
+        paidAt: DateTime(2026, 9, 25, 14),
+      ),
+    ),
+  ],
+  paidOff: [_paidOff],
+  payments: [_collection, samplePayment()],
+);
+
+StatementLoaded _loaded([Statement? statement]) => StatementLoaded(
+  statement: statement ?? sampleStatement(),
+  today: sampleToday,
+);
+
+Finder _appBarTexts() =>
+    find.descendant(of: find.byType(AppBar), matching: find.byType(Text));
+
+void main() {
+  late MockDebtsRepository repository;
+  late List<MethodCall> launches;
+  late bool dialerAnswers;
+
+  setUpAll(() async {
+    await loadAppFonts();
+    await initializeDateFormatting();
+  });
+
+  setUp(() async {
+    repository = MockDebtsRepository();
+    await sl.reset();
+    sl.registerFactory(() => CollectionCubit(repository: repository));
+    launches = [];
+    dialerAnswers = true;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_launcher, (call) async {
+          launches.add(call);
+          return dialerAnswers;
+        });
+  });
+
+  tearDown(() => sl.reset());
+
+  _FakeStatementCubit cubitWith(StatementState state) {
+    final cubit = _FakeStatementCubit(state);
+    addTearDown(cubit.close);
+    return cubit;
+  }
+
+  Future<_FakeStatementCubit> pump(
+    WidgetTester tester,
+    StatementState state, {
+    Locale locale = AppLocales.arabic,
+    double textScale = 1,
+  }) async {
+    final cubit = cubitWith(state);
+    await tester.pumpWidget(
+      testApp(
+        BlocProvider<StatementCubit>.value(
+          value: cubit,
+          child: const StatementView(id: 12),
+        ),
+        framed: false,
+        locale: locale,
+        textScale: textScale,
+      ),
+    );
+    return cubit;
+  }
+
+  testWidgets('loading shows «كشف حساب» over a spinner, with no dial', (
+    tester,
+  ) async {
+    await pump(tester, const StatementLoading());
+
+    expect(find.text('كشف حساب'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byTooltip('اتصال'), findsNothing);
+  });
+
+  testWidgets('an error shows the localized message and watches again', (
+    tester,
+  ) async {
+    final cubit = await pump(
+      tester,
+      const StatementError(failure: DatabaseFailure('x')),
+    );
+
+    expect(find.text('كشف حساب'), findsOneWidget);
+    expect(find.text('حصلت مشكلة في بيانات المحل، حاول تاني'), findsOneWidget);
+
+    await tester.tap(find.text('حاول تاني'));
+    expect(cubit.watches, [12]);
+  });
+
+  testWidgets(
+    '07: the balance, two open invoices with the rule, and the history',
+    (tester) async {
+      await pump(tester, _loaded());
+
+      expect(find.text('أحمد سعيد'), findsOneWidget);
+      expect(find.text('01012345678'), findsOneWidget);
+      expect(find.byTooltip('اتصال'), findsOneWidget);
+      expect(find.text('المتبقي عليه'), findsOneWidget);
+      expect(find.text('1,300'), findsOneWidget);
+      expect(find.text('فاتورتين مفتوحتين'), findsOneWidget);
+      expect(find.text('آخر دفعة 15 سبتمبر'), findsOneWidget);
+      expect(find.text('تسجيل دفعة'), findsOneWidget);
+      expect(
+        find.text('الدفعة بتتوزع تلقائي على الفواتير من الأقدم للأحدث'),
+        findsOneWidget,
+      );
+      expect(find.text('الفواتير المفتوحة'), findsOneWidget);
+      expect(find.byType(DeferredInvoiceCard), findsNWidgets(2));
+      expect(find.text('فواتير خالصة'), findsNothing);
+      expect(find.text('سجل الدفعات'), findsOneWidget);
+      expect(find.text('200 ج.م · 15 سبتمبر'), findsOneWidget);
+      expect(find.text('على 1042'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    '07c: one open invoice drops the rule; a paid-off row and the split show',
+    (tester) async {
+      await pump(tester, _loaded(_afterCollection));
+
+      expect(find.text('300'), findsNWidgets(2));
+      expect(find.text('فاتورة واحدة مفتوحة'), findsOneWidget);
+      expect(find.text('آخر دفعة النهارده'), findsOneWidget);
+      expect(find.text('تسجيل دفعة'), findsOneWidget);
+      expect(find.textContaining('الدفعة بتتوزع'), findsNothing);
+      expect(find.byType(DeferredInvoiceCard), findsOneWidget);
+      expect(find.text('فواتير خالصة'), findsOneWidget);
+      expect(find.text('فاتورة 1042'), findsOneWidget);
+      expect(
+        find.text('12 سبتمبر 2026 · لوحة \u2068س ب ع 2190\u2069'),
+        findsOneWidget,
+      );
+      expect(find.text('خالصة'), findsOneWidget);
+      expect(find.text('1,000 ج.م · النهارده'), findsOneWidget);
+      expect(find.text('300 على 1042 · 700 على 1057'), findsOneWidget);
+      expect(find.text('200 ج.م · 15 سبتمبر'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'nothing left keeps the screen and hides the button, the rule and the open invoices',
+    (tester) async {
+      await pump(
+        tester,
+        _loaded(
+          sampleStatement(
+            open: const [],
+            paidOff: [
+              _paidOff,
+              sampleDebtInvoice(
+                id: 1057,
+                createdAt: DateTime(2026, 9, 20, 10),
+                plate: 'ط م ر 441',
+                total: const Money.pounds(1000),
+                paid: const Money.pounds(1000),
+              ),
+            ],
+          ),
+        ),
+      );
+
+      expect(find.text('0'), findsOneWidget);
+      expect(find.text('مفيش فواتير مفتوحة'), findsOneWidget);
+      expect(find.text('تسجيل دفعة'), findsNothing);
+      expect(find.textContaining('الدفعة بتتوزع'), findsNothing);
+      expect(find.text('الفواتير المفتوحة'), findsNothing);
+      expect(find.byType(DeferredInvoiceCard), findsNothing);
+      expect(find.text('خالصة'), findsNWidgets(2));
+    },
+  );
+
+  testWidgets(
+    'a customer without a phone has no subtitle and no dial, and no payment line',
+    (tester) async {
+      await pump(
+        tester,
+        _loaded(
+          sampleStatement(
+            customer: sampleCustomer(id: 14),
+            open: [sampleDebtInvoice(paid: Money.zero)],
+            payments: const [],
+          ),
+        ),
+      );
+
+      expect(find.text('محمد فتحي'), findsOneWidget);
+      expect(_appBarTexts(), findsOneWidget);
+      expect(find.byTooltip('اتصال'), findsNothing);
+      expect(find.textContaining('آخر دفعة'), findsNothing);
+      expect(find.text('سجل الدفعات'), findsNothing);
+    },
+  );
+
+  testWidgets('the dial opens tel: with the phone in the dialer', (
+    tester,
+  ) async {
+    await pump(tester, _loaded());
+
+    await tester.tap(find.byTooltip('اتصال'));
+    await tester.pump();
+
+    expect(launches.single.method, 'launch');
+    expect(launches.single.arguments, containsPair('url', 'tel:01012345678'));
+    expect(find.text(_genericError), findsNothing);
+  });
+
+  testWidgets('a dial nothing can answer shows the error', (tester) async {
+    dialerAnswers = false;
+    await pump(tester, _loaded());
+
+    await tester.tap(find.byTooltip('اتصال'));
+    await tester.pump();
+
+    expect(find.text(_genericError), findsOneWidget);
+    await settleSnackBar(tester);
+  });
+
+  testWidgets(
+    'a card and a paid-off row open their invoice; history does not',
+    (tester) async {
+      final cubit = cubitWith(_loaded(_afterCollection));
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => BlocProvider<StatementCubit>.value(
+              value: cubit,
+              child: const StatementView(id: 12),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.invoicePath,
+            builder: (context, state) => Text('invoice ${state.extra}'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(testRouterApp(router));
+
+      await tester.ensureVisible(find.text('فاتورة 1057'));
+      await tester.tap(find.text('فاتورة 1057'));
+      await tester.pumpAndSettle();
+      expect(find.text('invoice 1057'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('فاتورة 1042'));
+      await tester.tap(find.text('فاتورة 1042'));
+      await tester.pumpAndSettle();
+      expect(find.text('invoice 1042'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('300 على 1042 · 700 على 1057'));
+      await tester.tap(find.text('300 على 1042 · 700 على 1057'));
+      await tester.pumpAndSettle();
+      expect(find.byType(StatementView), findsOneWidget);
+      expect(find.textContaining('invoice'), findsNothing);
+    },
+  );
+
+  for (final (typed, amount, closed, message) in [
+    ('100', const Money.pounds(100), <int>[], 'اتسجلت دفعة 100 ج.م'),
+    (
+      '1000',
+      const Money.pounds(1000),
+      [1042],
+      'اتسجلت دفعة 1,000 ج.م · فاتورة 1042 اتقفلت',
+    ),
+    (
+      null,
+      const Money.pounds(1300),
+      [1042, 1057],
+      'اتسجلت دفعة 1,300 ج.م · فاتورتين اتقفلوا',
+    ),
+  ]) {
+    testWidgets('«تسجيل دفعة» records it and says «$message»', (tester) async {
+      when(
+        () => repository.addCollection(12, amount),
+      ).thenAnswer((_) async => Right(closed));
+      await pump(tester, _loaded());
+
+      await tester.tap(find.text('تسجيل دفعة'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('\u2068أحمد سعيد\u2069 · عليه 1,300 ج.م'),
+        findsOneWidget,
+      );
+
+      if (typed == null) {
+        await tester.tap(find.text('كل المتبقي · 1,300'));
+      } else {
+        await tester.enterText(find.byType(TextField), typed);
+      }
+      await tester.pump();
+      await tester.tap(find.text('تأكيد الدفعة'));
+      await tester.pumpAndSettle();
+
+      verify(() => repository.addCollection(12, amount)).called(1);
+      expect(find.text('تأكيد الدفعة'), findsNothing);
+      expect(find.text(message), findsOneWidget);
+      await settleSnackBar(tester);
+    });
+  }
+
+  for (final locale in testLocales) {
+    testWidgets('holds at 320 x 640 and 1.3x text, ${locale.languageCode}', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await pump(
+        tester,
+        _loaded(
+          sampleStatement(
+            customer: sampleCustomer(
+              id: 12,
+              name: 'شركة النيل للنقل والتوريدات العامة',
+              phone: '01012345678',
+            ),
+            paidOff: [_paidOff],
+            payments: [_collection, samplePayment()],
+          ),
+        ),
+        locale: locale,
+        textScale: 1.3,
+      );
+
+      expect(tester.takeException(), isNull);
+    });
+  }
+}
