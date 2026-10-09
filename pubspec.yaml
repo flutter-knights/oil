@@ -13,6 +13,7 @@ dependencies:
   drift: ^2.35.1
   drift_flutter: ^0.3.1
   equatable: ^3.0.0
+  excel_plus: ^2.27.1
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1
@@ -25,6 +26,7 @@ dependencies:
   path_provider: ^2.1.6
   pdf: ^3.13.1
   printing: ^5.15.1
+  share_plus: ^13.3.1
   sqlite3: ^3.5.2
   url_launcher: ^6.3.2
 
