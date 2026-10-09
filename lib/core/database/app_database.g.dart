@@ -2860,6 +2860,365 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
   }
 }
 
+class $SettingsTable extends Settings
+    with TableInfo<$SettingsTable, SettingsRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _shopNameMeta = const VerificationMeta(
+    'shopName',
+  );
+  @override
+  late final GeneratedColumn<String> shopName = GeneratedColumn<String>(
+    'shop_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _shopPhoneMeta = const VerificationMeta(
+    'shopPhone',
+  );
+  @override
+  late final GeneratedColumn<String> shopPhone = GeneratedColumn<String>(
+    'shop_phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _shopAddressMeta = const VerificationMeta(
+    'shopAddress',
+  );
+  @override
+  late final GeneratedColumn<String> shopAddress = GeneratedColumn<String>(
+    'shop_address',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _defaultMinSealedMeta = const VerificationMeta(
+    'defaultMinSealed',
+  );
+  @override
+  late final GeneratedColumn<int> defaultMinSealed = GeneratedColumn<int>(
+    'default_min_sealed',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(3),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    shopName,
+    shopPhone,
+    shopAddress,
+    defaultMinSealed,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SettingsRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('shop_name')) {
+      context.handle(
+        _shopNameMeta,
+        shopName.isAcceptableOrUnknown(data['shop_name']!, _shopNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_shopNameMeta);
+    }
+    if (data.containsKey('shop_phone')) {
+      context.handle(
+        _shopPhoneMeta,
+        shopPhone.isAcceptableOrUnknown(data['shop_phone']!, _shopPhoneMeta),
+      );
+    }
+    if (data.containsKey('shop_address')) {
+      context.handle(
+        _shopAddressMeta,
+        shopAddress.isAcceptableOrUnknown(
+          data['shop_address']!,
+          _shopAddressMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_min_sealed')) {
+      context.handle(
+        _defaultMinSealedMeta,
+        defaultMinSealed.isAcceptableOrUnknown(
+          data['default_min_sealed']!,
+          _defaultMinSealedMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SettingsRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SettingsRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      shopName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shop_name'],
+      )!,
+      shopPhone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shop_phone'],
+      ),
+      shopAddress: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shop_address'],
+      ),
+      defaultMinSealed: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}default_min_sealed'],
+      )!,
+    );
+  }
+
+  @override
+  $SettingsTable createAlias(String alias) {
+    return $SettingsTable(attachedDatabase, alias);
+  }
+}
+
+class SettingsRow extends DataClass implements Insertable<SettingsRow> {
+  final int id;
+  final String shopName;
+  final String? shopPhone;
+  final String? shopAddress;
+  final int defaultMinSealed;
+  const SettingsRow({
+    required this.id,
+    required this.shopName,
+    this.shopPhone,
+    this.shopAddress,
+    required this.defaultMinSealed,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['shop_name'] = Variable<String>(shopName);
+    if (!nullToAbsent || shopPhone != null) {
+      map['shop_phone'] = Variable<String>(shopPhone);
+    }
+    if (!nullToAbsent || shopAddress != null) {
+      map['shop_address'] = Variable<String>(shopAddress);
+    }
+    map['default_min_sealed'] = Variable<int>(defaultMinSealed);
+    return map;
+  }
+
+  SettingsCompanion toCompanion(bool nullToAbsent) {
+    return SettingsCompanion(
+      id: Value(id),
+      shopName: Value(shopName),
+      shopPhone: shopPhone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shopPhone),
+      shopAddress: shopAddress == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shopAddress),
+      defaultMinSealed: Value(defaultMinSealed),
+    );
+  }
+
+  factory SettingsRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SettingsRow(
+      id: serializer.fromJson<int>(json['id']),
+      shopName: serializer.fromJson<String>(json['shopName']),
+      shopPhone: serializer.fromJson<String?>(json['shopPhone']),
+      shopAddress: serializer.fromJson<String?>(json['shopAddress']),
+      defaultMinSealed: serializer.fromJson<int>(json['defaultMinSealed']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'shopName': serializer.toJson<String>(shopName),
+      'shopPhone': serializer.toJson<String?>(shopPhone),
+      'shopAddress': serializer.toJson<String?>(shopAddress),
+      'defaultMinSealed': serializer.toJson<int>(defaultMinSealed),
+    };
+  }
+
+  SettingsRow copyWith({
+    int? id,
+    String? shopName,
+    Value<String?> shopPhone = const Value.absent(),
+    Value<String?> shopAddress = const Value.absent(),
+    int? defaultMinSealed,
+  }) => SettingsRow(
+    id: id ?? this.id,
+    shopName: shopName ?? this.shopName,
+    shopPhone: shopPhone.present ? shopPhone.value : this.shopPhone,
+    shopAddress: shopAddress.present ? shopAddress.value : this.shopAddress,
+    defaultMinSealed: defaultMinSealed ?? this.defaultMinSealed,
+  );
+  SettingsRow copyWithCompanion(SettingsCompanion data) {
+    return SettingsRow(
+      id: data.id.present ? data.id.value : this.id,
+      shopName: data.shopName.present ? data.shopName.value : this.shopName,
+      shopPhone: data.shopPhone.present ? data.shopPhone.value : this.shopPhone,
+      shopAddress: data.shopAddress.present
+          ? data.shopAddress.value
+          : this.shopAddress,
+      defaultMinSealed: data.defaultMinSealed.present
+          ? data.defaultMinSealed.value
+          : this.defaultMinSealed,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingsRow(')
+          ..write('id: $id, ')
+          ..write('shopName: $shopName, ')
+          ..write('shopPhone: $shopPhone, ')
+          ..write('shopAddress: $shopAddress, ')
+          ..write('defaultMinSealed: $defaultMinSealed')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, shopName, shopPhone, shopAddress, defaultMinSealed);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SettingsRow &&
+          other.id == this.id &&
+          other.shopName == this.shopName &&
+          other.shopPhone == this.shopPhone &&
+          other.shopAddress == this.shopAddress &&
+          other.defaultMinSealed == this.defaultMinSealed);
+}
+
+class SettingsCompanion extends UpdateCompanion<SettingsRow> {
+  final Value<int> id;
+  final Value<String> shopName;
+  final Value<String?> shopPhone;
+  final Value<String?> shopAddress;
+  final Value<int> defaultMinSealed;
+  const SettingsCompanion({
+    this.id = const Value.absent(),
+    this.shopName = const Value.absent(),
+    this.shopPhone = const Value.absent(),
+    this.shopAddress = const Value.absent(),
+    this.defaultMinSealed = const Value.absent(),
+  });
+  SettingsCompanion.insert({
+    this.id = const Value.absent(),
+    required String shopName,
+    this.shopPhone = const Value.absent(),
+    this.shopAddress = const Value.absent(),
+    this.defaultMinSealed = const Value.absent(),
+  }) : shopName = Value(shopName);
+  static Insertable<SettingsRow> custom({
+    Expression<int>? id,
+    Expression<String>? shopName,
+    Expression<String>? shopPhone,
+    Expression<String>? shopAddress,
+    Expression<int>? defaultMinSealed,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (shopName != null) 'shop_name': shopName,
+      if (shopPhone != null) 'shop_phone': shopPhone,
+      if (shopAddress != null) 'shop_address': shopAddress,
+      if (defaultMinSealed != null) 'default_min_sealed': defaultMinSealed,
+    });
+  }
+
+  SettingsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? shopName,
+    Value<String?>? shopPhone,
+    Value<String?>? shopAddress,
+    Value<int>? defaultMinSealed,
+  }) {
+    return SettingsCompanion(
+      id: id ?? this.id,
+      shopName: shopName ?? this.shopName,
+      shopPhone: shopPhone ?? this.shopPhone,
+      shopAddress: shopAddress ?? this.shopAddress,
+      defaultMinSealed: defaultMinSealed ?? this.defaultMinSealed,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (shopName.present) {
+      map['shop_name'] = Variable<String>(shopName.value);
+    }
+    if (shopPhone.present) {
+      map['shop_phone'] = Variable<String>(shopPhone.value);
+    }
+    if (shopAddress.present) {
+      map['shop_address'] = Variable<String>(shopAddress.value);
+    }
+    if (defaultMinSealed.present) {
+      map['default_min_sealed'] = Variable<int>(defaultMinSealed.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingsCompanion(')
+          ..write('id: $id, ')
+          ..write('shopName: $shopName, ')
+          ..write('shopPhone: $shopPhone, ')
+          ..write('shopAddress: $shopAddress, ')
+          ..write('defaultMinSealed: $defaultMinSealed')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2871,6 +3230,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PaymentAllocationsTable paymentAllocations =
       $PaymentAllocationsTable(this);
   late final $ExpensesTable expenses = $ExpensesTable(this);
+  late final $SettingsTable settings = $SettingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2883,6 +3243,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     payments,
     paymentAllocations,
     expenses,
+    settings,
   ];
 }
 
@@ -5649,6 +6010,210 @@ typedef $$ExpensesTableProcessedTableManager =
       ExpenseRow,
       PrefetchHooks Function()
     >;
+typedef $$SettingsTableCreateCompanionBuilder =
+    SettingsCompanion Function({
+      Value<int> id,
+      required String shopName,
+      Value<String?> shopPhone,
+      Value<String?> shopAddress,
+      Value<int> defaultMinSealed,
+    });
+typedef $$SettingsTableUpdateCompanionBuilder =
+    SettingsCompanion Function({
+      Value<int> id,
+      Value<String> shopName,
+      Value<String?> shopPhone,
+      Value<String?> shopAddress,
+      Value<int> defaultMinSealed,
+    });
+
+class $$SettingsTableFilterComposer
+    extends Composer<_$AppDatabase, $SettingsTable> {
+  $$SettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shopName => $composableBuilder(
+    column: $table.shopName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shopPhone => $composableBuilder(
+    column: $table.shopPhone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shopAddress => $composableBuilder(
+    column: $table.shopAddress,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get defaultMinSealed => $composableBuilder(
+    column: $table.defaultMinSealed,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SettingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SettingsTable> {
+  $$SettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shopName => $composableBuilder(
+    column: $table.shopName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shopPhone => $composableBuilder(
+    column: $table.shopPhone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shopAddress => $composableBuilder(
+    column: $table.shopAddress,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get defaultMinSealed => $composableBuilder(
+    column: $table.defaultMinSealed,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SettingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SettingsTable> {
+  $$SettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get shopName =>
+      $composableBuilder(column: $table.shopName, builder: (column) => column);
+
+  GeneratedColumn<String> get shopPhone =>
+      $composableBuilder(column: $table.shopPhone, builder: (column) => column);
+
+  GeneratedColumn<String> get shopAddress => $composableBuilder(
+    column: $table.shopAddress,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get defaultMinSealed => $composableBuilder(
+    column: $table.defaultMinSealed,
+    builder: (column) => column,
+  );
+}
+
+class $$SettingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SettingsTable,
+          SettingsRow,
+          $$SettingsTableFilterComposer,
+          $$SettingsTableOrderingComposer,
+          $$SettingsTableAnnotationComposer,
+          $$SettingsTableCreateCompanionBuilder,
+          $$SettingsTableUpdateCompanionBuilder,
+          (
+            SettingsRow,
+            BaseReferences<_$AppDatabase, $SettingsTable, SettingsRow>,
+          ),
+          SettingsRow,
+          PrefetchHooks Function()
+        > {
+  $$SettingsTableTableManager(_$AppDatabase db, $SettingsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SettingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> shopName = const Value.absent(),
+                Value<String?> shopPhone = const Value.absent(),
+                Value<String?> shopAddress = const Value.absent(),
+                Value<int> defaultMinSealed = const Value.absent(),
+              }) => SettingsCompanion(
+                id: id,
+                shopName: shopName,
+                shopPhone: shopPhone,
+                shopAddress: shopAddress,
+                defaultMinSealed: defaultMinSealed,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String shopName,
+                Value<String?> shopPhone = const Value.absent(),
+                Value<String?> shopAddress = const Value.absent(),
+                Value<int> defaultMinSealed = const Value.absent(),
+              }) => SettingsCompanion.insert(
+                id: id,
+                shopName: shopName,
+                shopPhone: shopPhone,
+                shopAddress: shopAddress,
+                defaultMinSealed: defaultMinSealed,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SettingsTable, SettingsRow>(table),
+                  BaseReferences<_$AppDatabase, $SettingsTable, SettingsRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SettingsTable,
+      SettingsRow,
+      $$SettingsTableFilterComposer,
+      $$SettingsTableOrderingComposer,
+      $$SettingsTableAnnotationComposer,
+      $$SettingsTableCreateCompanionBuilder,
+      $$SettingsTableUpdateCompanionBuilder,
+      (SettingsRow, BaseReferences<_$AppDatabase, $SettingsTable, SettingsRow>),
+      SettingsRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5667,4 +6232,6 @@ class $AppDatabaseManager {
       $$PaymentAllocationsTableTableManager(_db, _db.paymentAllocations);
   $$ExpensesTableTableManager get expenses =>
       $$ExpensesTableTableManager(_db, _db.expenses);
+  $$SettingsTableTableManager get settings =>
+      $$SettingsTableTableManager(_db, _db.settings);
 }

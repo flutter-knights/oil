@@ -180,4 +180,37 @@ void main() {
   test('a payment source outside sale and collection is rejected', () async {
     await expectLater(payment(await customer(), source: 'gift'), _rejected);
   });
+
+  test('a fresh database holds the shop settings row', () async {
+    final row = await db.select(db.settings).getSingle();
+
+    expect(row.id, 1);
+    expect(row.shopName, 'محل الجنزوري للزيوت');
+    expect(row.shopPhone, isNull);
+    expect(row.shopAddress, isNull);
+    expect(row.defaultMinSealed, 3);
+  });
+
+  test('a second settings row is rejected', () async {
+    await expectLater(
+      db
+          .into(db.settings)
+          .insert(
+            SettingsCompanion.insert(
+              id: const Value(2),
+              shopName: 'زيوت التحرير',
+            ),
+          ),
+      _rejected,
+    );
+  });
+
+  test('a negative default threshold is rejected', () async {
+    await expectLater(
+      db
+          .update(db.settings)
+          .write(const SettingsCompanion(defaultMinSealed: Value(-1))),
+      _rejected,
+    );
+  });
 }

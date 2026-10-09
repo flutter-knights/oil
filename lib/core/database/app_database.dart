@@ -8,6 +8,7 @@ import 'tables/payments_table.dart';
 import 'tables/products_table.dart';
 import 'tables/sale_lines_table.dart';
 import 'tables/sales_table.dart';
+import 'tables/settings_table.dart';
 
 part 'app_database.g.dart';
 
@@ -20,6 +21,7 @@ part 'app_database.g.dart';
     Payments,
     PaymentAllocations,
     Expenses,
+    Settings,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -31,6 +33,15 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async {
+      await m.createAll();
+      await into(settings).insert(
+        SettingsCompanion.insert(
+          id: const Value(1),
+          shopName: 'محل الجنزوري للزيوت',
+        ),
+      );
+    },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
 }
