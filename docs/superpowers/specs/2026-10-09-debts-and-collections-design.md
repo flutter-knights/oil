@@ -102,8 +102,8 @@ summary always covers every debtor, whatever the search, like 02's metrics.
 ### D8 — The phone button dials
 
 `url_launcher` opens `tel:<phone>` in the dialer. The button and the app bar's subtitle hide when the phone is null.
-`launchUrl` returns `false` without throwing when nothing can dial; both count as a failure and show the generic
-error, as wakil's `launchExternalUri` does.
+When nothing can dial, `url_launcher_android` throws `PlatformException(code: 'ACTIVITY_NOT_FOUND')` and other
+platforms may return `false`; both count as a failure and show the generic error, as wakil's `launchExternalUri` does.
 
 ### D9 — Success is a snackbar
 
@@ -186,7 +186,7 @@ private part of it, one caller) and `PaymentAllocationPreview`, without its «ا
 - **`data/debts_local_data_source.dart`** — `DebtsLocalDataSource({required this.db})`. The shared query:
 
   ```dart
-  JoinedSelectStatement<$CustomersTable, CustomerRow> _ledger() {
+  JoinedSelectStatement _ledger() {
     final customers = db.customers;
     final sales = db.sales;
     final allocations = db.paymentAllocations;
