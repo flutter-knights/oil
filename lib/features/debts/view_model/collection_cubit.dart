@@ -25,7 +25,7 @@ class CollectionCubit extends Cubit<CollectionState> {
       emit(CollectionState(statement: statement));
 
   void amountChanged(String text) {
-    if (state.amount == text) return;
+    if (state.amount == text || state.isBusy) return;
     emit(state.copyWith(amount: text, error: () => null));
   }
 

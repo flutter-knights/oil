@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -210,6 +212,35 @@ void main() {
       expect(find.text('أكبر من المتبقي عليه'), findsOneWidget);
       expect(find.text('تسجيل دفعة'), findsOneWidget);
       verifyNever(() => repository.addCollection(any(), any()));
+    },
+  );
+
+  testWidgets(
+    'the amount is locked while saving and the outcome is what was saved',
+    (tester) async {
+      final saving = Completer<Either<Failure, List<int>>>();
+      when(
+        () => repository.addCollection(12, const Money.pounds(1000)),
+      ).thenAnswer((_) => saving.future);
+      await open(tester);
+
+      await tester.tap(find.text('1,000'));
+      await tester.pump();
+      await tester.tap(find.text('تأكيد الدفعة'));
+      await tester.pump();
+
+      expect(tester.widget<TextField>(_field).enabled, isFalse);
+      tester.widget<TextField>(_field).controller!.text = '';
+      await tester.tap(find.text('500'));
+      await tester.pump();
+      expect(selected(tester, '500'), isFalse);
+
+      saving.complete(const Right([1042]));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(outcomes.single?.amount, const Money.pounds(1000));
+      expect(outcomes.single?.closed, [1042]);
     },
   );
 

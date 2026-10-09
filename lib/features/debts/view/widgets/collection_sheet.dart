@@ -112,6 +112,7 @@ class _CollectionSheetState extends State<_CollectionSheet> {
                   label: l10n.amount,
                   controller: _amount,
                   isRequired: true,
+                  enabled: !state.isBusy,
                   allowDecimal: false,
                   suffix: l10n.currencySymbol,
                   errorText: state.error?.localized(l10n),
@@ -124,8 +125,12 @@ class _CollectionSheetState extends State<_CollectionSheet> {
                         (preset, AppFormat.money(preset)),
                   ],
                   selected: state.typed,
-                  onSelected: (amount) => _amount.text =
-                      DigitsInputFormatter.grouped('${amount.piasters ~/ 100}'),
+                  onSelected: (amount) {
+                    if (state.isBusy) return;
+                    _amount.text = DigitsInputFormatter.grouped(
+                      '${amount.piasters ~/ 100}',
+                    );
+                  },
                 ),
                 if (state.value != null) ...[
                   PaymentAllocationPreview(

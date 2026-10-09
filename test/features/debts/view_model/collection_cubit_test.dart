@@ -150,6 +150,25 @@ void main() {
     verify(() => repository.addCollection(any(), any())).called(1);
   });
 
+  test('editing the amount while saving changes nothing', () async {
+    final saving = Completer<Either<Failure, List<int>>>();
+    when(
+      () => repository.addCollection(any(), any()),
+    ).thenAnswer((_) => saving.future);
+    cubit.amountChanged('1,000');
+
+    final submitted = cubit.submit();
+    cubit.amountChanged('');
+    cubit.amountChanged('100');
+    expect(cubit.state.amount, '1,000');
+    saving.complete(const Right([1042]));
+    await submitted;
+
+    expect(cubit.state.status, CollectionStatus.saved);
+    expect(cubit.state.amount, '1,000');
+    expect(cubit.state.value, const Money.pounds(1000));
+  });
+
   test(
     'a failed save keeps the amount, and a second failure fires again',
     () async {
