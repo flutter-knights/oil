@@ -201,8 +201,9 @@ It is a `final class` with value equality, `+`, `-`, unary `-`, `compareTo`, `is
 `isZero`, `Money.pounds(int)` and `Money.zero`. `AppFormat.money` renders Latin
 digits with grouping, drops `.00`, keeps two decimals when there are piasters, and prefixes
 negatives with U+200E so `-1,300` keeps its sign on the left in RTL. The currency symbol comes
-from l10n (`ج.م` / `EGP`) until the currency setting exists; `MoneyText` takes an optional
-override for that day. `Money` is pure Dart so Cubits can hold it.
+from l10n (`ج.م` / `EGP`). The app is EGP only and 09 shows the currency read-only (settings spec
+D4), so `MoneyText`'s optional symbol override has no caller. `Money` is pure Dart so Cubits can
+hold it.
 
 ### D10 — The stepper is always laid out left-to-right
 
@@ -636,7 +637,7 @@ Designed now, built by their feature spec from the kit above:
 | sales | `DayNavigator`, `SaleLineCard` (two rows below 360 dp — the one-row layout overflows at 320), stock-shortage sheet body |
 | debts | `DeferredInvoiceCard`, whose progress bar is a private part of it (`_PaymentProgressBar`, a `LinearProgressIndicator`, so it fills from the start; one caller), and `PaymentAllocationPreview` (issue #16) |
 | invoice | No widget. `buildInvoicePdf` lays the invoice out on A5 with `pdf`; the screen shows it in `printing`'s `PdfPreview` and prints and shares the same bytes (issue #14, invoice spec D1) |
-| settings | `ExportButtonGrid` (`CustomElevatedButton(tonal, tone: success, compact)`), backup card |
+| settings | `ExportButtonGrid` (`CustomElevatedButton(tonal, tone: success, compact)`) waits for the Excel export and the backup card for backup; issue #20 built 09's first two cards from the kit (`DividedList`, `AppListTile`, `CustomBadge`, `CustomSegmentedControl`, `QuantityStepper`) |
 
 ## App shell and routing
 
@@ -736,8 +737,9 @@ Versions verified to resolve together on Flutter 3.44.6.
   through a native-assets hook, so `sqlite3_flutter_libs` is **not** added. Tests use
   `mocktail` (no codegen), not Mockito. `Failure.fromException` gains a database branch, and the
   View localizes failures by type.
-- **Settings** (shop info, currency, default shortage threshold) live in the database, so a
-  backup restores them and the invoice header reads them. The language stays in
+- **Settings** (shop info and the default shortage threshold) live in the database, so a
+  backup restores them and the invoice header reads them: one typed `settings` row (issue #20,
+  settings spec D1). The currency is not stored, since the app is EGP only. The language stays in
   `LocaleCubit`'s hydrated storage and is not part of a backup.
 - **Documents.** `pdf` 3.13.1 + `printing` 5.15.1, A5 via `PdfPageFormat.a5`, Cairo loaded from
   assets, `pw.TextDirection.rtl`, bidi control characters stripped (Cairo has no glyphs for

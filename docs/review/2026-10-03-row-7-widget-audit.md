@@ -40,7 +40,7 @@ Each is real (the sceptic could not refute it) but has one feature behind it, or
 | `QuantityStepper` field style (bordered, full width) | sales (03b) | Built in issue #12: `QuantityStepper(framed:)`. Litres step by whole units and are stored in millilitres (sales spec D4) |
 | `CustomIconButton` outlined style takes a tone (blue pencil) | sales (03) | Built in issue #12; without a tone the icon stays `onSurface`, so the app bar's back button keeps its look |
 | `CustomElevatedButton` text/ghost honour `tone` (grey "إلغاء", red "حذف") | sales (03) | Built in issue #12 for the text variant (grey «إلغاء»). «حذف» is an untoned outlined button (sales spec D10), so ghost still ignores `tone` |
-| `CustomElevatedButton` tonal icon colour (green icon, dark label) | settings (09) | |
+| `CustomElevatedButton` tonal icon colour (green icon, dark label) | settings (09) | Waits for the Excel export: 09's «تصدير Excel» buttons are its only caller, and issue #20 built 09 without that card |
 | `AppListTile(showChevron:)` | sales (02) | Built in issue #14: `showChevron: false` hides the chevron and keeps the row tappable, so 02's invoice rows open their invoice (08) without one |
 | `MetricTile` inline money (full-size bold ج.م) | sales (02) | Built in issue #12: `MetricTile(inlineMoney:)` |
 | `SectionHeader` subtitle | products (04) | A sibling `Text` works meanwhile |
@@ -71,6 +71,9 @@ Each is real (the sceptic could not refute it) but has one feature behind it, or
 
 - The data model (page 4) says **sqflite**; the kit spec chose **Drift**.
 - `settings` holds `language`; the app keeps it in `LocaleCubit`'s hydrated storage, out of backups.
+  Settled in issue #20 (settings spec D1, D4): `settings` is one typed Drift row (the shop's name,
+  phone and address and the default threshold) instead of 10's key/value rows; the language stays
+  in `LocaleCubit`, and the currency is not stored, since the app is EGP only.
 - `profit_entries` stores per-sale cost and price sums that `sale_lines` already carries
   (`cost_snapshot`, `unit_price`). Settled in issue #12 (sales spec D2): there is no
   `profit_entries`; 12 computes profit from `sale_lines`.

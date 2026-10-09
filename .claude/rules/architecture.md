@@ -49,8 +49,8 @@ ever imports something above it.
 
 A feature may import another feature's `model/`, its repository and its view text helpers
 (`view/widgets/<name>_text.dart`), never its screens, sheets or ViewModels, and only one way:
-home → debts → sales → products. Products never imports sales, sales never imports debts, and
-nothing imports home.
+home → debts → sales → products → settings. Products never imports sales, sales never imports
+debts, nothing imports home, and settings imports no other feature.
 `NewSaleCubit` takes `ProductsRepository` and reads `getAll()`; the sales views use `Product`,
 `SaleMode` and `ProductText` (`sizedTitle`, `countsBottles`, `stockLine`), so no product wording
 is copied into sales. Debts imports only sales' `Customer`: a statement's customer is the one a
@@ -60,6 +60,11 @@ sale saved. Home imports all three and nothing imports home: `HomeCubit` takes
 repositories, as `NewSaleCubit` takes two and `HomeCubit` three. Wording a second feature needs
 goes into the owner's text helper. The layer rules still hold across the line: a sales view never
 imports `ProductsRepository`.
+
+Settings is the leaf the others read. Products imports `SettingsRepository` (`NewProductCubit`
+reads `get()` once); sales imports its model (in `invoice_pdf.dart`) and the app-scoped
+`SettingsCubit` (in `InvoiceView`); home imports only `SettingsCubit` and `SettingsState`. Any
+view may read an app-scoped Cubit from context, the one exception to "never its ViewModels".
 
 ## Concrete classes, not interface + Impl
 
@@ -77,8 +82,12 @@ code generation.
   app pass `AppDatabase(NativeDatabase.memory())`, which `sl.reset()` closes
 - A ViewModel receives its repository through its constructor. Never call `sl<T>()` from
   inside a ViewModel or a widget's `build()` — resolve at the `BlocProvider` boundary.
-- App-scoped Cubits shared above the router (`LocaleCubit`, later `BackupCubit`) are
-  `registerLazySingleton` and provided once in `OilApp` with `BlocProvider.value`.
+- App-scoped Cubits shared above the router (`LocaleCubit`, `SettingsCubit`, later
+  `BackupCubit`) are `registerLazySingleton` and provided once in `OilApp` with
+  `BlocProvider.value`. `SettingsCubit` is started by its registration (`..watch()`) and closed
+  by its `dispose`; get_it disposes the last registered first, so `sl.reset()` closes it before
+  the database. A test that mounts a reader without `OilApp` provides `FakeSettingsCubit`
+  (`test/support/settings.dart`) or, over the database, `sl<SettingsCubit>()`.
 - Route builders, shell branch builders and sheet launchers are the `BlocProvider` boundary where
   `sl<T>()` may be called. A sheet launcher (`showExpenseSheet`, `showSaleLineSheet`) creates its
   sheet's Cubit from `sl` in a `BlocProvider` and returns what the sheet pops with; the caller acts
