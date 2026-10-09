@@ -65,6 +65,10 @@ List<List<Object?>> _rows(ExportFile file, String sheet) => [
     [for (final cell in row) _plain(cell)],
 ];
 
+xl.NumFormat? _format(ExportFile file, String sheet, String id) => decodeXlsx(
+  file.bytes,
+)[sheet].cell(xl.CellIndex.indexByString(id)).cellStyle?.numberFormat;
+
 void main() {
   setUpAll(() async {
     await initializeDateFormatting();
@@ -105,6 +109,10 @@ void main() {
       [DateTime(2026, 9, 25), 134.5, 40, 94.5],
       ['الإجمالي', 234.5, 190, 44.5],
     ]);
+    final file = exportFile(_profits, _ar);
+    expect(_format(file, 'ملخص يومي', 'B5'), xl.NumFormat.standard_4);
+    expect(_format(file, 'ملخص يومي', 'C5'), xl.NumFormat.standard_3);
+    expect(_format(file, 'ملخص يومي', 'D5'), xl.NumFormat.standard_4);
   });
 
   test('the daily summary draws the expenses red and the net bold', () {
@@ -129,6 +137,10 @@ void main() {
       [DateTime(2026, 9, 25), 1042, 615, 780],
       [DateTime(2026, 9, 25), 1041, 280.5, 250],
     ]);
+    final file = exportFile(_profits, _ar);
+    expect(_format(file, 'الأرباح بالفاتورة', 'B2'), xl.NumFormat.standard_0);
+    expect(_format(file, 'الأرباح بالفاتورة', 'C4'), xl.NumFormat.standard_4);
+    expect(_format(file, 'الأرباح بالفاتورة', 'D4'), xl.NumFormat.standard_3);
   });
 
   test('the expenses sheet words an untitled expense «مصروف»', () {
@@ -213,6 +225,8 @@ void main() {
       [DateTime(2026, 9, 25), '10:00 ص', 1042, 'محمد', 'كاش', 400, 400, 0],
       [DateTime(2026, 9, 24), '9:05 ص', 1040, 'محمود', 'آجل', 500.5, 500.5, 0],
     ]);
+    expect(_format(file, 'المبيعات', 'F2'), xl.NumFormat.standard_3);
+    expect(_format(file, 'المبيعات', 'F4'), xl.NumFormat.standard_4);
   });
 
   test('the stock file leaves an absent price empty', () {
@@ -258,6 +272,9 @@ void main() {
       ['\u2068Castrol GTX 20W-50\u2069 — 1 لتر', 18, 0, 0, 950, null],
       ['\u2068Shell Helix HX7\u2069 — 20 لتر', 1, 7.5, 3, null, 260],
     ]);
+    expect(_format(file, 'المخزون', 'C2'), xl.NumFormat.standard_0);
+    expect(_format(file, 'المخزون', 'E2'), xl.NumFormat.standard_3);
+    expect(_format(file, 'المخزون', 'F2'), xl.NumFormat.standard_3);
     expect(decodeXlsx(file.bytes)['المخزون'].getColumnWidths, {
       0: 28.0,
       1: 12.0,
@@ -333,5 +350,6 @@ void main() {
       ['أحمد سعيد', '01012345678', 1300, 2],
       ['محمد', null, 0, 0],
     ]);
+    expect(_format(file, 'العملاء', 'C2'), xl.NumFormat.standard_3);
   });
 }

@@ -235,6 +235,7 @@ void main() {
 
   for (final (locale, width, textScale, rows) in [
     (AppLocales.arabic, 412.0, 1.0, [3, 2]),
+    (AppLocales.arabic, 700.0, 1.0, [3, 2]),
     (AppLocales.arabic, 390.0, 1.0, [2, 2, 1]),
     (AppLocales.arabic, 320.0, 1.0, [2, 2, 1]),
     (AppLocales.arabic, 360.0, 2.0, [1, 1, 1, 1, 1]),
@@ -261,4 +262,39 @@ void main() {
       },
     );
   }
+
+  testWidgets('rows leave 12 between the visible fills', (tester) async {
+    await pump(tester, width: 390);
+
+    final fill = find.descendant(
+      of: _buttons.at(0),
+      matching: find.byType(Material),
+    );
+    final below = find.descendant(
+      of: _buttons.at(2),
+      matching: find.byType(Material),
+    );
+    expect(_perRow(tester), [2, 2, 1]);
+    expect(
+      tester.getTopLeft(below.first).dy - tester.getBottomLeft(fill.first).dy,
+      12,
+    );
+  });
+
+  testWidgets('an English app still shares the Arabic file', (tester) async {
+    final calls = mockShare();
+    final cubit = await pump(tester, locale: AppLocales.english);
+
+    cubit.push(_ready);
+    await settleShare(tester, calls);
+
+    final path = (calls.single.arguments['paths'] as List).single as String;
+    expect(path, endsWith('/الأرباح_سبتمبر_2026.xlsx'));
+    expect(decodeXlsx(File(path).readAsBytesSync()).tables.keys, [
+      'ملخص يومي',
+      'الأرباح بالفاتورة',
+      'المصروفات',
+    ]);
+    await settleSnackBar(tester);
+  });
 }

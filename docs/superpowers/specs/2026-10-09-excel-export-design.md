@@ -143,6 +143,8 @@ ignored, as the invoice's is; an untyped catch shows `genericError`.
   card's inside is the width − 60, so three per row appear from about 406 dp in Arabic and 433 dp in English; at 09's
   own 390 dp, and at 412 dp in English, the card is 2-2-1. Narrower padding would be a theme change for every filled button (widgets.md keeps
   padding in the component themes), so it is not made here. Flagged.
+  Rows take no run spacing, because the theme's padded 48 dp tap targets already leave 12 dp between the 36 dp fills;
+  09 draws about 8, which would need targets under 48 dp.
 - **Buttons:** `CustomElevatedButton(variant: tonal, tone: success, size: compact, icon: AppIcons.spreadsheet)`,
   green icon and dark label as drawn (Kit changes). The tapped one shows the kit's spinner.
 - **Styles:** every cell centred (D7); header row bold `green700` on `green050`; «الإجمالي» row bold on `grey050`;
@@ -319,7 +321,7 @@ failure passes through `inProgress`, so the listener hears it.
   ```
 
   `TS.bold13` is the compact label, `AppSpacing.s8` Flutter's icon gap (4 at 2× text, so the sum errs wide) and
-  `AppSpacing.s16 * 2` the theme's button padding. Then a `Wrap(spacing: s8, runSpacing: s8)` of one
+  `AppSpacing.s16 * 2` the theme's button padding. Then a `Wrap(spacing: s8)` of one
   `CustomElevatedButton(width: each, …)` per `ExportKind`, with `isLoading: state.isBusy && state.kind == kind` and
   `onPressed: state.isBusy ? null : () => cubit.export(kind)`, labelled `kind.label(l10n)`. Equal widths keep the
   rows still while a spinner replaces a label; the measured minimum keeps every label on one line (a too-narrow

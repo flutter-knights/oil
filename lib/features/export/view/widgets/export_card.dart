@@ -99,7 +99,6 @@ class _ExportButtons extends StatelessWidget {
               .floorToDouble();
           return Wrap(
             spacing: AppSpacing.s8,
-            runSpacing: AppSpacing.s8,
             children: [
               for (final kind in ExportKind.values)
                 CustomElevatedButton(
