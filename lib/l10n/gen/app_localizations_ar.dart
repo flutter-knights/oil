@@ -855,4 +855,42 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get lowStockFooter =>
       'النقص بالجراكن المقفولة · «بالسالب» = راجع العدّ';
+
+  @override
+  String get settingsShop => 'بيانات المحل';
+
+  @override
+  String settingsShopSubtitle(String name, String phone) {
+    return '$name · $phone';
+  }
+
+  @override
+  String get settingsOnInvoice => 'على الفاتورة';
+
+  @override
+  String get settingsCurrency => 'العملة';
+
+  @override
+  String get settingsCurrencyValue => 'جنيه مصري · ج.م';
+
+  @override
+  String get settingsMinSealed => 'حد النقص الافتراضي';
+
+  @override
+  String get settingsMinSealedHint => 'للمنتجات الجديدة · بالجراكن';
+
+  @override
+  String get shopName => 'اسم المحل';
+
+  @override
+  String get shopPhone => 'التليفون';
+
+  @override
+  String get shopAddress => 'العنوان';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get shopSaved => 'اتحفظت بيانات المحل';
 }

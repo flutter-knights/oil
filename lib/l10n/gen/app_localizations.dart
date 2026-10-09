@@ -98,7 +98,7 @@ abstract class AppLocalizations {
     Locale('en'),
   ];
 
-  /// The shop's name: the task switcher, the home header, the error page and the printed invoice
+  /// The app's name: the task switcher, the error page, and the shop name until settings load
   ///
   /// In ar, this message translates to:
   /// **'محل الجنزوري للزيوت'**
@@ -200,7 +200,7 @@ abstract class AppLocalizations {
   /// **'لسه مفيش حاجة هنا'**
   String get emptyTitle;
 
-  /// Symbol shown after money amounts until the currency setting exists
+  /// Symbol shown after money amounts
   ///
   /// In ar, this message translates to:
   /// **'ج.م'**
@@ -1387,6 +1387,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'النقص بالجراكن المقفولة · «بالسالب» = راجع العدّ'**
   String get lowStockFooter;
+
+  /// Settings row and sheet title for the shop's name, phone and address
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات المحل'**
+  String get settingsShop;
+
+  /// Under the shop details row: the stored shop name and phone
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} · {phone}'**
+  String settingsShopSubtitle(String name, String phone);
+
+  /// Badge on the shop details row: these details print on every invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'على الفاتورة'**
+  String get settingsOnInvoice;
+
+  /// Label of the read-only currency row in settings
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get settingsCurrency;
+
+  /// The app's one currency and its symbol, under the currency row
+  ///
+  /// In ar, this message translates to:
+  /// **'جنيه مصري · ج.م'**
+  String get settingsCurrencyValue;
+
+  /// Settings row and stepper label: the low-stock threshold a new product starts with
+  ///
+  /// In ar, this message translates to:
+  /// **'حد النقص الافتراضي'**
+  String get settingsMinSealed;
+
+  /// Under the default threshold: it seeds new products only and counts sealed containers
+  ///
+  /// In ar, this message translates to:
+  /// **'للمنتجات الجديدة · بالجراكن'**
+  String get settingsMinSealedHint;
+
+  /// Shop sheet field: the shop's name, printed on invoices and shown on home
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المحل'**
+  String get shopName;
+
+  /// Shop sheet field: the shop's phone, printed on invoices
+  ///
+  /// In ar, this message translates to:
+  /// **'التليفون'**
+  String get shopPhone;
+
+  /// Shop sheet field: the shop's address, printed on invoices
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get shopAddress;
+
+  /// Button that saves a form, such as the shop sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get save;
+
+  /// Snackbar after the shop details are saved
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظت بيانات المحل'**
+  String get shopSaved;
 }
 
 class _AppLocalizationsDelegate

@@ -822,4 +822,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get lowStockFooter =>
       'Counted in sealed containers · “Negative” = recount';
+
+  @override
+  String get settingsShop => 'Shop details';
+
+  @override
+  String settingsShopSubtitle(String name, String phone) {
+    return '$name · $phone';
+  }
+
+  @override
+  String get settingsOnInvoice => 'On invoices';
+
+  @override
+  String get settingsCurrency => 'Currency';
+
+  @override
+  String get settingsCurrencyValue => 'Egyptian pound · EGP';
+
+  @override
+  String get settingsMinSealed => 'Default low-stock threshold';
+
+  @override
+  String get settingsMinSealedHint => 'For new products · sealed containers';
+
+  @override
+  String get shopName => 'Shop name';
+
+  @override
+  String get shopPhone => 'Phone';
+
+  @override
+  String get shopAddress => 'Address';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get shopSaved => 'Shop details saved';
 }

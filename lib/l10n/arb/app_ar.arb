@@ -1,7 +1,7 @@
 {
   "@@locale": "ar",
   "appTitle": "محل الجنزوري للزيوت",
-  "@appTitle": { "description": "The shop's name: the task switcher, the home header, the error page and the printed invoice" },
+  "@appTitle": { "description": "The app's name: the task switcher, the error page, and the shop name until settings load" },
   "navHome": "الرئيسية",
   "@navHome": { "description": "Bottom navigation label for the home tab" },
   "navSales": "المبيعات",
@@ -35,7 +35,7 @@
   "emptyTitle": "لسه مفيش حاجة هنا",
   "@emptyTitle": { "description": "Title of an empty list or screen" },
   "currencySymbol": "ج.م",
-  "@currencySymbol": { "description": "Symbol shown after money amounts until the currency setting exists" },
+  "@currencySymbol": { "description": "Symbol shown after money amounts" },
   "moneySemantics": "{amount} جنيه",
   "@moneySemantics": {
     "description": "How a screen reader speaks a money amount",
@@ -576,5 +576,32 @@
     "placeholders": { "threshold": { "type": "int" } }
   },
   "lowStockFooter": "النقص بالجراكن المقفولة · «بالسالب» = راجع العدّ",
-  "@lowStockFooter": { "description": "Foot of the running-low card: thresholds count sealed containers, and a negative product needs a recount" }
+  "@lowStockFooter": { "description": "Foot of the running-low card: thresholds count sealed containers, and a negative product needs a recount" },
+  "settingsShop": "بيانات المحل",
+  "@settingsShop": { "description": "Settings row and sheet title for the shop's name, phone and address" },
+  "settingsShopSubtitle": "{name} · {phone}",
+  "@settingsShopSubtitle": {
+    "description": "Under the shop details row: the stored shop name and phone",
+    "placeholders": { "name": { "type": "String", "example": "محل الجنزوري للزيوت" }, "phone": { "type": "String", "example": "01000000000" } }
+  },
+  "settingsOnInvoice": "على الفاتورة",
+  "@settingsOnInvoice": { "description": "Badge on the shop details row: these details print on every invoice" },
+  "settingsCurrency": "العملة",
+  "@settingsCurrency": { "description": "Label of the read-only currency row in settings" },
+  "settingsCurrencyValue": "جنيه مصري · ج.م",
+  "@settingsCurrencyValue": { "description": "The app's one currency and its symbol, under the currency row" },
+  "settingsMinSealed": "حد النقص الافتراضي",
+  "@settingsMinSealed": { "description": "Settings row and stepper label: the low-stock threshold a new product starts with" },
+  "settingsMinSealedHint": "للمنتجات الجديدة · بالجراكن",
+  "@settingsMinSealedHint": { "description": "Under the default threshold: it seeds new products only and counts sealed containers" },
+  "shopName": "اسم المحل",
+  "@shopName": { "description": "Shop sheet field: the shop's name, printed on invoices and shown on home" },
+  "shopPhone": "التليفون",
+  "@shopPhone": { "description": "Shop sheet field: the shop's phone, printed on invoices" },
+  "shopAddress": "العنوان",
+  "@shopAddress": { "description": "Shop sheet field: the shop's address, printed on invoices" },
+  "save": "حفظ",
+  "@save": { "description": "Button that saves a form, such as the shop sheet" },
+  "shopSaved": "اتحفظت بيانات المحل",
+  "@shopSaved": { "description": "Snackbar after the shop details are saved" }
 }
