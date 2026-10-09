@@ -1,10 +1,23 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/features/export/model/export_kind.dart';
+import 'package:oil/features/export/view/widgets/export_text.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
 
 void main() {
   final ar = lookupAppLocalizations(const Locale('ar'));
   final en = lookupAppLocalizations(const Locale('en'));
+
+  test('the five buttons are labelled in 09\'s order', () {
+    expect(
+      [for (final kind in ExportKind.values) kind.label(ar)],
+      ['المخزون', 'النواقص', 'العملاء', 'المبيعات', 'الأرباح'],
+    );
+    expect(
+      [for (final kind in ExportKind.values) kind.label(en)],
+      ['Stock', 'Shortages', 'Customers', 'Sales', 'Profits'],
+    );
+  });
 
   test('the card, the files and their sheets read as 09 and 12 draw them', () {
     expect(ar.exportTitle, 'تصدير Excel');
