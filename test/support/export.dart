@@ -1,7 +1,13 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/debts/data/debts_repository.dart';
 import 'package:oil/features/export/data/export_repository.dart';
+import 'package:oil/features/export/model/export_kind.dart';
 import 'package:oil/features/export/model/export_sale.dart';
+import 'package:oil/features/export/view_model/export_cubit.dart';
+import 'package:oil/features/export/view_model/export_state.dart';
+import 'package:oil/features/products/data/products_repository.dart';
 
 ExportSale sampleExportSale({
   int id = 1,
@@ -22,3 +28,33 @@ ExportSale sampleExportSale({
 );
 
 class MockExportRepository extends Mock implements ExportRepository {}
+
+class FakeExportCubit extends Cubit<ExportState> implements ExportCubit {
+  FakeExportCubit() : super(const ExportState());
+
+  final exported = <ExportKind>[];
+  var doneCalls = 0;
+
+  @override
+  ExportRepository get repository => throw UnimplementedError();
+
+  @override
+  ProductsRepository get productsRepository => throw UnimplementedError();
+
+  @override
+  DebtsRepository get debtsRepository => throw UnimplementedError();
+
+  @override
+  DateTime Function() get now => throw UnimplementedError();
+
+  @override
+  Future<void> export(ExportKind kind) async => exported.add(kind);
+
+  @override
+  void done() {
+    doneCalls++;
+    emit(const ExportState());
+  }
+
+  void push(ExportState state) => emit(state);
+}
