@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import '../../features/debts/debts_di.dart';
+import '../../features/home/home_di.dart';
 import '../../features/products/products_di.dart';
 import '../../features/sales/sales_di.dart';
 import '../database/app_database.dart';
@@ -22,4 +23,5 @@ Future<void> initializeDependencies({AppDatabase? database}) async {
   initProducts();
   initSales();
   initDebts();
+  initHome();
 }
