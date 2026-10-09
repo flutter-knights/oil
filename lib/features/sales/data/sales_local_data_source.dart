@@ -52,6 +52,15 @@ class SalesLocalDataSource {
     }).watch();
   }
 
+  Stream<int> watchMonthCustomers(DateTime month) {
+    final sales = db.sales;
+    final customers = sales.customerId.count(distinct: true);
+    final query = db.selectOnly(sales)
+      ..addColumns([customers])
+      ..where(_inMonth(sales.createdAt, month));
+    return query.map((row) => row.read(customers) ?? 0).watchSingle();
+  }
+
   Stream<List<Expense>> watchExpenses(DateTime day) {
     final query = db.select(db.expenses)
       ..where((row) => _onDay(row.spentAt, day))
@@ -277,6 +286,12 @@ class SalesLocalDataSource {
   Expression<bool> _onDay(Expression<DateTime> column, DateTime day) {
     final start = DateTime(day.year, day.month, day.day);
     final end = DateTime(day.year, day.month, day.day + 1);
+    return column.isBiggerOrEqualValue(start) & column.isSmallerThanValue(end);
+  }
+
+  Expression<bool> _inMonth(Expression<DateTime> column, DateTime month) {
+    final start = DateTime(month.year, month.month);
+    final end = DateTime(month.year, month.month + 1);
     return column.isBiggerOrEqualValue(start) & column.isSmallerThanValue(end);
   }
 }

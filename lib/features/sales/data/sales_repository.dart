@@ -18,6 +18,9 @@ class SalesRepository {
   Stream<Either<Failure, List<SaleSummary>>> watchDay(DateTime day) =>
       guardStream(() => local.watchDay(day));
 
+  Stream<Either<Failure, int>> watchMonthCustomers(DateTime month) =>
+      guardStream(() => local.watchMonthCustomers(month));
+
   Stream<Either<Failure, List<Expense>>> watchExpenses(DateTime day) =>
       guardStream(() => local.watchExpenses(day));
 

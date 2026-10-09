@@ -90,6 +90,23 @@ void main() {
     );
   });
 
+  test('watchMonthCustomers passes the count and turns errors into Lefts', () {
+    final counts = StreamController<int>();
+    when(
+      () => source.watchMonthCustomers(_day),
+    ).thenAnswer((_) => counts.stream);
+    final guarded = repository.watchMonthCustomers(_day);
+    counts
+      ..add(143)
+      ..addError(_sqlite)
+      ..close();
+
+    expect(
+      guarded,
+      emitsInOrder([const Right<Failure, int>(143), _failed<int>(), emitsDone]),
+    );
+  });
+
   test('getCustomers returns the customers or a failure', () async {
     final customers = [sampleCustomer(phone: '01012345678')];
     when(() => source.getCustomers()).thenAnswer((_) async => customers);
