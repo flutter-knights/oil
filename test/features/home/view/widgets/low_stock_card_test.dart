@@ -49,7 +49,6 @@ void main() {
   Future<List<String>> pump(
     WidgetTester tester, {
     Locale locale = AppLocales.arabic,
-    double textScale = 1,
   }) async {
     final taps = <String>[];
     await tester.pumpWidget(
@@ -62,7 +61,6 @@ void main() {
           ),
         ),
         locale: locale,
-        textScale: textScale,
       ),
     );
     return taps;
@@ -90,6 +88,28 @@ void main() {
     expect(mobil, lessThan(valvoline));
   });
 
+  testWidgets('the rows keep the order they are handed, not the names', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        SizedBox(
+          width: 328,
+          child: LowStockCard(
+            products: [_valvoline, _castrol, _mobil],
+            onViewAll: () {},
+          ),
+        ),
+      ),
+    );
+
+    final valvoline = tester.getTopLeft(find.text(_valvolineTitle)).dy;
+    final castrol = tester.getTopLeft(find.text(_castrolTitle)).dy;
+    final mobil = tester.getTopLeft(find.text(_mobilTitle)).dy;
+    expect(valvoline, lessThan(castrol));
+    expect(castrol, lessThan(mobil));
+  });
+
   testWidgets('a negative row is red with a solid «بالسالب»', (tester) async {
     await pump(tester);
 
@@ -101,7 +121,7 @@ void main() {
     expect(badge(tester, 'بالسالب').solid, isTrue);
   });
 
-  testWidgets('a row at its threshold is grey with a tinted «الحد»', (
+  testWidgets('a row at or below its threshold is grey with a tinted «الحد»', (
     tester,
   ) async {
     await pump(tester);

@@ -72,17 +72,19 @@ void main() {
   testWidgets('light status-bar icons over a transparent bar', (tester) async {
     await pump(tester);
 
+    const expected = SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+      statusBarBrightness: Brightness.dark,
+    );
+    expect(SystemChrome.latestStyle, expected);
     expect(
       tester
           .widget<AnnotatedRegion<SystemUiOverlayStyle>>(
             find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
           )
           .value,
-      const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.dark,
-      ),
+      expected,
     );
   });
 
