@@ -34,6 +34,13 @@ void main() {
           greaterThanOrEqualTo(4.5),
         );
       });
+
+      test('its colour shows as a graphic on its container', () {
+        expect(
+          contrastRatio(colors.color, colors.container),
+          greaterThanOrEqualTo(3),
+        );
+      });
     });
   }
 

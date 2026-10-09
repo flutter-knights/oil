@@ -17,6 +17,8 @@ enum ButtonSize {
 }
 
 class CustomElevatedButton extends StatelessWidget {
+  static const iconSize = 18.0;
+
   final VoidCallback? onPressed;
   final Widget child;
   final IconData? icon;
@@ -48,7 +50,7 @@ class CustomElevatedButton extends StatelessWidget {
     final base = ButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(0, size.height)),
       textStyle: WidgetStatePropertyAll(_labelStyle),
-      iconSize: const WidgetStatePropertyAll(18),
+      iconSize: const WidgetStatePropertyAll(iconSize),
     );
     final colors = tone?.colors;
     if (colors == null) return base;
@@ -63,6 +65,7 @@ class CustomElevatedButton extends StatelessWidget {
         FilledButton.styleFrom(
           backgroundColor: colors.container,
           foregroundColor: colors.onContainer,
+          iconColor: colors.color,
         ),
       ),
       ButtonVariant.ghost => base,
@@ -77,7 +80,7 @@ class CustomElevatedButton extends StatelessWidget {
     final onTap = isLoading ? null : onPressed;
     final label = isLoading
         ? SizedBox.square(
-            dimension: 18,
+            dimension: iconSize,
             child: CircularProgressIndicator(
               strokeWidth: 2,
               semanticsLabel: context.l10n.loading,
