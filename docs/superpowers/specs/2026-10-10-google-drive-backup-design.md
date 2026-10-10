@@ -96,7 +96,8 @@ Both candidates were probed on a background file connection like drift_flutter's
    older); `PRAGMA backup.quick_check` must be exactly `ok` (it reports CHECK and NOT NULL breaches, probed);
    `PRAGMA backup.foreign_key_check` must return no row (`quick_check` passes an orphan `sale_lines.sale_id`, probed);
    each of `db.allTables` must have the same column names, in order, in `pragma_table_info('<name>', 'backup')` as in
-   `'main'`. Any breach is `InvalidBackupFailure`, before anything changes.
+   `'main'`; `backup.settings` must hold exactly one row (the fix wave: `SettingsCubit` reads that row). Any breach is
+   `InvalidBackupFailure`, before anything changes.
 4. One `db.transaction`: `PRAGMA defer_foreign_keys = ON`, delete every main table, `INSERT INTO main.t SELECT * FROM
    backup.t` for each, then `UPDATE main.sqlite_sequence SET seq = max(seq, coalesce((SELECT b.seq FROM
    backup.sqlite_sequence b WHERE b.name = sqlite_sequence.name), 0))` and `INSERT INTO main.sqlite_sequence (name, seq)
@@ -125,7 +126,8 @@ registration and provided in `OilApp` beside `LocaleCubit` and `SettingsCubit`. 
 tap's `copies()` finds none, on `backUpOver()` and on `restored`, and nothing clears it. It alone gates D7 and automatic
 backups, so no token or network error can reopen D7 or stop a linked phone's copies for good.
 
-- **Pending:** `db.tableUpdates()` marks `pending` on every Drift write; a change count read before the snapshot lets
+- **Pending:** `db.tableUpdates()` marks `pending` on every Drift write after the database has opened (a fresh
+  install's `onCreate` seed is not a change: the stream starts after a first query); a change count read before the snapshot lets
   success clear it only if no write landed meanwhile. A restore's `markTablesUpdated` marks it too, so the next
   background uploads the restored data as the newest copy (wanted: the newest copy is this phone).
 - **When:** `OilApp`'s `AppLifecycleListener` calls `appPaused()` and `appResumed()`; paused, resumed or started with
@@ -250,7 +252,9 @@ None. The tonal info button already draws «نسخ دلوقتي»'s blue icon an
   `Equatable`, local time, `size` in bytes.
 - **`data/backup_local_data_source.dart`** — `BackupLocalDataSource({required this.db, this.directory =
   getTemporaryDirectory})`; throws, never catches:
-  - `Stream<void> watchChanges() => db.tableUpdates().map((_) {});` and `int get schemaVersion => db.schemaVersion;`
+  - `Stream<void> watchChanges()` — `db.tableUpdates()`, subscribed only after a first `SELECT 1` has opened the
+    database (`Stream.fromFuture(…).asyncExpand(…)`; an `async*` generator hung `sl.reset()` in app tests), and
+    `int get schemaVersion => db.schemaVersion;`
   - `Future<File> snapshot()` — `VACUUM INTO` a fresh `oil_snapshot_<microseconds>.sqlite` in `directory()` (D4);
   - `Future<File> scratchFile()` — a fresh `oil_restore_<microseconds>.sqlite` path, not created;
   - `Future<void> restore(File file)` — D5's steps 1 (the header) to 5;
