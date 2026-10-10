@@ -80,6 +80,10 @@ numbering system, so no transliteration is needed. `AppFormat` pins an explicit
   «النهارده», «امبارح», else `AppFormat.dayMonth` («15 سبتمبر»). 02's `DayNavigator` and the
   debts screens share it; it sits beside `enum_localization.dart` because it reads
   `AppLocalizations`, which `core/utils/` never imports.
+- A backup's time is `relativeDay` and `AppFormat.time` joined by `backupWhen`
+  (`lib/features/backup/view/widgets/backup_text.dart`): «النهارده 2:14 م». Home's pill shows the
+  time alone for a backup today («آخر نسخة 2:14 م»), else the relative day. Drive file names use
+  `AppFormat.fileStamp` (`yyyy-MM-dd_HH-mm-ss` in UTC, Latin digits) and are never shown.
 - Wrap user or brand text inside a composed string in `AppFormat.isolate` — `Castrol GTX 20W-50`
   inside `… — 4 لتر` renders scrambled in RTL without it.
 - Numeric input goes through `DigitsInputFormatter` (`CustomNumericInput` does it); search and

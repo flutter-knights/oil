@@ -17,6 +17,8 @@ import 'package:oil/core/utils/money.dart';
 import 'package:oil/core/widgets/custom_elevated_button.dart';
 import 'package:oil/core/widgets/custom_numeric_input.dart';
 import 'package:oil/core/widgets/custom_text_input.dart';
+import 'package:oil/features/backup/view/widgets/backup_card.dart';
+import 'package:oil/features/backup/view_model/backup_cubit.dart';
 import 'package:oil/features/debts/data/debts_local_data_source.dart';
 import 'package:oil/features/debts/view/statement_view.dart';
 import 'package:oil/features/export/view/widgets/export_card.dart';
@@ -53,6 +55,7 @@ void main() {
         providers: [
           BlocProvider.value(value: sl<LocaleCubit>()),
           BlocProvider.value(value: sl<SettingsCubit>()),
+          BlocProvider.value(value: sl<BackupCubit>()),
         ],
         child: testRouterApp(router),
       ),
@@ -232,8 +235,15 @@ void main() {
     expect(find.text('محل الجنزوري للزيوت'), findsOneWidget);
     expect(find.text('جنيه مصري · ج.م'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
-    expect(find.byType(ExportCard), findsOneWidget);
-    expect(find.text('تصدير Excel'), findsOneWidget);
+    expect(find.text('النسخ الاحتياطي · Google Drive'), findsOneWidget);
+    expect(find.text('لسه ما اتعملتش نسخة'), findsOneWidget);
+    expect(find.text('تصدير Excel', skipOffstage: false), findsOneWidget);
+    expect(
+      tester.getRect(find.byType(BackupCard)).bottom,
+      lessThan(
+        tester.getRect(find.byType(ExportCard, skipOffstage: false)).top,
+      ),
+    );
   });
 
   testWidgets('«المخزون» on the settings tab shares today\'s stock file', (
@@ -246,7 +256,7 @@ void main() {
 
     await tester.tap(navLabel('الإعدادات'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('المخزون'));
+    await tester.ensureVisible(find.text('المخزون', skipOffstage: false));
     await tester.pumpAndSettle();
     await tester.tap(find.text('المخزون'));
     await settleShare(tester, shares);

@@ -11,6 +11,8 @@ import '../../../core/presentation/utils/enum_localization.dart';
 import '../../../core/widgets/custom_error_view.dart';
 import '../../../core/widgets/metric_tile.dart';
 import '../../../core/widgets/scrollable_center.dart';
+import '../../backup/view_model/backup_cubit.dart';
+import '../../backup/view_model/backup_state.dart';
 import '../../settings/view_model/settings_cubit.dart';
 import '../../settings/view_model/settings_state.dart';
 import '../view_model/home_cubit.dart';
@@ -53,12 +55,17 @@ class _HomeViewState extends State<HomeView> {
           BlocSelector<SettingsCubit, SettingsState, String?>(
             selector: (state) => state.settings?.shopName,
             builder: (context, shopName) =>
-                BlocSelector<HomeCubit, HomeState, DateTime>(
-                  selector: (state) => state.today,
-                  builder: (context, today) => HomeHeader(
-                    shopName: shopName ?? l10n.appTitle,
-                    today: today,
-                  ),
+                BlocSelector<BackupCubit, BackupState, DateTime?>(
+                  selector: (state) => state.lastBackupAt,
+                  builder: (context, lastBackupAt) =>
+                      BlocSelector<HomeCubit, HomeState, DateTime>(
+                        selector: (state) => state.today,
+                        builder: (context, today) => HomeHeader(
+                          shopName: shopName ?? l10n.appTitle,
+                          today: today,
+                          lastBackupAt: lastBackupAt,
+                        ),
+                      ),
                 ),
           ),
           Expanded(

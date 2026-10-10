@@ -125,4 +125,11 @@ void main() {
     expect(AppFormat.fileDate(DateTime(2026, 9, 5, 23, 59)), '05-09-2026');
     expect(AppFormat.fileDate(DateTime(2026, 12, 31)), '31-12-2026');
   });
+
+  test('fileStamp writes the moment in UTC, whatever the zone', () {
+    final moment = DateTime.utc(2026, 10, 10, 9, 14);
+
+    expect(AppFormat.fileStamp(moment), '2026-10-10_09-14-00');
+    expect(AppFormat.fileStamp(moment.toLocal()), '2026-10-10_09-14-00');
+  });
 }

@@ -124,6 +124,8 @@ Every text pairing meets WCAG AA (4.5:1) and every control boundary 3:1;
   `error`: `red600` on the grey page is 4.49:1. `error` stays for the error border.
 - Text buttons use `blue700`, not `primary`: a text button cannot know whether it sits on white
   or on the grey page, and `blue600` on the page is 4.32:1.
+- Home's `BackupStatusChip` fills `AppColors.blue700` under `onPrimary` (5.69:1), not the frame's
+  translucent white over the `blue600` hero (about 3.5:1); `color_contrast_test.dart` pins it.
 - Control boundaries — fields, search, the segmented track, outlined buttons — use `outline`
   (`grey400`). Cards and dividers use `outlineVariant` (`grey200`).
 - The darker shades are not in Figma yet. Change them with the designer, not by editing a test.

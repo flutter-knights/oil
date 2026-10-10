@@ -1543,6 +1543,162 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سعر الجركن/العبوة'**
   String get exportUnitPrice;
+
+  /// Title of the settings card that backs the shop's data up to Google Drive
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخ الاحتياطي · Google Drive'**
+  String get backupTitle;
+
+  /// Backup card status line: when the last backup was made
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر نسخة: {when}'**
+  String backupLast(String when);
+
+  /// A backup's day and its time: today, yesterday or the date, then the time
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} {time}'**
+  String backupDayTime(String day, String time);
+
+  /// Backup card status line before the first backup
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ما اتعملتش نسخة'**
+  String get backupNever;
+
+  /// Backup card status line while a backup runs
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتنسخ دلوقتي…'**
+  String get backupRunning;
+
+  /// Backup card status line while a copy is restored
+  ///
+  /// In ar, this message translates to:
+  /// **'بيسترجع النسخة…'**
+  String get backupRestoring;
+
+  /// Backup card status line when a backup waits for the internet
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتنسخ أول ما النت يرجع'**
+  String get backupWaiting;
+
+  /// Backup card status line when the last backup attempt failed
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر محاولة نسخ ما نجحتش'**
+  String get backupFailedLine;
+
+  /// Footnote of the backup card: Drive keeps the newest three copies, and a backup retries by itself once the internet is back
+  ///
+  /// In ar, this message translates to:
+  /// **'بيحتفظ بآخر 3 نسخ · بيكمل لوحده أول ما النت يرجع'**
+  String get backupNote;
+
+  /// Button that backs the shop's data up to Google Drive now
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ دلوقتي'**
+  String get backupNow;
+
+  /// Button that restores a copy from Google Drive, on the backup card and its sheets
+  ///
+  /// In ar, this message translates to:
+  /// **'استرجاع نسخة'**
+  String get backupRestore;
+
+  /// Snackbar after a backup
+  ///
+  /// In ar, this message translates to:
+  /// **'اتعملت نسخة احتياطية'**
+  String get backupDone;
+
+  /// Snackbar after a copy is restored
+  ///
+  /// In ar, this message translates to:
+  /// **'اترجعت النسخة'**
+  String get backupRestored;
+
+  /// Title of the sheet listing the copies on Google Drive
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار نسخة'**
+  String get backupChoose;
+
+  /// Error when the Google account holds no copy to restore
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش نسخ على حساب جوجل ده'**
+  String get backupNoCopies;
+
+  /// Title of the sheet that confirms restoring a copy
+  ///
+  /// In ar, this message translates to:
+  /// **'ترجّع النسخة دي؟'**
+  String get restoreConfirmTitle;
+
+  /// What restoring a copy does to this phone's data
+  ///
+  /// In ar, this message translates to:
+  /// **'كل بيانات المحل اللي على الموبايل ده هتتمسح وتتبدّل ببيانات النسخة دي.'**
+  String get restoreConfirmBody;
+
+  /// Warning on the restore confirmation when this phone has changes no copy holds yet
+  ///
+  /// In ar, this message translates to:
+  /// **'في تغييرات على الموبايل ده لسه ما اتنسختش وهتضيع.'**
+  String get restorePendingWarning;
+
+  /// Title of the sheet a phone's first backup shows when the Google account already holds copies
+  ///
+  /// In ar, this message translates to:
+  /// **'في نسخ على الحساب ده'**
+  String get backupFoundTitle;
+
+  /// Body of that sheet: when the newest copy was made, and what backing this phone up does to the old copies
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر نسخة: {when}. لو نسخت الموبايل ده، نسخه هتاخد مكان القديمة.'**
+  String backupFoundBody(String when);
+
+  /// Button on that sheet that backs this phone up anyway
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ الموبايل ده'**
+  String get backupThisPhone;
+
+  /// Pill on the home hero: when the last backup was made, its time today or its day otherwise
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر نسخة {when}'**
+  String backupPill(String when);
+
+  /// Error when there is no internet connection or a request took too long
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش نت، اتأكد من الاتصال وحاول تاني'**
+  String get networkError;
+
+  /// Error when the Google account could not be reached or refused access to Drive
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرناش نوصل لحساب جوجل، حاول تاني'**
+  String get googleAccountError;
+
+  /// Error when a copy was made by another version of the app
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخة دي معمولة بإصدار تاني من البرنامج'**
+  String get backupIncompatible;
+
+  /// Error when a downloaded copy is not a valid backup
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف ده مش نسخة سليمة'**
+  String get backupInvalid;
 }
 
 class _AppLocalizationsDelegate

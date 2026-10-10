@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import '../../features/backup/backup_di.dart';
 import '../../features/debts/debts_di.dart';
 import '../../features/export/export_di.dart';
 import '../../features/home/home_di.dart';
@@ -28,4 +29,5 @@ Future<void> initializeDependencies({AppDatabase? database}) async {
   initDebts();
   initHome();
   initExport();
+  initBackup();
 }

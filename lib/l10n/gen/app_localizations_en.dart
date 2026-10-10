@@ -902,4 +902,95 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportUnitPrice => 'Jerrycan/bottle price';
+
+  @override
+  String get backupTitle => 'Backup · Google Drive';
+
+  @override
+  String backupLast(String when) {
+    return 'Last backup: $when';
+  }
+
+  @override
+  String backupDayTime(String day, String time) {
+    return '$day $time';
+  }
+
+  @override
+  String get backupNever => 'No backup yet';
+
+  @override
+  String get backupRunning => 'Backing up…';
+
+  @override
+  String get backupRestoring => 'Restoring…';
+
+  @override
+  String get backupWaiting => 'Backs up when the internet is back';
+
+  @override
+  String get backupFailedLine => 'The last backup didn\'t go through';
+
+  @override
+  String get backupNote =>
+      'Keeps the last 3 copies · resumes on its own when the internet is back';
+
+  @override
+  String get backupNow => 'Back up now';
+
+  @override
+  String get backupRestore => 'Restore a copy';
+
+  @override
+  String get backupDone => 'Backed up';
+
+  @override
+  String get backupRestored => 'Copy restored';
+
+  @override
+  String get backupChoose => 'Choose a copy';
+
+  @override
+  String get backupNoCopies => 'No copies on this Google account';
+
+  @override
+  String get restoreConfirmTitle => 'Restore this copy?';
+
+  @override
+  String get restoreConfirmBody =>
+      'All the shop\'s data on this phone will be replaced with this copy\'s.';
+
+  @override
+  String get restorePendingWarning =>
+      'This phone has changes that aren\'t backed up yet; they will be lost.';
+
+  @override
+  String get backupFoundTitle => 'This account already has copies';
+
+  @override
+  String backupFoundBody(String when) {
+    return 'Last copy: $when. Backing up this phone replaces the old copies.';
+  }
+
+  @override
+  String get backupThisPhone => 'Back up this phone';
+
+  @override
+  String backupPill(String when) {
+    return 'Last backup $when';
+  }
+
+  @override
+  String get networkError => 'No internet. Check the connection and try again.';
+
+  @override
+  String get googleAccountError =>
+      'Couldn\'t reach the Google account. Try again.';
+
+  @override
+  String get backupIncompatible =>
+      'This copy was made by another version of the app.';
+
+  @override
+  String get backupInvalid => 'This file isn\'t a valid copy.';
 }

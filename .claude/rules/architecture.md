@@ -10,7 +10,7 @@ no use cases. A ViewModel calls a Repository directly.
 
 ```
 View  ←→  ViewModel (Cubit)  →  Repository  →  LocalDataSource   →  AppDatabase (Drift)
-                                            ↘  RemoteDataSource  →  Supabase     (later)
+                                            ↘  RemoteDataSource  →  Google Drive (googleapis)
 ```
 
 ## Layer boundaries (STRICT)
@@ -37,10 +37,20 @@ View  ←→  ViewModel (Cubit)  →  Repository  →  LocalDataSource   →  Ap
   models only. Maps Drift rows to plain models; throws on failure, never catches. One query may
   feed several streams: `DebtsLocalDataSource` reads one join (`_ledger()`) and folds its rows in
   Dart into both `watchDebtors()` and `watchStatement(id)`, so 06 and 07 cannot disagree.
-- **RemoteDataSource** (`features/<f>/data/<f>_remote_data_source.dart`) — (later — a
-  concrete Supabase class composed by the same repository, no interface) `ApiClient` +
-  models only. Throws on failure; never catches. `guard()` in the repository does the
-  catching.
+  `BackupLocalDataSource` also holds `File`s in `path_provider`'s temporary directory: a
+  `VACUUM INTO` snapshot to upload, and a download to restore.
+- **RemoteDataSource** (`features/<f>/data/<f>_remote_data_source.dart`) — a concrete class
+  composed by the same repository, no interface. Throws on failure; `guard()` in the repository
+  does the catching. The one built is `BackupRemoteDataSource`: Google Drive v3 through
+  `googleapis`, over its own bearer `http.Client` that times out each request and its response
+  body (`requestTimeout`) and is closed after each call, authorized through `google_sign_in`'s
+  authorization client. `googleapis` owns its URLs, so the `api_constants.dart` rule below is
+  for an `ApiClient` API, and `core/network/` stays unbuilt. Its one catch is
+  `on DetailedApiRequestError`: Play services may hand back a token Drive has revoked, so a 401
+  clears the token, authorizes again and retries once; anything else rethrows.
+- A data source may throw a `Failure` it detects, and `Failure.fromException` passes it through:
+  `NetworkFailure` when `checkConnectivity()` reports `[none]`, `InvalidBackupFailure` for a short
+  download or a bad copy, `IncompatibleBackupFailure` for another schema version.
 
 Dependencies point one direction only: `view → view_model → data → model`. Nothing below
 ever imports something above it.
@@ -49,9 +59,10 @@ ever imports something above it.
 
 A feature may import another feature's `model/`, its repository and its view text helpers
 (`view/widgets/<name>_text.dart`), never its screens, sheets or ViewModels, and only one way:
-home → debts → sales → products → settings, and export → debts, sales and products. Products
-never imports sales, sales never imports debts, nothing imports home or export, and settings
-imports no other feature.
+home → debts → sales → products → settings, and export → debts, sales and products; home also
+reads backup's app-scoped `BackupCubit`, as it reads `SettingsCubit`. Products never imports
+sales, sales never imports debts, nothing imports home or export, and settings and backup import
+no other feature.
 `NewSaleCubit` takes `ProductsRepository` and reads `getAll()`; the sales views use `Product`,
 `SaleMode` and `ProductText` (`sizedTitle`, `countsBottles`, `stockLine`), so no product wording
 is copied into sales. Debts imports only sales' `Customer`: a statement's customer is the one a
@@ -71,9 +82,13 @@ Settings is the leaf the others read. Products imports `SettingsRepository` (`Ne
 reads `get()` once); sales imports its model (in `invoice_pdf.dart`) and the app-scoped
 `SettingsCubit` (in `InvoiceView`); home imports only `SettingsCubit` and `SettingsState`. Any
 view may read an app-scoped Cubit from context, the one exception to "never its ViewModels".
-Settings names no feature that reads it: `SettingsView` takes one optional `extraCard`, drawn
-after the preferences card, and the router's settings branch fills it with
-`BlocProvider(create: (_) => sl<ExportCubit>(), child: const ExportCard())`.
+Settings names no feature that reads it: `SettingsView` takes `extraCards`, drawn in order after
+the preferences card, and the router's settings branch passes `[const BackupCard(),
+BlocProvider(create: (_) => sl<ExportCubit>(), child: const ExportCard())]`.
+
+Backup is read the same way: only the router (`BackupCard`), DI, `OilApp` (the provider and the
+lifecycle listener) and home import it, and home imports only `BackupCubit` and `BackupState`,
+for its pill.
 
 ## Concrete classes, not interface + Impl
 
@@ -91,12 +106,15 @@ code generation.
   app pass `AppDatabase(NativeDatabase.memory())`, which `sl.reset()` closes
 - A ViewModel receives its repository through its constructor. Never call `sl<T>()` from
   inside a ViewModel or a widget's `build()` — resolve at the `BlocProvider` boundary.
-- App-scoped Cubits shared above the router (`LocaleCubit`, `SettingsCubit`, later
-  `BackupCubit`) are `registerLazySingleton` and provided once in `OilApp` with
-  `BlocProvider.value`. `SettingsCubit` is started by its registration (`..watch()`) and closed
-  by its `dispose`; get_it disposes the last registered first, so `sl.reset()` closes it before
-  the database. A test that mounts a reader without `OilApp` provides `FakeSettingsCubit`
-  (`test/support/settings.dart`) or, over the database, `sl<SettingsCubit>()`.
+- App-scoped Cubits shared above the router (`LocaleCubit`, `SettingsCubit`, `BackupCubit`) are
+  `registerLazySingleton` and provided once in `OilApp` with `BlocProvider.value`.
+  `SettingsCubit` is started by its registration (`..watch()`) and closed by its `dispose`;
+  get_it disposes the last registered first, so `sl.reset()` closes it before the database.
+  `BackupCubit`, a `HydratedCubit`, is started the same way (`..start()`) by `initBackup()`, which
+  runs last, so `sl.reset()` closes it first. A test that mounts a reader without `OilApp`
+  provides `FakeSettingsCubit` (`test/support/settings.dart`) and `FakeBackupCubit`
+  (`test/support/backup.dart`) or, over the database, `sl<SettingsCubit>()` and
+  `sl<BackupCubit>()`.
 - Route builders, shell branch builders and sheet launchers are the `BlocProvider` boundary where
   `sl<T>()` may be called. A sheet launcher (`showExpenseSheet`, `showSaleLineSheet`) creates its
   sheet's Cubit from `sl` in a `BlocProvider` and returns what the sheet pops with; the caller acts
@@ -110,7 +128,7 @@ code generation.
 | ViewModel | noun + `Cubit` | `WellsCubit`, `WellDetailsCubit` |
 | State | ViewModel name + `State` | `WellsState` (sealed base) |
 | Repository | `<Feature>Repository` | `WellsRepository` |
-| Data source | `<Feature>LocalDataSource` (later `…RemoteDataSource`) | `ProductsLocalDataSource` |
+| Data source | `<Feature>LocalDataSource`, `<Feature>RemoteDataSource` | `ProductsLocalDataSource`, `BackupRemoteDataSource` |
 | Model | plain noun, no suffix | `Well`, `WellReading` |
 | View | noun + `View` | `WellsView`, `WellDetailsView` |
 | Sheet launcher | `show` + noun + `Sheet`, returns the outcome | `showExpenseSheet`, `showSaleLineSheet` |
@@ -121,8 +139,9 @@ Models carry no `Model` suffix — there is no entity to disambiguate them from.
 
 - ALL repository methods use `guard()` (or `guardStream()` for a `watch…`) — never write
   `try`/`catch` by hand in a repository
-- With the remote data source, every endpoint lives in `core/network/api_constants.dart` —
-  never a hardcoded URL
+- With an `ApiClient` remote data source, every endpoint lives in
+  `core/network/api_constants.dart` — never a hardcoded URL. `BackupRemoteDataSource` names
+  none: `googleapis` builds Drive's URLs
 
 ## Code generation
 

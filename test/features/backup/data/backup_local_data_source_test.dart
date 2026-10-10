@@ -1,0 +1,366 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:drift/drift.dart'
+    show TableStatements, Value, driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/core/database/app_database.dart';
+import 'package:oil/core/error/failures.dart';
+import 'package:oil/features/backup/data/backup_local_data_source.dart';
+import 'package:sqlite3/sqlite3.dart' show sqlite3;
+
+Future<int> _addCustomer(AppDatabase database, String name) => database
+    .into(database.customers)
+    .insert(CustomersCompanion.insert(name: name));
+
+Future<int> _addSale(
+  AppDatabase database,
+  int customerId, {
+  bool isDebt = false,
+}) => database
+    .into(database.sales)
+    .insert(
+      SalesCompanion.insert(
+        customerId: customerId,
+        createdAt: DateTime(2026, 10, 9, 10),
+        total: 95000,
+        isDebt: isDebt,
+        plate: Value(isDebt ? 'س ب ع 2190' : null),
+      ),
+    );
+
+Future<void> _seed(AppDatabase database) async {
+  final product = await database
+      .into(database.products)
+      .insert(
+        ProductsCompanion.insert(
+          brand: 'Mobil',
+          grade: '5W-30',
+          sizeMl: 4000,
+          saleMode: 'both',
+          cost: 82000,
+          wholePrice: const Value(95000),
+          literPrice: const Value(26000),
+          sealedQty: 12,
+          looseMl: 2500,
+          minSealed: 3,
+        ),
+      );
+  final customer = await _addCustomer(database, 'محمد');
+  final debt = await _addSale(database, customer, isDebt: true);
+  final cash = await _addSale(database, customer);
+  for (final sale in [debt, cash]) {
+    await database
+        .into(database.saleLines)
+        .insert(
+          SaleLinesCompanion.insert(
+            saleId: sale,
+            productId: product,
+            unit: 'whole',
+            qty: 1,
+            listPrice: 95000,
+            unitPrice: 95000,
+            costSnapshot: 82000,
+          ),
+        );
+  }
+  final payment = await database
+      .into(database.payments)
+      .insert(
+        PaymentsCompanion.insert(
+          customerId: customer,
+          amount: 40000,
+          createdAt: DateTime(2026, 10, 9, 12),
+          source: 'collection',
+        ),
+      );
+  await database
+      .into(database.paymentAllocations)
+      .insert(
+        PaymentAllocationsCompanion.insert(
+          paymentId: payment,
+          saleId: debt,
+          amount: 40000,
+        ),
+      );
+  await database
+      .into(database.expenses)
+      .insert(
+        ExpensesCompanion.insert(
+          spentAt: DateTime(2026, 10, 9, 13),
+          amount: 5000,
+          title: const Value('شاي'),
+        ),
+      );
+  await database
+      .update(database.settings)
+      .write(
+        const SettingsCompanion(
+          shopName: Value('زيوت التحرير'),
+          shopPhone: Value('01000000000'),
+          defaultMinSealed: Value(5),
+        ),
+      );
+}
+
+Future<Map<String, List<Map<String, Object?>>>> _rows(
+  AppDatabase database,
+) async => {
+  for (final table in database.allTables)
+    table.actualTableName: [
+      for (final row
+          in await database
+              .customSelect(
+                'SELECT * FROM ${table.actualTableName} ORDER BY rowid',
+              )
+              .get())
+        row.data,
+    ],
+};
+
+Future<Map<String, int>> _sequences(AppDatabase database) async => {
+  for (final row
+      in await database
+          .customSelect('SELECT name, seq FROM sqlite_sequence')
+          .get())
+    row.read<String>('name'): row.read<int>('seq'),
+};
+
+Future<List<String>> _schemas(AppDatabase database) async => [
+  for (final row in await database.customSelect('PRAGMA database_list').get())
+    row.read<String>('name'),
+];
+
+void _edit(File file, List<String> statements) {
+  final database = sqlite3.open(file.path);
+  statements.forEach(database.execute);
+  database.close();
+}
+
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
+  late Directory temp;
+  late AppDatabase db;
+  late BackupLocalDataSource source;
+
+  setUp(() {
+    temp = Directory.systemTemp.createTempSync('oil_backup_');
+    db = AppDatabase(NativeDatabase(File('${temp.path}/oil.sqlite')));
+    source = BackupLocalDataSource(db: db, directory: () async => temp);
+  });
+  tearDown(() async {
+    await db.close();
+    temp.deleteSync(recursive: true);
+  });
+
+  Future<File> brokenCopy(List<String> statements) async {
+    await _seed(db);
+    final copy = await source.snapshot();
+    _edit(copy, statements);
+    return copy;
+  }
+
+  Future<void> expectRefused(File copy, Matcher failure) async {
+    for (var i = 0; i < 3; i++) {
+      await _addSale(db, 1);
+    }
+    final rows = await _rows(db);
+    final sequences = await _sequences(db);
+
+    await expectLater(source.restore(copy), throwsA(failure));
+
+    expect(await _rows(db), rows);
+    expect(await _sequences(db), sequences);
+    expect(await _schemas(db), ['main']);
+  }
+
+  test('a snapshot holds the rows and user_version 1, in a new file each '
+      'time', () async {
+    await _seed(db);
+
+    final first = await source.snapshot();
+    final second = await source.snapshot();
+
+    expect(first.path, matches(RegExp(r'/oil_snapshot_\d+\.sqlite$')));
+    expect(first.parent.path, temp.path);
+    expect(second.path, isNot(first.path));
+    final copy = AppDatabase(NativeDatabase(first));
+    addTearDown(copy.close);
+    final version = await copy.customSelect('PRAGMA user_version').getSingle();
+    expect(version.read<int>('user_version'), 1);
+    expect(source.schemaVersion, 1);
+    expect(await _rows(copy), await _rows(db));
+  });
+
+  test('watchChanges emits on a write, not on a snapshot', () async {
+    await _seed(db);
+    var changes = 0;
+    final subscription = source.watchChanges().listen((_) => changes++);
+    addTearDown(subscription.cancel);
+
+    await source.snapshot();
+    await pumpEventQueue();
+
+    expect(changes, 0);
+
+    await _addCustomer(db, 'علي');
+    await pumpEventQueue();
+
+    expect(changes, 1);
+  });
+
+  test('a brand-new database, in memory or in a new file, emits nothing on '
+      'open and then emits on a write', () async {
+    final memory = AppDatabase(NativeDatabase.memory());
+    addTearDown(memory.close);
+    for (final database in [memory, db]) {
+      final local = BackupLocalDataSource(db: database);
+      var changes = 0;
+      final subscription = local.watchChanges().listen((_) => changes++);
+      addTearDown(subscription.cancel);
+
+      final settings = await database.select(database.settings).getSingle();
+      await pumpEventQueue();
+
+      expect(settings.shopName, 'محل الجنزوري للزيوت');
+      expect(changes, 0);
+
+      await _addCustomer(database, 'علي');
+      await pumpEventQueue();
+
+      expect(changes, 1);
+    }
+  });
+
+  test('restore replaces every table, re-runs the live queries and detaches '
+      'the copy', () async {
+    await _seed(db);
+    final copy = await source.snapshot();
+    final rows = await _rows(db);
+    for (var i = 0; i < 3; i++) {
+      await _addSale(db, 1);
+    }
+    await db
+        .update(db.settings)
+        .write(const SettingsCompanion(shopName: Value('محل الجنزوري')));
+    final sales = StreamIterator(db.select(db.sales).watch());
+    final settings = StreamIterator(db.select(db.settings).watchSingle());
+    addTearDown(sales.cancel);
+    addTearDown(settings.cancel);
+    expect(await sales.moveNext(), isTrue);
+    expect(sales.current, hasLength(5));
+    expect(await settings.moveNext(), isTrue);
+    expect(settings.current.shopName, 'محل الجنزوري');
+    var changes = 0;
+    final subscription = source.watchChanges().listen((_) => changes++);
+    addTearDown(subscription.cancel);
+
+    await source.restore(copy);
+
+    expect(await _rows(db), rows);
+    expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
+    expect(await _schemas(db), ['main']);
+    expect(await sales.moveNext(), isTrue);
+    expect(sales.current, hasLength(2));
+    expect(await settings.moveNext(), isTrue);
+    expect(settings.current.shopName, 'زيوت التحرير');
+    await pumpEventQueue();
+    expect(changes, 1);
+  });
+
+  test('a restore keeps each next id above the copy and this phone', () async {
+    final customer = await _addCustomer(db, 'حسن');
+    for (var i = 0; i < 5; i++) {
+      await _addSale(db, customer);
+    }
+    final phone = AppDatabase(
+      NativeDatabase(File('${temp.path}/phone.sqlite')),
+    );
+    await _seed(phone);
+    final gone = await _addCustomer(phone, 'علي');
+    await phone.customers.deleteWhere((row) => row.id.equals(gone));
+    await phone.expenses.deleteAll();
+    final copy = await BackupLocalDataSource(
+      db: phone,
+      directory: () async => temp,
+    ).snapshot();
+    await phone.close();
+
+    await source.restore(copy);
+
+    expect(await _sequences(db), {
+      'products': 1,
+      'customers': 2,
+      'sales': 5,
+      'sale_lines': 2,
+      'payments': 1,
+      'payment_allocations': 1,
+      'expenses': 1,
+    });
+    expect(await _addSale(db, 1), 6);
+  });
+
+  test('an orphan sale line is refused before the transaction', () async {
+    final copy = await brokenCopy(['DELETE FROM sales WHERE id = 2']);
+
+    await expectRefused(copy, isA<InvalidBackupFailure>());
+  });
+
+  test('a copy from another schema version is refused', () async {
+    final copy = await brokenCopy(['PRAGMA user_version = 2']);
+
+    await expectRefused(copy, isA<IncompatibleBackupFailure>());
+  });
+
+  test('a copy breaking a CHECK is refused', () async {
+    final copy = await brokenCopy([
+      'PRAGMA ignore_check_constraints = ON',
+      'UPDATE settings SET default_min_sealed = -1',
+    ]);
+
+    await expectRefused(copy, isA<InvalidBackupFailure>());
+  });
+
+  test('a copy missing a column is refused', () async {
+    final copy = await brokenCopy(['ALTER TABLE customers DROP COLUMN phone']);
+
+    await expectRefused(copy, isA<InvalidBackupFailure>());
+  });
+
+  test('a copy missing a table is refused', () async {
+    final copy = await brokenCopy(['DROP TABLE expenses']);
+
+    await expectRefused(copy, isA<InvalidBackupFailure>());
+  });
+
+  test('a copy without its settings row is refused', () async {
+    final copy = await brokenCopy(['DELETE FROM settings']);
+
+    await expectRefused(copy, isA<InvalidBackupFailure>());
+  });
+
+  test('a file that is not SQLite is refused before ATTACH', () async {
+    await _seed(db);
+    final notes = File('${temp.path}/notes.txt')
+      ..writeAsStringSync('آخر نسخة: النهارده');
+
+    await expectRefused(notes, isA<InvalidBackupFailure>());
+  });
+
+  test('scratchFile names a new file without creating it, and discard '
+      'deletes a file and ignores a missing one', () async {
+    final scratch = await source.scratchFile();
+    final snapshot = await source.snapshot();
+
+    expect(scratch.path, matches(RegExp(r'/oil_restore_\d+\.sqlite$')));
+    expect(scratch.parent.path, temp.path);
+    expect(scratch.existsSync(), isFalse);
+
+    await source.discard(snapshot);
+    await source.discard(scratch);
+
+    expect(snapshot.existsSync(), isFalse);
+  });
+}

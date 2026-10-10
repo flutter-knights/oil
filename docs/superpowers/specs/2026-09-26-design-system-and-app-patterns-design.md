@@ -633,11 +633,11 @@ Designed now, built by their feature spec from the kit above:
 
 | Feature | Widgets |
 |---|---|
-| home | `HomeHeader` (blue hero; date in white, D6; built in issue #18, full bleed under the status bar) and `LowStockCard` (issue #18); `BackupStatusChip` (solid `blue700` fill, white text — the design's alpha pill fails contrast) waits for backup |
+| home | `HomeHeader` (blue hero; date in white, D6; built in issue #18, full bleed under the status bar) and `LowStockCard` (issue #18); `BackupStatusChip` (solid `blue700` fill, white text — the design's alpha pill fails contrast), built in issue #24 opposite the shop's name |
 | sales | `DayNavigator`, `SaleLineCard` (two rows below 360 dp — the one-row layout overflows at 320), stock-shortage sheet body |
 | debts | `DeferredInvoiceCard`, whose progress bar is a private part of it (`_PaymentProgressBar`, a `LinearProgressIndicator`, so it fills from the start; one caller), and `PaymentAllocationPreview` (issue #16) |
 | invoice | No widget. `buildInvoicePdf` lays the invoice out on A5 with `pdf`; the screen shows it in `printing`'s `PdfPreview` and prints and shares the same bytes (issue #14, invoice spec D1) |
-| settings | Issue #20 built 09's first two cards from the kit (`DividedList`, `AppListTile`, `CustomBadge`, `CustomSegmentedControl`, `QuantityStepper`). Issue #22 built `ExportButtonGrid` as export's `ExportCard` (`CustomElevatedButton(tonal, tone: success, compact)`), which the router puts in `SettingsView.extraCard`. The backup card waits for backup |
+| settings | Issue #20 built 09's first two cards from the kit (`DividedList`, `AppListTile`, `CustomBadge`, `CustomSegmentedControl`, `QuantityStepper`). Issue #22 built `ExportButtonGrid` as export's `ExportCard` (`CustomElevatedButton(tonal, tone: success, compact)`). Issue #24 built backup's `BackupCard` (`SectionCard`, `CustomElevatedButton` tonal info and ghost) and its three sheets on `showAppBottomSheet`. The router puts both in `SettingsView.extraCards`, the backup card first |
 
 ## App shell and routing
 
@@ -747,12 +747,17 @@ Versions verified to resolve together on Flutter 3.44.6.
   3.13 over `xml` — shared through `share_plus` 13.3.1 (issue #22). One writer driven by column
   specs (`buildXlsx`) serves all five exports. Thermal printing stays deferred, as the notes frame
   says.
-- **Backup.** Google Drive's app-data folder (`google_sign_in` 7.2, `googleapis` 17,
-  `extension_google_sign_in_as_googleapis_auth` 3, scope `drive.appdata`): one copy of the
-  SQLite file per backup, the last three kept, a restore offered on first sign-in, restore
-  always behind a destructive confirmation. `BackupCubit` is app-scoped — the home chip and
-  Settings share it — so it is `registerLazySingleton` and provided once above the router with
-  `BlocProvider.value`, like `LocaleCubit`.
+- **Backup.** Google Drive's hidden app-data folder (`google_sign_in` 7.2, `googleapis` 17,
+  scope `drive.appdata`), built in issue #24 (backup spec): authorization only, through
+  `google_sign_in`'s authorization client, with no sign-in and no Web client (D2); requests over
+  the remote data source's own bearer `http.Client`, which replaced
+  `extension_google_sign_in_as_googleapis_auth` (its client is never closed and has no timeout).
+  One resumable upload of a `VACUUM INTO` snapshot per backup, the last three kept; a restore in
+  place over the open database (D5), always behind a destructive confirmation. "A restore offered
+  on first sign-in" became the first-backup question: a new install's first backup asks before
+  uploading over copies the account already holds (D7). `BackupCubit` is app-scoped — the home
+  chip and Settings share it — so it is `registerLazySingleton` and provided once above the
+  router with `BlocProvider.value`, like `LocaleCubit`.
 
 ## Rules and docs
 
@@ -817,7 +822,8 @@ normalised sizes (D7); primary-first button pairs (D8); آجل is amber everywhe
 - Drop "#" from Arabic invoice numbers: "فاتورة #1065" renders as "1065#" under RTL bidi.
 - Product titles in the products list omit the "لتر 4 —" prefix that other lists show.
 - Home promises a profit card in the notes but shows customers; "عرض الكل" and the backup pill
-  have no destination.
+  have no destination. The backup pill (issue #24) still has none and is not tappable (backup
+  spec D8, flagged).
 
 **Missing screens and flows (high)**
 - No way to adjust or recount stock, though the copy tells users to ("راجع العدّ").
@@ -826,7 +832,9 @@ normalised sizes (D7); primary-first button pairs (D8); آجل is amber everywhe
   matching.
 - Sales and payments cannot be voided or corrected.
 - Restore has no confirmation, no backup choice, and no running, failed, offline or
-  signed-out states.
+  signed-out states. Issue #24 settled all but the last: a copies sheet, a destructive
+  confirmation that warns while changes are not backed up, and 09's running, failed and offline
+  status lines. There is no signed-out state, since the app only authorizes (backup spec D2, D8).
 - No empty, loading, error, validation or success state on any screen, and no English frames.
 
 **Layout**

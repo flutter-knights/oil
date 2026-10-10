@@ -11,6 +11,7 @@ abstract final class AppFormat {
   static const _numericDatePattern = 'dd/MM/yyyy';
   static const _fileMonthPattern = 'MMMM_y';
   static const _fileDatePattern = 'dd-MM-yyyy';
+  static const _fileStampPattern = 'yyyy-MM-dd_HH-mm-ss';
   static final _wholeMoney = NumberFormat('#,##0', 'en');
   static final _fractionMoney = NumberFormat('#,##0.00', 'en');
   static final _decimal = NumberFormat.decimalPattern('en');
@@ -47,6 +48,9 @@ abstract final class AppFormat {
 
   static String fileDate(DateTime value) =>
       DateFormat(_fileDatePattern, 'en').format(value);
+
+  static String fileStamp(DateTime value) =>
+      DateFormat(_fileStampPattern, 'en').format(value.toUtc());
 
   static String _resolve(String languageCode) =>
       AppLocales.isSupported(languageCode)

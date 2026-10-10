@@ -7,11 +7,14 @@ import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/database/app_database.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/presentation/manager/locale/locale_cubit.dart';
+import 'package:oil/features/backup/view_model/backup_cubit.dart';
+import 'package:oil/features/backup/view_model/backup_state.dart';
 import 'package:oil/features/home/view/home_view.dart';
 import 'package:oil/features/settings/model/shop_settings.dart';
 import 'package:oil/features/settings/view_model/settings_cubit.dart';
 import 'package:oil/features/settings/view_model/settings_state.dart';
 
+import '../support/backup.dart';
 import '../support/dependencies.dart';
 
 void main() {
@@ -27,6 +30,10 @@ void main() {
 
   test('the settings cubit is registered as a shared singleton', () {
     expect(sl<SettingsCubit>(), same(sl<SettingsCubit>()));
+  });
+
+  test('the backup cubit is registered as a shared singleton', () {
+    expect(sl<BackupCubit>(), same(sl<BackupCubit>()));
   });
 
   test('the database is one shared instance', () {
@@ -74,4 +81,36 @@ void main() {
       ),
     );
   });
+
+  testWidgets(
+    'the app provides the backup cubit and forwards pause and resume',
+    (tester) async {
+      final backup = FakeBackupCubit(
+        BackupState(today: DateTime(2026, 10, 10)),
+      );
+      addTearDown(backup.close);
+      await sl.unregister<BackupCubit>();
+      sl.registerSingleton<BackupCubit>(backup);
+
+      await tester.pumpWidget(const OilApp());
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.element(find.byType(HomeView)).read<BackupCubit>(),
+        same(backup),
+      );
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      expect(backup.calls, isEmpty);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      expect(backup.calls, ['appPaused']);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      expect(backup.calls, ['appPaused', 'appResumed']);
+    },
+  );
 }

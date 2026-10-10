@@ -133,9 +133,10 @@ sl.registerFactory(() => WellsCubit(repository: sl()));
 ```
 
 The exception is an app-scoped Cubit shared above the router (`LocaleCubit`, `SettingsCubit`,
-later `BackupCubit`): `registerLazySingleton`, provided once in `OilApp` with
-`BlocProvider.value`. A stream-watching one is started by its registration (`..watch()`) with a
-`dispose:` that closes it, so `sl.reset()` closes it before the database:
+`BackupCubit`): `registerLazySingleton`, provided once in `OilApp` with `BlocProvider.value`. A
+stream-watching one is started by its registration (`..watch()`, `..start()`) with a `dispose:`
+that closes it. get_it disposes the last registered first, so `sl.reset()` closes it before the
+database; `initBackup()` runs last, so `sl.reset()` closes `BackupCubit` first:
 
 ```dart
 sl.registerLazySingleton(
