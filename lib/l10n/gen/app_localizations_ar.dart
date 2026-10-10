@@ -935,4 +935,92 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get exportUnitPrice => 'سعر الجركن/العبوة';
+
+  @override
+  String get backupTitle => 'النسخ الاحتياطي · Google Drive';
+
+  @override
+  String backupLast(String when) {
+    return 'آخر نسخة: $when';
+  }
+
+  @override
+  String backupDayTime(String day, String time) {
+    return '$day $time';
+  }
+
+  @override
+  String get backupNever => 'لسه ما اتعملتش نسخة';
+
+  @override
+  String get backupRunning => 'بيتنسخ دلوقتي…';
+
+  @override
+  String get backupRestoring => 'بيسترجع النسخة…';
+
+  @override
+  String get backupWaiting => 'هيتنسخ أول ما النت يرجع';
+
+  @override
+  String get backupFailedLine => 'آخر محاولة نسخ ما نجحتش';
+
+  @override
+  String get backupNote => 'بيحتفظ بآخر 3 نسخ · بيكمل لوحده أول ما النت يرجع';
+
+  @override
+  String get backupNow => 'نسخ دلوقتي';
+
+  @override
+  String get backupRestore => 'استرجاع نسخة';
+
+  @override
+  String get backupDone => 'اتعملت نسخة احتياطية';
+
+  @override
+  String get backupRestored => 'اترجعت النسخة';
+
+  @override
+  String get backupChoose => 'اختار نسخة';
+
+  @override
+  String get backupNoCopies => 'مفيش نسخ على حساب جوجل ده';
+
+  @override
+  String get restoreConfirmTitle => 'ترجّع النسخة دي؟';
+
+  @override
+  String get restoreConfirmBody =>
+      'كل بيانات المحل اللي على الموبايل ده هتتمسح وتتبدّل ببيانات النسخة دي.';
+
+  @override
+  String get restorePendingWarning =>
+      'في تغييرات على الموبايل ده لسه ما اتنسختش وهتضيع.';
+
+  @override
+  String get backupFoundTitle => 'في نسخ على الحساب ده';
+
+  @override
+  String backupFoundBody(String when) {
+    return 'آخر نسخة: $when. لو نسخت الموبايل ده، نسخه هتاخد مكان القديمة.';
+  }
+
+  @override
+  String get backupThisPhone => 'نسخ الموبايل ده';
+
+  @override
+  String backupPill(String when) {
+    return 'آخر نسخة $when';
+  }
+
+  @override
+  String get networkError => 'مفيش نت، اتأكد من الاتصال وحاول تاني';
+
+  @override
+  String get googleAccountError => 'ما قدرناش نوصل لحساب جوجل، حاول تاني';
+
+  @override
+  String get backupIncompatible => 'النسخة دي معمولة بإصدار تاني من البرنامج';
+
+  @override
+  String get backupInvalid => 'الملف ده مش نسخة سليمة';
 }
