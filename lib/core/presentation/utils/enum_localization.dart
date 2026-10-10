@@ -14,6 +14,10 @@ extension FieldErrorLocalization on FieldError {
 extension FailureLocalization on Failure {
   String localized(AppLocalizations l10n) => switch (this) {
     DatabaseFailure() => l10n.databaseError,
+    NetworkFailure() || TimeoutFailure() => l10n.networkError,
+    UnauthorizedFailure() => l10n.googleAccountError,
+    IncompatibleBackupFailure() => l10n.backupIncompatible,
+    InvalidBackupFailure() => l10n.backupInvalid,
     _ => l10n.genericError,
   };
 }

@@ -44,4 +44,33 @@ void main() {
     expect(const DatabaseFailure('x').localized(en), en.databaseError);
     expect(const UnknownFailure('x').localized(ar), ar.genericError);
   });
+
+  test('the backup failures say what went wrong', () {
+    final ar = lookupAppLocalizations(const Locale('ar'));
+    final en = lookupAppLocalizations(const Locale('en'));
+
+    expect(const NetworkFailure('x').localized(ar), ar.networkError);
+    expect(const TimeoutFailure('x').localized(ar), ar.networkError);
+    expect(const UnauthorizedFailure('x').localized(ar), ar.googleAccountError);
+    expect(
+      const IncompatibleBackupFailure('x').localized(ar),
+      ar.backupIncompatible,
+    );
+    expect(const InvalidBackupFailure('x').localized(ar), ar.backupInvalid);
+    expect(const NetworkFailure('x').localized(en), en.networkError);
+    expect(const TimeoutFailure('x').localized(en), en.networkError);
+    expect(const UnauthorizedFailure('x').localized(en), en.googleAccountError);
+    expect(
+      const IncompatibleBackupFailure('x').localized(en),
+      en.backupIncompatible,
+    );
+    expect(const InvalidBackupFailure('x').localized(en), en.backupInvalid);
+  });
+
+  test('a cancelled authorization and a Drive error stay generic', () {
+    final ar = lookupAppLocalizations(const Locale('ar'));
+
+    expect(const CancelledFailure('x').localized(ar), ar.genericError);
+    expect(const ServerFailure('x').localized(ar), ar.genericError);
+  });
 }
