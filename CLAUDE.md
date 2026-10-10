@@ -236,18 +236,20 @@ the steps).
   automatic backups, and the last backup home's pill shows. Backup imports no other feature; only
   the router, DI, `OilApp` and home import it. `BackupLocalDataSource` snapshots the open database
   with `VACUUM INTO` and restores a copy in place: `ATTACH`, validate (`user_version`,
-  `quick_check`, `foreign_key_check`, every table's columns), then one transaction that replaces
-  every table and keeps each `sqlite_sequence` at the higher of the copy's and this phone's, so no
-  invoice number repeats; `markTablesUpdated` then re-runs every watching query.
+  `quick_check`, `foreign_key_check`, every table's columns, exactly one settings row), then one
+  transaction that replaces every table and keeps each `sqlite_sequence` at the higher of the
+  copy's and this phone's, so no invoice number repeats; `markTablesUpdated` then re-runs every
+  watching query.
   `BackupRemoteDataSource`, the app's first remote data source, keeps the copies in Drive's hidden
   `appDataFolder` (`drive.appdata`) through `googleapis` over a private bearer `http.Client`, and
   authorizes through `google_sign_in`'s authorization client only: no sign-in, no Web client.
   Uploads are resumable and named `oil_<AppFormat.fileStamp>.sqlite` in UTC; the newest three
   (`BackupRepository.keptCopies`) are kept. `BackupCubit` is the third app-scoped Cubit, a
-  `HydratedCubit` holding `lastBackupAt`, `linked` and `pending`; `OilApp` provides it, and its
-  `AppLifecycleListener` calls `appPaused()` and `appResumed()`, which back up a linked install
-  with unsaved changes and retry once the network returns. Its failures are `CancelledFailure`,
-  `IncompatibleBackupFailure` and `InvalidBackupFailure`. Spec and plan:
+  `HydratedCubit` holding `lastBackupAt`, `linked` and `pending` (a change since the last backup;
+  a fresh database's first open, which seeds the settings row, is not one); `OilApp` provides it,
+  and its `AppLifecycleListener` calls `appPaused()` and `appResumed()`, which back up a linked
+  install with unsaved changes and retry once the network returns. Its failures are
+  `CancelledFailure`, `IncompatibleBackupFailure` and `InvalidBackupFailure`. Spec and plan:
   `docs/superpowers/specs/2026-10-10-google-drive-backup-design.md` and the matching plan.
 - `google_sign_in` 7.2.0, `googleapis` 17.0.0 (imported `as drive` in the remote data source),
   `connectivity_plus` 7.3.2 and `http` 1.6.0 are dependencies. Tests mock `GoogleSignIn`,

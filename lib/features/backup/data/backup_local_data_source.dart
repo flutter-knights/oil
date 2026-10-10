@@ -17,7 +17,9 @@ class BackupLocalDataSource {
 
   static const _header = 'SQLite format 3\u0000';
 
-  Stream<void> watchChanges() => db.tableUpdates().map((_) {});
+  Stream<void> watchChanges() => Stream.fromFuture(
+    db.customSelect('SELECT 1').get(),
+  ).asyncExpand((_) => db.tableUpdates().map((_) {}));
 
   int get schemaVersion => db.schemaVersion;
 
@@ -84,6 +86,12 @@ class BackupLocalDataSource {
       if (await _columns(name, 'backup') != await _columns(name, 'main')) {
         throw const InvalidBackupFailure('The copy has other columns.');
       }
+    }
+    final settings = await db
+        .customSelect('SELECT count(*) AS total FROM backup.settings')
+        .getSingle();
+    if (settings.read<int>('total') != 1) {
+      throw const InvalidBackupFailure('The copy lacks its one settings row.');
     }
   }
 

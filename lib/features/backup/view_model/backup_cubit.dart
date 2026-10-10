@@ -13,7 +13,7 @@ class BackupCubit extends HydratedCubit<BackupState> {
   final DateTime Function() now;
   StreamSubscription<Either<Failure, Unit>>? _changes;
   StreamSubscription<Either<Failure, bool>>? _online;
-  var _changeCount = 0;
+  int _changeCount = 0;
 
   BackupCubit({required this.repository, this.now = DateTime.now})
     : super(BackupState(today: _dateOf(now())));

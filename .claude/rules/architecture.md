@@ -44,10 +44,10 @@ View  ←→  ViewModel (Cubit)  →  Repository  →  LocalDataSource   →  Ap
   does the catching. The one built is `BackupRemoteDataSource`: Google Drive v3 through
   `googleapis`, over its own bearer `http.Client` that times out each request and its response
   body (`requestTimeout`) and is closed after each call, authorized through `google_sign_in`'s
-  authorization client. `googleapis` owns its URLs, so the `api_constants.dart` rule below is for an `ApiClient` API, and `core/network/`
-  stays unbuilt. Its one catch is `on DetailedApiRequestError`: Play services may hand back a
-  token Drive has revoked, so a 401 clears the token, authorizes again and retries once; anything
-  else rethrows.
+  authorization client. `googleapis` owns its URLs, so the `api_constants.dart` rule below is
+  for an `ApiClient` API, and `core/network/` stays unbuilt. Its one catch is
+  `on DetailedApiRequestError`: Play services may hand back a token Drive has revoked, so a 401
+  clears the token, authorizes again and retries once; anything else rethrows.
 - A data source may throw a `Failure` it detects, and `Failure.fromException` passes it through:
   `NetworkFailure` when `checkConnectivity()` reports `[none]`, `InvalidBackupFailure` for a short
   download or a bad copy, `IncompatibleBackupFailure` for another schema version.
@@ -59,9 +59,10 @@ ever imports something above it.
 
 A feature may import another feature's `model/`, its repository and its view text helpers
 (`view/widgets/<name>_text.dart`), never its screens, sheets or ViewModels, and only one way:
-home → debts → sales → products → settings, and export → debts, sales and products. Products
-never imports sales, sales never imports debts, nothing imports home or export, and settings
-and backup import no other feature.
+home → debts → sales → products → settings, and export → debts, sales and products; home also
+reads backup's app-scoped `BackupCubit`, as it reads `SettingsCubit`. Products never imports
+sales, sales never imports debts, nothing imports home or export, and settings and backup import
+no other feature.
 `NewSaleCubit` takes `ProductsRepository` and reads `getAll()`; the sales views use `Product`,
 `SaleMode` and `ProductText` (`sizedTitle`, `countsBottles`, `stockLine`), so no product wording
 is copied into sales. Debts imports only sales' `Customer`: a statement's customer is the one a

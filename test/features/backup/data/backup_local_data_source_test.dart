@@ -211,6 +211,29 @@ void main() {
     expect(changes, 1);
   });
 
+  test('a brand-new database, in memory or in a new file, emits nothing on '
+      'open and then emits on a write', () async {
+    final memory = AppDatabase(NativeDatabase.memory());
+    addTearDown(memory.close);
+    for (final database in [memory, db]) {
+      final local = BackupLocalDataSource(db: database);
+      var changes = 0;
+      final subscription = local.watchChanges().listen((_) => changes++);
+      addTearDown(subscription.cancel);
+
+      final settings = await database.select(database.settings).getSingle();
+      await pumpEventQueue();
+
+      expect(settings.shopName, 'محل الجنزوري للزيوت');
+      expect(changes, 0);
+
+      await _addCustomer(database, 'علي');
+      await pumpEventQueue();
+
+      expect(changes, 1);
+    }
+  });
+
   test('restore replaces every table, re-runs the live queries and detaches '
       'the copy', () async {
     await _seed(db);
@@ -308,6 +331,12 @@ void main() {
 
   test('a copy missing a table is refused', () async {
     final copy = await brokenCopy(['DROP TABLE expenses']);
+
+    await expectRefused(copy, isA<InvalidBackupFailure>());
+  });
+
+  test('a copy without its settings row is refused', () async {
+    final copy = await brokenCopy(['DELETE FROM settings']);
 
     await expectRefused(copy, isA<InvalidBackupFailure>());
   });
