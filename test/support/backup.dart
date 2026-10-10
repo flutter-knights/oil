@@ -3,6 +3,9 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:oil/features/backup/data/backup_local_data_source.dart';
+import 'package:oil/features/backup/data/backup_remote_data_source.dart';
+import 'package:oil/features/backup/data/backup_repository.dart';
 import 'package:oil/features/backup/model/backup_copy.dart';
 
 BackupCopy sampleCopy({
@@ -14,6 +17,13 @@ BackupCopy sampleCopy({
   createdAt: createdAt ?? DateTime(2026, 10, 10, 14, 14),
   size: size,
 );
+
+class MockBackupLocalDataSource extends Mock implements BackupLocalDataSource {}
+
+class MockBackupRemoteDataSource extends Mock
+    implements BackupRemoteDataSource {}
+
+class MockBackupRepository extends Mock implements BackupRepository {}
 
 class MockGoogleSignIn extends Mock implements GoogleSignIn {}
 
