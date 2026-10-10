@@ -255,6 +255,33 @@ void main() {
     );
 
     test(
+      'a write during a silent upload of pending changes keeps pending',
+      () async {
+        final upload = Completer<Either<Failure, BackupCopy>>();
+        when(
+          () => repository.backUp(interactive: false),
+        ).thenAnswer((_) => upload.future);
+        final cubit = build(_linkedPending);
+        await settle();
+
+        changes.add(const Right(unit));
+        await settle();
+        upload.complete(Right(_copy));
+        await settle();
+
+        expect(
+          cubit.state,
+          BackupState(
+            today: _today,
+            lastBackupAt: _copy.createdAt,
+            linked: true,
+            pending: true,
+          ),
+        );
+      },
+    );
+
+    test(
       'resuming moves today and backs up a linked install with changes',
       () async {
         uploads(interactive: false, result: Right(_copy));
@@ -349,6 +376,81 @@ void main() {
           ),
         );
       });
+    });
+  }
+
+  test('a second offline episode subscribes again', () async {
+    final episodes = <StreamController<Either<Failure, bool>>>[];
+    when(() => repository.watchOnline()).thenAnswer((_) {
+      final episode = StreamController<Either<Failure, bool>>();
+      episodes.add(episode);
+      return episode.stream;
+    });
+    uploads(interactive: false, result: const Left(_offline));
+    final cubit = build(_linkedPending);
+    await settle();
+    uploads(interactive: false, result: Right(_copy));
+    episodes.single.add(const Right(true));
+    await settle();
+
+    expect(cubit.state.health, BackupHealth.ok);
+    expect(episodes.single.hasListener, isFalse);
+
+    uploads(interactive: false, result: const Left(_offline));
+    changes.add(const Right(unit));
+    await settle();
+    cubit.appPaused();
+    await settle();
+
+    expect(cubit.state.health, BackupHealth.offline);
+    expect(episodes, hasLength(2));
+    expect(episodes.last.hasListener, isTrue);
+
+    uploads(interactive: false, result: Right(_copy));
+    episodes.last.add(const Right(true));
+    await settle();
+
+    verify(() => repository.watchOnline()).called(2);
+    verify(() => repository.backUp(interactive: false)).called(4);
+    expect(cubit.state.health, BackupHealth.ok);
+    expect(cubit.state.pending, isFalse);
+  });
+
+  for (final tapped in [false, true]) {
+    test('a pause, a resume and a return online during a '
+        '${tapped ? 'tapped' : 'silent'} upload start no second one', () async {
+      uploads(interactive: false, result: const Left(_offline));
+      final cubit = build(_linkedPending);
+      await settle();
+      final upload = Completer<Either<Failure, BackupCopy>>();
+      when(
+        () => repository.backUp(interactive: tapped),
+      ).thenAnswer((_) => upload.future);
+
+      final tapping = tapped ? cubit.backUp() : Future<void>.value();
+      if (!tapped) online.add(const Right(true));
+      await settle();
+      expect(
+        cubit.state.status,
+        tapped ? BackupStatus.backingUp : BackupStatus.autoBackingUp,
+      );
+
+      cubit
+        ..appPaused()
+        ..appResumed();
+      online.add(const Right(true));
+      await settle();
+
+      verify(
+        () => repository.backUp(interactive: any(named: 'interactive')),
+      ).called(2);
+
+      upload.complete(Right(_copy));
+      await tapping;
+      await settle();
+
+      verifyNoUpload();
+      expect(cubit.state.pending, isFalse);
     });
   }
 
@@ -484,6 +586,30 @@ void main() {
       );
     });
   });
+
+  for (final (silent, health) in [
+    (_server, BackupHealth.failed),
+    (_offline, BackupHealth.offline),
+  ]) {
+    for (final tapped in [_unauthorized, _cancelled]) {
+      test(
+        'a tapped ${tapped.runtimeType} leaves health ${health.name}',
+        () async {
+          uploads(interactive: false, result: Left(silent));
+          uploads(interactive: true, result: Left(tapped));
+          final cubit = build(_linkedPending);
+          await settle();
+
+          expect(cubit.state.health, health);
+
+          await cubit.backUp();
+
+          expect(cubit.state.health, health);
+          verify(() => repository.backUp(interactive: true)).called(1);
+        },
+      );
+    }
+  }
 
   group('the first tap on an unlinked install', () {
     test('with copies on Drive asks first and uploads nothing', () async {

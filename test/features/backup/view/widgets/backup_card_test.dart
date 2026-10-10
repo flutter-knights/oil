@@ -314,17 +314,24 @@ void main() {
     });
   }
 
-  for (final (name, state, message) in [
+  for (final (name, state, message, icon) in [
     (
       'backed up',
       _state(status: BackupStatus.backedUp),
       'اتعملت نسخة احتياطية',
+      AppIcons.success,
     ),
-    ('restored', _state(status: BackupStatus.restored), 'اترجعت النسخة'),
+    (
+      'restored',
+      _state(status: BackupStatus.restored),
+      'اترجعت النسخة',
+      AppIcons.success,
+    ),
     (
       'failed offline',
       _state(status: BackupStatus.failed, failure: const NetworkFailure('x')),
       'مفيش نت، اتأكد من الاتصال وحاول تاني',
+      AppIcons.error,
     ),
     (
       'failed authorization',
@@ -333,6 +340,7 @@ void main() {
         failure: const UnauthorizedFailure('x'),
       ),
       'ما قدرناش نوصل لحساب جوجل، حاول تاني',
+      AppIcons.error,
     ),
   ]) {
     testWidgets('$name shows «$message»', (tester) async {
@@ -342,9 +350,28 @@ void main() {
       await _settle(tester);
 
       expect(find.text(message), findsOneWidget);
+      expect(find.byIcon(icon), findsOneWidget);
       await settleSnackBar(tester);
     });
   }
+
+  testWidgets('a change that keeps the status shows no second snackbar', (
+    tester,
+  ) async {
+    final cubit = await pump(tester);
+
+    cubit.push(_state(status: BackupStatus.backedUp));
+    await _settle(tester);
+    expect(find.text('اتعملت نسخة احتياطية'), findsOneWidget);
+    await settleSnackBar(tester);
+    expect(find.text('اتعملت نسخة احتياطية'), findsNothing);
+
+    cubit.push(_state(status: BackupStatus.backedUp, pending: true));
+    await _settle(tester);
+
+    expect(find.text('اتعملت نسخة احتياطية'), findsNothing);
+    expect(find.byIcon(AppIcons.success), findsNothing);
+  });
 
   testWidgets('a cancelled failure says nothing', (tester) async {
     final cubit = await pump(tester);
@@ -451,6 +478,7 @@ void main() {
     await _settle(tester);
 
     expect(cubit.calls, ['cancelRestore']);
+    expect(cubit.restored, isEmpty);
     expect(find.byType(AppBottomSheet), findsNothing);
   });
 
@@ -462,21 +490,6 @@ void main() {
     await tester.tap(_inSheet('امبارح 9:05 م'));
     await _settle(tester);
     expect(_inSheet('ترجّع النسخة دي؟'), findsOneWidget);
-
-    await tester.tapAt(const Offset(200, 20));
-    await _settle(tester);
-
-    expect(cubit.calls, ['cancelRestore']);
-    expect(cubit.restored, isEmpty);
-    expect(find.byType(AppBottomSheet), findsNothing);
-  });
-
-  testWidgets('a dismissed list never restores', (tester) async {
-    final cubit = await pump(tester);
-
-    cubit.push(_state(status: BackupStatus.choosing, copies: _copies));
-    await _settle(tester);
-    expect(_inSheet('النهارده 2:14 م'), findsOneWidget);
 
     await tester.tapAt(const Offset(200, 20));
     await _settle(tester);

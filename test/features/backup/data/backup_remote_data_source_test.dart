@@ -156,6 +156,38 @@ void main() {
     expect(_tokens(client), ['Bearer token-2']);
   });
 
+  test('a tapped upload prompts when the silent one cannot answer, and '
+      'sends every request with the prompted token', () async {
+    when(
+      () => authorization.authorizationForScopes(any()),
+    ).thenAnswer((_) async => null);
+    when(() => authorization.authorizeScopes(any())).thenAnswer(
+      (_) async =>
+          const GoogleSignInClientAuthorization(accessToken: 'token-2'),
+    );
+    final file = File('${directory.path}/snapshot.sqlite')
+      ..writeAsBytesSync([1, 2, 3]);
+    final client = RecordingClient(
+      (request) async => request.method == 'POST'
+          ? _empty(200, headers: {'location': _session})
+          : _json(_file('copy-9', DateTime.utc(2026, 10, 10, 9, 14), 3)),
+    );
+
+    final copy = await source(
+      client,
+    ).upload(file, schemaVersion: 1, interactive: true);
+
+    expect(copy.id, 'copy-9');
+    verify(
+      () => authorization.authorizeScopes(BackupRemoteDataSource.scopes),
+    ).called(1);
+    expect(
+      [for (final request in client.requests) request.method],
+      ['POST', 'PUT'],
+    );
+    expect(_tokens(client), ['Bearer token-2', 'Bearer token-2']);
+  });
+
   test('prune and download never prompt', () async {
     when(
       () => authorization.authorizationForScopes(any()),
