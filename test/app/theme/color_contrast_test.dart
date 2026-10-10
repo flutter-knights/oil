@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/app/theme/app_colors.dart';
 import 'package:oil/app/theme/color_scheme.dart';
 
 import '../../support/contrast.dart';
@@ -38,6 +39,10 @@ void main() {
     ),
     'primary on surfaceContainer': (scheme.primary, scheme.surfaceContainer),
     'error on surfaceContainer': (scheme.error, scheme.surfaceContainer),
+    'onPrimary on blue700, home\'s backup pill': (
+      scheme.onPrimary,
+      AppColors.blue700,
+    ),
   };
 
   group('every text colour role meets WCAG AA (4.5:1)', () {

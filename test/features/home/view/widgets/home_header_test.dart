@@ -3,8 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:oil/app/theme/app_colors.dart';
+import 'package:oil/app/theme/app_icons.dart';
+import 'package:oil/app/theme/app_radii.dart';
 import 'package:oil/app/theme/app_spacing.dart';
 import 'package:oil/core/constants/app_locales.dart';
+import 'package:oil/features/home/view/widgets/backup_status_chip.dart';
 import 'package:oil/features/home/view/widgets/home_header.dart';
 
 import '../../../../support/debts.dart';
@@ -16,22 +19,35 @@ void main() {
     await initializeDateFormatting();
   });
 
+  final lastBackupAt = DateTime(2026, 9, 25, 14, 14);
+
   Future<void> pump(
     WidgetTester tester, {
     String shopName = 'زيوت التحرير',
+    DateTime? lastBackupAt,
     Locale locale = AppLocales.arabic,
+    double textScale = 1,
   }) => tester.pumpWidget(
     testApp(
       Scaffold(
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [HomeHeader(shopName: shopName, today: sampleToday)],
+          children: [
+            HomeHeader(
+              shopName: shopName,
+              today: sampleToday,
+              lastBackupAt: lastBackupAt,
+            ),
+          ],
         ),
       ),
       framed: false,
       locale: locale,
+      textScale: textScale,
     ),
   );
+
+  Finder pill() => find.byType(BackupStatusChip);
 
   for (final (locale, name, date) in [
     (AppLocales.arabic, 'Tahrir Oils', 'الجمعة 25 سبتمبر 2026'),
@@ -122,4 +138,102 @@ void main() {
       inset + AppSpacing.s16,
     );
   });
+
+  testWidgets('no backup, no pill', (tester) async {
+    await pump(tester);
+
+    expect(pill(), findsNothing);
+    expect(find.textContaining('آخر نسخة'), findsNothing);
+  });
+
+  testWidgets(
+    'the pill reads the time today, else the day, white on a solid blue700 pill',
+    (tester) async {
+      await pump(tester, lastBackupAt: lastBackupAt);
+
+      expect(find.text('آخر نسخة 2:14 م'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.text('آخر نسخة 2:14 م')).style!.color,
+        AppColors.white,
+      );
+      final icon = tester.widget<Icon>(
+        find.descendant(of: pill(), matching: find.byType(Icon)),
+      );
+      expect(icon.icon, AppIcons.backup);
+      expect(icon.size, 16);
+      expect(icon.color, AppColors.white);
+      final decoration =
+          tester
+                  .widget<Container>(
+                    find.descendant(
+                      of: pill(),
+                      matching: find.byType(Container),
+                    ),
+                  )
+                  .decoration
+              as BoxDecoration;
+      expect(decoration.color, AppColors.blue700);
+      expect(decoration.borderRadius, BorderRadius.circular(AppRadii.pill));
+
+      await pump(tester, lastBackupAt: DateTime(2026, 9, 24, 9, 30));
+      expect(find.text('آخر نسخة امبارح'), findsOneWidget);
+
+      await pump(tester, lastBackupAt: DateTime(2026, 9, 20, 9, 30));
+      expect(find.text('آخر نسخة 20 سبتمبر'), findsOneWidget);
+    },
+  );
+
+  for (final (locale, name, text) in [
+    (AppLocales.arabic, 'زيوت التحرير', 'آخر نسخة 2:14 م'),
+    (AppLocales.english, 'Tahrir Oils', 'Last backup 2:14 PM'),
+  ]) {
+    testWidgets(
+      'at 1x the pill sits opposite the name, at the hero\'s end padding, ${locale.languageCode}',
+      (tester) async {
+        await pump(
+          tester,
+          shopName: name,
+          lastBackupAt: lastBackupAt,
+          locale: locale,
+        );
+
+        expect(find.text(text), findsOneWidget);
+        final width = tester.getSize(find.byType(HomeHeader)).width;
+        final chip = tester.getRect(pill());
+        final title = tester.getRect(find.text(name));
+        if (locale == AppLocales.arabic) {
+          expect(chip.left, AppSpacing.s16);
+          expect(title.right, width - AppSpacing.s16);
+        } else {
+          expect(chip.right, width - AppSpacing.s16);
+          expect(title.left, AppSpacing.s16);
+        }
+        expect(chip.center.dy, moreOrLessEquals(title.center.dy));
+        await expectMeetsGuidelines(tester);
+      },
+    );
+
+    testWidgets(
+      'at 320 wide and 2x text a dated pill moves under the name without overflow, ${locale.languageCode}',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        await pump(
+          tester,
+          shopName: name,
+          lastBackupAt: DateTime(2026, 9, 20, 9, 30),
+          locale: locale,
+          textScale: 2,
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(
+          tester.getRect(pill()).top,
+          tester.getRect(find.text(name)).bottom + AppSpacing.s8,
+        );
+      },
+    );
+  }
 }

@@ -11,8 +11,11 @@ import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/core/widgets/metric_tile.dart';
+import 'package:oil/features/backup/view_model/backup_cubit.dart';
+import 'package:oil/features/backup/view_model/backup_state.dart';
 import 'package:oil/features/debts/data/debts_repository.dart';
 import 'package:oil/features/home/view/home_view.dart';
+import 'package:oil/features/home/view/widgets/backup_status_chip.dart';
 import 'package:oil/features/home/view/widgets/home_header.dart';
 import 'package:oil/features/home/view/widgets/low_stock_card.dart';
 import 'package:oil/features/home/view_model/home_cubit.dart';
@@ -23,6 +26,7 @@ import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/settings/view_model/settings_cubit.dart';
 import 'package:oil/features/settings/view_model/settings_state.dart';
 
+import '../../../support/backup.dart';
 import '../../../support/debts.dart';
 import '../../../support/products.dart';
 import '../../../support/pump_app.dart';
@@ -102,6 +106,7 @@ void main() {
   });
 
   late FakeSettingsCubit settingsCubit;
+  late FakeBackupCubit backupCubit;
 
   Future<_FakeHomeCubit> pump(
     WidgetTester tester,
@@ -116,11 +121,14 @@ void main() {
       settings ?? SettingsLoaded(settings: sampleSettings()),
     );
     addTearDown(settingsCubit.close);
+    backupCubit = FakeBackupCubit(BackupState(today: sampleToday));
+    addTearDown(backupCubit.close);
     await tester.pumpWidget(
       testApp(
         MultiBlocProvider(
           providers: [
             BlocProvider<SettingsCubit>.value(value: settingsCubit),
+            BlocProvider<BackupCubit>.value(value: backupCubit),
             BlocProvider<HomeCubit>.value(value: cubit),
           ],
           child: const HomeView(),
@@ -251,6 +259,31 @@ void main() {
     expect(tester.widget(find.byType(HomeHeader)), same(header));
   });
 
+  testWidgets(
+    'the pill follows the last backup and redraws the hero alone, a pending change nothing',
+    (tester) async {
+      await pump(tester, _loaded());
+      final tile = tester.widget(find.byType(MetricTile).first);
+
+      expect(find.byType(BackupStatusChip), findsNothing);
+
+      final at = DateTime(2026, 9, 25, 14, 14);
+      backupCubit.push(BackupState(today: sampleToday, lastBackupAt: at));
+      await tester.pumpAndSettle();
+
+      expect(find.text('آخر نسخة 2:14 م'), findsOneWidget);
+      expect(tester.widget(find.byType(MetricTile).first), same(tile));
+
+      final header = tester.widget(find.byType(HomeHeader));
+      backupCubit.push(
+        BackupState(today: sampleToday, lastBackupAt: at, pending: true),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.widget(find.byType(HomeHeader)), same(header));
+    },
+  );
+
   testWidgets('no debtor reads «مفيش ديون» without the danger tone', (
     tester,
   ) async {
@@ -308,6 +341,8 @@ void main() {
       SettingsLoaded(settings: sampleSettings()),
     );
     addTearDown(settings.close);
+    final backup = FakeBackupCubit(BackupState(today: sampleToday));
+    addTearDown(backup.close);
     final router = GoRouter(
       routes: [
         GoRoute(
@@ -315,6 +350,7 @@ void main() {
           builder: (context, state) => MultiBlocProvider(
             providers: [
               BlocProvider<SettingsCubit>.value(value: settings),
+              BlocProvider<BackupCubit>.value(value: backup),
               BlocProvider<HomeCubit>.value(value: cubit),
             ],
             child: const HomeView(),

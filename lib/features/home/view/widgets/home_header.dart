@@ -7,12 +7,19 @@ import '../../../../app/theme/color_scheme.dart';
 import '../../../../app/theme/typography_styles.dart';
 import '../../../../core/constants/locale_info.dart';
 import '../../../../core/utils/app_format.dart';
+import 'backup_status_chip.dart';
 
 class HomeHeader extends StatelessWidget {
   final String shopName;
   final DateTime today;
+  final DateTime? lastBackupAt;
 
-  const HomeHeader({super.key, required this.shopName, required this.today});
+  const HomeHeader({
+    super.key,
+    required this.shopName,
+    required this.today,
+    this.lastBackupAt,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -39,18 +46,31 @@ class HomeHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: AppSpacing.s2,
               children: [
-                Semantics(
-                  namesRoute: switch (defaultTargetPlatform) {
-                    TargetPlatform.android ||
-                    TargetPlatform.fuchsia ||
-                    TargetPlatform.linux ||
-                    TargetPlatform.windows => true,
-                    TargetPlatform.iOS || TargetPlatform.macOS => null,
-                  },
-                  header: true,
-                  child: Text(
-                    shopName,
-                    style: TS.bold20.copyWith(color: scheme.onPrimary),
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: AppSpacing.s12,
+                    runSpacing: AppSpacing.s8,
+                    children: [
+                      Semantics(
+                        namesRoute: switch (defaultTargetPlatform) {
+                          TargetPlatform.android ||
+                          TargetPlatform.fuchsia ||
+                          TargetPlatform.linux ||
+                          TargetPlatform.windows => true,
+                          TargetPlatform.iOS || TargetPlatform.macOS => null,
+                        },
+                        header: true,
+                        child: Text(
+                          shopName,
+                          style: TS.bold20.copyWith(color: scheme.onPrimary),
+                        ),
+                      ),
+                      if (lastBackupAt case final at?)
+                        BackupStatusChip(at: at, today: today),
+                    ],
                   ),
                 ),
                 Text(
