@@ -26,7 +26,8 @@ import '../../../support/settings.dart';
 
 const _failure = DatabaseFailure('x');
 const _failureText = 'حصلت مشكلة في بيانات المحل، حاول تاني';
-const _extraKey = Key('extra');
+const _firstKey = Key('first');
+const _secondKey = Key('second');
 
 SettingsLoaded _loaded({
   String? shopPhone = '01000000000',
@@ -83,7 +84,7 @@ void main() {
   Future<FakeSettingsCubit> pump(
     WidgetTester tester,
     SettingsState state, {
-    Widget? extraCard,
+    List<Widget> extraCards = const [],
     Locale locale = AppLocales.arabic,
     double textScale = 1,
   }) async {
@@ -98,7 +99,7 @@ void main() {
           BlocProvider<SettingsCubit>.value(value: cubit),
         ],
         child: testApp(
-          SettingsView(extraCard: extraCard),
+          SettingsView(extraCards: extraCards),
           locale: locale,
           framed: false,
           textScale: textScale,
@@ -274,26 +275,32 @@ void main() {
   });
 
   testWidgets(
-    'the extra card shows once settings load, between the preferences and the gallery row',
+    'the extra cards show once settings load, in order, between the preferences and the gallery row',
     (tester) async {
       final cubit = await pump(
         tester,
         const SettingsLoading(),
-        extraCard: const SizedBox(key: _extraKey, height: 40),
+        extraCards: const [
+          SizedBox(key: _firstKey, height: 40),
+          SizedBox(key: _secondKey, height: 40),
+        ],
       );
 
-      expect(find.byKey(_extraKey), findsNothing);
+      expect(find.byKey(_firstKey), findsNothing);
+      expect(find.byKey(_secondKey), findsNothing);
 
       cubit.push(_loaded());
       await tester.pumpAndSettle();
 
-      final card = tester.getRect(find.byKey(_extraKey));
-      expect(card.top, tester.getRect(_preferences).bottom + AppSpacing.s12);
-      expect(tester.getRect(_gallery).top, card.bottom + AppSpacing.s12);
+      final first = tester.getRect(find.byKey(_firstKey));
+      final second = tester.getRect(find.byKey(_secondKey));
+      expect(first.top, tester.getRect(_preferences).bottom + AppSpacing.s12);
+      expect(second.top, first.bottom + AppSpacing.s12);
+      expect(tester.getRect(_gallery).top, second.bottom + AppSpacing.s12);
     },
   );
 
-  testWidgets('without an extra card the gallery row follows the preferences', (
+  testWidgets('without extra cards the gallery row follows the preferences', (
     tester,
   ) async {
     await pump(tester, _loaded());

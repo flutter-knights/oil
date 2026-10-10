@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/di/dependency_injection.dart';
+import '../../features/backup/view/widgets/backup_card.dart';
 import '../../features/debts/view/debts_view.dart';
 import '../../features/debts/view/statement_view.dart';
 import '../../features/debts/view_model/debts_cubit.dart';
@@ -132,10 +133,13 @@ abstract final class AppRouter {
             'settings',
             AppRoutes.settingsPath,
             SettingsView(
-              extraCard: BlocProvider(
-                create: (_) => sl<ExportCubit>(),
-                child: const ExportCard(),
-              ),
+              extraCards: [
+                const BackupCard(),
+                BlocProvider(
+                  create: (_) => sl<ExportCubit>(),
+                  child: const ExportCard(),
+                ),
+              ],
             ),
           ),
         ],
