@@ -230,6 +230,17 @@ status for the threshold stepper, as `ProductsLoaded` does: a step emits `inProg
 `idle` or `failed` with the failure, and a stream emission keeps the held status. The stream
 redraws the stepper's value; nothing is optimistic.
 
+`BackupCubit` is app-scoped too, and a `HydratedCubit`: `lastBackupAt`, `linked` and `pending`
+survive a restart. Its registration calls `start()`, which subscribes to the database's changes;
+each marks `pending`, and a change count read before an upload lets success clear `pending` only
+if no write landed meanwhile. A tap ends in an outcome status the card's listener turns into a
+snackbar (`backedUp`, `restored`, `failed`). An automatic run (`autoBackingUp`, from `start()`,
+`appPaused()` or `appResumed()`) ends `idle` and leaves its result only in `health`, which the
+card's status line draws. `linked` gates both the first-backup question and automatic runs, and
+no failure clears it. A network or timeout failure subscribes to `watchOnline()` once per offline
+episode: the subscription is held until a backup succeeds or the Cubit closes, never made again
+by a failed retry, and each `true` retries. `close()` cancels both subscriptions.
+
 ## Confirm-then-continue
 
 `submit({bool confirmed = false})` emits a `NeedsConfirmation` variant that carries the draft. A
@@ -246,6 +257,12 @@ applies the pending line and returns to `editing`. For anything else, the View k
 `pending` and `pendingIndex` and calls `cancelShortage()`, which clears both and returns to `editing`,
 so an equal confirmation fires again. The View then reopens 03b with the pending line. `buildWhen` keeps the form under the
 sheet here too.
+
+`BackupCubit`'s restore chain is a status carrying the copies: `found` (the account already has
+copies; the first-backup question) and `choosing` (the copies sheet, then the destructive
+confirmation). The card's listener opens the sheets and calls `restoreInstead()`, `backUpOver()`
+or `restore(copy)`; anything else calls `cancelRestore()`, which returns to `idle`, so an equal
+`found` or `choosing` opens the sheets again.
 
 ## Search
 

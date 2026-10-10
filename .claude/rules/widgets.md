@@ -83,6 +83,9 @@ both languages.
 | an amount still owed (الباقي آجل, المتبقي, يفضل) | `danger` |
 | plate, optional, other meta | `neutral` |
 | success feedback | `success` |
+| a backup waiting for the internet (09's status line) | `warning` |
+| a backup that failed (09's status line) | `danger` |
+| the last backup made, and the backup card's icon | `success` |
 
 ## Admission to `core/widgets/`
 

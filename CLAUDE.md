@@ -4,9 +4,10 @@ Guidance for Claude Code (claude.ai/code) when working in this repository.
 
 `oil` is an Arabic-first Flutter application for an Egyptian oil shop. The app shell, theme,
 localization and the local database are built; Products, Sales and Debts are the features with
-data, Home shows the day across all three, Settings holds the shop's details, and Export hands
-the numbers out as spreadsheets. The architecture below is partly built and partly the
-**target** — see "Current state" for which is which before assuming anything is there.
+data, Home shows the day across all three, Settings holds the shop's details, Export hands the
+numbers out as spreadsheets, and Backup keeps copies of the database in the shop's Google
+Drive. The architecture below is partly built and partly the **target** — see "Current state"
+for which is which before assuming anything is there.
 
 ## Build & Run Commands
 
@@ -33,7 +34,7 @@ ViewModel talks to a Repository directly.
 
 ```
 View  ←→  ViewModel (Cubit)  →  Repository  →  LocalDataSource   →  AppDatabase (Drift)
-                                            ↘  RemoteDataSource  →  Supabase     (later)
+                                            ↘  RemoteDataSource  →  Google Drive (googleapis)
 ```
 
 - **View** — screens and widgets. Renders state, dispatches user intent to the ViewModel.
@@ -43,8 +44,8 @@ View  ←→  ViewModel (Cubit)  →  Repository  →  LocalDataSource   →  Ap
 - **Repository** — the data-layer entry point for one feature. Wraps every call in `guard()`
   and returns `Either<Failure, T>`.
 - **LocalDataSource** — Drift queries against `AppDatabase`, mapped to plain models. Throws;
-  never catches. List methods return streams. **RemoteDataSource** (later) — a concrete
-  Supabase class composed by the same repository.
+  never catches. List methods return streams. **RemoteDataSource** — a concrete class composed
+  by the same repository; the one built is backup's, Google Drive through `googleapis`.
 - **Model** — plain `Equatable` data class; no `fromJson`/`toJson` until a remote data source
   needs them. No code generation for models; the Drift schema is the one generated layer.
 
@@ -97,14 +98,16 @@ lib/
   `Left(Failure.fromException(e))`. `guardStream()` does the same for a stream without ending
   it. Views show `failure.localized(l10n)`, never `Failure.message`.
 - **DI**: GetIt (`sl`). Data sources and repositories are `registerLazySingleton`; Cubits are
-  `registerFactory` (a fresh instance per screen), except the app-scoped `LocaleCubit` and
-  `SettingsCubit`: `registerLazySingleton`, provided once in `OilApp`. A stream-watching one is
-  started by its registration (`..watch()`) with a `dispose:` that closes it. Each feature
-  registers in its own `<feature>_di.dart`, called from `core/di/dependency_injection.dart`.
+  `registerFactory` (a fresh instance per screen), except the app-scoped `LocaleCubit`,
+  `SettingsCubit` and `BackupCubit`: `registerLazySingleton`, provided once in `OilApp`. A
+  stream-watching one is started by its registration (`..watch()`, `..start()`) with a
+  `dispose:` that closes it. Each feature registers in its own `<feature>_di.dart`, called from
+  `core/di/dependency_injection.dart`.
 - **Models**: plain classes with `Equatable`; no `fromJson`/`toJson` until a remote data source
   needs them. The Drift schema in `lib/core/database/` is the one generated layer.
-- **API** (not built): every endpoint will live in `core/network/api_constants.dart`. Never
-  hardcode a URL.
+- **API** (not built): every endpoint of an `ApiClient` API will live in
+  `core/network/api_constants.dart`. Never hardcode a URL. Backup's Drive calls name none:
+  `googleapis` builds them.
 - **UI**: compose screens from the kit in `lib/core/widgets/` — see `.claude/rules/widgets.md`.
   Never a raw Material button, field, snackbar or sheet in a feature.
 - **Routing**: a 5-tab `StatefulShellRoute`; every route uses a `MaterialPage` page builder —
@@ -113,10 +116,11 @@ lib/
 
 ## Current state
 
-The app shell, theme, localization, the Drift database, Products, Sales, Debts, Home, Settings
-and the Excel export are built. `flutter analyze` is clean and the suite passes. The app is
-Android only: the id is `com.flutterknights.oil`, the launcher label «الجنزوري», and release
-builds sign with `android/key.properties` when it exists (the README has the steps).
+The app shell, theme, localization, the Drift database, Products, Sales, Debts, Home, Settings,
+the Excel export and the Google Drive backup are built. `flutter analyze` is clean and the suite
+passes. The app is Android only: the id is `com.flutterknights.oil`, the launcher label
+«الجنزوري», and release builds sign with `android/key.properties` when it exists (the README has
+the steps).
 
 **Built:**
 - `lib/app/theme/` — `app_colors.dart` (the only file with hex literals, named on a numeric
@@ -196,8 +200,9 @@ builds sign with `android/key.properties` when it exists (the README has the ste
   `refreshDay()` re-reads today on resume. `Product.isRunningLow` decides who is running low,
   and `runningLow()` beside it in `product.dart` lists them, negatives first.
   Home imports debts, sales and products, and reads the app-scoped `SettingsCubit` for the hero's
-  name; nothing imports home. Spec and plan:
-  `docs/superpowers/specs/2026-10-09-home-design.md` and the matching plan.
+  name and `BackupCubit` for the last-backup pill opposite it (`BackupStatusChip`); nothing
+  imports home. Spec and plan: `docs/superpowers/specs/2026-10-09-home-design.md` and the
+  matching plan.
 - `lib/features/settings/` — the settings tab (09): the shop's name, phone and address, edited in
   a sheet (`showShopSheet`, whose `ShopCubit` saves a cleared phone or address as null); the
   currency, read-only («جنيه مصري · ج.م»); the default threshold, whose every step saves; and the
@@ -205,9 +210,10 @@ builds sign with `android/key.properties` when it exists (the README has the ste
   row. `SettingsCubit` is app-scoped like `LocaleCubit`: a lazy singleton started by its
   registration and provided in `OilApp`, so 09, home's hero and the invoice header read one
   stream. New product (05) seeds «حد النقص» from `SettingsRepository.get()` while the field is
-  untouched. Settings imports no other feature: `SettingsView(extraCard:)` is a slot after the
-  preferences card, which the router's settings branch fills with export's card. Spec and plan:
-  `docs/superpowers/specs/2026-10-09-settings-design.md` and the matching plan.
+  untouched. Settings imports no other feature: `SettingsView(extraCards:)` draws a list of cards
+  after the preferences card, which the router's settings branch fills with backup's card, then
+  export's. Spec and plan: `docs/superpowers/specs/2026-10-09-settings-design.md` and the
+  matching plan.
 - `lib/features/export/` — 09's «تصدير Excel» card and the five files (12): «المخزون»,
   «النواقص» and «العملاء» snapshot today; «المبيعات» and «الأرباح» (12's sheets «ملخص يومي»,
   «الأرباح بالفاتورة» and «المصروفات») cover the current calendar month. `ExportCubit` takes
@@ -225,17 +231,43 @@ builds sign with `android/key.properties` when it exists (the README has the ste
   `test/support/export.dart`) and wait for a share with `settleShare`, which alternates real time
   in `tester.runAsync` with `pump`: the card's listener runs in the fake zone, the file write in
   the real one.
+- `lib/features/backup/` — 09's backup card («النسخ الاحتياطي · Google Drive») and its three
+  sheets (the copies, the destructive confirmation, a new install's first-backup question),
+  automatic backups, and the last backup home's pill shows. Backup imports no other feature; only
+  the router, DI, `OilApp` and home import it. `BackupLocalDataSource` snapshots the open database
+  with `VACUUM INTO` and restores a copy in place: `ATTACH`, validate (`user_version`,
+  `quick_check`, `foreign_key_check`, every table's columns), then one transaction that replaces
+  every table and keeps each `sqlite_sequence` at the higher of the copy's and this phone's, so no
+  invoice number repeats; `markTablesUpdated` then re-runs every watching query.
+  `BackupRemoteDataSource`, the app's first remote data source, keeps the copies in Drive's hidden
+  `appDataFolder` (`drive.appdata`) through `googleapis` over a private bearer `http.Client`, and
+  authorizes through `google_sign_in`'s authorization client only: no sign-in, no Web client.
+  Uploads are resumable and named `oil_<AppFormat.fileStamp>.sqlite` in UTC; the newest three
+  (`BackupRepository.keptCopies`) are kept. `BackupCubit` is the third app-scoped Cubit, a
+  `HydratedCubit` holding `lastBackupAt`, `linked` and `pending`; `OilApp` provides it, and its
+  `AppLifecycleListener` calls `appPaused()` and `appResumed()`, which back up a linked install
+  with unsaved changes and retry once the network returns. Its failures are `CancelledFailure`,
+  `IncompatibleBackupFailure` and `InvalidBackupFailure`. Spec and plan:
+  `docs/superpowers/specs/2026-10-10-google-drive-backup-design.md` and the matching plan.
+- `google_sign_in` 7.2.0, `googleapis` 17.0.0 (imported `as drive` in the remote data source),
+  `connectivity_plus` 7.3.2 and `http` 1.6.0 are dependencies. Tests mock `GoogleSignIn`,
+  `GoogleSignInAuthorizationClient` and `Connectivity` with mocktail and answer Drive with a
+  `MockClient`, so no test touches a Google or connectivity channel; `BackupCubit` starts
+  unlinked, so app tests never reach either. The manifest turns Android's Auto Backup off
+  (`allowBackup="false"`, and `data_extraction_rules.xml` for device transfer), so a reinstall
+  starts empty and unlinked. The README has the Google Cloud setup a phone needs.
 - Cairo is vendored at `assets/fonts/` in four weights (400/500/600/700) and declared per weight
   in `pubspec.yaml`. `google_fonts` is deliberately not a dependency.
 
 **Not built yet:** `core/network/` — so `ApiClient` and `ApiConstants` are still names the docs
-use that the code has not defined. Backup is next: it brings 09's backup card and home's backup
-pill (`BackupStatusChip`). The export has no period picker, so a month exports only while it is
-current (export spec D5). Thermal printing stays deferred. Picking which invoice a payment goes
-to («اختيار فاتورة معينة») and voiding or editing a payment wait for a frame (debts spec D10).
+use that the code has not defined. The export has no period picker, so a month exports only
+while it is current (export spec D5). Backup runs only while the app is open, makes no scheduled
+daily copy, and never shows, switches or signs out of the Google account (backup spec D2): no
+frame draws them. Thermal printing stays deferred. Picking which invoice a payment goes to
+(«اختيار فاتورة معينة») and voiding or editing a payment wait for a frame (debts spec D10).
 Issue #3 built the kit and the shell, issue #6 the database and Products, issue #12 Sales, issue
-#14 the invoice, issue #16 Debts, issue #18 Home, issue #20 Settings and issue #22 the Excel
-export.
+#14 the invoice, issue #16 Debts, issue #18 Home, issue #20 Settings, issue #22 the Excel export
+and issue #24 the Google Drive backup.
 
 No screen restocks, recounts or edits a product, because no frame draws one, so stock only goes
 down. That gap is with the design owner.
