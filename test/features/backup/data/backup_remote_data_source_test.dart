@@ -342,9 +342,40 @@ void main() {
     expect(client.closes, 1);
   });
 
+  test('a download longer than the copy is not a valid copy', () async {
+    final client = RecordingClient(
+      (_) async => _media(Stream.value(List.filled(5000, 1))),
+    );
+
+    await expectLater(
+      source(
+        client,
+      ).download(sampleCopy(), File('${directory.path}/copy.sqlite')),
+      throwsA(isA<InvalidBackupFailure>()),
+    );
+    expect(client.closes, 1);
+  });
+
   test('a request that never answers times out', () async {
     final client = RecordingClient(
       (_) => Completer<http.StreamedResponse>().future,
+    );
+
+    await expectLater(
+      source(client).copies(interactive: false),
+      throwsA(isA<TimeoutException>()),
+    );
+    expect(client.closes, 1);
+  });
+
+  test('a listing that stalls mid-body times out', () async {
+    final body = StreamController<List<int>>()..add(utf8.encode('{"files": ['));
+    final client = RecordingClient(
+      (_) async => http.StreamedResponse(
+        body.stream,
+        200,
+        headers: {'content-type': 'application/json; charset=UTF-8'},
+      ),
     );
 
     await expectLater(
@@ -380,10 +411,57 @@ void main() {
     );
 
     expect(await source(client).copies(interactive: false), isEmpty);
-    verify(
+    verifyInOrder([
+      () => authorization.authorizationForScopes(BackupRemoteDataSource.scopes),
       () => authorization.clearAuthorizationToken(accessToken: 'token-1'),
-    ).called(1);
+      () => authorization.authorizationForScopes(BackupRemoteDataSource.scopes),
+    ]);
+    verifyNoMoreInteractions(authorization);
     expect(_tokens(client), ['Bearer token-1', 'Bearer token-2']);
+    expect(client.closes, 2);
+  });
+
+  test('a refused upload starts again and sends the whole file', () async {
+    final bytes = List.generate(1572864, (index) => index % 251);
+    final file = File('${directory.path}/snapshot.sqlite')
+      ..writeAsBytesSync(bytes);
+    final tokens = ['token-1', 'token-2'];
+    when(() => authorization.authorizationForScopes(any())).thenAnswer(
+      (_) async =>
+          GoogleSignInClientAuthorization(accessToken: tokens.removeAt(0)),
+    );
+    final client = RecordingClient(
+      (request) async => switch (request.method) {
+        'POST' => _empty(200, headers: {'location': _session}),
+        _ when request.headers['content-range']!.startsWith('bytes 0-') =>
+          _empty(308),
+        _ when request.headers['authorization'] == 'Bearer token-1' =>
+          _refused(),
+        _ => _json(_file('copy-9', DateTime.utc(2026, 10, 10, 9, 14), 1572864)),
+      },
+    );
+
+    final copy = await source(
+      client,
+    ).upload(file, schemaVersion: 1, interactive: false);
+
+    expect(copy.id, 'copy-9');
+    expect(
+      [
+        for (final request in client.requests)
+          '${request.method} ${request.headers['authorization']}',
+      ],
+      [
+        'POST Bearer token-1',
+        'PUT Bearer token-1',
+        'PUT Bearer token-1',
+        'POST Bearer token-2',
+        'PUT Bearer token-2',
+        'PUT Bearer token-2',
+      ],
+    );
+    final [..., first, last] = client.requests;
+    expect([...first.bodyBytes, ...last.bodyBytes], bytes);
     expect(client.closes, 2);
   });
 

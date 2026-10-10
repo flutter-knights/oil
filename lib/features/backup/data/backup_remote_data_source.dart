@@ -68,7 +68,7 @@ class BackupRemoteDataSource {
     final sink = into.openWrite();
     var length = 0;
     try {
-      await for (final bytes in media.stream.timeout(requestTimeout)) {
+      await for (final bytes in media.stream) {
         length += bytes.length;
         sink.add(bytes);
       }
@@ -153,9 +153,19 @@ class _BearerClient extends http.BaseClient {
   _BearerClient(this.token, this.inner, this.timeout);
 
   @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) {
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
     request.headers['Authorization'] = 'Bearer $token';
-    return inner.send(request).timeout(timeout);
+    final response = await inner.send(request).timeout(timeout);
+    return http.StreamedResponse(
+      response.stream.timeout(timeout),
+      response.statusCode,
+      contentLength: response.contentLength,
+      request: response.request,
+      headers: response.headers,
+      isRedirect: response.isRedirect,
+      persistentConnection: response.persistentConnection,
+      reasonPhrase: response.reasonPhrase,
+    );
   }
 
   @override
