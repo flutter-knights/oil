@@ -10,6 +10,7 @@ import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/widgets/app_bottom_sheet.dart';
 import 'package:oil/core/widgets/custom_elevated_button.dart';
+import 'package:oil/core/widgets/section_card.dart';
 import 'package:oil/features/backup/model/backup_copy.dart';
 import 'package:oil/features/backup/view/widgets/backup_card.dart';
 import 'package:oil/features/backup/view_model/backup_cubit.dart';
@@ -25,6 +26,9 @@ final _copies = [
 ];
 
 final _buttons = find.byType(CustomElevatedButton);
+final _cardColumn = find
+    .descendant(of: find.byType(SectionCard), matching: find.byType(Column))
+    .first;
 final _headerIcon = find.byWidgetPredicate(
   (widget) =>
       widget is Icon && widget.icon == AppIcons.backup && widget.size == 22,
@@ -531,6 +535,36 @@ void main() {
           );
         },
       );
+    }
+  }
+
+  for (final locale in [AppLocales.arabic, AppLocales.english]) {
+    for (final (width, textScale, stacked) in [
+      (390.0, 1.0, false),
+      (320.0, 1.0, false),
+      (320.0, 1.5, true),
+      (360.0, 2.0, true),
+    ]) {
+      testWidgets('${locale.languageCode} at $width wide and ${textScale}x '
+          '${stacked ? 'stacks' : 'sets side by side'} the buttons', (
+        tester,
+      ) async {
+        await pump(tester, width: width, locale: locale, textScale: textScale);
+
+        expect(tester.takeException(), isNull);
+        final backUp = tester.getRect(_buttons.first);
+        final choose = tester.getRect(_buttons.last);
+        final inside = tester.getSize(_cardColumn).width;
+        if (stacked) {
+          expect(choose.top, greaterThan(backUp.bottom));
+          expect(backUp.width, inside);
+          expect(choose.width, inside);
+        } else {
+          expect(choose.top, backUp.top);
+          expect(backUp.width, choose.width);
+          expect(backUp.width, lessThan(inside / 2));
+        }
+      });
     }
   }
 }

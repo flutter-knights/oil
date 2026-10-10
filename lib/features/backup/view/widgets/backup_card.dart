@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -154,7 +156,6 @@ class _BackupBody extends StatelessWidget {
       ),
       _ => (l10n.backupNever, scheme.onSurfaceVariant),
     };
-    final busy = state.isBusy;
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -189,36 +190,78 @@ class _BackupBody extends StatelessWidget {
             l10n.backupNote,
             style: TS.regular12.copyWith(color: scheme.onSurfaceVariant),
           ),
-          Row(
-            spacing: AppSpacing.s12,
-            children: [
-              Expanded(
-                child: CustomElevatedButton(
-                  variant: ButtonVariant.tonal,
-                  tone: AppTone.info,
-                  icon: AppIcons.backup,
-                  isLoading: _backUpRuns.contains(state.status),
-                  onPressed: busy
-                      ? null
-                      : () => context.read<BackupCubit>().backUp(),
-                  child: Text(l10n.backupNow),
-                ),
-              ),
-              Expanded(
-                child: CustomElevatedButton(
-                  variant: ButtonVariant.ghost,
-                  icon: AppIcons.restore,
-                  isLoading: _restoreRuns.contains(state.status),
-                  onPressed: busy
-                      ? null
-                      : () => context.read<BackupCubit>().chooseCopy(),
-                  child: Text(l10n.backupRestore),
-                ),
-              ),
-            ],
-          ),
+          _BackupButtons(state: state),
         ],
       ),
     );
+  }
+}
+
+class _BackupButtons extends StatelessWidget {
+  final BackupState state;
+
+  const _BackupButtons({required this.state});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final busy = state.isBusy;
+    final backUp = CustomElevatedButton(
+      variant: ButtonVariant.tonal,
+      tone: AppTone.info,
+      icon: AppIcons.backup,
+      isLoading: _backUpRuns.contains(state.status),
+      onPressed: busy ? null : () => context.read<BackupCubit>().backUp(),
+      child: Text(l10n.backupNow),
+    );
+    final choose = CustomElevatedButton(
+      variant: ButtonVariant.ghost,
+      icon: AppIcons.restore,
+      isLoading: _restoreRuns.contains(state.status),
+      onPressed: busy ? null : () => context.read<BackupCubit>().chooseCopy(),
+      child: Text(l10n.backupRestore),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final half = (constraints.maxWidth - AppSpacing.s12) / 2;
+        if (_leastButtonWidth(context) > half) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.s8,
+            children: [backUp, choose],
+          );
+        }
+        return Row(
+          spacing: AppSpacing.s12,
+          children: [
+            Expanded(child: backUp),
+            Expanded(child: choose),
+          ],
+        );
+      },
+    );
+  }
+
+  double _leastButtonWidth(BuildContext context) {
+    final l10n = context.l10n;
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+    var widest = 0.0;
+    for (final label in [l10n.backupNow, l10n.backupRestore]) {
+      for (final word in label.split(' ')) {
+        painter
+          ..text = TextSpan(text: word, style: TS.bold14)
+          ..layout();
+        widest = max(widest, painter.width);
+      }
+    }
+    painter.dispose();
+    return (widest +
+            CustomElevatedButton.iconSize +
+            AppSpacing.s8 +
+            AppSpacing.s16 * 2)
+        .ceilToDouble();
   }
 }
