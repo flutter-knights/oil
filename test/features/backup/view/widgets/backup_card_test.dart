@@ -450,6 +450,38 @@ void main() {
     expect(find.byType(AppBottomSheet), findsNothing);
   });
 
+  testWidgets('a dismissed confirmation never restores', (tester) async {
+    final cubit = await pump(tester);
+
+    cubit.push(_state(status: BackupStatus.choosing, copies: _copies));
+    await _settle(tester);
+    await tester.tap(_inSheet('امبارح 9:05 م'));
+    await _settle(tester);
+    expect(_inSheet('ترجّع النسخة دي؟'), findsOneWidget);
+
+    await tester.tapAt(const Offset(200, 20));
+    await _settle(tester);
+
+    expect(cubit.calls, ['cancelRestore']);
+    expect(cubit.restored, isEmpty);
+    expect(find.byType(AppBottomSheet), findsNothing);
+  });
+
+  testWidgets('a dismissed list never restores', (tester) async {
+    final cubit = await pump(tester);
+
+    cubit.push(_state(status: BackupStatus.choosing, copies: _copies));
+    await _settle(tester);
+    expect(_inSheet('النهارده 2:14 م'), findsOneWidget);
+
+    await tester.tapAt(const Offset(200, 20));
+    await _settle(tester);
+
+    expect(cubit.calls, ['cancelRestore']);
+    expect(cubit.restored, isEmpty);
+    expect(find.byType(AppBottomSheet), findsNothing);
+  });
+
   testWidgets('choosing with no copies says so and cancels', (tester) async {
     final cubit = await pump(tester);
 
