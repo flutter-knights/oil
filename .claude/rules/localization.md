@@ -164,7 +164,9 @@ takes `lookupAppLocalizations(const Locale('ar'))` whatever the app's language, 
 
 - They never pass through `pdfText`. WhatsApp draws with the phone's own fonts, so nothing is
   missing, and `pdfText` would spell «الجنزوري» «الجنزورى».
-- Names keep `AppFormat.isolate`'s U+2068/2069, as the spreadsheets do. Money is
+- Names inside a line keep `AppFormat.isolate`'s U+2068/2069, as the spreadsheets do. A name
+  alone on its line, the shop on 08's first, goes bare: bidi skips an isolate's contents when it
+  picks a line's direction, so that line would fall back to left to right. Money is
   `AppFormat.money` followed by «ج.م».
 - Each message is one key whose lines are joined by `\n` inside it; a cash and a آجل invoice are
   two keys. The `placeholders` order is the generated method's parameter order, so it matches the

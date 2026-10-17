@@ -198,7 +198,7 @@ void main() {
   });
 
   group('InvoiceText', () {
-    const head = '\u2068زيوت التحرير\u2069\nفاتورة 1065\nالإجمالي: 3,090 ج.م\n';
+    const head = 'زيوت التحرير\nفاتورة 1065\nالإجمالي: 3,090 ج.م\n';
     const thanks = 'شكرًا لتعاملك معانا';
 
     test('a cash invoice sends the shop, its number and its total', () {

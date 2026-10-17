@@ -47,18 +47,15 @@ extension SaleLineText on SaleLine {
 }
 
 extension InvoiceText on Invoice {
-  String whatsappMessage(AppLocalizations ar, String shopName) {
-    final shop = AppFormat.isolate(shopName);
-    return isDebt
-        ? ar.whatsappDebtInvoice(
-            shop,
-            id,
-            AppFormat.money(total),
-            AppFormat.money(paid),
-            AppFormat.money(remaining),
-          )
-        : ar.whatsappInvoice(shop, id, AppFormat.money(total));
-  }
+  String whatsappMessage(AppLocalizations ar, String shopName) => isDebt
+      ? ar.whatsappDebtInvoice(
+          shopName,
+          id,
+          AppFormat.money(total),
+          AppFormat.money(paid),
+          AppFormat.money(remaining),
+        )
+      : ar.whatsappInvoice(shopName, id, AppFormat.money(total));
 }
 
 String shortageAmount(AppLocalizations l10n, Shortage shortage, int value) {

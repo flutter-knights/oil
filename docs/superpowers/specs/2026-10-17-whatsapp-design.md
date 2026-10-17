@@ -110,7 +110,9 @@ lookup itself.
 Inside the message:
 - **Names:** the customer's name and the shop's name go through `AppFormat.isolate`, following localization.md's rule
   for user text in a composed string. The spreadsheets keep the marks for the same reason. WhatsApp lays text out with
-  the platform's Unicode bidi, which honours U+2068/2069, and a chat has no missing-glyph problem.
+  the platform's Unicode bidi, which honours U+2068/2069, and a chat has no missing-glyph problem. **Code review:** the
+  invoice messages' shop name is the whole of their first line, and bidi skips an isolate's contents when it picks a
+  line's direction, so that line would fall back to left to right. 08 passes the shop name bare; 07 keeps both marks.
 - **Money:** amounts go through `AppFormat.money`, followed by «ج.م», as the invoice prints them.
 - **The invoice number:** a bare int, as `invoiceTitle` prints it.
 
@@ -274,18 +276,15 @@ No Cubit, state, repository or data-source change in debts.
 - **`view/widgets/sale_text.dart`** — a new `extension InvoiceText on Invoice`:
 
   ```dart
-  String whatsappMessage(AppLocalizations ar, String shopName) {
-    final shop = AppFormat.isolate(shopName);
-    return isDebt
-        ? ar.whatsappDebtInvoice(
-            shop,
-            id,
-            AppFormat.money(total),
-            AppFormat.money(paid),
-            AppFormat.money(remaining),
-          )
-        : ar.whatsappInvoice(shop, id, AppFormat.money(total));
-  }
+  String whatsappMessage(AppLocalizations ar, String shopName) => isDebt
+      ? ar.whatsappDebtInvoice(
+          shopName,
+          id,
+          AppFormat.money(total),
+          AppFormat.money(paid),
+          AppFormat.money(remaining),
+        )
+      : ar.whatsappInvoice(shopName, id, AppFormat.money(total));
   ```
 
   It goes in `sale_text.dart`, not `view/invoice/invoice_text.dart`, because every helper there returns text already
@@ -423,7 +422,7 @@ so the assertion holds in both languages without measuring positions.
 | `test/features/sales/model/invoice_test.dart` (extended) | `sampleInvoice(customerPhone: '01012345678')` is not equal to `sampleInvoice()`, so `props` carries the phone |
 | `test/app/theme/app_icons_test.dart` (extended) | `(AppIcons.message, 0xe116)`, listed after `phone` |
 | `test/features/debts/view/widgets/debt_text_test.dart` (extended) | In `StatementText`, `whatsappMessage(ar, 'زيوت التحرير')` for «أحمد سعيد» owing 1,300 is exactly `'أهلاً يا ⁨أحمد سعيد⁩\nمعاك ⁨زيوت التحرير⁩\nالمتبقي عليك 1,300 ج.م\nشكرًا لتعاملك معانا'`; an amount with piasters prints «1,300.50» |
-| `test/features/sales/view/widgets/sale_text_test.dart` (extended) | A new `InvoiceText` group. A cash invoice gives the four-line message with «الإجمالي: 3,090 ج.م» and no «المدفوع». A part-paid آجل invoice gives six lines with «المدفوع: 1,000 ج.م» and «الباقي آجل: 2,090 ج.م». An unpaid آجل invoice still prints «المدفوع: 0 ج.م». The shop name is isolated and the number is bare («فاتورة 1065») |
+| `test/features/sales/view/widgets/sale_text_test.dart` (extended) | A new `InvoiceText` group. A cash invoice gives the four-line message with «الإجمالي: 3,090 ج.م» and no «المدفوع». A part-paid آجل invoice gives six lines with «المدفوع: 1,000 ج.م» and «الباقي آجل: 2,090 ج.م». An unpaid آجل invoice still prints «المدفوع: 0 ج.م». The shop name and the number are bare («فاتورة 1065») |
 | `test/features/sales/data/sales_local_data_source_test.dart` (extended) | `getInvoice` carries the customer's phone for a آجل sale saved with one, and null for a customer without. A cash sale to a matched customer whose phone an earlier آجل sale saved carries it. After a later آجل sale updates the phone, the older invoice reads the new one |
 | `test/features/debts/view/statement_view_test.dart` (extended) | Loading shows no «واتساب». With «01012345678», «واتساب» shows after «اتصال». A tap launches wa.me `/201012345678` with the Arabic message naming «زيوت التحرير». In English the tooltip is «WhatsApp» and the text is still the Arabic message. With `SettingsLoading` the message names «محل الجنزوري للزيوت». Customer «+20 101 234 5678» opens `/201012345678`. No phone shows neither button, and phone «-» shows the dial but no «واتساب». Remaining 0 (all invoices paid off) shows no «واتساب». A `false` reply shows the error snackbar. The existing 320 × 640, 1.3× test (whose customer has «01012345678» and owes) shows both buttons and gains `expectMeetsGuidelines`, which the file does not call today, in both languages |
 | `test/features/sales/view/invoice_view_test.dart` (extended) | Loading and error show no «واتساب». A آجل invoice whose customer has «01012345678» shows it, and a tap launches `/201012345678` with the six-line message naming «زيوت التحرير». A cash invoice with a phone sends the four-line message. No phone shows none, and print and share stay. In English the text stays Arabic. With `SettingsLoading` the message falls back to «محل الجنزوري للزيوت». The 320-wide, 1.3× test pumps an invoice whose customer has «01012345678», so the button draws, and gains `expectMeetsGuidelines` |
@@ -434,7 +433,7 @@ builds an APK or runs a device (the brief). The phone run covers:
 - 07 for a debtor typed as «010…» opens their chat with the message;
 - 08 opened from 07, from 02 and straight after saving a آجل sale on 03;
 - a cash sale to a new customer shows no «واتساب»;
-- the message reads right to left with its line breaks;
+- the message reads right to left with its line breaks, 08's shop line included, in a WhatsApp set to English too;
 - with WhatsApp disabled, the browser opens wa.me.
 
 ## Review focus
@@ -452,7 +451,7 @@ builds an APK or runs a device (the brief). The phone run covers:
 - **WhatsApp's handling of wa.me** cannot run in tests. The channel mock covers the URL, and the phone run covers the
   app link and the browser fallback.
 - **Isolation marks in a chat:** U+2068/2069 are invisible in WhatsApp on current Android and iOS. A very old recipient
-  phone might show them. If the phone run shows them, drop `AppFormat.isolate` from the two helpers; the tests pin them.
+  phone might show them. If the phone run shows them, drop `AppFormat.isolate` from 07's helper; the tests pin them.
 - **Numbers WhatsApp rejects** (D2) show WhatsApp's own "not on WhatsApp" or "invalid number" screen, not an app error.
 - **Merging with #26–#28 on `test`:**
   - `app_ar.arb`, `app_en.arb` and `lib/l10n/gen/` will likely conflict, because all four branches add keys. Resolve

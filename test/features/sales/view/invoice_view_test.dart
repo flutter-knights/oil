@@ -50,7 +50,7 @@ final _withPhone = InvoiceLoaded(
 );
 
 String _debtMessage(String shop) =>
-    '\u2068$shop\u2069\n'
+    '$shop\n'
     'فاتورة 1065\n'
     'الإجمالي: 3,090 ج.م\n'
     'المدفوع: 1,000 ج.م\n'
@@ -439,7 +439,7 @@ void main() {
 
     expect(
       _chat(launches.single).queryParameters['text'],
-      '\u2068زيوت التحرير\u2069\n'
+      'زيوت التحرير\n'
       'فاتورة 1065\n'
       'الإجمالي: 3,090 ج.م\n'
       'شكرًا لتعاملك معانا',
