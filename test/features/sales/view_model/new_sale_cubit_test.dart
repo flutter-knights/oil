@@ -425,6 +425,20 @@ void main() {
     expect(cubit.state.shortageAt(0), isNotNull);
   });
 
+  test(
+    'a used-oil line goes straight to the lines, whatever the quantity',
+    () async {
+      await cubit.start();
+      final line = sampleLine(product: sampleUsedOil(), qty: 5);
+
+      cubit.addLine(line);
+
+      expect(cubit.state.lines, [line]);
+      expect(cubit.state.status, NewSaleStatus.editing);
+      expect(cubit.state.shortageAt(0), isNull);
+    },
+  );
+
   test('a cancelled shortage fires again for the same line', () async {
     await cubit.start();
 

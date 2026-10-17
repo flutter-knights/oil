@@ -255,6 +255,34 @@ void main() {
     expect(await stockOf(mobil), (sealedQty: 9, looseMl: 3500));
   });
 
+  test(
+    'used oil keeps no stock and costs nothing beside a line that takes its stock',
+    () async {
+      final mobil = await addProduct();
+      final id = await products.add(usedOilDraft());
+      final usedOil = (await products.getAll()).singleWhere(
+        (product) => product.id == id,
+      );
+
+      await source.add(
+        cash([
+          sampleLine(product: usedOil, unitPrice: const Money.pounds(350)),
+          sampleLine(product: mobil),
+        ]),
+      );
+
+      expect(await stockOf(usedOil), (sealedQty: 0, looseMl: 0));
+      expect(await stockOf(mobil), (sealedQty: 10, looseMl: 2500));
+      expect(
+        [
+          for (final line in await db.select(db.saleLines).get())
+            (line.productId, line.qty, line.unitPrice, line.costSnapshot),
+        ],
+        [(usedOil.id, 2, 35000, 0), (mobil.id, 2, 95000, 82000)],
+      );
+    },
+  );
+
   test('a sale without a customer id adds the customer', () async {
     final mobil = await addProduct();
 

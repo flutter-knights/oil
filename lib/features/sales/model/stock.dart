@@ -46,6 +46,7 @@ class Shortage extends Equatable {
 }
 
 Shortage? shortageFor(SaleLine line, Iterable<SaleLine> earlierLines) {
+  if (line.product.usedOil) return null;
   final product = line.product;
   var stock = product.stock;
   for (final next in [

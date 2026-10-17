@@ -260,6 +260,7 @@ class SalesLocalDataSource {
     final product = await (db.select(
       db.products,
     )..where((row) => row.id.equals(id))).getSingle();
+    if (product.usedOil) return;
     final stock = stockAfter(
       (sealedQty: product.sealedQty, looseMl: product.looseMl),
       sizeMl: product.sizeMl,
