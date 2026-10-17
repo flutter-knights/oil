@@ -133,7 +133,9 @@ Navigator orders pages around pageless routes. The rule against `Navigator.push(
 **Detection.** ML Kit reports the same code on frame after frame, and a second `pop` would close 05 or the 03b sheet
 underneath. `_detected` therefore returns at once once `_done` is set. Otherwise it takes the first barcode whose
 `rawValue?.trim()` is not empty, sets `_done`, and pops it. A blank or null value keeps scanning, and so does a
-capture with no barcodes.
+capture with no barcodes. It also returns once the scanner's route is no longer current
+(`ModalRoute.isCurrentOf(context) != true`): back pops the dialog without setting `_done`, the scanner stays mounted
+and reading through the dialog's exit animation, and a pop then would close the route beneath it.
 
 **Formats (my call).** Lubricant cans often carry an anti-counterfeit QR code next to their EAN. With every format
 enabled, the QR's URL can win and be saved as the barcode. So `_linear` is the 1D formats ML Kit reads on Android, in
@@ -364,7 +366,7 @@ goes through go_router (my call). Every feature test passes a fake `scan`.
 
 | Test | Asserts |
 |---|---|
-| `test/core/presentation/utils/barcode_scanning_test.dart` (new) | Opened from inside a `showAppBottomSheet` in a `GoRouter` app. `state` → 2 and `request` → false: «مفيش إذن للكاميرا» and its body, and `start` never called; «اكتبه بإيدك» returns null and the sheet is still there; no torch button. The back tooltip, and Android's back (`handlePopRoute`), each return null and leave the sheet. Two `onDetect` calls (`tester.widget<MobileScanner>(…).onDetect!`) return the first value trimmed, once, and the sheet stays. Blank, null and empty captures keep it open. `state` → 1 and `start` throwing: «الكاميرا مش شغالة», no body. The torch shows «شغّل الفلاش» for `off` and «اقفل الفلاش» for `on`, set on the controller's value. The controller's `formats` are exactly `_linear`. ar and en; `expectMeetsGuidelines` |
+| `test/core/presentation/utils/barcode_scanning_test.dart` (new) | Opened from inside a `showAppBottomSheet` in a `GoRouter` app. `state` → 2 and `request` → false: «مفيش إذن للكاميرا» and its body, and `start` never called; «اكتبه بإيدك» returns null and the sheet is still there; no torch button. The back tooltip, and Android's back (`handlePopRoute`), each return null and leave the sheet, and a code read one frame after either still leaves the sheet. Two `onDetect` calls (`tester.widget<MobileScanner>(…).onDetect!`) return the first value trimmed, once, and the sheet stays. Blank, null and empty captures keep it open. `state` → 1 and `start` throwing: «الكاميرا مش شغالة», no body. The torch shows «شغّل الفلاش» for `off` and «اقفل الفلاش» for `on`, set on the controller's value. The controller's `formats` are exactly `_linear`. ar and en; `expectMeetsGuidelines` |
 | `test/core/widgets/app_autocomplete_field_test.dart` (extended) | Done hands the typed text to `onSubmitted`, picks nothing, keeps the text and closes the list. Without `onSubmitted`, the existing "Done keeps what was typed" test still holds |
 | `test/core/presentation/utils/enum_localization_test.dart` (extended) | The two `FieldError`s in ar and en |
 | `test/app/theme/app_icons_test.dart` (extended) | The four codepoints |

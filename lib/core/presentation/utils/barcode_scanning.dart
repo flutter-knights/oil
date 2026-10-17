@@ -48,7 +48,7 @@ class _BarcodeScannerState extends State<_BarcodeScanner> {
   }
 
   void _detected(BarcodeCapture capture) {
-    if (_done || !mounted) return;
+    if (_done || !mounted || ModalRoute.isCurrentOf(context) != true) return;
     for (final barcode in capture.barcodes) {
       final code = barcode.rawValue?.trim() ?? '';
       if (code.isEmpty) continue;

@@ -182,6 +182,28 @@ void main() {
     expect(find.text('scan'), findsOneWidget);
   });
 
+  for (final (way, back) in [
+    ('back', (WidgetTester tester) => tester.tap(find.byTooltip('رجوع'))),
+    ('Android back', (WidgetTester tester) => tester.binding.handlePopRoute()),
+  ]) {
+    testWidgets('a code read while $way closes the scanner leaves the sheet', (
+      tester,
+    ) async {
+      await open(tester);
+      final onDetect = scanner(tester).onDetect!;
+
+      await back(tester);
+      await tester.pump();
+      onDetect(
+        const BarcodeCapture(barcodes: [Barcode(rawValue: '6221234567890')]),
+      );
+      await tester.pumpAndSettle();
+
+      expect((returned, result), (true, null));
+      expect(find.text('scan'), findsOneWidget);
+    });
+  }
+
   testWidgets('the first code read comes back trimmed, once', (tester) async {
     await open(tester);
     final onDetect = scanner(tester).onDetect!;
