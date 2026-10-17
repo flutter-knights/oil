@@ -2,7 +2,7 @@
 
 **Date:** 2026-10-17
 **Status:** Draft for review (open questions settled with the recommended answer, per the workflow brief; each "my
-call" awaits the user's review)
+call" awaits the user's review). Builder-checked against the code on 2026-10-17: see "Builder check" at the end.
 **Issue:** #28 · branch `28-barcode-scan-into-a-sale-line-and-onto-a-new-product-03b-05` · PR → `main`
 **Source design:** none. No frame draws a barcode field, a scan button or a scanner (flagged)
 **Builds on:** `2026-10-04-data-layer-and-products-design.md` (D3, D4, D7), `2026-10-08-sales-and-expenses-design.md`
@@ -58,11 +58,14 @@ native CameraX and ML Kit versions, and a minor bump of those must be a delibera
 upgrade`. 7.4.2 is the newest release, resolves with no locked version changed, and fits the app's Android setup
 (Packages).
 
-### D2 — The camera permission comes with the plugin
+### D2 — The camera permission is in the app's manifest
 
-The brief puts the permission in the manifest. `mobile_scanner`'s own manifest already declares `CAMERA` and
-`<uses-feature android:name="android.hardware.camera" android:required="false"/>`, and Android merges them into the
-app's manifest. The app's `AndroidManifest.xml` therefore does not change.
+As the brief decided, the app's `AndroidManifest.xml` declares `<uses-permission android:name="android.permission.CAMERA" />`,
+before `<application>`. `mobile_scanner`'s own manifest declares the same permission and `<uses-feature
+android:name="android.hardware.camera" android:required="false"/>`, and Android merges both. The merged manifest is
+the same either way. The app's line keeps the permission visible where the app declares its other platform needs
+(the `tel` `<queries>`), and it does not depend on the plugin's manifest. No `<uses-feature>` is added: the plugin's
+`required="false"` already keeps the app installable on a phone without a camera.
 
 At runtime, `start()` reads the authorization and asks for it when it is missing. A refusal surfaces as
 `MobileScannerErrorCode.permissionDenied` through `MobileScanner.errorBuilder`.
@@ -129,11 +132,15 @@ Navigator orders pages around pageless routes. The rule against `Navigator.push(
 
 **Detection.** ML Kit reports the same code on frame after frame, and a second `pop` would close 05 or the 03b sheet
 underneath. `_detected` therefore returns at once once `_done` is set. Otherwise it takes the first barcode whose
-`rawValue?.trim()` is not empty, sets `_done`, and pops it. A blank value keeps scanning.
+`rawValue?.trim()` is not empty, sets `_done`, and pops it. A blank or null value keeps scanning, and so does a
+capture with no barcodes.
 
 **Formats (my call).** Lubricant cans often carry an anti-counterfeit QR code next to their EAN. With every format
-enabled, the QR's URL can win and be saved as the barcode. So `_linear` is the 1D formats ML Kit reads on Android:
-`ean13, ean8, upcA, upcE, code128, code39, code93, codabar, itf`.
+enabled, the QR's URL can win and be saved as the barcode. So `_linear` is the 1D formats ML Kit reads on Android, in
+this order: `ean13, ean8, upcA, upcE, code128, code39, code93, codabar, itf14`. It is `itf14`, not `itf`: 7.4.2 marks
+`BarcodeFormat.itf` `@Deprecated('Use BarcodeFormats.itf14 instead.')`, so naming it would fail `flutter analyze`.
+Both are raw value 128, which the Android side maps to ML Kit's `FORMAT_ITF` (`BarcodeFormats.kt`), so every ITF code
+is still read.
 
 **Lifecycle (my call).** The torch needs a controller. Passing one turns off `MobileScanner`'s own lifecycle handling,
 and the app adds none: CameraX binds to the activity (`bindToLifecycle(activity as LifecycleOwner)`), so the camera stops
@@ -182,6 +189,10 @@ The field is `CustomTextInput`, never `CustomNumericInput`, which would group a 
 **Keyboard (my call):** `keyboardType: TextInputType.number`, because hand-typed codes are the digits under an EAN. A
 code with letters reaches the field from the camera, a USB scanner or a paste; no formatter strips letters.
 
+**No content check (my call):** any non-blank text, trimmed, is a barcode. There is no length, digit or check-digit
+rule. The camera only returns codes ML Kit decoded, and a hand-typed slip shows up as 05's duplicate error or as
+03b's «مفيش منتج بالباركود ده». Codes compare exactly, so `abc` and `ABC` are two barcodes.
+
 **Placement (my call):** «الباركود» (`isOptional: true`) sits in card 1 right after «اسم المنتج», above the brand
 row. Both are optional, full-width identity fields.
 
@@ -209,10 +220,16 @@ Undrawn, flagged.
   - **Why a field error (my call).** It is persistent and spoken with the field. It needs no status, so the same miss
     twice needs nothing to fire again: the message is still there. It clears the way «مطلوب» does, on the next pick,
     scan or submit.
-- **The View.** `_scanBarcode()` awaits `widget.scan(context)` and calls `barcodeScanned` unless the result is null or
-  the view is unmounted. A third `BlocListener` (`previous.product != current.product`), `_writeProduct`, writes the
-  picked product's `sizedTitle` into `_product` when it is not null and the text differs, as `_writePrice` writes the
-  price. `_productEdited` then sees the title and clears nothing.
+- **The View.** `_scanBarcode()` first unfocuses (`FocusScope.of(context).unfocus()`), then awaits
+  `widget.scan(context)` and calls `barcodeScanned` unless the result is null or the view is unmounted. A third
+  `BlocListener` (`previous.product != current.product`), `_writeProduct`, writes the picked product's `sizedTitle`
+  into `_product` when it is not null and the text differs, as `_writePrice` writes the price. `_productEdited` then
+  sees the title and clears nothing.
+- **Why unfocus first (my call).** The scan button sits in the field's tap region, so tapping it leaves a typing
+  user's field focused, and the dialog hands focus back when it pops. `RawAutocomplete` re-runs its options on every
+  text change while focused (`_canShowOptionsView`), so `_writeProduct`'s title would reopen the list with the picked
+  product as its one option. Unfocusing first also drops the keyboard before the camera fills the screen. A tap on
+  an option needs nothing: `RawAutocomplete` hides its list itself.
 
 ### D8 — 03b: a typed barcode lists the product, and Enter picks it (the code changes the brief)
 
@@ -260,7 +277,8 @@ followed by Enter. Every test uses the fake `scan` or the mocked channel (Testin
 - **`lib/core/widgets/app_autocomplete_field.dart`** — `onSubmitted` (D8).
 - **`lib/core/presentation/utils/barcode_scanning.dart`** (new) — `BarcodeScan`, `scanBarcode`, `_BarcodeScanner`,
   `_linear` (D3, D4).
-- **`AndroidManifest.xml`** — unchanged (D2).
+- **`android/app/src/main/AndroidManifest.xml`** — `<uses-permission android:name="android.permission.CAMERA" />`
+  before `<application>` (D2).
 
 ### Kit changes
 
@@ -324,7 +342,7 @@ New keys: the Arabic template with descriptions, then English. There are no coun
 
 | File | Change |
 |---|---|
-| `CLAUDE.md` | Built: products carry an optional, unique barcode; 05 records it by camera or typing; 03b picks by scan, a typed barcode or Enter; `core/presentation/utils/barcode_scanning.dart` (`scanBarcode`) joins the list beside `url_launching.dart` ("These three" → four); `mobile_scanner` 7.4.2, the one exact pin, whose own manifest brings `CAMERA`; tests mock its channel `dev.steenbakker.mobile_scanner/scanner/method` and pass a fake `scan` to `NewProductView` and `showSaleLineSheet`. Not built: scanning anywhere else; a barcode on an existing product. The issue list gains #28 |
+| `CLAUDE.md` | Built: products carry an optional, unique barcode; 05 records it by camera or typing; 03b picks by scan, a typed barcode or Enter; `core/presentation/utils/barcode_scanning.dart` (`scanBarcode`) joins the list beside `url_launching.dart` ("These three" → four); `mobile_scanner` 7.4.2, the one exact pin; the manifest declares `CAMERA`, as the plugin's does; tests mock its channel `dev.steenbakker.mobile_scanner/scanner/method` and pass a fake `scan` to `NewProductView` and `showSaleLineSheet`. Not built: scanning anywhere else; a barcode on an existing product. The issue list gains #28 |
 | `architecture.md` | DI: a platform surface a view opens is a constructor argument defaulting to the real function (`NewProductView.scan`, `showSaleLineSheet(scan:)`), as `BackupLocalDataSource` takes `directory`; tests pass a fake |
 | `routing-and-navigation.md` | The barcode scanner is a full-screen dialog `scanBarcode` opens on the root navigator, not a GoRoute. It returns a value to the field that opened it, from a page (05) or a sheet (03b), as a sheet launcher does |
 | `localization.md` | A barcode is text: ASCII digits through `DigitsInputFormatter.asciiDigits`, laid out left-to-right, never grouped, compared exactly and never folded with `SearchText` |
@@ -336,26 +354,34 @@ Test paths mirror `lib/`. `test/support/products.dart`'s `sampleProduct` and `sa
 (default null), so existing calls are untouched.
 
 The scanner test mocks the plugin's method channel and gives its two event channels (`…/scanner/event`,
-`…/scanner/deviceOrientation`) a silent `MockStreamHandler`. It answers `stop` (the debug-mode restart), `state` and
-`request`, and the camera never starts. Every feature test passes a fake `scan`.
+`…/scanner/deviceOrientation`) a silent `MockStreamHandler`. The method handler answers every call: `state` and
+`request` from the test, `start` by throwing `MOBILE_SCANNER_NO_CAMERA_ERROR`, and anything else (`stop`, the
+debug-mode restart; `updateScanWindow` and `stop` again from the controller's dispose) with null. The handlers are
+installed in `setUp` and never removed, because the dispose calls run unawaited after the test body. Every test
+therefore ends with the controller in an error state: a test left with the camera starting would spin forever and
+hang `pumpAndSettle`. The scanner opens from a sheet inside a `GoRouter` app, as the real app is, so Android's back
+goes through go_router (my call). Every feature test passes a fake `scan`.
 
 | Test | Asserts |
 |---|---|
-| `test/core/presentation/utils/barcode_scanning_test.dart` (new) | Opened from inside a `showAppBottomSheet`. `state` → 2 and `request` → false: «مفيش إذن للكاميرا» and its body; «اكتبه بإيدك» returns null and the sheet is still there; the back tooltip returns null; no torch button. Two `onDetect` calls (`tester.widget<MobileScanner>(…).onDetect!`) return the first value trimmed, once, and the sheet stays. A blank `rawValue` keeps it open. `state` → 1 and `start` throwing `MOBILE_SCANNER_NO_CAMERA_ERROR`: «الكاميرا مش شغالة», no body. The controller's `formats` are `_linear`, without `qrCode`. ar and en; `expectMeetsGuidelines` |
-| `test/core/widgets/app_autocomplete_field_test.dart` (extended) | Done hands the typed text to `onSubmitted`, picks nothing and keeps the text; without `onSubmitted`, Done still keeps the text |
+| `test/core/presentation/utils/barcode_scanning_test.dart` (new) | Opened from inside a `showAppBottomSheet` in a `GoRouter` app. `state` → 2 and `request` → false: «مفيش إذن للكاميرا» and its body, and `start` never called; «اكتبه بإيدك» returns null and the sheet is still there; no torch button. The back tooltip, and Android's back (`handlePopRoute`), each return null and leave the sheet. Two `onDetect` calls (`tester.widget<MobileScanner>(…).onDetect!`) return the first value trimmed, once, and the sheet stays. Blank, null and empty captures keep it open. `state` → 1 and `start` throwing: «الكاميرا مش شغالة», no body. The torch shows «شغّل الفلاش» for `off` and «اقفل الفلاش» for `on`, set on the controller's value. The controller's `formats` are exactly `_linear`. ar and en; `expectMeetsGuidelines` |
+| `test/core/widgets/app_autocomplete_field_test.dart` (extended) | Done hands the typed text to `onSubmitted`, picks nothing, keeps the text and closes the list. Without `onSubmitted`, the existing "Done keeps what was typed" test still holds |
 | `test/core/presentation/utils/enum_localization_test.dart` (extended) | The two `FieldError`s in ar and en |
 | `test/app/theme/app_icons_test.dart` (extended) | The four codepoints |
 | `test/core/database/app_database_test.dart` (extended) | Two products without a barcode both insert; a second product with an existing barcode is rejected |
+| `test/features/backup/data/backup_local_data_source_test.dart` (seed extended) | `_seed`'s product carries a barcode, so the existing restore test proves a copy's barcodes come back, and that restoring over a phone holding the same barcode raises no UNIQUE conflict (every table is emptied before any insert) |
 | `test/features/products/data/products_local_data_source_test.dart` (extended) | A draft's barcode reads back from `getAll` and `watchAll`; without one it reads back null |
 | `test/features/products/view_model/new_product_cubit_test.dart` (extended) | A padded barcode saves trimmed; blank saves null; an active or a stopped product's barcode → `barcodeTaken` on submit, nothing saved, the other fields still validated; editing the field clears it; with `getAll` a `Left`, the draft goes to the repository |
-| `test/features/products/view/new_product_view_test.dart` (updated) | `pump` builds `NewProductView(scan: …)`. «الباركود» is after «اسم المنتج», LTR, «اختياري»; the «امسح الباركود» button fills it from the fake and the save carries it; a null result keeps typed text; «الباركود ده على منتج تاني» shows after a save; 320 wide at 1.3× and 2× without overflow; `expectMeetsGuidelines` |
-| `test/features/sales/view_model/sale_line_cubit_test.dart` (extended) | `barcodeScanned` picks the product with its first unit and list price and clears a product error; an unknown code → `unknownBarcode`, product null; the same miss twice keeps the error; `searchSubmitted` picks on an exact code and changes nothing for a name or a prefix |
-| `test/features/sales/view/widgets/sale_line_sheet_test.dart` (extended) | `open` passes `scan:`. Scan shows while empty and ✕ once picked, and editing starts with ✕. The fake's code picks the product, writes `sizedTitle` and shows «متاح: …». An unknown code shows «مفيش منتج بالباركود ده» and the field stays empty, still shown after a second scan. Typing the exact code lists the product and a prefix lists none; Done on the exact code picks it. ar and en; `expectMeetsGuidelines` |
+| `test/features/products/view/new_product_view_test.dart` (updated) | `pump` builds `NewProductView(scan: …)`. «الباركود» is between «اسم المنتج» and «الماركة», LTR, the number pad, «اختياري»; the «امسح الباركود» button fills it from the fake, caret at the end, and the save carries it; a null result keeps typed text; typed «٦٢٢١٢٣٤٥٦٧٨٩٠» reads «6221234567890»; «الباركود ده على منتج تاني» shows after a save and nothing is saved; the existing 320-wide, 1.3× test still holds; ar and en; `expectMeetsGuidelines` |
+| `test/features/sales/view_model/sale_line_cubit_test.dart` (extended) | `barcodeScanned` picks the product with its first unit and list price and clears a product error; an unknown code → `unknownBarcode`, product null, and it stays on a second miss; a pick from the list after a miss clears it; `searchSubmitted` picks on an exact, padded code and changes nothing for a name or a prefix |
+| `test/features/sales/view/widgets/sale_line_sheet_test.dart` (extended) | `open` passes `scan:`. Scan shows while empty and ✕ once picked, and editing starts with ✕. The fake's code picks the product, writes `sizedTitle`, shows «متاح: …» and adds the line. A scan after typing a query writes the title and leaves no option list open. An unknown code shows «مفيش منتج بالباركود ده» and the field stays empty, still shown after a second scan. Typing the exact code lists the product and a prefix lists none; Done on the exact code picks it, and Done on a name keeps the text and picks nothing. ar and en; `expectMeetsGuidelines` |
 
 Before the PR: `flutter analyze`, `flutter test`, a whole-branch review in `docs/review/`, and the issue's phone run, after
 clearing the app's data:
 - scan a real can on 05 and save it, then try the same can on a second product;
-- scan it on 03b and save the sale;
+- scan it on 03b and save the sale; then type a query on 03b, tap scan, scan the can, and check that no options list
+  opens over the pick (the tests prove D7's unfocus only with a fake scan, not with focus coming back from a real
+  dialog);
 - deny the camera, then choose "don't ask again", and type the barcode on both screens;
 - check that a can's QR code is ignored and the torch works;
 - background the app with the scanner open, then come back.
@@ -396,14 +422,19 @@ The five inputs most likely to bite a user:
     unavailable states with «اكتبه بإيدك».
   - The duplicate error.
   - Enter picking an exact barcode (D8).
-- **Flagged to the user:**
-  - The exact pin (D1).
-  - The scanner as a dialog, not a route (D4).
-  - The constructor seam (D3).
-  - Old Drive copies.
-  - The #26 merge.
-  - A scanned barcode dropped by «تفعيل المنتج».
-  - D8 overriding "no extra path".
+- **Flagged to the user** (each settled with the recommended option, as pre-approved):
+  - Flagged for the user: should Enter in 03b's picker pick the product whose barcode was typed exactly, at the cost of
+    `AppAutocompleteField.onSubmitted`, a kit change the issue never asked for, against the brief's "no extra path"?
+    Chose to build it (D8), because the kit's list closes on Done, so a USB or Bluetooth scanner that sends Enter would
+    lose the product before anyone could tap it.
+  - Flagged for the user: should a Drive copy made before this build still restore, with its products given no
+    barcode? Chose no: restore's column check refuses it with «الملف ده مش نسخة سليمة», because the schema stays at
+    version 1 until the first release, this same build already makes the phone clear its data once, and #26's
+    `used_oil` column does the same. Accepting it would mean a column-aware restore.
+  - Noted, no answer needed: the exact pin is the repo's first (D1, the issue asks for it); the scanner is a dialog,
+    which the brief allows ("route or modal", D4); the seam is a constructor argument, which the brief left to the
+    builder (D3); the #26 merge; a barcode scanned before «تفعيل المنتج» is dropped, since adding a barcode to an
+    existing product is Out.
 
 ## Packages
 
@@ -422,6 +453,11 @@ Probed 2026-10-17 in this worktree. `flutter pub add mobile_scanner:7.4.2` was r
     `com.google.mlkit:barcode-scanning:17.3.0`. The unbundled Play-services model needs
     `dev.steenbakker.mobile_scanner.useUnbundled=true`, which is not set.
   - Its manifest declares `CAMERA` and `android.hardware.camera` `required="false"`.
+  - Deprecated in 7.4.2: `BarcodeFormat.itf` (use `itf14`), `BarcodeFormat.codebar`, `Barcode.rawBytes` and
+    `calculateBoxFitRatio`. Only `itf` was in the design, and D4 now names `itf14`.
+  - `MobileScanner.useAppLifecycleState` applies only without a controller, as D4's lifecycle note assumes.
+  - The controller's `dispose()` calls the channel's `updateScanWindow` and `stop`; `toggleTorch()` returns at once
+    unless the camera is running.
 - **Permission.** `_requestCameraPermission` reads `state` and, unless it is 1 (authorized), calls `request`. `false`
   throws `MobileScannerException(permissionDenied)`, which `MobileScanner` hands to `errorBuilder`.
   `MOBILE_SCANNER_NO_CAMERA_ERROR` maps to `unsupported`.
@@ -447,3 +483,47 @@ Probed 2026-10-17 in this worktree. `flutter pub add mobile_scanner:7.4.2` was r
   under an Arabic hardware layout.
 - The merged manifest's `CAMERA`, from a debug build.
 - The APK's size.
+
+## Builder check
+
+A fresh reader checked this design against the code on 2026-10-17. These are the questions a builder would have to
+guess at, with where the answer comes from.
+
+**Answered by the issue, the brief or the code**
+
+- *Is a duplicate refused as soon as it is typed or scanned, or on save?* On save, as a field error under «الباركود»,
+  as the brief decided and as 05's other errors behave (D5).
+- *Does a stopped product's barcode block a new one?* Yes. The brief decided on one unique column, and `UNIQUE`
+  ignores `stopped_at` (D5).
+- *Should a scan on 05 that hits a stopped product offer to reactivate it or move the barcode?* No. Adding a barcode
+  to an existing product is Out in the issue.
+- *Does a scan or Enter on 03b add the line to the invoice?* No. It picks the product, as the brief says, and
+  «إضافة للفاتورة» still adds it (D7, D8).
+- *Which products can 03b find by barcode?* The sheet's own products. `NewSaleCubit.start()` keeps only active ones
+  (`if (!product.isStopped)`) (D7).
+- *A route or a modal?* The brief allows either ("one full-screen route or modal"), and the design picks the dialog
+  (D4).
+- *Exact pin or caret?* Exact, because the issue says "pinned to an exact version" (D1).
+- *Where does the camera permission go?* In the app's manifest, as the brief decided, beside the plugin's own (D2).
+- *Do the export, the invoice or 04's tiles show the barcode?* No (Out).
+- *Does restore need a change?* No. `BackupLocalDataSource` compares `pragma_table_info` names in `cid` order and
+  restores with `INSERT … SELECT *`, so the new column is checked and copied with no code change (D5).
+- *What is the seam's precedent?* `BackupLocalDataSource({required db, this.directory = getTemporaryDirectory})` and
+  `BackupRemoteDataSource({…, this.httpClient = http.Client.new})`, both verified in `lib/features/backup/data/` (D3).
+- *How do tests avoid the camera?* Feature tests pass a fake `scan`. The scanner test mocks the plugin's method and
+  event channels (Testing).
+
+**Settled by the builder (my call)**
+
+- `itf14`, not the deprecated `itf` (D4).
+- 03b unfocuses before scanning, so the options list does not reopen over the pick (D7).
+- No length or check-digit rule on a barcode, and exact, case-sensitive matching after a trim (D6).
+- Null and empty captures keep scanning, like blank ones (D4).
+- The scanner test's channel handling, and its router app (Testing).
+- 05's layout test stays at 320 wide and 1.3× text, as today. The 2× case is dropped: it would test 05's existing
+  three-across row, not this feature.
+
+**Only the user could answer** (settled with the recommended option; see Risks → Flagged to the user)
+
+- Enter picking an exact barcode through `AppAutocompleteField.onSubmitted` (D8).
+- Drive copies made before this build failing restore.
