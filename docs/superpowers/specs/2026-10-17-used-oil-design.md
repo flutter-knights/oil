@@ -269,26 +269,28 @@ No rule file changes: nothing crosses a new feature line, the kit is untouched, 
 
 ## Testing
 
-Test paths mirror `lib/`. `test/support/products.dart` gains `sampleUsedOil({int id = 9, DateTime? stoppedAt})` and
-`usedOilDraft()`: «زيت مستعمل», brand and grade '', 20 L, `SaleMode.whole`, cost 0, list price 300, stock 0 and 0,
-threshold 0, `usedOil: true`.
+Test paths mirror `lib/`. `test/support/products.dart` gains `sampleUsedOil({int id = 9, int sealedQty = 0, int
+minSealed = 0, DateTime? stoppedAt})` and `usedOilDraft()`: «زيت مستعمل», brand and grade '', 20 L, `SaleMode.whole`,
+cost 0, list price 300, loose 0, `usedOil: true`, with stock and threshold 0 unless given. The `isRunningLow` cases pass
+`minSealed: 3`, because at 0 they would pass without the `!usedOil` guard.
 
 | Test | Asserts |
 |---|---|
 | `test/features/products/data/products_local_data_source_test.dart` | `usedOilDraft()` reads back as used oil with cost 0, stock 0, threshold 0, empty brand and grade and no litre price; an ordinary draft reads `usedOil` false |
-| `test/features/products/model/product_test.dart` | `isRunningLow` is false for used oil at `minSealed: 3` with 0 stock, and with a negative stock; `runningLow` drops it |
+| `test/features/products/model/product_test.dart` | `isRunningLow` is false for used oil at `minSealed: 3` with 0 stock, and with `sealedQty: -1`; `runningLow` drops it |
 | `test/features/products/view_model/new_product_cubit_test.dart` | `offersUsedOil` is true for no products and for ordinary ones, false when a used oil exists, active or stopped, and false when `getAll()` fails. Switched on: an empty submit flags exactly name, size and price. A valid submit saves `usedOilDraft()`'s values with cost 0, stock 0 and threshold 0, although the default threshold 5 was seeded and brand, cost and sealed were typed first, and with `SaleMode.whole` after «لتر بس» was picked. The match banner clears when the switch goes on and returns when it goes off. Switching drops the errors of hidden fields and keeps the name's. Brands and the stopped match skip a used oil |
-| `test/features/products/view/new_product_view_test.dart` | No switch when a used oil exists. Otherwise «زيت مستعمل» with its hint. On: only «اسم المنتج» (required), «الحجم» and «سعر الجركن», with brand, grade, sale mode, cost and stock fields gone; typing them and saving calls `add` with the used-oil draft and closes the screen. Off again restores the ordinary fields with their text. 320 wide and 1.3× text with the switch on, ar and en, `expectMeetsGuidelines` |
+| `test/features/products/view/new_product_view_test.dart` | No switch when a used oil exists. Otherwise «زيت مستعمل» with its hint. On: only «اسم المنتج» (required), «الحجم» and «سعر الجركن», with brand, grade, sale mode, cost and stock fields gone; typing them and saving calls `add` with the used-oil draft and closes the screen. Off again restores the ordinary fields with their text. Holds at 320 wide and 1.3× text with the switch on, ar and en |
 | `test/features/products/view/widgets/product_text_test.dart` | Used oil's `identity` is «20 لتر · من غير مخزون» (en «20 L · no stock»); `title` and `sizedTitle` are its name |
 | `test/features/products/view/widgets/product_tile_test.dart` | Used oil shows its name, «جركن بس», «20 لتر · من غير مخزون» and «جركن 300», and no stock line |
 | `test/features/sales/model/stock_test.dart` | `shortageFor` returns null for a used-oil line, alone or after earlier used-oil lines |
 | `test/features/sales/data/sales_local_data_source_test.dart` | One sale with a used-oil line and an ordinary line: used oil's `sealed_qty` and `loose_ml` stay 0 and its `cost_snapshot` is 0; the ordinary line still takes its stock |
 | `test/features/sales/view_model/new_sale_cubit_test.dart` | Adding a used-oil line goes straight to `lines`, with no `confirmShortage` |
 | `test/features/sales/view/widgets/sale_line_sheet_test.dart` | Picking used oil shows no «متاح» helper and comes in at 300; an agreed 350 is added as the line's price |
-| `test/features/export/view_model/export_cubit_test.dart` | Stock leaves out used oil; shortages leave it out |
+| `test/features/export/view_model/export_cubit_test.dart` | Stock leaves out used oil; shortages leave out a used oil at `minSealed: 3` |
 | `test/features/export/data/export_local_data_source_test.dart` | Profit through the real snapshot path. `usedOilDraft()` is added, and a sale is saved through `SalesLocalDataSource(db: db).add(SaleDraft(...))` with one used-oil line: 2 × agreed 350 over a list price of 300. `getSales` for the current month (`add` dates it now) gives that sale cost 0, total 700 and profit 700, and `ProfitsExport(month:, sales:, expenses: const [])` gives `salesProfit` 700 and its day 700 |
 
-Before the PR: `flutter analyze`, `flutter test`, `dart format`, and the regenerated `app_database.g.dart` committed.
+Before the PR: `flutter analyze`, `flutter test`, `dart format`, and the regenerated `app_database.g.dart` and
+`flutter gen-l10n` output under `lib/l10n/gen/` committed.
 Then, on an Android phone with its app data cleared: make used oil on 05 and see the switch go; sell 2 at an agreed
 price; check 04's row, home, the invoice («زيت مستعمل — 20 لتر», «2 جركن»), and «المخزون», «النواقص» and «الأرباح». Do
 this in both languages.
