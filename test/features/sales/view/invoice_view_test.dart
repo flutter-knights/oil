@@ -7,6 +7,7 @@ import 'package:oil/app/theme/app_icons.dart';
 import 'package:oil/app/theme/color_scheme.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/error/failures.dart';
+import 'package:oil/core/utils/money.dart';
 import 'package:oil/core/widgets/form_footer.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/sales/view/invoice/invoice_pdf.dart';
@@ -40,8 +41,24 @@ class _FakeInvoiceCubit extends Cubit<InvoiceState> implements InvoiceCubit {
 }
 
 const _channel = MethodChannel('net.nfet.printing');
+const _launcher = MethodChannel('plugins.flutter.io/url_launcher');
 const _genericError = 'حصلت مشكلة، حاول تاني';
 final _loaded = InvoiceLoaded(invoice: sampleInvoice());
+const _whatsapp = 'واتساب';
+final _withPhone = InvoiceLoaded(
+  invoice: sampleInvoice(customerPhone: '01012345678'),
+);
+
+String _debtMessage(String shop) =>
+    '\u2068$shop\u2069\n'
+    'فاتورة 1065\n'
+    'الإجمالي: 3,090 ج.م\n'
+    'المدفوع: 1,000 ج.م\n'
+    'الباقي آجل: 2,090 ج.م\n'
+    'شكرًا لتعاملك معانا';
+
+Uri _chat(MethodCall launch) =>
+    Uri.parse((launch.arguments as Map)['url'] as String);
 
 Future<Object?> _fromPlatform(
   String method,
@@ -80,6 +97,7 @@ Future<Uint8List> _invoicePdf({required ShopSettings? shop}) => buildInvoicePdf(
 
 void main() {
   late List<MethodCall> calls;
+  late List<MethodCall> launches;
   late bool shareFails;
   late FakeSettingsCubit settings;
 
@@ -90,9 +108,15 @@ void main() {
 
   setUp(() {
     calls = [];
+    launches = [];
     shareFails = false;
     settings = FakeSettingsCubit(SettingsLoaded(settings: sampleSettings()));
     addTearDown(settings.close);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_launcher, (call) async {
+          launches.add(call);
+          return true;
+        });
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_channel, (call) async {
           calls.add(call);
@@ -178,6 +202,7 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.byType(PdfPreview), findsNothing);
     expect(find.byType(FormFooter), findsNothing);
+    expect(find.byTooltip(_whatsapp), findsNothing);
   });
 
   testWidgets('an error shows the localized message and retries the invoice', (
@@ -189,6 +214,7 @@ void main() {
     expect(find.text('فاتورة 1065'), findsOneWidget);
     expect(find.text('حصلت مشكلة في بيانات المحل، حاول تاني'), findsOneWidget);
     expect(find.byType(FormFooter), findsNothing);
+    expect(find.byTooltip(_whatsapp), findsNothing);
 
     await tester.tap(find.text('حاول تاني'));
     expect(cubit.loads, [1065]);
@@ -215,6 +241,7 @@ void main() {
       expect(String.fromCharCodes(rastered().single.take(5)), '%PDF-');
       expect(find.text('طباعة'), findsOneWidget);
       expect(find.text('مشاركة'), findsOneWidget);
+      expect(find.byTooltip(_whatsapp), findsNothing);
     },
   );
 
@@ -374,6 +401,83 @@ void main() {
     await _dismissSnackBar(tester);
   });
 
+  testWidgets(
+    'a آجل invoice whose customer has a phone sends its figures on WhatsApp',
+    (tester) async {
+      await pump(tester, cubitWith(_withPhone));
+      await _raster(tester);
+
+      await tester.tap(find.byTooltip(_whatsapp));
+      await tester.pump();
+
+      final chat = _chat(launches.single);
+      expect((chat.host, chat.path), ('wa.me', '/201012345678'));
+      expect(chat.queryParameters['text'], _debtMessage('زيوت التحرير'));
+    },
+  );
+
+  testWidgets('a cash invoice with a phone sends its total alone', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      cubitWith(
+        InvoiceLoaded(
+          invoice: sampleInvoice(
+            isDebt: false,
+            plate: null,
+            paid: Money.zero,
+            customerPhone: '01012345678',
+          ),
+        ),
+      ),
+    );
+    await _raster(tester);
+
+    await tester.tap(find.byTooltip(_whatsapp));
+    await tester.pump();
+
+    expect(
+      _chat(launches.single).queryParameters['text'],
+      '\u2068زيوت التحرير\u2069\n'
+      'فاتورة 1065\n'
+      'الإجمالي: 3,090 ج.م\n'
+      'شكرًا لتعاملك معانا',
+    );
+  });
+
+  testWidgets(
+    'in English the button reads «WhatsApp» and the message stays Arabic',
+    (tester) async {
+      await pump(tester, cubitWith(_withPhone), locale: AppLocales.english);
+      await _raster(tester);
+
+      await tester.tap(find.byTooltip('WhatsApp'));
+      await tester.pump();
+
+      expect(
+        _chat(launches.single).queryParameters['text'],
+        _debtMessage('زيوت التحرير'),
+      );
+    },
+  );
+
+  testWidgets('an invoice opened while settings load sends the app title', (
+    tester,
+  ) async {
+    settings.push(const SettingsLoading());
+    await pump(tester, cubitWith(_withPhone));
+    await _raster(tester);
+
+    await tester.tap(find.byTooltip(_whatsapp));
+    await tester.pump();
+
+    expect(
+      _chat(launches.single).queryParameters['text'],
+      _debtMessage('محل الجنزوري للزيوت'),
+    );
+  });
+
   for (final locale in testLocales) {
     testWidgets('holds at 320 wide and 1.3x text, ${locale.languageCode}', (
       tester,
@@ -382,11 +486,13 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
-      await pump(tester, cubitWith(_loaded), locale: locale, textScale: 1.3);
+      await pump(tester, cubitWith(_withPhone), locale: locale, textScale: 1.3);
       await _raster(tester);
 
       expect(find.byType(FormFooter), findsOneWidget);
       expect(tester.takeException(), isNull);
+      expect(find.byIcon(AppIcons.message), findsOneWidget);
+      await expectMeetsGuidelines(tester);
     });
   }
 }
