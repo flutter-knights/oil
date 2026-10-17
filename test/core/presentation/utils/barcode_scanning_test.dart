@@ -90,6 +90,11 @@ void main() {
 
   for (final locale in testLocales) {
     final arabic = locale.languageCode == 'ar';
+    final deniedBody = find.text(
+      arabic
+          ? 'اسمح للبرنامج يستخدم الكاميرا من إعدادات الموبايل، أو اكتب الباركود بإيدك'
+          : "Allow the app to use the camera in the phone's settings, or type the barcode",
+    );
 
     testWidgets('a refused camera says why and hands back to typing, '
         '${locale.languageCode}', (tester) async {
@@ -113,14 +118,7 @@ void main() {
         find.text(arabic ? 'مفيش إذن للكاميرا' : 'No camera access'),
         findsOneWidget,
       );
-      expect(
-        find.text(
-          arabic
-              ? 'اسمح للبرنامج يستخدم الكاميرا من إعدادات الموبايل، أو اكتب الباركود بإيدك'
-              : "Allow the app to use the camera in the phone's settings, or type the barcode",
-        ),
-        findsOneWidget,
-      );
+      expect(deniedBody, findsOneWidget);
       expect(
         find.byTooltip(arabic ? 'شغّل الفلاش' : 'Turn on the flash'),
         findsNothing,
@@ -150,6 +148,7 @@ void main() {
           find.text(arabic ? 'مفيش إذن للكاميرا' : 'No camera access'),
           findsNothing,
         );
+        expect(deniedBody, findsNothing);
         expect(
           find.text(arabic ? 'اكتبه بإيدك' : 'Type it instead'),
           findsOneWidget,
