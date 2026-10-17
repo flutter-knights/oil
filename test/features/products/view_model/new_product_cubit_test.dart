@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/error/field_error.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/products/model/product.dart';
 import 'package:oil/features/products/model/product_draft.dart';
 import 'package:oil/features/products/model/sale_mode.dart';
 import 'package:oil/features/products/view_model/new_product_cubit.dart';
@@ -307,5 +308,114 @@ void main() {
         ),
       ),
     ).called(1);
+  });
+
+  group('used oil', () {
+    Future<void> startWith(List<Product> products) async {
+      when(() => repository.getAll()).thenAnswer((_) async => Right(products));
+      await cubit.start();
+    }
+
+    test('the switch is offered while no used oil exists', () async {
+      await cubit.start();
+      expect(cubit.state.offersUsedOil, isTrue);
+
+      await startWith(const []);
+      expect(cubit.state.offersUsedOil, isTrue);
+    });
+
+    test('a used oil, active or stopped, takes the switch away', () async {
+      await startWith([sampleProduct(), sampleUsedOil()]);
+      expect(cubit.state.offersUsedOil, isFalse);
+
+      await startWith([sampleUsedOil(stoppedAt: DateTime(2026, 9, 10))]);
+      expect(cubit.state.offersUsedOil, isFalse);
+    });
+
+    test('a failed load leaves the switch hidden', () async {
+      when(
+        () => repository.getAll(),
+      ).thenAnswer((_) async => const Left(DatabaseFailure('x')));
+
+      await cubit.start();
+
+      expect(cubit.state.offersUsedOil, isFalse);
+    });
+
+    test('brands leave out used oil', () async {
+      await startWith([sampleUsedOil(), sampleProduct(brand: 'Castrol')]);
+
+      expect(cubit.state.brands, ['Castrol']);
+    });
+
+    test(
+      'an empty used-oil submit flags only the name, the size and the price',
+      () async {
+        cubit.usedOilChanged(true);
+        await cubit.submit();
+
+        expect(cubit.state.errors, {
+          ProductField.name: FieldError.required,
+          ProductField.size: FieldError.required,
+          ProductField.wholePrice: FieldError.required,
+        });
+        verifyNever(() => repository.add(any()));
+      },
+    );
+
+    test(
+      'used oil saves by the container, with no cost, stock or threshold',
+      () async {
+        when(
+          () => repository.add(any()),
+        ).thenAnswer((_) async => const Right(1));
+        await cubit.start();
+        cubit.saleModeChanged(SaleMode.liter);
+        fill({
+          ProductField.brand: 'Mobil',
+          ProductField.cost: '820',
+          ProductField.sealed: '10',
+        });
+        cubit.usedOilChanged(true);
+        fill({
+          ProductField.name: 'زيت مستعمل',
+          ProductField.size: '20',
+          ProductField.wholePrice: '300',
+        });
+
+        expect(cubit.state.input[ProductField.minSealed], '5');
+        expect(await saved(), usedOilDraft());
+      },
+    );
+
+    test('the match waits while the switch is on', () async {
+      await cubit.start();
+      fill({
+        ProductField.brand: 'Mobil',
+        ProductField.grade: '5W-30',
+        ProductField.size: '4',
+      });
+      expect(cubit.state.match?.id, 7);
+
+      cubit.usedOilChanged(true);
+      expect(cubit.state.match, isNull);
+
+      cubit.usedOilChanged(false);
+      expect(cubit.state.match?.id, 7);
+    });
+
+    test(
+      'switching clears every error, so the optional name is clean again',
+      () async {
+        cubit.usedOilChanged(true);
+        await cubit.submit();
+        cubit.usedOilChanged(false);
+        expect(cubit.state.errors, isEmpty);
+
+        await cubit.submit();
+        cubit.usedOilChanged(true);
+        expect(cubit.state.errors, isEmpty);
+      },
+    );
   });
 }

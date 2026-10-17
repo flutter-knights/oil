@@ -47,8 +47,11 @@ class NewProductCubit extends Cubit<NewProductState> {
       emit(
         _withMatch(
           state.copyWith(
-            brands: {for (final product in products) product.brand}.toList()
-              ..sort(),
+            brands: {
+              for (final product in products)
+                if (!product.usedOil) product.brand,
+            }.toList()..sort(),
+            offersUsedOil: !products.any((product) => product.usedOil),
           ),
         ),
       );
@@ -79,6 +82,10 @@ class NewProductCubit extends Cubit<NewProductState> {
           ..remove(ProductField.loose),
       ),
     );
+  }
+
+  void usedOilChanged(bool usedOil) {
+    emit(_withMatch(state.copyWith(usedOil: usedOil, errors: const {})));
   }
 
   void dismissMatch() {
@@ -129,7 +136,7 @@ class NewProductCubit extends Cubit<NewProductState> {
     final brand = next.text(ProductField.brand);
     final grade = next.text(ProductField.grade);
     final sizeMl = next.sizeMl;
-    if (brand.isEmpty || grade.isEmpty || sizeMl == null) {
+    if (next.usedOil || brand.isEmpty || grade.isEmpty || sizeMl == null) {
       return next.copyWith(match: () => null);
     }
     final key = _key(brand, grade, sizeMl);
@@ -182,6 +189,25 @@ class NewProductCubit extends Cubit<NewProductState> {
       return (litres * 1000).round();
     }
 
+    if (state.usedOil) {
+      final name = word(ProductField.name);
+      final sizeMl = millilitres(ProductField.size, positive: true);
+      final wholePrice = whole(ProductField.wholePrice);
+      if (errors.isNotEmpty) return null;
+      return ProductDraft(
+        name: name,
+        brand: '',
+        grade: '',
+        sizeMl: sizeMl!,
+        saleMode: SaleMode.whole,
+        cost: Money.zero,
+        wholePrice: Money.pounds(wholePrice!),
+        sealedQty: 0,
+        looseMl: 0,
+        minSealed: 0,
+        usedOil: true,
+      );
+    }
     final brand = word(ProductField.brand);
     final grade = word(ProductField.grade);
     final sizeMl = millilitres(ProductField.size, positive: true);

@@ -28,6 +28,8 @@ final class NewProductState extends Equatable {
   final Product? match;
   final NewProductStatus status;
   final Failure? failure;
+  final bool usedOil;
+  final bool offersUsedOil;
 
   const NewProductState({
     this.input = const {},
@@ -37,6 +39,8 @@ final class NewProductState extends Equatable {
     this.match,
     this.status = NewProductStatus.editing,
     this.failure,
+    this.usedOil = false,
+    this.offersUsedOil = false,
   });
 
   String text(ProductField field) => (input[field] ?? '').trim();
@@ -46,11 +50,19 @@ final class NewProductState extends Equatable {
     return litres == null || litres <= 0 ? null : (litres * 1000).round();
   }
 
-  bool shows(ProductField field) => switch (field) {
-    ProductField.wholePrice => saleMode != SaleMode.liter,
-    ProductField.literPrice || ProductField.loose => saleMode != SaleMode.whole,
-    _ => true,
-  };
+  bool shows(ProductField field) => usedOil
+      ? switch (field) {
+          ProductField.name ||
+          ProductField.size ||
+          ProductField.wholePrice => true,
+          _ => false,
+        }
+      : switch (field) {
+          ProductField.wholePrice => saleMode != SaleMode.liter,
+          ProductField.literPrice ||
+          ProductField.loose => saleMode != SaleMode.whole,
+          _ => true,
+        };
 
   bool get isBusy => switch (status) {
     NewProductStatus.inProgress ||
@@ -67,6 +79,8 @@ final class NewProductState extends Equatable {
     Product? Function()? match,
     NewProductStatus? status,
     Failure? Function()? failure,
+    bool? usedOil,
+    bool? offersUsedOil,
   }) {
     return NewProductState(
       input: input ?? this.input,
@@ -76,6 +90,8 @@ final class NewProductState extends Equatable {
       match: match == null ? this.match : match(),
       status: status ?? this.status,
       failure: failure == null ? this.failure : failure(),
+      usedOil: usedOil ?? this.usedOil,
+      offersUsedOil: offersUsedOil ?? this.offersUsedOil,
     );
   }
 
@@ -88,5 +104,7 @@ final class NewProductState extends Equatable {
     match,
     status,
     failure,
+    usedOil,
+    offersUsedOil,
   ];
 }
