@@ -172,10 +172,15 @@ void main() {
     when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
     await pump(tester);
     expect(find.text('من غير مخزون ولا تكلفة، وسعره كله ربح'), findsOneWidget);
+    expect(find.text('اختياري'), findsOneWidget);
+    expect(find.text('تلقائي من الماركة واللزوجة والحجم'), findsOneWidget);
 
     await tester.tap(find.byType(Switch));
     await tester.pump();
 
+    expect(find.text('اختياري'), findsNothing);
+    expect(find.text('تلقائي من الماركة واللزوجة والحجم'), findsNothing);
+    expect(find.text('*'), findsNWidgets(3));
     for (final label in [
       'الماركة',
       'اللزوجة',
