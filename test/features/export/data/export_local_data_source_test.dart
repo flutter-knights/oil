@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/core/database/app_database.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/export/data/export_local_data_source.dart';
-import 'package:oil/features/export/model/export_sale.dart';
 import 'package:oil/features/products/data/products_local_data_source.dart';
+import 'package:oil/features/sales/model/costed_sale.dart';
 import 'package:oil/features/sales/model/expense.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
 
@@ -210,7 +210,7 @@ void main() {
       await allocate(mahmoud, partial, const Money.pounds(400));
 
       expect(await source.getSales(_september), [
-        ExportSale(
+        CostedSale(
           id: sameSecond,
           createdAt: DateTime(2026, 9, 8, 15, 40),
           customerName: 'كريم',
@@ -219,7 +219,7 @@ void main() {
           paid: Money.zero,
           cost: Money.zero,
         ),
-        ExportSale(
+        CostedSale(
           id: partial,
           createdAt: DateTime(2026, 9, 8, 15, 40),
           customerName: 'محمود حسن',
@@ -228,7 +228,7 @@ void main() {
           paid: const Money.pounds(1000),
           cost: const Money.pounds(2255),
         ),
-        ExportSale(
+        CostedSale(
           id: morning,
           createdAt: DateTime(2026, 9, 8, 9),
           customerName: 'كريم',
@@ -237,7 +237,7 @@ void main() {
           paid: Money.zero,
           cost: const Money.pounds(820),
         ),
-        ExportSale(
+        CostedSale(
           id: unpaid,
           createdAt: DateTime(2026, 9, 2, 12),
           customerName: 'محمود حسن',

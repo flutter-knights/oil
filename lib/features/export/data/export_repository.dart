@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 
 import '../../../core/error/failures.dart';
 import '../../../core/utils/guard.dart';
+import '../../sales/model/profit.dart';
 import '../model/export_data.dart';
 import 'export_local_data_source.dart';
 
@@ -17,8 +18,10 @@ class ExportRepository {
   Future<Either<Failure, ProfitsExport>> getProfits(DateTime month) => guard(
     () async => ProfitsExport(
       month: month,
-      sales: await local.getSales(month),
-      expenses: await local.getExpenses(month),
+      profit: Profit(
+        sales: await local.getSales(month),
+        expenses: await local.getExpenses(month),
+      ),
     ),
   );
 }

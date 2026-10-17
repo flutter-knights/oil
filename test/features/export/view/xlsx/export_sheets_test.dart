@@ -8,6 +8,7 @@ import 'package:oil/features/export/model/export_data.dart';
 import 'package:oil/features/export/view/xlsx/export_sheets.dart';
 import 'package:oil/features/products/model/sale_mode.dart';
 import 'package:oil/features/sales/model/expense.dart';
+import 'package:oil/features/sales/model/profit.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
 
 import '../../../../support/debts.dart';
@@ -21,35 +22,37 @@ final _month = DateTime(2026, 9);
 
 final _profits = ProfitsExport(
   month: _month,
-  sales: [
-    sampleExportSale(id: 1050, createdAt: DateTime(2026, 9, 30, 23, 59, 59)),
-    sampleExportSale(
-      id: 1042,
-      createdAt: DateTime(2026, 9, 25, 14, 14),
-      total: const Money.pounds(780),
-      cost: const Money.pounds(615),
-    ),
-    sampleExportSale(
-      id: 1041,
-      createdAt: DateTime(2026, 9, 25, 10),
-      isDebt: true,
-      total: const Money.pounds(250),
-      cost: const Money(28050),
-    ),
-  ],
-  expenses: [
-    Expense(
-      id: 3,
-      spentAt: DateTime(2026, 9, 28, 18),
-      amount: const Money.pounds(150),
-    ),
-    Expense(
-      id: 2,
-      spentAt: DateTime(2026, 9, 25, 12),
-      amount: const Money.pounds(40),
-      title: 'كهربا',
-    ),
-  ],
+  profit: Profit(
+    sales: [
+      sampleCostedSale(id: 1050, createdAt: DateTime(2026, 9, 30, 23, 59, 59)),
+      sampleCostedSale(
+        id: 1042,
+        createdAt: DateTime(2026, 9, 25, 14, 14),
+        total: const Money.pounds(780),
+        cost: const Money.pounds(615),
+      ),
+      sampleCostedSale(
+        id: 1041,
+        createdAt: DateTime(2026, 9, 25, 10),
+        isDebt: true,
+        total: const Money.pounds(250),
+        cost: const Money(28050),
+      ),
+    ],
+    expenses: [
+      Expense(
+        id: 3,
+        spentAt: DateTime(2026, 9, 28, 18),
+        amount: const Money.pounds(150),
+      ),
+      Expense(
+        id: 2,
+        spentAt: DateTime(2026, 9, 25, 12),
+        amount: const Money.pounds(40),
+        title: 'كهربا',
+      ),
+    ],
+  ),
 );
 
 Object? _plain(xl.Data? cell) => switch (cell?.value) {
@@ -80,7 +83,10 @@ void main() {
       ShortagesExport(day: _today, products: const []),
       CustomersExport(day: _today, customers: const []),
       SalesExport(month: _month, sales: const []),
-      ProfitsExport(month: _month, sales: const [], expenses: const []),
+      ProfitsExport(
+        month: _month,
+        profit: const Profit(sales: [], expenses: []),
+      ),
     ];
 
     expect(
@@ -155,8 +161,7 @@ void main() {
     final file = exportFile(
       ProfitsExport(
         month: DateTime(2026, 10),
-        sales: const [],
-        expenses: const [],
+        profit: const Profit(sales: [], expenses: []),
       ),
       _ar,
     );
@@ -179,7 +184,7 @@ void main() {
       SalesExport(
         month: _month,
         sales: [
-          sampleExportSale(
+          sampleCostedSale(
             id: 1043,
             createdAt: DateTime(2026, 9, 25, 14, 14),
             customerName: 'أحمد سعيد',
@@ -187,8 +192,8 @@ void main() {
             total: const Money.pounds(1000),
             paid: const Money.pounds(400),
           ),
-          sampleExportSale(id: 1042),
-          sampleExportSale(
+          sampleCostedSale(id: 1042),
+          sampleCostedSale(
             id: 1040,
             createdAt: DateTime(2026, 9, 24, 9, 5),
             customerName: 'محمود',

@@ -2,16 +2,16 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/money.dart';
+import '../../sales/model/costed_sale.dart';
 import '../../sales/model/expense.dart';
 import '../../sales/model/line_unit.dart';
-import '../model/export_sale.dart';
 
 class ExportLocalDataSource {
   final AppDatabase db;
 
   const ExportLocalDataSource({required this.db});
 
-  Future<List<ExportSale>> getSales(DateTime month) {
+  Future<List<CostedSale>> getSales(DateTime month) {
     return db.transaction(() async {
       final sales = db.sales;
       final customers = db.customers;
@@ -41,7 +41,7 @@ class ExportLocalDataSource {
       }
       return saleRows.map((row) {
         final sale = row.readTable(sales);
-        return ExportSale(
+        return CostedSale(
           id: sale.id,
           createdAt: sale.createdAt,
           customerName: row.readTable(customers).name,

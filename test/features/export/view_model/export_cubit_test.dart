@@ -10,6 +10,7 @@ import 'package:oil/features/export/model/export_kind.dart';
 import 'package:oil/features/export/view_model/export_cubit.dart';
 import 'package:oil/features/export/view_model/export_state.dart';
 import 'package:oil/features/products/model/product.dart';
+import 'package:oil/features/sales/model/profit.dart';
 
 import '../../../support/debts.dart';
 import '../../../support/export.dart';
@@ -52,11 +53,10 @@ final _statements = [
   ),
 ];
 
-final _sales = SalesExport(month: _september, sales: [sampleExportSale()]);
+final _sales = SalesExport(month: _september, sales: [sampleCostedSale()]);
 final _profits = ProfitsExport(
   month: _september,
-  sales: [sampleExportSale()],
-  expenses: [sampleExpense()],
+  profit: Profit(sales: [sampleCostedSale()], expenses: [sampleExpense()]),
 );
 
 ExportState _inProgress(ExportKind kind) =>

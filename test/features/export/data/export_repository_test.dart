@@ -6,9 +6,9 @@ import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/export/data/export_local_data_source.dart';
 import 'package:oil/features/export/data/export_repository.dart';
 import 'package:oil/features/export/model/export_data.dart';
+import 'package:oil/features/sales/model/profit.dart';
 import 'package:sqlite3/common.dart' show SqliteException;
 
-import '../../../support/export.dart';
 import '../../../support/sales.dart';
 
 class _MockSource extends Mock implements ExportLocalDataSource {}
@@ -16,8 +16,8 @@ class _MockSource extends Mock implements ExportLocalDataSource {}
 final _september = DateTime(2026, 9);
 
 final _sales = [
-  sampleExportSale(id: 2, createdAt: DateTime(2026, 9, 25, 15, 40)),
-  sampleExportSale(isDebt: true, paid: const Money.pounds(100)),
+  sampleCostedSale(id: 2, createdAt: DateTime(2026, 9, 25, 15, 40)),
+  sampleCostedSale(isDebt: true, paid: const Money.pounds(100)),
 ];
 
 final _expenses = [sampleExpense()];
@@ -66,7 +66,10 @@ void main() {
     expect(
       await repository.getProfits(_september),
       Right<Failure, ProfitsExport>(
-        ProfitsExport(month: _september, sales: _sales, expenses: _expenses),
+        ProfitsExport(
+          month: _september,
+          profit: Profit(sales: _sales, expenses: _expenses),
+        ),
       ),
     );
   });
