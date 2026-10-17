@@ -1,7 +1,8 @@
 # Used oil — Design
 
 **Date:** 2026-10-17
-**Status:** Approved 2026-10-17 (every open question settled with its recommended answer, as the user authorized)
+**Status:** Approved 2026-10-17 (every open question settled with its recommended answer, as the user authorized);
+builder-checked against the code the same day (see "Builder check")
 **Issue:** #26 · "Used oil: one product, no stock, the whole price is profit (05, 04, 03)" · branch
 `26-used-oil-one-product-no-stock-the-whole-price-is-profit-05-04-03` · PR → `main`
 **Source design:** none. No frame draws used oil; the issue is the brief, and every screen change below is invented and
@@ -32,7 +33,7 @@ cost, so a sale of it never touches the stock screens and every pound it brings 
 the products data source's mapping; `NewProductState`, `NewProductCubit` and `NewProductView` (the switch and the
 used-oil form); `ProductText.identity` and `ProductTile`; `Product.isRunningLow`; `shortageFor`;
 `SalesLocalDataSource._takeStock`; 03b's «متاح» helper; `ExportCubit`'s stock branch; three strings in both
-languages; `CLAUDE.md`; tests.
+languages; `CLAUDE.md`, `.claude/rules/widgets.md` and `.claude/rules/theming.md`; tests.
 
 **Out:** more than one used-oil product; a cost for used oil; counting used oil in stock; changing its list price later
 (no screen edits a product); selling it by the litre; a used-oil screen, report or home tile; a database rule that
@@ -93,6 +94,11 @@ sealedQty: 0, looseMl: 0, minSealed: 0, usedOil: true)`, with `literPrice` left 
   that input, `isRunningLow` would see `0 <= 3` and list used oil on home and in «النواقص». So the used-oil branch of
   `_validate` reads only its three fields and writes every other value itself. The same goes for any text typed into a
   hidden field before the switch was turned on: brand, cost or stock.
+- **A list price of 0 saves, as for any product (my call).** `whole` accepts 0 and `sale_lines.list_price` has no
+  check. 03b then seeds «0», which `SaleLineState.unitPrice` refuses (it needs more than 0, as `unit_price > 0` does in
+  the table), so the seller types the agreed price before «إضافة للفاتورة» takes the line.
+- **A size of 1 L or less reads as a bottle** («عبوة», «سعر العبوة» on 03b), through `countsBottles` like any product of
+  that size (my call): used oil is not special-cased in the wording.
 
 ### D4 — The switch shows while no used-oil product exists
 
@@ -132,7 +138,7 @@ Each reader was found with a grep of `sealedQty`, `looseMl`, `.stock`, `isNegati
 | `_takeStock(line)` | `sales/data/sales_local_data_source.dart` | Returns right after it selects the product row when `product.usedOil`, so `add()`'s transaction never writes used oil's `sealed_qty` or `loose_ml`. The row it already reads is the source of truth, not the line's snapshot |
 | `shortageFor(line, earlierLines)` | `sales/model/stock.dart` | First line `if (line.product.usedOil) return null;`, so `NewSaleState.shortageAt` and `pendingShortage` never find one, 03 never emits `confirmShortage` for it, and 03c and `SaleLineCard`'s red note never show |
 | `stockAfter` | `sales/model/stock.dart` | Unchanged; never reached for used oil, since `_takeStock` returns and `shortageFor` returns before it, and `available` feeds only the hidden helper |
-| `SaleLineState.available` | `sales/view_model/sale_line_state.dart` | Unchanged. Its only reader is 03b's helper, which `stockLine` would fill with the product's own stock if given null, so the guard goes in the sheet (next row) |
+| `SaleLineState.available` | `sales/view_model/sale_line_state.dart` | Unchanged; for used oil it returns (0, 0). Its only reader is 03b's helper, and returning null for used oil would not hide it, because `stockLine` falls back to the product's own stock when given null. So the guard goes in the sheet (next row) |
 | 03b helper «متاح: …» | `sales/view/widgets/sale_line_sheet.dart` `_picker` | `helper: picked == null \|\| picked.usedOil ? null : …` |
 | `Product.isRunningLow` | `products/model/product.dart` | `!usedOil && !isStopped && (…)`. Explicit, not left to the stored zeros: it is the rule D3 depends on |
 | `runningLow()`, `HomeCubit._lowStock`, `LowStockCard`, `ShortagesExport` | product, home, export | Unchanged; they go through `isRunningLow`, so they never get used oil |
@@ -148,10 +154,14 @@ Each reader was found with a grep of `sealedQty`, `looseMl`, `.stock`, `isNegati
 
 A long-press stops used oil like any product: «هيتخفى من البيع والنقص، وتاريخه محفوظ.» stays true, even though it is
 never in shortages. A stopped used oil leaves 03b's list (`NewSaleCubit.start` drops stopped products), waits in
-«منتجات موقوفة» and comes back with «تفعيل». Meanwhile 05 still hides the switch (D4). 05's match banner never offers
-it: `start()` leaves used oil out of `_stopped` and the brand suggestions. Its empty brand would add '' to the
-suggestions, and it has no brand, grade and size identity to match. `_withMatch` returns no match while the switch is
-on.
+«منتجات موقوفة» and comes back with «تفعيل». Meanwhile 05 still hides the switch (D4).
+
+- **The brand suggestions skip used oil:** `start()` leaves it out of `brands`, or its empty brand would add '' to them.
+- **The match banner never offers it, with no code (my call).** `_withMatch` returns no match while the typed brand is
+  empty, and used oil's key in `_stopped` has an empty brand, so no typed identity can reach it. `_stopped` stays as it
+  is; leaving used oil out of it would be a branch no test can reach.
+- **`_withMatch` returns no match while the switch is on**, so a brand, grade and size typed before the switch went on
+  cannot raise the banner over the used-oil form.
 
 ### D8 — Profit needs no code
 
@@ -190,8 +200,10 @@ keyboard focus. Its colours are Material 3's defaults over `lightColorScheme` (`
 
 ## Database and products data
 
-- **`core/database/tables/products_table.dart`**: the D1 column. Regenerate with `dart run build_runner build` and
-  commit `app_database.g.dart`, which gains `ProductRow.usedOil` and `ProductsCompanion.usedOil`.
+- **`core/database/tables/products_table.dart`**: the D1 column. Regenerate with
+  `dart run build_runner build --delete-conflicting-outputs` (build_runner 2.15.1 says the flag was removed and ignored,
+  and builds) and commit `app_database.g.dart`, which gains `ProductRow.usedOil` and `ProductsCompanion.usedOil`
+  (`Value<bool>`, optional in `insert`).
 - **`products/model/product.dart`**: `final bool usedOil` (`this.usedOil = false`, in `props`); `isRunningLow` per D6.
 - **`products/model/product_draft.dart`**: `final bool usedOil` (`this.usedOil = false`, in `props`).
 - **`products/data/products_local_data_source.dart`**: `add()` writes `usedOil: Value(draft.usedOil)`; `_toProduct`
@@ -218,11 +230,12 @@ bool shows(ProductField field) => usedOil
 
 **`NewProductCubit`:**
 
-- `start()`, in the products fold: sets `offersUsedOil` (D4), and leaves `product.usedOil` out of `_stopped` and
-  `brands` (D7).
-- `usedOilChanged(bool usedOil)`: emits through `_withMatch` with the new value, and keeps only the errors of fields
-  `shows` still returns, as `saleModeChanged` drops the errors of the fields it hides. Typed text stays in `input`, so
-  turning the switch off brings the ordinary form back as it was.
+- `start()`, in the products fold: sets `offersUsedOil` (D4), and leaves `product.usedOil` out of `brands` (D7).
+  `_stopped` is unchanged.
+- `usedOilChanged(bool usedOil)`: emits through `_withMatch` with the new value and `errors: const {}` (my call).
+  Keeping the errors of the fields `shows` still returns, as `saleModeChanged` does, would leave «مطلوب» under the name
+  after a used-oil submit and a switch back, where the name is optional again. The next submit flags what is still
+  missing. Typed text stays in `input`, so turning the switch off brings the ordinary form back as it was.
 - `_withMatch`: returns no match while `next.usedOil`.
 - `_validate`: an early used-oil branch. `word(name)`, `millilitres(size, positive: true)` and `whole(wholePrice)`, then
   the D3 draft. The ordinary path is unchanged.
@@ -231,11 +244,14 @@ bool shows(ProductField field) => usedOil
 
 - `buildWhen` adds `usedOil` and `offersUsedOil`.
 - `_identity` puts the D10 row first while `state.offersUsedOil`.
-- Switched on, the name field is `isRequired` rather than `isOptional`, with no hint (the automatic-name hints speak of
-  brand, grade and size). It also gains `errorText`, since it can now be required.
+- Switched on, the name field is `isRequired: state.usedOil` and `isOptional: !state.usedOil`, with no hint (the
+  automatic-name hints speak of brand, grade and size). It also gains `errorText`, since it can now be required.
 - Brand and grade show by `state.shows`, so the row holds only «الحجم». «طريقة البيع» shows only while `!state.usedOil`.
-- `_stock` builds each field by `state.shows`. The first row holds only «سعر الجركن»; the second row (sealed, loose,
-  threshold) is skipped while used oil is on.
+- `_stock` builds each field by `state.shows`, and leaves out a row whose fields are all hidden (my call), so no empty
+  `Row` adds a gap. The first row holds only «سعر الجركن»; the second row (sealed, loose, threshold) is gone while used
+  oil is on.
+- Only the `Switch` toggles; the row's text does not (my call). `MergeSemantics` makes the label, the hint and the
+  toggle one screen-reader stop whose double-tap toggles.
 - The listener, footer, snackbars and pop are unchanged: a saved used oil says «اتحفظ المنتج» and closes.
 
 Laid out, used oil is the first card (the switch, «اسم المنتج *», «الحجم *») and the second card («سعر الجركن *»).
@@ -262,10 +278,14 @@ badge), `priceJerrycan` and `priceBottle` (04's price line), `fieldRequired` and
 
 | File | Change |
 |---|---|
-| `CLAUDE.md` | Built, under Products: one used-oil product (`used_oil`), made on 05 while none exists, sold by the container at cost 0 and with no stock. Sales skips its stock and shortage; «قرب يخلص» and the «المخزون» and «النواقص» files leave it out, and its lines are all profit through `cost_snapshot`. The issue list gains "issue #26 used oil" |
+| `CLAUDE.md` | Built: a new entry after Products for one used-oil product (`used_oil`), made on 05 while none exists, sold by the container at cost 0 and with no stock. Sales skips its stock and shortage; «قرب يخلص» and the «المخزون» and «النواقص» files leave it out, and its lines are all profit through `cost_snapshot`; it adds no import, since sales and export already import Products' model. "Not built yet" gains the used-oil Out list, and the issue list gains "issue #26 used oil". The "No screen restocks…" paragraph says used oil's list price is fixed too |
+| `.claude/rules/widgets.md` | Under the raw-control rule: 05's used-oil `Switch` is the one raw Material control a feature builds, as `AppListTile`'s trailing control under `MergeSemantics`; a kit switch joins on a second feature's switch (my call) |
+| `.claude/rules/theming.md` | Component themes: no `switchTheme`; 05's `Switch` draws Material 3's defaults over `lightColorScheme` (my call) |
 
-No rule file changes: nothing crosses a new feature line, the kit is untouched, and the strings follow
-`localization.md` as they stand.
+No other rule changes: nothing crosses a new feature line (`architecture.md`), the kit is untouched, no route changes,
+and the strings follow `localization.md` as they stand. The first raw `Switch` in a feature is recorded in `widgets.md`
+and `theming.md`, because CLAUDE.md says "never a raw Material button, field…" and a reader would otherwise take it for
+a slip.
 
 ## Testing
 
@@ -278,16 +298,17 @@ cost 0, list price 300, loose 0, `usedOil: true`, with stock and threshold 0 unl
 |---|---|
 | `test/features/products/data/products_local_data_source_test.dart` | `usedOilDraft()` reads back as used oil with cost 0, stock 0, threshold 0, empty brand and grade and no litre price; an ordinary draft reads `usedOil` false |
 | `test/features/products/model/product_test.dart` | `isRunningLow` is false for used oil at `minSealed: 3` with 0 stock, and with `sealedQty: -1`; `runningLow` drops it |
-| `test/features/products/view_model/new_product_cubit_test.dart` | `offersUsedOil` is true for no products and for ordinary ones, false when a used oil exists, active or stopped, and false when `getAll()` fails. Switched on: an empty submit flags exactly name, size and price. A valid submit saves `usedOilDraft()`'s values with cost 0, stock 0 and threshold 0, although the default threshold 5 was seeded and brand, cost and sealed were typed first, and with `SaleMode.whole` after «لتر بس» was picked. The match banner clears when the switch goes on and returns when it goes off. Switching drops the errors of hidden fields and keeps the name's. Brands and the stopped match skip a used oil |
-| `test/features/products/view/new_product_view_test.dart` | No switch when a used oil exists. Otherwise «زيت مستعمل» with its hint. On: only «اسم المنتج» (required), «الحجم» and «سعر الجركن», with brand, grade, sale mode, cost and stock fields gone; typing them and saving calls `add` with the used-oil draft and closes the screen. Off again restores the ordinary fields with their text. Holds at 320 wide and 1.3× text with the switch on, ar and en |
+| `test/features/products/used_oil_strings_test.dart` | The three keys read as the Strings table gives them, ar and en |
+| `test/features/products/view_model/new_product_cubit_test.dart` | `offersUsedOil` is true for no products and for ordinary ones, false when a used oil exists, active or stopped, and false when `getAll()` fails. Switched on: an empty submit flags exactly name, size and price. A valid submit saves `usedOilDraft()`'s values with cost 0, stock 0 and threshold 0, although the default threshold 5 was seeded and brand, cost and sealed were typed first, and with `SaleMode.whole` after «لتر بس» was picked. The match banner clears when the switch goes on and returns when it goes off. Switching clears every error, so an empty used-oil submit and a switch back leave no «مطلوب» under the optional name. Brands skip a used oil |
+| `test/features/products/view/new_product_view_test.dart` | No switch when a used oil exists. Otherwise «زيت مستعمل» with its hint. On: only «اسم المنتج» (required), «الحجم» and «سعر الجركن», with brand, grade, sale mode, cost and stock fields gone; typing them and saving calls `add` with the used-oil draft and closes the screen. Off again restores the ordinary fields with their text. With the switch on screen the page meets the tap-target and label guidelines. Holds at 320 wide and 1.3× text with the switch on, ar and en. The existing tests pass unchanged, though their `getAll()` (one stopped ordinary product) now shows the switch |
 | `test/features/products/view/widgets/product_text_test.dart` | Used oil's `identity` is «20 لتر · من غير مخزون» (en «20 L · no stock»); `title` and `sizedTitle` are its name |
 | `test/features/products/view/widgets/product_tile_test.dart` | Used oil shows its name, «جركن بس», «20 لتر · من غير مخزون» and «جركن 300», and no stock line |
 | `test/features/sales/model/stock_test.dart` | `shortageFor` returns null for a used-oil line, alone or after earlier used-oil lines |
 | `test/features/sales/data/sales_local_data_source_test.dart` | One sale with a used-oil line and an ordinary line: used oil's `sealed_qty` and `loose_ml` stay 0 and its `cost_snapshot` is 0; the ordinary line still takes its stock |
 | `test/features/sales/view_model/new_sale_cubit_test.dart` | Adding a used-oil line goes straight to `lines`, with no `confirmShortage` |
-| `test/features/sales/view/widgets/sale_line_sheet_test.dart` | Picking used oil shows no «متاح» helper and comes in at 300; an agreed 350 is added as the line's price |
+| `test/features/sales/view/widgets/sale_line_sheet_test.dart` | Picking used oil shows no «متاح» helper and comes in at 300; an agreed 350 is added as the line's price. The test's `open` gains a `products` parameter (default `[mobil, castrol]`) |
 | `test/features/export/view_model/export_cubit_test.dart` | Stock leaves out used oil; shortages leave out a used oil at `minSealed: 3` |
-| `test/features/export/data/export_local_data_source_test.dart` | Profit through the real snapshot path. `usedOilDraft()` is added, and a sale is saved through `SalesLocalDataSource(db: db).add(SaleDraft(...))` with one used-oil line: 2 × agreed 350 over a list price of 300. `getSales` for the current month (`add` dates it now) gives that sale cost 0, total 700 and profit 700, and `ProfitsExport(month:, sales:, expenses: const [])` gives `salesProfit` 700 and its day 700 |
+| `test/features/export/data/export_local_data_source_test.dart` | Profit through the real snapshot path. `usedOilDraft()` is added, and a sale is saved through `SalesLocalDataSource(db: db).add(...)` with one used-oil line read back from `getAll()`: 2 × agreed 350 over a list price of 300. `getSales` for the month of the saved sale's `created_at` (`add` dates it now; reading the month back cannot flake at a month's last midnight, my call) gives that sale cost 0, total 700 and profit 700, and `ProfitsExport(month:, sales:, expenses: const [])` gives `salesProfit` 700 and its one day 700 |
 
 Before the PR: `flutter analyze`, `flutter test`, `dart format`, and the regenerated `app_database.g.dart` and
 `flutter gen-l10n` output under `lib/l10n/gen/` committed.
@@ -309,20 +330,46 @@ this in both languages.
 
 1. **Undrawn:** the switch and its place at the top of 05's first card, its hint, the three-field used-oil form, and
    04's row: the badge kept, «20 لتر · من غير مخزون» as the subtitle, no stock line (D3, D5, D10).
-2. **Sold by the container only** (D2). The nouns read «جركن» and «سعر الجركن» even for a barrel, and a part-full
-   container is sold as 1 at an agreed price.
-3. **A Material `Switch` with Material 3's default colours**, the app's first, with no `switchTheme` (D10).
-4. **One used-oil product is held by the UI alone**, with no database constraint (D4). A stopped used oil hides the
+2. Flagged for the user: on 04, should used oil read by its sale-mode badge and «20 لتر · من غير مخزون», or carry a
+   «زيت مستعمل» badge; chose the badge kept and the subtitle (D5) because the name the owner types already says
+   «زيت مستعمل», and the subtitle gives the size and the reason the row has no stock line.
+3. Flagged for the user: where the switch sits, what it says and how it looks; chose the top of 05's first card,
+   «زيت مستعمل» over «من غير مخزون ولا تكلفة، وسعره كله ربح», and a raw Material `Switch` in Material 3's default
+   colours with no `switchTheme` (D10) because it is the smallest row the kit allows and no frame draws a switch.
+4. Flagged for the user: should used oil read «جركن» and «سعر الجركن» even when the container is a barrel; chose the
+   existing nouns because `countsBottles` words every product by its size, and a used-oil noun would need new strings
+   on 03, 03b, 05 and the invoice (D2). A part-full container is sold as 1 at an agreed price.
+5. Flagged for the user: should 03's «وفّرت» caption leave out a used-oil line sold above its list price; chose to
+   leave `NewSaleState.saving` as it is because netting the lines is existing behaviour for every product, and
+   changing it touches every sale. It is likelier now that used oil's price moves.
+6. **One used-oil product is held by the UI alone**, with no database constraint (D4). A stopped used oil hides the
    switch until it is reactivated from 04.
-5. **Used oil sorts first** on 04 and in 03b's options, because its brand is empty (D5).
-6. **Old Drive copies stop restoring** after this change, and say «الملف ده مش نسخة سليمة» rather than the version
+7. **Used oil sorts first** on 04 and in 03b's options, because its brand is empty (D5).
+8. **Old Drive copies stop restoring** after this change, and say «الملف ده مش نسخة سليمة» rather than the version
    message (D9). Phones that ran an older build clear their app data once (D1).
-7. **Where the code overrode the brief:** the form needs the size as well as a name and a price (D2); the name is
+9. **Where the code overrode the brief:** the form needs the size as well as a name and a price (D2); the name is
    required, because the invoice names a line only by its name or brand and grade (D3); 03b's helper is guarded in the
    sheet, and `SaleLineState.available` is left alone (D6); the «المخزون» filter is in `ExportCubit`, not the files
    (D6).
-8. **03's «وفّرت» caption nets lines against each other.** A used-oil line sold above its list price cancels another
-   line's discount in `NewSaleState.saving`. This is existing behaviour for any product, and likelier now that used
-   oil's price moves.
-9. **The list price is fixed once saved** (Out: no screen edits a product). Each sale's agreed price on 03b is the only
-   way to follow the market.
+10. **The list price is fixed once saved** (Out: no screen edits a product). Each sale's agreed price on 03b is the
+    only way to follow the market. A list price of 0 saves, and then every sale needs a typed price (D3).
+
+## Builder check
+
+A fresh reader checked this spec against the code on 2026-10-17. Each question it would have needed answered, and
+where the answer now sits:
+
+- **Answered by the code or the brief:** profit needs no code (D8: `cost_snapshot` is `SaleLine.unitCost`, and
+  `ExportSale.profit` is `total − cost`); backup needs no code (D9: `_check` reads `pragma_table_info` over
+  `db.allTables`); the agreed price is 03b's `priceChanged` (brief); `sale_lines.list_price` has no check, so a 0 list
+  price saves (D3); the regeneration command (Database); the sale unit is the builder's to choose and D2 records it;
+  a stopped used oil still hides the switch (D4, from the brief's "only while no used-oil product exists"); a grep of
+  `.brand` and `.grade` finds no place that would show the empty placeholders once the name is required (D3, D7);
+  debts reads no product; no migration (D1).
+- **Settled as my call:** switching clears every error, which fixes a stale «مطلوب» under the optional name (05);
+  `_stopped` keeps used oil, because the empty-brand return already hides it (D7); a row whose fields are all hidden is
+  left out (05); only the `Switch` toggles (05); a guideline check on 05 with the switch on (Testing); the profit
+  test reads the month back from the saved sale (Testing); a 0 list price and a bottle-sized used oil behave as for
+  any product (D3); `widgets.md` and `theming.md` record the raw `Switch` (Rules and docs); `usedOil` is the last field
+  of `Product` and `ProductDraft`, in the constructor and in `props`.
+- **For the user (flagged above, recommended option taken):** items 2 to 5.
