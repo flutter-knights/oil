@@ -1,0 +1,10 @@
+appId: com.flutterknights.oil
+---
+- tapOn: "المنتجات\n.*"
+- tapOn:
+    text: "منتج جديد"
+    index: 0
+- extendedWaitUntil:
+    visible: "حفظ المنتج"
+    timeout: 10000
+- waitForAnimationToEnd

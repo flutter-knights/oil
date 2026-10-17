@@ -1,0 +1,18 @@
+appId: com.flutterknights.oil
+---
+- tapOn: "الماركة.*"
+- inputText: ${BRAND}
+- tapOn: "اللزوجة.*"
+- inputText: ${GRADE}
+- tapOn: "الحجم.*"
+- inputText: ${SIZE}
+- hideKeyboard
+- tapOn: "جركن بس"
+- tapOn: "التكلفة.*"
+- inputText: ${COST}
+- tapOn: "سعر الجركن.*"
+- inputText: ${PRICE}
+- tapOn: "جراكن مقفولة.*"
+- inputText: ${STOCK}
+- hideKeyboard
+- assertVisible: "حفظ المنتج"

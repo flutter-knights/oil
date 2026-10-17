@@ -1,0 +1,13 @@
+appId: com.flutterknights.oil
+---
+- tapOn: "إضافة صنف"
+- extendedWaitUntil:
+    visible: "إضافة للفاتورة"
+    timeout: 10000
+- tapOn: "الصنف.*"
+- tapOn: ${PRODUCT}
+- extendedWaitUntil:
+    visible: "مسح"
+    timeout: 5000
+- hideKeyboard
+- assertVisible: "إضافة للفاتورة"

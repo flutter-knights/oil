@@ -1,0 +1,8 @@
+appId: com.flutterknights.oil
+---
+- tapOn: "المبيعات\n.*"
+- tapOn: "بيع جديد"
+- extendedWaitUntil:
+    visible: "حفظ وإصدار الفاتورة"
+    timeout: 10000
+- waitForAnimationToEnd

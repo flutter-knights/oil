@@ -1,0 +1,96 @@
+appId: com.flutterknights.oil
+name: "#26 Used oil"
+---
+- runFlow: common/launch.yaml
+- runFlow: common/open-new-product.yaml
+- assertVisible: "زيت مستعمل\nمن غير مخزون ولا تكلفة، وسعره كله ربح"
+- takeScreenshot: 30-01-switch-off
+- tapOn:
+    text: "زيت مستعمل\n.*"
+    point: "10%,50%"
+- extendedWaitUntil:
+    visible:
+      text: "زيت مستعمل\n.*"
+      checked: true
+    timeout: 5000
+- assertNotVisible: "الماركة.*"
+- assertNotVisible: "طريقة البيع.*"
+- assertVisible: "سعر الجركن.*"
+- takeScreenshot: 30-02-switch-on
+- tapOn: "اسم المنتج.*"
+- inputText: "زيت مستعمل"
+- tapOn: "الحجم.*"
+- inputText: "20"
+- tapOn: "سعر الجركن.*"
+- inputText: "300"
+- hideKeyboard
+- takeScreenshot: 30-03-used-oil-form
+- tapOn: "حفظ المنتج"
+- extendedWaitUntil:
+    visible: "زيت مستعمل\nجركن بس\n20 لتر · من غير مخزون\nجركن 300"
+    timeout: 10000
+- takeScreenshot: 30-04-products-row-no-stock
+- extendedWaitUntil:
+    notVisible: "اتحفظ المنتج"
+    timeout: 15000
+- tapOn: "منتج جديد"
+- extendedWaitUntil:
+    visible: "حفظ المنتج"
+    timeout: 10000
+- assertNotVisible: ".*من غير مخزون ولا تكلفة.*"
+- takeScreenshot: 30-05-switch-gone
+- tapOn: "رجوع"
+- runFlow: common/open-new-sale.yaml
+- tapOn: "إضافة صنف"
+- extendedWaitUntil:
+    visible: "إضافة للفاتورة"
+    timeout: 10000
+- tapOn: "الصنف.*"
+- extendedWaitUntil:
+    visible: ".*زيت مستعمل.* — 20 لتر"
+    timeout: 5000
+- tapOn: ".*زيت مستعمل.* — 20 لتر"
+- extendedWaitUntil:
+    visible: "مسح"
+    timeout: 5000
+- hideKeyboard
+- assertVisible: "إضافة للفاتورة"
+- assertNotVisible: "متاح.*"
+- assertVisible: "إجمالي الصنف\n300 جنيه"
+- takeScreenshot: 30-06-picked-no-stock-helper
+- tapOn: "زوّد"
+- tapOn:
+    text: "سعر الجركن"
+    point: "95%,50%"
+- eraseText: 12
+- inputText: "350"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "إجمالي الصنف\n700 جنيه"
+    timeout: 5000
+- takeScreenshot: 30-07-agreed-price
+- tapOn: "إضافة للفاتورة"
+- extendedWaitUntil:
+    visible: ".*زيت مستعمل.* — 20 لتر\n2 جركن × 350\n700"
+    timeout: 5000
+- tapOn: "اسم العميل.*"
+- inputText: "حسن"
+- hideKeyboard
+- assertVisible: "700 جنيه"
+- takeScreenshot: 30-08-new-sale
+- tapOn: "حفظ وإصدار الفاتورة"
+- extendedWaitUntil:
+    visible: "فاتورة 1 · .*"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "طباعة"
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: 30-09-invoice
+- tapOn: "رجوع"
+- tapOn: "الرئيسية\n.*"
+- extendedWaitUntil:
+    visible: "صافي ربح النهارده\n700 جنيه"
+    timeout: 10000
+- assertNotVisible: "قرب يخلص.*"
+- takeScreenshot: 30-10-home-all-profit

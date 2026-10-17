@@ -1,0 +1,8 @@
+appId: com.flutterknights.oil
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "صافي ربح النهارده.*"
+    timeout: 60000
+- waitForAnimationToEnd

@@ -1,0 +1,72 @@
+appId: com.flutterknights.oil
+name: "#29 WhatsApp"
+---
+- runFlow: common/launch.yaml
+- runFlow:
+    file: common/add-product.yaml
+    env:
+      BRAND: "موبيل"
+      GRADE: "5W-30"
+      SIZE: "4"
+      COST: "820"
+      PRICE: "950"
+      STOCK: "10"
+- runFlow: common/open-new-sale.yaml
+- runFlow:
+    file: common/pick-product.yaml
+    env:
+      PRODUCT: ".*موبيل.* — 4 لتر"
+- tapOn: "إضافة للفاتورة"
+- extendedWaitUntil:
+    visible: ".*موبيل.* — 4 لتر\n1 جركن × 950\n950"
+    timeout: 5000
+- tapOn: "اسم العميل.*"
+- inputText: "أحمد سعيد"
+- hideKeyboard
+- tapOn: "آجل"
+- extendedWaitUntil:
+    visible: "بيانات الآجل"
+    timeout: 5000
+- tapOn: "المدفوع دلوقتي.*"
+- inputText: "500"
+- tapOn: "رقم اللوحة.*"
+- inputText: "ABC 123"
+- tapOn: "رقم التليفون.*"
+- inputText: "01012345678"
+- hideKeyboard
+- assertVisible: "الباقي آجل\n450 جنيه"
+- takeScreenshot: 33-01-deferred-sale-with-phone
+- tapOn: "حفظ وإصدار الفاتورة"
+- extendedWaitUntil:
+    visible: "طباعة"
+    timeout: 15000
+- waitForAnimationToEnd
+- assertVisible: "واتساب"
+- takeScreenshot: 33-02-invoice-whatsapp-action
+- runFlow:
+    file: common/whatsapp-in-browser.yaml
+    env:
+      MESSAGE: "محل الجنزوري للزيوت فاتورة 1 الإجمالي: 950 ج.م المدفوع: 500 ج.م الباقي آجل: 450 ج.م شكرًا لتعاملك معانا"
+      SHOT: 33-03-invoice-wa-me
+      BACK_TO: "مشاركة"
+- tapOn: "رجوع"
+- tapOn: "المديونيات\n.*"
+- extendedWaitUntil:
+    visible: "أحمد سعيد\n.*"
+    timeout: 10000
+- takeScreenshot: 33-04-debts-tab
+- tapOn: "أحمد سعيد\n.*"
+- extendedWaitUntil:
+    visible: "تسجيل دفعة"
+    timeout: 10000
+- assertVisible: "اتصال"
+- assertVisible: "واتساب"
+- assertVisible: "المتبقي عليه"
+- assertVisible: "450 جنيه"
+- takeScreenshot: 33-05-statement-whatsapp-action
+- runFlow:
+    file: common/whatsapp-in-browser.yaml
+    env:
+      MESSAGE: "أهلًا يا .*أحمد سعيد.* معاك .*محل الجنزوري للزيوت.* المتبقي عليك 450 ج.م شكرًا لتعاملك معانا"
+      SHOT: 33-06-statement-wa-me
+      BACK_TO: "تسجيل دفعة"

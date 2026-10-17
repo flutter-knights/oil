@@ -1,0 +1,128 @@
+appId: com.flutterknights.oil
+name: "#28 Barcode"
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+      camera: deny
+- extendedWaitUntil:
+    visible: "صافي ربح النهارده.*"
+    timeout: 60000
+- waitForAnimationToEnd
+- runFlow: common/open-new-product.yaml
+- tapOn: "الباركود.*"
+- inputText: "6221234567891"
+- hideKeyboard
+- runFlow:
+    file: common/fill-product.yaml
+    env:
+      BRAND: "موبيل"
+      GRADE: "5W-30"
+      SIZE: "4"
+      COST: "820"
+      PRICE: "950"
+      STOCK: "10"
+- assertVisible: "6221234567891"
+- takeScreenshot: 32-01-barcode-typed
+- tapOn: "حفظ المنتج"
+- extendedWaitUntil:
+    visible: ".*موبيل.*10 جراكن.*"
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible: "اتحفظ المنتج"
+    timeout: 15000
+- takeScreenshot: 32-02-product-saved
+- runFlow: common/open-new-product.yaml
+- tapOn: "الباركود.*"
+- inputText: "6221234567891"
+- hideKeyboard
+- runFlow:
+    file: common/fill-product.yaml
+    env:
+      BRAND: "شل"
+      GRADE: "10W-40"
+      SIZE: "4"
+      COST: "700"
+      PRICE: "850"
+      STOCK: "5"
+- tapOn: "حفظ المنتج"
+- extendedWaitUntil:
+    visible: ".*الباركود ده على منتج تاني.*"
+    timeout: 5000
+- assertVisible: "حفظ المنتج"
+- takeScreenshot: 32-03-duplicate-refused
+- tapOn: "رجوع"
+- extendedWaitUntil:
+    visible: "منتج جديد"
+    timeout: 10000
+- assertNotVisible: ".*شل.*"
+- runFlow: common/open-new-sale.yaml
+- tapOn: "إضافة صنف"
+- extendedWaitUntil:
+    visible: "إضافة للفاتورة"
+    timeout: 10000
+- tapOn: "الصنف.*"
+- inputText: "6221234567891"
+- extendedWaitUntil:
+    visible: ".*موبيل.* — 4 لتر"
+    timeout: 5000
+- takeScreenshot: 32-04-typed-barcode-lists-product
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "متاح: 10 جراكن"
+    timeout: 5000
+- assertVisible: "مسح"
+- assertVisible: "إجمالي الصنف\n950 جنيه"
+- takeScreenshot: 32-05-enter-picks-product
+- tapOn: "مسح"
+- extendedWaitUntil:
+    visible: "امسح الباركود"
+    timeout: 5000
+- tapOn: "الصنف.*"
+- inputText: "4006381333931"
+- waitForAnimationToEnd
+- assertNotVisible: ".*موبيل.* — 4 لتر"
+- takeScreenshot: 32-06-unknown-barcode-lists-nothing
+- pressKey: Enter
+- waitForAnimationToEnd
+- assertNotVisible: "متاح.*"
+- assertVisible: "امسح الباركود"
+- assertVisible: "4006381333931"
+- takeScreenshot: 32-07-unknown-barcode-enter-picks-nothing
+- tapOn: "امسح الباركود"
+- extendedWaitUntil:
+    visible: "Don.t allow"
+    timeout: 15000
+- takeScreenshot: 32-08-camera-permission-prompt
+- tapOn: "Don.t allow"
+- extendedWaitUntil:
+    visible: "مفيش إذن للكاميرا.*"
+    timeout: 10000
+- assertVisible: "اكتبه بإيدك"
+- takeScreenshot: 32-09-camera-denied
+- tapOn: "اكتبه بإيدك"
+- extendedWaitUntil:
+    visible: "إضافة للفاتورة"
+    timeout: 5000
+- assertVisible: "4006381333931"
+- takeScreenshot: 32-10-typing-still-works
+- launchApp:
+    clearState: false
+    permissions:
+      camera: allow
+- extendedWaitUntil:
+    visible: "صافي ربح النهارده.*"
+    timeout: 60000
+- runFlow: common/open-new-product.yaml
+- tapOn: "امسح الباركود"
+- extendedWaitUntil:
+    visible: "امسح الباركود\nوجّه الكاميرا على الباركود"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 32-11-scanner-virtual-scene
+- tapOn: "رجوع"
+- extendedWaitUntil:
+    visible: "حفظ المنتج"
+    timeout: 10000

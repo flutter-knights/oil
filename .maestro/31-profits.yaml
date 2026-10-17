@@ -1,0 +1,104 @@
+appId: com.flutterknights.oil
+name: "#27 Profits"
+---
+- runFlow: common/launch.yaml
+- assertVisible: "صافي ربح النهارده\n0 جنيه"
+- takeScreenshot: 31-01-home-quiet-day
+- runFlow:
+    file: common/add-product.yaml
+    env:
+      BRAND: "موبيل"
+      GRADE: "5W-30"
+      SIZE: "4"
+      COST: "820"
+      PRICE: "950"
+      STOCK: "10"
+- runFlow: common/open-new-sale.yaml
+- runFlow:
+    file: common/pick-product.yaml
+    env:
+      PRODUCT: ".*موبيل.* — 4 لتر"
+- tapOn: "زوّد"
+- extendedWaitUntil:
+    visible: "إجمالي الصنف\n1,900 جنيه"
+    timeout: 5000
+- tapOn: "إضافة للفاتورة"
+- tapOn: "اسم العميل.*"
+- inputText: "محمود علي"
+- hideKeyboard
+- assertVisible: "1,900 جنيه"
+- tapOn: "حفظ وإصدار الفاتورة"
+- extendedWaitUntil:
+    visible: "طباعة"
+    timeout: 15000
+- waitForAnimationToEnd
+- tapOn: "رجوع"
+- extendedWaitUntil:
+    visible: "مصروف"
+    timeout: 10000
+- tapOn: "مصروف"
+- extendedWaitUntil:
+    visible: "حفظ المصروف"
+    timeout: 10000
+- tapOn: "المبلغ.*"
+- inputText: "50"
+- tapOn: "الوصف.*"
+- inputText: "شاي"
+- hideKeyboard
+- tapOn: "حفظ المصروف"
+- extendedWaitUntil:
+    visible: "اتسجل المصروف"
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible: "اتسجل المصروف"
+    timeout: 15000
+- assertVisible: "1,900 جنيه"
+- assertVisible: "50 جنيه"
+- takeScreenshot: 31-02-sales-day
+- tapOn: "الرئيسية\n.*"
+- extendedWaitUntil:
+    visible: "صافي ربح النهارده\n210 جنيه"
+    timeout: 10000
+- takeScreenshot: 31-03-home-net-profit
+- tapOn: "صافي ربح النهارده\n210 جنيه"
+- extendedWaitUntil:
+    visible: "الصافي\n210 جنيه"
+    timeout: 10000
+- assertVisible: "النهارده\n.*"
+- assertVisible: "المبيعات\n1,900 جنيه"
+- assertVisible: "التكلفة\n1,640 جنيه"
+- assertVisible: "ربح المبيعات\n260 جنيه"
+- assertVisible: "المصروفات\n50 جنيه"
+- takeScreenshot: 31-04-profits-day
+- tapOn: "أسبوع"
+- extendedWaitUntil:
+    visible: "الأسبوع ده\n.*"
+    timeout: 10000
+- assertVisible: "الصافي\n210 جنيه"
+- assertVisible: "ملخص يومي"
+- assertVisible: "النهارده\nربح المبيعات 260 · المصروفات 50\n210 جنيه"
+- takeScreenshot: 31-05-profits-week
+- tapOn: "شهر"
+- extendedWaitUntil:
+    visible: "الشهر ده\n.*"
+    timeout: 10000
+- assertVisible: "الصافي\n210 جنيه"
+- assertVisible:
+    text: "الشهر اللي بعده"
+    enabled: false
+- takeScreenshot: 31-06-profits-month
+- tapOn: "الشهر اللي قبله"
+- extendedWaitUntil:
+    visible: "الصافي\n0 جنيه"
+    timeout: 10000
+- assertNotVisible: "الشهر ده\n.*"
+- assertNotVisible: "ملخص يومي"
+- assertVisible:
+    text: "الشهر اللي بعده"
+    enabled: true
+- takeScreenshot: 31-07-previous-month
+- tapOn: "الشهر اللي بعده"
+- extendedWaitUntil:
+    visible: "الشهر ده\n.*"
+    timeout: 10000
+- assertVisible: "الصافي\n210 جنيه"

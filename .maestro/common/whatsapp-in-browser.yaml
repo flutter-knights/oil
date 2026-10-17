@@ -1,0 +1,22 @@
+appId: com.flutterknights.oil
+---
+- tapOn: "واتساب"
+- extendedWaitUntil:
+    visible: "Chat on WhatsApp with.*|Sign in to managed account"
+    timeout: 30000
+- tapOn:
+    text: "Cancel"
+    optional: true
+- extendedWaitUntil:
+    visible: 'Chat on WhatsApp with \+20 10 12345678'
+    timeout: 15000
+- assertVisible: ${MESSAGE}
+- takeScreenshot: ${SHOT}
+- repeat:
+    times: 4
+    while:
+      notVisible: ${BACK_TO}
+    commands:
+      - back
+      - waitForAnimationToEnd
+- assertVisible: ${BACK_TO}

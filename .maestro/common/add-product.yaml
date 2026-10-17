@@ -1,0 +1,11 @@
+appId: com.flutterknights.oil
+---
+- runFlow: open-new-product.yaml
+- runFlow: fill-product.yaml
+- tapOn: "حفظ المنتج"
+- extendedWaitUntil:
+    visible: ".*${BRAND}.*"
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible: "اتحفظ المنتج"
+    timeout: 15000
