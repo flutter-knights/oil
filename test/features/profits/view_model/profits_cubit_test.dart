@@ -157,6 +157,18 @@ void main() {
     },
   );
 
+  test('select from a past period lands on the current one', () {
+    cubit.select(ProfitPeriod.month);
+    cubit.previous();
+
+    cubit.select(ProfitPeriod.week);
+
+    expect(
+      cubit.state,
+      ProfitsLoading(period: ProfitPeriod.week, start: _sep19, today: _sep25),
+    );
+  });
+
   test(
     'previous and next step one period, and next stops at the current one',
     () async {
@@ -322,6 +334,19 @@ void main() {
     verify(() => repository.watchPeriodExpenses(_sep25, _sep26)).called(2);
     await deliver(_sep25, [_sale], [_tea]);
     expect(loaded().profit, Profit(sales: [_sale], expenses: [_tea]));
+
+    sales[_sep25]!.add(const Left(_failure));
+    await settle();
+
+    expect(
+      cubit.state,
+      ProfitsError(
+        period: ProfitPeriod.day,
+        start: _sep25,
+        today: _sep25,
+        failure: _failure,
+      ),
+    );
   });
 
   test(

@@ -310,6 +310,14 @@ void main() {
     },
   );
 
+  test('a failure on today\'s sales shows the error', () async {
+    await loadOn(DateTime(2026, 9, 25, 15, 40));
+
+    await fail('sales');
+
+    expect(cubit.state, HomeError(today: sampleToday, failure: _failure));
+  });
+
   test(
     'in error a new day subscribes no day stream, and retry subscribes all five',
     () async {
@@ -492,7 +500,7 @@ void main() {
   }
 
   test(
-    'retry shows loading, swaps all three subscriptions and loads again',
+    'retry shows loading, swaps all five subscriptions and loads again',
     () async {
       cubit.watch();
       await fail('debtors');
@@ -501,6 +509,8 @@ void main() {
         productStreams.single,
         debtorStreams.single,
         customerStreams[sampleToday]!,
+        saleStreams[sampleToday]!,
+        expenseStreams[sampleToday]!,
       ];
 
       cubit.watch();
@@ -525,6 +535,8 @@ void main() {
 
     expect(states, isEmpty);
     verify(() => salesRepository.watchMonthCustomers(any())).called(1);
+    verify(() => salesRepository.watchPeriodSales(any(), any())).called(1);
+    verify(() => salesRepository.watchPeriodExpenses(any(), any())).called(1);
   });
 
   test(
