@@ -1052,4 +1052,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupInvalid => 'This file isn\'t a valid copy.';
+
+  @override
+  String get barcode => 'Barcode';
+
+  @override
+  String get scanBarcode => 'Scan barcode';
+
+  @override
+  String get scanHint => 'Point the camera at the barcode';
+
+  @override
+  String get torchOn => 'Turn on the flash';
+
+  @override
+  String get torchOff => 'Turn off the flash';
+
+  @override
+  String get cameraDenied => 'No camera access';
+
+  @override
+  String get cameraDeniedBody =>
+      'Allow the app to use the camera in the phone\'s settings, or type the barcode';
+
+  @override
+  String get cameraUnavailable => 'The camera isn\'t working';
+
+  @override
+  String get scanTypeInstead => 'Type it instead';
+
+  @override
+  String get fieldBarcodeTaken => 'This barcode is on another product';
+
+  @override
+  String get fieldUnknownBarcode => 'No product has this barcode';
 }

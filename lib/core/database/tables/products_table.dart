@@ -18,4 +18,5 @@ class Products extends Table {
   IntColumn get minSealed => integer()();
   DateTimeColumn get stoppedAt => dateTime().nullable()();
   BoolColumn get usedOil => boolean().withDefault(const Constant(false))();
+  TextColumn get barcode => text().nullable().unique()();
 }

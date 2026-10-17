@@ -17,7 +17,7 @@ void main() {
       .into(db.customers)
       .insert(CustomersCompanion.insert(name: 'محمد فتحي'));
 
-  Future<int> product() => db
+  Future<int> product({String? barcode}) => db
       .into(db.products)
       .insert(
         ProductsCompanion.insert(
@@ -29,6 +29,7 @@ void main() {
           sealedQty: 12,
           looseMl: 2500,
           minSealed: 3,
+          barcode: Value(barcode),
         ),
       );
 
@@ -123,6 +124,18 @@ void main() {
       _rejected,
     );
   });
+
+  test(
+    'a barcode belongs to one product, and many products have none',
+    () async {
+      await product();
+      await product();
+      await product(barcode: '6221234567890');
+
+      await expectLater(product(barcode: '6221234567890'), _rejected);
+      expect(await db.select(db.products).get(), hasLength(3));
+    },
+  );
 
   test('every new table takes a valid row', () async {
     final customerId = await customer();

@@ -283,5 +283,16 @@
   "networkError": "No internet. Check the connection and try again.",
   "googleAccountError": "Couldn't reach the Google account. Try again.",
   "backupIncompatible": "This copy was made by another version of the app.",
-  "backupInvalid": "This file isn't a valid copy."
+  "backupInvalid": "This file isn't a valid copy.",
+  "barcode": "Barcode",
+  "scanBarcode": "Scan barcode",
+  "scanHint": "Point the camera at the barcode",
+  "torchOn": "Turn on the flash",
+  "torchOff": "Turn off the flash",
+  "cameraDenied": "No camera access",
+  "cameraDeniedBody": "Allow the app to use the camera in the phone's settings, or type the barcode",
+  "cameraUnavailable": "The camera isn't working",
+  "scanTypeInstead": "Type it instead",
+  "fieldBarcodeTaken": "This barcode is on another product",
+  "fieldUnknownBarcode": "No product has this barcode"
 }

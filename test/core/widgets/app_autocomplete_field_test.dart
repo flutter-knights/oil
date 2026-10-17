@@ -16,7 +16,10 @@ void main() {
       setUp(() => controller = TextEditingController());
       tearDown(() => controller.dispose());
 
-      Widget field(ValueChanged<String> onSelected) {
+      Widget field(
+        ValueChanged<String> onSelected, {
+        ValueChanged<String>? onSubmitted,
+      }) {
         return testApp(
           SizedBox(
             width: 200,
@@ -28,6 +31,7 @@ void main() {
               ),
               displayString: (brand) => brand,
               onSelected: onSelected,
+              onSubmitted: onSubmitted,
             ),
           ),
           locale: locale,
@@ -88,6 +92,30 @@ void main() {
         await tester.pumpAndSettle();
         expect(controller.text, 'Mob');
         expect(picked, isNull);
+      });
+
+      testWidgets('Done hands the typed text over and picks nothing', (
+        tester,
+      ) async {
+        String? picked;
+        String? submitted;
+        await tester.pumpWidget(
+          field(
+            (brand) => picked = brand,
+            onSubmitted: (text) => submitted = text,
+          ),
+        );
+
+        await tester.enterText(find.byType(TextField), 'Mobil');
+        await tester.pumpAndSettle();
+        expect(find.text('Mobil 1'), findsOneWidget);
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpAndSettle();
+
+        expect(submitted, 'Mobil');
+        expect(picked, isNull);
+        expect(controller.text, 'Mobil');
+        expect(find.text('Mobil 1'), findsNothing);
       });
 
       testWidgets('Arabic-Indic digits match Latin options', (tester) async {

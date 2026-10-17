@@ -74,7 +74,9 @@ sale saved. Home imports all three and nothing imports home: `HomeCubit` takes
 `ProductText`'s `sizedTitle` and `stockLine`. A ViewModel may take several features'
 repositories, as `NewSaleCubit` takes two and `HomeCubit` and `ExportCubit` three. Wording a
 second feature needs goes into the owner's text helper. The layer rules still hold across the
-line: a sales view never imports `ProductsRepository`.
+line: a sales view never imports `ProductsRepository`. Products and sales both open the barcode
+scanner from core (`core/presentation/utils/barcode_scanning.dart`), so it adds no edge between
+them.
 
 Export reads products, sales and debts the same way, and nothing imports it but the router and
 DI: `ExportCubit` takes `SalesRepository` (the month's `getPeriodSales` and `getProfit`),
@@ -128,6 +130,11 @@ code generation.
   sheet's Cubit from `sl` in a `BlocProvider` and returns what the sheet pops with; the caller acts
   on that result. Its test registers the factory itself (`sl.registerFactory`) or calls
   `initTestDependencies()`.
+- A platform surface a view opens is a parameter defaulting to the real function, as
+  `BackupLocalDataSource` takes `directory` and `BackupRemoteDataSource` `httpClient`: the barcode
+  scanner reaches 05 as `NewProductView({this.scan = scanBarcode})` and 03b as
+  `showSaleLineSheet(…, scan:)`, typed `BarcodeScan`. Tests pass a fake; nothing registers it in
+  `sl`.
 
 ## Naming conventions
 

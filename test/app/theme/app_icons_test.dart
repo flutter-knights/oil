@@ -28,6 +28,10 @@ const _codepoints = [
   (AppIcons.edit, 0xe1f9),
   (AppIcons.collapse, 0xe070),
   (AppIcons.expand, 0xe06d),
+  (AppIcons.scanBarcode, 0xe535),
+  (AppIcons.torch, 0xe0d3),
+  (AppIcons.torchOff, 0xe0d4),
+  (AppIcons.cameraOff, 0xe065),
 ];
 
 Future<bool> _mirrors(

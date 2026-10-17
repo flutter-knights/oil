@@ -8,6 +8,8 @@ extension FieldErrorLocalization on FieldError {
     FieldError.invalidNumber => l10n.fieldInvalidNumber,
     FieldError.tooLarge => l10n.fieldTooLarge,
     FieldError.aboveRemaining => l10n.fieldAboveRemaining,
+    FieldError.barcodeTaken => l10n.fieldBarcodeTaken,
+    FieldError.unknownBarcode => l10n.fieldUnknownBarcode,
   };
 }
 

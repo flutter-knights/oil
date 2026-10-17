@@ -20,6 +20,7 @@ class Product extends Equatable {
   final int minSealed;
   final DateTime? stoppedAt;
   final bool usedOil;
+  final String? barcode;
 
   const Product({
     required this.id,
@@ -36,6 +37,7 @@ class Product extends Equatable {
     required this.minSealed,
     this.stoppedAt,
     this.usedOil = false,
+    this.barcode,
   });
 
   bool get isStopped => stoppedAt != null;
@@ -65,6 +67,7 @@ class Product extends Equatable {
     minSealed,
     stoppedAt,
     usedOil,
+    barcode,
   ];
 }
 
