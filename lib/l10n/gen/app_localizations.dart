@@ -302,6 +302,12 @@ abstract class AppLocalizations {
   /// **'{brand} · {grade} · {litres} لتر'**
   String productIdentity(String brand, String grade, String litres);
 
+  /// Size under used oil's name on the products tab, in place of brand and grade
+  ///
+  /// In ar, this message translates to:
+  /// **'{litres} لتر · من غير مخزون'**
+  String usedOilIdentity(String litres);
+
   /// Sealed stock of a product larger than 1 L
   ///
   /// In ar, this message translates to:
@@ -416,7 +422,7 @@ abstract class AppLocalizations {
   /// **'اتفعّل المنتج'**
   String get productReactivated;
 
-  /// Optional name field on the new-product screen
+  /// Name field on the new-product screen; optional, but required for used oil
   ///
   /// In ar, this message translates to:
   /// **'اسم المنتج'**
@@ -433,6 +439,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تلقائي من الماركة واللزوجة والحجم'**
   String get autoNameEmpty;
+
+  /// Switch on the new-product screen that makes the product used oil, with no stock and no cost
+  ///
+  /// In ar, this message translates to:
+  /// **'زيت مستعمل'**
+  String get usedOil;
+
+  /// Hint beside the used-oil switch on the new-product screen
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير مخزون ولا تكلفة، وسعره كله ربح'**
+  String get usedOilHint;
 
   /// Brand field label
   ///
