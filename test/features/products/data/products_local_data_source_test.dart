@@ -64,6 +64,21 @@ void main() {
     expect((await source.getAll()).single.isNegative, isTrue);
   });
 
+  test(
+    'a barcode reads back from both reads, and none reads back null',
+    () async {
+      await source.add(sampleDraft(barcode: '6221234567890'));
+      await source.add(_castrol);
+
+      final products = await source.getAll();
+      expect(
+        [for (final product in products) product.barcode],
+        [null, '6221234567890'],
+      );
+      expect(await source.watchAll().first, products);
+    },
+  );
+
   test('products are listed by brand, grade and size', () async {
     await source.add(_total);
     await source.add(_mobilSuper);

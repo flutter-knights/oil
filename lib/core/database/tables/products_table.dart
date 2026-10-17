@@ -17,4 +17,5 @@ class Products extends Table {
   IntColumn get looseMl => integer()();
   IntColumn get minSealed => integer()();
   DateTimeColumn get stoppedAt => dateTime().nullable()();
+  TextColumn get barcode => text().nullable().unique()();
 }

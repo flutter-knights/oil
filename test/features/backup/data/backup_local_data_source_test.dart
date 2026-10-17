@@ -45,6 +45,7 @@ Future<void> _seed(AppDatabase database) async {
           sealedQty: 12,
           looseMl: 2500,
           minSealed: 3,
+          barcode: const Value('6221234567890'),
         ),
       );
   final customer = await _addCustomer(database, 'محمد');

@@ -16,6 +16,7 @@ Product sampleProduct({
   int looseMl = 2500,
   int minSealed = 3,
   DateTime? stoppedAt,
+  String? barcode,
 }) {
   return Product(
     id: id,
@@ -31,6 +32,7 @@ Product sampleProduct({
     looseMl: looseMl,
     minSealed: minSealed,
     stoppedAt: stoppedAt,
+    barcode: barcode,
   );
 }
 
@@ -42,6 +44,7 @@ ProductDraft sampleDraft({
   SaleMode saleMode = SaleMode.both,
   int sealedQty = 12,
   int looseMl = 2500,
+  String? barcode,
 }) {
   return ProductDraft(
     name: name,
@@ -55,6 +58,7 @@ ProductDraft sampleDraft({
     sealedQty: sealedQty,
     looseMl: looseMl,
     minSealed: 3,
+    barcode: barcode,
   );
 }
 
