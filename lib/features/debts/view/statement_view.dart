@@ -12,6 +12,7 @@ import '../../../core/constants/locale_info.dart';
 import '../../../core/presentation/utils/enum_localization.dart';
 import '../../../core/presentation/utils/url_launching.dart';
 import '../../../core/utils/app_format.dart';
+import '../../../core/utils/whatsapp.dart';
 import '../../../core/widgets/app_list_tile.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/custom_badge.dart';
@@ -24,6 +25,9 @@ import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/scrollable_center.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../../l10n/gen/app_localizations.dart';
+import '../../settings/view_model/settings_cubit.dart';
+import '../model/statement.dart';
 import '../view_model/statement_cubit.dart';
 import '../view_model/statement_state.dart';
 import 'widgets/collection_sheet.dart';
@@ -44,6 +48,7 @@ class StatementView extends StatelessWidget {
             ? state.statement.customer
             : null;
         final phone = customer?.phone;
+        final number = whatsappNumber(phone);
         return AppScaffold(
           title: customer?.name ?? l10n.statementTitle,
           subtitle: phone == null ? null : AppFormat.isolate(phone),
@@ -54,6 +59,14 @@ class StatementView extends StatelessWidget {
                 tooltip: l10n.callCustomer,
                 onTap: () =>
                     launchExternalUri(context, Uri(scheme: 'tel', path: phone)),
+              ),
+            if (state is StatementLoaded &&
+                number != null &&
+                state.statement.remaining.piasters > 0)
+              CustomIconButton(
+                icon: AppIcons.message,
+                tooltip: l10n.whatsapp,
+                onTap: () => _sendWhatsapp(context, number, state.statement),
               ),
           ],
           body: switch (state) {
@@ -217,5 +230,19 @@ Future<void> _record(BuildContext context, StatementLoaded state) async {
   CustomSnackBar.showSuccess(
     context,
     message: collectionMessage(context.l10n, outcome.amount, outcome.closed),
+  );
+}
+
+Future<void> _sendWhatsapp(
+  BuildContext context,
+  String number,
+  Statement statement,
+) {
+  final ar = lookupAppLocalizations(const Locale('ar'));
+  final shopName =
+      context.read<SettingsCubit>().state.settings?.shopName ?? ar.appTitle;
+  return launchExternalUri(
+    context,
+    whatsappUri(number, statement.whatsappMessage(ar, shopName)),
   );
 }
