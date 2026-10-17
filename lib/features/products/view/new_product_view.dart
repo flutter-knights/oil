@@ -6,12 +6,14 @@ import '../../../app/theme/app_icons.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_tone.dart';
 import '../../../core/constants/locale_info.dart';
+import '../../../core/presentation/utils/barcode_scanning.dart';
 import '../../../core/presentation/utils/enum_localization.dart';
 import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/widgets/app_autocomplete_field.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/callout_panel.dart';
 import '../../../core/widgets/custom_elevated_button.dart';
+import '../../../core/widgets/custom_icon_button.dart';
 import '../../../core/widgets/custom_numeric_input.dart';
 import '../../../core/widgets/custom_segmented_control.dart';
 import '../../../core/widgets/custom_snackbar.dart';
@@ -26,7 +28,9 @@ import '../view_model/new_product_state.dart';
 import 'widgets/product_text.dart';
 
 class NewProductView extends StatefulWidget {
-  const NewProductView({super.key});
+  final BarcodeScan scan;
+
+  const NewProductView({super.key, this.scan = scanBarcode});
 
   @override
   State<NewProductView> createState() => _NewProductViewState();
@@ -159,6 +163,15 @@ class _NewProductViewState extends State<NewProductView> {
     );
   }
 
+  Future<void> _scanBarcode() async {
+    final code = await widget.scan(context);
+    if (code == null || !mounted) return;
+    _controllers[ProductField.barcode]!.value = TextEditingValue(
+      text: code,
+      selection: TextSelection.collapsed(offset: code.length),
+    );
+  }
+
   Widget _identity(
     NewProductState state,
     AppLocalizations l10n,
@@ -178,6 +191,21 @@ class _NewProductViewState extends State<NewProductView> {
           hint: brand.isEmpty || grade.isEmpty || sizeMl == null
               ? l10n.autoNameEmpty
               : l10n.autoNameHint(autoName(l10n, brand, grade, sizeMl)),
+        ),
+        CustomTextInput(
+          label: l10n.barcode,
+          controller: _controllers[ProductField.barcode]!,
+          isOptional: true,
+          keyboardType: TextInputType.number,
+          textDirection: TextDirection.ltr,
+          inputFormatters: [DigitsInputFormatter.asciiDigits],
+          errorText: _error(state, ProductField.barcode, l10n),
+          suffix: CustomIconButton(
+            icon: AppIcons.scanBarcode,
+            tooltip: l10n.scanBarcode,
+            style: CustomIconButtonStyle.plain,
+            onTap: _scanBarcode,
+          ),
         ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,

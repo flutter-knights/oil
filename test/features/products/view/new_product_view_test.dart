@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/constants/app_locales.dart';
+import 'package:oil/features/products/model/product_draft.dart';
 import 'package:oil/features/products/view/new_product_view.dart';
 import 'package:oil/features/products/view_model/new_product_cubit.dart';
 import 'package:oil/features/products/view_model/new_product_state.dart';
@@ -25,8 +26,13 @@ void main() {
   setUp(() {
     repository = MockProductsRepository();
     when(() => repository.getAll()).thenAnswer(
-      (_) async =>
-          Right([sampleProduct(id: 7, stoppedAt: DateTime(2026, 9, 10))]),
+      (_) async => Right([
+        sampleProduct(
+          id: 7,
+          stoppedAt: DateTime(2026, 9, 10),
+          barcode: '6220000000017',
+        ),
+      ]),
     );
     settingsRepository = MockSettingsRepository();
     when(
@@ -38,6 +44,7 @@ void main() {
     WidgetTester tester, {
     Locale locale = AppLocales.arabic,
     double textScale = 1,
+    String? scanned,
   }) async {
     final router = GoRouter(
       routes: [
@@ -49,7 +56,7 @@ void main() {
               repository: repository,
               settingsRepository: settingsRepository,
             )..start(),
-            child: const NewProductView(),
+            child: NewProductView(scan: (_) async => scanned),
           ),
         ),
       ],
@@ -72,6 +79,9 @@ void main() {
 
   Future<void> type(WidgetTester tester, String label, String text) =>
       tester.enterText(field(label), text);
+
+  String textOf(WidgetTester tester, String label) =>
+      tester.widget<TextField>(field(label)).controller!.text;
 
   testWidgets('an empty save marks the required fields', (tester) async {
     await pump(tester);
@@ -154,6 +164,118 @@ void main() {
     expect(find.text('home'), findsOneWidget);
     expect(find.text('اتحفظ المنتج'), findsOneWidget);
     await settleSnackBar(tester);
+  });
+
+  for (final locale in testLocales) {
+    testWidgets('the barcode follows the name, optional and left to right, '
+        '${locale.languageCode}', (tester) async {
+      final arabic = locale.languageCode == 'ar';
+      final label = arabic ? 'الباركود' : 'Barcode';
+      await pump(tester, locale: locale);
+
+      final top = tester.getTopLeft(find.text(label)).dy;
+      expect(
+        top,
+        greaterThan(
+          tester
+              .getTopLeft(find.text(arabic ? 'اسم المنتج' : 'Product name'))
+              .dy,
+        ),
+      );
+      expect(
+        top,
+        lessThan(tester.getTopLeft(find.text(arabic ? 'الماركة' : 'Brand')).dy),
+      );
+      final input = tester.widget<TextField>(field(label));
+      expect(input.textDirection, TextDirection.ltr);
+      expect(input.keyboardType, TextInputType.number);
+      expect(
+        find.descendant(
+          of: find
+              .ancestor(of: find.text(label), matching: find.byType(Column))
+              .first,
+          matching: find.text(arabic ? 'اختياري' : 'Optional'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byTooltip(arabic ? 'امسح الباركود' : 'Scan barcode'),
+        findsOneWidget,
+      );
+      await expectMeetsGuidelines(tester);
+    });
+  }
+
+  testWidgets('«امسح الباركود» fills the field, and the save carries it', (
+    tester,
+  ) async {
+    when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
+    await pump(tester, scanned: '6221234567890');
+
+    await tester.tap(find.byTooltip('امسح الباركود'));
+    await tester.pump();
+
+    final controller = tester.widget<TextField>(field('الباركود')).controller!;
+    expect(controller.text, '6221234567890');
+    expect(controller.selection.baseOffset, 13);
+
+    await type(tester, 'الماركة', 'Shell');
+    await type(tester, 'اللزوجة', '5W-40');
+    await type(tester, 'الحجم', '4');
+    await type(tester, 'التكلفة', '700');
+    await type(tester, 'سعر الجركن', '900');
+    await type(tester, 'سعر اللتر', '260');
+    await type(tester, 'جراكن مقفولة', '6');
+    await tester.tap(find.text('حفظ المنتج'));
+    await tester.pumpAndSettle();
+
+    final draft =
+        verify(() => repository.add(captureAny())).captured.single
+            as ProductDraft;
+    expect(draft.barcode, '6221234567890');
+    await settleSnackBar(tester);
+  });
+
+  testWidgets('a closed scanner keeps what was typed', (tester) async {
+    await pump(tester);
+    await type(tester, 'الباركود', '622');
+
+    await tester.tap(find.byTooltip('امسح الباركود'));
+    await tester.pump();
+
+    expect(textOf(tester, 'الباركود'), '622');
+  });
+
+  testWidgets(
+    'Arabic-Indic digits typed by hand read as a scanner reads them',
+    (tester) async {
+      await pump(tester);
+
+      await type(tester, 'الباركود', '٦٢٢١٢٣٤٥٦٧٨٩٠');
+
+      expect(textOf(tester, 'الباركود'), '6221234567890');
+      expect(
+        tester
+            .element(find.byType(NewProductView))
+            .read<NewProductCubit>()
+            .state
+            .input[ProductField.barcode],
+        '6221234567890',
+      );
+    },
+  );
+
+  testWidgets('a barcode on another product is refused on save', (
+    tester,
+  ) async {
+    await pump(tester);
+    await type(tester, 'الباركود', '6220000000017');
+
+    await tester.tap(find.text('حفظ المنتج'));
+    await tester.pump();
+
+    expect(find.text('الباركود ده على منتج تاني'), findsOneWidget);
+    verifyNever(() => repository.add(any()));
   });
 
   for (final locale in testLocales) {
