@@ -48,7 +48,6 @@ class StatementView extends StatelessWidget {
             ? state.statement.customer
             : null;
         final phone = customer?.phone;
-        final number = whatsappNumber(phone);
         return AppScaffold(
           title: customer?.name ?? l10n.statementTitle,
           subtitle: phone == null ? null : AppFormat.isolate(phone),
@@ -61,13 +60,13 @@ class StatementView extends StatelessWidget {
                     launchExternalUri(context, Uri(scheme: 'tel', path: phone)),
               ),
             if (state is StatementLoaded &&
-                number != null &&
                 state.statement.remaining.piasters > 0)
-              CustomIconButton(
-                icon: AppIcons.message,
-                tooltip: l10n.whatsapp,
-                onTap: () => _sendWhatsapp(context, number, state.statement),
-              ),
+              if (whatsappNumber(phone) case final number?)
+                CustomIconButton(
+                  icon: AppIcons.message,
+                  tooltip: l10n.whatsapp,
+                  onTap: () => _sendWhatsapp(context, number, state.statement),
+                ),
           ],
           body: switch (state) {
             StatementLoading() => const Center(

@@ -244,17 +244,19 @@ None. `CustomIconButton` and `AppScaffold.actions` draw both buttons as they sta
       );
   ```
 
-- **`view/statement_view.dart`** — in `build`, `final number = whatsappNumber(phone);`. `actions` becomes the dial as
-  today, then:
+- **`view/statement_view.dart`** — `actions` becomes the dial as today, then:
 
   ```dart
-  if (state is StatementLoaded && number != null && state.statement.remaining.piasters > 0)
-    CustomIconButton(
-      icon: AppIcons.message,
-      tooltip: l10n.whatsapp,
-      onTap: () => _sendWhatsapp(context, number, state.statement),
-    ),
+  if (state is StatementLoaded && state.statement.remaining.piasters > 0)
+    if (whatsappNumber(phone) case final number?)
+      CustomIconButton(
+        icon: AppIcons.message,
+        tooltip: l10n.whatsapp,
+        onTap: () => _sendWhatsapp(context, number, state.statement),
+      ),
   ```
+
+  **Simplify:** the number is bound by the inner `if`, where it is used, not by a `build` local.
 
   A private top-level `_sendWhatsapp(BuildContext context, String number, Statement statement)`, beside `_record`,
   does three things:
@@ -291,29 +293,24 @@ No Cubit, state, repository or data-source change in debts.
   passed through `pdfText` (D4). `sale_text.dart` gains `import '../../model/invoice.dart';`. The name follows the
   `<Model>Text` convention (`SaleSummaryText`, `StatementText`). It clashes with nothing, because `invoice_text.dart`
   declares only top-level functions.
-- **`view/invoice_view.dart`** — in the builder:
-
-  ```dart
-  final number = state is InvoiceLoaded
-      ? whatsappNumber(state.invoice.customerPhone)
-      : null;
-  ```
-
-  `AppScaffold` gains:
+- **`view/invoice_view.dart`** — `AppScaffold` gains:
 
   ```dart
   actions: [
-    if (state is InvoiceLoaded && number != null)
-      CustomIconButton(
-        icon: AppIcons.message,
-        tooltip: l10n.whatsapp,
-        onTap: () => _sendWhatsapp(number, state.invoice),
-      ),
+    if (state case InvoiceLoaded(:final invoice))
+      if (whatsappNumber(invoice.customerPhone) case final number?)
+        CustomIconButton(
+          icon: AppIcons.message,
+          tooltip: l10n.whatsapp,
+          onTap: () => _sendWhatsapp(number, invoice),
+        ),
   ],
   ```
 
   **My call (builder check):** there is no outer `invoice` local. The body's `InvoiceLoaded(:final invoice)` case
-  would shadow it. The condition reads like 07's.
+  would shadow it. **Simplify:** the pattern's `invoice` lives only in the action's `if`, so it shadows nothing. It
+  replaces a `number` local that tested `state is InvoiceLoaded` a second time. The shape reads like 07's: the state,
+  then the number.
 
   `_sendWhatsapp(String number, Invoice invoice)` is a State method: the Arabic lookup, the shop name (D8), then
   `launchExternalUri(context, whatsappUri(number, invoice.whatsappMessage(ar, shopName)))`.

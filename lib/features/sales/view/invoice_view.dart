@@ -86,19 +86,17 @@ class _InvoiceViewState extends State<InvoiceView> {
             shop: context.read<SettingsCubit>().state.settings,
           )..ignore();
         }
-        final number = state is InvoiceLoaded
-            ? whatsappNumber(state.invoice.customerPhone)
-            : null;
         return AppScaffold(
           title: l10n.invoiceTitle(widget.id),
           subtitle: l10n.invoicePreview,
           actions: [
-            if (state is InvoiceLoaded && number != null)
-              CustomIconButton(
-                icon: AppIcons.message,
-                tooltip: l10n.whatsapp,
-                onTap: () => _sendWhatsapp(number, state.invoice),
-              ),
+            if (state case InvoiceLoaded(:final invoice))
+              if (whatsappNumber(invoice.customerPhone) case final number?)
+                CustomIconButton(
+                  icon: AppIcons.message,
+                  tooltip: l10n.whatsapp,
+                  onTap: () => _sendWhatsapp(number, invoice),
+                ),
           ],
           body: switch (state) {
             InvoiceLoading() => const Center(

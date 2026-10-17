@@ -88,12 +88,15 @@ void main() {
     test(
       'the WhatsApp message greets, names the shop and says what is owed',
       () {
+        String message(String amount) =>
+            'أهلًا يا \u2068أحمد سعيد\u2069\n'
+            'معاك \u2068زيوت التحرير\u2069\n'
+            'المتبقي عليك $amount ج.م\n'
+            'شكرًا لتعاملك معانا';
+
         expect(
           sampleStatement().whatsappMessage(ar, 'زيوت التحرير'),
-          'أهلًا يا \u2068أحمد سعيد\u2069\n'
-          'معاك \u2068زيوت التحرير\u2069\n'
-          'المتبقي عليك 1,300 ج.م\n'
-          'شكرًا لتعاملك معانا',
+          message('1,300'),
         );
         expect(
           sampleStatement(
@@ -101,10 +104,7 @@ void main() {
               sampleDebtInvoice(total: const Money(130050), paid: Money.zero),
             ],
           ).whatsappMessage(ar, 'زيوت التحرير'),
-          'أهلًا يا \u2068أحمد سعيد\u2069\n'
-          'معاك \u2068زيوت التحرير\u2069\n'
-          'المتبقي عليك 1,300.50 ج.م\n'
-          'شكرًا لتعاملك معانا',
+          message('1,300.50'),
         );
       },
     );
