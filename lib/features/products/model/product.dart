@@ -43,7 +43,9 @@ class Product extends Equatable {
   bool get isNegative => sealedQty < 0 || looseMl < 0;
 
   bool get isRunningLow =>
-      !isStopped && (isNegative || (minSealed > 0 && sealedQty <= minSealed));
+      !usedOil &&
+      !isStopped &&
+      (isNegative || (minSealed > 0 && sealedQty <= minSealed));
 
   StockLevel get stock => (sealedQty: sealedQty, looseMl: looseMl);
 

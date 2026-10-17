@@ -52,4 +52,23 @@ void main() {
     await tester.longPress(find.text('0 جركن · سالب 2 لتر · راجع العدّ'));
     expect(presses, 1);
   });
+
+  testWidgets('used oil shows its badge, size and price, and no stock line', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        SizedBox(
+          width: 328,
+          child: ProductTile(product: sampleUsedOil(), onLongPress: () {}),
+        ),
+      ),
+    );
+
+    expect(find.text('زيت مستعمل'), findsOneWidget);
+    expect(find.text('جركن بس'), findsOneWidget);
+    expect(find.text('20 لتر · من غير مخزون'), findsOneWidget);
+    expect(find.text('جركن 300'), findsOneWidget);
+    expect(find.text('0 جركن'), findsNothing);
+  });
 }

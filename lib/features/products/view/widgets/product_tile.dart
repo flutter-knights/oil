@@ -35,14 +35,15 @@ class ProductTile extends StatelessWidget {
           spacing: AppSpacing.s8,
           runSpacing: AppSpacing.s2,
           children: [
-            Text(
-              product.stockLine(l10n),
-              style: TS.medium12.copyWith(
-                color: product.isNegative
-                    ? AppTone.danger.colors.color
-                    : scheme.onSurface,
+            if (!product.usedOil)
+              Text(
+                product.stockLine(l10n),
+                style: TS.medium12.copyWith(
+                  color: product.isNegative
+                      ? AppTone.danger.colors.color
+                      : scheme.onSurface,
+                ),
               ),
-            ),
             Text(
               product.priceLine(l10n),
               style: TS.regular12.copyWith(color: scheme.onSurfaceVariant),
