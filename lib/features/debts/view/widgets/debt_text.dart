@@ -32,6 +32,13 @@ extension StatementText on Statement {
     AppFormat.isolate(customer.name),
     AppFormat.money(remaining),
   );
+
+  String whatsappMessage(AppLocalizations ar, String shopName) =>
+      ar.whatsappStatement(
+        AppFormat.isolate(customer.name),
+        AppFormat.isolate(shopName),
+        AppFormat.money(remaining),
+      );
 }
 
 extension DebtInvoiceText on DebtInvoice {

@@ -68,7 +68,7 @@ never imports sales, sales never imports debts, nothing imports home, export or 
 settings and backup import no other feature.
 `NewSaleCubit` takes `ProductsRepository` and reads `getAll()`; the sales views use `Product`,
 `SaleMode` and `ProductText` (`sizedTitle`, `countsBottles`, `stockLine`), so no product wording
-is copied into sales. Debts imports only sales' `Customer`: a statement's customer is the one a
+is copied into sales. Debts imports sales' `Customer`: a statement's customer is the one a
 sale saved. Home imports all three and nothing imports home: `HomeCubit` takes
 `ProductsRepository`, `DebtsRepository` and `SalesRepository`, and its «قرب يخلص» card draws
 `ProductText`'s `sizedTitle` and `stockLine`. A ViewModel may take several features'
@@ -90,7 +90,8 @@ imports nothing from profits.
 
 Settings is the leaf the others read. Products imports `SettingsRepository` (`NewProductCubit`
 reads `get()` once); sales imports its model (in `invoice_pdf.dart`) and the app-scoped
-`SettingsCubit` (in `InvoiceView`); home imports only `SettingsCubit` and `SettingsState`. Any
+`SettingsCubit` (in `InvoiceView`); debts imports only `SettingsCubit` (in `StatementView`, for the
+WhatsApp message's shop name); home imports only `SettingsCubit` and `SettingsState`. Any
 view may read an app-scoped Cubit from context, the one exception to "never its ViewModels".
 Settings names no feature that reads it: `SettingsView` takes `extraCards`, drawn in order after
 the preferences card, and the router's settings branch passes `[const BackupCard(),

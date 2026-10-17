@@ -7,10 +7,12 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/app/routes/app_routes.dart';
+import 'package:oil/app/theme/app_icons.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/core/widgets/custom_icon_button.dart';
 import 'package:oil/features/debts/data/debts_repository.dart';
 import 'package:oil/features/debts/model/allocation.dart';
 import 'package:oil/features/debts/model/statement.dart';
@@ -19,10 +21,13 @@ import 'package:oil/features/debts/view/widgets/deferred_invoice_card.dart';
 import 'package:oil/features/debts/view_model/collection_cubit.dart';
 import 'package:oil/features/debts/view_model/statement_cubit.dart';
 import 'package:oil/features/debts/view_model/statement_state.dart';
+import 'package:oil/features/settings/view_model/settings_cubit.dart';
+import 'package:oil/features/settings/view_model/settings_state.dart';
 
 import '../../../support/debts.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/sales.dart';
+import '../../../support/settings.dart';
 
 class _FakeStatementCubit extends Cubit<StatementState>
     implements StatementCubit {
@@ -38,6 +43,8 @@ class _FakeStatementCubit extends Cubit<StatementState>
 
   @override
   void watch(int customerId) => watches.add(customerId);
+
+  void push(StatementState state) => emit(state);
 }
 
 const _launcher = MethodChannel('plugins.flutter.io/url_launcher');
@@ -82,10 +89,32 @@ StatementLoaded _loaded([Statement? statement]) => StatementLoaded(
 Finder _appBarTexts() =>
     find.descendant(of: find.byType(AppBar), matching: find.byType(Text));
 
+const _whatsapp = 'واتساب';
+
+String _message(String shop) =>
+    'أهلًا يا \u2068أحمد سعيد\u2069\n'
+    'معاك \u2068$shop\u2069\n'
+    'المتبقي عليك 1,300 ج.م\n'
+    'شكرًا لتعاملك معانا';
+
+Uri _chat(MethodCall launch) =>
+    Uri.parse((launch.arguments as Map)['url'] as String);
+
+List<String> _actions(WidgetTester tester) => [
+  for (final button in tester.widgetList<CustomIconButton>(
+    find.descendant(
+      of: find.byType(AppBar),
+      matching: find.byType(CustomIconButton),
+    ),
+  ))
+    button.tooltip,
+];
+
 void main() {
   late MockDebtsRepository repository;
   late List<MethodCall> launches;
   late bool dialerAnswers;
+  late FakeSettingsCubit settings;
 
   setUpAll(() async {
     await loadAppFonts();
@@ -98,6 +127,8 @@ void main() {
     sl.registerFactory(() => CollectionCubit(repository: repository));
     launches = [];
     dialerAnswers = true;
+    settings = FakeSettingsCubit(SettingsLoaded(settings: sampleSettings()));
+    addTearDown(settings.close);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_launcher, (call) async {
           launches.add(call);
@@ -122,8 +153,11 @@ void main() {
     final cubit = cubitWith(state);
     await tester.pumpWidget(
       testApp(
-        BlocProvider<StatementCubit>.value(
-          value: cubit,
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<SettingsCubit>.value(value: settings),
+            BlocProvider<StatementCubit>.value(value: cubit),
+          ],
           child: const StatementView(id: 12),
         ),
         framed: false,
@@ -142,6 +176,7 @@ void main() {
     expect(find.text('كشف حساب'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.byTooltip('اتصال'), findsNothing);
+    expect(find.byTooltip(_whatsapp), findsNothing);
   });
 
   testWidgets('an error shows the localized message and watches again', (
@@ -238,6 +273,7 @@ void main() {
       expect(find.text('الفواتير المفتوحة'), findsNothing);
       expect(find.byType(DeferredInvoiceCard), findsNothing);
       expect(find.text('خالصة'), findsNWidgets(2));
+      expect(_actions(tester), ['اتصال']);
     },
   );
 
@@ -258,6 +294,7 @@ void main() {
       expect(find.text('محمد فتحي'), findsOneWidget);
       expect(_appBarTexts(), findsOneWidget);
       expect(find.byTooltip('اتصال'), findsNothing);
+      expect(_actions(tester), isEmpty);
       expect(find.textContaining('آخر دفعة'), findsNothing);
       expect(find.text('سجل الدفعات'), findsNothing);
     },
@@ -307,6 +344,11 @@ void main() {
         launches.single.arguments,
         containsPair('url', 'tel:+20%20101%20234%205678'),
       );
+
+      await tester.tap(find.byTooltip(_whatsapp));
+      await tester.pump();
+
+      expect(_chat(launches.last).path, '/201012345678');
     },
   );
 
@@ -315,6 +357,99 @@ void main() {
     await pump(tester, _loaded());
 
     await tester.tap(find.byTooltip('اتصال'));
+    await tester.pump();
+
+    expect(find.text(_genericError), findsOneWidget);
+    await settleSnackBar(tester);
+  });
+
+  testWidgets('«واتساب» after «اتصال» opens the chat with the Arabic message', (
+    tester,
+  ) async {
+    await pump(tester, _loaded());
+
+    expect(_actions(tester), ['اتصال', _whatsapp]);
+
+    await tester.tap(find.byTooltip(_whatsapp));
+    await tester.pump();
+
+    expect(launches.single.method, 'launch');
+    final chat = _chat(launches.single);
+    expect((chat.host, chat.path), ('wa.me', '/201012345678'));
+    expect(chat.queryParameters['text'], _message('زيوت التحرير'));
+    expect(find.text(_genericError), findsNothing);
+  });
+
+  testWidgets(
+    'in English the button reads «WhatsApp» and the message stays Arabic',
+    (tester) async {
+      await pump(tester, _loaded(), locale: AppLocales.english);
+
+      expect(_actions(tester), ['Call', 'WhatsApp']);
+      await tester.tap(find.byTooltip('WhatsApp'));
+      await tester.pump();
+
+      expect(
+        _chat(launches.single).queryParameters['text'],
+        _message('زيوت التحرير'),
+      );
+    },
+  );
+
+  for (final (name, state) in [
+    ('loading', const SettingsLoading()),
+    ('failed', const SettingsError(failure: DatabaseFailure('x'))),
+  ]) {
+    testWidgets('with settings $name the message names «محل الجنزوري للزيوت»', (
+      tester,
+    ) async {
+      settings.push(state);
+      await pump(tester, _loaded());
+
+      await tester.tap(find.byTooltip(_whatsapp));
+      await tester.pump();
+
+      expect(
+        _chat(launches.single).queryParameters['text'],
+        _message('محل الجنزوري للزيوت'),
+      );
+    });
+  }
+
+  testWidgets('a phone with no digits dials but offers no WhatsApp', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      _loaded(
+        sampleStatement(
+          customer: sampleCustomer(id: 12, name: 'أحمد سعيد', phone: '-'),
+        ),
+      ),
+    );
+
+    expect(_actions(tester), ['اتصال']);
+  });
+
+  testWidgets('a collection that clears the balance hides «واتساب» at once', (
+    tester,
+  ) async {
+    final cubit = await pump(tester, _loaded());
+    expect(_actions(tester), ['اتصال', _whatsapp]);
+
+    cubit.push(_loaded(sampleStatement(open: const [], paidOff: [_paidOff])));
+    await tester.pump();
+
+    expect(_actions(tester), ['اتصال']);
+  });
+
+  testWidgets('a WhatsApp link nothing can open shows the error', (
+    tester,
+  ) async {
+    dialerAnswers = false;
+    await pump(tester, _loaded());
+
+    await tester.tap(find.byTooltip(_whatsapp));
     await tester.pump();
 
     expect(find.text(_genericError), findsOneWidget);
@@ -451,6 +586,8 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
+      expect(find.byIcon(AppIcons.message), findsOneWidget);
+      await expectMeetsGuidelines(tester);
     });
   }
 }

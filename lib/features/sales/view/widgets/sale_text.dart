@@ -1,6 +1,7 @@
 import '../../../../core/utils/app_format.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../products/view/widgets/product_text.dart';
+import '../../model/invoice.dart';
 import '../../model/line_unit.dart';
 import '../../model/sale_line.dart';
 import '../../model/sale_summary.dart';
@@ -43,6 +44,18 @@ extension SaleLineText on SaleLine {
     };
     return l10n.saleLineTimesPrice(quantity, AppFormat.money(unitPrice));
   }
+}
+
+extension InvoiceText on Invoice {
+  String whatsappMessage(AppLocalizations ar, String shopName) => isDebt
+      ? ar.whatsappDebtInvoice(
+          shopName,
+          id,
+          AppFormat.money(total),
+          AppFormat.money(paid),
+          AppFormat.money(remaining),
+        )
+      : ar.whatsappInvoice(shopName, id, AppFormat.money(total));
 }
 
 String shortageAmount(AppLocalizations l10n, Shortage shortage, int value) {

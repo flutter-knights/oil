@@ -235,7 +235,8 @@ another day's expenses. The re-emitted state keeps the last profit until both de
 under the new date.
 
 `SettingsCubit` watches the one settings row the same way, and is app-scoped: its registration
-starts it, so 09, home's hero and the invoice share one stream. `SettingsLoaded` carries a write
+starts it, so 09, home's hero, the invoice and the WhatsApp messages on 07 and 08 share one
+stream. `SettingsLoaded` carries a write
 status for the threshold stepper, as `ProductsLoaded` does: a step emits `inProgress`, then
 `idle` or `failed` with the failure, and a stream emission keeps the held status. The stream
 redraws the stepper's value; nothing is optimistic.

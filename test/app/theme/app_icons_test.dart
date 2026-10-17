@@ -16,6 +16,7 @@ const _codepoints = [
   (AppIcons.share, 0xe156),
   (AppIcons.print, 0xe141),
   (AppIcons.phone, 0xe133),
+  (AppIcons.message, 0xe116),
   (AppIcons.back, 0xe06e),
   (AppIcons.forward, 0xe06f),
   (AppIcons.add, 0xe13d),

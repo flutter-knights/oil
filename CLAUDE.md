@@ -118,10 +118,9 @@ lib/
 
 The app shell, theme, localization, the Drift database, Products, Sales, Debts, Home, Profits,
 Settings, the Excel export, the Google Drive backup and barcodes are built. `flutter analyze` is
-clean and the suite
-passes. The app is Android only: the id is `com.flutterknights.oil`, the launcher label
-«الجنزوري», and release builds sign with `android/key.properties` when it exists (the README has
-the steps).
+clean and the suite passes. The app is Android only: the id is `com.flutterknights.oil`, the
+launcher label «الجنزوري», and release builds sign with `android/key.properties` when it exists
+(the README has the steps).
 
 **Built:**
 - `lib/app/theme/` — `app_colors.dart` (the only file with hex literals, named on a numeric
@@ -205,11 +204,21 @@ the steps).
   source whose one join (`_ledger()`) feeds `watchDebtors()`, `watchStatement()` and the
   export's one-shot `getStatements()` (every customer, in 06's order) and whose
   `addCollection()` is one transaction, one repository, `DebtsCubit`, `StatementCubit`,
-  `CollectionCubit`, views. Debts imports Sales' `Customer`; Sales never imports Debts. 02 marks a
-  paid-off آجل sale «خالصة». Spec and plan:
+  `CollectionCubit`, views. Debts imports Sales' `Customer`, and reads the app-scoped
+  `SettingsCubit` for 07's WhatsApp message; Sales never imports Debts. 02 marks a paid-off آجل
+  sale «خالصة». Spec and plan:
   `docs/superpowers/specs/2026-10-09-debts-and-collections-design.md` and the matching plan.
-- `url_launcher` is a dependency, for 07's dial; the manifest's `<queries>` declares the `tel`
-  scheme. Tests mock its method channel, `plugins.flutter.io/url_launcher`.
+- `url_launcher` is a dependency, for 07's dial and the WhatsApp actions; the manifest's
+  `<queries>` declares the `tel` scheme. wa.me needs no entry: `launchUrl` starts the activity
+  without resolving it first. Tests mock its method channel, `plugins.flutter.io/url_launcher`.
+- WhatsApp on 07 and 08: a «واتساب» icon button (`AppIcons.message`) in the app bar opens the
+  customer's chat through `https://wa.me/<number>?text=…` with a ready message, always Arabic and
+  never through `pdfText`. 07 sends the balance and shows the button while something is owed; 08
+  sends the invoice's number and totals, cash or آجل. Either shows only for a usable phone:
+  `whatsappNumber` (`core/utils/whatsapp.dart`) keeps the digits, drops a leading `00` and turns
+  an 11-digit `01…` into `201…`, and `whatsappUri` percent-encodes the message. `Invoice.customerPhone` is the
+  customer's current phone. The PDF still goes through «مشاركة». Spec and plan:
+  `docs/superpowers/specs/2026-10-17-whatsapp-design.md` and the matching plan.
 - `lib/features/home/` — the home tab (01): the blue hero with the shop's name and today's date,
   the debts and this month's customers, today's net profit, and «قرب يخلص». Home has no `data/`,
   no `model/` and no tables of its own: `HomeCubit` composes five existing streams,
@@ -227,8 +236,9 @@ the steps).
   currency, read-only («جنيه مصري · ج.م»); the default threshold, whose every step saves; and the
   language row on `LocaleCubit`. One local data source and one repository over the `settings`
   row. `SettingsCubit` is app-scoped like `LocaleCubit`: a lazy singleton started by its
-  registration and provided in `OilApp`, so 09, home's hero and the invoice header read one
-  stream. New product (05) seeds «حد النقص» from `SettingsRepository.get()` while the field is
+  registration and provided in `OilApp`, so 09, home's hero, the invoice header and the WhatsApp
+  messages on 07 and 08 read one stream. New product (05) seeds «حد النقص» from
+  `SettingsRepository.get()` while the field is
   untouched. Settings imports no other feature: `SettingsView(extraCards:)` draws a list of cards
   after the preferences card, which the router's settings branch fills with backup's card, then
   export's. Spec and plan: `docs/superpowers/specs/2026-10-09-settings-design.md` and the
@@ -327,11 +337,12 @@ or signs out of the Google account (backup spec D2): no frame draws them. Therma
 More than one used-oil product, a cost or a stock for used oil, and selling it by the litre are
 out (used-oil spec Out). A barcode is read only on 05 and 03b: no screen adds one to an existing
 product, 04, the invoice and the export show none, and nothing looks one up online (barcode spec
-Out).
+Out). WhatsApp sends text only: the PDF still goes through «مشاركة», and nothing sends from 06, in
+bulk or on a schedule (WhatsApp spec Out).
 Issue #3 built the kit and the shell, issue #6 the database and Products, issue #12 Sales, issue
 #14 the invoice, issue #16 Debts, issue #18 Home, issue #20 Settings, issue #22 the Excel export,
-issue #24 the Google Drive backup, issue #26 used oil, issue #27 the profits screen and issue #28
-barcodes.
+issue #24 the Google Drive backup, issue #26 used oil, issue #27 the profits screen, issue #28
+barcodes and issue #29 WhatsApp.
 
 No screen restocks, recounts or edits a product, because no frame draws one, so stock only goes
 down and used oil's list price stays as it was saved: the agreed price on 03b follows the
