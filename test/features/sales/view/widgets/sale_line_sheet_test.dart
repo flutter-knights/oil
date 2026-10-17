@@ -111,6 +111,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> scanThroughCamera(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('امسح الباركود'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('camera'));
+    await tester.pumpAndSettle();
+  }
+
+  bool focused(WidgetTester tester) =>
+      tester.widget<TextField>(field('الصنف')).focusNode!.hasFocus;
+
   testWidgets('a picked item comes in at its list price and is added', (
     tester,
   ) async {
@@ -310,16 +320,6 @@ void main() {
     expect(result, LineSaved(sampleLine(product: mobil, qty: 1)));
   });
 
-  Future<void> scanThroughCamera(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('امسح الباركود'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('camera'));
-    await tester.pumpAndSettle();
-  }
-
-  bool focused(WidgetTester tester) =>
-      tester.widget<TextField>(field('الصنف')).focusNode!.hasFocus;
-
   for (final (code, shown) in [
     ('6221234567890', mobilTitle),
     ('999', 'مفيش منتج بالباركود ده'),
@@ -394,19 +394,25 @@ void main() {
     expect(find.text(mobilTitle), findsNothing);
   });
 
-  testWidgets('Enter after a typed barcode picks the item, as a USB scanner '
-      'sends it', (tester) async {
-    await open(tester);
+  for (final (digits, typed) in [
+    ('Latin', '6221234567890'),
+    ('Arabic-Indic', '٦٢٢١٢٣٤٥٦٧٨٩٠'),
+  ]) {
+    testWidgets('a barcode typed in $digits digits lists its item, and Enter '
+        'picks it', (tester) async {
+      await open(tester);
 
-    await tester.enterText(field('الصنف'), '6221234567890');
-    await tester.pumpAndSettle();
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pumpAndSettle();
+      await tester.enterText(field('الصنف'), typed);
+      await tester.pumpAndSettle();
+      expect(find.text(mobilTitle), findsOneWidget);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
 
-    expect(textOf(tester, 'الصنف'), mobilTitle);
-    expect(find.text(mobilTitle), findsOneWidget);
-    expect(find.text('متاح: 12 جركن · 2.5 لتر سايب'), findsOneWidget);
-  });
+      expect(textOf(tester, 'الصنف'), mobilTitle);
+      expect(find.text(mobilTitle), findsOneWidget);
+      expect(find.text('متاح: 12 جركن · 2.5 لتر سايب'), findsOneWidget);
+    });
+  }
 
   testWidgets('a barcode matches only as written, never folded', (
     tester,
@@ -428,20 +434,6 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(textOf(tester, 'الصنف'), castrolTitle);
-  });
-
-  testWidgets('a barcode typed in Arabic-Indic digits lists and picks its '
-      'item', (tester) async {
-    await open(tester);
-
-    await tester.enterText(field('الصنف'), '٦٢٢١٢٣٤٥٦٧٨٩٠');
-    await tester.pumpAndSettle();
-    expect(find.text(mobilTitle), findsOneWidget);
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pumpAndSettle();
-
-    expect(textOf(tester, 'الصنف'), mobilTitle);
-    expect(find.text('متاح: 12 جركن · 2.5 لتر سايب'), findsOneWidget);
   });
 
   testWidgets('Enter after a name keeps the text and picks nothing', (

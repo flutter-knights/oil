@@ -157,34 +157,21 @@ void main() {
     );
   }
 
-  testWidgets('back and Android back close the scanner, not the sheet', (
-    tester,
-  ) async {
-    await open(tester);
-
-    await tester.tap(find.byTooltip('رجوع'));
-    await tester.pumpAndSettle();
-
-    expect((returned, result), (true, null));
-    expect(find.text('scan'), findsOneWidget);
-
-    returned = false;
-    await tester.tap(find.text('scan'));
-    await tester.pumpAndSettle();
-    expect(find.byType(MobileScanner), findsOneWidget);
-
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-
-    expect((returned, result), (true, null));
-    expect(find.byType(MobileScanner), findsNothing);
-    expect(find.text('scan'), findsOneWidget);
-  });
-
   for (final (way, back) in [
     ('back', (WidgetTester tester) => tester.tap(find.byTooltip('رجوع'))),
     ('Android back', (WidgetTester tester) => tester.binding.handlePopRoute()),
   ]) {
+    testWidgets('$way closes the scanner, not the sheet', (tester) async {
+      await open(tester);
+
+      await back(tester);
+      await tester.pumpAndSettle();
+
+      expect((returned, result), (true, null));
+      expect(find.byType(MobileScanner), findsNothing);
+      expect(find.text('scan'), findsOneWidget);
+    });
+
     testWidgets('a code read while $way closes the scanner leaves the sheet', (
       tester,
     ) async {

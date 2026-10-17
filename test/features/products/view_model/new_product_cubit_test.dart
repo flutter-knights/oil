@@ -391,10 +391,10 @@ void main() {
     () async {
       when(
         () => repository.getAll(),
-      ).thenAnswer((_) async => const Left(DatabaseFailure('Database error.')));
+      ).thenAnswer((_) async => const Left(DatabaseFailure('x')));
       when(
         () => repository.add(any()),
-      ).thenAnswer((_) async => const Left(DatabaseFailure('Database error.')));
+      ).thenAnswer((_) async => const Left(DatabaseFailure('x')));
       await cubit.start();
       fillMobil();
       cubit.fieldChanged(ProductField.barcode, '6220000000024');

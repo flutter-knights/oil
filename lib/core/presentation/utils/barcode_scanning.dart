@@ -69,15 +69,9 @@ class _BarcodeScannerState extends State<_BarcodeScanner> {
           valueListenable: _controller,
           builder: (context, state, _) => switch (state.torchState) {
             TorchState.unavailable => const SizedBox.shrink(),
-            TorchState.on => CustomIconButton(
-              icon: AppIcons.torchOff,
-              tooltip: l10n.torchOff,
-              style: CustomIconButtonStyle.outlined,
-              onTap: _controller.toggleTorch,
-            ),
-            TorchState.off || TorchState.auto => CustomIconButton(
-              icon: AppIcons.torch,
-              tooltip: l10n.torchOn,
+            final torch => CustomIconButton(
+              icon: torch == TorchState.on ? AppIcons.torchOff : AppIcons.torch,
+              tooltip: torch == TorchState.on ? l10n.torchOff : l10n.torchOn,
               style: CustomIconButtonStyle.outlined,
               onTap: _controller.toggleTorch,
             ),
