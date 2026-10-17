@@ -55,19 +55,6 @@ final _profits = ProfitsExport(
   ),
 );
 
-Object? _plain(xl.Data? cell) => switch (cell?.value) {
-  xl.TextCellValue(:final value) => value.text,
-  xl.IntCellValue(:final value) => value,
-  xl.DoubleCellValue(:final value) => value,
-  final xl.DateCellValue date => date.asDateTimeLocal(),
-  final other => other,
-};
-
-List<List<Object?>> _rows(ExportFile file, String sheet) => [
-  for (final row in decodeXlsx(file.bytes)[sheet].rows)
-    [for (final cell in row) _plain(cell)],
-];
-
 xl.NumFormat? _format(ExportFile file, String sheet, String id) => decodeXlsx(
   file.bytes,
 )[sheet].cell(xl.CellIndex.indexByString(id)).cellStyle?.numberFormat;
@@ -108,7 +95,7 @@ void main() {
   });
 
   test('the daily summary has a row per day, newest first, and the total', () {
-    expect(_rows(exportFile(_profits, _ar), 'ملخص يومي'), [
+    expect(sheetRows(exportFile(_profits, _ar), 'ملخص يومي'), [
       ['التاريخ', 'ربح المبيعات', 'المصروفات', 'الصافي'],
       [DateTime(2026, 9, 30), 100, 0, 100],
       [DateTime(2026, 9, 28), 0, 150, -150],
@@ -137,7 +124,7 @@ void main() {
   });
 
   test('profit by invoice lists each sale\'s cost and price', () {
-    expect(_rows(exportFile(_profits, _ar), 'الأرباح بالفاتورة'), [
+    expect(sheetRows(exportFile(_profits, _ar), 'الأرباح بالفاتورة'), [
       ['التاريخ', 'فاتورة', 'التكلفة', 'السعر'],
       [DateTime(2026, 9, 30), 1050, 300, 400],
       [DateTime(2026, 9, 25), 1042, 615, 780],
@@ -150,7 +137,7 @@ void main() {
   });
 
   test('the expenses sheet words an untitled expense «مصروف»', () {
-    expect(_rows(exportFile(_profits, _ar), 'المصروفات'), [
+    expect(sheetRows(exportFile(_profits, _ar), 'المصروفات'), [
       ['التاريخ', 'الوصف', 'المبلغ'],
       [DateTime(2026, 9, 28), 'مصروف', 150],
       [DateTime(2026, 9, 25), 'كهربا', 40],
@@ -167,14 +154,14 @@ void main() {
     );
 
     expect(file.name, 'الأرباح_أكتوبر_2026.xlsx');
-    expect(_rows(file, 'ملخص يومي'), [
+    expect(sheetRows(file, 'ملخص يومي'), [
       ['التاريخ', 'ربح المبيعات', 'المصروفات', 'الصافي'],
       ['الإجمالي', 0, 0, 0],
     ]);
-    expect(_rows(file, 'الأرباح بالفاتورة'), [
+    expect(sheetRows(file, 'الأرباح بالفاتورة'), [
       ['التاريخ', 'فاتورة', 'التكلفة', 'السعر'],
     ]);
-    expect(_rows(file, 'المصروفات'), [
+    expect(sheetRows(file, 'المصروفات'), [
       ['التاريخ', 'الوصف', 'المبلغ'],
     ]);
   });
@@ -206,7 +193,7 @@ void main() {
       _ar,
     );
 
-    expect(_rows(file, 'المبيعات'), [
+    expect(sheetRows(file, 'المبيعات'), [
       [
         'التاريخ',
         'الوقت',
@@ -264,7 +251,7 @@ void main() {
       _ar,
     );
 
-    expect(_rows(file, 'المخزون'), [
+    expect(sheetRows(file, 'المخزون'), [
       [
         'الصنف',
         'المقفول',
@@ -302,7 +289,7 @@ void main() {
       _ar,
     );
 
-    expect(_rows(file, 'النواقص'), [
+    expect(sheetRows(file, 'النواقص'), [
       [
         'الصنف',
         'المقفول',
@@ -350,7 +337,7 @@ void main() {
       _ar,
     );
 
-    expect(_rows(file, 'العملاء'), [
+    expect(sheetRows(file, 'العملاء'), [
       ['اسم العميل', 'التليفون', 'المتبقي عليه', 'الفواتير المفتوحة'],
       ['أحمد سعيد', '01012345678', 1300, 2],
       ['محمد', null, 0, 0],

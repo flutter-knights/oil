@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/features/debts/data/debts_repository.dart';
 import 'package:oil/features/export/model/export_kind.dart';
+import 'package:oil/features/export/view/xlsx/export_sheets.dart';
 import 'package:oil/features/export/view_model/export_cubit.dart';
 import 'package:oil/features/export/view_model/export_state.dart';
 import 'package:oil/features/products/data/products_repository.dart';
@@ -42,6 +43,19 @@ class FakeExportCubit extends Cubit<ExportState> implements ExportCubit {
 }
 
 xl.Excel decodeXlsx(Uint8List bytes) => xl.Excel.decodeBytes(bytes);
+
+Object? _plain(xl.Data? cell) => switch (cell?.value) {
+  xl.TextCellValue(:final value) => value.text,
+  xl.IntCellValue(:final value) => value,
+  xl.DoubleCellValue(:final value) => value,
+  final xl.DateCellValue date => date.asDateTimeLocal(),
+  final other => other,
+};
+
+List<List<Object?>> sheetRows(ExportFile file, String sheet) => [
+  for (final row in decodeXlsx(file.bytes)[sheet].rows)
+    [for (final cell in row) _plain(cell)],
+];
 
 const _pathProvider = MethodChannel('plugins.flutter.io/path_provider');
 const _share = MethodChannel('dev.fluttercommunity.plus/share');
