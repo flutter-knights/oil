@@ -56,6 +56,7 @@ void main() {
   testWidgets('used oil shows its badge, size and price, and no stock line', (
     tester,
   ) async {
+    final price = find.text('جركن 300');
     await tester.pumpWidget(
       testApp(
         SizedBox(
@@ -68,7 +69,12 @@ void main() {
     expect(find.text('زيت مستعمل'), findsOneWidget);
     expect(find.text('جركن بس'), findsOneWidget);
     expect(find.text('20 لتر · من غير مخزون'), findsOneWidget);
-    expect(find.text('جركن 300'), findsOneWidget);
     expect(find.text('0 جركن'), findsNothing);
+    expect(
+      tester.getTopLeft(price).dx,
+      tester
+          .getTopLeft(find.ancestor(of: price, matching: find.byType(Wrap)))
+          .dx,
+    );
   });
 }

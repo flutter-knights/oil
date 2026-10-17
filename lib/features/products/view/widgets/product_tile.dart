@@ -31,7 +31,9 @@ class ProductTile extends StatelessWidget {
       meta: SizedBox(
         width: double.infinity,
         child: Wrap(
-          alignment: WrapAlignment.spaceBetween,
+          alignment: product.usedOil
+              ? WrapAlignment.end
+              : WrapAlignment.spaceBetween,
           spacing: AppSpacing.s8,
           runSpacing: AppSpacing.s2,
           children: [

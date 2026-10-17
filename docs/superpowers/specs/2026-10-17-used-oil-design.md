@@ -119,7 +119,7 @@ reach.
 - **Badge:** the sale-mode badge, unchanged («جركن بس», info).
 - **Subtitle:** `identity(l10n)`, which for used oil becomes «20 لتر · من غير مخزون». That gives the container size and
   the reason the row has no stock line, and it does not repeat a name like «زيت مستعمل».
-- **Meta:** the price line alone («جركن 300»).
+- **Meta:** the price line alone («جركن 300»), at the end edge where every row's price sits.
 
 A «زيت مستعمل» badge or subtitle was the alternative. With the name the owner is most likely to type, it would echo the
 title. `identity` is branched rather than `ProductTile`, so no caller can show «· · 20 لتر». The match banner, the only
