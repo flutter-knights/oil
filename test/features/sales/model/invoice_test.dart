@@ -42,4 +42,8 @@ void main() {
     expect(sampleInvoice(paid: Money.zero).remaining, const Money.pounds(3090));
     expect(sampleInvoice(isDebt: false, plate: null).remaining, Money.zero);
   });
+
+  test('the customer’s phone is part of an invoice’s value', () {
+    expect(sampleInvoice(customerPhone: '01012345678'), isNot(sampleInvoice()));
+  });
 }

@@ -123,6 +123,7 @@ class SalesLocalDataSource {
           ..orderBy([OrderingTerm.asc(lines.id)]);
     final saleRow = await saleQuery.getSingle();
     final sale = saleRow.readTable(sales);
+    final customer = saleRow.readTable(customers);
     final invoiceLines = await lineQuery.map((row) {
       final line = row.readTable(lines);
       final product = row.readTable(products);
@@ -139,7 +140,8 @@ class SalesLocalDataSource {
     return Invoice(
       id: sale.id,
       createdAt: sale.createdAt,
-      customerName: saleRow.readTable(customers).name,
+      customerName: customer.name,
+      customerPhone: customer.phone,
       plate: sale.plate,
       isDebt: sale.isDebt,
       total: Money(sale.total),

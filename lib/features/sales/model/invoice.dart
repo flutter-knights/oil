@@ -34,6 +34,7 @@ class Invoice extends Equatable {
   final int id;
   final DateTime createdAt;
   final String customerName;
+  final String? customerPhone;
   final String? plate;
   final bool isDebt;
   final Money total;
@@ -44,6 +45,7 @@ class Invoice extends Equatable {
     required this.id,
     required this.createdAt,
     required this.customerName,
+    this.customerPhone,
     this.plate,
     required this.isDebt,
     required this.total,
@@ -58,6 +60,7 @@ class Invoice extends Equatable {
     id,
     createdAt,
     customerName,
+    customerPhone,
     plate,
     isDebt,
     total,
