@@ -26,6 +26,7 @@ import 'package:oil/features/home/view/home_view.dart';
 import 'package:oil/features/products/data/products_local_data_source.dart';
 import 'package:oil/features/products/view/new_product_view.dart';
 import 'package:oil/features/products/view/products_view.dart';
+import 'package:oil/features/profits/view/profits_view.dart';
 import 'package:oil/features/sales/data/sales_local_data_source.dart';
 import 'package:oil/features/sales/view/invoice_view.dart';
 import 'package:oil/features/sales/view/new_sale_view.dart';
@@ -120,6 +121,22 @@ void main() {
       ModalRoute.of(tester.element(find.byType(GalleryView)))!.settings,
       isA<MaterialPage<void>>(),
     );
+  });
+
+  testWidgets('«الأرباح» covers the bar as a MaterialPage', (tester) async {
+    final router = await pumpRouter(tester);
+
+    router.push(AppRoutes.profitsPath);
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ProfitsView), findsOneWidget);
+    expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+    expect(
+      ModalRoute.of(tester.element(find.byType(ProfitsView)))!.settings,
+      isA<MaterialPage<void>>(),
+    );
+    expect(find.text('النهارده'), findsOneWidget);
   });
 
   testWidgets('settings opens the gallery in debug builds', (tester) async {
