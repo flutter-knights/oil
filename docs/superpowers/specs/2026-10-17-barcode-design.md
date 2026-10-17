@@ -431,6 +431,10 @@ The five inputs most likely to bite a user:
     unavailable states with «اكتبه بإيدك».
   - The duplicate error.
   - Enter picking an exact barcode (D8).
+  - «امسح الباركود» (scan) shares its verb with `clear` («مسح», the ✕ tooltip) and «اتمسح المصروف». On 03b the two
+    alternate in the picker's end slot, so a screen reader says «امسح الباركود» and then «مسح» for opposite actions,
+    and on 05 the button sits where a clear button usually goes. «امسح الكود» is how a shop says scan, so the copy is
+    kept; «صوّر الباركود» is the alternative if the owner wants one.
 - **Flagged to the user** (each settled with the recommended option, as pre-approved):
   - Flagged for the user: should Enter in 03b's picker pick the product whose barcode was typed exactly, at the cost of
     `AppAutocompleteField.onSubmitted`, a kit change the issue never asked for, against the brief's "no extra path"?

@@ -70,7 +70,7 @@ lib/
 │   ├── error/              # Failure
 │   ├── network/            # ApiClient (Dio), api_constants.dart — not built
 │   ├── presentation/       # Shared cubits: manager/<name>/; utils/: enum localization,
-│   │                       # the relative day, URL launching
+│   │                       # the relative day, URL launching, barcode scanning
 │   ├── utils/              # guard() → Either<Failure, T>, app_format.dart
 │   └── widgets/            # The widget kit — see .claude/rules/widgets.md
 └── features/<feature>/
@@ -293,7 +293,7 @@ frame draws them. Thermal printing stays deferred. Picking which invoice a payme
 A barcode is read only on 05 and 03b: no screen adds one to an existing product, 04, the invoice and the export
 show none, and nothing looks one up online (barcode spec Out).
 Issue #3 built the kit and the shell, issue #6 the database and Products, issue #12 Sales, issue
-#14 the invoice, issue #16 Debts, issue #18 Home, issue #20 Settings, issue #22 the Excel export
+#14 the invoice, issue #16 Debts, issue #18 Home, issue #20 Settings, issue #22 the Excel export,
 issue #24 the Google Drive backup and issue #28 barcodes.
 
 No screen restocks, recounts or edits a product, because no frame draws one, so stock only goes
