@@ -22,10 +22,15 @@ void main() {
       expect(whatsappNumber('00966501234567'), '966501234567');
     });
 
-    test('a landline or a number missing its 0 passes through', () {
-      expect(whatsappNumber('0223456789'), '0223456789');
-      expect(whatsappNumber('1012345678'), '1012345678');
-    });
+    test(
+      'a landline, a short mobile or a number missing its 0 passes through',
+      () {
+        expect(whatsappNumber('0223456789'), '0223456789');
+        expect(whatsappNumber('02234567890'), '02234567890');
+        expect(whatsappNumber('0101234567'), '0101234567');
+        expect(whatsappNumber('1012345678'), '1012345678');
+      },
+    );
 
     for (final typed in [null, '', '-', '+', '00']) {
       test('«$typed» has no number', () {
