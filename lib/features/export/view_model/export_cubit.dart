@@ -5,19 +5,19 @@ import '../../../core/error/failures.dart';
 import '../../debts/data/debts_repository.dart';
 import '../../products/data/products_repository.dart';
 import '../../products/model/product.dart';
-import '../data/export_repository.dart';
+import '../../sales/data/sales_repository.dart';
 import '../model/export_data.dart';
 import '../model/export_kind.dart';
 import 'export_state.dart';
 
 class ExportCubit extends Cubit<ExportState> {
-  final ExportRepository repository;
+  final SalesRepository salesRepository;
   final ProductsRepository productsRepository;
   final DebtsRepository debtsRepository;
   final DateTime Function() now;
 
   ExportCubit({
-    required this.repository,
+    required this.salesRepository,
     required this.productsRepository,
     required this.debtsRepository,
     this.now = DateTime.now,
@@ -47,6 +47,7 @@ class ExportCubit extends Cubit<ExportState> {
     final clock = now();
     final today = DateTime(clock.year, clock.month, clock.day);
     final month = DateTime(clock.year, clock.month);
+    final end = DateTime(clock.year, clock.month + 1);
     return switch (kind) {
       ExportKind.stock => (await productsRepository.getAll()).map(
         (products) => StockExport(
@@ -64,8 +65,14 @@ class ExportCubit extends Cubit<ExportState> {
       ExportKind.customers => (await debtsRepository.getStatements()).map(
         (customers) => CustomersExport(day: today, customers: customers),
       ),
-      ExportKind.sales => await repository.getSales(month),
-      ExportKind.profits => await repository.getProfits(month),
+      ExportKind.sales => (await salesRepository.getPeriodSales(
+        month,
+        end,
+      )).map((sales) => SalesExport(month: month, sales: sales)),
+      ExportKind.profits => (await salesRepository.getProfit(
+        month,
+        end,
+      )).map((profit) => ProfitsExport(month: month, profit: profit)),
     };
   }
 }

@@ -15,7 +15,8 @@
 
 Hand the shop its numbers as spreadsheets it can open, send or keep: this month's profit and sales, today's stock and
 shortages, and every customer's balance. Each button on 09 builds one `.xlsx` from the database and opens Android's
-share sheet. Profit appears nowhere else (12: «مكانه الملف ده بس»).
+share sheet. Profit appears nowhere else (12: «مكانه الملف ده بس»). Since #27 it also shows on «الأرباح» and home's
+row, and the month's reads live in sales (`2026-10-17-profits-design.md` D1).
 
 **Success:**
 
@@ -86,7 +87,7 @@ flagged.
   (as `watchMonthCustomers`): «الأرباح_سبتمبر_2026.xlsx», «المبيعات_سبتمبر_2026.xlsx». An empty month still exports the
   headers, and «ملخص يومي» a zero «الإجمالي» row. A month can be exported only while it is current: from the 1st, the
   month that just closed, and its profit, which the app shows nowhere else, cannot be reached until a period picker
-  exists (flagged; the picker is the follow-up).
+  exists (flagged; the picker is the follow-up). «الأرباح» reaches a closed month since #27; the file still does not.
 - «المخزون», «النواقص» and «العملاء» are snapshots named with today: «المخزون_25-09-2026.xlsx». Day-month-year with
   hyphens, Latin digits: a file name cannot hold «/».
 - `{stem}_{period}.xlsx`; the stem is the button's label, the period `AppFormat.fileMonth` or `fileDate`.

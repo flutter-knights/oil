@@ -37,6 +37,9 @@ View  ←→  ViewModel (Cubit)  →  Repository  →  LocalDataSource   →  Ap
   models only. Maps Drift rows to plain models; throws on failure, never catches. One query may
   feed several streams: `DebtsLocalDataSource` reads one join (`_ledger()`) and folds its rows in
   Dart into both `watchDebtors()` and `watchStatement(id)`, so 06 and 07 cannot disagree.
+  `SalesLocalDataSource` reads a period's sales the same way: one join of sales, customers and
+  their lines (`_periodSales`), folded in Dart into one `CostedSale` per sale, feeds both
+  `getPeriodSales` (the export) and `watchPeriodSales` (profits and home).
   `BackupLocalDataSource` also holds `File`s in `path_provider`'s temporary directory: a
   `VACUUM INTO` snapshot to upload, and a download to restore.
 - **RemoteDataSource** (`features/<f>/data/<f>_remote_data_source.dart`) — a concrete class
@@ -59,10 +62,10 @@ ever imports something above it.
 
 A feature may import another feature's `model/`, its repository and its view text helpers
 (`view/widgets/<name>_text.dart`), never its screens, sheets or ViewModels, and only one way:
-home → debts → sales → products → settings, and export → debts, sales and products; home also
-reads backup's app-scoped `BackupCubit`, as it reads `SettingsCubit`. Products never imports
-sales, sales never imports debts, nothing imports home or export, and settings and backup import
-no other feature.
+home → debts → sales → products → settings, export → debts, sales and products, and profits →
+sales; home also reads backup's app-scoped `BackupCubit`, as it reads `SettingsCubit`. Products
+never imports sales, sales never imports debts, nothing imports home, export or profits, and
+settings and backup import no other feature.
 `NewSaleCubit` takes `ProductsRepository` and reads `getAll()`; the sales views use `Product`,
 `SaleMode` and `ProductText` (`sizedTitle`, `countsBottles`, `stockLine`), so no product wording
 is copied into sales. Debts imports only sales' `Customer`: a statement's customer is the one a
@@ -74,9 +77,14 @@ second feature needs goes into the owner's text helper. The layer rules still ho
 line: a sales view never imports `ProductsRepository`.
 
 Export reads products, sales and debts the same way, and nothing imports it but the router and
-DI: `ExportCubit` takes `ExportRepository` (its own month reads over the sales tables),
+DI: `ExportCubit` takes `SalesRepository` (the month's `getPeriodSales` and `getProfit`),
 `ProductsRepository` and `DebtsRepository`; its files use `Product`, `runningLow` and
-`ProductText`, sales' `Expense` and `LineUnit`, and debts' `Statement`.
+`ProductText`, sales' `CostedSale` and `Profit`, and debts' `Statement`.
+
+Profits reads sales the same way, and nothing imports it but the router and DI: `ProfitsCubit`
+takes `SalesRepository` and folds `watchPeriodSales` and `watchPeriodExpenses` into a `Profit`,
+the model the «الأرباح» file and home's row use too. Home pushes `/profits` by its path and
+imports nothing from profits.
 
 Settings is the leaf the others read. Products imports `SettingsRepository` (`NewProductCubit`
 reads `get()` once); sales imports its model (in `invoice_pdf.dart`) and the app-scoped
