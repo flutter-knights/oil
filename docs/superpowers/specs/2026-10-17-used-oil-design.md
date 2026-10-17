@@ -168,7 +168,9 @@ never in shortages. A stopped used oil leaves 03b's list (`NewSaleCubit.start` d
 `add()` snapshots `line.unitCost` into `sale_lines.cost_snapshot`. For a container line that is `product.cost`, which
 is `Money.zero` for used oil. The export's sale cost is Σ `LineUnit.times(Money(costSnapshot), qty)` (export D4) and
 `ExportSale.profit` is `total − cost`. So a used-oil line adds its whole `unit_price × qty` to «ربح المبيعات» and
-«الأرباح بالفاتورة», at whatever price was agreed on 03b. A test pins the chain from the real save (Testing).
+«الأرباح بالفاتورة», at whatever price was agreed on 03b. A test pins the chain from the real save (Testing). Since #27
+that sum is sales' `_costed`, profit is `CostedSale.profit` and `Profit` folds it, so «الأرباح» and home's row count it
+too (`2026-10-17-profits-design.md` D1).
 
 ### D9 — Backup needs no code
 
@@ -308,7 +310,7 @@ cost 0, list price 300, loose 0, `usedOil: true`, with stock and threshold 0 unl
 | `test/features/sales/view_model/new_sale_cubit_test.dart` | Adding a used-oil line goes straight to `lines`, with no `confirmShortage` |
 | `test/features/sales/view/widgets/sale_line_sheet_test.dart` | Picking used oil shows no «متاح» helper and comes in at 300; an agreed 350 is added as the line's price. The test's `open` gains a `products` parameter (default `[mobil, castrol]`) |
 | `test/features/export/view_model/export_cubit_test.dart` | Stock leaves out used oil; shortages leave out a used oil at `minSealed: 3` |
-| `test/features/export/data/export_local_data_source_test.dart` | Profit through the real snapshot path. `usedOilDraft()` is added, and a sale is saved through `SalesLocalDataSource(db: db).add(...)` with one used-oil line read back from `getAll()`: 2 × agreed 350 over a list price of 300. `getSales` for the month of the saved sale's `created_at` (`add` dates it now; reading the month back cannot flake at a month's last midnight, my call) gives that sale cost 0, total 700 and profit 700, and `ProfitsExport(month:, sales:, expenses: const [])` gives `salesProfit` 700 and its one day 700 |
+| `test/features/export/data/export_local_data_source_test.dart` | Profit through the real snapshot path. `usedOilDraft()` is added, and a sale is saved through `SalesLocalDataSource(db: db).add(...)` with one used-oil line read back from `getAll()`: 2 × agreed 350 over a list price of 300. `getSales` for the month of the saved sale's `created_at` (`add` dates it now; reading the month back cannot flake at a month's last midnight, my call) gives that sale cost 0, total 700 and profit 700, and `ProfitsExport(month:, sales:, expenses: const [])` gives `salesProfit` 700 and its one day 700. Since #27 this case lives in `test/features/sales/data/sales_local_data_source_test.dart`'s period reads, through `getPeriodSales` and `Profit(sales:, expenses: const [])` |
 
 Before the PR: `flutter analyze`, `flutter test`, `dart format`, and the regenerated `app_database.g.dart` and
 `flutter gen-l10n` output under `lib/l10n/gen/` committed.
@@ -360,7 +362,7 @@ A fresh reader checked this spec against the code on 2026-10-17. Each question i
 where the answer now sits:
 
 - **Answered by the code or the brief:** profit needs no code (D8: `cost_snapshot` is `SaleLine.unitCost`, and
-  `ExportSale.profit` is `total − cost`); backup needs no code (D9: `_check` reads `pragma_table_info` over
+  `ExportSale.profit`, since #27 `CostedSale.profit`, is `total − cost`); backup needs no code (D9: `_check` reads `pragma_table_info` over
   `db.allTables`); the agreed price is 03b's `priceChanged` (brief); `sale_lines.list_price` has no check, so a 0 list
   price saves (D3); the regeneration command (Database); the sale unit is the builder's to choose and D2 records it;
   a stopped used oil still hides the switch (D4, from the brief's "only while no used-oil product exists"); a grep of
