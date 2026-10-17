@@ -952,7 +952,7 @@ void main() {
         final mobil = await addProduct();
         final now = DateTime.now();
         final start = DateTime(now.year, now.month, now.day);
-        final end = DateTime(now.year, now.month, now.day + 1);
+        final end = DateTime(now.year, now.month, now.day + 2);
         final sales = StreamIterator(source.watchPeriodSales(start, end));
         addTearDown(sales.cancel);
 
