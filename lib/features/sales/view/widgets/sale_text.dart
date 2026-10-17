@@ -1,6 +1,7 @@
 import '../../../../core/utils/app_format.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../products/view/widgets/product_text.dart';
+import '../../model/invoice.dart';
 import '../../model/line_unit.dart';
 import '../../model/sale_line.dart';
 import '../../model/sale_summary.dart';
@@ -42,6 +43,21 @@ extension SaleLineText on SaleLine {
       LineUnit.liter => l10n.stockLoose(AppFormat.decimal(qty / 1000)),
     };
     return l10n.saleLineTimesPrice(quantity, AppFormat.money(unitPrice));
+  }
+}
+
+extension InvoiceText on Invoice {
+  String whatsappMessage(AppLocalizations ar, String shopName) {
+    final shop = AppFormat.isolate(shopName);
+    return isDebt
+        ? ar.whatsappDebtInvoice(
+            shop,
+            id,
+            AppFormat.money(total),
+            AppFormat.money(paid),
+            AppFormat.money(remaining),
+          )
+        : ar.whatsappInvoice(shop, id, AppFormat.money(total));
   }
 }
 

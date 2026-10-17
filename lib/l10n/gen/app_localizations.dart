@@ -1166,6 +1166,36 @@ abstract class AppLocalizations {
   /// **'اتصال'**
   String get callCustomer;
 
+  /// Tooltip of the button that opens the customer's WhatsApp chat with a ready message (07, 08)
+  ///
+  /// In ar, this message translates to:
+  /// **'واتساب'**
+  String get whatsapp;
+
+  /// WhatsApp message from a customer's statement, always sent in Arabic: a greeting with their name, the shop's name, what they owe now
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً يا {name}\nمعاك {shop}\nالمتبقي عليك {amount} ج.م\nشكرًا لتعاملك معانا'**
+  String whatsappStatement(String name, String shop, String amount);
+
+  /// WhatsApp message for a cash invoice, always sent in Arabic: the shop, the invoice number, the total
+  ///
+  /// In ar, this message translates to:
+  /// **'{shop}\nفاتورة {number}\nالإجمالي: {total} ج.م\nشكرًا لتعاملك معانا'**
+  String whatsappInvoice(String shop, int number, String total);
+
+  /// WhatsApp message for a آجل invoice, always sent in Arabic: the shop, the number, the total, what was paid and what remains
+  ///
+  /// In ar, this message translates to:
+  /// **'{shop}\nفاتورة {number}\nالإجمالي: {total} ج.م\nالمدفوع: {paid} ج.م\nالباقي آجل: {remaining} ج.م\nشكرًا لتعاملك معانا'**
+  String whatsappDebtInvoice(
+    String shop,
+    int number,
+    String total,
+    String paid,
+    String remaining,
+  );
+
   /// Statement summary: what the customer still owes
   ///
   /// In ar, this message translates to:

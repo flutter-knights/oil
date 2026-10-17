@@ -196,4 +196,40 @@ void main() {
       );
     });
   });
+
+  group('InvoiceText', () {
+    const head = '\u2068زيوت التحرير\u2069\nفاتورة 1065\nالإجمالي: 3,090 ج.م\n';
+    const thanks = 'شكرًا لتعاملك معانا';
+
+    test('a cash invoice sends the shop, its number and its total', () {
+      expect(
+        sampleInvoice(
+          isDebt: false,
+          plate: null,
+          paid: Money.zero,
+        ).whatsappMessage(ar, 'زيوت التحرير'),
+        '$head$thanks',
+      );
+    });
+
+    test('a part-paid آجل invoice adds what was paid and what remains', () {
+      expect(
+        sampleInvoice().whatsappMessage(ar, 'زيوت التحرير'),
+        '$headالمدفوع: 1,000 ج.م\nالباقي آجل: 2,090 ج.م\n$thanks',
+      );
+    });
+
+    test('an unpaid آجل invoice says it paid 0, a paid-off one owes 0', () {
+      expect(
+        sampleInvoice(paid: Money.zero).whatsappMessage(ar, 'زيوت التحرير'),
+        '$headالمدفوع: 0 ج.م\nالباقي آجل: 3,090 ج.م\n$thanks',
+      );
+      expect(
+        sampleInvoice(
+          paid: const Money.pounds(3090),
+        ).whatsappMessage(ar, 'زيوت التحرير'),
+        '$headالمدفوع: 3,090 ج.م\nالباقي آجل: 0 ج.م\n$thanks',
+      );
+    });
+  });
 }

@@ -680,6 +680,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get callCustomer => 'اتصال';
 
   @override
+  String get whatsapp => 'واتساب';
+
+  @override
+  String whatsappStatement(String name, String shop, String amount) {
+    return 'أهلاً يا $name\nمعاك $shop\nالمتبقي عليك $amount ج.م\nشكرًا لتعاملك معانا';
+  }
+
+  @override
+  String whatsappInvoice(String shop, int number, String total) {
+    return '$shop\nفاتورة $number\nالإجمالي: $total ج.م\nشكرًا لتعاملك معانا';
+  }
+
+  @override
+  String whatsappDebtInvoice(
+    String shop,
+    int number,
+    String total,
+    String paid,
+    String remaining,
+  ) {
+    return '$shop\nفاتورة $number\nالإجمالي: $total ج.م\nالمدفوع: $paid ج.م\nالباقي آجل: $remaining ج.م\nشكرًا لتعاملك معانا';
+  }
+
+  @override
   String get statementOwes => 'المتبقي عليه';
 
   @override

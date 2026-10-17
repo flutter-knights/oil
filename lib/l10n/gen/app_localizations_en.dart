@@ -658,6 +658,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get callCustomer => 'Call';
 
   @override
+  String get whatsapp => 'WhatsApp';
+
+  @override
+  String whatsappStatement(String name, String shop, String amount) {
+    return 'Hello $name\nThis is $shop\nYou owe $amount EGP\nThank you for your business';
+  }
+
+  @override
+  String whatsappInvoice(String shop, int number, String total) {
+    return '$shop\nInvoice $number\nTotal: $total EGP\nThank you for your business';
+  }
+
+  @override
+  String whatsappDebtInvoice(
+    String shop,
+    int number,
+    String total,
+    String paid,
+    String remaining,
+  ) {
+    return '$shop\nInvoice $number\nTotal: $total EGP\nPaid: $paid EGP\nLeft to pay: $remaining EGP\nThank you for your business';
+  }
+
+  @override
   String get statementOwes => 'Owes';
 
   @override
