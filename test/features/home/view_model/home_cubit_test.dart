@@ -20,6 +20,7 @@ const _failure = DatabaseFailure('x');
 final _sep30 = DateTime(2026, 9, 30);
 final _oct1 = DateTime(2026, 10, 1);
 final _sep26 = DateTime(2026, 9, 26);
+final _sep27 = DateTime(2026, 9, 27);
 
 final _castrol = sampleProduct(
   id: 1,
@@ -291,12 +292,9 @@ void main() {
       cubit.refreshDay();
       await settle();
 
+      verify(() => salesRepository.watchPeriodSales(_sep26, _sep27)).called(1);
       verify(
-        () => salesRepository.watchPeriodSales(_sep26, DateTime(2026, 9, 27)),
-      ).called(1);
-      verify(
-        () =>
-            salesRepository.watchPeriodExpenses(_sep26, DateTime(2026, 9, 27)),
+        () => salesRepository.watchPeriodExpenses(_sep26, _sep27),
       ).called(1);
       expect(saleStreams[sampleToday]!.hasListener, isFalse);
       expect(expenseStreams[sampleToday]!.hasListener, isFalse);
@@ -328,21 +326,16 @@ void main() {
       cubit.refreshDay();
 
       expect(cubit.state, HomeError(today: _sep26, failure: _failure));
-      verifyNever(
-        () => salesRepository.watchPeriodSales(_sep26, DateTime(2026, 9, 27)),
-      );
+      verifyNever(() => salesRepository.watchPeriodSales(_sep26, _sep27));
 
       cubit.watch();
 
       verify(() => productsRepository.watchAll()).called(2);
       verify(() => debtsRepository.watchDebtors()).called(2);
       verify(() => salesRepository.watchMonthCustomers(_sep26)).called(1);
+      verify(() => salesRepository.watchPeriodSales(_sep26, _sep27)).called(1);
       verify(
-        () => salesRepository.watchPeriodSales(_sep26, DateTime(2026, 9, 27)),
-      ).called(1);
-      verify(
-        () =>
-            salesRepository.watchPeriodExpenses(_sep26, DateTime(2026, 9, 27)),
+        () => salesRepository.watchPeriodExpenses(_sep26, _sep27),
       ).called(1);
     },
   );

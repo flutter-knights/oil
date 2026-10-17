@@ -107,12 +107,6 @@ class _ProfitsViewState extends State<ProfitsView> {
           ),
           Expanded(
             child: BlocBuilder<ProfitsCubit, ProfitsState>(
-              buildWhen: (previous, current) =>
-                  previous is! ProfitsLoaded ||
-                  current is! ProfitsLoaded ||
-                  previous.period != current.period ||
-                  previous.profit != current.profit ||
-                  previous.today != current.today,
               builder: (context, state) => switch (state) {
                 ProfitsLoading() => const Center(
                   child: CircularProgressIndicator(),
@@ -202,24 +196,19 @@ class _ProfitsBody extends StatelessWidget {
               header: SectionHeader(title: l10n.exportDaily),
               children: [
                 for (final day in days)
-                  MergeSemantics(
-                    child: AppListTile(
-                      title: relativeDay(
-                        l10n,
-                        context.locale,
-                        day.day,
-                        today: state.today,
-                      ),
-                      subtitle: l10n.profitsDayLine(
-                        AppFormat.money(day.salesProfit),
-                        AppFormat.money(day.expenses),
-                      ),
-                      trailing: MoneyText(
-                        day.net,
-                        inlineStyle: TS.bold14,
-                        tone: day.net.isNegative ? AppTone.danger : null,
-                      ),
+                  _Figure(
+                    title: relativeDay(
+                      l10n,
+                      context.locale,
+                      day.day,
+                      today: state.today,
                     ),
+                    subtitle: l10n.profitsDayLine(
+                      AppFormat.money(day.salesProfit),
+                      AppFormat.money(day.expenses),
+                    ),
+                    amount: day.net,
+                    tone: day.net.isNegative ? AppTone.danger : null,
                   ),
               ],
             ),
@@ -231,16 +220,23 @@ class _ProfitsBody extends StatelessWidget {
 
 class _Figure extends StatelessWidget {
   final String title;
+  final String? subtitle;
   final Money amount;
   final AppTone? tone;
 
-  const _Figure({required this.title, required this.amount, this.tone});
+  const _Figure({
+    required this.title,
+    this.subtitle,
+    required this.amount,
+    this.tone,
+  });
 
   @override
   Widget build(BuildContext context) {
     return MergeSemantics(
       child: AppListTile(
         title: title,
+        subtitle: subtitle,
         trailing: MoneyText(amount, inlineStyle: TS.bold14, tone: tone),
       ),
     );

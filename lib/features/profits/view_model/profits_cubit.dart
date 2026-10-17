@@ -20,12 +20,10 @@ class ProfitsCubit extends Cubit<ProfitsState> {
   List<Expense>? _expenses;
 
   ProfitsCubit({required this.repository, this.now = DateTime.now})
-    : super(_firstState(now()));
+    : super(_firstState(ProfitPeriod.day.startOf(now())));
 
-  static ProfitsLoading _firstState(DateTime clock) {
-    final today = DateTime(clock.year, clock.month, clock.day);
-    return ProfitsLoading(period: ProfitPeriod.day, start: today, today: today);
-  }
+  static ProfitsLoading _firstState(DateTime today) =>
+      ProfitsLoading(period: ProfitPeriod.day, start: today, today: today);
 
   void watch() => _show(state.period, state.start);
 
@@ -112,10 +110,7 @@ class ProfitsCubit extends Cubit<ProfitsState> {
     );
   }
 
-  DateTime _today() {
-    final clock = now();
-    return DateTime(clock.year, clock.month, clock.day);
-  }
+  DateTime _today() => ProfitPeriod.day.startOf(now());
 
   @override
   Future<void> close() async {

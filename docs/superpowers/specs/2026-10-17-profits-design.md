@@ -200,8 +200,9 @@ state. Only the content below them switches. Undrawn, composed from the kit:
    `BlocSelector` on `period`, padded `fromSTEB(s16, s12, s16, s4)` as 02 pads its search.
 2. `PeriodNavigator` (D6), padded `symmetric(horizontal: s16, vertical: s4)`. Its `BlocBuilder` rebuilds when `period`,
    `start` or `today` changes. `onNext` is null when `isCurrent`.
-3. A `BlocBuilder` whose `buildWhen` passes every change into or out of `ProfitsLoaded`, and between two loaded states
-   a change of `period`, `profit` or `today`, as `HomeView`'s does (my call: the per-day list reads `period`):
+3. A `BlocBuilder` with no `buildWhen`, as `DebtsView`'s body has none: every period change passes through
+   `ProfitsLoading`, and `_emitLoaded` copies `period`, `start` and `today`, so two loaded states in a row differ only in
+   `profit` and every emit redraws (simplify pass):
    - Loading shows the spinner.
    - Error shows `ScrollableCenter(CustomErrorView(failure.localized(l10n), onRetry: cubit.watch))`.
    - Loaded shows `_ProfitsBody`: a `SingleChildScrollView` padded `fromSTEB(s16, s8, s16, s16)` holding a

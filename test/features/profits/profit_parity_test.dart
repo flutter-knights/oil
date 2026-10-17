@@ -13,6 +13,7 @@ import 'package:oil/features/profits/view_model/profits_cubit.dart';
 import 'package:oil/features/profits/view_model/profits_state.dart';
 import 'package:oil/features/sales/data/sales_local_data_source.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
+import 'package:oil/features/sales/model/expense_draft.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
 
@@ -25,6 +26,7 @@ final _ar = lookupAppLocalizations(const Locale('ar'));
 
 void main() {
   late AppDatabase db;
+  late SalesLocalDataSource source;
   late int productId;
   late int customerId;
 
@@ -32,6 +34,7 @@ void main() {
 
   setUp(() async {
     db = testDatabase();
+    source = SalesLocalDataSource(db: db);
     productId = await ProductsLocalDataSource(db: db).add(sampleDraft());
     customerId = await db
         .into(db.customers)
@@ -100,13 +103,8 @@ void main() {
         );
   }
 
-  Future<void> spend(DateTime spentAt, Money amount) {
-    return db
-        .into(db.expenses)
-        .insert(
-          ExpensesCompanion.insert(spentAt: spentAt, amount: amount.piasters),
-        );
-  }
+  Future<void> spend(DateTime spentAt, Money amount) =>
+      source.addExpense(ExpenseDraft(spentAt: spentAt, amount: amount));
 
   test(
     'the screen\'s month equals the profit file\'s «الإجمالي», day by day',
@@ -139,7 +137,7 @@ void main() {
       await spend(DateTime(2026, 8, 31, 23, 59, 59), const Money.pounds(200));
 
       final clock = DateTime(2026, 9, 25, 15, 40);
-      final repository = SalesRepository(local: SalesLocalDataSource(db: db));
+      final repository = SalesRepository(local: source);
       final profits = ProfitsCubit(repository: repository, now: () => clock);
       addTearDown(profits.close);
       final loaded = profits.stream.firstWhere(

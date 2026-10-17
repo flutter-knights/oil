@@ -448,7 +448,6 @@ void main() {
     await tester.pumpWidget(testRouterApp(router));
 
     await tester.tap(find.text('صافي ربح النهارده'));
-    await tester.pump();
     await tester.pumpAndSettle();
 
     expect(find.text('profits'), findsOneWidget);

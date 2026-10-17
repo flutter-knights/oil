@@ -54,10 +54,7 @@ final _statements = [
 ];
 
 final _sold = [sampleCostedSale()];
-final _profit = Profit(
-  sales: [sampleCostedSale()],
-  expenses: [sampleExpense()],
-);
+final _profit = Profit(sales: _sold, expenses: [sampleExpense()]);
 final _sales = SalesExport(month: _september, sales: _sold);
 final _profits = ProfitsExport(month: _september, profit: _profit);
 
