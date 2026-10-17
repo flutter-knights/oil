@@ -284,20 +284,21 @@ void main() {
   });
 
   testWidgets(
-    'a PDF that fails to build shows the error, and a retry rebuilds it',
+    'a PDF that fails to build shows the error and keeps «واتساب», and a retry rebuilds it',
     (tester) async {
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       messenger.allMessagesHandler = (channel, handler, message) =>
           channel == 'flutter/assets' ? null : handler?.call(message);
       addTearDown(() => messenger.allMessagesHandler = null);
-      final cubit = cubitWith(_loaded);
+      final cubit = cubitWith(_withPhone);
       await pump(tester, cubit);
       await _raster(tester);
 
       expect(tester.takeException(), isNotNull);
       expect(find.text(_genericError), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(_genericError)), findsOneWidget);
+      expect(find.byTooltip(_whatsapp), findsOneWidget);
       expect(rastered(), isEmpty);
 
       messenger.allMessagesHandler = null;
@@ -305,7 +306,7 @@ void main() {
       expect(cubit.loads, [1065]);
       cubit.push(const InvoiceLoading());
       await tester.pump();
-      cubit.push(_loaded);
+      cubit.push(_withPhone);
       await _raster(tester);
 
       expect(find.text(_genericError), findsNothing);
