@@ -357,6 +357,23 @@ void main() {
     );
   }
 
+  for (final (owner, barcode) in [
+    ('a stopped', '6220000000017'),
+    ('a padded active', ' 6220000000024 '),
+  ]) {
+    test('$owner product\'s barcode alone keeps a full form unsaved', () async {
+      await cubit.start();
+      fillMobil();
+      cubit.fieldChanged(ProductField.barcode, barcode);
+      await cubit.submit();
+
+      expect(cubit.state.errors, {
+        ProductField.barcode: FieldError.barcodeTaken,
+      });
+      verifyNever(() => repository.add(any()));
+    });
+  }
+
   test('editing a taken barcode clears its error', () async {
     await cubit.start();
     fillMobil();

@@ -28,6 +28,7 @@ void main() {
     saleMode: SaleMode.liter,
     sealedQty: 0,
     looseMl: 4000,
+    barcode: 'AB-12',
   );
   const mobilTitle = '\u2068Mobil Super 5W-30\u2069 — 4 لتر';
   const castrolTitle = '\u2068Castrol GTX 20W-50\u2069 — 4 لتر';
@@ -404,6 +405,42 @@ void main() {
 
     expect(textOf(tester, 'الصنف'), mobilTitle);
     expect(find.text(mobilTitle), findsOneWidget);
+    expect(find.text('متاح: 12 جركن · 2.5 لتر سايب'), findsOneWidget);
+  });
+
+  testWidgets('a barcode matches only as written, never folded', (
+    tester,
+  ) async {
+    await open(tester);
+
+    for (final query in ['ab12', 'ab-12', 'AB12']) {
+      await tester.enterText(field('الصنف'), query);
+      await tester.pumpAndSettle();
+      expect(find.text(castrolTitle), findsNothing);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('متاح'), findsNothing);
+    }
+
+    await tester.enterText(field('الصنف'), 'AB-12');
+    await tester.pumpAndSettle();
+    expect(find.text(castrolTitle), findsOneWidget);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(textOf(tester, 'الصنف'), castrolTitle);
+  });
+
+  testWidgets('a barcode typed in Arabic-Indic digits lists and picks its '
+      'item', (tester) async {
+    await open(tester);
+
+    await tester.enterText(field('الصنف'), '٦٢٢١٢٣٤٥٦٧٨٩٠');
+    await tester.pumpAndSettle();
+    expect(find.text(mobilTitle), findsOneWidget);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    expect(textOf(tester, 'الصنف'), mobilTitle);
     expect(find.text('متاح: 12 جركن · 2.5 لتر سايب'), findsOneWidget);
   });
 
