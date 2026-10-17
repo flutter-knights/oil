@@ -188,11 +188,21 @@ the steps).
   source whose one join (`_ledger()`) feeds `watchDebtors()`, `watchStatement()` and the
   export's one-shot `getStatements()` (every customer, in 06's order) and whose
   `addCollection()` is one transaction, one repository, `DebtsCubit`, `StatementCubit`,
-  `CollectionCubit`, views. Debts imports Sales' `Customer`; Sales never imports Debts. 02 marks a
-  paid-off آجل sale «خالصة». Spec and plan:
+  `CollectionCubit`, views. Debts imports Sales' `Customer`, and reads the app-scoped
+  `SettingsCubit` for 07's WhatsApp message; Sales never imports Debts. 02 marks a paid-off آجل
+  sale «خالصة». Spec and plan:
   `docs/superpowers/specs/2026-10-09-debts-and-collections-design.md` and the matching plan.
-- `url_launcher` is a dependency, for 07's dial; the manifest's `<queries>` declares the `tel`
-  scheme. Tests mock its method channel, `plugins.flutter.io/url_launcher`.
+- `url_launcher` is a dependency, for 07's dial and the WhatsApp actions; the manifest's
+  `<queries>` declares the `tel` scheme. wa.me needs no entry: `launchUrl` starts the activity
+  without resolving it first. Tests mock its method channel, `plugins.flutter.io/url_launcher`.
+- WhatsApp on 07 and 08: a «واتساب» icon button (`AppIcons.message`) in the app bar opens the
+  customer's chat through `https://wa.me/<number>?text=…` with a ready message, always Arabic and
+  never through `pdfText`. 07 sends the balance and shows the button while something is owed; 08
+  sends the invoice's number and totals, cash or آجل. Either shows only for a usable phone:
+  `whatsappNumber` (`core/utils/whatsapp.dart`) keeps the digits, drops a leading `00` and turns
+  `01…` into `201…`, and `whatsappUri` percent-encodes the message. `Invoice.customerPhone` is the
+  customer's current phone. The PDF still goes through «مشاركة». Spec and plan:
+  `docs/superpowers/specs/2026-10-17-whatsapp-design.md` and the matching plan.
 - `lib/features/home/` — the home tab (01): the blue hero with the shop's name and today's date,
   the debts and this month's customers, and «قرب يخلص». Home has no `data/`, no `model/` and no
   tables of its own: `HomeCubit` composes three existing streams, `ProductsRepository.watchAll()`,
@@ -208,8 +218,9 @@ the steps).
   currency, read-only («جنيه مصري · ج.م»); the default threshold, whose every step saves; and the
   language row on `LocaleCubit`. One local data source and one repository over the `settings`
   row. `SettingsCubit` is app-scoped like `LocaleCubit`: a lazy singleton started by its
-  registration and provided in `OilApp`, so 09, home's hero and the invoice header read one
-  stream. New product (05) seeds «حد النقص» from `SettingsRepository.get()` while the field is
+  registration and provided in `OilApp`, so 09, home's hero, the invoice header and the WhatsApp
+  messages on 07 and 08 read one stream. New product (05) seeds «حد النقص» from
+  `SettingsRepository.get()` while the field is
   untouched. Settings imports no other feature: `SettingsView(extraCards:)` draws a list of cards
   after the preferences card, which the router's settings branch fills with backup's card, then
   export's. Spec and plan: `docs/superpowers/specs/2026-10-09-settings-design.md` and the
@@ -267,9 +278,11 @@ while it is current (export spec D5). Backup runs only while the app is open, ma
 daily copy, and never shows, switches or signs out of the Google account (backup spec D2): no
 frame draws them. Thermal printing stays deferred. Picking which invoice a payment goes to
 («اختيار فاتورة معينة») and voiding or editing a payment wait for a frame (debts spec D10).
+WhatsApp sends text only: the PDF still goes through «مشاركة», and nothing sends from 06, in bulk
+or on a schedule (WhatsApp spec Out).
 Issue #3 built the kit and the shell, issue #6 the database and Products, issue #12 Sales, issue
-#14 the invoice, issue #16 Debts, issue #18 Home, issue #20 Settings, issue #22 the Excel export
-and issue #24 the Google Drive backup.
+#14 the invoice, issue #16 Debts, issue #18 Home, issue #20 Settings, issue #22 the Excel export,
+issue #24 the Google Drive backup and issue #29 WhatsApp.
 
 No screen restocks, recounts or edits a product, because no frame draws one, so stock only goes
 down. That gap is with the design owner.

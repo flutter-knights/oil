@@ -155,3 +155,19 @@ for the snapshots («المخزون_25-09-2026.xlsx»; a file name cannot hold �
   text from `AppFormat.time`. Money is a number in pounds, `#,##0`, or `#,##0.00` when it has
   piasters.
 - Every sheet is right to left (`isRTL`).
+
+## The WhatsApp messages
+
+07's and 08's WhatsApp messages are customer-facing, so they are always Arabic too: the tap handler
+takes `lookupAppLocalizations(const Locale('ar'))` whatever the app's language, and
+`StatementText.whatsappMessage` and `InvoiceText.whatsappMessage` build the text.
+
+- They never pass through `pdfText`. WhatsApp draws with the phone's own fonts, so nothing is
+  missing, and `pdfText` would spell «الجنزوري» «الجنزورى».
+- Names keep `AppFormat.isolate`'s U+2068/2069, as the spreadsheets do. Money is
+  `AppFormat.money` followed by «ج.م».
+- Each message is one key whose lines are joined by `\n` inside it; a cash and a آجل invoice are
+  two keys. The `placeholders` order is the generated method's parameter order, so it matches the
+  helper's call.
+- `whatsappUri` encodes the text with `Uri.encodeComponent` (`%20`, `%0A`), never
+  `queryParameters`, which writes a space as `+`.
