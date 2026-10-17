@@ -216,13 +216,21 @@ that nothing ever cancels.
 swaps both subscriptions and emits `SalesLoading` for the new day. `SalesLoaded` waits until both
 streams have delivered for that day, and `close()` cancels both.
 
-`HomeCubit` waits for three streams, the products, the debtors and this month's customers, as
-`SalesCubit` waits for two. A failure on any of them shows `HomeError`, and retry's `watch()`
-subscribes all three again. Its `refreshDay()`, called on resume, re-emits the state with the new
-`today`. On a new month it swaps only the customers stream, subscribing to the new month first and
-cancelling the old one afterwards, and `HomeLoaded` keeps the last count until the new stream
-delivers, so a resume never flashes a spinner. In `HomeError` it moves `today` and subscribes to
-nothing; retry subscribes all three for the new day.
+`ProfitsCubit` watches a period's sales and expenses the same way, over
+`[start, period.shift(start, 1))`. A kind switch (`select`) lands on the current period of the new
+kind, and `previous` and `next` swap both subscriptions. `next` reads the injected clock, as
+`SalesCubit.nextDay` does, so it never steps past the current period, even after midnight with a
+stale `today`.
+
+`HomeCubit` waits for five streams, the products, the debtors, this month's customers and today's
+sales and expenses, as `SalesCubit` waits for two. A failure on any of them shows `HomeError`, and
+retry's `watch()` subscribes all five again. Its `refreshDay()`, called on resume, re-emits the
+state with the new `today`. On a new month it swaps only the customers stream, subscribing to the
+new month first and cancelling the old one afterwards, and `HomeLoaded` keeps the last count until
+the new stream delivers, so a resume never flashes a spinner. On a new day it swaps the two day
+streams the same way and clears their held lists, so no `HomeLoaded` folds one day's sales with
+another day's expenses. The re-emitted state keeps the last profit until both deliver. In
+`HomeError` it moves `today` and subscribes to nothing; retry subscribes all five for the new day.
 
 `SettingsCubit` watches the one settings row the same way, and is app-scoped: its registration
 starts it, so 09, home's hero and the invoice share one stream. `SettingsLoaded` carries a write

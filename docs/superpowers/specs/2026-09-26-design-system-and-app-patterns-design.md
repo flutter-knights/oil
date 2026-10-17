@@ -634,7 +634,7 @@ Designed now, built by their feature spec from the kit above:
 | Feature | Widgets |
 |---|---|
 | home | `HomeHeader` (blue hero; date in white, D6; built in issue #18, full bleed under the status bar) and `LowStockCard` (issue #18); `BackupStatusChip` (solid `blue700` fill, white text — the design's alpha pill fails contrast), built in issue #24 opposite the shop's name |
-| sales | `DayNavigator`, `SaleLineCard` (two rows below 360 dp — the one-row layout overflows at 320), stock-shortage sheet body |
+| sales | `DayNavigator` (since #27 a wrapper over the kit's `PeriodNavigator`), `SaleLineCard` (two rows below 360 dp — the one-row layout overflows at 320), stock-shortage sheet body |
 | debts | `DeferredInvoiceCard`, whose progress bar is a private part of it (`_PaymentProgressBar`, a `LinearProgressIndicator`, so it fills from the start; one caller), and `PaymentAllocationPreview` (issue #16) |
 | invoice | No widget. `buildInvoicePdf` lays the invoice out on A5 with `pdf`; the screen shows it in `printing`'s `PdfPreview` and prints and shares the same bytes (issue #14, invoice spec D1) |
 | settings | Issue #20 built 09's first two cards from the kit (`DividedList`, `AppListTile`, `CustomBadge`, `CustomSegmentedControl`, `QuantityStepper`). Issue #22 built `ExportButtonGrid` as export's `ExportCard` (`CustomElevatedButton(tonal, tone: success, compact)`). Issue #24 built backup's `BackupCard` (`SectionCard`, `CustomElevatedButton` tonal info and ghost) and its three sheets on `showAppBottomSheet`. The router puts both in `SettingsView.extraCards`, the backup card first |
@@ -821,8 +821,8 @@ normalised sizes (D7); primary-first button pairs (D8); آجل is amber everywhe
   "6 جراكن".
 - Drop "#" from Arabic invoice numbers: "فاتورة #1065" renders as "1065#" under RTL bidi.
 - Product titles in the products list omit the "لتر 4 —" prefix that other lists show.
-- Home promises a profit card in the notes but shows customers; "عرض الكل" and the backup pill
-  have no destination. The backup pill (issue #24) still has none and is not tappable (backup
+- Home promises a profit card in the notes but shows customers; #27 built it as a row under the
+  tiles; "عرض الكل" and the backup pill have no destination. The backup pill (issue #24) still has none and is not tappable (backup
   spec D8, flagged).
 
 **Missing screens and flows (high)**
