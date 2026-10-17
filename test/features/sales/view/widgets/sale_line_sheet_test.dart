@@ -52,6 +52,7 @@ void main() {
     Locale locale = AppLocales.arabic,
     double textScale = 1,
     String? scanned,
+    bool camera = false,
   }) async {
     await tester.pumpWidget(
       testApp(
@@ -64,7 +65,20 @@ void main() {
                 earlierLines: earlierLines,
                 initial: initial,
                 editing: editing,
-                scan: (_) async => scanned,
+                scan: camera
+                    ? (context) => showDialog<String>(
+                        context: context,
+                        builder: (dialogContext) => Dialog.fullscreen(
+                          child: Center(
+                            child: TextButton(
+                              onPressed: () =>
+                                  Navigator.of(dialogContext).pop(scanned),
+                              child: const Text('camera'),
+                            ),
+                          ),
+                        ),
+                      )
+                    : (_) async => scanned,
               );
               closed = true;
             },
@@ -295,16 +309,46 @@ void main() {
     expect(result, LineSaved(sampleLine(product: mobil, qty: 1)));
   });
 
-  testWidgets('a scan after typing leaves no list open over the pick', (
-    tester,
-  ) async {
-    await open(tester, scanned: '6221234567890');
-    await tester.enterText(field('الصنف'), 'Cas');
-    await tester.pumpAndSettle();
-    expect(find.text(castrolTitle), findsOneWidget);
-
+  Future<void> scanThroughCamera(WidgetTester tester) async {
     await tester.tap(find.byTooltip('امسح الباركود'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('camera'));
+    await tester.pumpAndSettle();
+  }
+
+  bool focused(WidgetTester tester) =>
+      tester.widget<TextField>(field('الصنف')).focusNode!.hasFocus;
+
+  for (final (code, shown) in [
+    ('6221234567890', mobilTitle),
+    ('999', 'مفيش منتج بالباركود ده'),
+  ]) {
+    testWidgets('a scan of $code after typing reopens no list or keyboard', (
+      tester,
+    ) async {
+      await open(tester, scanned: code, camera: true);
+      await tester.enterText(field('الصنف'), 'Cas');
+      await tester.pumpAndSettle();
+      expect(find.text(castrolTitle), findsOneWidget);
+
+      await scanThroughCamera(tester);
+
+      expect(find.text(shown), findsOneWidget);
+      expect(find.text(castrolTitle), findsNothing);
+      expect(focused(tester), isFalse);
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
+  }
+
+  testWidgets('a scan after typing and tapping elsewhere lists nothing over '
+      'the pick', (tester) async {
+    await open(tester, scanned: '6221234567890', camera: true);
+    await tester.enterText(field('الصنف'), 'Cas');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إضافة صنف'));
+    await tester.pumpAndSettle();
+
+    await scanThroughCamera(tester);
 
     expect(textOf(tester, 'الصنف'), mobilTitle);
     expect(find.text(mobilTitle), findsOneWidget);

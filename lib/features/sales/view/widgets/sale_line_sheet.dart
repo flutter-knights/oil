@@ -126,7 +126,7 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
   }
 
   Future<void> _scanBarcode() async {
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     final code = await widget.scan(context);
     if (code == null || !mounted) return;
     context.read<SaleLineCubit>().barcodeScanned(code);
@@ -241,11 +241,13 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
           ? null
           : l10n.saleLineAvailable(picked.stockLine(l10n, state.available)),
       errorText: state.errors[SaleLineField.product]?.localized(l10n),
-      optionsBuilder: (query) => state.products.where(
-        (option) =>
-            option.barcode == query.trim() ||
-            AppAutocompleteField.matches(option.sizedTitle(l10n), query),
-      ),
+      optionsBuilder: (query) => query == cubit.state.product?.sizedTitle(l10n)
+          ? const <Product>[]
+          : state.products.where(
+              (option) =>
+                  option.barcode == query.trim() ||
+                  AppAutocompleteField.matches(option.sizedTitle(l10n), query),
+            ),
       displayString: (option) => option.sizedTitle(l10n),
       onSelected: cubit.productSelected,
       onSubmitted: cubit.searchSubmitted,

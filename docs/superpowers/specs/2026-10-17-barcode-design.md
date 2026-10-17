@@ -222,7 +222,7 @@ Undrawn, flagged.
   - **Why a field error (my call).** It is persistent and spoken with the field. It needs no status, so the same miss
     twice needs nothing to fire again: the message is still there. It clears the way «مطلوب» does, on the next pick,
     scan or submit.
-- **The View.** `_scanBarcode()` first unfocuses (`FocusScope.of(context).unfocus()`), then awaits
+- **The View.** `_scanBarcode()` first unfocuses (`FocusManager.instance.primaryFocus?.unfocus()`), then awaits
   `widget.scan(context)` and calls `barcodeScanned` unless the result is null or the view is unmounted. A third
   `BlocListener` (`previous.product != current.product`), `_writeProduct`, writes the picked product's `sizedTitle`
   into `_product` when it is not null and the text differs, as `_writePrice` writes the price. `_productEdited` then
@@ -232,6 +232,12 @@ Undrawn, flagged.
   text change while focused (`_canShowOptionsView`), so `_writeProduct`'s title would reopen the list with the picked
   product as its one option. Unfocusing first also drops the keyboard before the camera fills the screen. A tap on
   an option needs nothing: `RawAutocomplete` hides its list itself.
+  - It unfocuses the field, not the sheet's scope. `FocusScope.of(context).unfocus()` clears the history of the scope
+    above the sheet's, so the sheet's scope still remembers the field and focuses it again when the dialog pops
+    (`_routeSetState` → `setFirstFocus`).
+  - `optionsBuilder` also lists nothing while the text is exactly the picked product's title, read from the Cubit's
+    live state. That covers the field the kit's `onTapOutside` left in the sheet's history: after a tap elsewhere, the
+    dialog's pop still focuses the field again, and the keyboard comes back with it, but no list opens over the pick.
 
 ### D8 — 03b: a typed barcode lists the product, and Enter picks it (the code changes the brief)
 
@@ -376,14 +382,15 @@ goes through go_router (my call). Every feature test passes a fake `scan`.
 | `test/features/products/view_model/new_product_cubit_test.dart` (extended) | A padded barcode saves trimmed; blank saves null; an active or a stopped product's barcode → `barcodeTaken` on submit, nothing saved, the other fields still validated; editing the field clears it; with `getAll` a `Left`, the draft goes to the repository |
 | `test/features/products/view/new_product_view_test.dart` (updated) | `pump` builds `NewProductView(scan: …)`. «الباركود» is between «اسم المنتج» and «الماركة», LTR, the number pad, «اختياري»; the «امسح الباركود» button fills it from the fake, caret at the end, and the save carries it; a null result keeps typed text; typed «٦٢٢١٢٣٤٥٦٧٨٩٠» reads «6221234567890»; «الباركود ده على منتج تاني» shows after a save and nothing is saved; the existing 320-wide, 1.3× test still holds; ar and en; `expectMeetsGuidelines` |
 | `test/features/sales/view_model/sale_line_cubit_test.dart` (extended) | `barcodeScanned` picks the product with its first unit and list price and clears a product error; an unknown code → `unknownBarcode`, product null, and it stays on a second miss; a pick from the list after a miss clears it; `searchSubmitted` picks on an exact, padded code and changes nothing for a name or a prefix |
-| `test/features/sales/view/widgets/sale_line_sheet_test.dart` (extended) | `open` passes `scan:`. Scan shows while empty and ✕ once picked, and editing starts with ✕. The fake's code picks the product, writes `sizedTitle`, shows «متاح: …» and adds the line. A scan after typing a query writes the title and leaves no option list open. An unknown code shows «مفيش منتج بالباركود ده» and the field stays empty, still shown after a second scan. Typing the exact code lists the product and a prefix lists none; Done on the exact code picks it, and Done on a name keeps the text and picks nothing. ar and en; `expectMeetsGuidelines` |
+| `test/features/sales/view/widgets/sale_line_sheet_test.dart` (extended) | `open` passes `scan:`. Scan shows while empty and ✕ once picked, and editing starts with ✕. The fake's code picks the product, writes `sizedTitle`, shows «متاح: …» and adds the line. With a fake that pushes and pops a real dialog, a scan after typing a query, known or unknown, leaves no option list open, the field unfocused and the keyboard down; after typing and a tap elsewhere in the sheet, a known code still opens no list over the pick. An unknown code shows «مفيش منتج بالباركود ده» and the field stays empty, still shown after a second scan. Typing the exact code lists the product and a prefix lists none; Done on the exact code picks it, and Done on a name keeps the text and picks nothing. ar and en; `expectMeetsGuidelines` |
 
 Before the PR: `flutter analyze`, `flutter test`, a whole-branch review in `docs/review/`, and the issue's phone run, after
 clearing the app's data:
 - scan a real can on 05 and save it, then try the same can on a second product;
 - scan it on 03b and save the sale; then type a query on 03b, tap scan, scan the can, and check that no options list
-  opens over the pick (the tests prove D7's unfocus only with a fake scan, not with focus coming back from a real
-  dialog);
+  opens over the pick and the keyboard stays down (the tests prove D7 with a plain dialog standing in for the camera);
+  then type a query, tap elsewhere in the sheet, and scan: the keyboard comes back, and an unknown code lists the query
+  again under the error (the kit's `onTapOutside`, deferred in the review);
 - deny the camera, then choose "don't ask again", and type the barcode on both screens;
 - check that a can's QR code is ignored and the torch works;
 - background the app with the scanner open, then come back.
@@ -520,7 +527,8 @@ guess at, with where the answer comes from.
 **Settled by the builder (my call)**
 
 - `itf14`, not the deprecated `itf` (D4).
-- 03b unfocuses before scanning, so the options list does not reopen over the pick (D7).
+- 03b unfocuses the field before scanning and lists nothing while the text is the pick's title, so the options list
+  does not reopen over the pick (D7).
 - No length or check-digit rule on a barcode, and exact, case-sensitive matching after a trim (D6).
 - Null and empty captures keep scanning, like blank ones (D4).
 - The scanner test's channel handling, and its router app (Testing).
