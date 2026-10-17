@@ -149,6 +149,7 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   void _emitLoaded() {
+    if (_day != state.today) return;
     final lowStock = _lowStock;
     final debtors = _debtors;
     final customers = _customers;

@@ -231,6 +231,8 @@ the new stream delivers, so a resume never flashes a spinner. On a new day it sw
 streams the same way and clears their held lists, so no `HomeLoaded` folds one day's sales with
 another day's expenses. The re-emitted state keeps the last profit until both deliver. In
 `HomeError` it moves `today` and subscribes to nothing; retry subscribes all five for the new day.
+`_emitLoaded` returns while the held day is not `today`, so the old day's streams never load home
+under the new date.
 
 `SettingsCubit` watches the one settings row the same way, and is app-scoped: its registration
 starts it, so 09, home's hero and the invoice share one stream. `SettingsLoaded` carries a write

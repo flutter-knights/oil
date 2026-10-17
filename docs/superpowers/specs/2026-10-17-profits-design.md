@@ -295,7 +295,8 @@ icon. The screen opens on today, the day the row shows.
     `HomeError` and `_day != today`, call `_watchDay(today)`. Its `HomeLoaded` arm rebuilds the state field by field,
     so it gains `profit: current.profit`. The re-emitted `HomeLoaded` keeps the last profit under the new date until
     both new streams deliver, as the customers count does across a month (home D7). In `HomeError` it moves `today`
-    only, and retry subscribes all five.
+    only, and retry subscribes all five. `_emitLoaded` returns while `_day` is not `state.today`, so an error that
+    crossed midnight leaves only through retry, never onto yesterday's net (code review).
 - The row always shows: a day with no sale and no expense reads «صافي ربح النهارده» over 0, as the tiles read 0 (my
   call).
 

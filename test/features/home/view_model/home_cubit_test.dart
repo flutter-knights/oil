@@ -618,35 +618,30 @@ void main() {
   );
 
   test(
-    'a month that turned on the error is watched on the next refresh once home loads',
+    'an error that crossed midnight never loads on the old day, only on retry',
     () async {
       clock = DateTime(2026, 9, 30, 21, 15);
       cubit.watch();
       await fail('products');
       clock = DateTime(2026, 10, 1, 8);
       cubit.refreshDay();
-      expect(cubit.state, HomeError(today: _oct1, failure: _failure));
-      verifyNever(() => salesRepository.watchMonthCustomers(_oct1));
 
       await deliver(
         stock: _shelf,
         owing: _owing,
         count: 150,
         month: _sep30,
-        sales: const [],
+        sales: [sampleCostedSale()],
         expenses: const [],
         day: _sep30,
       );
-      expect(cubit.state, _home(_oct1, customers: 150));
+      expect(cubit.state, HomeError(today: _oct1, failure: _failure));
 
-      clock = DateTime(2026, 10, 1, 13);
-      cubit.refreshDay();
-
-      verify(() => salesRepository.watchMonthCustomers(_oct1)).called(1);
-      expect(customerStreams[_sep30]!.hasListener, isFalse);
+      cubit.watch();
       await deliver(
+        stock: _shelf,
+        owing: _owing,
         count: 4,
-        month: _oct1,
         sales: const [],
         expenses: const [],
       );
