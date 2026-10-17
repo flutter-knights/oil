@@ -200,7 +200,7 @@ the steps).
   never through `pdfText`. 07 sends the balance and shows the button while something is owed; 08
   sends the invoice's number and totals, cash or آجل. Either shows only for a usable phone:
   `whatsappNumber` (`core/utils/whatsapp.dart`) keeps the digits, drops a leading `00` and turns
-  `01…` into `201…`, and `whatsappUri` percent-encodes the message. `Invoice.customerPhone` is the
+  an 11-digit `01…` into `201…`, and `whatsappUri` percent-encodes the message. `Invoice.customerPhone` is the
   customer's current phone. The PDF still goes through «مشاركة». Spec and plan:
   `docs/superpowers/specs/2026-10-17-whatsapp-design.md` and the matching plan.
 - `lib/features/home/` — the home tab (01): the blue hero with the shop's name and today's date,
