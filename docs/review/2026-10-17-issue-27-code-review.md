@@ -1,7 +1,7 @@
 # Code review — issue #27 (Profits: today, this week and this month)
 
 **Date:** 2026-10-17
-**Scope:** `main...088bffe` (12 commits, `ca6ed76..088bffe`) on `27-profits-today-this-week-and-this-month-01`, plus
+**Scope:** `640df07..088bffe` (12 commits, `ca6ed76` to `088bffe`) on `27-profits-today-this-week-and-this-month-01`, plus
 the five fix commits and this report: `Profit`, `CostedSale` and `DayProfit` moved from export to sales; one join for a
 period's costed sales, read (`getPeriodSales`) and watched (`watchPeriodSales`), beside `watchPeriodExpenses` and
 `getProfit`; export's data layer (`ExportLocalDataSource`, `ExportRepository`) removed, `ExportCubit` reading through
@@ -10,8 +10,8 @@ period's costed sales, read (`getPeriodSales`) and watched (`watchPeriodSales`),
 the strings, `AppFormat.monthYear` and the docs.
 **Method:** a whole-branch review by three reviewers, one per angle (correctness, conventions and UX, tests). Each read
 the spec, the rule files and `git diff main...HEAD`. A sceptic challenged the two findings raised as Important: both are
-real gaps, lowered to Minor because the shipped code does what the spec says and only its test was missing. The eight
-other minors were not challenged. The code was already right under every test-only fix, so each new or strengthened case
+real gaps, lowered to Minor because the shipped code does what the spec says and only its test was missing. The ten
+minors (4 and 7 the same finding) were not challenged. The code was already right under every test-only fix, so each new or strengthened case
 was proved against a temporary mutation of the lib line it guards (red), then the lib file was restored (green).
 **Verdict:** ready to merge. No Critical or Important defect. One minor was a real correctness gap (home recovering from
 an error onto yesterday's net) and one an accessibility gap; both are fixed, as are the test gaps. One informational
