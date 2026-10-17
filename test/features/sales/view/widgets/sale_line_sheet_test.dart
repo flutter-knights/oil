@@ -16,7 +16,10 @@ import '../../../../support/pump_app.dart';
 import '../../../../support/sales.dart';
 
 void main() {
-  final mobil = sampleProduct(name: 'Mobil Super 5W-30');
+  final mobil = sampleProduct(
+    name: 'Mobil Super 5W-30',
+    barcode: '6221234567890',
+  );
   final castrol = sampleProduct(
     id: 2,
     name: 'Castrol GTX 20W-50',
@@ -48,6 +51,7 @@ void main() {
     bool editing = false,
     Locale locale = AppLocales.arabic,
     double textScale = 1,
+    String? scanned,
   }) async {
     await tester.pumpWidget(
       testApp(
@@ -60,6 +64,7 @@ void main() {
                 earlierLines: earlierLines,
                 initial: initial,
                 editing: editing,
+                scan: (_) async => scanned,
               );
               closed = true;
             },
@@ -206,6 +211,8 @@ void main() {
     expect(textOf(tester, 'سعر اللتر'), '260');
     expect(find.text('6'), findsOneWidget);
     expect(find.text('حذف'), findsOneWidget);
+    expect(find.byTooltip('مسح'), findsOneWidget);
+    expect(find.byTooltip('امسح الباركود'), findsNothing);
 
     await tester.tap(find.byTooltip('زوّد'));
     await tester.pump();
@@ -255,6 +262,119 @@ void main() {
 
     expect(closed, isTrue);
     expect(result, isNull);
+  });
+
+  testWidgets('the picker ends in scan while empty and in ✕ once picked', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(find.byTooltip('امسح الباركود'), findsOneWidget);
+    expect(find.byTooltip('مسح'), findsNothing);
+
+    await pick(tester, 'Mobil', mobilTitle);
+
+    expect(find.byTooltip('امسح الباركود'), findsNothing);
+    expect(find.byTooltip('مسح'), findsOneWidget);
+  });
+
+  testWidgets('a scanned barcode picks the item, and it is added', (
+    tester,
+  ) async {
+    await open(tester, scanned: '6221234567890');
+
+    await tester.tap(find.byTooltip('امسح الباركود'));
+    await tester.pumpAndSettle();
+
+    expect(textOf(tester, 'الصنف'), mobilTitle);
+    expect(find.text('متاح: 12 جركن · 2.5 لتر سايب'), findsOneWidget);
+    expect(textOf(tester, 'سعر الجركن'), '950');
+
+    await tester.tap(find.text('إضافة للفاتورة'));
+    await tester.pumpAndSettle();
+
+    expect(result, LineSaved(sampleLine(product: mobil, qty: 1)));
+  });
+
+  testWidgets('a scan after typing leaves no list open over the pick', (
+    tester,
+  ) async {
+    await open(tester, scanned: '6221234567890');
+    await tester.enterText(field('الصنف'), 'Cas');
+    await tester.pumpAndSettle();
+    expect(find.text(castrolTitle), findsOneWidget);
+
+    await tester.tap(find.byTooltip('امسح الباركود'));
+    await tester.pumpAndSettle();
+
+    expect(textOf(tester, 'الصنف'), mobilTitle);
+    expect(find.text(mobilTitle), findsOneWidget);
+    expect(find.text(castrolTitle), findsNothing);
+  });
+
+  for (final locale in testLocales) {
+    testWidgets('an unknown barcode says so and leaves the field empty, '
+        '${locale.languageCode}', (tester) async {
+      final arabic = locale.languageCode == 'ar';
+      final scan = find.byTooltip(arabic ? 'امسح الباركود' : 'Scan barcode');
+      final miss = find.text(
+        arabic ? 'مفيش منتج بالباركود ده' : 'No product has this barcode',
+      );
+      await open(tester, scanned: '999', locale: locale);
+
+      await tester.tap(scan);
+      await tester.pumpAndSettle();
+
+      expect(miss, findsOneWidget);
+      expect(textOf(tester, arabic ? 'الصنف' : 'Item'), isEmpty);
+
+      await tester.tap(scan);
+      await tester.pumpAndSettle();
+
+      expect(miss, findsOneWidget);
+      await expectMeetsGuidelines(tester);
+    });
+  }
+
+  testWidgets('a typed barcode lists its item, and part of one lists none', (
+    tester,
+  ) async {
+    await open(tester);
+
+    await tester.enterText(field('الصنف'), '6221234567890');
+    await tester.pumpAndSettle();
+    expect(find.text(mobilTitle), findsOneWidget);
+
+    await tester.enterText(field('الصنف'), '622123');
+    await tester.pumpAndSettle();
+    expect(find.text(mobilTitle), findsNothing);
+  });
+
+  testWidgets('Enter after a typed barcode picks the item, as a USB scanner '
+      'sends it', (tester) async {
+    await open(tester);
+
+    await tester.enterText(field('الصنف'), '6221234567890');
+    await tester.pumpAndSettle();
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    expect(textOf(tester, 'الصنف'), mobilTitle);
+    expect(find.text(mobilTitle), findsOneWidget);
+    expect(find.text('متاح: 12 جركن · 2.5 لتر سايب'), findsOneWidget);
+  });
+
+  testWidgets('Enter after a name keeps the text and picks nothing', (
+    tester,
+  ) async {
+    await open(tester);
+
+    await tester.enterText(field('الصنف'), 'Mobil');
+    await tester.pumpAndSettle();
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    expect(textOf(tester, 'الصنف'), 'Mobil');
+    expect(find.textContaining('متاح'), findsNothing);
   });
 
   for (final locale in testLocales) {

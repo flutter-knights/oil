@@ -9,6 +9,7 @@ import '../../../../app/theme/color_scheme.dart';
 import '../../../../app/theme/typography_styles.dart';
 import '../../../../core/constants/locale_info.dart';
 import '../../../../core/di/dependency_injection.dart';
+import '../../../../core/presentation/utils/barcode_scanning.dart';
 import '../../../../core/presentation/utils/enum_localization.dart';
 import '../../../../core/utils/app_format.dart';
 import '../../../../core/utils/digits_input_formatter.dart';
@@ -59,6 +60,7 @@ Future<SaleLineResult?> showSaleLineSheet(
   required List<SaleLine> earlierLines,
   SaleLine? initial,
   bool editing = false,
+  BarcodeScan scan = scanBarcode,
 }) {
   return showAppBottomSheet<SaleLineResult>(
     context: context,
@@ -72,6 +74,7 @@ Future<SaleLineResult?> showSaleLineSheet(
       child: _SaleLineSheet(
         editing: editing,
         productText: initial?.product.sizedTitle(sheetContext.l10n) ?? '',
+        scan: scan,
       ),
     ),
   );
@@ -80,8 +83,13 @@ Future<SaleLineResult?> showSaleLineSheet(
 class _SaleLineSheet extends StatefulWidget {
   final bool editing;
   final String productText;
+  final BarcodeScan scan;
 
-  const _SaleLineSheet({required this.editing, required this.productText});
+  const _SaleLineSheet({
+    required this.editing,
+    required this.productText,
+    required this.scan,
+  });
 
   @override
   State<_SaleLineSheet> createState() => _SaleLineSheetState();
@@ -117,6 +125,22 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
     }
   }
 
+  Future<void> _scanBarcode() async {
+    FocusScope.of(context).unfocus();
+    final code = await widget.scan(context);
+    if (code == null || !mounted) return;
+    context.read<SaleLineCubit>().barcodeScanned(code);
+  }
+
+  void _writeProduct(BuildContext context, SaleLineState state) {
+    final text = state.product?.sizedTitle(context.l10n);
+    if (text == null || _product.text == text) return;
+    _product.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
   void _writePrice(BuildContext context, SaleLineState state) {
     final text = DigitsInputFormatter.grouped(state.price);
     if (_price.text == text) return;
@@ -135,6 +159,11 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
         BlocListener<SaleLineCubit, SaleLineState>(
           listenWhen: (previous, current) => previous.price != current.price,
           listener: _writePrice,
+        ),
+        BlocListener<SaleLineCubit, SaleLineState>(
+          listenWhen: (previous, current) =>
+              previous.product != current.product,
+          listener: _writeProduct,
         ),
         BlocListener<SaleLineCubit, SaleLineState>(
           listenWhen: (previous, current) => previous.result != current.result,
@@ -196,7 +225,12 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
       isRequired: true,
       prefix: const Icon(AppIcons.search),
       suffix: picked == null
-          ? null
+          ? CustomIconButton(
+              icon: AppIcons.scanBarcode,
+              tooltip: l10n.scanBarcode,
+              style: CustomIconButtonStyle.plain,
+              onTap: _scanBarcode,
+            )
           : CustomIconButton(
               icon: AppIcons.close,
               tooltip: l10n.clear,
@@ -209,10 +243,12 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
       errorText: state.errors[SaleLineField.product]?.localized(l10n),
       optionsBuilder: (query) => state.products.where(
         (option) =>
+            option.barcode == query.trim() ||
             AppAutocompleteField.matches(option.sizedTitle(l10n), query),
       ),
       displayString: (option) => option.sizedTitle(l10n),
       onSelected: cubit.productSelected,
+      onSubmitted: cubit.searchSubmitted,
     );
   }
 
