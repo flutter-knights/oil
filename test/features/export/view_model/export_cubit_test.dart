@@ -159,6 +159,28 @@ void main() {
     ]);
   });
 
+  test('stock and shortages leave out used oil', () async {
+    when(() => productsRepository.getAll()).thenAnswer(
+      (_) async => Right([_healthy, sampleUsedOil(id: 5, minSealed: 3)]),
+    );
+
+    await cubit.export(ExportKind.stock);
+    cubit.done();
+    await cubit.export(ExportKind.shortages);
+    await settle();
+
+    expect(states, [
+      _inProgress(ExportKind.stock),
+      _ready(ExportKind.stock, StockExport(day: _today, products: [_healthy])),
+      const ExportState(),
+      _inProgress(ExportKind.shortages),
+      _ready(
+        ExportKind.shortages,
+        ShortagesExport(day: _today, products: const []),
+      ),
+    ]);
+  });
+
   test('customers export every statement', () async {
     await cubit.export(ExportKind.customers);
     await settle();

@@ -3,13 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/core/database/app_database.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/export/data/export_local_data_source.dart';
+import 'package:oil/features/export/model/export_data.dart';
 import 'package:oil/features/export/model/export_sale.dart';
 import 'package:oil/features/products/data/products_local_data_source.dart';
+import 'package:oil/features/sales/data/sales_local_data_source.dart';
 import 'package:oil/features/sales/model/expense.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
 
 import '../../../support/dependencies.dart';
 import '../../../support/products.dart';
+import '../../../support/sales.dart';
 
 final _september = DateTime(2026, 9);
 
@@ -286,5 +289,36 @@ void main() {
   test('an empty month reads no sales and no expenses', () async {
     expect(await source.getSales(_september), isEmpty);
     expect(await source.getExpenses(_september), isEmpty);
+  });
+
+  test('a used-oil line sold at an agreed price is all profit', () async {
+    final products = ProductsLocalDataSource(db: db);
+    final id = await products.add(usedOilDraft());
+    final usedOil = (await products.getAll()).singleWhere(
+      (product) => product.id == id,
+    );
+    await SalesLocalDataSource(db: db).add(
+      sampleSaleDraft(
+        lines: [
+          sampleLine(product: usedOil, unitPrice: const Money.pounds(350)),
+        ],
+      ),
+    );
+    final createdAt = (await db.select(db.sales).getSingle()).createdAt;
+    final month = DateTime(createdAt.year, createdAt.month);
+
+    final sale = (await source.getSales(month)).single;
+    final profits = ProfitsExport(
+      month: month,
+      sales: [sale],
+      expenses: const [],
+    );
+
+    expect(
+      (sale.cost, sale.total, sale.profit),
+      (Money.zero, const Money.pounds(700), const Money.pounds(700)),
+    );
+    expect(profits.salesProfit, const Money.pounds(700));
+    expect(profits.days.single.salesProfit, const Money.pounds(700));
   });
 }
