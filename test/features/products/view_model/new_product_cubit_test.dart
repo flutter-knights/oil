@@ -404,6 +404,26 @@ void main() {
       expect(cubit.state.match?.id, 7);
     });
 
+    test('a stopped used oil is never the match', () async {
+      await startWith([sampleUsedOil(stoppedAt: DateTime(2026, 9, 10))]);
+      fill({
+        ProductField.brand: '-',
+        ProductField.grade: 'ـ',
+        ProductField.size: '20',
+      });
+
+      expect(cubit.state.match, isNull);
+    });
+
+    test('a used oil of no size is refused', () async {
+      cubit.usedOilChanged(true);
+      cubit.fieldChanged(ProductField.size, '0');
+      await cubit.submit();
+
+      expect(cubit.state.errors[ProductField.size], FieldError.invalidNumber);
+      verifyNever(() => repository.add(any()));
+    });
+
     test(
       'switching clears every error, so the optional name is clean again',
       () async {

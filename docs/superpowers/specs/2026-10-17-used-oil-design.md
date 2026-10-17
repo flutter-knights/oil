@@ -157,9 +157,9 @@ never in shortages. A stopped used oil leaves 03b's list (`NewSaleCubit.start` d
 «منتجات موقوفة» and comes back with «تفعيل». Meanwhile 05 still hides the switch (D4).
 
 - **The brand suggestions skip used oil:** `start()` leaves it out of `brands`, or its empty brand would add '' to them.
-- **The match banner never offers it, with no code (my call).** `_withMatch` returns no match while the typed brand is
-  empty, and used oil's key in `_stopped` has an empty brand, so no typed identity can reach it. `_stopped` stays as it
-  is; leaving used oil out of it would be a branch no test can reach.
+- **The match banner never offers it:** `start()` leaves used oil out of `_stopped`. Its key has an empty brand and
+  grade, and `SearchText.fold` drops dashes, tatweel and spaces, so a typed brand and grade of «-» would reach it (found
+  in review).
 - **`_withMatch` returns no match while the switch is on**, so a brand, grade and size typed before the switch went on
   cannot raise the banner over the used-oil form.
 
@@ -231,7 +231,7 @@ bool shows(ProductField field) => usedOil
 **`NewProductCubit`:**
 
 - `start()`, in the products fold: sets `offersUsedOil` (D4), and leaves `product.usedOil` out of `brands` (D7).
-  `_stopped` is unchanged.
+  `_stopped` leaves it out too (D7).
 - `usedOilChanged(bool usedOil)`: emits through `_withMatch` with the new value and `errors: const {}` (my call).
   Keeping the errors of the fields `shows` still returns, as `saleModeChanged` does, would leave «مطلوب» under the name
   after a used-oil submit and a switch back, where the name is optional again. The next submit flags what is still
@@ -299,7 +299,7 @@ cost 0, list price 300, loose 0, `usedOil: true`, with stock and threshold 0 unl
 | `test/features/products/data/products_local_data_source_test.dart` | `usedOilDraft()` reads back as used oil with cost 0, stock 0, threshold 0, empty brand and grade and no litre price; an ordinary draft reads `usedOil` false |
 | `test/features/products/model/product_test.dart` | `isRunningLow` is false for used oil at `minSealed: 3` with 0 stock, and with `sealedQty: -1`; `runningLow` drops it |
 | `test/features/products/used_oil_strings_test.dart` | The three keys read as the Strings table gives them, ar and en |
-| `test/features/products/view_model/new_product_cubit_test.dart` | `offersUsedOil` is true for no products and for ordinary ones, false when a used oil exists, active or stopped, and false when `getAll()` fails. Switched on: an empty submit flags exactly name, size and price. A valid submit saves `usedOilDraft()`'s values with cost 0, stock 0 and threshold 0, although the default threshold 5 was seeded and brand, cost and sealed were typed first, and with `SaleMode.whole` after «لتر بس» was picked. The match banner clears when the switch goes on and returns when it goes off. Switching clears every error, so an empty used-oil submit and a switch back leave no «مطلوب» under the optional name. Brands skip a used oil |
+| `test/features/products/view_model/new_product_cubit_test.dart` | `offersUsedOil` is true for no products and for ordinary ones, false when a used oil exists, active or stopped, and false when `getAll()` fails. Switched on: an empty submit flags exactly name, size and price. A valid submit saves `usedOilDraft()`'s values with cost 0, stock 0 and threshold 0, although the default threshold 5 was seeded and brand, cost and sealed were typed first, and with `SaleMode.whole` after «لتر بس» was picked. The match banner clears when the switch goes on and returns when it goes off. Switching clears every error, so an empty used-oil submit and a switch back leave no «مطلوب» under the optional name. Brands skip a used oil. A stopped used oil is never the match, even for a brand and grade that fold to nothing, and a size of 0 is refused |
 | `test/features/products/view/new_product_view_test.dart` | No switch when a used oil exists. Otherwise «زيت مستعمل» with its hint. On: only «اسم المنتج» (required), «الحجم» and «سعر الجركن», with brand, grade, sale mode, cost and stock fields gone; typing them and saving calls `add` with the used-oil draft and closes the screen. Off again restores the ordinary fields with their text. With the switch on screen the page meets the tap-target and label guidelines. Holds at 320 wide and 1.3× text with the switch on, ar and en. The existing tests pass unchanged, though their `getAll()` (one stopped ordinary product) now shows the switch |
 | `test/features/products/view/widgets/product_text_test.dart` | Used oil's `identity` is «20 لتر · من غير مخزون» (en «20 L · no stock»); `title` and `sizedTitle` are its name |
 | `test/features/products/view/widgets/product_tile_test.dart` | Used oil shows its name, «جركن بس», «20 لتر · من غير مخزون» and «جركن 300», and no stock line |
@@ -367,8 +367,7 @@ where the answer now sits:
   `.brand` and `.grade` finds no place that would show the empty placeholders once the name is required (D3, D7);
   debts reads no product; no migration (D1).
 - **Settled as my call:** switching clears every error, which fixes a stale «مطلوب» under the optional name (05);
-  `_stopped` keeps used oil, because the empty-brand return already hides it (D7); a row whose fields are all hidden is
-  left out (05); only the `Switch` toggles (05); a guideline check on 05 with the switch on (Testing); the profit
+  a row whose fields are all hidden is left out (05); only the `Switch` toggles (05); a guideline check on 05 with the switch on (Testing); the profit
   test reads the month back from the saved sale (Testing); a 0 list price and a bottle-sized used oil behave as for
   any product (D3); `widgets.md` and `theming.md` record the raw `Switch` (Rules and docs); `usedOil` is the last field
   of `Product` and `ProductDraft`, in the constructor and in `props`.

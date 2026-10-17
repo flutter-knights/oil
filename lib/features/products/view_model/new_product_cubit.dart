@@ -42,7 +42,8 @@ class NewProductCubit extends Cubit<NewProductState> {
     loaded.fold((_) {}, (products) {
       _stopped = {
         for (final product in products)
-          if (product.isStopped) _identity(product): product,
+          if (product.isStopped && !product.usedOil)
+            _identity(product): product,
       };
       emit(
         _withMatch(
