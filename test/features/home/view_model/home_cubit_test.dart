@@ -9,6 +9,8 @@ import 'package:oil/features/debts/model/statement.dart';
 import 'package:oil/features/home/view_model/home_cubit.dart';
 import 'package:oil/features/home/view_model/home_state.dart';
 import 'package:oil/features/products/model/product.dart';
+import 'package:oil/features/sales/model/costed_sale.dart';
+import 'package:oil/features/sales/model/expense.dart';
 
 import '../../../support/debts.dart';
 import '../../../support/products.dart';
@@ -17,6 +19,7 @@ import '../../../support/sales.dart';
 const _failure = DatabaseFailure('x');
 final _sep30 = DateTime(2026, 9, 30);
 final _oct1 = DateTime(2026, 10, 1);
+final _sep26 = DateTime(2026, 9, 26);
 
 final _castrol = sampleProduct(
   id: 1,
@@ -64,11 +67,16 @@ final _owing = [
   _owes(6, 600),
 ];
 
-HomeLoaded _home(DateTime today, {int customers = 143}) => HomeLoaded(
+HomeLoaded _home(
+  DateTime today, {
+  int customers = 143,
+  Money profit = Money.zero,
+}) => HomeLoaded(
   today: today,
   debt: const Money.pounds(14490),
   debtors: 6,
   customers: customers,
+  profit: profit,
   lowStock: [_castrol, _mobil1, _valvoline],
 );
 
@@ -79,6 +87,10 @@ void main() {
   late List<StreamController<Either<Failure, List<Product>>>> productStreams;
   late List<StreamController<Either<Failure, List<Statement>>>> debtorStreams;
   late Map<DateTime, StreamController<Either<Failure, int>>> customerStreams;
+  late Map<DateTime, StreamController<Either<Failure, List<CostedSale>>>>
+  saleStreams;
+  late Map<DateTime, StreamController<Either<Failure, List<Expense>>>>
+  expenseStreams;
   late List<StreamController<Object>> opened;
   late DateTime clock;
   late HomeCubit cubit;
@@ -91,6 +103,8 @@ void main() {
     productStreams = [];
     debtorStreams = [];
     customerStreams = {};
+    saleStreams = {};
+    expenseStreams = {};
     opened = [];
     when(() => productsRepository.watchAll()).thenAnswer((_) {
       final controller = StreamController<Either<Failure, List<Product>>>();
@@ -109,6 +123,24 @@ void main() {
     ) {
       final controller = StreamController<Either<Failure, int>>();
       customerStreams[invocation.positionalArguments.single as DateTime] =
+          controller;
+      opened.add(controller);
+      return controller.stream;
+    });
+    when(() => salesRepository.watchPeriodSales(any(), any())).thenAnswer((
+      invocation,
+    ) {
+      final controller = StreamController<Either<Failure, List<CostedSale>>>();
+      saleStreams[invocation.positionalArguments.first as DateTime] =
+          controller;
+      opened.add(controller);
+      return controller.stream;
+    });
+    when(() => salesRepository.watchPeriodExpenses(any(), any())).thenAnswer((
+      invocation,
+    ) {
+      final controller = StreamController<Either<Failure, List<Expense>>>();
+      expenseStreams[invocation.positionalArguments.first as DateTime] =
           controller;
       opened.add(controller);
       return controller.stream;
@@ -138,11 +170,18 @@ void main() {
     List<Statement>? owing,
     int? count,
     DateTime? month,
+    List<CostedSale>? sales,
+    List<Expense>? expenses,
+    DateTime? day,
   }) async {
     if (stock != null) productStreams.last.add(Right(stock));
     if (owing != null) debtorStreams.last.add(Right(owing));
     if (count != null) {
       customerStreams[month ?? cubit.state.today]!.add(Right(count));
+    }
+    if (sales != null) saleStreams[day ?? cubit.state.today]!.add(Right(sales));
+    if (expenses != null) {
+      expenseStreams[day ?? cubit.state.today]!.add(Right(expenses));
     }
     await settle();
   }
@@ -155,6 +194,10 @@ void main() {
         debtorStreams.last.add(const Left(_failure));
       case 'customers':
         customerStreams[cubit.state.today]!.add(const Left(_failure));
+      case 'sales':
+        saleStreams[cubit.state.today]!.add(const Left(_failure));
+      case 'expenses':
+        expenseStreams[cubit.state.today]!.add(const Left(_failure));
     }
     await settle();
   }
@@ -162,14 +205,20 @@ void main() {
   Future<void> loadOn(DateTime at) async {
     clock = at;
     cubit.watch();
-    await deliver(stock: _shelf, owing: _owing, count: 143);
+    await deliver(
+      stock: _shelf,
+      owing: _owing,
+      count: 143,
+      sales: const [],
+      expenses: const [],
+    );
     states.clear();
   }
 
   HomeLoaded loaded() => cubit.state as HomeLoaded;
 
   test(
-    'starts loading today from the clock, and loads once all three streams deliver',
+    'starts loading today from the clock, and loads once all five streams deliver',
     () async {
       expect(cubit.state, HomeLoading(today: sampleToday));
 
@@ -177,13 +226,116 @@ void main() {
       verify(() => productsRepository.watchAll()).called(1);
       verify(() => debtsRepository.watchDebtors()).called(1);
       verify(() => salesRepository.watchMonthCustomers(sampleToday)).called(1);
+      verify(
+        () => salesRepository.watchPeriodSales(sampleToday, _sep26),
+      ).called(1);
+      verify(
+        () => salesRepository.watchPeriodExpenses(sampleToday, _sep26),
+      ).called(1);
 
       await deliver(stock: _shelf);
       await deliver(count: 143);
+      await deliver(owing: _owing);
       expect(states, isEmpty);
 
-      await deliver(owing: _owing);
+      await deliver(sales: const []);
+      expect(states, isEmpty);
+
+      await deliver(expenses: const []);
       expect(states, [_home(sampleToday)]);
+    },
+  );
+
+  test(
+    'today\'s profit is the day\'s sales profit less its expenses, and follows a sale',
+    () async {
+      await loadOn(DateTime(2026, 9, 25, 15, 40));
+
+      await deliver(sales: [sampleCostedSale()], expenses: [sampleExpense()]);
+      expect(loaded().profit, const Money.pounds(50));
+
+      await deliver(
+        sales: [
+          sampleCostedSale(),
+          sampleCostedSale(
+            id: 2,
+            total: const Money.pounds(700),
+            cost: const Money.pounds(820),
+          ),
+        ],
+      );
+      expect(loaded().profit, const Money.pounds(-70));
+    },
+  );
+
+  test('a collection that leaves the profit equal emits nothing', () async {
+    await loadOn(DateTime(2026, 9, 25, 15, 40));
+    await deliver(sales: [sampleCostedSale(isDebt: true)]);
+    states.clear();
+
+    await deliver(
+      sales: [sampleCostedSale(isDebt: true, paid: const Money.pounds(100))],
+    );
+
+    expect(states, isEmpty);
+  });
+
+  test(
+    'a new day swaps the day streams and keeps the last profit until both deliver',
+    () async {
+      await loadOn(DateTime(2026, 9, 25, 15, 40));
+      await deliver(sales: [sampleCostedSale()], expenses: [sampleExpense()]);
+      states.clear();
+
+      clock = DateTime(2026, 9, 26, 8);
+      cubit.refreshDay();
+      await settle();
+
+      verify(
+        () => salesRepository.watchPeriodSales(_sep26, DateTime(2026, 9, 27)),
+      ).called(1);
+      verify(
+        () =>
+            salesRepository.watchPeriodExpenses(_sep26, DateTime(2026, 9, 27)),
+      ).called(1);
+      expect(saleStreams[sampleToday]!.hasListener, isFalse);
+      expect(expenseStreams[sampleToday]!.hasListener, isFalse);
+      expect(states, [_home(_sep26, profit: const Money.pounds(50))]);
+
+      await deliver(sales: [sampleCostedSale()]);
+      expect(states, hasLength(1));
+
+      await deliver(expenses: const []);
+      expect(loaded().profit, const Money.pounds(100));
+    },
+  );
+
+  test(
+    'in error a new day subscribes no day stream, and retry subscribes all five',
+    () async {
+      await loadOn(DateTime(2026, 9, 25, 15, 40));
+      await fail('expenses');
+
+      clock = DateTime(2026, 9, 26, 8);
+      cubit.refreshDay();
+
+      expect(cubit.state, HomeError(today: _sep26, failure: _failure));
+      verifyNever(
+        () => salesRepository.watchPeriodSales(_sep26, DateTime(2026, 9, 27)),
+      );
+
+      cubit.watch();
+
+      verify(() => productsRepository.watchAll()).called(2);
+      verify(() => debtsRepository.watchDebtors()).called(2);
+      verify(() => salesRepository.watchMonthCustomers(_sep26)).called(1);
+      verify(
+        () => salesRepository.watchPeriodSales(_sep26, DateTime(2026, 9, 27)),
+      ).called(1);
+      verify(
+        () =>
+            salesRepository.watchPeriodExpenses(_sep26, DateTime(2026, 9, 27)),
+      ).called(1);
     },
   );
 
@@ -235,6 +387,8 @@ void main() {
         ],
         owing: _owing,
         count: 143,
+        sales: const [],
+        expenses: const [],
       );
 
       expect(loaded().lowStock, [total, _castrol, _valvoline, _mobil1, shell]);
@@ -250,7 +404,13 @@ void main() {
       ];
       cubit.watch();
 
-      await deliver(stock: stock, owing: _owing, count: 143);
+      await deliver(
+        stock: stock,
+        owing: _owing,
+        count: 143,
+        sales: const [],
+        expenses: const [],
+      );
 
       expect(loaded().lowStock, [
         ...stock.where((product) => product.id % 3 == 0),
@@ -271,7 +431,13 @@ void main() {
         stoppedAt: sampleToday,
       );
       cubit.watch();
-      await deliver(stock: _shelf, owing: _owing, count: 143);
+      await deliver(
+        stock: _shelf,
+        owing: _owing,
+        count: 143,
+        sales: const [],
+        expenses: const [],
+      );
 
       await deliver(
         stock: [_castrol, _healthy, _mobil1, stoppedValvoline],
@@ -285,6 +451,7 @@ void main() {
           debt: const Money.pounds(3090),
           debtors: 1,
           customers: 144,
+          profit: Money.zero,
           lowStock: [_castrol, _mobil1],
         ),
       );
@@ -297,6 +464,7 @@ void main() {
           debt: Money.zero,
           debtors: 0,
           customers: 144,
+          profit: Money.zero,
           lowStock: [_castrol, _mobil1],
         ),
       );
@@ -343,7 +511,7 @@ void main() {
       }
       await deliver(stock: _shelf, owing: _owing);
       expect(cubit.state, HomeLoading(today: sampleToday));
-      await deliver(count: 143);
+      await deliver(count: 143, sales: const [], expenses: const []);
       expect(cubit.state, _home(sampleToday));
     },
   );
@@ -360,7 +528,7 @@ void main() {
   });
 
   test(
-    'a new day in the month moves today and keeps every subscription',
+    'a new day in the month moves today and keeps every subscription but the day\'s',
     () async {
       await loadOn(DateTime(2026, 9, 25, 15, 40));
       final lowStock = loaded().lowStock;
@@ -391,7 +559,12 @@ void main() {
       expect(debtorStreams.single.hasListener, isTrue);
 
       await deliver(count: 150, month: _sep30);
-      await deliver(count: 4, month: _oct1);
+      await deliver(
+        count: 4,
+        month: _oct1,
+        sales: const [],
+        expenses: const [],
+      );
 
       expect(states, [_home(_oct1), _home(_oct1, customers: 4)]);
     },
@@ -408,7 +581,7 @@ void main() {
     expect(cubit.state, HomeLoading(today: _oct1));
     expect(customerStreams[_sep30]!.hasListener, isFalse);
 
-    await deliver(count: 4);
+    await deliver(count: 4, sales: const [], expenses: const []);
     expect(cubit.state, _home(_oct1, customers: 4));
   });
 
@@ -443,7 +616,15 @@ void main() {
       expect(cubit.state, HomeError(today: _oct1, failure: _failure));
       verifyNever(() => salesRepository.watchMonthCustomers(_oct1));
 
-      await deliver(stock: _shelf, owing: _owing, count: 150, month: _sep30);
+      await deliver(
+        stock: _shelf,
+        owing: _owing,
+        count: 150,
+        month: _sep30,
+        sales: const [],
+        expenses: const [],
+        day: _sep30,
+      );
       expect(cubit.state, _home(_oct1, customers: 150));
 
       clock = DateTime(2026, 10, 1, 13);
@@ -451,17 +632,24 @@ void main() {
 
       verify(() => salesRepository.watchMonthCustomers(_oct1)).called(1);
       expect(customerStreams[_sep30]!.hasListener, isFalse);
-      await deliver(count: 4, month: _oct1);
+      await deliver(
+        count: 4,
+        month: _oct1,
+        sales: const [],
+        expenses: const [],
+      );
       expect(cubit.state, _home(_oct1, customers: 4));
     },
   );
 
-  test('close cancels all three subscriptions', () async {
+  test('close cancels all five subscriptions', () async {
     cubit.watch();
     await cubit.close();
 
     expect(productStreams.single.hasListener, isFalse);
     expect(debtorStreams.single.hasListener, isFalse);
     expect(customerStreams[sampleToday]!.hasListener, isFalse);
+    expect(saleStreams[sampleToday]!.hasListener, isFalse);
+    expect(expenseStreams[sampleToday]!.hasListener, isFalse);
   });
 }

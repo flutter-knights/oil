@@ -14,6 +14,7 @@ import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/presentation/manager/locale/locale_cubit.dart';
 import 'package:oil/core/utils/app_format.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/core/widgets/app_list_tile.dart';
 import 'package:oil/core/widgets/custom_elevated_button.dart';
 import 'package:oil/core/widgets/custom_numeric_input.dart';
 import 'package:oil/core/widgets/custom_text_input.dart';
@@ -47,6 +48,10 @@ void main() {
   setUp(() async {
     await initTestDependencies();
   });
+
+  String profitRow(WidgetTester tester) => tester
+      .getSemantics(find.widgetWithText(AppListTile, 'صافي ربح النهارده'))
+      .label;
 
   Future<GoRouter> pumpRouter(WidgetTester tester) async {
     final router = AppRouter.create();
@@ -168,7 +173,7 @@ void main() {
     expect(find.text('محل الجنزوري للزيوت'), findsOneWidget);
     expect(find.bySemanticsLabel('0 جنيه'), findsOneWidget);
     expect(find.text('مفيش ديون'), findsOneWidget);
-    expect(find.text('0'), findsNWidgets(2));
+    expect(find.text('0'), findsNWidgets(3));
     expect(find.text('قرب يخلص'), findsNothing);
 
     final products = sl<ProductsLocalDataSource>();
@@ -188,6 +193,7 @@ void main() {
     expect(find.text('على عميل واحد'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
     expect(find.text('قرب يخلص'), findsNothing);
+    expect(profitRow(tester), contains('130 جنيه'));
 
     final karim = (await sl<SalesLocalDataSource>().getCustomers()).single;
     await sl<DebtsLocalDataSource>().addCollection(
@@ -199,7 +205,40 @@ void main() {
     expect(find.bySemanticsLabel('0 جنيه'), findsOneWidget);
     expect(find.text('مفيش ديون'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
+    expect(profitRow(tester), contains('130 جنيه'));
   });
+
+  testWidgets(
+    'home\'s profit row opens «الأرباح» on today with the same sale; back lands on home',
+    (tester) async {
+      await pumpRouter(tester);
+
+      final products = sl<ProductsLocalDataSource>();
+      await products.add(sampleDraft());
+      final product = (await products.getAll()).single;
+      await sl<SalesLocalDataSource>().add(
+        sampleSaleDraft(lines: [sampleLine(product: product, qty: 1)]),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('صافي ربح النهارده'));
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ProfitsView), findsOneWidget);
+      expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+      expect(
+        tester.getSemantics(find.text('الصافي')).label,
+        contains('130 جنيه'),
+      );
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ProfitsView), findsNothing);
+      expect(find.byType(HomeView), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'a product at its threshold shows on home until it is stopped, and «عرض الكل» opens the products tab',

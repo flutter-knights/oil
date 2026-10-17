@@ -10,6 +10,9 @@ import '../../debts/model/statement.dart';
 import '../../products/data/products_repository.dart';
 import '../../products/model/product.dart';
 import '../../sales/data/sales_repository.dart';
+import '../../sales/model/costed_sale.dart';
+import '../../sales/model/expense.dart';
+import '../../sales/model/profit.dart';
 import 'home_state.dart';
 
 class HomeCubit extends Cubit<HomeState> {
@@ -20,10 +23,15 @@ class HomeCubit extends Cubit<HomeState> {
   StreamSubscription<Either<Failure, List<Product>>>? _productsSubscription;
   StreamSubscription<Either<Failure, List<Statement>>>? _debtorsSubscription;
   StreamSubscription<Either<Failure, int>>? _customersSubscription;
+  StreamSubscription<Either<Failure, List<CostedSale>>>? _salesSubscription;
+  StreamSubscription<Either<Failure, List<Expense>>>? _expensesSubscription;
   List<Product>? _lowStock;
   List<Statement>? _debtors;
   int? _customers;
+  List<CostedSale>? _todaySales;
+  List<Expense>? _todayExpenses;
   DateTime? _month;
+  DateTime? _day;
 
   HomeCubit({
     required this.productsRepository,
@@ -58,6 +66,7 @@ class HomeCubit extends Cubit<HomeState> {
     previousProducts?.cancel();
     previousDebtors?.cancel();
     _watchCustomers(today);
+    _watchDay(today);
   }
 
   void refreshDay() {
@@ -68,6 +77,9 @@ class HomeCubit extends Cubit<HomeState> {
         month != null &&
         (today.year != month.year || today.month != month.month);
     if (newMonth && current is! HomeError) _watchCustomers(today);
+    if (_day != null && _day != today && current is! HomeError) {
+      _watchDay(today);
+    }
     if (today == current.today) return;
     emit(switch (current) {
       HomeLoading() => HomeLoading(today: today),
@@ -76,6 +88,7 @@ class HomeCubit extends Cubit<HomeState> {
         debt: current.debt,
         debtors: current.debtors,
         customers: current.customers,
+        profit: current.profit,
         lowStock: current.lowStock,
       ),
       HomeError(:final failure) => HomeError(today: today, failure: failure),
@@ -97,10 +110,41 @@ class HomeCubit extends Cubit<HomeState> {
     previous?.cancel();
   }
 
+  void _watchDay(DateTime today) {
+    _day = today;
+    _todaySales = null;
+    _todayExpenses = null;
+    final end = DateTime(today.year, today.month, today.day + 1);
+    final previousSales = _salesSubscription;
+    final previousExpenses = _expensesSubscription;
+    _salesSubscription = salesRepository.watchPeriodSales(today, end).listen((
+      result,
+    ) {
+      if (isClosed) return;
+      result.fold(_fail, (sales) {
+        _todaySales = sales;
+        _emitLoaded();
+      });
+    });
+    _expensesSubscription = salesRepository
+        .watchPeriodExpenses(today, end)
+        .listen((result) {
+          if (isClosed) return;
+          result.fold(_fail, (expenses) {
+            _todayExpenses = expenses;
+            _emitLoaded();
+          });
+        });
+    previousSales?.cancel();
+    previousExpenses?.cancel();
+  }
+
   void _fail(Failure failure) {
     _lowStock = null;
     _debtors = null;
     _customers = null;
+    _todaySales = null;
+    _todayExpenses = null;
     emit(HomeError(today: state.today, failure: failure));
   }
 
@@ -108,13 +152,22 @@ class HomeCubit extends Cubit<HomeState> {
     final lowStock = _lowStock;
     final debtors = _debtors;
     final customers = _customers;
-    if (lowStock == null || debtors == null || customers == null) return;
+    final todaySales = _todaySales;
+    final todayExpenses = _todayExpenses;
+    if (lowStock == null ||
+        debtors == null ||
+        customers == null ||
+        todaySales == null ||
+        todayExpenses == null) {
+      return;
+    }
     emit(
       HomeLoaded(
         today: state.today,
         debt: debtors.fold(Money.zero, (sum, debtor) => sum + debtor.remaining),
         debtors: debtors.length,
         customers: customers,
+        profit: Profit(sales: todaySales, expenses: todayExpenses).net,
         lowStock: lowStock,
       ),
     );
@@ -130,6 +183,8 @@ class HomeCubit extends Cubit<HomeState> {
     await _productsSubscription?.cancel();
     await _debtorsSubscription?.cancel();
     await _customersSubscription?.cancel();
+    await _salesSubscription?.cancel();
+    await _expensesSubscription?.cancel();
     return super.close();
   }
 }

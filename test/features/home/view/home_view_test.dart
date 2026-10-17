@@ -5,11 +5,14 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:oil/app/routes/app_routes.dart';
 import 'package:oil/app/theme/app_colors.dart';
+import 'package:oil/app/theme/app_icons.dart';
 import 'package:oil/app/theme/app_spacing.dart';
+import 'package:oil/app/theme/app_tone.dart';
 import 'package:oil/app/theme/color_scheme.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/core/widgets/app_list_tile.dart';
 import 'package:oil/core/widgets/metric_tile.dart';
 import 'package:oil/features/backup/view_model/backup_cubit.dart';
 import 'package:oil/features/backup/view_model/backup_state.dart';
@@ -87,12 +90,14 @@ HomeLoaded _loaded({
   Money debt = const Money.pounds(14490),
   int debtors = 6,
   int customers = 143,
+  Money profit = Money.zero,
   List<Product>? lowStock,
 }) => HomeLoaded(
   today: today ?? sampleToday,
   debt: debt,
   debtors: debtors,
   customers: customers,
+  profit: profit,
   lowStock: lowStock ?? _lowStock,
 );
 
@@ -287,7 +292,10 @@ void main() {
   testWidgets('no debtor reads «مفيش ديون» without the danger tone', (
     tester,
   ) async {
-    await pump(tester, _loaded(debt: Money.zero, debtors: 0));
+    await pump(
+      tester,
+      _loaded(debt: Money.zero, debtors: 0, profit: const Money.pounds(1240)),
+    );
 
     expect(find.bySemanticsLabel('0 جنيه'), findsOneWidget);
     expect(_colorOf(tester, '0'), lightColorScheme.onSurface);
@@ -370,6 +378,89 @@ void main() {
 
     expect(find.text('products'), findsOneWidget);
     expect(find.byType(HomeView), findsNothing);
+  });
+
+  testWidgets('today\'s net profit sits under the tiles with a chevron', (
+    tester,
+  ) async {
+    await pump(tester, _loaded(profit: const Money.pounds(1240)));
+    final row = find.widgetWithText(AppListTile, 'صافي ربح النهارده');
+
+    expect(tester.getSemantics(row).label, contains('1,240 جنيه'));
+    expect(
+      find.descendant(of: row, matching: find.byIcon(AppIcons.forward)),
+      findsOneWidget,
+    );
+    expect(
+      tester.getTopLeft(row).dy,
+      greaterThan(tester.getBottomLeft(find.byType(MetricTile).last).dy),
+    );
+    expect(
+      tester.getBottomLeft(row).dy,
+      lessThan(tester.getTopLeft(find.byType(LowStockCard)).dy),
+    );
+  });
+
+  testWidgets(
+    'a losing day reads «خسارة النهارده» with the amount unsigned, in red',
+    (tester) async {
+      await pump(tester, _loaded(profit: const Money.pounds(-200)));
+      final label = tester
+          .getSemantics(find.widgetWithText(AppListTile, 'خسارة النهارده'))
+          .label;
+
+      expect(label, contains('200 جنيه'));
+      expect(label, isNot(contains('-')));
+      expect(_colorOf(tester, '200'), AppTone.danger.colors.color);
+      expect(find.text('صافي ربح النهارده'), findsNothing);
+    },
+  );
+
+  testWidgets('a tap on the row pushes /profits', (tester) async {
+    final cubit = _FakeHomeCubit(_loaded());
+    addTearDown(cubit.close);
+    final settings = FakeSettingsCubit(
+      SettingsLoaded(settings: sampleSettings()),
+    );
+    addTearDown(settings.close);
+    final backup = FakeBackupCubit(BackupState(today: sampleToday));
+    addTearDown(backup.close);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => MultiBlocProvider(
+            providers: [
+              BlocProvider<SettingsCubit>.value(value: settings),
+              BlocProvider<BackupCubit>.value(value: backup),
+              BlocProvider<HomeCubit>.value(value: cubit),
+            ],
+            child: const HomeView(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.profitsPath,
+          builder: (context, state) => const Text('profits'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(testRouterApp(router));
+
+    await tester.tap(find.text('صافي ربح النهارده'));
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.text('profits'), findsOneWidget);
+  });
+
+  testWidgets('a profit-only emit rebuilds the body', (tester) async {
+    final cubit = await pump(tester, _loaded());
+
+    cubit.push(_loaded(profit: const Money.pounds(130)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('130'), findsOneWidget);
   });
 
   testWidgets('coming back to the app refreshes the day', (tester) async {
