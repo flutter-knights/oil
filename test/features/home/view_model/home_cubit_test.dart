@@ -302,11 +302,11 @@ void main() {
       expect(expenseStreams[sampleToday]!.hasListener, isFalse);
       expect(states, [_home(_sep26, profit: const Money.pounds(50))]);
 
-      await deliver(sales: [sampleCostedSale()]);
+      await deliver(sales: [sampleCostedSale(total: const Money.pounds(500))]);
       expect(states, hasLength(1));
 
       await deliver(expenses: const []);
-      expect(loaded().profit, const Money.pounds(100));
+      expect(loaded().profit, const Money.pounds(200));
     },
   );
 

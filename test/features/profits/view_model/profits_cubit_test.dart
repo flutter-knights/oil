@@ -325,6 +325,29 @@ void main() {
   });
 
   test(
+    'a period change waits for both new streams, so two periods never mix',
+    () async {
+      cubit.watch();
+      await deliver(_sep25, [_sale], [_tea]);
+      final earlier = sampleCostedSale(total: const Money.pounds(500));
+
+      cubit.previous();
+      sales[_sep24]!.add(Right([earlier]));
+      await settle();
+
+      expect(
+        cubit.state,
+        ProfitsLoading(period: ProfitPeriod.day, start: _sep24, today: _sep25),
+      );
+
+      expenses[_sep24]!.add(const Right([]));
+      await settle();
+
+      expect(loaded().profit, Profit(sales: [earlier], expenses: const []));
+    },
+  );
+
+  test(
     'a period change cancels the old subscriptions, and close cancels both',
     () async {
       cubit.watch();
