@@ -7,6 +7,7 @@ import '../model/sale_mode.dart';
 
 enum ProductField {
   name,
+  barcode,
   brand,
   grade,
   size,

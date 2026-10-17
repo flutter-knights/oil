@@ -17,6 +17,7 @@ class NewProductCubit extends Cubit<NewProductState> {
   final ProductsRepository repository;
   final SettingsRepository settingsRepository;
   Map<String, Product> _stopped = const {};
+  Set<String> _barcodes = const {};
   String? _dismissed;
 
   NewProductCubit({required this.repository, required this.settingsRepository})
@@ -44,6 +45,7 @@ class NewProductCubit extends Cubit<NewProductState> {
         for (final product in products)
           if (product.isStopped) _identity(product): product,
       };
+      _barcodes = {for (final product in products) ?product.barcode};
       emit(
         _withMatch(
           state.copyWith(
@@ -197,6 +199,10 @@ class NewProductCubit extends Cubit<NewProductState> {
         ? millilitres(ProductField.loose, needed: false) ?? 0
         : 0;
     final minSealed = whole(ProductField.minSealed, needed: false) ?? 0;
+    final barcode = state.text(ProductField.barcode);
+    if (_barcodes.contains(barcode)) {
+      errors[ProductField.barcode] = FieldError.barcodeTaken;
+    }
     if (errors.isNotEmpty) return null;
     final name = state.text(ProductField.name);
     return ProductDraft(
@@ -211,6 +217,7 @@ class NewProductCubit extends Cubit<NewProductState> {
       sealedQty: sealed!,
       looseMl: looseMl,
       minSealed: minSealed,
+      barcode: barcode.isEmpty ? null : barcode,
     );
   }
 }
