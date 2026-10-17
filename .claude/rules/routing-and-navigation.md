@@ -16,6 +16,10 @@ Re-ported from wakil's `routing-and-navigation.md` now that oil has a shell.
 - Full-screen flows (new sale, new product, customer statement, invoice) and `/gallery` are
   top-level `GoRoute`s beside the shell, so they render on the root navigator and cover the
   bar. Their `BlocProvider`s live in their page builders.
+- The barcode scanner is the one full-screen surface that is not a route. `scanBarcode(context)`
+  opens a `Dialog.fullscreen` with `showDialog` on the root navigator and returns the code to the
+  field that opened it, from a page (05) or a sheet (03b), as a sheet launcher returns its
+  result. The app bar's back, «اكتبه بإيدك» and Android's back close it alone.
 - An unknown location renders `RouteErrorView` through `errorPageBuilder`.
 
 ## Every route uses a `MaterialPage`

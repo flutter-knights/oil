@@ -117,7 +117,7 @@ lib/
 ## Current state
 
 The app shell, theme, localization, the Drift database, Products, Sales, Debts, Home, Settings,
-the Excel export and the Google Drive backup are built. `flutter analyze` is clean and the suite
+the Excel export, the Google Drive backup and barcodes are built. `flutter analyze` is clean and the suite
 passes. The app is Android only: the id is `com.flutterknights.oil`, the launcher label
 «الجنزوري», and release builds sign with `android/key.properties` when it exists (the README has
 the steps).
@@ -136,8 +136,9 @@ the steps).
   debug-only gallery at `/gallery`. See `.claude/rules/routing-and-navigation.md`.
 - `lib/core/utils/money.dart`, `digits_input_formatter.dart` and `search_text.dart`; beside
   `lib/core/presentation/utils/enum_localization.dart`, `relative_day.dart` (`relativeDay`:
-  «النهارده», «امبارح», else the day and month) and `url_launching.dart` (`launchExternalUri`).
-  These three read `AppLocalizations` or show a widget, which `core/utils/` never does.
+  «النهارده», «امبارح», else the day and month), `url_launching.dart` (`launchExternalUri`) and
+  `barcode_scanning.dart` (`scanBarcode`). These four read `AppLocalizations` or show a widget,
+  which `core/utils/` never does.
 - `test/support/pump_app.dart` — `testApp`, `testLocales` and `expectMeetsGuidelines`.
 - `lib/app/config/hydrated_cubit_config.dart` — `initHydratedCubit()`, called from `main()`
   **before** `initializeDependencies()`.
@@ -258,6 +259,28 @@ the steps).
   unlinked, so app tests never reach either. The manifest turns Android's Auto Backup off
   (`allowBackup="false"`, and `data_extraction_rules.xml` for device transfer), so a reinstall
   starts empty and unlinked. The README has the Google Cloud setup a phone needs.
+- Barcodes, inside `lib/features/products/` and `lib/features/sales/` (05, 03b): `products` gains a
+  nullable, unique `barcode` column, declared last, and `Product` and `ProductDraft` carry it. The
+  schema stays at version 1, so a phone that ran an older build clears its app data once, and a
+  Drive copy made before it fails restore's column check. 05's optional «الباركود» is text: left to
+  right, ASCII digits, the number pad, never grouped. Its end button scans into it.
+  `NewProductCubit.start()` keeps every product's barcode, stopped ones included, and a taken one is
+  `FieldError.barcodeTaken` on save; a blank field saves null. 03b's picker ends in a scan button
+  while nothing is picked and in ✕ once something is. `SaleLineCubit.barcodeScanned` picks the
+  sheet's active product with that code or shows `FieldError.unknownBarcode`. The search also lists
+  a product whose barcode is typed exactly, and Enter picks it (`AppAutocompleteField.onSubmitted` →
+  `searchSubmitted`), so a USB or Bluetooth scanner works. `scanBarcode(context)` opens a
+  full-screen dialog over `mobile_scanner` that reads linear codes only (never a QR code) and
+  returns the first, trimmed, or null when it is closed, refused or broken. `NewProductView(scan:)`
+  and `showSaleLineSheet(scan:)` default to it, and tests pass a fake. Both features import it from
+  core; products still never imports sales. Spec and plan:
+  `docs/superpowers/specs/2026-10-17-barcode-design.md` and the matching plan.
+- `mobile_scanner` 7.4.2 is a dependency (`^7.4.2`, like every other line; the lock holds 7.4.2),
+  with its CameraX and its bundled ML Kit model, which scans offline and makes the APK larger. The
+  manifest declares `CAMERA`, as the plugin's own does, and the plugin asks for it when
+  scanning starts. The scanner's test mocks `dev.steenbakker.mobile_scanner/scanner/method` and its
+  two event channels; no other test builds the scanner. The emulator cannot scan, so demos type the
+  barcode.
 - Cairo is vendored at `assets/fonts/` in four weights (400/500/600/700) and declared per weight
   in `pubspec.yaml`. `google_fonts` is deliberately not a dependency.
 
@@ -267,9 +290,11 @@ while it is current (export spec D5). Backup runs only while the app is open, ma
 daily copy, and never shows, switches or signs out of the Google account (backup spec D2): no
 frame draws them. Thermal printing stays deferred. Picking which invoice a payment goes to
 («اختيار فاتورة معينة») and voiding or editing a payment wait for a frame (debts spec D10).
+A barcode is read only on 05 and 03b: no screen adds one to an existing product, 04, the invoice and the export
+show none, and nothing looks one up online (barcode spec Out).
 Issue #3 built the kit and the shell, issue #6 the database and Products, issue #12 Sales, issue
 #14 the invoice, issue #16 Debts, issue #18 Home, issue #20 Settings, issue #22 the Excel export
-and issue #24 the Google Drive backup.
+issue #24 the Google Drive backup and issue #28 barcodes.
 
 No screen restocks, recounts or edits a product, because no frame draws one, so stock only goes
 down. That gap is with the design owner.

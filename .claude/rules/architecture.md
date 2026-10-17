@@ -120,6 +120,11 @@ code generation.
   sheet's Cubit from `sl` in a `BlocProvider` and returns what the sheet pops with; the caller acts
   on that result. Its test registers the factory itself (`sl.registerFactory`) or calls
   `initTestDependencies()`.
+- A platform surface a view opens is a parameter defaulting to the real function, as
+  `BackupLocalDataSource` takes `directory` and `BackupRemoteDataSource` `httpClient`: the barcode
+  scanner reaches 05 as `NewProductView({this.scan = scanBarcode})` and 03b as
+  `showSaleLineSheet(…, scan:)`, typed `BarcodeScan`. Tests pass a fake; nothing registers it in
+  `sl`.
 
 ## Naming conventions
 
