@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/money.dart';
+import '../model/costed_sale.dart';
 import '../model/customer.dart';
 import '../model/expense.dart';
 import '../model/expense_draft.dart';
@@ -79,6 +80,22 @@ class SalesLocalDataSource {
         )
         .watch();
   }
+
+  Future<List<CostedSale>> getPeriodSales(DateTime start, DateTime end) async {
+    final (query, paid) = _periodSales(start, end);
+    return _costed(await query.get(), paid);
+  }
+
+  Stream<List<CostedSale>> watchPeriodSales(DateTime start, DateTime end) {
+    final (query, paid) = _periodSales(start, end);
+    return query.watch().map((rows) => _costed(rows, paid));
+  }
+
+  Future<List<Expense>> getPeriodExpenses(DateTime start, DateTime end) =>
+      _periodExpenses(start, end).get();
+
+  Stream<List<Expense>> watchPeriodExpenses(DateTime start, DateTime end) =>
+      _periodExpenses(start, end).watch();
 
   Future<List<Customer>> getCustomers() {
     final query = db.select(db.customers)
@@ -274,6 +291,71 @@ class SalesLocalDataSource {
     );
   }
 
+  (JoinedSelectStatement, Expression<int>) _periodSales(
+    DateTime start,
+    DateTime end,
+  ) {
+    final sales = db.sales;
+    final lines = db.saleLines;
+    final paid = _paid();
+    final query =
+        db.select(sales).join([
+            innerJoin(
+              db.customers,
+              db.customers.id.equalsExp(sales.customerId),
+            ),
+            leftOuterJoin(lines, lines.saleId.equalsExp(sales.id)),
+          ])
+          ..addColumns([paid])
+          ..where(_between(sales.createdAt, start, end))
+          ..orderBy([
+            OrderingTerm.desc(sales.createdAt),
+            OrderingTerm.desc(sales.id),
+            OrderingTerm.asc(lines.id),
+          ]);
+    return (query, paid);
+  }
+
+  List<CostedSale> _costed(List<TypedResult> rows, Expression<int> paid) {
+    final sales = <int, CostedSale>{};
+    for (final row in rows) {
+      final sale = row.readTable(db.sales);
+      final line = row.readTableOrNull(db.saleLines);
+      final cost = line == null
+          ? Money.zero
+          : LineUnit.values
+                .byName(line.unit)
+                .times(Money(line.costSnapshot), line.qty);
+      sales[sale.id] = CostedSale(
+        id: sale.id,
+        createdAt: sale.createdAt,
+        customerName: row.readTable(db.customers).name,
+        isDebt: sale.isDebt,
+        total: Money(sale.total),
+        paid: Money(row.read(paid) ?? 0),
+        cost: (sales[sale.id]?.cost ?? Money.zero) + cost,
+      );
+    }
+    return sales.values.toList();
+  }
+
+  Selectable<Expense> _periodExpenses(DateTime start, DateTime end) {
+    final query = db.select(db.expenses)
+      ..where((row) => _between(row.spentAt, start, end))
+      ..orderBy([
+        (row) => OrderingTerm.desc(row.spentAt),
+        (row) => OrderingTerm.desc(row.id),
+      ]);
+    return query.map(
+      (row) => Expense(
+        id: row.id,
+        spentAt: row.spentAt,
+        amount: Money(row.amount),
+        title: row.title,
+      ),
+    );
+  }
+
   Expression<int> _paid() {
     final allocations = db.paymentAllocations;
     return subqueryExpression<int>(
@@ -283,15 +365,23 @@ class SalesLocalDataSource {
     );
   }
 
-  Expression<bool> _onDay(Expression<DateTime> column, DateTime day) {
-    final start = DateTime(day.year, day.month, day.day);
-    final end = DateTime(day.year, day.month, day.day + 1);
-    return column.isBiggerOrEqualValue(start) & column.isSmallerThanValue(end);
-  }
+  Expression<bool> _onDay(Expression<DateTime> column, DateTime day) =>
+      _between(
+        column,
+        DateTime(day.year, day.month, day.day),
+        DateTime(day.year, day.month, day.day + 1),
+      );
 
-  Expression<bool> _inMonth(Expression<DateTime> column, DateTime month) {
-    final start = DateTime(month.year, month.month);
-    final end = DateTime(month.year, month.month + 1);
-    return column.isBiggerOrEqualValue(start) & column.isSmallerThanValue(end);
-  }
+  Expression<bool> _inMonth(Expression<DateTime> column, DateTime month) =>
+      _between(
+        column,
+        DateTime(month.year, month.month),
+        DateTime(month.year, month.month + 1),
+      );
+
+  Expression<bool> _between(
+    Expression<DateTime> column,
+    DateTime start,
+    DateTime end,
+  ) => column.isBiggerOrEqualValue(start) & column.isSmallerThanValue(end);
 }
