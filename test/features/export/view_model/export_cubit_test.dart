@@ -13,13 +13,13 @@ import 'package:oil/features/products/model/product.dart';
 import 'package:oil/features/sales/model/profit.dart';
 
 import '../../../support/debts.dart';
-import '../../../support/export.dart';
 import '../../../support/products.dart';
 import '../../../support/sales.dart';
 
 const _failure = DatabaseFailure('x');
 final _today = DateTime(2026, 9, 25);
 final _september = DateTime(2026, 9);
+final _october = DateTime(2026, 10);
 
 final _low = sampleProduct(
   id: 1,
@@ -53,11 +53,13 @@ final _statements = [
   ),
 ];
 
-final _sales = SalesExport(month: _september, sales: [sampleCostedSale()]);
-final _profits = ProfitsExport(
-  month: _september,
-  profit: Profit(sales: [sampleCostedSale()], expenses: [sampleExpense()]),
+final _sold = [sampleCostedSale()];
+final _profit = Profit(
+  sales: [sampleCostedSale()],
+  expenses: [sampleExpense()],
 );
+final _sales = SalesExport(month: _september, sales: _sold);
+final _profits = ProfitsExport(month: _september, profit: _profit);
 
 ExportState _inProgress(ExportKind kind) =>
     ExportState(status: ExportStatus.inProgress, kind: kind);
@@ -69,7 +71,7 @@ ExportState _failed(ExportKind kind) =>
     ExportState(status: ExportStatus.failed, kind: kind, failure: _failure);
 
 void main() {
-  late MockExportRepository repository;
+  late MockSalesRepository salesRepository;
   late MockProductsRepository productsRepository;
   late MockDebtsRepository debtsRepository;
   late DateTime clock;
@@ -77,7 +79,7 @@ void main() {
   late List<ExportState> states;
 
   setUp(() {
-    repository = MockExportRepository();
+    salesRepository = MockSalesRepository();
     productsRepository = MockProductsRepository();
     debtsRepository = MockDebtsRepository();
     when(
@@ -87,14 +89,14 @@ void main() {
       () => debtsRepository.getStatements(),
     ).thenAnswer((_) async => Right(_statements));
     when(
-      () => repository.getSales(_september),
-    ).thenAnswer((_) async => Right(_sales));
+      () => salesRepository.getPeriodSales(_september, _october),
+    ).thenAnswer((_) async => Right(_sold));
     when(
-      () => repository.getProfits(_september),
-    ).thenAnswer((_) async => Right(_profits));
+      () => salesRepository.getProfit(_september, _october),
+    ).thenAnswer((_) async => Right(_profit));
     clock = DateTime(2026, 9, 25, 15, 40);
     cubit = ExportCubit(
-      repository: repository,
+      salesRepository: salesRepository,
       productsRepository: productsRepository,
       debtsRepository: debtsRepository,
       now: () => clock,
@@ -115,10 +117,10 @@ void main() {
       () => debtsRepository.getStatements(),
     ).thenAnswer((_) async => const Left(_failure));
     when(
-      () => repository.getSales(_september),
+      () => salesRepository.getPeriodSales(_september, _october),
     ).thenAnswer((_) async => const Left(_failure));
     when(
-      () => repository.getProfits(_september),
+      () => salesRepository.getProfit(_september, _october),
     ).thenAnswer((_) async => const Left(_failure));
   }
 
@@ -178,8 +180,10 @@ void main() {
     await cubit.export(ExportKind.profits);
     await settle();
 
-    verify(() => repository.getSales(_september)).called(1);
-    verify(() => repository.getProfits(_september)).called(1);
+    verify(
+      () => salesRepository.getPeriodSales(_september, _october),
+    ).called(1);
+    verify(() => salesRepository.getProfit(_september, _october)).called(1);
     expect(states, [
       _inProgress(ExportKind.sales),
       _ready(ExportKind.sales, _sales),
@@ -190,13 +194,14 @@ void main() {
   });
 
   test('the 1st reads the new month, the 31st of December its own', () async {
-    final october = DateTime(2026, 10);
+    final november = DateTime(2026, 11);
     final december = DateTime(2026, 12);
+    final january = DateTime(2027);
     when(
-      () => repository.getProfits(october),
+      () => salesRepository.getProfit(_october, november),
     ).thenAnswer((_) async => const Left(_failure));
     when(
-      () => repository.getSales(december),
+      () => salesRepository.getPeriodSales(december, january),
     ).thenAnswer((_) async => const Left(_failure));
 
     clock = DateTime(2026, 10, 1);
@@ -204,8 +209,8 @@ void main() {
     clock = DateTime(2026, 12, 31, 23, 59, 59);
     await cubit.export(ExportKind.sales);
 
-    verify(() => repository.getProfits(october)).called(1);
-    verify(() => repository.getSales(december)).called(1);
+    verify(() => salesRepository.getProfit(_october, november)).called(1);
+    verify(() => salesRepository.getPeriodSales(december, january)).called(1);
   });
 
   test('a failed read fails with its failure, whatever the kind', () async {

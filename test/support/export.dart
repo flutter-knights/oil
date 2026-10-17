@@ -4,15 +4,12 @@ import 'package:excel_plus/excel_plus.dart' as xl;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:oil/features/debts/data/debts_repository.dart';
-import 'package:oil/features/export/data/export_repository.dart';
 import 'package:oil/features/export/model/export_kind.dart';
 import 'package:oil/features/export/view_model/export_cubit.dart';
 import 'package:oil/features/export/view_model/export_state.dart';
 import 'package:oil/features/products/data/products_repository.dart';
-
-class MockExportRepository extends Mock implements ExportRepository {}
+import 'package:oil/features/sales/data/sales_repository.dart';
 
 class FakeExportCubit extends Cubit<ExportState> implements ExportCubit {
   FakeExportCubit() : super(const ExportState());
@@ -21,7 +18,7 @@ class FakeExportCubit extends Cubit<ExportState> implements ExportCubit {
   var doneCalls = 0;
 
   @override
-  ExportRepository get repository => throw UnimplementedError();
+  SalesRepository get salesRepository => throw UnimplementedError();
 
   @override
   ProductsRepository get productsRepository => throw UnimplementedError();
