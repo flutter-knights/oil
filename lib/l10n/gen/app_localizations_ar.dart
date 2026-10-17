@@ -1023,4 +1023,38 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupInvalid => 'الملف ده مش نسخة سليمة';
+
+  @override
+  String get barcode => 'الباركود';
+
+  @override
+  String get scanBarcode => 'امسح الباركود';
+
+  @override
+  String get scanHint => 'وجّه الكاميرا على الباركود';
+
+  @override
+  String get torchOn => 'شغّل الفلاش';
+
+  @override
+  String get torchOff => 'اقفل الفلاش';
+
+  @override
+  String get cameraDenied => 'مفيش إذن للكاميرا';
+
+  @override
+  String get cameraDeniedBody =>
+      'اسمح للبرنامج يستخدم الكاميرا من إعدادات الموبايل، أو اكتب الباركود بإيدك';
+
+  @override
+  String get cameraUnavailable => 'الكاميرا مش شغالة';
+
+  @override
+  String get scanTypeInstead => 'اكتبه بإيدك';
+
+  @override
+  String get fieldBarcodeTaken => 'الباركود ده على منتج تاني';
+
+  @override
+  String get fieldUnknownBarcode => 'مفيش منتج بالباركود ده';
 }

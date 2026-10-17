@@ -49,14 +49,14 @@ Bluetooth scanner works too.
 
 ## Decisions
 
-### D1 — `mobile_scanner` 7.4.2, the repo's first exact pin
+### D1 — `mobile_scanner` ^7.4.2, like every other dependency
 
-The issue asks for an exact pin. The brief explains it "as the repo pins", but the code says otherwise: every
-versioned `pubspec.yaml` line has a caret (`^7.3.2`, `^5.15.1`), and only `pubspec.lock` holds exact versions. So
-`mobile_scanner: 7.4.2`, with no caret, is the one exact line. The reason it is worth having: a camera plugin carries
-native CameraX and ML Kit versions, and a minor bump of those must be a deliberate upgrade, not a side effect of `pub
-upgrade`. 7.4.2 is the newest release, resolves with no locked version changed, and fits the app's Android setup
-(Packages).
+The issue asks for an exact pin "as the repo pins", but the repo does not pin exactly: every versioned `pubspec.yaml`
+line has a caret (`^7.3.2`, `^5.15.1`), and only `pubspec.lock` holds exact versions. That premise was wrong, so the
+exact pin is withdrawn (amended 2026-10-17, on the orchestrator's ruling): `mobile_scanner: ^7.4.2`, like every other
+line, and the committed `pubspec.lock` holds 7.4.2. The lock is what keeps CameraX and ML Kit from moving under the
+app; a newer version arrives only through a deliberate `pub upgrade`, as for every other plugin. 7.4.2 is the newest
+release, resolves with no locked version changed, and fits the app's Android setup (Packages).
 
 ### D2 — The camera permission is in the app's manifest
 
@@ -257,7 +257,7 @@ followed by Enter. Every test uses the fake `scan` or the mocked channel (Testin
 
 ## Base (`lib/core/`, `lib/app/`, `pubspec.yaml`)
 
-- **`pubspec.yaml`** — `mobile_scanner: 7.4.2` (D1). The lock gains that one entry.
+- **`pubspec.yaml`** — `mobile_scanner: ^7.4.2` (D1). The lock gains that one entry, at 7.4.2.
 - **`lib/core/database/tables/products_table.dart`** — `barcode` last (D5). Regenerate `app_database.g.dart` with
   `dart run build_runner build` and commit it.
 - **`lib/core/error/field_error.dart`** — `enum FieldError { required, invalidNumber, tooLarge, aboveRemaining,
@@ -342,7 +342,7 @@ New keys: the Arabic template with descriptions, then English. There are no coun
 
 | File | Change |
 |---|---|
-| `CLAUDE.md` | Built: products carry an optional, unique barcode; 05 records it by camera or typing; 03b picks by scan, a typed barcode or Enter; `core/presentation/utils/barcode_scanning.dart` (`scanBarcode`) joins the list beside `url_launching.dart` ("These three" → four); `mobile_scanner` 7.4.2, the one exact pin; the manifest declares `CAMERA`, as the plugin's does; tests mock its channel `dev.steenbakker.mobile_scanner/scanner/method` and pass a fake `scan` to `NewProductView` and `showSaleLineSheet`. Not built: scanning anywhere else; a barcode on an existing product. The issue list gains #28 |
+| `CLAUDE.md` | Built: products carry an optional, unique barcode; 05 records it by camera or typing; 03b picks by scan, a typed barcode or Enter; `core/presentation/utils/barcode_scanning.dart` (`scanBarcode`) joins the list beside `url_launching.dart` ("These three" → four); `mobile_scanner` ^7.4.2, locked at 7.4.2; the manifest declares `CAMERA`, as the plugin's does; tests mock its channel `dev.steenbakker.mobile_scanner/scanner/method` and pass a fake `scan` to `NewProductView` and `showSaleLineSheet`. Not built: scanning anywhere else; a barcode on an existing product. The issue list gains #28 |
 | `architecture.md` | DI: a platform surface a view opens is a constructor argument defaulting to the real function (`NewProductView.scan`, `showSaleLineSheet(scan:)`), as `BackupLocalDataSource` takes `directory`; tests pass a fake |
 | `routing-and-navigation.md` | The barcode scanner is a full-screen dialog `scanBarcode` opens on the root navigator, not a GoRoute. It returns a value to the field that opened it, from a page (05) or a sheet (03b), as a sheet launcher does |
 | `localization.md` | A barcode is text: ASCII digits through `DigitsInputFormatter.asciiDigits`, laid out left-to-right, never grouped, compared exactly and never folded with `SearchText` |
@@ -431,7 +431,8 @@ The five inputs most likely to bite a user:
     barcode? Chose no: restore's column check refuses it with «الملف ده مش نسخة سليمة», because the schema stays at
     version 1 until the first release, this same build already makes the phone clear its data once, and #26's
     `used_oil` column does the same. Accepting it would mean a column-aware restore.
-  - Noted, no answer needed: the exact pin is the repo's first (D1, the issue asks for it); the scanner is a dialog,
+  - Noted, no answer needed: the issue's exact pin is withdrawn for a caret like every other line, since its premise
+    that the repo pins exactly was wrong (D1); the scanner is a dialog,
     which the brief allows ("route or modal", D4); the seam is a constructor argument, which the brief left to the
     builder (D3); the #26 merge; a barcode scanned before «تفعيل المنتج» is dropped, since adding a barcode to an
     existing product is Out.
@@ -503,7 +504,8 @@ guess at, with where the answer comes from.
   (`if (!product.isStopped)`) (D7).
 - *A route or a modal?* The brief allows either ("one full-screen route or modal"), and the design picks the dialog
   (D4).
-- *Exact pin or caret?* Exact, because the issue says "pinned to an exact version" (D1).
+- *Exact pin or caret?* A caret, `^7.4.2`, like every other line: the issue's "pinned to an exact version, as the repo
+  pins" rests on a premise the code contradicts, and the lock holds 7.4.2 (D1, amended).
 - *Where does the camera permission go?* In the app's manifest, as the brief decided, beside the plugin's own (D2).
 - *Do the export, the invoice or 04's tiles show the barcode?* No (Out).
 - *Does restore need a change?* No. `BackupLocalDataSource` compares `pragma_table_info` names in `cid` order and

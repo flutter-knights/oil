@@ -1699,6 +1699,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الملف ده مش نسخة سليمة'**
   String get backupInvalid;
+
+  /// Label of the optional barcode field on the new product screen
+  ///
+  /// In ar, this message translates to:
+  /// **'الباركود'**
+  String get barcode;
+
+  /// Tooltip of the scan buttons on the new product screen and the add-item sheet, and the barcode scanner's title
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح الباركود'**
+  String get scanBarcode;
+
+  /// Subtitle of the barcode scanner
+  ///
+  /// In ar, this message translates to:
+  /// **'وجّه الكاميرا على الباركود'**
+  String get scanHint;
+
+  /// Tooltip of the scanner's flash button while the flash is off
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّل الفلاش'**
+  String get torchOn;
+
+  /// Tooltip of the scanner's flash button while the flash is on
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل الفلاش'**
+  String get torchOff;
+
+  /// Title the scanner shows when the camera permission is refused
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش إذن للكاميرا'**
+  String get cameraDenied;
+
+  /// What to do when the camera permission is refused
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح للبرنامج يستخدم الكاميرا من إعدادات الموبايل، أو اكتب الباركود بإيدك'**
+  String get cameraDeniedBody;
+
+  /// Title the scanner shows when the phone has no camera or it fails to start
+  ///
+  /// In ar, this message translates to:
+  /// **'الكاميرا مش شغالة'**
+  String get cameraUnavailable;
+
+  /// Button that closes the scanner so the barcode can be typed
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتبه بإيدك'**
+  String get scanTypeInstead;
+
+  /// Field error on the new product screen when another product already has this barcode
+  ///
+  /// In ar, this message translates to:
+  /// **'الباركود ده على منتج تاني'**
+  String get fieldBarcodeTaken;
+
+  /// Field error under the add-item picker when no product has the scanned barcode
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش منتج بالباركود ده'**
+  String get fieldUnknownBarcode;
 }
 
 class _AppLocalizationsDelegate
