@@ -136,7 +136,7 @@ Each reader was found with a grep of `sealedQty`, `looseMl`, `.stock`, `isNegati
 | Reader | File | Decision |
 |---|---|---|
 | `_takeStock(line)` | `sales/data/sales_local_data_source.dart` | Returns right after it selects the product row when `product.usedOil`, so `add()`'s transaction never writes used oil's `sealed_qty` or `loose_ml`. The row it already reads is the source of truth, not the line's snapshot |
-| `shortageFor(line, earlierLines)` | `sales/model/stock.dart` | First line `if (line.product.usedOil) return null;`, so `NewSaleState.shortageAt` and `pendingShortage` never find one, 03 never emits `confirmShortage` for it, and 03c and `SaleLineCard`'s red note never show |
+| `shortageFor(line, earlierLines)` | `sales/model/stock.dart` | `if (product.usedOil) return null;` right after `final product = line.product;`, before any stock math, so `NewSaleState.shortageAt` and `pendingShortage` never find one, 03 never emits `confirmShortage` for it, and 03c and `SaleLineCard`'s red note never show |
 | `stockAfter` | `sales/model/stock.dart` | Unchanged; never reached for used oil, since `_takeStock` returns and `shortageFor` returns before it, and `available` feeds only the hidden helper |
 | `SaleLineState.available` | `sales/view_model/sale_line_state.dart` | Unchanged; for used oil it returns (0, 0). Its only reader is 03b's helper, and returning null for used oil would not hide it, because `stockLine` falls back to the product's own stock when given null. So the guard goes in the sheet (next row) |
 | 03b helper «متاح: …» | `sales/view/widgets/sale_line_sheet.dart` `_picker` | `helper: picked == null \|\| picked.usedOil ? null : …` |

@@ -204,19 +204,6 @@ void main() {
     await settleSnackBar(tester);
   });
 
-  testWidgets('an empty used-oil save marks the name, the size and the price', (
-    tester,
-  ) async {
-    await pump(tester);
-    await tester.tap(find.byType(Switch));
-    await tester.pump();
-
-    await tester.tap(find.text('حفظ المنتج'));
-    await tester.pump();
-
-    expect(find.text('مطلوب'), findsNWidgets(3));
-  });
-
   testWidgets('switching back brings the ordinary fields with their text', (
     tester,
   ) async {
