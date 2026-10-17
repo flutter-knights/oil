@@ -21,7 +21,7 @@ no table and no Cubit, and sends nothing the seller does not send themselves.
 **Success:**
 
 - 07 for a customer with a usable phone shows «واتساب» beside «اتصال». Tapping it opens WhatsApp on that customer's chat
-  with «أهلاً يا أحمد سعيد / معاك محل الجنزوري للزيوت / المتبقي عليك 1,300 ج.م / شكرًا لتعاملك معانا» ready to send.
+  with «أهلًا يا أحمد سعيد / معاك محل الجنزوري للزيوت / المتبقي عليك 1,300 ج.م / شكرًا لتعاملك معانا» ready to send.
 - 08 for a sale whose customer has a usable phone shows «واتساب»; the message carries the invoice's number and totals.
   This includes 08 opened straight after saving on 03.
 - «01012345678» opens the chat with `201012345678`.
@@ -350,7 +350,7 @@ A scratch run of `flutter gen-l10n` on Flutter 3.44.6 confirmed three things:
 | Key | Arabic | English |
 |---|---|---|
 | `whatsapp` | واتساب | WhatsApp |
-| `whatsappStatement` | أهلاً يا {name}\nمعاك {shop}\nالمتبقي عليك {amount} ج.م\nشكرًا لتعاملك معانا | Hello {name}\nThis is {shop}\nYou owe {amount} EGP\nThank you for your business |
+| `whatsappStatement` | أهلًا يا {name}\nمعاك {shop}\nالمتبقي عليك {amount} ج.م\nشكرًا لتعاملك معانا | Hello {name}\nThis is {shop}\nYou owe {amount} EGP\nThank you for your business |
 | `whatsappInvoice` | {shop}\nفاتورة {number}\nالإجمالي: {total} ج.م\nشكرًا لتعاملك معانا | {shop}\nInvoice {number}\nTotal: {total} EGP\nThank you for your business |
 | `whatsappDebtInvoice` | {shop}\nفاتورة {number}\nالإجمالي: {total} ج.م\nالمدفوع: {paid} ج.م\nالباقي آجل: {remaining} ج.م\nشكرًا لتعاملك معانا | {shop}\nInvoice {number}\nTotal: {total} EGP\nPaid: {paid} EGP\nLeft to pay: {remaining} EGP\nThank you for your business |
 
@@ -418,10 +418,10 @@ so the assertion holds in both languages without measuring positions.
 
 | Test | Asserts |
 |---|---|
-| `test/core/utils/whatsapp_test.dart` (new) | `whatsappNumber`: «01012345678», «010 1234 5678», «010-1234-5678», «(010) 1234.5678», «+201012345678», «+20 101 234 5678» and «00201012345678» all give `201012345678`; «+966501234567» and «00966501234567» give `966501234567`; «0223456789», «02234567890», «0101234567» and «1012345678» pass through; null, «», «-», «+» and «00» give null. `whatsappUri('201012345678', 'أهلاً يا علي\nشكرًا')`: the raw string starts `https://wa.me/201012345678?text=`, contains `%20` and `%0A` and no `+`; `queryParameters['text']` gives back the message exactly. `whatsappUri('20100', 'زيت & فلتر #1 + 50% ?=')` round-trips exactly too, and nothing after `?text=` is a raw `&`, `#`, `+`, `?` or `=` |
+| `test/core/utils/whatsapp_test.dart` (new) | `whatsappNumber`: «01012345678», «010 1234 5678», «010-1234-5678», «(010) 1234.5678», «+201012345678», «+20 101 234 5678» and «00201012345678» all give `201012345678`; «+966501234567» and «00966501234567» give `966501234567`; «0223456789», «02234567890», «0101234567» and «1012345678» pass through; null, «», «-», «+» and «00» give null. `whatsappUri('201012345678', 'أهلًا يا علي\nشكرًا')`: the raw string starts `https://wa.me/201012345678?text=`, contains `%20` and `%0A` and no `+`; `queryParameters['text']` gives back the message exactly. `whatsappUri('20100', 'زيت & فلتر #1 + 50% ?=')` round-trips exactly too, and nothing after `?text=` is a raw `&`, `#`, `+`, `?` or `=` |
 | `test/features/sales/model/invoice_test.dart` (extended) | `sampleInvoice(customerPhone: '01012345678')` is not equal to `sampleInvoice()`, so `props` carries the phone |
 | `test/app/theme/app_icons_test.dart` (extended) | `(AppIcons.message, 0xe116)`, listed after `phone` |
-| `test/features/debts/view/widgets/debt_text_test.dart` (extended) | In `StatementText`, `whatsappMessage(ar, 'زيوت التحرير')` for «أحمد سعيد» owing 1,300 is exactly `'أهلاً يا ⁨أحمد سعيد⁩\nمعاك ⁨زيوت التحرير⁩\nالمتبقي عليك 1,300 ج.م\nشكرًا لتعاملك معانا'`; an amount with piasters prints «1,300.50» |
+| `test/features/debts/view/widgets/debt_text_test.dart` (extended) | In `StatementText`, `whatsappMessage(ar, 'زيوت التحرير')` for «أحمد سعيد» owing 1,300 is exactly `'أهلًا يا ⁨أحمد سعيد⁩\nمعاك ⁨زيوت التحرير⁩\nالمتبقي عليك 1,300 ج.م\nشكرًا لتعاملك معانا'`; an amount with piasters prints «1,300.50» |
 | `test/features/sales/view/widgets/sale_text_test.dart` (extended) | A new `InvoiceText` group. A cash invoice gives the four-line message with «الإجمالي: 3,090 ج.م» and no «المدفوع». A part-paid آجل invoice gives six lines with «المدفوع: 1,000 ج.م» and «الباقي آجل: 2,090 ج.م». An unpaid آجل invoice still prints «المدفوع: 0 ج.م». The shop name and the number are bare («فاتورة 1065») |
 | `test/features/sales/data/sales_local_data_source_test.dart` (extended) | `getInvoice` carries the customer's phone for a آجل sale saved with one, and null for a customer without. A cash sale to a matched customer whose phone an earlier آجل sale saved carries it. After a later آجل sale updates the phone, the older invoice reads the new one |
 | `test/features/debts/view/statement_view_test.dart` (extended) | Loading shows no «واتساب». With «01012345678», «واتساب» shows after «اتصال». A tap launches wa.me `/201012345678` with the Arabic message naming «زيوت التحرير». In English the tooltip is «WhatsApp» and the text is still the Arabic message. With `SettingsLoading` the message names «محل الجنزوري للزيوت». Customer «+20 101 234 5678» opens `/201012345678`. No phone shows neither button, and phone «-» shows the dial but no «واتساب». Remaining 0 (all invoices paid off) shows no «واتساب». A `false` reply shows the error snackbar. The existing 320 × 640, 1.3× test (whose customer has «01012345678» and owes) shows both buttons and gains `expectMeetsGuidelines`, which the file does not call today, in both languages |
@@ -473,7 +473,7 @@ For the user and the design owner:
    `message-circle` (not WhatsApp's logo) as a default soft/info `CustomIconButton` in the app bar, after the dial on 07
    and alone on 08. Reason: it matches 07's dial, and it leaves `FormFooter` to print and share (D6, D7, D9).
 2. **The three messages' wording is invented** (Strings). Flagged for the user: is the wording right? Chose
-   «أهلاً يا … / معاك … / المتبقي عليك … ج.م / شكرًا لتعاملك معانا», with colons on the invoice figures and the
+   «أهلًا يا … / معاك … / المتبقي عليك … ج.م / شكرًا لتعاملك معانا», with colons on the invoice figures and the
    singular thanks line. Reason: it is the app's Egyptian voice, and one person reads a chat. Someone who will send
    these should read them.
 3. **07 hides the action when nothing is owed** (D6). Flagged for the user: should 07 offer WhatsApp at a zero

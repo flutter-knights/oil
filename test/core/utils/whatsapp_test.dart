@@ -41,7 +41,7 @@ void main() {
 
   group('whatsappUri', () {
     test('opens the number on wa.me with the message percent-encoded', () {
-      const message = 'أهلاً يا علي\nشكرًا';
+      const message = 'أهلًا يا علي\nشكرًا';
       final uri = whatsappUri('201012345678', message);
       final raw = uri.toString();
 

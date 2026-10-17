@@ -684,7 +684,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String whatsappStatement(String name, String shop, String amount) {
-    return 'أهلاً يا $name\nمعاك $shop\nالمتبقي عليك $amount ج.م\nشكرًا لتعاملك معانا';
+    return 'أهلًا يا $name\nمعاك $shop\nالمتبقي عليك $amount ج.م\nشكرًا لتعاملك معانا';
   }
 
   @override

@@ -92,7 +92,7 @@ Finder _appBarTexts() =>
 const _whatsapp = 'واتساب';
 
 String _message(String shop) =>
-    'أهلاً يا \u2068أحمد سعيد\u2069\n'
+    'أهلًا يا \u2068أحمد سعيد\u2069\n'
     'معاك \u2068$shop\u2069\n'
     'المتبقي عليك 1,300 ج.م\n'
     'شكرًا لتعاملك معانا';
