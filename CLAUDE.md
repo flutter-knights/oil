@@ -164,6 +164,17 @@ the steps).
 - `lib/features/products/` — the Products tab (04) and new product (05) end to end: model, local
   data source, repository, `ProductsCubit`, `NewProductCubit`, views. Spec and plan:
   `docs/superpowers/specs/2026-10-04-data-layer-and-products-design.md` and the matching plan.
+- Used oil, inside `lib/features/products/`: one product with no stock and no cost (`used_oil`,
+  `Product.usedOil`), made on 05 through a «زيت مستعمل» switch that shows only while no used-oil
+  product exists, stopped or not. Its form asks for a name, the container size and «سعر الجركن»;
+  it is always sold by the container, with brand and grade stored empty, so it is always named by
+  its name. Sales never takes its stock (`_takeStock`) or finds it short (`shortageFor`), and 03b
+  shows no «متاح» for it. `isRunningLow` is false for it, so «قرب يخلص» and the «النواقص» file
+  skip it; `ExportCubit` leaves it out of «المخزون»; 04 shows its price and «20 لتر · من غير
+  مخزون» with no stock line. Each of its lines snapshots cost 0, so its whole total is profit
+  on «الأرباح», home and the file with no profit code. Only the UI keeps it to one product. It adds no import: sales and export
+  read `usedOil` through Products' model, which they already import. Spec and plan:
+  `docs/superpowers/specs/2026-10-17-used-oil-design.md` and the matching plan.
 - `lib/features/sales/` — the Sales tab (02), the expense sheet (02b), new sale (03), the add-item
   sheet (03b) and the shortage sheet (03c) end to end: models with `stockAfter` and `shortageFor`,
   one local data source whose `add()` is one transaction, one repository, `SalesCubit`,
@@ -290,10 +301,13 @@ or signs out of the Google account (backup spec D2): no frame draws them. Therma
 («اختيار فاتورة معينة») and voiding or editing a payment wait for a frame (debts spec D10).
 Issue #3 built the kit and the shell, issue #6 the database and Products, issue #12 Sales, issue
 #14 the invoice, issue #16 Debts, issue #18 Home, issue #20 Settings, issue #22 the Excel export,
-issue #24 the Google Drive backup and issue #27 the profits screen.
+issue #24 the Google Drive backup, issue #26 used oil and issue #27 the profits screen. More than
+one used-oil product, a cost or a stock for used oil, and selling it by the litre are out
+(used-oil spec Out).
 
 No screen restocks, recounts or edits a product, because no frame draws one, so stock only goes
-down. That gap is with the design owner.
+down and used oil's list price stays as it was saved: the agreed price on 03b follows the
+market. That gap is with the design owner.
 
 Every Cubit state extends `Equatable`, which arrived with Products. `LocaleCubit` is the exception:
 its state is a `Locale`, which already has value equality.

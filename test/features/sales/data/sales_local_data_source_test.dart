@@ -13,6 +13,7 @@ import 'package:oil/features/sales/model/costed_sale.dart';
 import 'package:oil/features/sales/model/expense.dart';
 import 'package:oil/features/sales/model/expense_draft.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
+import 'package:oil/features/sales/model/profit.dart';
 import 'package:oil/features/sales/model/sale_draft.dart';
 import 'package:oil/features/sales/model/sale_line.dart';
 
@@ -262,6 +263,34 @@ void main() {
 
     expect(await stockOf(mobil), (sealedQty: 9, looseMl: 3500));
   });
+
+  test(
+    'used oil keeps no stock and costs nothing beside a line that takes its stock',
+    () async {
+      final mobil = await addProduct();
+      final id = await products.add(usedOilDraft());
+      final usedOil = (await products.getAll()).singleWhere(
+        (product) => product.id == id,
+      );
+
+      await source.add(
+        cash([
+          sampleLine(product: usedOil, unitPrice: const Money.pounds(350)),
+          sampleLine(product: mobil),
+        ]),
+      );
+
+      expect(await stockOf(usedOil), (sealedQty: 0, looseMl: 0));
+      expect(await stockOf(mobil), (sealedQty: 10, looseMl: 2500));
+      expect(
+        [
+          for (final line in await db.select(db.saleLines).get())
+            (line.productId, line.qty, line.unitPrice, line.costSnapshot),
+        ],
+        [(usedOil.id, 2, 35000, 0), (mobil.id, 2, 95000, 82000)],
+      );
+    },
+  );
 
   test('a sale without a customer id adds the customer', () async {
     final mobil = await addProduct();
@@ -931,6 +960,34 @@ void main() {
         await source.getPeriodExpenses(DateTime(2026, 9), DateTime(2026, 10)),
         isEmpty,
       );
+    });
+
+    test('a used-oil line sold at an agreed price is all profit', () async {
+      final id = await products.add(usedOilDraft());
+      final usedOil = (await products.getAll()).singleWhere(
+        (product) => product.id == id,
+      );
+      await source.add(
+        sampleSaleDraft(
+          lines: [
+            sampleLine(product: usedOil, unitPrice: const Money.pounds(350)),
+          ],
+        ),
+      );
+      final createdAt = (await db.select(db.sales).getSingle()).createdAt;
+
+      final sale = (await source.getPeriodSales(
+        DateTime(createdAt.year, createdAt.month),
+        DateTime(createdAt.year, createdAt.month + 1),
+      )).single;
+      final profit = Profit(sales: [sale], expenses: const []);
+
+      expect(
+        (sale.cost, sale.total, sale.profit),
+        (Money.zero, const Money.pounds(700), const Money.pounds(700)),
+      );
+      expect(profit.salesProfit, const Money.pounds(700));
+      expect(profit.days.single.salesProfit, const Money.pounds(700));
     });
 
     test('a one-day range holds only that day', () async {

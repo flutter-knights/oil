@@ -61,6 +61,14 @@ void main() {
         isFalse,
       );
     });
+
+    test('used oil never is, at a threshold or negative', () {
+      final low = sampleProduct(sealedQty: 3, looseMl: 0);
+
+      expect(sampleUsedOil(minSealed: 3).isRunningLow, isFalse);
+      expect(sampleUsedOil(sealedQty: -1, minSealed: 3).isRunningLow, isFalse);
+      expect(runningLow([sampleUsedOil(minSealed: 3), low]), [low]);
+    });
   });
 
   test(

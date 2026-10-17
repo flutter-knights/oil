@@ -13,6 +13,10 @@ and `lib/app/widgets/`. Design and reasoning:
 a raw `FilledButton`, `OutlinedButton`, `TextButton`, `IconButton`, `TextField`,
 `SegmentedButton`, `ChoiceChip`, `SnackBar` or `showModalBottomSheet` — the kit wraps each one.
 
+The one raw Material control a feature builds is 05's used-oil `Switch`, the app's only switch:
+`AppListTile`'s trailing control under `MergeSemantics`, so its label, hint and toggle are one
+stop. A kit switch joins on a second feature's switch.
+
 ## Catalogue
 
 ### Scaffolding

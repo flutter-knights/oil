@@ -54,7 +54,7 @@ class ExportCubit extends Cubit<ExportState> {
           day: today,
           products: [
             for (final product in products)
-              if (!product.isStopped) product,
+              if (!product.isStopped && !product.usedOil) product,
           ],
         ),
       ),
