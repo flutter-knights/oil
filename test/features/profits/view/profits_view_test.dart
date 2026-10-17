@@ -317,8 +317,38 @@ void main() {
         tester.getTopLeft(today).dy,
         lessThan(tester.getTopLeft(earlier).dy),
       );
+      final row = _labelOf(tester, 'النهارده');
+      expect(row, contains('النهارده'));
+      expect(row, contains('1,150 جنيه'));
     },
   );
+
+  testWidgets('a month lists its days too', (tester) async {
+    await pump(tester, _loaded(ProfitPeriod.month, DateTime(2026, 9), _week));
+
+    expect(find.text('ملخص يومي'), findsOneWidget);
+  });
+
+  testWidgets('«ربح المبيعات» below cost reads signed, in red', (tester) async {
+    await pump(
+      tester,
+      _loaded(
+        ProfitPeriod.day,
+        sampleToday,
+        Profit(
+          sales: [
+            sampleCostedSale(
+              total: const Money.pounds(700),
+              cost: const Money.pounds(820),
+            ),
+          ],
+          expenses: const [],
+        ),
+      ),
+    );
+
+    expect(_colorOf(tester, '‎-120 ج.م'), AppTone.danger.colors.color);
+  });
 
   testWidgets('a day, or an empty period, has no daily summary', (
     tester,

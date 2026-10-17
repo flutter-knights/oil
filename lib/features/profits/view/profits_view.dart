@@ -202,21 +202,23 @@ class _ProfitsBody extends StatelessWidget {
               header: SectionHeader(title: l10n.exportDaily),
               children: [
                 for (final day in days)
-                  AppListTile(
-                    title: relativeDay(
-                      l10n,
-                      context.locale,
-                      day.day,
-                      today: state.today,
-                    ),
-                    subtitle: l10n.profitsDayLine(
-                      AppFormat.money(day.salesProfit),
-                      AppFormat.money(day.expenses),
-                    ),
-                    trailing: MoneyText(
-                      day.net,
-                      inlineStyle: TS.bold14,
-                      tone: day.net.isNegative ? AppTone.danger : null,
+                  MergeSemantics(
+                    child: AppListTile(
+                      title: relativeDay(
+                        l10n,
+                        context.locale,
+                        day.day,
+                        today: state.today,
+                      ),
+                      subtitle: l10n.profitsDayLine(
+                        AppFormat.money(day.salesProfit),
+                        AppFormat.money(day.expenses),
+                      ),
+                      trailing: MoneyText(
+                        day.net,
+                        inlineStyle: TS.bold14,
+                        tone: day.net.isNegative ? AppTone.danger : null,
+                      ),
                     ),
                   ),
               ],
