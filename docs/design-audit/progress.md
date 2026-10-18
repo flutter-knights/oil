@@ -1,3 +1,40 @@
+# Progress
+
+All phases done for 20 surfaces. Gallery: `index.html` · components: `components.md` · roll-up: `_global-summary.md`.
+
+| Phase | Status |
+|---|---|
+| 0 Tooling | OK — `tooling.md`, `tokens.md`, `_tools/`, `_shared/` |
+| 1 Inventory | OK — `screens.md`, `_inventory.json` |
+| 2 Capture | 10 surfaces have a Figma before-frame; 10 audited from code |
+| 3-6 Audit -> variants -> decision | every surface |
+
+Effort: S 13 · M 7 · L 0
+
+| Surface | Winner | Score | Effort | Before |
+|---|---|---|---|---|
+| [`backup/backup-card`](backup/backup-card/decision.md) | b | 30 | S | code only |
+| [`backup/backup-copies-sheet`](backup/backup-copies-sheet/decision.md) | a | 34 | S | code only |
+| [`backup/found-copies-sheet`](backup/found-copies-sheet/decision.md) | a | 32 | M | code only |
+| [`backup/restore-confirm-sheet`](backup/restore-confirm-sheet/decision.md) | a | 33 | S | code only |
+| [`debts/collection-sheet`](debts/collection-sheet/decision.md) | b | 33 | S | code only |
+| [`debts/debts`](debts/debts/decision.md) | a | 32 | M | yes |
+| [`debts/statement`](debts/statement/decision.md) | a | 32 | M | yes |
+| [`export/export-card`](export/export-card/decision.md) | a | 31 | S | code only |
+| [`home/home`](home/home/decision.md) | a | 32 | M | yes |
+| [`products/new-product`](products/new-product/decision.md) | b | 31 | S | yes |
+| [`products/products`](products/products/decision.md) | a | 30 | M | yes |
+| [`products/stop-product-sheet`](products/stop-product-sheet/decision.md) | b | 32 | S | code only |
+| [`sales/expense-sheet`](sales/expense-sheet/decision.md) | b | 31 | M | code only |
+| [`sales/invoice`](sales/invoice/decision.md) | c | 30 | S | yes |
+| [`sales/new-sale`](sales/new-sale/decision.md) | b | 32 | S | yes |
+| [`sales/sale-line-sheet`](sales/sale-line-sheet/decision.md) | b | 31 | S | code only |
+| [`sales/sales`](sales/sales/decision.md) | a | 30 | M | yes |
+| [`sales/stock-shortage-sheet`](sales/stock-shortage-sheet/decision.md) | a | 35 | S | yes |
+| [`settings/settings`](settings/settings/decision.md) | b | 32 | S | yes |
+| [`settings/shop-sheet`](settings/shop-sheet/decision.md) | b | 30 | S | code only |
+
+## Decisions logged
 - products/new-product: winner b, effort S
 - products/products: winner a, effort M
 - products/stop-product-sheet: winner b, effort S
