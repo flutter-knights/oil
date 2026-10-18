@@ -369,15 +369,20 @@ void main() {
         expenses: [
           sampleExpense(
             id: 20,
-            spentAt: DateTime(2026, 9, 2),
+            spentAt: DateTime(2026, 9),
             amount: const Money.pounds(100),
+          ),
+          sampleExpense(
+            id: 21,
+            spentAt: DateTime(2026, 8, 31, 23, 59, 59),
+            amount: const Money.pounds(80),
           ),
         ],
       );
 
       expect(
         (loaded().lastMonthNet, loaded().monthNet),
-        (const Money.pounds(200), const Money.pounds(400)),
+        (const Money.pounds(120), const Money.pounds(400)),
       );
     },
   );
@@ -415,6 +420,57 @@ void main() {
       expect(loaded().profit, const Money.pounds(200));
     },
   );
+
+  test('a new day carries the day debt and both month nets', () async {
+    await loadOn(DateTime(2026, 9, 25, 15, 40));
+    await deliver(
+      sales: [sampleCostedSale(isDebt: true, total: const Money.pounds(950))],
+    );
+    await deliver(
+      day: _aug1,
+      sales: [
+        sampleCostedSale(
+          id: 10,
+          createdAt: DateTime(2026, 8, 15),
+          total: const Money.pounds(500),
+          cost: const Money.pounds(300),
+        ),
+        sampleCostedSale(
+          id: 11,
+          createdAt: DateTime(2026, 9, 10),
+          total: const Money.pounds(900),
+          cost: const Money.pounds(400),
+        ),
+      ],
+    );
+    expect(
+      loaded(),
+      _home(
+        sampleToday,
+        profit: const Money.pounds(650),
+        todaySalesCount: 1,
+        todayDebt: const Money.pounds(950),
+        monthNet: const Money.pounds(500),
+        lastMonthNet: const Money.pounds(200),
+      ),
+    );
+    states.clear();
+
+    clock = DateTime(2026, 9, 26, 7, 30);
+    cubit.refreshDay();
+    await settle();
+
+    expect(states, [
+      _home(
+        _sep26,
+        profit: const Money.pounds(650),
+        todaySalesCount: 1,
+        todayDebt: const Money.pounds(950),
+        monthNet: const Money.pounds(500),
+        lastMonthNet: const Money.pounds(200),
+      ),
+    ]);
+  });
 
   test('a failure on today\'s sales shows the error', () async {
     await loadOn(DateTime(2026, 9, 25, 15, 40));
@@ -663,6 +719,7 @@ void main() {
     () async {
       await loadOn(DateTime(2026, 9, 25, 15, 40));
       final lowStock = loaded().lowStock;
+      final topDebtors = loaded().topDebtors;
 
       clock = DateTime(2026, 9, 26, 7, 30);
       cubit.refreshDay();
@@ -670,6 +727,7 @@ void main() {
 
       expect(states, [_home(DateTime(2026, 9, 26))]);
       expect(loaded().lowStock, same(lowStock));
+      expect(loaded().topDebtors, same(topDebtors));
       verify(() => salesRepository.watchMonthCustomers(any())).called(1);
       verify(() => salesRepository.watchPeriodSales(_aug1, _oct1)).called(1);
       expect(customerStreams[sampleToday]!.hasListener, isTrue);
@@ -721,6 +779,37 @@ void main() {
       expect(states, [_home(_oct1)]);
     },
   );
+
+  test('a new month clears the held month lists so none goes stale', () async {
+    await loadOn(DateTime(2026, 9, 30, 21, 15));
+    await deliver(
+      day: _aug1,
+      sales: [
+        sampleCostedSale(
+          id: 11,
+          createdAt: DateTime(2026, 9, 10),
+          total: const Money.pounds(900),
+          cost: const Money.pounds(400),
+        ),
+      ],
+    );
+    expect(loaded().monthNet, const Money.pounds(500));
+
+    clock = DateTime(2026, 10, 1, 8);
+    cubit.refreshDay();
+    await settle();
+    states.clear();
+
+    await deliver(sales: const [], expenses: const [], day: _oct1);
+    await deliver(sales: const [], day: _sep1);
+    expect(states, isEmpty);
+
+    await deliver(expenses: const [], day: _sep1);
+    expect(
+      (loaded().monthNet, loaded().lastMonthNet),
+      (Money.zero, Money.zero),
+    );
+  });
 
   test('a new month before any count arrives loads on October\'s', () async {
     clock = DateTime(2026, 9, 30, 21, 15);
@@ -815,6 +904,15 @@ void main() {
       verify(() => salesRepository.watchPeriodExpenses(_aug1, _oct1)).called(2);
     },
   );
+
+  test('a failing month expense stream shows the error', () async {
+    await loadOn(DateTime(2026, 9, 25, 15, 40));
+
+    expenseStreams[_aug1]!.add(const Left(_failure));
+    await settle();
+
+    expect(cubit.state, HomeError(today: sampleToday, failure: _failure));
+  });
 
   test('close cancels all seven subscriptions', () async {
     cubit.watch();

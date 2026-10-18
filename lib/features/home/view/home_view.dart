@@ -142,25 +142,28 @@ class _HomeBody extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.s12,
         children: [
-          Row(
-            spacing: AppSpacing.s10,
-            children: [
-              Expanded(
-                child: CustomElevatedButton(
-                  size: ButtonSize.xl,
-                  onPressed: () => context.push(AppRoutes.newSalePath),
-                  child: Text(l10n.newSale),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.s10,
+              children: [
+                Expanded(
+                  child: CustomElevatedButton(
+                    size: ButtonSize.xl,
+                    onPressed: () => context.push(AppRoutes.newSalePath),
+                    child: Text(l10n.newSale),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: CustomElevatedButton(
-                  size: ButtonSize.xl,
-                  variant: ButtonVariant.tonal,
-                  onPressed: () => context.go(AppRoutes.debtsPath),
-                  child: Text(l10n.recordPayment),
+                Expanded(
+                  child: CustomElevatedButton(
+                    size: ButtonSize.xl,
+                    variant: ButtonVariant.tonal,
+                    onPressed: () => context.go(AppRoutes.debtsPath),
+                    child: Text(l10n.recordPayment),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           IntrinsicHeight(
             child: Row(

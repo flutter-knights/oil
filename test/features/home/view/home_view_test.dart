@@ -619,6 +619,10 @@ void main() {
         findsOneWidget,
       );
       expect(
+        _colorOf(tester, 'أكتر بـ 200'),
+        lightColorScheme.onSurfaceVariant,
+      );
+      expect(
         find.descendant(of: row, matching: find.text('الشهر اللي فات 700')),
         findsOneWidget,
       );
@@ -635,6 +639,7 @@ void main() {
         find.descendant(of: row, matching: find.text('أقل بـ 200')),
         findsOneWidget,
       );
+      expect(_colorOf(tester, 'أقل بـ 200'), lightColorScheme.onSurfaceVariant);
 
       cubit.push(
         _loaded(
@@ -801,6 +806,11 @@ void main() {
         expect(
           tester.getSize(tiles.first).height,
           tester.getSize(tiles.last).height,
+        );
+        final buttons = find.byType(CustomElevatedButton);
+        expect(
+          tester.getSize(buttons.at(0)).height,
+          tester.getSize(buttons.at(1)).height,
         );
         await expectMeetsGuidelines(tester);
       },

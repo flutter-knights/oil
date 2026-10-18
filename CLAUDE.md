@@ -227,9 +227,9 @@ the steps).
   `docs/superpowers/specs/2026-10-17-whatsapp-design.md` and the matching plan.
 - `lib/features/home/` — the home tab (01): the blue hero with the shop's name and today's date,
   two quick actions («بيع جديد» pushes `/new-sale`, «تسجيل دفعة» goes to the debts tab), the debts
-  and this month's customers, «النهارده لحد دلوقتي» (today's count and its كاش/آجل split), today's net
-  profit, «أكتر ناس عليهم فلوس» (the top three debtors) and «الشهر ده مقابل اللي فات» (this month's net
-  against last month's), and «قرب يخلص». Home has no `data/`,
+  and this month's customers, «أكتر ناس عليهم فلوس» (the top three debtors), «النهارده لحد دلوقتي»
+  (today's count and its كاش/آجل split), today's net profit and «الشهر ده مقابل اللي فات» (this month's
+  net against last month's), and «قرب يخلص». Home has no `data/`,
   no `model/` and no tables of its own: `HomeCubit` composes seven existing streams,
   `ProductsRepository.watchAll()`, `DebtsRepository.watchDebtors()`,
   `SalesRepository.watchMonthCustomers(month)`, today's `watchPeriodSales` and `watchPeriodExpenses`,
