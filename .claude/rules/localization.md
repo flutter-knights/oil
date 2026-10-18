@@ -106,6 +106,9 @@ numbering system, so no transliteration is needed. `AppFormat` pins an explicit
   Cubit reads the text with `DigitsInputFormatter.wholeNumber`, never `int.tryParse`. An input
   formatter only sees typing, so a value a Cubit writes into a controller goes in through
   `DigitsInputFormatter.grouped`. A phone number is text and is never grouped.
+- A barcode is text too: ASCII digits through `DigitsInputFormatter.asciiDigits`, laid out left to
+  right, never grouped, and compared exactly after a trim, never folded with `SearchText`, so a
+  hand-typed «٦٢٢١٢٣٤٥٦٧٨٩٠» matches a scanned «6221234567890».
 - A numeric field lays out left-to-right, so a trailing `.` stays after the number in Arabic.
 - Counts use ICU plurals with all six Arabic categories (`=0`, `one`, `two`, `few`, `many`,
   `other`): "فاتورتين", "3 فواتير", "11 فاتورة".

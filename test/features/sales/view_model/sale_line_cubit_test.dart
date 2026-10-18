@@ -10,7 +10,10 @@ import '../../../support/products.dart';
 import '../../../support/sales.dart';
 
 void main() {
-  final mobil = sampleProduct(name: 'Mobil Super 5W-30');
+  final mobil = sampleProduct(
+    name: 'Mobil Super 5W-30',
+    barcode: '6221234567890',
+  );
   final castrol = sampleProduct(
     id: 2,
     name: 'Castrol GTX 20W-50',
@@ -215,5 +218,62 @@ void main() {
 
     expect(emitted, isEmpty);
     await subscription.cancel();
+  });
+
+  test('a scanned barcode picks its item at the first unit and list price', () {
+    cubit.barcodeScanned('6221234567890');
+
+    expect(cubit.state.product, mobil);
+    expect((cubit.state.unit, cubit.state.price), (LineUnit.whole, '950'));
+    expect(cubit.state.line, sampleLine(product: mobil, qty: 1));
+  });
+
+  test('a scan that finds the item clears its error', () {
+    cubit
+      ..submit()
+      ..barcodeScanned('6221234567890');
+
+    expect(cubit.state.errors.containsKey(SaleLineField.product), isFalse);
+  });
+
+  test('an unknown barcode says so and picks nothing, scan after scan', () {
+    cubit.barcodeScanned('999');
+
+    expect(cubit.state.product, isNull);
+    expect(cubit.state.errors, {
+      SaleLineField.product: FieldError.unknownBarcode,
+    });
+
+    cubit.barcodeScanned('999');
+
+    expect(cubit.state.errors, {
+      SaleLineField.product: FieldError.unknownBarcode,
+    });
+  });
+
+  test('picking from the list after a miss clears the error', () {
+    cubit
+      ..barcodeScanned('999')
+      ..productSelected(castrol);
+
+    expect(cubit.state.product, castrol);
+    expect(cubit.state.errors, isEmpty);
+  });
+
+  test('Enter on an exact barcode picks its item', () {
+    cubit.searchSubmitted(' 6221234567890 ');
+
+    expect(cubit.state.product, mobil);
+  });
+
+  test('Enter on a name or part of a barcode changes nothing', () {
+    final before = cubit.state;
+
+    cubit
+      ..searchSubmitted('Mobil')
+      ..searchSubmitted('622123')
+      ..searchSubmitted('');
+
+    expect(cubit.state, before);
   });
 }

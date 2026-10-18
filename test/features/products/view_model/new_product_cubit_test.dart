@@ -40,8 +40,17 @@ void main() {
     repository = MockProductsRepository();
     when(() => repository.getAll()).thenAnswer(
       (_) async => Right([
-        sampleProduct(id: 7, stoppedAt: DateTime(2026, 9, 10)),
-        sampleProduct(id: 8, brand: 'Castrol', grade: '20W-50'),
+        sampleProduct(
+          id: 7,
+          stoppedAt: DateTime(2026, 9, 10),
+          barcode: '6220000000017',
+        ),
+        sampleProduct(
+          id: 8,
+          brand: 'Castrol',
+          grade: '20W-50',
+          barcode: '6220000000024',
+        ),
       ]),
     );
     settingsRepository = MockSettingsRepository();
@@ -388,6 +397,26 @@ void main() {
       },
     );
 
+    test(
+      'used oil hides the barcode, never checks it and saves none',
+      () async {
+        when(
+          () => repository.add(any()),
+        ).thenAnswer((_) async => const Right(1));
+        await cubit.start();
+        cubit.fieldChanged(ProductField.barcode, '6220000000024');
+        cubit.usedOilChanged(true);
+        fill({
+          ProductField.name: 'زيت مستعمل',
+          ProductField.size: '20',
+          ProductField.wholePrice: '300',
+        });
+
+        expect(cubit.state.shows(ProductField.barcode), isFalse);
+        expect(await saved(), usedOilDraft());
+      },
+    );
+
     test('the match waits while the switch is on', () async {
       await cubit.start();
       fill({
@@ -438,4 +467,89 @@ void main() {
       },
     );
   });
+  test('a padded barcode saves trimmed', () async {
+    when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
+    await cubit.start();
+    fillMobil();
+    cubit.fieldChanged(ProductField.barcode, ' 6221234567890 ');
+
+    expect((await saved()).barcode, '6221234567890');
+  });
+
+  test('a blank barcode saves none, never an empty one', () async {
+    when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
+    await cubit.start();
+    fillMobil();
+    cubit.fieldChanged(ProductField.barcode, '   ');
+
+    expect((await saved()).barcode, isNull);
+  });
+
+  for (final (owner, barcode) in [
+    ('an active', '6220000000024'),
+    ('a stopped', '6220000000017'),
+  ]) {
+    test(
+      '$owner product\'s barcode is refused, with the other errors',
+      () async {
+        await cubit.start();
+        fill({ProductField.brand: 'Shell', ProductField.barcode: barcode});
+        await cubit.submit();
+
+        expect(
+          cubit.state.errors[ProductField.barcode],
+          FieldError.barcodeTaken,
+        );
+        expect(cubit.state.errors[ProductField.grade], FieldError.required);
+        verifyNever(() => repository.add(any()));
+      },
+    );
+  }
+
+  for (final (owner, barcode) in [
+    ('a stopped', '6220000000017'),
+    ('a padded active', ' 6220000000024 '),
+  ]) {
+    test('$owner product\'s barcode alone keeps a full form unsaved', () async {
+      await cubit.start();
+      fillMobil();
+      cubit.fieldChanged(ProductField.barcode, barcode);
+      await cubit.submit();
+
+      expect(cubit.state.errors, {
+        ProductField.barcode: FieldError.barcodeTaken,
+      });
+      verifyNever(() => repository.add(any()));
+    });
+  }
+
+  test('editing a taken barcode clears its error', () async {
+    await cubit.start();
+    fillMobil();
+    cubit.fieldChanged(ProductField.barcode, '6220000000024');
+    await cubit.submit();
+    expect(cubit.state.errors, {ProductField.barcode: FieldError.barcodeTaken});
+
+    cubit.fieldChanged(ProductField.barcode, '6220000000025');
+
+    expect(cubit.state.errors, isEmpty);
+  });
+
+  test(
+    'with the products unread, the save goes on and the database decides',
+    () async {
+      when(
+        () => repository.getAll(),
+      ).thenAnswer((_) async => const Left(DatabaseFailure('x')));
+      when(
+        () => repository.add(any()),
+      ).thenAnswer((_) async => const Left(DatabaseFailure('x')));
+      await cubit.start();
+      fillMobil();
+      cubit.fieldChanged(ProductField.barcode, '6220000000024');
+
+      expect((await saved()).barcode, '6220000000024');
+      expect(cubit.state.status, NewProductStatus.failed);
+    },
+  );
 }

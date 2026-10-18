@@ -32,6 +32,7 @@ class ProductsLocalDataSource {
             looseMl: draft.looseMl,
             minSealed: draft.minSealed,
             usedOil: Value(draft.usedOil),
+            barcode: Value(draft.barcode),
           ),
         );
   }
@@ -76,6 +77,7 @@ class ProductsLocalDataSource {
       minSealed: row.minSealed,
       stoppedAt: row.stoppedAt,
       usedOil: row.usedOil,
+      barcode: row.barcode,
     );
   }
 }

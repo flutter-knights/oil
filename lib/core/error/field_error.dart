@@ -1,1 +1,8 @@
-enum FieldError { required, invalidNumber, tooLarge, aboveRemaining }
+enum FieldError {
+  required,
+  invalidNumber,
+  tooLarge,
+  aboveRemaining,
+  barcodeTaken,
+  unknownBarcode,
+}
