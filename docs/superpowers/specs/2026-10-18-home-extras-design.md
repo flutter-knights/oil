@@ -85,8 +85,9 @@ derives the count and the split from that list.
   till.
 - **Shown as one non-tappable row** in #27's card (D5): `AppListTile` with `title: homeTodaySoFar` «النهارده لحد
   دلوقتي», `badge: CustomBadge(text: invoiceCount(count), tone: AppTone.neutral)` (`text` is a required named arg and
-  `tone` is required; `AppTone.neutral` is the grey the count carries — not the info/warning the 02 cash/debt type badge
-  uses, because this badge counts invoices, it does not name a sale's kind), `subtitle: homeCashDebt(cash, debt)` = «كاش {cash} ·
+  `tone` is required; `AppTone.neutral` is the grey the count carries — widgets.md tones "other meta" `neutral`, not the
+  info/warning it reserves for the 02 cash/debt type badge, because this badge counts invoices, it does not name a sale's
+  kind), `subtitle: homeCashDebt(cash, debt)` = «كاش {cash} ·
   آجل {debt}» (plain figures, no «ج.م», as `salePaidLine` and `profitsDayLine` write them), and `trailing:` the day's
   total as `MoneyText(size: sm)`. `AppListTile`'s `title`, `badge`, `subtitle` and `trailing` are its existing slots (no
   kit change); the title is `Expanded` with `maxLines: 2` + ellipsis, so a badge beside it never overflows.
@@ -147,7 +148,7 @@ This month's net next to last month's, with the difference. Two watched streams,
   `homeMonthDown(money)` when `d < 0` (the absolute), `homeMonthSame` when equal (my call, following #27's loss-wording
   rule: never a bare minus). The badge
   stays neutral: a smaller-but-still-profit month is a decline, not a loss, so it is not `danger` — `danger` stays
-  reserved for an actual loss (#27). Subtitle `homeLastMonth(net)` = «الشهر اللي فات {net}», where a losing last month
+  reserved for an actual loss (#27; widgets.md tones a loss `danger`, other meta `neutral`). Subtitle `homeLastMonth(net)` = «الشهر اللي فات {net}», where a losing last month
   is composed «{profitsLoss} {abs}» inline as #27 composes its loss, never a raw minus. Trailing: this month's net
   with #27's exact idiom — `MoneyText(loss ? -monthNet : monthNet, size: sm, tone: loss ? AppTone.danger : null)`; the
   net-profit row right above it in the same card teaches the red-means-loss reading.
@@ -195,7 +196,8 @@ assertions pass; the sibling rows only add to the counts the router and view tes
   sales stream re-delivers after a collection (only `paid` changed) `Equatable` drops that re-emit — the split and the
   nets do not change. `topDebtors` holds `Statement`s, so a payment that changes a top debtor's remaining re-emits the
   list (correct); a payment to a non-top debtor leaves `topDebtors` unchanged, so the top-debtors list does not rebuild
-  even though the state still re-emits (its `debt` total and `debtors` count change, repainting the debts tile).
+  even though the state still re-emits (its `debt` total changes — and the `debtors` count too, if the payment clears
+  them — repainting the debts tile).
 - **`refreshDay` rebuilds `HomeLoaded` field by field** (home D7, and the bug #27's review caught), so it must carry
   every new field from `current.*`. Missing one would blank a block across midnight.
 - `_emitLoaded` now waits for seven held values (products, debtors, customers, today-sales, today-expenses,
@@ -248,9 +250,11 @@ collection does not. `_HomeBody` composes the five items of D5.
 
 ## Strings
 
-New keys, Arabic template with descriptions and English (8). Block 1 adds none — `newSale` and `recordPayment` already
-exist. Placed in one block right after the home keys (`lowStockFooter`), where #18/#27's home strings sit, not at the
-end (my call, as profits did):
+New keys, each with its `@description` in `app_ar.arb` (the template) and its translation in `app_en.arb` only
+(localization.md); money placeholders are preformatted `String`s, as `salePaidLine`'s are (8 keys). Block 1 adds none —
+`newSale` and `recordPayment` already exist. Placed in one block right after #18's home block, which ends at
+`lowStockFooter`, not at the end (my call, as profits did); #27's `homeProfit`/`homeLoss` sit in a separate later block
+by `profitsLoss`:
 
 | Key | Arabic | English |
 |---|---|---|
