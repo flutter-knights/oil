@@ -5,6 +5,8 @@
 the user authorized). Builder-checked 2026-10-17. Its answers and calls are marked "builder check" where they land.
 **Revised 2026-10-18** after the user's review: the button now sends a PDF into the chat. See "Revision 2026-10-18: the
 PDF goes to the chat" at the end. Superseded text stays here as history, marked in place with a pointer.
+**Builder-checked 2026-10-18** against the code at `eae4bdf` by a fresh reader: the revision's confirmations and fixes
+are marked "**Builder check (2026-10-18)**" where they land.
 **Issue:** #29 · branch `29-whatsapp-send-a-customer-their-balance-or-invoice-07-08` · PR → `main`, reviewed merged with
 #26, #27 and #28 on `test`
 **Source design:** none. No frame draws a WhatsApp action; it sits on frames 07 (customer statement) and 08 (invoice)
@@ -668,6 +670,11 @@ throws, show `genericError`, as `launchExternalUri` does. A dismissed share shee
   plugin declares the plain class: `printing` and `share_plus` declare their own subclasses (`PrintFileProvider`,
   `ShareFileProvider`), so the manifest merger sees no clash.
 
+  **Builder check (2026-10-18):** `flutter pub` adds nothing — `FileProvider` is an AndroidX class, not a Dart
+  package, and the feature adds no pub dependency at all. The no-Gradle-change claim first compiles on the user's
+  phone; if `MainActivity` cannot resolve `FileProvider`, the one-line fix is `implementation("androidx.core:core:1.13.1")`
+  in `android/app/build.gradle` (Risks).
+
 ### D15 — The button shows once the screen has loaded, phone or not
 
 Amends D2 (step 6). Supersedes D6's and D7's "when it shows".
@@ -736,6 +743,9 @@ are the invoice's (D18).
 
 **Payments (full mode only):** the «سجل الدفعات» heading (`paymentsHeader`), then one row per payment, oldest first:
 its date (`numericDate`) and its amount with «ج.م». The heading and the first row are one `pw.Inseparable`.
+**Builder check (2026-10-18):** `statement.payments` is newest-first (`_fold` sorts descending, and
+`Statement.lastPaymentAt` reads `payments.first`), so `buildStatementPdf` iterates `statement.payments.reversed` to
+print them oldest-first. A test pins the order.
 
 **The closing totals**, one `pw.Inseparable`, at the invoice's total sizes:
 - open mode: «إجمالي المتبقي», red, bold 14;
@@ -756,6 +766,11 @@ a «·» and the customer's name, as separate pieces under localization.md's mix
   payments with their dates".
 - **Per-invoice rows at the line size.** The closing totals stand out above them.
 
+**Builder check (2026-10-18):** each invoice's «الإجمالي»/«المدفوع»/«الباقي آجل» come from `getInvoice`, whose `paid`
+is the live `_paid()` subquery (`SUM(payment_allocations.amount)`) — the same sum `_Ledger.paid` uses — so the
+per-invoice figures and `Σ remaining` equal 07's `statement.remaining`, including an invoice collected after its sale.
+A Review Focus test pins this.
+
 ### D18 — The shared PDF parts stay in sales, and debts imports them
 
 The invoice's private building blocks move unchanged from `invoice_pdf.dart` to a new
@@ -769,6 +784,11 @@ The invoice's private building blocks move unchanged from `invoice_pdf.dart` to 
 
 `buildInvoicePdf` keeps only the invoice's own body. `invoice_pdf_test` must pass unchanged, which pins the move.
 `pdf_text.dart` and `invoice_text.dart` stay where they are. The names are the plan's to settle.
+
+**Builder check (2026-10-18):** the moved text piece must not be named `pdfText` — `pdf_text.dart` already exports
+`pdfText`. The plan names it `pdfPiece` and prefixes the rest with `pdf` (`pdfDocument`, `pdfFrame`, `pdfShopHeader`,
+`pdfBand`, `pdfLineRow`, `pdfTotalRow`, `pdfField`, `pdfPair`, `pdfRule`, `pdfInseparable`, the colours).
+`pdf_parts.dart` imports `invoice_text.dart` for the line-cell helpers (`invoiceLineName` …), which stay put.
 
 **My call:** the parts stay in sales, and architecture.md names one new import edge: debts imports `pdf_parts.dart`,
 in `statement_pdf.dart` only. Reasons:
@@ -806,6 +826,10 @@ theming.md's document-builder exception moves from `invoice_pdf.dart` to `pdf_pa
   `sendOnWhatsapp`, then calls `done()`. On `failed` it shows `sendFailure.localized(l10n)`.
 - **The order:** `Statement` gains `allInvoices`, the open and paid-off invoices oldest first by `createdAt`, then by
   id. It is full mode's order.
+
+  **Builder check (2026-10-18):** `statement.open` is already ascending by `(createdAt, id)` (the ledger orders
+  `sales.createdAt`, `sales.id` ascending and `_fold` keeps that order), so `send(full: false)` reads `statement.open`
+  as-is; `paidOff` is descending, so `allInvoices` merges both and re-sorts ascending. A `statement_test` pins the sort.
 
 **My call:** one `getInvoice` per invoice, not a new debts query. Reasons:
 - `getInvoice` is the existing, tested read of an invoice's lines, total, paid and plate.
@@ -880,6 +904,11 @@ Supersedes D9.
   `registerLicenses()` adds it as the package `Font Awesome`, as it adds Lucide.
 - **The entry:** `static const IconData whatsapp = IconData(0xf232, fontFamily: 'FontAwesomeBrands');` sits after
   `phone`, in place of `message`. `0xf232` is `.fa-whatsapp` in 6.7.2's `css/brands.css`.
+- **Builder check (2026-10-18), verified against the pinned source**
+  (`cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2`): `fa-brands-400.ttf` is 210,792 bytes with SHA-256
+  `808443ae…596d805`, `LICENSE.txt` is SHA-256 `9b914eae…43a9afc`, and `css/brands.css` has
+  `.fa-whatsapp { --fa: "\f232"; }`. All three match this decision. The plan re-checks the hash when it vendors the
+  file and stops on a mismatch.
 - **The version. My call:** 6.7.2 is the last 6.x on npm; the latest release is 7.3.1. The user asked for a pinned
   6.x. The font is under OFL 1.1. The licence's brand clause allows a logo only to represent its own product, which a
   "send on WhatsApp" button does. Release builds subset the font to the one glyph, as they do Lucide.
@@ -1141,6 +1170,13 @@ the channel, the success case included, mocks path_provider (`mockShare` in `tes
 settles with `settleShare`'s loop of real time in `tester.runAsync` and `pump`. That loop waits until the WhatsApp
 channel or the share has a call.
 
+**Builder check (2026-10-18):** `mockShare`/`settleShare` cover path_provider and the share channel only; the native
+`com.flutterknights.oil/whatsapp` channel is mocked nowhere. The plan adds a `mockWhatsapp` helper (new
+`test/support/whatsapp.dart`) that records every `sendFile` call and returns a configurable reply (`true`, `false`, or
+a thrown `PlatformException`/`MissingPluginException`). Success-path tests pass the helper's calls list to
+`settleShare`; fallback tests pass the share calls list. The `com.whatsapp.w4b`/`com.whatsapp` choice and the real
+`jid`/caption behaviour stay phone checks.
+
 **Exact strings:** messages compare with `equals`, never `contains`, as before. Isolation marks are written as
 `⁨` and `⁩`.
 
@@ -1237,6 +1273,11 @@ This replaces the Out list above.
   - Resolve the ARBs, then rerun `flutter gen-l10n`.
 
 ### Flagged for the user
+
+**Builder check (2026-10-18):** a fresh reader kept every recommended option below under the user's standing
+pre-approval — #1 the filled white-on-green button, #2 the button shows without a phone, #3 «حسابك خالص» at zero, #4
+08's greeting-and-shop caption, #5 the Arabic file names, #6 the statement-PDF layout, #7 no `<queries>` entries — and
+confirmed #8 and #9. The items are left as written below for the user's eye.
 
 1. **The green** (D22). Chose a filled green control with the logo in white, on both screens. The alternative is a
    green logo on a light control. Which does the user mean by "in green"?
