@@ -704,6 +704,15 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get statementTotalInvoices => 'إجمالي الفواتير';
+
+  @override
+  String get statementTotalPaid => 'إجمالي المدفوع';
+
+  @override
+  String get statementTotalRemaining => 'إجمالي المتبقي';
+
+  @override
   String get statementOwes => 'المتبقي عليه';
 
   @override

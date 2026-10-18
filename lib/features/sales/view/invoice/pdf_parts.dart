@@ -205,9 +205,11 @@ pw.Widget pdfTotalRow(
   Money amount, {
   required PdfColor color,
   bool bold = false,
+  double? size,
 }) {
+  final resolved = size ?? (bold ? 14 : 12);
   pw.Widget piece(String text) =>
-      pdfPiece(text, size: bold ? 14 : 12, bold: bold, color: color);
+      pdfPiece(text, size: resolved, bold: bold, color: color);
   return pw.Padding(
     padding: const pw.EdgeInsets.symmetric(vertical: 4),
     child: pw.Row(

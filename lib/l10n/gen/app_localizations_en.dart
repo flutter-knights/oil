@@ -682,6 +682,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get statementTotalInvoices => 'Invoices total';
+
+  @override
+  String get statementTotalPaid => 'Total paid';
+
+  @override
+  String get statementTotalRemaining => 'Total left to pay';
+
+  @override
   String get statementOwes => 'Owes';
 
   @override

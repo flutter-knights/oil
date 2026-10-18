@@ -1,0 +1,161 @@
+import 'dart:convert';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/debts/model/statement.dart';
+import 'package:oil/features/debts/view/statement/statement_pdf.dart';
+import 'package:oil/features/sales/model/invoice.dart';
+import 'package:oil/features/settings/model/shop_settings.dart';
+import 'package:oil/l10n/gen/app_localizations.dart';
+
+import '../../../../support/debts.dart';
+import '../../../../support/pdf.dart';
+import '../../../../support/sales.dart';
+import '../../../../support/settings.dart';
+
+const _a5 = '/MediaBox[0 0 419.52756 595.27559]';
+const _green700 = '0.08235 0.50196 0.23922 rg';
+const _red700 = '0.76863 0.12549 0.12549 rg';
+const _grey500 = '0.41961 0.44706 0.50196 rg';
+const _grey050 = '0.96078 0.96863 0.98039 rg';
+const _totalSize = ' 14 Tf';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  final ar = lookupAppLocalizations(const Locale('ar'));
+  final today = DateTime(2026, 10, 18);
+
+  setUpAll(() async {
+    await initializeDateFormatting();
+  });
+
+  final openInvoices = [
+    sampleInvoice(
+      id: 1042,
+      isDebt: true,
+      total: const Money.pounds(500),
+      paid: const Money.pounds(200),
+      lines: [sampleInvoiceLine()],
+    ),
+    sampleInvoice(
+      id: 1057,
+      isDebt: true,
+      total: const Money.pounds(1000),
+      paid: Money.zero,
+      lines: [sampleInvoiceLine()],
+    ),
+  ];
+
+  Future<({List<String> pages, List<String> streams, String drawing})> render(
+    List<Invoice> invoices, {
+    required bool full,
+    Statement? statement,
+    required ShopSettings? shop,
+  }) async {
+    final pdf = await buildStatementPdf(
+      statement ?? sampleStatement(),
+      invoices,
+      ar,
+      full: full,
+      today: today,
+      shop: shop,
+    );
+    final text = latin1.decode(pdf);
+    expect(text, startsWith('%PDF-'));
+    final streams = pdfStreams(pdf);
+    return (
+      pages: [
+        for (final box in RegExp(r'/MediaBox\[[^\]]*\]').allMatches(text))
+          box[0]!,
+      ],
+      streams: streams,
+      drawing: streams.join('\n'),
+    );
+  }
+
+  test(
+    'open mode draws the open invoices on A5 with coloured totals',
+    () async {
+      final pdf = await render(
+        openInvoices,
+        full: false,
+        shop: sampleSettings(),
+      );
+
+      expect(pdf.pages, everyElement(_a5));
+      expect(pdf.pages, isNotEmpty);
+      expect(pdf.drawing, contains(_green700));
+      expect(pdf.drawing, contains(_red700));
+      expect(pdf.drawing, contains(_totalSize));
+    },
+  );
+
+  test('full mode of the same statement draws more than open mode', () async {
+    final statement = sampleStatement(
+      paidOff: [sampleDebtInvoice(id: 1001, paid: const Money.pounds(500))],
+    );
+    final paidOff = sampleInvoice(
+      id: 1001,
+      isDebt: true,
+      total: const Money.pounds(500),
+      paid: const Money.pounds(500),
+    );
+    final open = await render(
+      openInvoices,
+      full: false,
+      statement: statement,
+      shop: sampleSettings(),
+    );
+    final whole = await render(
+      [paidOff, ...openInvoices],
+      full: true,
+      statement: statement,
+      shop: sampleSettings(),
+    );
+    int texts(String drawing) => RegExp(r'\bBT\b').allMatches(drawing).length;
+
+    expect(texts(whole.drawing), greaterThan(texts(open.drawing)));
+    expect(whole.drawing, contains(_green700));
+  });
+
+  test(
+    'a long statement runs onto more A5 pages with the header and band on later ones',
+    () async {
+      final many = [
+        sampleInvoice(
+          id: 1042,
+          isDebt: true,
+          lines: List.filled(30, sampleInvoiceLine()),
+        ),
+      ];
+
+      final pdf = await render(many, full: false, shop: sampleSettings());
+
+      expect(pdf.pages.length, greaterThan(1));
+      expect(pdf.pages, everyElement(_a5));
+      final continued = pdf.streams.where((s) => s.contains(' Tf')).skip(1);
+      expect(continued, isNotEmpty);
+      expect(continued, everyElement(contains(_grey500)));
+      expect(continued, everyElement(contains(_grey050)));
+      expect(pdf.streams.where((s) => s.contains(_totalSize)), hasLength(1));
+    },
+  );
+
+  test('no shop falls back to the app title', () async {
+    final fallback = await render(openInvoices, full: false, shop: null);
+    final named = await render(
+      openInvoices,
+      full: false,
+      shop: sampleSettings(
+        shopName: ar.appTitle,
+        shopPhone: null,
+        shopAddress: null,
+      ),
+    );
+
+    expect(fallback.drawing, named.drawing);
+  });
+}

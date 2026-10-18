@@ -1196,6 +1196,24 @@ abstract class AppLocalizations {
     String remaining,
   );
 
+  /// The statement PDF's closing total of every invoice (always Arabic)
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الفواتير'**
+  String get statementTotalInvoices;
+
+  /// The statement PDF's closing total of everything paid (always Arabic)
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي المدفوع'**
+  String get statementTotalPaid;
+
+  /// The statement PDF's closing total of everything left to pay (always Arabic)
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي المتبقي'**
+  String get statementTotalRemaining;
+
   /// Statement summary: what the customer still owes
   ///
   /// In ar, this message translates to:

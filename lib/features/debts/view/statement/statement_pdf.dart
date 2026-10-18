@@ -1,0 +1,154 @@
+import 'package:flutter/services.dart';
+import 'package:pdf/widgets.dart' as pw;
+
+import '../../../../core/utils/app_format.dart';
+import '../../../../core/utils/money.dart';
+import '../../../../l10n/gen/app_localizations.dart';
+import '../../../sales/model/invoice.dart';
+import '../../../sales/view/invoice/pdf_parts.dart';
+import '../../../settings/model/shop_settings.dart';
+import '../../model/payment.dart';
+import '../../model/statement.dart';
+
+Future<Uint8List> buildStatementPdf(
+  Statement statement,
+  List<Invoice> invoices,
+  AppLocalizations ar, {
+  required bool full,
+  required DateTime today,
+  required ShopSettings? shop,
+}) async {
+  final doc = await pdfDocument();
+  final title = full ? ar.statementTitle : ar.openInvoicesHeader;
+  final totalInvoices = invoices.fold(
+    Money.zero,
+    (sum, invoice) => sum + invoice.total,
+  );
+  final totalPaid = invoices.fold(
+    Money.zero,
+    (sum, invoice) => sum + invoice.paid,
+  );
+  final totalRemaining = invoices.fold(
+    Money.zero,
+    (sum, invoice) => sum + invoice.remaining,
+  );
+  pdfPage(
+    doc,
+    ar: ar,
+    laterHeader: pw.Row(
+      children: [
+        pdfPiece(title, size: 9, color: pdfMuted),
+        pw.Padding(
+          padding: const pw.EdgeInsets.symmetric(horizontal: 4),
+          child: pdfPiece('·', size: 9, color: pdfMuted),
+        ),
+        pdfPiece(statement.customer.name, size: 9, color: pdfMuted),
+      ],
+    ),
+    build: (context) => [
+      pdfShopHeader(ar, shop),
+      pdfRule(),
+      pdfPiece(title, size: 16, bold: true),
+      pw.SizedBox(height: 10),
+      pdfPair(
+        pdfField(ar.invoiceCustomer, statement.customer.name),
+        pdfField(ar.invoiceDate, AppFormat.numericDate(today), end: true),
+      ),
+      pw.SizedBox(height: 16),
+      pdfBand(ar),
+      for (final invoice in invoices) ...[
+        pdfInseparable([
+          _heading(ar, invoice),
+          if (invoice.lines.isNotEmpty) pdfLineRow(ar, invoice.lines.first),
+        ]),
+        for (final line in invoice.lines.skip(1))
+          pdfInseparable([
+            pw.Divider(height: 0.5, thickness: 0.5, color: pdfHairline),
+            pdfLineRow(ar, line),
+          ]),
+        pdfInseparable([
+          pw.Divider(height: 8, thickness: 0.5, color: pdfHairline),
+          pdfTotalRow(ar, ar.total, invoice.total, color: pdfInk, size: 10),
+          pdfTotalRow(
+            ar,
+            ar.invoicePaid,
+            invoice.paid,
+            color: pdfPaid,
+            size: 10,
+          ),
+          pdfTotalRow(
+            ar,
+            ar.newSaleRemaining,
+            invoice.remaining,
+            color: pdfOwed,
+            size: 10,
+          ),
+          pw.SizedBox(height: 8),
+        ]),
+      ],
+      if (full && statement.payments.isNotEmpty) ..._payments(ar, statement),
+      pdfInseparable([
+        pdfRule(),
+        if (full) ...[
+          pdfTotalRow(
+            ar,
+            ar.statementTotalInvoices,
+            totalInvoices,
+            color: pdfInk,
+          ),
+          pdfTotalRow(ar, ar.statementTotalPaid, totalPaid, color: pdfPaid),
+        ],
+        pdfTotalRow(
+          ar,
+          ar.statementTotalRemaining,
+          totalRemaining,
+          color: pdfOwed,
+          bold: true,
+        ),
+      ]),
+    ],
+  );
+  return doc.save();
+}
+
+pw.Widget _heading(AppLocalizations ar, Invoice invoice) {
+  final plate = invoice.plate;
+  return pw.Row(
+    children: [
+      pdfPiece(ar.invoiceTitle(invoice.id), bold: true),
+      pw.SizedBox(width: 8),
+      pdfPiece(
+        AppFormat.numericDate(invoice.createdAt),
+        size: 9,
+        color: pdfMuted,
+      ),
+      if (plate != null) ...[
+        pw.SizedBox(width: 8),
+        pdfPiece(ar.plateLabel(plate), size: 9, color: pdfMuted),
+      ],
+      if (invoice.remaining.isZero) ...[
+        pw.Spacer(),
+        pdfPiece(ar.saleBadgePaidOff, size: 9, color: pdfPaid),
+      ],
+    ],
+  );
+}
+
+List<pw.Widget> _payments(AppLocalizations ar, Statement statement) {
+  final payments = statement.payments.reversed.toList();
+  pw.Widget row(Payment payment) => pdfTotalRow(
+    ar,
+    AppFormat.numericDate(payment.createdAt),
+    payment.amount,
+    color: pdfInk,
+    size: 10,
+  );
+  return [
+    pdfInseparable([
+      pw.SizedBox(height: 8),
+      pdfPiece(ar.paymentsHeader, bold: true, size: 12),
+      row(payments.first),
+    ]),
+    for (final payment in payments.skip(1)) row(payment),
+  ];
+}

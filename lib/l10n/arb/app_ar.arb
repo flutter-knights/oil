@@ -469,6 +469,12 @@
     "description": "WhatsApp message for a آجل invoice, always sent in Arabic: the shop, the number, the total, what was paid and what remains",
     "placeholders": { "shop": { "type": "String", "example": "محل الجنزوري للزيوت" }, "number": { "type": "int" }, "total": { "type": "String", "example": "1,300" }, "paid": { "type": "String", "example": "1,300" }, "remaining": { "type": "String", "example": "1,300" } }
   },
+  "statementTotalInvoices": "إجمالي الفواتير",
+  "@statementTotalInvoices": { "description": "The statement PDF's closing total of every invoice (always Arabic)" },
+  "statementTotalPaid": "إجمالي المدفوع",
+  "@statementTotalPaid": { "description": "The statement PDF's closing total of everything paid (always Arabic)" },
+  "statementTotalRemaining": "إجمالي المتبقي",
+  "@statementTotalRemaining": { "description": "The statement PDF's closing total of everything left to pay (always Arabic)" },
   "statementOwes": "المتبقي عليه",
   "@statementOwes": { "description": "Statement summary: what the customer still owes" },
   "openInvoiceCount": "{count, plural, =0{مفيش فواتير مفتوحة} =1{فاتورة واحدة مفتوحة} =2{فاتورتين مفتوحتين} few{{count} فواتير مفتوحة} many{{count} فاتورة مفتوحة} other{{count} فاتورة مفتوحة}}",
