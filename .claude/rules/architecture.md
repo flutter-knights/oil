@@ -68,9 +68,9 @@ no other feature.
 `NewSaleCubit` takes `ProductsRepository` and reads `getAll()`; the sales views use `Product`,
 `SaleMode` and `ProductText` (`sizedTitle`, `countsBottles`, `stockLine`), so no product wording
 is copied into sales. Debts imports sales' `Customer` and `Invoice`, and `StatementCubit` takes
-`SalesRepository` and reads `getInvoice` for 07's statement PDF, which also imports the invoice's
-`pdf_parts.dart` (the view-code exception above). Home imports all three and nothing imports home:
-`HomeCubit` takes
+`SalesRepository` and reads `getInvoice` for 07's statement PDF; `statement_pdf.dart` imports the
+invoice's `pdf_parts.dart` (the view-code exception above). Home imports all three and nothing
+imports home: `HomeCubit` takes
 `ProductsRepository`, `DebtsRepository` and `SalesRepository`, and its «قرب يخلص» card draws
 `ProductText`'s `sizedTitle` and `stockLine`. A ViewModel may take several features'
 repositories, as `NewSaleCubit` and `StatementCubit` take two and `HomeCubit` and `ExportCubit`

@@ -123,7 +123,7 @@ isolate into «ى». `pdf` draws an isolated «ى» with Cairo's dotted «ي» g
 - With the isolation marks gone, `pdf`'s bidi can reorder mixed Latin and Arabic. Lay a mixed
   label («Mobil Super 5W-30 — 4 لتر») and an amount with «ج.م» out as separate `pw.Text` pieces
   in a right-to-left `pw.Row`. The header's contact line does so too: the stored phone, a «·»
-  padded like `_lineRow`'s «—», and the stored address are separate pieces, and the phone, which
+  padded like `pdfLineRow`'s «—», and the stored address are separate pieces, and the phone, which
   has no Arabic letter, comes first, at the right. Only the address is a `pw.Flexible`: `pdf`'s
   `Flex` splits the free width evenly between flexible children, so a flexible phone would cut
   the address to half the line. A long address wraps under itself. The name above the line is
@@ -158,7 +158,7 @@ for the snapshots («المخزون_25-09-2026.xlsx»; a file name cannot hold �
   piasters.
 - Every sheet is right to left (`isRTL`).
 
-## The WhatsApp captions
+## The WhatsApp messages
 
 07's and 08's WhatsApp messages are the caption under the PDF, customer-facing, so they are always
 Arabic too: the send handler takes `lookupAppLocalizations(const Locale('ar'))` whatever the app's
