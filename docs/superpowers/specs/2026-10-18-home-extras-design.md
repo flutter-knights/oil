@@ -56,7 +56,8 @@ primary without touching the hero (the hero is fixed above the scroll; the butto
   root, as home's «عرض الكل» goes to products (home D5, routing rule). **My call:** the debts tab is the nearest real
   target; flagged, because it lands a step before the actual payment sheet.
 - **No icon (my call).** At 320 dp the two `Expanded` buttons are ~140 dp each; the Sales button carries `AppIcons.add`,
-  but at 1.3× the English «Record payment» plus an icon overflows. Dropping the icon buys the room. A widget test pins
+  but at 1.3× the English «Record payment» plus an icon overflows. `CustomElevatedButton`'s `icon` is optional (null →
+  label only, no kit change), so dropping it buys the room. A widget test pins
   no overflow at 320 × 1.3× in both languages; if English still overflows, the `Row` degrades to two full-width
   stacked buttons (the fallback, same two labels).
 - **Why `push` vs `go`:** `/new-sale` is a root flow over the bar (push, as the Sales tab pushes it); the debts tab is
@@ -83,7 +84,9 @@ derives the count and the split from that list.
   tile's total. Flagged: a part-paid آجل sale shows its whole total under آجل, even though the down-payment is كاش in the
   till.
 - **Shown as one non-tappable row** in #27's card (D5): `AppListTile` with `title: homeTodaySoFar` «النهارده لحد
-  دلوقتي», `badge:` a neutral `CustomBadge(invoiceCount(count))`, `subtitle: homeCashDebt(cash, debt)` = «كاش {cash} ·
+  دلوقتي», `badge: CustomBadge(text: invoiceCount(count), tone: AppTone.neutral)` (`text` is a required named arg and
+  `tone` is required; `AppTone.neutral` is the grey the count carries — not the info/warning the 02 cash/debt type badge
+  uses, because this badge counts invoices, it does not name a sale's kind), `subtitle: homeCashDebt(cash, debt)` = «كاش {cash} ·
   آجل {debt}» (plain figures, no «ج.م», as `salePaidLine` and `profitsDayLine` write them), and `trailing:` the day's
   total as `MoneyText(size: sm)`. `AppListTile`'s `title`, `badge`, `subtitle` and `trailing` are its existing slots (no
   kit change); the title is `Expanded` with `maxLines: 2` + ellipsis, so a badge beside it never overflows.
@@ -116,7 +119,8 @@ they owe**, largest first (`_byDebtThenName`: remaining desc, then name, then id
   ديون» (home D8).
 
 **Touches:** `home_state.dart` (`List<Statement> topDebtors` on `HomeLoaded`, from `_debtors.take(3)`),
-`home_cubit.dart`, `home_view.dart` (new `TopDebtorsCard` widget or an inline `DividedList`). Strings: `homeTopDebtors`.
+`home_cubit.dart`, `home_view.dart` (the new `view/widgets/top_debtors_card.dart`, a `DividedList` with a
+`SectionHeader` title and one `AppListTile` per debtor, built like `low_stock_card.dart`). Strings: `homeTopDebtors`.
 
 ### D4 — «الشهر ده مقابل اللي فات»: watched, partitioned from one range
 
@@ -138,9 +142,10 @@ This month's net next to last month's, with the difference. Two watched streams,
     = ProfitPeriod.month.shift(thisStart, 1)` (D7). `DateTime(y, 0)` normalises to December, `DateTime(y, 13)` to
     January.
 - **The figures (D5):** one non-tappable `AppListTile` — `title: homeMonthVsLast` «الشهر ده مقابل اللي فات» (the longest
-  of the three titles; it `Expanded`-ellipsizes at 320 × 1.3× beside the badge, D2); `badge:` a neutral `CustomBadge`
-  with the **difference worded, never a minus**: `d = monthNet − lastMonthNet`, `homeMonthUp(money)` when `d > 0`,
-  `homeMonthDown(money)` when `d < 0` (the absolute), `homeMonthSame` when equal (advisor, #27 loss rule). The badge
+  of the three titles; it `Expanded`-ellipsizes at 320 × 1.3× beside the badge, D2); `badge: CustomBadge(text: …, tone:
+  AppTone.neutral)` with the **difference worded, never a minus**: `d = monthNet − lastMonthNet`, `homeMonthUp(money)` when `d > 0`,
+  `homeMonthDown(money)` when `d < 0` (the absolute), `homeMonthSame` when equal (my call, following #27's loss-wording
+  rule: never a bare minus). The badge
   stays neutral: a smaller-but-still-profit month is a decline, not a loss, so it is not `danger` — `danger` stays
   reserved for an actual loss (#27). Subtitle `homeLastMonth(net)` = «الشهر اللي فات {net}», where a losing last month
   is composed «{profitsLoss} {abs}» inline as #27 composes its loss, never a raw minus. Trailing: this month's net
@@ -149,7 +154,7 @@ This month's net next to last month's, with the difference. Two watched streams,
 - **Refresh:** `_watchMonths` hooks into `refreshDay`'s existing `newMonth` branch, beside `_watchCustomers`, and
   clears its two held lists on every swap, as `_watchDay` does, so no frame mixes two months. **No new guard:**
   `_emitLoaded`'s `_day != state.today` early return already covers a month roll-over, since a new month is always a
-  new day (advisor).
+  new day (my call).
 - **The plain reading (my call):** month-to-date against all of last month. Flagged: early in a month the difference
   always reads as a drop, because a few days face a whole month.
 
@@ -186,7 +191,7 @@ assertions pass; the sibling rows only add to the counts the router and view tes
 `HomeLoaded` gains, beside `today`, `debt`, `debtors`, `customers`, `profit`, `lowStock`: `List<Statement> topDebtors`,
 `int todaySalesCount`, `Money todayCash`, `Money todayDebt`, `Money monthNet`, `Money lastMonthNet`.
 
-- **Derived, not raw (advisor).** The state holds the counts and `Money` totals, never the sales lists, so when the
+- **Derived, not raw (my call).** The state holds the counts and `Money` totals, never the sales lists, so when the
   sales stream re-delivers after a collection (only `paid` changed) `Equatable` drops that re-emit — the split and the
   nets do not change. `topDebtors` holds `Statement`s, so a payment that changes a top debtor's remaining re-emits the
   list (correct); a payment to a non-top debtor leaves `topDebtors` unchanged, so the top-debtors list does not rebuild
@@ -203,7 +208,7 @@ Home computes the two month ranges with `ProfitPeriod.month.startOf` / `.shift` 
 **same month** the profits screen and the Excel file use (profits' one-computation goal). This adds `home → profits`
 (a model import, which architecture.md allows across features), **superseding** architecture.md's two lines "nothing
 imports home, export or profits" and "Home pushes `/profits` by its path and imports nothing from profits", and the
-profits spec's "Neither imports profits" (D7 there). Only `home → profits` for one `enum` changes; the router and DI
+profits spec's "Neither imports profits" (D3 there). Only `home → profits` for one `enum` changes; the router and DI
 still import profits as before, nothing imports home, and home still imports no profits view or view-model. The task
 asks to reuse the range and not reinvent it. Flagged in Rules and docs.
 
