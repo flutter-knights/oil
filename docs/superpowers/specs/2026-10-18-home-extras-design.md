@@ -55,11 +55,13 @@ primary without touching the hero (the hero is fixed above the scroll; the butto
   (06). So the smallest correct target is the debts tab, where the owner picks the customer — `context.go` for a tab
   root, as home's «عرض الكل» goes to products (home D5, routing rule). **My call:** the debts tab is the nearest real
   target; flagged, because it lands a step before the actual payment sheet.
-- **No icon (my call).** At 320 dp the two `Expanded` buttons are ~140 dp each; the Sales button carries `AppIcons.add`,
-  but at 1.3× the English «Record payment» plus an icon overflows. `CustomElevatedButton`'s `icon` is optional (null →
-  label only, no kit change), so dropping it buys the room. A widget test pins
-  no overflow at 320 × 1.3× in both languages; if English still overflows, the `Row` degrades to two full-width
-  stacked buttons (the fallback, same two labels).
+- **No icon, `ButtonSize.xl` (my call).** At 320 dp the two `Expanded` buttons are ~140 dp each; the Sales button
+  carries `AppIcons.add`, but at 1.3× the English «Record payment» plus an icon overflows. `CustomElevatedButton`'s
+  `icon` is optional (null → label only, no kit change), so dropping it buys the room, and `ButtonSize.xl` (48 dp) sizes
+  the pair as the primary landing actions, like the statement screen's save. The plain `Row` of two `Expanded` buttons
+  holds at 320 × 1.3× in both languages — **measured** against the real kit and fonts before this spec was fixed (a
+  throwaway pump at 320 × {1.3×, 2×}, English, `tester.takeException()` null) — so there is no stacked fallback. A widget
+  test pins no overflow.
 - **Why `push` vs `go`:** `/new-sale` is a root flow over the bar (push, as the Sales tab pushes it); the debts tab is
   a branch root (go, so the bar follows). routing-and-navigation.md.
 
@@ -84,13 +86,15 @@ derives the count and the split from that list.
   tile's total. Flagged: a part-paid آجل sale shows its whole total under آجل, even though the down-payment is كاش in the
   till.
 - **Shown as one non-tappable row** in #27's card (D5): `AppListTile` with `title: homeTodaySoFar` «النهارده لحد
-  دلوقتي», `badge: CustomBadge(text: invoiceCount(count), tone: AppTone.neutral)` (`text` is a required named arg and
-  `tone` is required; `AppTone.neutral` is the grey the count carries — widgets.md tones "other meta" `neutral`, not the
-  info/warning it reserves for the 02 cash/debt type badge, because this badge counts invoices, it does not name a sale's
-  kind), `subtitle: homeCashDebt(cash, debt)` = «كاش {cash} ·
-  آجل {debt}» (plain figures, no «ج.م», as `salePaidLine` and `profitsDayLine` write them), and `trailing:` the day's
-  total as `MoneyText(size: sm)`. `AppListTile`'s `title`, `badge`, `subtitle` and `trailing` are its existing slots (no
-  kit change); the title is `Expanded` with `maxLines: 2` + ellipsis, so a badge beside it never overflows.
+  دلوقتي», `subtitle: invoiceCount(count)` = «{n} فاتورة», a `meta:` caption `Text(homeCashDebt(cash, debt))` = «كاش
+  {cash} · آجل {debt}» (styled like the subtitle — `TS.regular12`, `onSurfaceVariant` — as `LowStockCard`'s `meta` is;
+  plain figures, no «ج.م», as `salePaidLine` and `profitsDayLine` write them), and `trailing:` the day's total as
+  `MoneyText(size: sm)`. **Not a title `CustomBadge` (spec fix).** A badge sits beside the `Expanded` title as its own
+  min-width child; its inner `Text` does not wrap, so a badge carrying a word or an amount overflows the row at 320 dp —
+  the English «invoices» even at 1.3× — no matter how the title ellipsizes. The count and the split are therefore
+  wrapping caption lines (`subtitle` + `meta`), both of which the kit lets grow onto a second line. Measured safe at
+  320 × {1.3×, 2×} in both languages. `AppListTile`'s `title`, `subtitle`, `meta` and `trailing` are its existing slots
+  (no kit change).
 - **Quiet day:** «0 فاتورة», «كاش 0 · آجل 0», total «0» — reads clean.
 
 **Touches:** `home_state.dart` (`todaySalesCount`, `todayCash`, `todayDebt` on `HomeLoaded`), `home_cubit.dart`
@@ -143,15 +147,19 @@ This month's net next to last month's, with the difference. Two watched streams,
     = ProfitPeriod.month.shift(thisStart, 1)` (D7). `DateTime(y, 0)` normalises to December, `DateTime(y, 13)` to
     January.
 - **The figures (D5):** one non-tappable `AppListTile` — `title: homeMonthVsLast` «الشهر ده مقابل اللي فات» (the longest
-  of the three titles; it `Expanded`-ellipsizes at 320 × 1.3× beside the badge, D2); `badge: CustomBadge(text: …, tone:
-  AppTone.neutral)` with the **difference worded, never a minus**: `d = monthNet − lastMonthNet`, `homeMonthUp(money)` when `d > 0`,
-  `homeMonthDown(money)` when `d < 0` (the absolute), `homeMonthSame` when equal (my call, following #27's loss-wording
-  rule: never a bare minus). The badge
-  stays neutral: a smaller-but-still-profit month is a decline, not a loss, so it is not `danger` — `danger` stays
-  reserved for an actual loss (#27; widgets.md tones a loss `danger`, other meta `neutral`). Subtitle `homeLastMonth(net)` = «الشهر اللي فات {net}», where a losing last month
-  is composed «{profitsLoss} {abs}» inline as #27 composes its loss, never a raw minus. Trailing: this month's net
-  with #27's exact idiom — `MoneyText(loss ? -monthNet : monthNet, size: sm, tone: loss ? AppTone.danger : null)`; the
-  net-profit row right above it in the same card teaches the red-means-loss reading.
+  of the three titles, `Expanded` with `maxLines: 2` + ellipsis); `subtitle:` the **difference worded, never a minus**:
+  `d = monthNet − lastMonthNet`, `homeMonthUp(money)` when `d > 0`, `homeMonthDown(money)` when `d < 0` (the absolute),
+  `homeMonthSame` when equal (my call, following #27's loss-wording rule: never a bare minus). The delta reads in the
+  plain caption colour, not a tone: a smaller-but-still-profit month is a decline, not a loss, so it is not `danger` —
+  `danger` stays reserved for an actual loss (#27; widgets.md tones a loss `danger`). A `meta:` caption
+  `Text(homeLastMonth(net))` = «الشهر اللي فات {net}» sits under it, where a losing last month is composed
+  «{profitsLoss} {abs}» inline as #27 composes its loss, never a raw minus. Trailing: this month's net with #27's exact
+  idiom — `MoneyText(loss ? -monthNet : monthNet, size: sm, tone: loss ? AppTone.danger : null)`; the net-profit row
+  right above it in the same card teaches the red-means-loss reading.
+  - **Not a title `CustomBadge` (spec fix, same reason as D2).** The delta carries an amount, and an amount badge
+    overflows the row at 320 dp × 2× (and «Same as last month» even at 1.3×), because the badge's `Text` does not wrap.
+    As a wrapping `subtitle` line it is safe — measured at 320 × {1.3×, 2×} in both languages. The this-month net stays
+    in the trailing `MoneyText`, aligned under #27's net so the red-means-loss reading carries.
 - **Refresh:** `_watchMonths` hooks into `refreshDay`'s existing `newMonth` branch, beside `_watchCustomers`, and
   clears its two held lists on every swap, as `_watchDay` does, so no frame mixes two months. **No new guard:**
   `_emitLoaded`'s `_day != state.today` early return already covers a month roll-over, since a new month is always a
@@ -220,7 +228,9 @@ rejected: it would duplicate the month definition that already lives on `ProfitP
 ## Base (`lib/core/`, `lib/app/`)
 
 None. No kit widget, no route, no `AppFormat` entry is added or changed; `AppRoutes` is read only. Home composes
-`CustomElevatedButton`, `DividedList`, `SectionHeader`, `AppListTile`, `CustomBadge` and `MoneyText` as they are.
+`CustomElevatedButton`, `DividedList`, `SectionHeader`, `AppListTile` and `MoneyText` as they are. (The folded rows drop
+the title `CustomBadge` the first draft used — it overflowed at 320 dp; the count and the delta are wrapping caption
+lines instead, D2/D4.)
 
 ### Kit changes
 
@@ -271,7 +281,7 @@ by `profitsLoss`:
 `salePaidLine`/`profitsDayLine` pass them. `homeLastMonth`'s `{net}` is composed in the view — a plain figure, or
 «{profitsLoss} {abs}» for a losing month, never a raw minus.
 
-**Reused:** `newSale` and `recordPayment` (D1, the buttons); `invoiceCount` (D2, the count badge); `profitsLoss`
+**Reused:** `newSale` and `recordPayment` (D1, the buttons); `invoiceCount` (D2, the count line); `profitsLoss`
 («خسارة», D4, the last-month and this-month loss wording); `currencySymbol` and `moneySemantics` (through `MoneyText`);
 `retry`, `genericError` and `databaseError` (through `Failure.localized`). The كاش/آجل words are inlined in
 `homeCashDebt` rather than reusing `saleBadgeCash`/`saleBadgeDebt`, because one ICU message with the «·» separator
@@ -293,20 +303,32 @@ in Arabic, «Cash»/«Deferred» in English — so home and 02 read the same (no
 
 Test paths mirror `lib/`. `MockProductsRepository`, `MockSalesRepository` and `MockDebtsRepository` are in
 `test/support/`; `sampleCostedSale` (profits), `sampleStatement`/`sampleCustomer` (debts) and `sampleProduct`
-(products) exist. `sampleToday` is 2026-09-25 (a Friday). The home cubit test's day-stream helpers (keyed controllers,
-profits D7) gain a month-stream pair keyed by range start; `deliver`/`loadOn` deliver the month lists too; `_home` and
-`_loaded` gain the six new fields (`topDebtors = const []`, counts and `Money.zero`).
+(products) exist. `sampleToday` is 2026-09-25 (a Friday). The home cubit test already keys the day's
+`watchPeriodSales`/`watchPeriodExpenses` controllers by range start (profits D7); the month's two subscriptions use the
+**same** two mocked methods, keyed by `lastStart` (Aug 1 for the September clocks, Sep 1 after the October roll-over),
+which can never collide with the day's `today` key — so `deliver`/`loadOn` reach the month streams through the existing
+`day:` parameter (passing the month's start) and deliver empty month lists on load.
+
+- `_loaded` (the view test) gains the six new fields with `topDebtors = const []`, the counts `0` and `Money.zero`.
+- `_home` (the cubit test) gains them too, but its `topDebtors` default is **the first three of the delivered debtors**
+  (`_owing.take(3)`), not `const []`, because every `loadOn`/`deliver` feeds the six-debtor `_owing`; the day split and
+  the two nets default to `0`/`Money.zero` because `loadOn` delivers empty day and month lists.
 
 A `MoneyText` inside a tappable (merged) row is read through the merged node; inside a non-tappable row it keeps its
-own node, so block 2's and block 4's amounts are found by `find.bySemanticsLabel('… جنيه')`, #27's by the merged node.
+own node, so block 2's total and block 4's net are found by `find.bySemanticsLabel('… جنيه')`, #27's by the merged node.
+Because those two non-tappable amounts carry their own nodes, a label the debt tile also shows is no longer unique: on a
+quiet home `bySemanticsLabel('0 جنيه')` matches **three** nodes (debt tile, day total, this-month net) and `find.text('0')`
+**five** (those three plus the customers count and #27's net); after the one آجل sale `bySemanticsLabel('950 جنيه')`
+matches **two** (debt tile and day total — the top-debtor row is merged). Tests that need one amount scope by its row (its
+composed `subtitle`/`meta` text is unique) rather than by the shared label.
 
 | Test | Asserts |
 |---|---|
 | `test/features/home/view_model/home_cubit_test.dart` (extended) | Loaded now waits for seven streams (six delivered stays Loading). `todaySalesCount`, `todayCash`, `todayDebt` from `_todaySales`: a كاش and an آجل sale split by `isDebt`, a part-paid آجل sale's full total under آجل, count over both; re-delivering the sales stream after a collection on an آجل sale (only `paid` changed) emits no new `HomeLoaded`, because the split and nets are equal (the debtors stream, re-delivered, is what re-emits a real collection). `topDebtors` = the first three of `watchDebtors()`'s order, and fewer than three when so; a payment reordering the top three re-emits. `monthNet`/`lastMonthNet` from one two-month stream pair partitioned at the month start: a sale at the last of last month 23:59:59 counts last month, one at 00:00 on the first counts this month; `watchPeriodSales`/`watchPeriodExpenses` are subscribed with `[lastStart, nextStart)`. `refreshDay`: same day emits nothing; a new day in the month keeps the month streams; a new month re-subscribes both month streams (and customers), clears their lists, and the re-emitted `HomeLoaded` carries every field (topDebtors, split, nets) until the new month delivers. A `Left` on either month stream → Error; retry re-subscribes all seven. `close()` cancels all seven |
 | `test/features/home/view/widgets/top_debtors_card_test.dart` (new) | The header «أكتر ناس عليهم فلوس»; one row per top debtor with the name and the remaining in danger; a row tap pushes `/customer-statement` with `customer.id` (stub router through `testRouterApp`); no phone badge, no subtitle; ar and en, `expectMeetsGuidelines` |
-| `test/features/home/view/home_view_test.dart` (extended) | `_loaded` gains the six fields. Quick actions: «بيع جديد» pushes `/new-sale`, «تسجيل دفعة» goes to `/debts` (stub router); both fit at 320 × 1.3× in ar and en with no overflow. «النهارده لحد دلوقتي» shows the count badge, «كاش x · آجل y», and the total (`bySemanticsLabel`); a quiet day reads «0 فاتورة», «كاش 0 · آجل 0», «0». #27's net row stays tappable to `/profits`. «الشهر ده مقابل اللي فات»: the trailing this-month net, «الشهر اللي فات {n}», and the delta badge «أكتر بـ d» / «أقل بـ d» / «زي اللي فات» for `monthNet` above, below and equal to `lastMonthNet`; a losing month shows the absolute in danger and a losing last month reads «خسارة {abs}», neither with a minus. Top-debtors shows with debtors and is gone with none. An equal `HomeLoaded` re-emit (the split, nets, debt and top debtors all unchanged, as a collection's sales-stream re-delivery produces) does not rebuild the body; 320 × 640 at 1.3× in both languages: no overflow, `expectMeetsGuidelines` |
+| `test/features/home/view/home_view_test.dart` (extended) | `_loaded` gains the six fields (defaults in Testing above). Quick actions: «بيع جديد» pushes `/new-sale`, «تسجيل دفعة» goes to `/debts` (stub router). «النهارده لحد دلوقتي» shows the count line «{n} فاتورة», the «كاش x · آجل y» meta, and the total (`bySemanticsLabel`, with the day total non-zero so its node is unique); a quiet day reads «0 فاتورة», «كاش 0 · آجل 0», «0». #27's net row stays tappable to `/profits`. «الشهر ده مقابل اللي فات»: the trailing this-month net, the «الشهر اللي فات {n}» meta, and the delta line «أكتر بـ d» / «أقل بـ d» / «زي اللي فات» for `monthNet` above, below and equal to `lastMonthNet`; a losing month shows the absolute in danger and a losing last month reads «خسارة {abs}», neither with a minus. Top-debtors shows with debtors (a row per `topDebtor`) and is gone with none. **`buildWhen` covers every new field:** a state that differs only in `topDebtors`, only in `todaySalesCount`, only in `todayCash`/`todayDebt`, only in `monthNet` or only in `lastMonthNet` repaints the body (one small case per field — an *equal* re-emit can't be tested through a fake Cubit, which drops it before `buildWhen`). The 320 × 640 layout loop at 1.3× (both languages) pumps `_loaded` with long debtor names, large cash/debt/net figures and an **unequal** delta (never «Same as last month»): `expectMeetsGuidelines`, no overflow |
 | `test/features/home/home_di_test.dart` (unchanged) | `HomeCubit` is a factory |
-| `test/app/routes/app_router_test.dart` (updated) | A fresh home reads the database: quick actions navigate (`/new-sale`, the debts tab), no debtor list, zeros in every block; the `find.text('0')` count on a quiet home rises (the day total and this-month net add two more zeros) — update the existing counts. A آجل sale through `SalesLocalDataSource.add` updates the day split, the top-debtors list and the month comparison live; a collection clears a debtor from the list and leaves the day split unchanged |
+| `test/app/routes/app_router_test.dart` (updated) | A fresh home reads the database: quick actions navigate (`/new-sale`, the debts tab), no debtor list, zeros in every block. Update the existing quiet-home counts: `bySemanticsLabel('0 جنيه')` 1 → 3 (debt tile, day total, this-month net) and `find.text('0')` 3 → 5 (those three plus the customers count and #27's net). A آجل sale through `SalesLocalDataSource.add` then shows the day split and the month comparison via their unique composed lines («كاش 0 · آجل 950», «أكتر بـ 130») and the top-debtor row (the customer's name), rather than the now-ambiguous `bySemanticsLabel('950 جنيه')` (which matches two); a collection clears the debtor from the list and the debts tile, and leaves the day split and the month comparison lines unchanged |
 
 Before the PR: `dart format --set-exit-if-changed lib test`, `flutter analyze`, `flutter test`. On the merged `test`
 branch the user builds the debug APK, runs the whole-branch review with its report in `docs/review/`, and checks on an
@@ -347,7 +369,7 @@ month comparison follow; tap a top debtor; resume after midnight and after a mon
 - **The day split is by sale type**: a part-paid آجل sale's full total reads as آجل, not split into the down-payment
   (D2).
 - **The month comparison is month-to-date against all of last month**, so it reads as a drop early in a month (D4).
-- **A better month is not green**: the delta badge stays neutral; `danger` is kept for an actual loss (D4, #27).
+- **A better month is not green**: the delta line reads in the plain caption colour, no tone; `danger` is kept for an actual loss (D4, #27).
 - **Top debtors is name-and-amount only**, lighter than the debts tab's row, with no «عرض الكل» (D3).
 
 **Invented here (my calls):**
@@ -358,7 +380,7 @@ month comparison follow; tap a top debtor; resume after midnight and after a mon
 - The top three are a short list under the debts tile, the issue's offered option, not a fourth card (D3); no
   «عرض الكل» (D3).
 - One two-month stream pair, partitioned, rather than four streams or a one-shot `getProfit` (D4).
-- The difference is worded «أكتر/أقل بـ …» with a neutral badge; losses keep #27's idiom (D4).
+- The difference is worded «أكتر/أقل بـ …» as a plain caption line (not a badge — a badge overflows 320 dp); losses keep #27's idiom (D4).
 - Home imports `ProfitPeriod` rather than reinventing the month range, superseding #27's no-import line (D7).
 
 **Where the code steered the plan:**
@@ -367,3 +389,6 @@ month comparison follow; tap a top debtor; resume after midnight and after a mon
 - `watchDebtors()` already sorts by debt, so "top three" is `take(3)`, no sort (D3).
 - `CostedSale` carries `isDebt`, `total`, `collected` and `remaining`; the split uses `isDebt`+`total` for a
   collection-stable, exact partition (D2).
+- A throwaway pump at 320 × {1.3×, 2×} showed a title `CustomBadge` carrying the count or the delta overflows the row
+  («Same as last month» even at 1.3×), while the `ButtonSize.xl` quick-action `Row` holds; so D2/D4 moved the count and
+  the delta to wrapping `subtitle`/`meta` lines, and D1 kept the plain `Row` with no fallback (spec fix).
