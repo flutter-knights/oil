@@ -713,6 +713,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statementTotalRemaining => 'إجمالي المتبقي';
 
   @override
+  String get whatsappSendTitle => 'تبعت إيه على واتساب؟';
+
+  @override
+  String get whatsappSendOpen => 'الفواتير اللي عليه';
+
+  @override
+  String get whatsappSendFull => 'كشف حساب كامل';
+
+  @override
   String get statementOwes => 'المتبقي عليه';
 
   @override

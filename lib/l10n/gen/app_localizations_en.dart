@@ -691,6 +691,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statementTotalRemaining => 'Total left to pay';
 
   @override
+  String get whatsappSendTitle => 'What to send on WhatsApp?';
+
+  @override
+  String get whatsappSendOpen => 'Invoices still owed';
+
+  @override
+  String get whatsappSendFull => 'Full statement';
+
+  @override
   String get statementOwes => 'Owes';
 
   @override

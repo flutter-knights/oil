@@ -1214,6 +1214,24 @@ abstract class AppLocalizations {
   /// **'إجمالي المتبقي'**
   String get statementTotalRemaining;
 
+  /// Title of 07's sheet that asks what to send on WhatsApp
+  ///
+  /// In ar, this message translates to:
+  /// **'تبعت إيه على واتساب؟'**
+  String get whatsappSendTitle;
+
+  /// 07's WhatsApp sheet: a PDF of the invoices still owed, with their lines, what was paid and what remains
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواتير اللي عليه'**
+  String get whatsappSendOpen;
+
+  /// 07's WhatsApp sheet: a PDF of every invoice, paid-off ones too, and every payment
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف حساب كامل'**
+  String get whatsappSendFull;
+
   /// Statement summary: what the customer still owes
   ///
   /// In ar, this message translates to:
