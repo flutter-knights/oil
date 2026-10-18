@@ -60,10 +60,11 @@ extension ColorSchemeExtension on BuildContext {
 **Read colours as `context.colorScheme.primary`.** Not `Theme.of(context).colorScheme.primary`.
 Colours Material has no role for stay on `AppColors` and are read directly.
 Status colours go through `AppTone`, never a direct `AppColors` pick. The exceptions are the two
-document builders, which have no `BuildContext`. The invoice PDF builder,
-`lib/features/sales/view/invoice/invoice_pdf.dart`, prints on paper, so it converts `AppColors`
-values (`green700`, `red700`, the greys) to `PdfColor` directly. It also lays out in paper points,
-so its insets, gaps, column widths and font sizes are its own constants, not `AppSpacing` or `TS`
+document builders, which have no `BuildContext`. The shared PDF parts,
+`lib/features/sales/view/invoice/pdf_parts.dart`, print on paper for both the invoice and the
+statement, so they convert `AppColors` values (`green700`, `red700`, the greys) to `PdfColor`
+directly. They lay out in paper points, so their insets, gaps, column widths and font sizes are
+their own constants, not `AppSpacing` or `TS`
 (`TS` styles are Flutter `TextStyle`s, which `pdf` cannot use). The xlsx writer,
 `lib/features/export/view/xlsx/xlsx_writer.dart`, converts `AppColors` values (`green700`,
 `green050`, `red700`, `grey050`) to excel_plus's colour with
@@ -108,6 +109,10 @@ weights the design uses are present (400/500/600/700); do not add a weight until
 for it. `google_fonts` is deliberately not a dependency — the app must render correctly on a
 first launch with no network.
 
+Font Awesome Free 6.7.2's `fa-brands-400.ttf` is vendored beside Cairo, byte-identical, for the one
+WhatsApp glyph (`AppIcons.whatsapp`). Its `FONT_AWESOME_LICENSE.txt` is registered through
+`registerLicenses()` as Lucide's licence is.
+
 ## Radii
 
 `AppRadii` holds the named corner radii. Never write a bare `BorderRadius.circular(14)` at a call
@@ -147,8 +152,9 @@ never picks `AppColors.white` for text on a fill; it reads `onSolid`.
 
 Only `AppIcons.x` — never `Icons.*` or a raw codepoint. Every entry is `static const`; a
 non-const `IconData` fails the release build's icon tree-shaking. Directional icons set
-`matchTextDirection: true`. Map by meaning (`back`), not by the glyph a frame drew. A new icon's
-codepoint comes from `lucide_icons_flutter` 3.1.20's `assets/codepoints.json`.
+`matchTextDirection: true`. Map by meaning (`back`), not by the glyph a frame drew. Every codepoint
+comes from `lucide_icons_flutter` 3.1.20's `assets/codepoints.json`, except `AppIcons.whatsapp`,
+which is Font Awesome's `whatsapp` glyph (`0xf232`, family `FontAwesomeBrands`).
 
 ## Component themes
 

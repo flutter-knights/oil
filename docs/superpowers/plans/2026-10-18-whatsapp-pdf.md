@@ -917,3 +917,13 @@ follow this plan.
   unit test. The font is pinned by the hash check in Task 1 Step 1; the native send is pinned by the phone checks.
 - **Tasks 6, 8, 9 and 10 each edit the ARB** for their own keys and run `flutter gen-l10n`; this is unavoidable because
   a breaking copy change must ride with the view that consumes it to keep each task's suite green.
+- **Task 5: `done()` builds a fresh `StatementLoaded`** rather than `copyWith`, so `sendFailure` clears cleanly; the
+  effect is the plan's intent (back to `idle` with no invoices and no failure).
+- **Task 6: `pdfTotalRow` gained an optional `size` parameter** so the per-invoice totals render at D17's size 10; the
+  invoice output is byte-identical (it does not pass `size`). The standalone «خالصة»-green PDF test was dropped — the
+  green is inseparable from the paid total row in the PDF bytes, covered by the full-mode-more-text test and phone
+  check #8 — and Review Focus 1's data-source test was not duplicated, because the existing allocate-after-sale test
+  already pins the live `getInvoice.paid`.
+- **Task 11: retiring `whatsappUri`, `AppIcons.message` and `AppIcons.print` has no meaningful RED step**: it removes a
+  feature, not add one. Removing the `whatsappUri` test group is prescribed by spec D23, not a weakening of a test to
+  reach green.
