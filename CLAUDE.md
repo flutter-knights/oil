@@ -194,8 +194,8 @@ the steps).
   phone and address that exist (`appTitle` while `SettingsCubit` has not loaded). Each line row
   and the totals block are `pw.Inseparable`, so a page break never splits them, and pages after
   the first carry a small grey «فاتورة {id}» header and repeat the column band. The screen
-  previews it and prints and shares the same bytes
-  through `printing`. Every string reaches the PDF through `pdfText` — see
+  previews it, shares it and sends it on WhatsApp, the same bytes
+  (`printing` draws the preview and «مشاركة»). Every string reaches the PDF through `pdfText` — see
   `.claude/rules/localization.md`. Spec and plan: `docs/superpowers/specs/2026-10-08-invoice-design.md`
   and the matching plan.
 - `pdf` 3.13.1 and `printing` 5.15.1 are dependencies. `printing` does not export its platform
@@ -205,11 +205,26 @@ the steps).
   source whose one join (`_ledger()`) feeds `watchDebtors()`, `watchStatement()` and the
   export's one-shot `getStatements()` (every customer, in 06's order) and whose
   `addCollection()` is one transaction, one repository, `DebtsCubit`, `StatementCubit`,
-  `CollectionCubit`, views. Debts imports Sales' `Customer`; Sales never imports Debts. 02 marks a
-  paid-off آجل sale «خالصة». Spec and plan:
+  `CollectionCubit`, views. `StatementCubit` takes `SalesRepository` and reads `getInvoice` for
+  07's statement PDF, so debts imports sales' `Customer` and `Invoice`, `SalesRepository` and the
+  invoice's `pdf_parts.dart`, and reads the app-scoped `SettingsCubit` for 07's caption and PDF
+  header; Sales never imports Debts. 02 marks a paid-off آجل sale «خالصة». Spec and plan:
   `docs/superpowers/specs/2026-10-09-debts-and-collections-design.md` and the matching plan.
 - `url_launcher` is a dependency, for 07's dial; the manifest's `<queries>` declares the `tel`
   scheme. Tests mock its method channel, `plugins.flutter.io/url_launcher`.
+- WhatsApp on 07 and 08: a green «واتساب» control (Font Awesome's logo) sends a PDF with a short
+  Arabic caption straight into the customer's chat through `sendOnWhatsapp`
+  (`core/presentation/utils/whatsapp_sending.dart`) and `MainActivity`'s
+  `com.flutterknights.oil/whatsapp` channel — an `ACTION_SEND application/pdf` intent with a
+  `FileProvider` URI and WhatsApp's `jid` extra, WhatsApp Business first then WhatsApp, falling
+  back to the system share sheet. The caption is always Arabic and never through `pdfText`. 08's
+  footer sends the invoice it previews; 07 asks «الفواتير اللي عليه» or «كشف حساب كامل»
+  (`showStatementSendSheet`) unless nothing is owed, then `buildStatementPdf`
+  (`debts/view/statement/`) reuses the invoice's `pdf_parts.dart`. `whatsappNumber`
+  (`core/utils/whatsapp.dart`) keeps the digits, drops a leading `00` and turns an 11-digit `01…`
+  into `201…` for the `jid`, or null for WhatsApp's own picker; `Invoice.customerPhone` is the
+  customer's current phone. Spec and plan:
+  `docs/superpowers/specs/2026-10-17-whatsapp-design.md` and the matching plan.
 - `lib/features/home/` — the home tab (01): the blue hero with the shop's name and today's date,
   the debts and this month's customers, today's net profit, and «قرب يخلص». Home has no `data/`,
   no `model/` and no tables of its own: `HomeCubit` composes five existing streams,
@@ -227,8 +242,9 @@ the steps).
   currency, read-only («جنيه مصري · ج.م»); the default threshold, whose every step saves; and the
   language row on `LocaleCubit`. One local data source and one repository over the `settings`
   row. `SettingsCubit` is app-scoped like `LocaleCubit`: a lazy singleton started by its
-  registration and provided in `OilApp`, so 09, home's hero and the invoice header read one
-  stream. New product (05) seeds «حد النقص» from `SettingsRepository.get()` while the field is
+  registration and provided in `OilApp`, so 09, home's hero, the invoice header and the WhatsApp
+  messages on 07 and 08 read one stream. New product (05) seeds «حد النقص» from
+  `SettingsRepository.get()` while the field is
   untouched. Settings imports no other feature: `SettingsView(extraCards:)` draws a list of cards
   after the preferences card, which the router's settings branch fills with backup's card, then
   export's. Spec and plan: `docs/superpowers/specs/2026-10-09-settings-design.md` and the
@@ -259,7 +275,8 @@ the steps).
   «الإجمالي». Profits imports sales; only the router and DI import profits. Spec and plan:
   `docs/superpowers/specs/2026-10-17-profits-design.md` and the matching plan.
 - `excel_plus` 2.27.1 (imported `as xl`, only in `xlsx_writer.dart` and tests; `excel` conflicts
-  with `pdf` over `xml`) and `share_plus` 13.3.1 (only in `export_card.dart`) are dependencies.
+  with `pdf` over `xml`) and `share_plus` 13.3.1 (in `export_card.dart` and `whatsapp_sending.dart`)
+  are dependencies.
   share_plus writes the file through `path_provider`, so tests mock
   `plugins.flutter.io/path_provider` and `dev.fluttercommunity.plus/share` (`mockShare` in
   `test/support/export.dart`) and wait for a share with `settleShare`, which alternates real time
@@ -316,22 +333,25 @@ the steps).
   two event channels; no other test builds the scanner. The emulator cannot scan, so demos type the
   barcode.
 - Cairo is vendored at `assets/fonts/` in four weights (400/500/600/700) and declared per weight
-  in `pubspec.yaml`. `google_fonts` is deliberately not a dependency.
+  in `pubspec.yaml`. `google_fonts` is deliberately not a dependency. Font Awesome Free 6.7.2's
+  `fa-brands-400.ttf` is vendored beside it for the one WhatsApp glyph (`AppIcons.whatsapp`), with
+  `FONT_AWESOME_LICENSE.txt` registered like Lucide's.
 
 **Not built yet:** `core/network/` — so `ApiClient` and `ApiConstants` are still names the docs
 use that the code has not defined. The export has no period picker, so a month exports only
 while it is current (export spec D5); «الأرباح» shows any past month, but the file does not.
 Backup runs only while the app is open, makes no scheduled daily copy, and never shows, switches
-or signs out of the Google account (backup spec D2): no frame draws them. Thermal printing stays deferred. Picking which invoice a payment goes to
-(«اختيار فاتورة معينة») and voiding or editing a payment wait for a frame (debts spec D10).
-More than one used-oil product, a cost or a stock for used oil, and selling it by the litre are
-out (used-oil spec Out). A barcode is read only on 05 and 03b: no screen adds one to an existing
-product, 04, the invoice and the export show none, and nothing looks one up online (barcode spec
-Out).
+or signs out of the Google account (backup spec D2): no frame draws them. 08 does not print: the
+shop has no printer. Picking which invoice a payment goes to («اختيار فاتورة معينة») and voiding or
+editing a payment wait for a frame (debts spec D10). More than one used-oil product, a cost or a
+stock for used oil, and selling it by the litre are out (used-oil spec Out). A barcode is read
+only on 05 and 03b: no screen adds one to an existing product, 04, the invoice and the export show
+none, and nothing looks one up online (barcode spec Out). WhatsApp sends from 07 and 08 only:
+nothing from 06, in bulk, on a schedule or without the seller's tap (WhatsApp spec, Revision Out).
 Issue #3 built the kit and the shell, issue #6 the database and Products, issue #12 Sales, issue
 #14 the invoice, issue #16 Debts, issue #18 Home, issue #20 Settings, issue #22 the Excel export,
-issue #24 the Google Drive backup, issue #26 used oil, issue #27 the profits screen and issue #28
-barcodes.
+issue #24 the Google Drive backup, issue #26 used oil, issue #27 the profits screen, issue #28
+barcodes and issue #29 WhatsApp.
 
 No screen restocks, recounts or edits a product, because no frame draws one, so stock only goes
 down and used oil's list price stays as it was saved: the agreed price on 03b follows the

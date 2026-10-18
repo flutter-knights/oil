@@ -49,6 +49,7 @@ flutter:
 
   assets:
     - assets/fonts/LUCIDE_LICENSE.txt
+    - assets/fonts/FONT_AWESOME_LICENSE.txt
 
   fonts:
     - family: Cairo
@@ -64,3 +65,6 @@ flutter:
     - family: Lucide
       fonts:
         - asset: assets/fonts/Lucide.ttf
+    - family: FontAwesomeBrands
+      fonts:
+        - asset: assets/fonts/fa-brands-400.ttf

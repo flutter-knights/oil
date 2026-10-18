@@ -703,8 +703,9 @@ class _GalleryBodyState extends State<_GalleryBody> {
             children: [
               FormFooter(
                 onPrimary: () {},
-                primaryLabel: 'طباعة',
-                primaryIcon: AppIcons.print,
+                primaryLabel: 'واتساب',
+                primaryIcon: AppIcons.whatsapp,
+                primaryTone: AppTone.success,
                 onSecondary: () {},
                 secondaryLabel: 'مشاركة',
                 secondaryIcon: AppIcons.share,

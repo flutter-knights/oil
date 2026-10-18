@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/app/theme/app_icons.dart';
+import 'package:oil/app/theme/app_tone.dart';
+import 'package:oil/app/theme/color_scheme.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/core/widgets/custom_elevated_button.dart';
 import 'package:oil/core/widgets/form_footer.dart';
@@ -127,6 +131,63 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
+  });
+
+  Color primaryFill(WidgetTester tester) => tester
+      .firstWidget<Material>(
+        find.descendant(
+          of: find.widgetWithText(FilledButton, 'واتساب'),
+          matching: find.byType(Material),
+        ),
+      )
+      .color!;
+
+  Future<void> pumpPrimary(WidgetTester tester, {AppTone? tone}) =>
+      tester.pumpWidget(
+        testApp(
+          SizedBox(
+            width: 390,
+            child: FormFooter(
+              onPrimary: () {},
+              primaryLabel: 'واتساب',
+              primaryIcon: AppIcons.whatsapp,
+              primaryTone: tone,
+              onSecondary: () {},
+              secondaryLabel: 'مشاركة',
+            ),
+          ),
+        ),
+      );
+
+  testWidgets(
+    'primaryTone fills the primary green with a white label and icon',
+    (tester) async {
+      await pumpPrimary(tester, tone: AppTone.success);
+
+      final colors = AppTone.success.colors;
+      expect(primaryFill(tester), colors.solid);
+      expect(
+        tester
+            .renderObject<RenderParagraph>(find.text('واتساب'))
+            .text
+            .style!
+            .color,
+        colors.onSolid,
+      );
+      expect(
+        IconTheme.of(tester.element(find.byIcon(AppIcons.whatsapp))).color,
+        colors.onSolid,
+      );
+    },
+  );
+
+  testWidgets('without a tone the primary keeps the theme colour', (
+    tester,
+  ) async {
+    await pumpPrimary(tester);
+
+    expect(primaryFill(tester), lightColorScheme.primary);
+    expect(primaryFill(tester), isNot(AppTone.success.colors.solid));
   });
 
   testWidgets('undecorated drops the bar', (tester) async {

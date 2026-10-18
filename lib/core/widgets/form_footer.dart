@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_spacing.dart';
+import '../../app/theme/app_tone.dart';
 import '../../app/theme/color_scheme.dart';
 import 'custom_elevated_button.dart';
 
@@ -14,6 +15,7 @@ class FormFooter extends StatelessWidget {
   final Widget? leading;
   final Widget? caption;
   final bool isLoading;
+  final AppTone? primaryTone;
   final bool decorated;
 
   const FormFooter({
@@ -27,6 +29,7 @@ class FormFooter extends StatelessWidget {
     this.leading,
     this.caption,
     this.isLoading = false,
+    this.primaryTone,
     this.decorated = true,
   });
 
@@ -38,6 +41,7 @@ class FormFooter extends StatelessWidget {
       onPressed: onPrimary,
       icon: primaryIcon,
       size: ButtonSize.xl,
+      tone: primaryTone,
       isLoading: isLoading,
       width: leading == null ? double.infinity : null,
       child: Text(primaryLabel),

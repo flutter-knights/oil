@@ -417,8 +417,6 @@
   },
   "invoicePreview": "معاينة PDF · A5",
   "@invoicePreview": { "description": "Subtitle of the invoice screen: what the preview shows" },
-  "invoicePrint": "طباعة",
-  "@invoicePrint": { "description": "Prints the invoice" },
   "invoiceShare": "مشاركة",
   "@invoiceShare": { "description": "Shares the invoice PDF" },
   "invoiceNumber": "فاتورة رقم",
@@ -458,6 +456,40 @@
   "@statementTitle": { "description": "Title of the customer statement until the customer's name loads" },
   "callCustomer": "اتصال",
   "@callCustomer": { "description": "Tooltip of the statement's button that dials the customer" },
+  "whatsapp": "واتساب",
+  "@whatsapp": { "description": "The WhatsApp button: the tooltip of 07's app-bar button and the label of 08's footer button" },
+  "whatsappStatement": "أهلًا يا {name}، ده كشف حسابك عند {shop}. المتبقي عليك {amount} ج.م",
+  "@whatsappStatement": {
+    "description": "Caption of the statement PDF sent on WhatsApp, always Arabic: a greeting with the customer's name, the shop, what they owe now",
+    "placeholders": { "name": { "type": "String", "example": "أحمد سعيد" }, "shop": { "type": "String", "example": "محل الجنزوري للزيوت" }, "amount": { "type": "String", "example": "1,300" } }
+  },
+  "whatsappStatementSettled": "أهلًا يا {name}، ده كشف حسابك عند {shop}. حسابك خالص",
+  "@whatsappStatementSettled": {
+    "description": "Caption of the statement PDF sent on WhatsApp when nothing is owed, always Arabic",
+    "placeholders": { "name": { "type": "String", "example": "أحمد سعيد" }, "shop": { "type": "String", "example": "محل الجنزوري للزيوت" } }
+  },
+  "whatsappInvoice": "أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م",
+  "@whatsappInvoice": {
+    "description": "Caption of a cash invoice's PDF sent on WhatsApp, always Arabic: a greeting, the number, the shop, the total",
+    "placeholders": { "name": { "type": "String", "example": "أحمد سعيد" }, "number": { "type": "int" }, "shop": { "type": "String", "example": "محل الجنزوري للزيوت" }, "total": { "type": "String", "example": "1,300" } }
+  },
+  "whatsappDebtInvoice": "أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م، والباقي عليك {remaining} ج.م",
+  "@whatsappDebtInvoice": {
+    "description": "Caption of a آجل invoice's PDF sent on WhatsApp, always Arabic: as for cash, plus what remains",
+    "placeholders": { "name": { "type": "String", "example": "أحمد سعيد" }, "number": { "type": "int" }, "shop": { "type": "String", "example": "محل الجنزوري للزيوت" }, "total": { "type": "String", "example": "1,300" }, "remaining": { "type": "String", "example": "1,300" } }
+  },
+  "statementTotalInvoices": "إجمالي الفواتير",
+  "@statementTotalInvoices": { "description": "The statement PDF's closing total of every invoice (always Arabic)" },
+  "statementTotalPaid": "إجمالي المدفوع",
+  "@statementTotalPaid": { "description": "The statement PDF's closing total of everything paid (always Arabic)" },
+  "statementTotalRemaining": "إجمالي المتبقي",
+  "@statementTotalRemaining": { "description": "The statement PDF's closing total of everything left to pay (always Arabic)" },
+  "whatsappSendTitle": "تبعت إيه على واتساب؟",
+  "@whatsappSendTitle": { "description": "Title of 07's sheet that asks what to send on WhatsApp" },
+  "whatsappSendOpen": "الفواتير اللي عليه",
+  "@whatsappSendOpen": { "description": "07's WhatsApp sheet: a PDF of the invoices still owed, with their lines, what was paid and what remains" },
+  "whatsappSendFull": "كشف حساب كامل",
+  "@whatsappSendFull": { "description": "07's WhatsApp sheet: a PDF of every invoice, paid-off ones too, and every payment" },
   "statementOwes": "المتبقي عليه",
   "@statementOwes": { "description": "Statement summary: what the customer still owes" },
   "openInvoiceCount": "{count, plural, =0{مفيش فواتير مفتوحة} =1{فاتورة واحدة مفتوحة} =2{فاتورتين مفتوحتين} few{{count} فواتير مفتوحة} many{{count} فاتورة مفتوحة} other{{count} فاتورة مفتوحة}}",

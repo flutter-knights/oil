@@ -718,6 +718,48 @@ void main() {
     );
   });
 
+  test('an invoice reads its customer’s phone, and null without one', () async {
+    final mobil = await addProduct();
+    final withPhone = await source.add(
+      debt([sampleLine(product: mobil)], phone: '01012345678'),
+    );
+    final without = await source.add(debt([sampleLine(product: mobil)]));
+
+    expect((await source.getInvoice(withPhone)).customerPhone, '01012345678');
+    expect((await source.getInvoice(without)).customerPhone, isNull);
+  });
+
+  test(
+    'a cash sale to a returning customer carries their saved phone, and old invoices read a new one',
+    () async {
+      final mobil = await addProduct();
+      final first = await source.add(
+        debt([sampleLine(product: mobil)], phone: '01012345678'),
+      );
+      final customer = await db.select(db.customers).getSingle();
+      final cashSale = await source.add(
+        cash(
+          [sampleLine(product: mobil, qty: 1)],
+          customerId: customer.id,
+          phone: '01299999999',
+        ),
+      );
+
+      expect((await source.getInvoice(cashSale)).customerPhone, '01012345678');
+
+      await source.add(
+        debt(
+          [sampleLine(product: mobil, qty: 1)],
+          customerId: customer.id,
+          phone: '01198765432',
+        ),
+      );
+
+      expect((await source.getInvoice(first)).customerPhone, '01198765432');
+      expect((await source.getInvoice(cashSale)).customerPhone, '01198765432');
+    },
+  );
+
   test('an unknown invoice id throws', () async {
     final mobil = await addProduct();
     final id = await source.add(cash([sampleLine(product: mobil)]));

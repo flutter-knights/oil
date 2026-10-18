@@ -9,6 +9,6 @@ void initDebts() {
   sl.registerLazySingleton(() => DebtsLocalDataSource(db: sl()));
   sl.registerLazySingleton(() => DebtsRepository(local: sl()));
   sl.registerFactory(() => DebtsCubit(repository: sl()));
-  sl.registerFactory(() => StatementCubit(repository: sl()));
+  sl.registerFactory(() => StatementCubit(repository: sl(), sales: sl()));
   sl.registerFactory(() => CollectionCubit(repository: sl()));
 }

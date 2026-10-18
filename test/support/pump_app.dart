@@ -17,6 +17,9 @@ Future<void> loadAppFonts() async {
   await (FontLoader(
     'Lucide',
   )..addFont(rootBundle.load(AssetsDir.fontsDir('Lucide'.ttf)))).load();
+  await (FontLoader(
+    'FontAwesomeBrands',
+  )..addFont(rootBundle.load(AssetsDir.fontsDir('fa-brands-400'.ttf)))).load();
 }
 
 TransitionBuilder _textScaled(double textScale) =>
@@ -102,4 +105,13 @@ Future<void> expectMeetsGuidelines(
 Future<void> settleSnackBar(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 3));
   await tester.pumpAndSettle();
+}
+
+Future<void> drainAsync(WidgetTester tester) async {
+  for (var round = 0; round < 40; round++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 5)),
+    );
+    await tester.pump();
+  }
 }

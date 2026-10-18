@@ -14,7 +14,6 @@ const _codepoints = [
   (AppIcons.warning, 0xe193),
   (AppIcons.restore, 0xe148),
   (AppIcons.share, 0xe156),
-  (AppIcons.print, 0xe141),
   (AppIcons.phone, 0xe133),
   (AppIcons.back, 0xe06e),
   (AppIcons.forward, 0xe06f),
@@ -55,6 +54,13 @@ void main() {
       expect(icon.fontFamily, 'Lucide');
       expect(icon.fontPackage, isNull);
     }
+  });
+
+  test('the WhatsApp icon is Font Awesome’s brand glyph, not a Lucide one', () {
+    expect(AppIcons.whatsapp.codePoint, 0xf232);
+    expect(AppIcons.whatsapp.fontFamily, 'FontAwesomeBrands');
+    expect(AppIcons.whatsapp.fontPackage, isNull);
+    expect(AppIcons.whatsapp.matchTextDirection, isFalse);
   });
 
   for (final (name, icon) in [

@@ -610,9 +610,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invoicePreview => 'PDF preview · A5';
 
   @override
-  String get invoicePrint => 'Print';
-
-  @override
   String get invoiceShare => 'Share';
 
   @override
@@ -667,6 +664,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get callCustomer => 'Call';
+
+  @override
+  String get whatsapp => 'WhatsApp';
+
+  @override
+  String whatsappStatement(String name, String shop, String amount) {
+    return 'Hello $name, here is your statement at $shop. You owe $amount EGP';
+  }
+
+  @override
+  String whatsappStatementSettled(String name, String shop) {
+    return 'Hello $name, here is your statement at $shop. Your account is settled';
+  }
+
+  @override
+  String whatsappInvoice(String name, int number, String shop, String total) {
+    return 'Hello $name, here is your invoice $number from $shop. Total $total EGP';
+  }
+
+  @override
+  String whatsappDebtInvoice(
+    String name,
+    int number,
+    String shop,
+    String total,
+    String remaining,
+  ) {
+    return 'Hello $name, here is your invoice $number from $shop. Total $total EGP, and you still owe $remaining EGP';
+  }
+
+  @override
+  String get statementTotalInvoices => 'Invoices total';
+
+  @override
+  String get statementTotalPaid => 'Total paid';
+
+  @override
+  String get statementTotalRemaining => 'Total left to pay';
+
+  @override
+  String get whatsappSendTitle => 'What to send on WhatsApp?';
+
+  @override
+  String get whatsappSendOpen => 'Invoices still owed';
+
+  @override
+  String get whatsappSendFull => 'Full statement';
 
   @override
   String get statementOwes => 'Owes';

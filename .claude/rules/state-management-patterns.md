@@ -146,7 +146,10 @@ until the View says it is done. `ExportCubit.export` emits `inProgress`, then `r
 loaded data or `failed`; `isBusy` is `inProgress` or `ready`, so a second `export` returns at once
 and the card's five buttons stay disabled. The card's `BlocListener` builds the file from
 `ready`'s data, shares it, and then calls `done()`, which returns to `idle` whether the share
-returned or threw. A double tap shares once.
+returned or threw. A double tap shares once. `StatementCubit.send(full:)` has the same shape for
+07's WhatsApp PDF: `StatementLoaded.send` (`inProgress`/`ready`/`failed`), `isSending` true for
+`inProgress` and `ready`, the view's `BlocListener` builds and sends the PDF on `ready` then calls
+`done()`, and a statement emission mid-send keeps the held `send`, `full` and `invoices` fields.
 
 `Failure.localized(AppLocalizations)` lives in `core/presentation/utils/enum_localization.dart`.
 
@@ -235,7 +238,8 @@ another day's expenses. The re-emitted state keeps the last profit until both de
 under the new date.
 
 `SettingsCubit` watches the one settings row the same way, and is app-scoped: its registration
-starts it, so 09, home's hero and the invoice share one stream. `SettingsLoaded` carries a write
+starts it, so 09, home's hero, the invoice, the WhatsApp captions on 07 and 08 and the statement
+PDF's header share one stream. `SettingsLoaded` carries a write
 status for the threshold stepper, as `ProductsLoaded` does: a step emits `inProgress`, then
 `idle` or `failed` with the failure, and a stream emission keeps the held status. The stream
 redraws the stepper's value; nothing is optimistic.

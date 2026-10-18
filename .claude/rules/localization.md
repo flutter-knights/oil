@@ -113,11 +113,13 @@ numbering system, so no transliteration is needed. `AppFormat` pins an explicit
 - Counts use ICU plurals with all six Arabic categories (`=0`, `one`, `two`, `few`, `many`,
   `other`): "فاتورتين", "3 فواتير", "11 فاتورة".
 
-## The invoice PDF
+## The invoice and statement PDFs
 
 The invoice is always Arabic: the screen hands `buildInvoicePdf` the result of
 `lookupAppLocalizations(const Locale('ar'))`, whatever the app's language. Its dates are
-`AppFormat.numericDate` («25/09/2026»).
+`AppFormat.numericDate` («25/09/2026»). The statement PDF (`buildStatementPdf`, built on the same
+`pdf_parts.dart`) is always Arabic the same way and follows every rule below; its later pages'
+header is the title, a «·» and the customer's name as separate pieces, under the mixed-text rule.
 
 `pdf` shapes Arabic into presentation forms and draws Cairo's glyph for each, and Cairo lacks
 some: the isolated «ي» (U+FEF1), the shadda-with-vowel ligatures (U+FC5E–FC63) and the
@@ -132,7 +134,7 @@ isolate into «ى». `pdf` draws an isolated «ى» with Cairo's dotted «ي» g
 - With the isolation marks gone, `pdf`'s bidi can reorder mixed Latin and Arabic. Lay a mixed
   label («Mobil Super 5W-30 — 4 لتر») and an amount with «ج.م» out as separate `pw.Text` pieces
   in a right-to-left `pw.Row`. The header's contact line does so too: the stored phone, a «·»
-  padded like `_lineRow`'s «—», and the stored address are separate pieces, and the phone, which
+  padded like `pdfLineRow`'s «—», and the stored address are separate pieces, and the phone, which
   has no Arabic letter, comes first, at the right. Only the address is a `pw.Flexible`: `pdf`'s
   `Flex` splits the free width evenly between flexible children, so a flexible phone would cut
   the address to half the line. A long address wraps under itself. The name above the line is
@@ -166,3 +168,18 @@ for the snapshots («المخزون_25-09-2026.xlsx»; a file name cannot hold �
   text from `AppFormat.time`. Money is a number in pounds, `#,##0`, or `#,##0.00` when it has
   piasters.
 - Every sheet is right to left (`isRTL`).
+
+## The WhatsApp messages
+
+07's and 08's WhatsApp messages are the caption under the PDF, customer-facing, so they are always
+Arabic too: the send handler takes `lookupAppLocalizations(const Locale('ar'))` whatever the app's
+language, and `StatementText.whatsappMessage` and `InvoiceText.whatsappMessage` build the text.
+
+- They never pass through `pdfText`. WhatsApp draws with the phone's own fonts, so nothing is
+  missing, and `pdfText` would spell «الجنزوري» «الجنزورى».
+- Both names, the customer's and the shop's, keep `AppFormat.isolate`'s U+2068/2069, as the
+  spreadsheets do. Every caption opens with «أهلًا», so bidi settles on right to left before it
+  reaches an isolate, and no name needs to go bare. Money is `AppFormat.money` followed by «ج.م».
+- Each caption is one key, one sentence. A statement at a zero balance has its own key
+  (`whatsappStatementSettled`), and a cash and a آجل invoice are two keys. The `placeholders`
+  order is the generated method's parameter order, so it matches the helper's call.

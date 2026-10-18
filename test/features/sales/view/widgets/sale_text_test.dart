@@ -196,4 +196,48 @@ void main() {
       );
     });
   });
+
+  group('InvoiceText', () {
+    const name = '\u2068أحمد سعيد\u2069';
+    const shop = '\u2068زيوت التحرير\u2069';
+    const head =
+        'أهلًا يا $name، دي فاتورتك رقم 1065 من $shop. الإجمالي 3,090 ج.م';
+
+    test(
+      'a cash invoice greets the customer with the number, shop and total',
+      () {
+        expect(
+          sampleInvoice(
+            customerName: 'أحمد سعيد',
+            isDebt: false,
+            plate: null,
+            paid: Money.zero,
+          ).whatsappMessage(ar, 'زيوت التحرير'),
+          head,
+        );
+      },
+    );
+
+    test('a part-paid آجل invoice adds what remains', () {
+      expect(
+        sampleInvoice(
+          customerName: 'أحمد سعيد',
+        ).whatsappMessage(ar, 'زيوت التحرير'),
+        '$head، والباقي عليك 2,090 ج.م',
+      );
+    });
+
+    test(
+      'a fully paid آجل invoice still shows what remains and never «المدفوع»',
+      () {
+        final message = sampleInvoice(
+          customerName: 'أحمد سعيد',
+          paid: const Money.pounds(3090),
+        ).whatsappMessage(ar, 'زيوت التحرير');
+
+        expect(message, '$head، والباقي عليك 0 ج.م');
+        expect(message.contains('المدفوع'), isFalse);
+      },
+    );
+  });
 }

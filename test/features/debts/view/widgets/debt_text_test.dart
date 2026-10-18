@@ -84,6 +84,39 @@ void main() {
         );
       },
     );
+
+    test('the WhatsApp caption greets, names the shop and says what is owed', () {
+      String owing(String amount) =>
+          'أهلًا يا \u2068أحمد سعيد\u2069، ده كشف حسابك عند \u2068زيوت التحرير\u2069. '
+          'المتبقي عليك $amount ج.م';
+
+      expect(
+        sampleStatement().whatsappMessage(ar, 'زيوت التحرير'),
+        owing('1,300'),
+      );
+      expect(
+        sampleStatement(
+          open: [
+            sampleDebtInvoice(total: const Money(130050), paid: Money.zero),
+          ],
+        ).whatsappMessage(ar, 'زيوت التحرير'),
+        owing('1,300.50'),
+      );
+    });
+
+    test(
+      'the WhatsApp caption at a zero balance says the account is settled',
+      () {
+        expect(
+          sampleStatement(
+            open: const [],
+            paidOff: [sampleDebtInvoice()],
+            payments: const [],
+          ).whatsappMessage(ar, 'زيوت التحرير'),
+          'أهلًا يا \u2068أحمد سعيد\u2069، ده كشف حسابك عند \u2068زيوت التحرير\u2069. حسابك خالص',
+        );
+      },
+    );
   });
 
   group('DebtInvoiceText', () {

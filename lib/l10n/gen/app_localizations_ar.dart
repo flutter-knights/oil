@@ -632,9 +632,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get invoicePreview => 'معاينة PDF · A5';
 
   @override
-  String get invoicePrint => 'طباعة';
-
-  @override
   String get invoiceShare => 'مشاركة';
 
   @override
@@ -689,6 +686,53 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get callCustomer => 'اتصال';
+
+  @override
+  String get whatsapp => 'واتساب';
+
+  @override
+  String whatsappStatement(String name, String shop, String amount) {
+    return 'أهلًا يا $name، ده كشف حسابك عند $shop. المتبقي عليك $amount ج.م';
+  }
+
+  @override
+  String whatsappStatementSettled(String name, String shop) {
+    return 'أهلًا يا $name، ده كشف حسابك عند $shop. حسابك خالص';
+  }
+
+  @override
+  String whatsappInvoice(String name, int number, String shop, String total) {
+    return 'أهلًا يا $name، دي فاتورتك رقم $number من $shop. الإجمالي $total ج.م';
+  }
+
+  @override
+  String whatsappDebtInvoice(
+    String name,
+    int number,
+    String shop,
+    String total,
+    String remaining,
+  ) {
+    return 'أهلًا يا $name، دي فاتورتك رقم $number من $shop. الإجمالي $total ج.م، والباقي عليك $remaining ج.م';
+  }
+
+  @override
+  String get statementTotalInvoices => 'إجمالي الفواتير';
+
+  @override
+  String get statementTotalPaid => 'إجمالي المدفوع';
+
+  @override
+  String get statementTotalRemaining => 'إجمالي المتبقي';
+
+  @override
+  String get whatsappSendTitle => 'تبعت إيه على واتساب؟';
+
+  @override
+  String get whatsappSendOpen => 'الفواتير اللي عليه';
+
+  @override
+  String get whatsappSendFull => 'كشف حساب كامل';
 
   @override
   String get statementOwes => 'المتبقي عليه';

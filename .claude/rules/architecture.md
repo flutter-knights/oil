@@ -61,18 +61,22 @@ ever imports something above it.
 ## Imports across features
 
 A feature may import another feature's `model/`, its repository and its view text helpers
-(`view/widgets/<name>_text.dart`), never its screens, sheets or ViewModels, and only one way:
-home → debts → sales → products → settings, export → debts, sales and products, and profits →
-sales; home also reads backup's app-scoped `BackupCubit`, as it reads `SettingsCubit`. Products
-never imports sales, sales never imports debts, nothing imports home, export or profits, and
-settings and backup import no other feature.
+(`view/widgets/<name>_text.dart`), never its screens, sheets or ViewModels — the one exception is
+debts importing the invoice's `view/invoice/pdf_parts.dart` for the statement PDF (WhatsApp D18).
+Imports go one way: home → debts → sales → products → settings, export → debts, sales and
+products, and profits → sales; home also reads backup's app-scoped `BackupCubit`, as it reads
+`SettingsCubit`. Products never imports sales, sales never imports debts, nothing imports home,
+export or profits, and settings and backup import no other feature.
 `NewSaleCubit` takes `ProductsRepository` and reads `getAll()`; the sales views use `Product`,
 `SaleMode` and `ProductText` (`sizedTitle`, `countsBottles`, `stockLine`), so no product wording
-is copied into sales. Debts imports only sales' `Customer`: a statement's customer is the one a
-sale saved. Home imports all three and nothing imports home: `HomeCubit` takes
+is copied into sales. Debts imports sales' `Customer` and `Invoice`, and `StatementCubit` takes
+`SalesRepository` and reads `getInvoice` for 07's statement PDF; `statement_pdf.dart` imports the
+invoice's `pdf_parts.dart` (the view-code exception above). Home imports all three and nothing
+imports home: `HomeCubit` takes
 `ProductsRepository`, `DebtsRepository` and `SalesRepository`, and its «قرب يخلص» card draws
 `ProductText`'s `sizedTitle` and `stockLine`. A ViewModel may take several features'
-repositories, as `NewSaleCubit` takes two and `HomeCubit` and `ExportCubit` three. Wording a
+repositories, as `NewSaleCubit` and `StatementCubit` take two and `HomeCubit` and `ExportCubit`
+three. Wording a
 second feature needs goes into the owner's text helper. The layer rules still hold across the
 line: a sales view never imports `ProductsRepository`. Products and sales both open the barcode
 scanner from core (`core/presentation/utils/barcode_scanning.dart`), so it adds no edge between
@@ -90,7 +94,8 @@ imports nothing from profits.
 
 Settings is the leaf the others read. Products imports `SettingsRepository` (`NewProductCubit`
 reads `get()` once); sales imports its model (in `invoice_pdf.dart`) and the app-scoped
-`SettingsCubit` (in `InvoiceView`); home imports only `SettingsCubit` and `SettingsState`. Any
+`SettingsCubit` (in `InvoiceView`); debts imports `SettingsCubit` (07's caption and PDF header)
+and `ShopSettings` (`statement_pdf.dart`); home imports only `SettingsCubit` and `SettingsState`. Any
 view may read an app-scoped Cubit from context, the one exception to "never its ViewModels".
 Settings names no feature that reads it: `SettingsView` takes `extraCards`, drawn in order after
 the preferences card, and the router's settings branch passes `[const BackupCard(),

@@ -7,10 +7,13 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/app/routes/app_routes.dart';
+import 'package:oil/app/theme/app_icons.dart';
+import 'package:oil/app/theme/app_tone.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/core/widgets/custom_icon_button.dart';
 import 'package:oil/features/debts/data/debts_repository.dart';
 import 'package:oil/features/debts/model/allocation.dart';
 import 'package:oil/features/debts/model/statement.dart';
@@ -19,29 +22,51 @@ import 'package:oil/features/debts/view/widgets/deferred_invoice_card.dart';
 import 'package:oil/features/debts/view_model/collection_cubit.dart';
 import 'package:oil/features/debts/view_model/statement_cubit.dart';
 import 'package:oil/features/debts/view_model/statement_state.dart';
+import 'package:oil/features/sales/data/sales_repository.dart';
+import 'package:oil/features/sales/model/invoice.dart';
+import 'package:oil/features/settings/view_model/settings_cubit.dart';
+import 'package:oil/features/settings/view_model/settings_state.dart';
 
 import '../../../support/debts.dart';
+import '../../../support/export.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/sales.dart';
+import '../../../support/settings.dart';
+import '../../../support/whatsapp.dart';
 
 class _FakeStatementCubit extends Cubit<StatementState>
     implements StatementCubit {
   _FakeStatementCubit(super.initialState);
 
   final watches = <int>[];
+  final sends = <bool>[];
+  var doneCalls = 0;
 
   @override
   DebtsRepository get repository => throw UnimplementedError();
+
+  @override
+  SalesRepository get sales => throw UnimplementedError();
 
   @override
   DateTime Function() get now => throw UnimplementedError();
 
   @override
   void watch(int customerId) => watches.add(customerId);
+
+  @override
+  Future<void> send({required bool full}) async => sends.add(full);
+
+  @override
+  void done() => doneCalls++;
+
+  void push(StatementState state) => emit(state);
 }
 
 const _launcher = MethodChannel('plugins.flutter.io/url_launcher');
 const _genericError = 'حصلت مشكلة، حاول تاني';
+const _whatsapp = 'واتساب';
+final _oct18 = DateTime(2026, 10, 18);
 
 final _paidOff = sampleDebtInvoice(
   paid: const Money.pounds(500),
@@ -79,13 +104,46 @@ StatementLoaded _loaded([Statement? statement]) => StatementLoaded(
   today: sampleToday,
 );
 
+StatementLoaded _ready({
+  required bool full,
+  Statement? statement,
+  List<Invoice> invoices = const [],
+}) => StatementLoaded(
+  statement: statement ?? sampleStatement(),
+  today: _oct18,
+  send: StatementSend.ready,
+  full: full,
+  invoices: invoices,
+);
+
+String _owing(String shop, String amount) =>
+    'أهلًا يا \u2068أحمد سعيد\u2069، ده كشف حسابك عند \u2068$shop\u2069. المتبقي عليك $amount ج.م';
+
+String _settled(String shop) =>
+    'أهلًا يا \u2068أحمد سعيد\u2069، ده كشف حسابك عند \u2068$shop\u2069. حسابك خالص';
+
 Finder _appBarTexts() =>
     find.descendant(of: find.byType(AppBar), matching: find.byType(Text));
+
+List<String> _actions(WidgetTester tester) => [
+  for (final button in tester.widgetList<CustomIconButton>(
+    find.descendant(
+      of: find.byType(AppBar),
+      matching: find.byType(CustomIconButton),
+    ),
+  ))
+    button.tooltip,
+];
+
+CustomIconButton _whatsappButton(WidgetTester tester) => tester
+    .widgetList<CustomIconButton>(find.byType(CustomIconButton))
+    .firstWhere((button) => button.tooltip == _whatsapp);
 
 void main() {
   late MockDebtsRepository repository;
   late List<MethodCall> launches;
   late bool dialerAnswers;
+  late FakeSettingsCubit settings;
 
   setUpAll(() async {
     await loadAppFonts();
@@ -98,6 +156,8 @@ void main() {
     sl.registerFactory(() => CollectionCubit(repository: repository));
     launches = [];
     dialerAnswers = true;
+    settings = FakeSettingsCubit(SettingsLoaded(settings: sampleSettings()));
+    addTearDown(settings.close);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_launcher, (call) async {
           launches.add(call);
@@ -122,8 +182,11 @@ void main() {
     final cubit = cubitWith(state);
     await tester.pumpWidget(
       testApp(
-        BlocProvider<StatementCubit>.value(
-          value: cubit,
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<SettingsCubit>.value(value: settings),
+            BlocProvider<StatementCubit>.value(value: cubit),
+          ],
           child: const StatementView(id: 12),
         ),
         framed: false,
@@ -134,7 +197,27 @@ void main() {
     return cubit;
   }
 
-  testWidgets('loading shows «كشف حساب» over a spinner, with no dial', (
+  Future<_FakeStatementCubit> sendReady(
+    WidgetTester tester,
+    StatementLoaded ready,
+    List<MethodCall> channel, {
+    Locale locale = AppLocales.arabic,
+  }) async {
+    final cubit = await pump(
+      tester,
+      StatementLoaded(statement: ready.statement, today: ready.today),
+      locale: locale,
+    );
+    cubit.push(ready);
+    await settleShare(tester, channel);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump();
+    return cubit;
+  }
+
+  testWidgets('loading shows «كشف حساب» over a spinner, with no actions', (
     tester,
   ) async {
     await pump(tester, const StatementLoading());
@@ -142,22 +225,28 @@ void main() {
     expect(find.text('كشف حساب'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.byTooltip('اتصال'), findsNothing);
+    expect(find.byTooltip(_whatsapp), findsNothing);
   });
 
-  testWidgets('an error shows the localized message and watches again', (
-    tester,
-  ) async {
-    final cubit = await pump(
-      tester,
-      const StatementError(failure: DatabaseFailure('x')),
-    );
+  testWidgets(
+    'an error shows the localized message, watches again and no actions',
+    (tester) async {
+      final cubit = await pump(
+        tester,
+        const StatementError(failure: DatabaseFailure('x')),
+      );
 
-    expect(find.text('كشف حساب'), findsOneWidget);
-    expect(find.text('حصلت مشكلة في بيانات المحل، حاول تاني'), findsOneWidget);
+      expect(find.text('كشف حساب'), findsOneWidget);
+      expect(
+        find.text('حصلت مشكلة في بيانات المحل، حاول تاني'),
+        findsOneWidget,
+      );
+      expect(find.byTooltip(_whatsapp), findsNothing);
 
-    await tester.tap(find.text('حاول تاني'));
-    expect(cubit.watches, [12]);
-  });
+      await tester.tap(find.text('حاول تاني'));
+      expect(cubit.watches, [12]);
+    },
+  );
 
   testWidgets(
     '07: the balance, two open invoices with the rule, and the history',
@@ -210,7 +299,7 @@ void main() {
   );
 
   testWidgets(
-    'nothing left keeps the screen and hides the button, the rule and the open invoices',
+    'nothing left keeps the screen, hides «تسجيل دفعة» but still offers «واتساب»',
     (tester) async {
       await pump(
         tester,
@@ -238,11 +327,12 @@ void main() {
       expect(find.text('الفواتير المفتوحة'), findsNothing);
       expect(find.byType(DeferredInvoiceCard), findsNothing);
       expect(find.text('خالصة'), findsNWidgets(2));
+      expect(_actions(tester), ['اتصال', _whatsapp]);
     },
   );
 
   testWidgets(
-    'a customer without a phone has no subtitle and no dial, and no payment line',
+    'a customer without a phone has no dial but still offers «واتساب»',
     (tester) async {
       await pump(
         tester,
@@ -258,6 +348,7 @@ void main() {
       expect(find.text('محمد فتحي'), findsOneWidget);
       expect(_appBarTexts(), findsOneWidget);
       expect(find.byTooltip('اتصال'), findsNothing);
+      expect(_actions(tester), [_whatsapp]);
       expect(find.textContaining('آخر دفعة'), findsNothing);
       expect(find.text('سجل الدفعات'), findsNothing);
     },
@@ -319,6 +410,308 @@ void main() {
 
     expect(find.text(_genericError), findsOneWidget);
     await settleSnackBar(tester);
+  });
+
+  testWidgets('«واتساب» is the filled success button after «اتصال»', (
+    tester,
+  ) async {
+    await pump(tester, _loaded());
+
+    expect(_actions(tester), ['اتصال', _whatsapp]);
+    final button = _whatsappButton(tester);
+    expect(button.style, CustomIconButtonStyle.filled);
+    expect(button.tone, AppTone.success);
+  });
+
+  testWidgets('a dashed phone keeps the dial and still offers «واتساب»', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      _loaded(
+        sampleStatement(
+          customer: sampleCustomer(id: 12, name: 'أحمد سعيد', phone: '-'),
+        ),
+      ),
+    );
+
+    expect(_actions(tester), ['اتصال', _whatsapp]);
+  });
+
+  testWidgets('while sending «واتساب» is disabled', (tester) async {
+    await pump(tester, _loaded().copyWith(send: StatementSend.inProgress));
+
+    expect(_whatsappButton(tester).onTap, isNull);
+  });
+
+  for (final (label, full) in [
+    ('الفواتير اللي عليه', false),
+    ('كشف حساب كامل', true),
+  ]) {
+    testWidgets('owing, «$label» starts send(full: $full)', (tester) async {
+      final cubit = await pump(tester, _loaded());
+
+      await tester.tap(find.byTooltip(_whatsapp));
+      await tester.pumpAndSettle();
+      expect(find.text('تبعت إيه على واتساب؟'), findsOneWidget);
+
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+
+      expect(cubit.sends, [full]);
+    });
+  }
+
+  testWidgets('owing, dismissing the sheet sends nothing', (tester) async {
+    final cubit = await pump(tester, _loaded());
+
+    await tester.tap(find.byTooltip(_whatsapp));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(400, 10));
+    await tester.pumpAndSettle();
+
+    expect(cubit.sends, isEmpty);
+  });
+
+  testWidgets(
+    'at a zero balance a tap sends the full statement with no sheet',
+    (tester) async {
+      final cubit = await pump(
+        tester,
+        _loaded(
+          sampleStatement(
+            open: const [],
+            paidOff: [_paidOff],
+            payments: const [],
+          ),
+        ),
+      );
+
+      await tester.tap(find.byTooltip(_whatsapp));
+      await tester.pumpAndSettle();
+
+      expect(find.text('تبعت إيه على واتساب؟'), findsNothing);
+      expect(cubit.sends, [true]);
+    },
+  );
+
+  testWidgets(
+    'a ready open statement sends the open PDF on WhatsApp and marks done',
+    (tester) async {
+      final sends = mockWhatsapp();
+      mockShare();
+      final cubit = await sendReady(
+        tester,
+        _ready(full: false, invoices: [sampleInvoice()]),
+        sends,
+      );
+
+      expect(sends, hasLength(1));
+      final args = sends.single.arguments as Map;
+      expect(
+        args['path'],
+        endsWith('/whatsapp/الفواتير المفتوحة 18-10-2026.pdf'),
+      );
+      expect(args['phone'], '201012345678');
+      expect(args['text'], _owing('زيوت التحرير', '1,300'));
+      expect(cubit.doneCalls, 1);
+    },
+  );
+
+  testWidgets('a ready full statement names the file «كشف حساب»', (
+    tester,
+  ) async {
+    final sends = mockWhatsapp();
+    mockShare();
+    await sendReady(
+      tester,
+      _ready(full: true, invoices: [sampleInvoice()]),
+      sends,
+    );
+
+    expect(
+      (sends.single.arguments as Map)['path'],
+      endsWith('/whatsapp/كشف حساب 18-10-2026.pdf'),
+    );
+  });
+
+  testWidgets('a ready statement at a zero balance sends the settled caption', (
+    tester,
+  ) async {
+    final sends = mockWhatsapp();
+    mockShare();
+    await sendReady(
+      tester,
+      _ready(
+        full: true,
+        statement: sampleStatement(
+          open: const [],
+          paidOff: [_paidOff],
+          payments: const [],
+        ),
+        invoices: [sampleInvoice()],
+      ),
+      sends,
+    );
+
+    expect((sends.single.arguments as Map)['text'], _settled('زيوت التحرير'));
+  });
+
+  testWidgets('a ready statement with no usable phone sends no jid', (
+    tester,
+  ) async {
+    final sends = mockWhatsapp();
+    mockShare();
+    await sendReady(
+      tester,
+      _ready(
+        full: false,
+        statement: sampleStatement(customer: sampleCustomer(id: 14)),
+        invoices: [sampleInvoice()],
+      ),
+      sends,
+    );
+
+    expect((sends.single.arguments as Map)['phone'], isNull);
+  });
+
+  testWidgets('a ready statement normalizes a «+20 …» phone to 201…', (
+    tester,
+  ) async {
+    final sends = mockWhatsapp();
+    mockShare();
+    await sendReady(
+      tester,
+      _ready(
+        full: false,
+        statement: sampleStatement(
+          customer: sampleCustomer(
+            id: 12,
+            name: 'أحمد سعيد',
+            phone: '+20 101 234 5678',
+          ),
+        ),
+        invoices: [sampleInvoice()],
+      ),
+      sends,
+    );
+
+    expect((sends.single.arguments as Map)['phone'], '201012345678');
+  });
+
+  testWidgets('in English the sheet is English and starts send(full: false)', (
+    tester,
+  ) async {
+    final cubit = await pump(tester, _loaded(), locale: AppLocales.english);
+
+    await tester.tap(find.byTooltip('WhatsApp'));
+    await tester.pumpAndSettle();
+    expect(find.text('What to send on WhatsApp?'), findsOneWidget);
+    expect(find.text('Invoices still owed'), findsOneWidget);
+    expect(find.text('Full statement'), findsOneWidget);
+
+    await tester.tap(find.text('Invoices still owed'));
+    await tester.pumpAndSettle();
+
+    expect(cubit.sends, [false]);
+  });
+
+  testWidgets(
+    'a ready statement in English still sends an Arabic file name and caption',
+    (tester) async {
+      final sends = mockWhatsapp();
+      mockShare();
+      await sendReady(
+        tester,
+        _ready(full: false, invoices: [sampleInvoice()]),
+        sends,
+        locale: AppLocales.english,
+      );
+
+      final args = sends.single.arguments as Map;
+      expect(
+        args['path'],
+        endsWith('/whatsapp/الفواتير المفتوحة 18-10-2026.pdf'),
+      );
+      expect(args['text'], _owing('زيوت التحرير', '1,300'));
+    },
+  );
+
+  testWidgets('with settings loading the caption names «محل الجنزوري للزيوت»', (
+    tester,
+  ) async {
+    settings.push(const SettingsLoading());
+    final sends = mockWhatsapp();
+    mockShare();
+    await sendReady(
+      tester,
+      _ready(full: false, invoices: [sampleInvoice()]),
+      sends,
+    );
+
+    expect(
+      (sends.single.arguments as Map)['text'],
+      _owing('محل الجنزوري للزيوت', '1,300'),
+    );
+  });
+
+  testWidgets('a failed send shows the localized error and sends nothing', (
+    tester,
+  ) async {
+    final sends = mockWhatsapp();
+    mockShare();
+    final cubit = await pump(tester, _loaded());
+
+    cubit.push(
+      _loaded().copyWith(
+        send: StatementSend.failed,
+        sendFailure: const DatabaseFailure('x'),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('حصلت مشكلة في بيانات المحل، حاول تاني'), findsOneWidget);
+    expect(sends, isEmpty);
+    await settleSnackBar(tester);
+  });
+
+  testWidgets('a false channel reply shares the same file and caption', (
+    tester,
+  ) async {
+    final shares = mockShare();
+    mockWhatsapp(reply: false);
+    final cubit = await sendReady(
+      tester,
+      _ready(full: false, invoices: [sampleInvoice()]),
+      shares,
+    );
+
+    expect(shares, hasLength(1));
+    final paths = shares.single.arguments['paths'] as List;
+    expect(
+      paths.single,
+      endsWith('/whatsapp/الفواتير المفتوحة 18-10-2026.pdf'),
+    );
+    expect(shares.single.arguments['text'], _owing('زيوت التحرير', '1,300'));
+    expect(cubit.doneCalls, 1);
+  });
+
+  testWidgets('a statement re-emission while ready does not send twice', (
+    tester,
+  ) async {
+    final sends = mockWhatsapp();
+    mockShare();
+    final ready = _ready(full: false, invoices: [sampleInvoice()]);
+    final cubit = await sendReady(tester, ready, sends);
+
+    cubit.push(
+      ready.copyWith(
+        statement: sampleStatement(payments: [samplePayment(id: 9)]),
+      ),
+    );
+    await tester.pump();
+
+    expect(sends, hasLength(1));
   });
 
   testWidgets('a history row reads as one node', (tester) async {
@@ -451,6 +844,8 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
+      expect(find.byIcon(AppIcons.whatsapp), findsOneWidget);
+      await expectMeetsGuidelines(tester);
     });
   }
 }

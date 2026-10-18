@@ -1070,12 +1070,6 @@ abstract class AppLocalizations {
   /// **'معاينة PDF · A5'**
   String get invoicePreview;
 
-  /// Prints the invoice
-  ///
-  /// In ar, this message translates to:
-  /// **'طباعة'**
-  String get invoicePrint;
-
   /// Shares the invoice PDF
   ///
   /// In ar, this message translates to:
@@ -1183,6 +1177,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اتصال'**
   String get callCustomer;
+
+  /// The WhatsApp button: the tooltip of 07's app-bar button and the label of 08's footer button
+  ///
+  /// In ar, this message translates to:
+  /// **'واتساب'**
+  String get whatsapp;
+
+  /// Caption of the statement PDF sent on WhatsApp, always Arabic: a greeting with the customer's name, the shop, what they owe now
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا يا {name}، ده كشف حسابك عند {shop}. المتبقي عليك {amount} ج.م'**
+  String whatsappStatement(String name, String shop, String amount);
+
+  /// Caption of the statement PDF sent on WhatsApp when nothing is owed, always Arabic
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا يا {name}، ده كشف حسابك عند {shop}. حسابك خالص'**
+  String whatsappStatementSettled(String name, String shop);
+
+  /// Caption of a cash invoice's PDF sent on WhatsApp, always Arabic: a greeting, the number, the shop, the total
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م'**
+  String whatsappInvoice(String name, int number, String shop, String total);
+
+  /// Caption of a آجل invoice's PDF sent on WhatsApp, always Arabic: as for cash, plus what remains
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م، والباقي عليك {remaining} ج.م'**
+  String whatsappDebtInvoice(
+    String name,
+    int number,
+    String shop,
+    String total,
+    String remaining,
+  );
+
+  /// The statement PDF's closing total of every invoice (always Arabic)
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الفواتير'**
+  String get statementTotalInvoices;
+
+  /// The statement PDF's closing total of everything paid (always Arabic)
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي المدفوع'**
+  String get statementTotalPaid;
+
+  /// The statement PDF's closing total of everything left to pay (always Arabic)
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي المتبقي'**
+  String get statementTotalRemaining;
+
+  /// Title of 07's sheet that asks what to send on WhatsApp
+  ///
+  /// In ar, this message translates to:
+  /// **'تبعت إيه على واتساب؟'**
+  String get whatsappSendTitle;
+
+  /// 07's WhatsApp sheet: a PDF of the invoices still owed, with their lines, what was paid and what remains
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواتير اللي عليه'**
+  String get whatsappSendOpen;
+
+  /// 07's WhatsApp sheet: a PDF of every invoice, paid-off ones too, and every payment
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف حساب كامل'**
+  String get whatsappSendFull;
 
   /// Statement summary: what the customer still owes
   ///

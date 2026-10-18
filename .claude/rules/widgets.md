@@ -23,7 +23,7 @@ stop. A kit switch joins on a second feature's switch.
 - **MainNavScaffold** (`app/widgets/`) — the 5-tab shell (`navigationShell`)
 - **CustomBottomNavBar** — the tab bar (`currentIndex, onDestinationTap`)
 - **AppScaffold** — every screen but the home tab, whose blue header replaces the app bar and paints under the status bar: `HomeView` builds a plain `Scaffold`, and `HomeHeader` asks for light status-bar icons through its own `AnnotatedRegion`; back button only when the route can pop (`title, subtitle, actions, body, bottomBar`)
-- **FormFooter** — sticky bottom bar, primary first; beside a `leading` summary the primary is capped at 65% of the width; a `caption` the caller styles sits just above the primary, aligned with its end (`onPrimary, primaryLabel, primaryIcon, onSecondary, secondaryLabel, secondaryIcon, leading, caption, isLoading, decorated`)
+- **FormFooter** — sticky bottom bar, primary first; beside a `leading` summary the primary is capped at 65% of the width; a `caption` the caller styles sits just above the primary, aligned with its end; `primaryTone` tones the primary button (`onPrimary, primaryLabel, primaryIcon, primaryTone, onSecondary, secondaryLabel, secondaryIcon, leading, caption, isLoading, decorated`)
 
 ### Buttons
 - **CustomElevatedButton** — every text button; `tone` recolours filled, tonal and text, never ghost; a tonal button with a tone draws its icon in the tone's `color` and its label in `onContainer` (09's green icon over a dark label); `CustomElevatedButton.iconSize` (18) sizes the icon and the spinner, for a caller that measures a button (`onPressed, child, icon, variant: filled|tonal|ghost|text, size: compact 36|regular 40|xl 48, tone, width, isLoading`)
@@ -88,6 +88,7 @@ both languages.
 | an amount still owed (الباقي آجل, المتبقي, يفضل) | `danger` |
 | plate, optional, other meta | `neutral` |
 | success feedback | `success` |
+| WhatsApp: 07's button, 08's «واتساب» and the send sheet's icon | `success` |
 | a backup waiting for the internet (09's status line) | `warning` |
 | a backup that failed (09's status line) | `danger` |
 | a loss («خسارة» on the profits hero and home's row, a losing day's net) and the profits screen's expenses | `danger` |

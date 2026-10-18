@@ -6,9 +6,11 @@ import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 
 import '../../../app/theme/app_icons.dart';
+import '../../../app/theme/app_tone.dart';
 import '../../../app/theme/color_scheme.dart';
 import '../../../core/constants/locale_info.dart';
 import '../../../core/presentation/utils/enum_localization.dart';
+import '../../../core/presentation/utils/whatsapp_sending.dart';
 import '../../../core/utils/app_format.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/custom_error_view.dart';
@@ -17,9 +19,11 @@ import '../../../core/widgets/form_footer.dart';
 import '../../../core/widgets/scrollable_center.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../settings/view_model/settings_cubit.dart';
+import '../model/invoice.dart';
 import '../view_model/invoice_cubit.dart';
 import '../view_model/invoice_state.dart';
 import 'invoice/invoice_pdf.dart';
+import 'widgets/sale_text.dart';
 
 class InvoiceView extends StatefulWidget {
   final int id;
@@ -32,22 +36,15 @@ class InvoiceView extends StatefulWidget {
 
 class _InvoiceViewState extends State<InvoiceView> {
   Future<Uint8List>? _pdf;
+  bool _sending = false;
 
   Future<Uint8List> _layout(PdfPageFormat _) => _pdf!;
 
-  void _print() => _attempt(
-    () => Printing.layoutPdf(
-      onLayout: _layout,
-      name: context.l10n.invoiceTitle(widget.id),
-      format: PdfPageFormat.a5,
-    ),
-  );
+  String get _fileName =>
+      '${lookupAppLocalizations(const Locale('ar')).invoiceTitle(widget.id)}.pdf';
 
   void _share() => _attempt(
-    () async => Printing.sharePdf(
-      bytes: await _pdf!,
-      filename: 'invoice-${widget.id}.pdf',
-    ),
+    () async => Printing.sharePdf(bytes: await _pdf!, filename: _fileName),
   );
 
   Future<void> _attempt(Future<bool> Function() action) async {
@@ -57,6 +54,21 @@ class _InvoiceViewState extends State<InvoiceView> {
       if (!mounted) return;
       CustomSnackBar.showError(context, message: context.l10n.genericError);
     }
+  }
+
+  Future<void> _send(Invoice invoice) async {
+    setState(() => _sending = true);
+    final ar = lookupAppLocalizations(const Locale('ar'));
+    final shopName =
+        context.read<SettingsCubit>().state.settings?.shopName ?? ar.appTitle;
+    await sendOnWhatsapp(
+      context,
+      pdf: _pdf!,
+      fileName: _fileName,
+      text: invoice.whatsappMessage(ar, shopName),
+      phone: invoice.customerPhone,
+    );
+    if (mounted) setState(() => _sending = false);
   }
 
   @override
@@ -111,9 +123,11 @@ class _InvoiceViewState extends State<InvoiceView> {
           },
           bottomBar: state is InvoiceLoaded
               ? FormFooter(
-                  onPrimary: _print,
-                  primaryLabel: l10n.invoicePrint,
-                  primaryIcon: AppIcons.print,
+                  onPrimary: () => _send(state.invoice),
+                  primaryLabel: l10n.whatsapp,
+                  primaryIcon: AppIcons.whatsapp,
+                  primaryTone: AppTone.success,
+                  isLoading: _sending,
                   onSecondary: _share,
                   secondaryLabel: l10n.invoiceShare,
                   secondaryIcon: AppIcons.share,

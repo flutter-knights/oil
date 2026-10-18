@@ -27,6 +27,18 @@ void main() {
     );
   });
 
+  test('paymentsOldestFirst reverses the newest-first payments', () {
+    final newer = samplePayment(id: 2, createdAt: DateTime(2026, 9, 20));
+    final older = samplePayment(id: 1, createdAt: DateTime(2026, 9, 5));
+
+    expect(
+      sampleStatement(
+        payments: [newer, older],
+      ).paymentsOldestFirst.map((payment) => payment.id),
+      [1, 2],
+    );
+  });
+
   test('the last payment is the first in the list, newest first', () {
     final collection = samplePayment(
       id: 9,
@@ -43,6 +55,17 @@ void main() {
     expect(
       sampleStatement(payments: [collection, samplePayment()]).lastPaymentAt,
       DateTime(2026, 9, 25, 9),
+    );
+  });
+
+  test('allInvoices merges open and paid-off, oldest first and by id '
+      'within a second', () {
+    final a = sampleDebtInvoice(id: 1, createdAt: DateTime(2026, 10, 1));
+    final b = sampleDebtInvoice(id: 2, createdAt: DateTime(2026, 10, 1));
+    final c = sampleDebtInvoice(id: 3, createdAt: DateTime(2026, 10, 2));
+    expect(
+      sampleStatement(open: [c], paidOff: [b, a]).allInvoices.map((i) => i.id),
+      [1, 2, 3],
     );
   });
 
