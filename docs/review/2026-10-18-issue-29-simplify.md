@@ -24,8 +24,11 @@ one duplicated test helper moved into `test/support/`.
 
 ## Skipped
 
-- **A shared `shopName` getter for `settings?.shopName ?? ar.appTitle`:** the same fallback is in `home_view.dart` and
-  `pdf_parts.dart` on paths this diff did not change; the 10-17 pass skipped it for the same reason.
+- **A shared `shopName` getter for `settings?.shopName ?? ar.appTitle`:** the two new call sites (`_sendPdf`, `_send`)
+  read it off `SettingsCubit`, but `home_view.dart`, unchanged on `main`, holds the same fallback, so a getter would
+  either leave that copy out of step or touch code this diff did not change. `pdf_parts.dart`'s `shop?.shopName ??
+  ar.appTitle` is `main`'s `invoice_pdf` line moved as is, over a `ShopSettings?` rather than the cubit. The 10-17 pass
+  skipped the getter for the same `home_view` reason.
 - **One `whatsappMessage` across `Statement` and `Invoice`:** the two live in different features, `core/` cannot import a
   feature, and the spec chose per-feature (D6, D7). Both the code review and the 10-17 pass left it.
 - **A `pdfSave` wrapping `pdfDocument()` + `pdfPage()` + `doc.save()`:** `pdfPage` is already the shared seam; folding
