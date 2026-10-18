@@ -9,6 +9,3 @@ String? whatsappNumber(String? phone) {
   }
   return digits.isEmpty ? null : digits;
 }
-
-Uri whatsappUri(String number, String text) =>
-    Uri.parse('https://wa.me/$number?text=${Uri.encodeComponent(text)}');

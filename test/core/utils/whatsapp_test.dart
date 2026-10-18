@@ -38,30 +38,4 @@ void main() {
       });
     }
   });
-
-  group('whatsappUri', () {
-    test('opens the number on wa.me with the message percent-encoded', () {
-      const message = 'أهلًا يا علي\nشكرًا';
-      final uri = whatsappUri('201012345678', message);
-      final raw = uri.toString();
-
-      expect(raw, startsWith('https://wa.me/201012345678?text='));
-      expect(raw, contains('%20'));
-      expect(raw, contains('%0A'));
-      expect(raw, isNot(contains('+')));
-      expect((uri.host, uri.path), ('wa.me', '/201012345678'));
-      expect(uri.queryParameters['text'], message);
-    });
-
-    test('a text holding URL characters arrives whole', () {
-      const message = 'زيت & فلتر #1 + 50% ?=';
-      final uri = whatsappUri('20100', message);
-
-      expect(uri.queryParameters['text'], message);
-      expect(
-        RegExp('[&#+?=]').hasMatch(uri.toString().split('?text=').last),
-        isFalse,
-      );
-    });
-  });
 }

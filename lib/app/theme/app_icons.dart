@@ -15,10 +15,8 @@ abstract final class AppIcons {
   static const IconData warning = IconData(0xe193, fontFamily: _family);
   static const IconData restore = IconData(0xe148, fontFamily: _family);
   static const IconData share = IconData(0xe156, fontFamily: _family);
-  static const IconData print = IconData(0xe141, fontFamily: _family);
   static const IconData phone = IconData(0xe133, fontFamily: _family);
   static const IconData whatsapp = IconData(0xf232, fontFamily: _brands);
-  static const IconData message = IconData(0xe116, fontFamily: _family);
   static const IconData back = IconData(
     0xe06e,
     fontFamily: _family,
