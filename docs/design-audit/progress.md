@@ -1,0 +1,3 @@
+- products/new-product: winner b, effort S
+- products/products: winner a, effort M
+- products/stop-product-sheet: winner b, effort S

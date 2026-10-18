@@ -1,0 +1,421 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>products/new-product — variant A</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ---------- products/new-product — variant A «دفتر الجرد» ---------- */
+.screen { background: var(--c-card); }
+
+/* app bar — back flow over the shell, no bottom nav */
+.appbar { flex: none; height: 56px; display: flex; align-items: center; gap: var(--s12);
+  padding-inline: var(--s12); border-bottom: 1px solid var(--c-outline-variant); background: var(--c-card); }
+.appbar .title { font-size: 1.1875rem; font-weight: 700; color: var(--c-on-surface); margin-inline-end: auto; }
+.iconbtn { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--c-outline-variant); border-radius: var(--r-button); background: var(--c-card);
+  color: var(--c-on-surface); }
+.iconbtn .i { font-size: 22px; }
+
+/* ledger scroll */
+.scroll { background: var(--c-card); padding: 0 var(--s16) var(--s16); }
+
+/* labeled hairline group header (RuledFieldGroup) */
+.group-head { display: flex; align-items: center; gap: var(--s10); padding-top: var(--s16); padding-bottom: var(--s10); }
+.group-head b { font-size: 0.8125rem; font-weight: 700; color: var(--c-on-surface-variant); white-space: nowrap; }
+.group-head .rule { flex: 1; height: 1px; background: var(--c-outline-variant); }
+
+/* fields */
+.field { display: flex; flex-direction: column; gap: var(--s4); }
+.flabel { display: flex; align-items: center; gap: var(--s6); min-height: 18px; }
+.flabel span { font-size: 0.8125rem; font-weight: 600; color: var(--c-on-surface-variant); }
+.flabel .req { color: var(--c-danger-ink); font-weight: 700; }
+.flabel .opt { font-size: 0.6875rem; font-weight: 600; color: var(--c-on-surface-variant);
+  background: var(--c-surface); border: 1px solid var(--c-outline-variant); border-radius: var(--r-pill); padding: 1px 8px; }
+.box { min-height: 48px; display: flex; align-items: center; gap: var(--s8); padding-inline: var(--s12);
+  border: 1px solid var(--c-outline); border-radius: var(--r-field); background: var(--c-card); }
+.box.focus { border-color: var(--c-primary); box-shadow: 0 0 0 1px var(--c-primary); }
+.box.err { border-color: var(--c-danger-solid); }
+.box .v { font-size: 0.9375rem; font-weight: 600; color: var(--c-on-surface); }
+.box .ph { font-size: 0.9375rem; font-weight: 400; color: var(--c-on-surface-variant); }
+.box.num { direction: ltr; }
+.box.num .v, .box.num .ph { margin-inline-end: auto; }
+.box .u { font-size: 0.8125rem; color: var(--c-on-surface-variant); }
+.box .cur { font-size: 0.75rem; font-weight: 600; color: var(--c-on-surface-variant); }
+.helper { font-size: 0.75rem; color: var(--c-on-surface-variant); line-height: 1.5; }
+.helper bdi { font-weight: 600; color: var(--c-on-surface); }
+.err-txt { font-size: 0.75rem; color: var(--c-danger-ink); line-height: 1.45; }
+
+/* numeric grids — 3-up, auto-collapse to 2-up at 1.3x text scale */
+.grid { display: grid; gap: var(--s10); align-items: start; }
+.grid.g3 { grid-template-columns: repeat(auto-fit, minmax(6.75rem, 1fr)); }
+.grid.g2 { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
+
+/* segmented (طريقة البيع) */
+.seg { display: flex; border: 1px solid var(--c-outline); border-radius: var(--r-segment); overflow: hidden; min-height: 48px; }
+.seg button { flex: 1; border: 0; background: var(--c-card); color: var(--c-on-surface); font-family: var(--font);
+  font-size: 0.875rem; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: var(--s6); }
+.seg button + button { border-inline-start: 1px solid var(--c-outline); }
+.seg button[aria-pressed="true"] { background: var(--c-primary); color: var(--c-on-primary); }
+
+/* match callout (warning) */
+.callout { margin-top: var(--s16); border: 1px solid var(--c-warning-border); background: var(--c-warning-container);
+  border-radius: var(--r-card); padding: var(--s12); display: flex; flex-direction: column; gap: var(--s10); }
+.callout .top { display: flex; align-items: flex-start; gap: var(--s8); }
+.callout .top .i { font-size: 20px; color: var(--c-warning-ink); flex: none; margin-top: 1px; }
+.callout .ttl { font-size: 0.9375rem; font-weight: 700; color: var(--c-warning-ink); }
+.callout .bdy { font-size: 0.8125rem; color: var(--c-on-surface); line-height: 1.55; }
+.callout .acts { display: flex; gap: var(--s8); }
+.btn { min-height: 48px; border-radius: var(--r-button); font-family: var(--font); font-size: 0.875rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; padding-inline: var(--s14); border: 1px solid transparent; }
+.btn.fill { background: var(--c-primary); color: var(--c-on-primary); flex: 1; }
+.btn.ghost { background: var(--c-card); color: var(--c-on-surface); border-color: var(--c-outline); flex: 1; }
+
+/* sticky footer */
+.footer { flex: none; background: var(--c-card); border-top: 1px solid var(--c-outline-variant); padding: var(--s12) var(--s16); }
+.footer .save { width: 100%; min-height: 48px; background: var(--c-primary); color: var(--c-on-primary);
+  border: 0; border-radius: var(--r-button); font-family: var(--font); font-size: 1rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; gap: var(--s8); }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <section data-state="editing">
+        <div class="appbar">
+          <div class="title">منتج جديد</div>
+          <button class="iconbtn" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+        </div>
+        <div class="scroll">
+
+          <div class="group-head"><b>الأساسيات</b><span class="rule"></span></div>
+          <div class="field">
+            <div class="flabel"><span>اسم المنتج</span><span class="opt">اختياري</span></div>
+            <div class="box"><span class="ph">سيبه فاضي للاسم التلقائي</span></div>
+            <div class="helper">الاسم التلقائي: <bdi>Mobil Super 5W-30</bdi> — 4 لتر</div>
+          </div>
+          <div class="grid g3" style="margin-top:var(--s12)">
+            <div class="field">
+              <div class="flabel"><span>الماركة</span><span class="req">*</span></div>
+              <div class="box"><bdi class="v">Mobil Super</bdi></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>اللزوجة</span><span class="req">*</span></div>
+              <div class="box num"><bdi class="v">5W-30</bdi></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>الحجم</span><span class="req">*</span></div>
+              <div class="box num"><span class="v">4</span><span class="u">لتر</span></div>
+            </div>
+          </div>
+
+          <div class="group-head"><b>البيع والسعر</b><span class="rule"></span></div>
+          <div class="field">
+            <div class="flabel"><span>طريقة البيع</span><span class="req">*</span></div>
+            <div class="seg">
+              <button>جركن بس</button>
+              <button>لتر بس</button>
+              <button aria-pressed="true">الاتنين</button>
+            </div>
+          </div>
+          <div class="grid g3" style="margin-top:var(--s12)">
+            <div class="field">
+              <div class="flabel"><span>التكلفة</span><span class="req">*</span></div>
+              <div class="box num"><span class="v">820</span><span class="cur">ج.م</span></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>سعر الجركن</span><span class="req">*</span></div>
+              <div class="box num"><span class="v">950</span><span class="cur">ج.م</span></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>سعر اللتر</span><span class="req">*</span></div>
+              <div class="box num"><span class="v">260</span><span class="cur">ج.م</span></div>
+            </div>
+          </div>
+
+          <div class="group-head"><b>المخزون</b><span class="rule"></span></div>
+          <div class="grid g3">
+            <div class="field">
+              <div class="flabel"><span>جراكن مقفولة</span><span class="req">*</span></div>
+              <div class="box num"><span class="v">10</span></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>لتر سايب</span></div>
+              <div class="box num"><span class="v">0</span><span class="u">لتر</span></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>حد النقص</span></div>
+              <div class="box num"><span class="v">3</span></div>
+              <div class="helper">افتراضي من الإعدادات</div>
+            </div>
+          </div>
+
+        </div>
+        <div class="footer">
+          <button class="save">حفظ المنتج</button>
+        </div>
+      </section>
+
+      <section data-state="validation">
+        <div class="appbar">
+          <div class="title">منتج جديد</div>
+          <button class="iconbtn" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+        </div>
+        <div class="scroll">
+
+          <div class="group-head"><b>الأساسيات</b><span class="rule"></span></div>
+          <div class="field">
+            <div class="flabel"><span>اسم المنتج</span><span class="opt">اختياري</span></div>
+            <div class="box"><span class="ph">سيبه فاضي للاسم التلقائي</span></div>
+            <div class="helper">الاسم التلقائي: <bdi>Mobil Super 5W-30</bdi> — 4 لتر</div>
+          </div>
+          <div class="grid g3" style="margin-top:var(--s12)">
+            <div class="field">
+              <div class="flabel"><span>الماركة</span><span class="req">*</span></div>
+              <div class="box"><bdi class="v">Mobil Super</bdi></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>اللزوجة</span><span class="req">*</span></div>
+              <div class="box num"><bdi class="v">5W-30</bdi></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>الحجم</span><span class="req">*</span></div>
+              <div class="box num"><span class="v">4</span><span class="u">لتر</span></div>
+            </div>
+          </div>
+
+          <div class="group-head"><b>البيع والسعر</b><span class="rule"></span></div>
+          <div class="field">
+            <div class="flabel"><span>طريقة البيع</span><span class="req">*</span></div>
+            <div class="seg">
+              <button>جركن بس</button>
+              <button>لتر بس</button>
+              <button aria-pressed="true">الاتنين</button>
+            </div>
+          </div>
+          <div class="grid g3" style="margin-top:var(--s12)">
+            <div class="field">
+              <div class="flabel"><span>التكلفة</span><span class="req">*</span></div>
+              <div class="box num"><span class="v">820</span><span class="cur">ج.م</span></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>سعر الجركن</span><span class="req">*</span></div>
+              <div class="box num"><span class="v">950</span><span class="cur">ج.م</span></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>سعر اللتر</span><span class="req">*</span></div>
+              <div class="box num err"><span class="ph"></span><span class="cur">ج.م</span></div>
+              <div class="err-txt">مطلوب</div>
+            </div>
+          </div>
+
+          <div class="group-head"><b>المخزون</b><span class="rule"></span></div>
+          <div class="grid g3">
+            <div class="field">
+              <div class="flabel"><span>جراكن مقفولة</span><span class="req">*</span></div>
+              <div class="box num err"><span class="ph"></span></div>
+              <div class="err-txt">مطلوب</div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>لتر سايب</span></div>
+              <div class="box num"><span class="v">0</span><span class="u">لتر</span></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>حد النقص</span></div>
+              <div class="box num"><span class="v">3</span></div>
+              <div class="helper">افتراضي من الإعدادات</div>
+            </div>
+          </div>
+
+        </div>
+        <div class="footer">
+          <button class="save">حفظ المنتج</button>
+        </div>
+      </section>
+      <section data-state="match-callout">
+        <div class="appbar">
+          <div class="title">منتج جديد</div>
+          <button class="iconbtn" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+        </div>
+        <div class="scroll">
+
+          <div class="callout">
+            <div class="top">
+              <i class="i">&#xe193;</i>
+              <div class="ttl">في منتج موقوف بنفس البيانات</div>
+            </div>
+            <div class="bdy"><bdi>Castrol GTX</bdi> · <bdi>20W-50</bdi> · 1 لتر — تفعّله بدل ما تضيف منتج جديد؟</div>
+            <div class="acts">
+              <button class="btn fill">تفعيل المنتج</button>
+              <button class="btn ghost">لا، منتج جديد</button>
+            </div>
+          </div>
+
+          <div class="group-head"><b>الأساسيات</b><span class="rule"></span></div>
+          <div class="field">
+            <div class="flabel"><span>اسم المنتج</span><span class="opt">اختياري</span></div>
+            <div class="box"><span class="ph">سيبه فاضي للاسم التلقائي</span></div>
+            <div class="helper">الاسم التلقائي: <bdi>Castrol GTX 20W-50</bdi> — 1 لتر</div>
+          </div>
+          <div class="grid g3" style="margin-top:var(--s12)">
+            <div class="field">
+              <div class="flabel"><span>الماركة</span><span class="req">*</span></div>
+              <div class="box"><bdi class="v">Castrol GTX</bdi></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>اللزوجة</span><span class="req">*</span></div>
+              <div class="box num"><bdi class="v">20W-50</bdi></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>الحجم</span><span class="req">*</span></div>
+              <div class="box num"><span class="v">1</span><span class="u">لتر</span></div>
+            </div>
+          </div>
+
+          <div class="group-head"><b>البيع والسعر</b><span class="rule"></span></div>
+          <div class="field">
+            <div class="flabel"><span>طريقة البيع</span><span class="req">*</span></div>
+            <div class="seg">
+              <button aria-pressed="true">عبوة بس</button>
+              <button>لتر بس</button>
+              <button>الاتنين</button>
+            </div>
+          </div>
+          <div class="grid g2" style="margin-top:var(--s12)">
+            <div class="field">
+              <div class="flabel"><span>التكلفة</span><span class="req">*</span></div>
+              <div class="box num"><span class="v">145</span><span class="cur">ج.م</span></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>سعر العبوة</span><span class="req">*</span></div>
+              <div class="box num"><span class="v">185</span><span class="cur">ج.م</span></div>
+            </div>
+          </div>
+
+          <div class="group-head"><b>المخزون</b><span class="rule"></span></div>
+          <div class="grid g2">
+            <div class="field">
+              <div class="flabel"><span>عبوات مقفولة</span><span class="req">*</span></div>
+              <div class="box num"><span class="v">24</span></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>حد النقص</span></div>
+              <div class="box num"><span class="v">3</span></div>
+              <div class="helper">افتراضي من الإعدادات</div>
+            </div>
+          </div>
+
+        </div>
+        <div class="footer">
+          <button class="save">حفظ المنتج</button>
+        </div>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>products/products — variant B</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ---------- products/products — variant B ---------- */
+.appbar { flex: none; display: flex; align-items: center; gap: 12px; padding: 6px 16px 8px; background: var(--c-card); border-bottom: 1px solid var(--c-outline-variant); }
+.appbar h1 { margin: 0; flex: 1; font-size: 1.1875rem; font-weight: 700; color: var(--c-on-surface); }
+.cta { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 16px; border: 0; border-radius: var(--r-button); background: var(--c-primary); color: var(--c-on-primary); font-family: var(--font); font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+.cta .i { font-size: 18px; }
+
+.searchwrap { flex: none; padding: 12px 16px 4px; background: var(--c-surface); }
+.search { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; background: var(--c-card); border: 1px solid var(--c-outline); border-radius: var(--r-field); color: var(--c-on-surface-variant); }
+.search .i { font-size: 18px; }
+.search span { font-size: 0.875rem; font-weight: 500; }
+.search.typed span { color: var(--c-on-surface); }
+
+.scroll { padding: 12px 16px 16px; }
+.card { background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); padding: 4px 14px; margin-bottom: 12px; }
+
+.sechead { display: flex; align-items: center; gap: 6px; padding: 12px 0 8px; }
+.sechead h2 { margin: 0; font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); }
+.sechead .count { min-height: 20px; display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--r-pill); background: var(--c-primary-container); color: var(--c-primary-ink); font-size: 0.6875rem; font-weight: 600; }
+.sechead.stopped { align-items: flex-start; cursor: pointer; padding-bottom: 6px; }
+.sechead.stopped .count { background: var(--c-surface); color: var(--c-on-surface); }
+.sechead .heading { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.sechead .hdrow { display: flex; align-items: center; gap: 6px; }
+.sechead .hint { font-size: 0.75rem; font-weight: 400; color: var(--c-on-surface-variant); }
+.sechead .chev { font-size: 18px; color: var(--c-on-surface-variant); align-self: center; }
+
+.row { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; min-height: 48px; }
+.row + .row { border-top: 1px solid var(--c-outline-variant); }
+.row .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.titleline { display: flex; align-items: center; gap: 8px; }
+.titleline .ttl { flex: 1; min-width: 0; font-size: 0.875rem; font-weight: 600; color: var(--c-on-surface); line-height: 1.5; }
+.mode { flex: none; min-height: 20px; display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--r-pill); background: var(--c-primary-container); color: var(--c-primary-ink); font-size: 0.6875rem; font-weight: 600; white-space: nowrap; }
+.identity { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+
+.meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; row-gap: 3px; }
+.stock { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; row-gap: 3px; }
+.stock .txt { font-size: 0.75rem; font-weight: 500; color: var(--c-on-surface); }
+.stock.low .txt, .stock.neg .txt { color: var(--c-danger-ink); }
+.shortage { min-height: 20px; display: inline-flex; align-items: center; padding: 1px 8px; border-radius: var(--r-pill); background: var(--c-danger-container); color: var(--c-danger-ink); font-size: 0.6875rem; font-weight: 600; white-space: nowrap; }
+.price { font-size: 0.75rem; font-weight: 400; color: var(--c-on-surface-variant); white-space: nowrap; }
+.price b { font-weight: 600; color: var(--c-on-surface); }
+.cur { font-size: 0.6875rem; font-weight: 600; }
+
+.stopbtn { flex: none; width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--c-outline); border-radius: var(--r-field); background: var(--c-card); color: var(--c-on-surface-variant); cursor: pointer; }
+.stopbtn .i { font-size: 20px; }
+
+.reactivate { flex: none; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; border: 0; border-radius: var(--r-button); background: var(--c-primary-container); color: var(--c-primary-ink); font-family: var(--font); font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+.stoprow { display: flex; align-items: center; gap: 10px; padding: 8px 0; min-height: 48px; }
+.stoprow + .stoprow { border-top: 1px solid var(--c-outline-variant); }
+.stoprow .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.stoprow .ttl { font-size: 0.875rem; font-weight: 600; color: var(--c-on-surface); }
+.stoprow .sub { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+
+.centerstate { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; padding: 24px; }
+.centerstate .i.big { font-size: 40px; color: var(--c-on-surface-variant); }
+.centerstate .i.err { color: var(--c-danger-solid); }
+.centerstate .t { font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); }
+.centerstate .m { font-size: 0.8125rem; color: var(--c-on-surface-variant); max-width: 260px; }
+.linkbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 12px; border: 0; background: none; color: var(--c-primary-ink); font-family: var(--font); font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+.linkbtn .i { font-size: 18px; }
+.spinner { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--c-outline-variant); border-top-color: var(--c-primary); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+
+.nav { flex: none; display: flex; background: var(--c-card); border-top: 1px solid var(--c-outline-variant); padding: 6px 4px 2px; }
+.nav a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; min-height: 48px; justify-content: center; color: var(--c-on-surface-variant); text-decoration: none; }
+.nav a .i { font-size: 22px; }
+.nav a span { font-size: 0.6875rem; font-weight: 500; }
+.nav a.active { color: var(--c-primary-ink); }
+.nav a.active span { font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <section data-state="populated">
+        <div class="appbar">
+          <h1>المنتجات</h1>
+          <button class="cta"><i class="i">&#xe13d;</i>منتج جديد</button>
+        </div>
+        <div class="searchwrap">
+          <div class="search"><i class="i">&#xe151;</i><span>ابحث بالاسم أو الماركة أو اللزوجة</span></div>
+        </div>
+        <div class="scroll">
+          <div class="card">
+            <div class="sechead"><h2>النشطة</h2><span class="count">7</span></div>
+            <div class="row">
+              <div class="body">
+                <div class="titleline"><span class="ttl"><bdi>Mobil Super 5W-30</bdi> — 4 لتر</span><span class="mode">جركن + لتر</span></div>
+                <div class="meta">
+                  <span class="stock"><span class="txt">12 جركن · <bdi>2.5</bdi> لتر سايب</span></span>
+                  <span class="price">جركن <b><bdi>950</bdi></b> <span class="cur">ج.م</span> · لتر <b><bdi>260</bdi></b> <span class="cur">ج.م</span></span>
+                </div>
+              </div>
+              <button class="stopbtn" title="إيقاف المنتج" aria-label="إيقاف المنتج"><i class="i">&#xe0b7;</i></button>
+            </div>
+            <div class="row">
+              <div class="body">
+                <div class="titleline"><span class="ttl"><bdi>Castrol GTX 20W-50</bdi> — 4 لتر</span><span class="mode">جركن + لتر</span></div>
+                <div class="meta">
+                  <span class="stock neg"><span class="txt">سالب جركنين · <bdi>2</bdi> لتر سايب · راجع العدّ</span></span>
+                  <span class="price">جركن <b><bdi>780</bdi></b> <span class="cur">ج.م</span> · لتر <b><bdi>215</bdi></b> <span class="cur">ج.م</span></span>
+                </div>
+              </div>
+              <button class="stopbtn" title="إيقاف المنتج" aria-label="إيقاف المنتج"><i class="i">&#xe0b7;</i></button>
+            </div>
+            <div class="row">
+              <div class="body">
+                <div class="titleline"><span class="ttl"><bdi>Shell Helix HX7 10W-40</bdi> — 4 لتر</span><span class="mode">لتر بس</span></div>
+                <div class="meta">
+                  <span class="stock"><span class="txt">6 جراكن · <bdi>1</bdi> لتر سايب</span></span>
+                  <span class="price">لتر <b><bdi>260</bdi></b> <span class="cur">ج.م</span></span>
+                </div>
+              </div>
+              <button class="stopbtn" title="إيقاف المنتج" aria-label="إيقاف المنتج"><i class="i">&#xe0b7;</i></button>
+            </div>
+            <div class="row">
+              <div class="body">
+                <div class="titleline"><span class="ttl"><bdi>Total Quartz 9000 5W-40</bdi> — 5 لتر</span><span class="mode">جركن بس</span></div>
+                <div class="meta">
+                  <span class="stock low"><span class="txt">جركنين</span><span class="shortage">قرب يخلص</span></span>
+                  <span class="price">جركن <b><bdi>1,100</bdi></b> <span class="cur">ج.م</span></span>
+                </div>
+              </div>
+              <button class="stopbtn" title="إيقاف المنتج" aria-label="إيقاف المنتج"><i class="i">&#xe0b7;</i></button>
+            </div>
+            <div class="row">
+              <div class="body">
+                <div class="titleline"><span class="ttl">شحم متعدد الأغراض</span><span class="mode">جركن بس</span></div>
+                <div class="identity"><bdi>Total</bdi> · <bdi>MP3</bdi> · 0.5 لتر</div>
+                <div class="meta">
+                  <span class="stock"><span class="txt">9 عبوات</span></span>
+                  <span class="price">عبوة <b><bdi>180</bdi></b> <span class="cur">ج.م</span></span>
+                </div>
+              </div>
+              <button class="stopbtn" title="إيقاف المنتج" aria-label="إيقاف المنتج"><i class="i">&#xe0b7;</i></button>
+            </div>
+            <div class="row">
+              <div class="body">
+                <div class="titleline"><span class="ttl"><bdi>Castrol Magnatec 5W-40</bdi> — 4 لتر</span><span class="mode">جركن + لتر</span></div>
+                <div class="meta">
+                  <span class="stock"><span class="txt">8 جراكن · <bdi>3</bdi> لتر سايب</span></span>
+                  <span class="price">جركن <b><bdi>1,250</bdi></b> <span class="cur">ج.م</span> · لتر <b><bdi>330</bdi></b> <span class="cur">ج.م</span></span>
+                </div>
+              </div>
+              <button class="stopbtn" title="إيقاف المنتج" aria-label="إيقاف المنتج"><i class="i">&#xe0b7;</i></button>
+            </div>
+            <div class="row">
+              <div class="body">
+                <div class="titleline"><span class="ttl"><bdi>Total Rubia TIR 15W-40</bdi> — 20 لتر</span><span class="mode">جركن بس</span></div>
+                <div class="meta">
+                  <span class="stock low"><span class="txt">جركن واحد</span><span class="shortage">قرب يخلص</span></span>
+                  <span class="price">جركن <b><bdi>3,900</bdi></b> <span class="cur">ج.م</span></span>
+                </div>
+              </div>
+              <button class="stopbtn" title="إيقاف المنتج" aria-label="إيقاف المنتج"><i class="i">&#xe0b7;</i></button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="sechead stopped">
+              <div class="heading">
+                <div class="hdrow"><h2>منتجات موقوفة</h2><span class="count">2</span></div>
+                <span class="hint">مخفية من البيع والنقص · تاريخها محفوظ</span>
+              </div>
+              <i class="i chev">&#xe070;</i>
+            </div>
+            <div class="stoprow">
+              <div class="body">
+                <div class="ttl"><bdi>Castrol Magnatec 10W-40</bdi> — 4 لتر</div>
+                <div class="sub">اتوقف 12 سبتمبر</div>
+              </div>
+              <button class="reactivate">تفعيل</button>
+            </div>
+            <div class="stoprow">
+              <div class="body">
+                <div class="ttl"><bdi>Total Rubia 7400 10W-30</bdi> — 20 لتر</div>
+                <div class="sub">اتوقف 3 أغسطس</div>
+              </div>
+              <button class="reactivate">تفعيل</button>
+            </div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i><span>الرئيسية</span></a>
+          <a href="#"><i class="i">&#xe3d3;</i><span>المبيعات</span></a>
+          <a href="#" class="active"><i class="i">&#xe129;</i><span>المنتجات</span></a>
+          <a href="#"><i class="i">&#xe204;</i><span>المديونيات</span></a>
+          <a href="#"><i class="i">&#xe29a;</i><span>الإعدادات</span></a>
+        </nav>
+      </section>
+      <section data-state="empty">
+        <div class="appbar">
+          <h1>المنتجات</h1>
+          <button class="cta"><i class="i">&#xe13d;</i>منتج جديد</button>
+        </div>
+        <div class="searchwrap">
+          <div class="search"><i class="i">&#xe151;</i><span>ابحث بالاسم أو الماركة أو اللزوجة</span></div>
+        </div>
+        <div class="scroll">
+          <div class="centerstate">
+            <i class="i big">&#xe129;</i>
+            <div class="t">لسه مفيش منتجات</div>
+            <button class="cta"><i class="i">&#xe13d;</i>منتج جديد</button>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i><span>الرئيسية</span></a>
+          <a href="#"><i class="i">&#xe3d3;</i><span>المبيعات</span></a>
+          <a href="#" class="active"><i class="i">&#xe129;</i><span>المنتجات</span></a>
+          <a href="#"><i class="i">&#xe204;</i><span>المديونيات</span></a>
+          <a href="#"><i class="i">&#xe29a;</i><span>الإعدادات</span></a>
+        </nav>
+      </section>
+      <section data-state="loading">
+        <div class="appbar">
+          <h1>المنتجات</h1>
+          <button class="cta"><i class="i">&#xe13d;</i>منتج جديد</button>
+        </div>
+        <div class="searchwrap">
+          <div class="search"><i class="i">&#xe151;</i><span>ابحث بالاسم أو الماركة أو اللزوجة</span></div>
+        </div>
+        <div class="scroll">
+          <div class="centerstate"><div class="spinner" role="status" aria-label="بيحمّل"></div></div>
+        </div>
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i><span>الرئيسية</span></a>
+          <a href="#"><i class="i">&#xe3d3;</i><span>المبيعات</span></a>
+          <a href="#" class="active"><i class="i">&#xe129;</i><span>المنتجات</span></a>
+          <a href="#"><i class="i">&#xe204;</i><span>المديونيات</span></a>
+          <a href="#"><i class="i">&#xe29a;</i><span>الإعدادات</span></a>
+        </nav>
+      </section>
+      <section data-state="error">
+        <div class="appbar">
+          <h1>المنتجات</h1>
+          <button class="cta"><i class="i">&#xe13d;</i>منتج جديد</button>
+        </div>
+        <div class="searchwrap">
+          <div class="search"><i class="i">&#xe151;</i><span>ابحث بالاسم أو الماركة أو اللزوجة</span></div>
+        </div>
+        <div class="scroll">
+          <div class="centerstate">
+            <i class="i big err">&#xe077;</i>
+            <div class="m">حصلت مشكلة، حاول تاني</div>
+            <button class="linkbtn"><i class="i">&#xe148;</i>حاول تاني</button>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i><span>الرئيسية</span></a>
+          <a href="#"><i class="i">&#xe3d3;</i><span>المبيعات</span></a>
+          <a href="#" class="active"><i class="i">&#xe129;</i><span>المنتجات</span></a>
+          <a href="#"><i class="i">&#xe204;</i><span>المديونيات</span></a>
+          <a href="#"><i class="i">&#xe29a;</i><span>الإعدادات</span></a>
+        </nav>
+      </section>
+      <section data-state="search">
+        <div class="appbar">
+          <h1>المنتجات</h1>
+          <button class="cta"><i class="i">&#xe13d;</i>منتج جديد</button>
+        </div>
+        <div class="searchwrap">
+          <div class="search typed"><i class="i">&#xe151;</i><span>Delvac</span></div>
+        </div>
+        <div class="scroll">
+          <div class="card">
+            <div class="sechead stopped">
+              <div class="heading">
+                <div class="hdrow"><h2>منتجات موقوفة</h2><span class="count">1</span></div>
+                <span class="hint">مخفية من البيع والنقص · تاريخها محفوظ</span>
+              </div>
+              <i class="i chev">&#xe070;</i>
+            </div>
+            <div class="stoprow">
+              <div class="body">
+                <div class="ttl"><bdi>Mobil Delvac MX 15W-40</bdi> — 4 لتر</div>
+                <div class="sub">اتوقف 28 يوليو</div>
+              </div>
+              <button class="reactivate">تفعيل</button>
+            </div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i><span>الرئيسية</span></a>
+          <a href="#"><i class="i">&#xe3d3;</i><span>المبيعات</span></a>
+          <a href="#" class="active"><i class="i">&#xe129;</i><span>المنتجات</span></a>
+          <a href="#"><i class="i">&#xe204;</i><span>المديونيات</span></a>
+          <a href="#"><i class="i">&#xe29a;</i><span>الإعدادات</span></a>
+        </nav>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>
