@@ -48,7 +48,8 @@ asset.
 
 1. **An invoice collected after its sale.** The statement PDF's per-invoice «المدفوع»/«الباقي آجل» and the closing
    «إجمالي المتبقي» show the current figures and equal 07's balance, because `getInvoice.paid` is the live `_paid()`
-   allocations sum (spec D17 builder check). Pinned in Task 6.
+   allocations sum (spec D17 builder check). Pinned by a `getInvoice`-after-collection data-source test in Task 6, and
+   by Task 6's statement-totals test.
 2. **A statement long enough to overflow A5.** Later pages carry the grey «title · name» header and the column band
    again, and no line or invoice heading splits across a page. Pinned in Task 6.
 3. **A customer or shop name with bidi-weak characters.** The caption keeps each name whole inside its isolate and
@@ -230,8 +231,10 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 
 **Files:**
 - Create: `lib/features/sales/view/invoice/pdf_parts.dart`
-- Modify: `lib/features/sales/view/invoice/invoice_pdf.dart`, `.claude/rules/theming.md`
+- Modify: `lib/features/sales/view/invoice/invoice_pdf.dart`
 - Test: `test/features/sales/view/invoice/invoice_pdf_test.dart` (unchanged; it pins the move)
+
+(theming.md's document-builder note moves to Task 12 with the other rule edits.)
 
 **Interfaces:**
 - Consumes: nothing new.
@@ -261,8 +264,7 @@ Cut the private helpers and consts listed under Interfaces from `invoice_pdf.dar
 to its public name. In `invoice_pdf.dart`, `buildInvoicePdf` keeps only the invoice body: `final doc = await
 pdfDocument();` then `pdfPage(doc, ar: ar, laterHeader: pdfPiece(ar.invoiceTitle(invoice.id), size: 9, color: pdfMuted),
 build: (context) => [ … the existing body, now calling the public blocks … ]);` and `return doc.save();`. The body's
-shop header becomes `pdfShopHeader(ar, shop)`. `theming.md`: move the document-builder exception from `invoice_pdf.dart`
-to `pdf_parts.dart` (the file that now converts `AppColors` for both PDFs).
+shop header becomes `pdfShopHeader(ar, shop)`.
 
 - [ ] **Step 3: Run to verify unchanged**
 
@@ -273,7 +275,7 @@ Expected: PASS, byte-identical output; `No issues found!`
 
 ```bash
 dart format lib/features/sales/view/invoice/pdf_parts.dart lib/features/sales/view/invoice/invoice_pdf.dart
-git add lib/features/sales/view/invoice/pdf_parts.dart lib/features/sales/view/invoice/invoice_pdf.dart .claude/rules/theming.md
+git add lib/features/sales/view/invoice/pdf_parts.dart lib/features/sales/view/invoice/invoice_pdf.dart
 git commit -m "Invoice PDF: move the shared building blocks to pdf_parts
 
 Refs #29
@@ -386,17 +388,20 @@ Expected: FAIL — no `send`, `done`, `sales`, or the new `StatementLoaded` fiel
   with `isClosed` and a re-check that the state is still the sending `StatementLoaded` between awaits; else emit `ready`
   with the `Invoice`s and `full`. `done()` emits `copyWith(send: idle, invoices: const [], sendFailure: null)`.
 - `debts_di.dart`: `StatementCubit(repository: sl(), sales: sl(), …)`.
+- **Keep every caller green** (making `sales` required breaks them): `statement_cubit_test`'s `setUp` adds a
+  `MockSalesRepository` and passes `sales:`; the `_FakeStatementCubit` in `statement_view_test` gains stub members
+  `sales` (throws `UnimplementedError`), `send` (no-op) and `done` (no-op). Task 10 swaps those stubs for recorders.
 
 - [ ] **Step 4: Run to verify they pass**
 
-Run: `flutter test test/features/debts/view_model/statement_cubit_test.dart && flutter analyze`
-Expected: PASS; `No issues found!`
+Run: `flutter test test/features/debts/ && flutter analyze`
+Expected: PASS (the existing `statement_view_test` stays green via the fake's stubs); `No issues found!`
 
 - [ ] **Step 5: Commit**
 
 ```bash
-dart format lib/features/debts/view_model/statement_state.dart lib/features/debts/view_model/statement_cubit.dart lib/features/debts/debts_di.dart test/features/debts/view_model/statement_cubit_test.dart
-git add lib/features/debts/view_model/statement_state.dart lib/features/debts/view_model/statement_cubit.dart lib/features/debts/debts_di.dart test/features/debts/view_model/statement_cubit_test.dart
+dart format lib/features/debts/view_model/statement_state.dart lib/features/debts/view_model/statement_cubit.dart lib/features/debts/debts_di.dart test/features/debts/view_model/statement_cubit_test.dart test/features/debts/view/statement_view_test.dart
+git add lib/features/debts/view_model/statement_state.dart lib/features/debts/view_model/statement_cubit.dart lib/features/debts/debts_di.dart test/features/debts/view_model/statement_cubit_test.dart test/features/debts/view/statement_view_test.dart
 git commit -m "StatementCubit: an export-style send state machine
 
 Refs #29
@@ -411,7 +416,8 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 **Files:**
 - Create: `lib/features/debts/view/statement/statement_pdf.dart`
 - Modify: `lib/l10n/arb/app_ar.arb`, `lib/l10n/arb/app_en.arb` (then `flutter gen-l10n`)
-- Test: `test/features/debts/view/statement/statement_pdf_test.dart`
+- Test: `test/features/debts/view/statement/statement_pdf_test.dart`,
+  `test/features/sales/data/sales_local_data_source_test.dart` (Review Focus 1)
 
 **Interfaces:**
 - Consumes: `pdf_parts.dart` (Task 3); sales' `Invoice`/`InvoiceLine`; settings' `ShopSettings`; `Statement`
@@ -443,12 +449,16 @@ Read page boxes, colours, sizes and text objects as `invoice_pdf_test` does:
 // open mode: two open invoices → one A5 page; draws pdfPaid (green), pdfOwed (red) and a 14-pt «إجمالي المتبقي».
 // full mode: a statement with a paid-off invoice and payments draws more text than open mode of the same statement,
 //   shows «خالصة» (pdfPaid) and the payments oldest-first (reversed from statement.payments).
-// collected-after-sale (Review Focus 1): an invoice whose getInvoice-paid exceeds its sale-time figure prints the
-//   current paid/remaining, and the closing «إجمالي المتبقي» equals the statement balance.
+// totals: the closing «إجمالي المتبقي» equals Σ remaining over the passed invoices; full mode also sums invoices/paid.
 // many lines (Review Focus 2): runs onto more A5 pages; each later page draws the grey header (pdfMuted) and the band
 //   (pdfBandColor); no totals block or invoice heading splits across a page.
 // no shop: the header is the invoice fallback (ar.appTitle).
 ```
+
+Also add to `sales_local_data_source_test.dart` (Review Focus 1): a آجل sale, then a collection on the same `db` (via the
+debts data source, or by inserting a `payments` + `payment_allocations` row), then `getInvoice(id).paid` equals the
+collected amount and `remaining` drops. `getInvoice` is unchanged; this pins the live-`_paid()` property the statement
+relies on.
 
 - [ ] **Step 3: Run to verify they fail**
 
@@ -472,15 +482,15 @@ check); then the closing totals in one `pdfInseparable` — open mode: «إجم�
 
 - [ ] **Step 5: Run to verify they pass; eyeball a render**
 
-Run: `flutter test test/features/debts/view/statement/ && dart format --output=none --set-exit-if-changed lib/l10n/gen && flutter analyze`
+Run: `flutter test test/features/debts/view/statement/ test/features/sales/data/sales_local_data_source_test.dart && dart format --output=none --set-exit-if-changed lib/l10n/gen && flutter analyze`
 Expected: PASS; format exits 0; `No issues found!` Then render both modes with `pdftoppm` and check the Arabic is shaped
 (spec "By eye").
 
 - [ ] **Step 6: Commit**
 
 ```bash
-dart format lib/features/debts/view/statement/statement_pdf.dart test/features/debts/view/statement/statement_pdf_test.dart
-git add lib/l10n lib/features/debts/view/statement/statement_pdf.dart test/features/debts/view/statement/statement_pdf_test.dart
+dart format lib/features/debts/view/statement/statement_pdf.dart test/features/debts/view/statement/statement_pdf_test.dart test/features/sales/data/sales_local_data_source_test.dart
+git add lib/l10n lib/features/debts/view/statement/statement_pdf.dart test/features/debts/view/statement/statement_pdf_test.dart test/features/sales/data/sales_local_data_source_test.dart
 git commit -m "Statement PDF: the open and full statements, always Arabic
 
 Refs #29
@@ -655,9 +665,11 @@ en). Run `flutter gen-l10n`.
 // fully paid آجل: '، والباقي عليك 0 ج.م'; no «المدفوع» anywhere.
 ```
 
-`invoice_view_test.dart` — **delete** the print tests (the `printPdf` assertions) and any wa.me/url_launcher WhatsApp
-tap tests; keep the `net.nfet.printing` channel mock (PdfPreview + `sharePdf`). Add, using `mockShare` + `mockWhatsapp`
-+ `settleShare`:
+`invoice_view_test.dart` — **delete** the now-dead scaffolding and tests, or `flutter analyze` fails on unused code: the
+`_launcher` const and its `launches` list/setup/handler, the `case 'printPdf'` branch and every `lastCall('printPdf')`
+assertion, the `invoice-1065.pdf` filename assertion, and the wa.me `_chat(launches…)` WhatsApp-tap tests. Keep the
+`net.nfet.printing` (`_channel`) mock for `PdfPreview` and `sharePdf`. Add, using `mockShare` + `mockWhatsapp` +
+`settleShare`:
 
 ```dart
 // footer: «واتساب» is the primary with AppIcons.whatsapp and primaryTone success; «مشاركة» the secondary; the app bar
@@ -758,6 +770,7 @@ WhatsApp, no-phone hiding WhatsApp, and the `false`-reply-via-launch error). Add
 //   stay Arabic.
 // settings loading: «محل الجنزوري للزيوت». failed: the localized snackbar, nothing sent. false reply: share opens with
 //   the same file and text.
+// a statement re-emission while ready sends only once (listenWhen on the send field).
 // layout: 320×640 at 1.3×, both languages, both buttons show, expectMeetsGuidelines.
 ```
 
@@ -770,7 +783,9 @@ Expected: FAIL — new caption shape; no green button; no send wiring.
 
 - `debt_text.dart`: `StatementText.whatsappMessage` → `remaining.isZero ? ar.whatsappStatementSettled(isolate(name),
   isolate(shop)) : ar.whatsappStatement(isolate(name), isolate(shop), AppFormat.money(remaining))`.
-- `statement_view.dart`: make the builder a `BlocConsumer<StatementCubit, StatementState>`. Remove the old
+- `statement_view.dart`: make the builder a `BlocConsumer<StatementCubit, StatementState>` with
+  `listenWhen: (p, c) => p is StatementLoaded && c is StatementLoaded && p.send != c.send`, so a statement re-emission
+  mid-send does not re-fire the listener (sending twice, or re-showing the failure). Remove the old
   `_sendWhatsapp` (whatsappUri) and the hide-at-0/phone gating; drop the `whatsapp.dart` import, keep `url_launching`
   for the dial. In `actions`, after the dial, when `state is StatementLoaded` show `CustomIconButton(icon:
   AppIcons.whatsapp, tooltip: l10n.whatsapp, style: CustomIconButtonStyle.filled, tone: AppTone.success, onTap:
@@ -849,7 +864,7 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 
 **Files:**
 - Modify: `CLAUDE.md`, `.claude/rules/architecture.md`, `.claude/rules/state-management-patterns.md`,
-  `.claude/rules/localization.md` (theming.md and widgets.md changed in Tasks 3 and 2)
+  `.claude/rules/localization.md`, `.claude/rules/theming.md` (widgets.md changed in Task 2)
 
 **Interfaces:**
 - Consumes: the names Tasks 1–11 built.
@@ -857,12 +872,15 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 
 - [ ] **Step 1: Apply the spec's "Rules and docs" table (Revision)**
 
-Edit `CLAUDE.md`, `architecture.md`, `state-management-patterns.md` and `localization.md` exactly as the Revision's
-"Rules and docs" table prescribes: the rewritten WhatsApp bullet (the PDF-to-chat flow, `sendOnWhatsapp`, the channel,
-`buildStatementPdf`, Font Awesome, the share-plus and debts-import edges), the invoice bullet losing print, the
+Edit `CLAUDE.md`, `architecture.md`, `state-management-patterns.md`, `localization.md` and `theming.md` exactly as the
+Revision's "Rules and docs" table prescribes: the rewritten WhatsApp bullet (the PDF-to-chat flow, `sendOnWhatsapp`, the
+channel, `buildStatementPdf`, Font Awesome, the share-plus and debts-import edges), the invoice bullet losing print, the
 `url_launcher` bullet reduced to the dial, the "Not built yet" sentence (sends from 07/08 only; 08 does not print), the
-issue line gaining #29, and the architecture/state/localization edits. Confirm each "replace" anchor still matches
-(these four files are untouched by Tasks 1–11).
+issue line gaining #29, the architecture/state/localization edits, and `theming.md`'s three rows — **Fonts** (Font
+Awesome Free 6.7.2's `fa-brands-400.ttf` vendored byte-identical, `FONT_AWESOME_LICENSE.txt` registered as Lucide's is),
+**Icons** (every codepoint is Lucide except `AppIcons.whatsapp` = Font Awesome's `0xf232`), and **The document builders**
+(`pdf_parts.dart` now converts `AppColors` for both PDFs). Confirm each "replace" anchor still matches (these five files
+are untouched by Tasks 1–11).
 
 - [ ] **Step 2: Verify the whole branch**
 
@@ -880,7 +898,7 @@ run prints; do not assume it.
 - [ ] **Step 3: Commit**
 
 ```bash
-git add CLAUDE.md .claude/rules/architecture.md .claude/rules/state-management-patterns.md .claude/rules/localization.md
+git add CLAUDE.md .claude/rules/architecture.md .claude/rules/state-management-patterns.md .claude/rules/localization.md .claude/rules/theming.md
 git commit -m "Docs: WhatsApp sends the PDF into the chat
 
 Refs #29

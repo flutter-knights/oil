@@ -785,8 +785,8 @@ The invoice's private building blocks move unchanged from `invoice_pdf.dart` to 
 `buildInvoicePdf` keeps only the invoice's own body. `invoice_pdf_test` must pass unchanged, which pins the move.
 `pdf_text.dart` and `invoice_text.dart` stay where they are. The names are the plan's to settle.
 
-**Builder check (2026-10-18):** the moved text piece must not be named `pdfText` — `pdf_text.dart` already exports
-`pdfText`. The plan names it `pdfPiece` and prefixes the rest with `pdf` (`pdfDocument`, `pdfFrame`, `pdfShopHeader`,
+**My call (builder check 2026-10-18):** the moved text piece must not be named `pdfText` — `pdf_text.dart` already
+exports `pdfText`. The plan names it `pdfPiece` and prefixes the rest with `pdf` (`pdfDocument`, `pdfFrame`, `pdfShopHeader`,
 `pdfBand`, `pdfLineRow`, `pdfTotalRow`, `pdfField`, `pdfPair`, `pdfRule`, `pdfInseparable`, the colours).
 `pdf_parts.dart` imports `invoice_text.dart` for the line-cell helpers (`invoiceLineName` …), which stay put.
 
