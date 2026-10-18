@@ -27,21 +27,7 @@ Future<void> sendOnWhatsapp(
     await directory.create(recursive: true);
     final file = File('${directory.path}/$fileName');
     await file.writeAsBytes(bytes);
-    var sent = false;
-    try {
-      sent =
-          await _channel.invokeMethod<bool>('sendFile', {
-            'path': file.path,
-            'text': text,
-            'phone': whatsappNumber(phone),
-          }) ??
-          false;
-    } on PlatformException {
-      sent = false;
-    } on MissingPluginException {
-      sent = false;
-    }
-    if (!sent) {
+    if (!await _sendFile(file.path, text, whatsappNumber(phone))) {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path, mimeType: 'application/pdf')],
@@ -53,5 +39,20 @@ Future<void> sendOnWhatsapp(
     if (context.mounted) {
       CustomSnackBar.showError(context, message: error);
     }
+  }
+}
+
+Future<bool> _sendFile(String path, String text, String? phone) async {
+  try {
+    return await _channel.invokeMethod<bool>('sendFile', {
+          'path': path,
+          'text': text,
+          'phone': phone,
+        }) ??
+        false;
+  } on PlatformException {
+    return false;
+  } on MissingPluginException {
+    return false;
   }
 }

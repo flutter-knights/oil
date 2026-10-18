@@ -86,15 +86,6 @@ Future<void> _raster(WidgetTester tester) async {
   await tester.pump();
 }
 
-Future<void> _drain(WidgetTester tester) async {
-  for (var round = 0; round < 40; round++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 5)),
-    );
-    await tester.pump();
-  }
-}
-
 Future<void> _dismissSnackBar(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 3));
   await tester.pump(const Duration(milliseconds: 300));
@@ -464,7 +455,7 @@ void main() {
       expect(rastered(), isEmpty);
 
       await tester.tap(find.text(_whatsapp));
-      await _drain(tester);
+      await drainAsync(tester);
 
       expect(find.text(_genericError), findsNWidgets(2));
       expect(sends, isEmpty);

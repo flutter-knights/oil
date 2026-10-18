@@ -266,7 +266,7 @@ Future<void> _sendPdf(BuildContext context, StatementLoaded state) async {
   final ar = lookupAppLocalizations(const Locale('ar'));
   final settings = context.read<SettingsCubit>().state.settings;
   final shopName = settings?.shopName ?? ar.appTitle;
-  final title = state.full ? ar.statementTitle : ar.openInvoicesHeader;
+  final title = statementPdfTitle(ar, full: state.full);
   await sendOnWhatsapp(
     context,
     pdf: buildStatementPdf(

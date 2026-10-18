@@ -20,7 +20,7 @@ final _pageFormat = PdfPageFormat.a5.copyWith(
 final pdfInk = PdfColor.fromInt(AppColors.grey950.toARGB32());
 final pdfMuted = PdfColor.fromInt(AppColors.grey500.toARGB32());
 final pdfHairline = PdfColor.fromInt(AppColors.grey200.toARGB32());
-final pdfBandColor = PdfColor.fromInt(AppColors.grey050.toARGB32());
+final _band = PdfColor.fromInt(AppColors.grey050.toARGB32());
 final pdfPaid = PdfColor.fromInt(AppColors.green700.toARGB32());
 final pdfOwed = PdfColor.fromInt(AppColors.red700.toARGB32());
 final _arabic = RegExp('[؀-ۿ]');
@@ -155,7 +155,7 @@ pw.Widget pdfField(String label, String value, {bool end = false}) => pw.Column(
 );
 
 pw.Widget pdfBand(AppLocalizations ar) => pw.Container(
-  color: pdfBandColor,
+  color: _band,
   padding: _cellPadding,
   child: _columns(_head(ar.saleLineProduct), [
     _head(ar.saleLineQuantity),

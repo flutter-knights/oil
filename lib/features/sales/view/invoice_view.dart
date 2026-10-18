@@ -123,7 +123,7 @@ class _InvoiceViewState extends State<InvoiceView> {
           },
           bottomBar: state is InvoiceLoaded
               ? FormFooter(
-                  onPrimary: _sending ? null : () => _send(state.invoice),
+                  onPrimary: () => _send(state.invoice),
                   primaryLabel: l10n.whatsapp,
                   primaryIcon: AppIcons.whatsapp,
                   primaryTone: AppTone.success,

@@ -36,15 +36,6 @@ void main() {
     await tester.pump();
   }
 
-  Future<void> drain(WidgetTester tester) async {
-    for (var round = 0; round < 40; round++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 5)),
-      );
-      await tester.pump();
-    }
-  }
-
   testWidgets('a true reply sends one file to the channel and shares nothing', (
     tester,
   ) async {
@@ -133,7 +124,7 @@ void main() {
     final pdf = Completer<Uint8List>();
     await tapSend(tester, pdf: pdf.future);
     pdf.completeError(Exception('boom'));
-    await drain(tester);
+    await drainAsync(tester);
 
     expect(find.text(_genericError), findsOneWidget);
     expect(sends, isEmpty);
@@ -145,7 +136,7 @@ void main() {
     mockWhatsapp(reply: false);
 
     await tapSend(tester, pdf: Future.value(Uint8List.fromList([1])));
-    await drain(tester);
+    await drainAsync(tester);
 
     expect(find.text(_genericError), findsOneWidget);
     await settleSnackBar(tester);

@@ -29,15 +29,10 @@ class StatementCubit extends Cubit<StatementState> {
       emit(
         result.fold((failure) => StatementError(failure: failure), (statement) {
           final current = state;
-          final loaded = StatementLoaded(statement: statement, today: _today());
+          final today = _today();
           return current is StatementLoaded
-              ? loaded.copyWith(
-                  send: current.send,
-                  full: current.full,
-                  invoices: current.invoices,
-                  sendFailure: current.sendFailure,
-                )
-              : loaded;
+              ? current.copyWith(statement: statement, today: today)
+              : StatementLoaded(statement: statement, today: today);
         }),
       );
     });
@@ -81,13 +76,7 @@ class StatementCubit extends Cubit<StatementState> {
         current.send != StatementSend.inProgress) {
       return;
     }
-    emit(
-      current.copyWith(
-        send: StatementSend.ready,
-        full: full,
-        invoices: invoices,
-      ),
-    );
+    emit(current.copyWith(send: StatementSend.ready, invoices: invoices));
   }
 
   void done() {

@@ -19,7 +19,7 @@ Future<Uint8List> buildStatementPdf(
   required ShopSettings? shop,
 }) async {
   final doc = await pdfDocument();
-  final title = full ? ar.statementTitle : ar.openInvoicesHeader;
+  final title = statementPdfTitle(ar, full: full);
   final totals = statementTotals(invoices);
   pdfPage(
     doc,
@@ -99,6 +99,9 @@ Future<Uint8List> buildStatementPdf(
   );
   return doc.save();
 }
+
+String statementPdfTitle(AppLocalizations ar, {required bool full}) =>
+    full ? ar.statementTitle : ar.openInvoicesHeader;
 
 ({Money invoices, Money paid, Money remaining}) statementTotals(
   List<Invoice> invoices,

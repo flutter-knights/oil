@@ -106,3 +106,12 @@ Future<void> settleSnackBar(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 3));
   await tester.pumpAndSettle();
 }
+
+Future<void> drainAsync(WidgetTester tester) async {
+  for (var round = 0; round < 40; round++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 5)),
+    );
+    await tester.pump();
+  }
+}
