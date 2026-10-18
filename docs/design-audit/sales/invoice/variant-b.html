@@ -1,0 +1,314 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sales/invoice — variant B</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ===== sales/invoice — variant B (chrome text in rem; A5 paper internals in px:
+   the paper is a rasterised fixed PDF, not Flutter text, so system text-scale
+   never grows it — see iter-b.md) ===== */
+
+/* App bar — AppScaffold (title + subtitle, back chevron on the right in RTL) */
+.appbar { flex: none; display: flex; align-items: center; gap: var(--s4);
+  padding: var(--s8) var(--s12); background: var(--c-card);
+  border-bottom: 1px solid var(--c-outline-variant); }
+.back { flex: none; width: 48px; height: 48px; display: inline-flex;
+  align-items: center; justify-content: center; background: var(--c-card);
+  border: 1px solid var(--c-outline); border-radius: var(--r-field);
+  color: var(--c-on-surface); cursor: pointer; padding: 0; }
+.back .i { font-size: 22px; }
+.titles { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.title { font-size: 1.125rem; font-weight: 700; line-height: 1.25;
+  color: var(--c-on-surface); white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; }
+.subtitle { font-size: 0.75rem; font-weight: 400; color: var(--c-on-surface-variant); }
+
+/* Framed A5 paper on the grey page (s16 gutter + outlineVariant edge) */
+.paper-frame { padding: var(--s16); }
+.paper { background: var(--c-card); border: 1px solid var(--c-outline-variant);
+  border-radius: var(--r-card); padding: 20px 18px; }
+
+.pp-shop { font-size: 18px; font-weight: 700; text-align: center;
+  color: var(--c-on-surface); line-height: 1.3; }
+.pp-contact { margin-top: 4px; font-size: 9.5px; color: var(--c-on-surface-variant);
+  text-align: center; }
+.pp-rule { height: 0; border: 0; border-top: 1px solid var(--c-outline-variant);
+  margin: 14px 0; }
+
+.pp-meta { display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 12px; }
+.pp-meta + .pp-meta { margin-top: 10px; }
+.pp-field { min-width: 0; }
+.pp-field.end { text-align: left; }
+.pp-label { font-size: 8.5px; color: var(--c-on-surface-variant); }
+.pp-value { font-size: 11px; color: var(--c-on-surface); margin-top: 1px; }
+
+.pp-table { margin-top: 16px; }
+.pp-head { display: flex; align-items: center; background: var(--c-surface);
+  padding: 7px 6px; }
+.pp-head .pp-col { font-size: 8.5px; font-weight: 700; color: var(--c-on-surface-variant); }
+.pp-row { display: flex; align-items: center; padding: 7px 6px; }
+.pp-row + .pp-row { border-top: 1px solid var(--c-outline-variant); }
+.pp-name { flex: 1; min-width: 0; font-size: 10px; color: var(--c-on-surface);
+  line-height: 1.35; }
+.pp-col { width: 44px; text-align: center; font-size: 10px; color: var(--c-on-surface);
+  flex: none; }
+.pp-head .pp-name { flex: 1; width: auto; text-align: start; font-size: 8.5px;
+  font-weight: 700; color: var(--c-on-surface-variant); }
+
+.pp-totals { margin-top: 6px; }
+.pp-tline { display: flex; justify-content: space-between; align-items: baseline;
+  padding: 4px 0; }
+.pp-tlabel { font-size: 11px; color: var(--c-on-surface); }
+.pp-tamount { font-size: 11px; }
+.pp-tline.grand .pp-tlabel { font-size: 15px; font-weight: 700; }
+.pp-tline.grand .pp-tamount { font-size: 15px; font-weight: 700; color: var(--c-on-surface); }
+.pp-tline.paid .pp-tamount { color: var(--c-success-ink); }
+.pp-tline.owed .pp-tamount { color: var(--c-danger-ink); }
+.pp-thanks { margin-top: 14px; text-align: center; font-size: 9px;
+  color: var(--c-on-surface-variant); }
+
+/* Cost/profit reassurance caption under the paper (P1-1, new ARB) */
+.cost-caption { margin: 0; padding: 0 var(--s16) var(--s16);
+  font-size: 0.75rem; line-height: 1.5; color: var(--c-on-surface-variant);
+  text-align: center; }
+
+/* FormFooter — print primary (right), share ghost (left) */
+.footer { flex: none; display: flex; gap: var(--s10);
+  padding: var(--s12) var(--s16); background: var(--c-card);
+  border-top: 1px solid var(--c-outline-variant); }
+.btn { flex: 1; min-height: 52px; display: inline-flex; align-items: center;
+  justify-content: center; gap: var(--s8); border-radius: var(--r-button);
+  font-size: 0.9375rem; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
+.btn .i { font-size: 20px; }
+.btn.primary { background: var(--c-primary); color: var(--c-on-primary); }
+.btn.ghost { background: var(--c-card); color: var(--c-on-surface);
+  border-color: var(--c-outline); }
+.btn[disabled] { opacity: .5; cursor: default; }
+
+/* Loading — labelled kit spinner, footer height reserved (P1-2) */
+.loading-body { flex: 1; min-height: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: var(--s16); padding: var(--s20); }
+.spinner { width: 40px; height: 40px; border-radius: 50%;
+  border: 3px solid var(--c-primary-container);
+  border-top-color: var(--c-primary); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+.loading-label { font-size: 0.875rem; font-weight: 500; color: var(--c-on-surface-variant); }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <section data-state="populated">
+        <header class="appbar">
+          <button class="back" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+          <div class="titles">
+            <div class="title">فاتورة 1042</div>
+            <div class="subtitle">معاينة قبل الطباعة</div>
+          </div>
+        </header>
+        <div class="scroll">
+          <div class="paper-frame">
+            <div class="paper">
+              <div class="pp-shop">محل الجنزوري للزيوت</div>
+              <div class="pp-contact"><bdi dir="ltr">010 1234 5678</bdi> · شارع التحرير، الجيزة</div>
+              <hr class="pp-rule">
+              <div class="pp-meta">
+                <div class="pp-field">
+                  <div class="pp-label">فاتورة رقم</div>
+                  <div class="pp-value">1042</div>
+                </div>
+                <div class="pp-field end">
+                  <div class="pp-label">التاريخ</div>
+                  <div class="pp-value"><bdi dir="ltr">12/09/2026</bdi></div>
+                </div>
+              </div>
+              <div class="pp-meta">
+                <div class="pp-field">
+                  <div class="pp-label">العميل</div>
+                  <div class="pp-value">ورشة الحاج مجدي</div>
+                </div>
+                <div class="pp-field end">
+                  <div class="pp-label">رقم اللوحة</div>
+                  <div class="pp-value"><bdi>س ب ع 2190</bdi></div>
+                </div>
+              </div>
+              <div class="pp-table">
+                <div class="pp-head">
+                  <div class="pp-name pp-col" style="text-align:start">الصنف</div>
+                  <div class="pp-col">الكمية</div>
+                  <div class="pp-col">السعر</div>
+                  <div class="pp-col">الإجمالي</div>
+                </div>
+                <div class="pp-row">
+                  <div class="pp-name"><bdi>Mobil Super 5W-30</bdi> — 4 لتر</div>
+                  <div class="pp-col">2 جركن</div>
+                  <div class="pp-col">520</div>
+                  <div class="pp-col">1,040</div>
+                </div>
+                <div class="pp-row">
+                  <div class="pp-name"><bdi>Castrol GTX 20W-50</bdi> — 1 لتر</div>
+                  <div class="pp-col">3 عبوات</div>
+                  <div class="pp-col">180</div>
+                  <div class="pp-col">540</div>
+                </div>
+                <div class="pp-row">
+                  <div class="pp-name"><bdi>Total Quartz 5W-40</bdi> — سايب</div>
+                  <div class="pp-col">2 لتر</div>
+                  <div class="pp-col">140</div>
+                  <div class="pp-col">280</div>
+                </div>
+              </div>
+              <hr class="pp-rule">
+              <div class="pp-totals">
+                <div class="pp-tline grand">
+                  <div class="pp-tlabel">الإجمالي</div>
+                  <div class="pp-tamount"><bdi>1,860</bdi> ج.م</div>
+                </div>
+                <div class="pp-tline paid">
+                  <div class="pp-tlabel">المدفوع</div>
+                  <div class="pp-tamount"><bdi>1,000</bdi> ج.م</div>
+                </div>
+                <div class="pp-tline owed">
+                  <div class="pp-tlabel">الباقي آجل</div>
+                  <div class="pp-tamount"><bdi>860</bdi> ج.م</div>
+                </div>
+              </div>
+              <div class="pp-thanks">شكرًا لتعاملكم معنا</div>
+            </div>
+          </div>
+          <p class="cost-caption">التكلفة والربح مش بيظهروا على الفاتورة</p>
+        </div>
+        <footer class="footer">
+          <button class="btn primary"><i class="i">&#xe141;</i> طباعة</button>
+          <button class="btn ghost"><i class="i">&#xe156;</i> مشاركة</button>
+        </footer>
+      </section>
+      <section data-state="loading">
+        <header class="appbar">
+          <button class="back" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+          <div class="titles">
+            <div class="title">فاتورة 1042</div>
+            <div class="subtitle">معاينة قبل الطباعة</div>
+          </div>
+        </header>
+        <div class="loading-body">
+          <div class="spinner" role="status" aria-label="بنجهّز الفاتورة"></div>
+          <div class="loading-label">بنجهّز الفاتورة…</div>
+        </div>
+        <footer class="footer">
+          <button class="btn primary" disabled><i class="i">&#xe141;</i> طباعة</button>
+          <button class="btn ghost" disabled><i class="i">&#xe156;</i> مشاركة</button>
+        </footer>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,435 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>debts/debts — variant A</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ---- debts/debts — variant A «دفتر التحصيل» (dense collections ledger) ---- */
+.appbar { flex: none; display: flex; align-items: center; padding: var(--s10) var(--s16) var(--s8); background: var(--c-surface); }
+.appbar h1 { margin: 0; font-size: 1.375rem; font-weight: 700; color: var(--c-on-surface); }
+
+/* money frame — amount bold, «ج.م» ~0.5× semibold on-surface-variant (one convention) */
+.money { display: inline-flex; align-items: baseline; gap: var(--s4); white-space: nowrap; }
+.money .amt { font-weight: 700; color: var(--c-on-surface); line-height: 1.1; }
+.money .cur { font-weight: 600; color: var(--c-on-surface-variant); }
+.money.danger .amt { color: var(--c-danger-ink); }
+.money.danger .cur { color: var(--c-danger-ink); }
+.money.xxl .amt { font-size: 1.875rem; } .money.xxl .cur { font-size: 0.9375rem; }
+.money.md .amt { font-size: 1.375rem; }  .money.md .cur { font-size: 0.6875rem; }
+
+/* TotalHeroHeader — SectionCard */
+.herocard { margin: var(--s4) var(--s16) var(--s12); padding: var(--s14) var(--s16); background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s12); }
+.herocol { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+.herocol.end { align-items: flex-end; text-align: end; }
+.herolabel { font-size: 0.75rem; font-weight: 500; color: var(--c-on-surface-variant); }
+.herocount { font-size: 1.375rem; font-weight: 700; color: var(--c-on-surface); line-height: 1.1; }
+
+/* SortToggle — CustomSegmentedControl (sort only) */
+.segment { flex: none; display: flex; margin: 0 var(--s16) var(--s12); padding: var(--s2); background: var(--c-surface); border: 1px solid var(--c-outline); border-radius: var(--r-segment); }
+.segment button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--s6); min-height: 48px; border: 0; border-radius: var(--r-segment); background: transparent; color: var(--c-on-surface-variant); font-family: var(--font); font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+.segment button[aria-selected="true"] { background: var(--c-primary); color: var(--c-on-primary); }
+
+/* AppSearchBar */
+.searchbar { flex: none; display: flex; align-items: center; gap: var(--s8); min-height: 48px; margin: 0 var(--s16) var(--s12); padding: 0 var(--s12); background: var(--c-card); border: 1px solid var(--c-outline); border-radius: var(--r-field); color: var(--c-on-surface-variant); }
+.searchbar .i { font-size: 18px; }
+.searchbar span { font-size: 0.875rem; }
+.searchbar.typed { color: var(--c-on-surface); border-color: var(--c-primary); }
+.searchbar.typed .q { flex: 1; font-size: 0.875rem; font-weight: 500; }
+.searchbar .clear { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-inline-start: auto; border: 0; background: transparent; color: var(--c-on-surface-variant); cursor: pointer; }
+.searchbar .clear .i { font-size: 18px; }
+
+/* DebtLedger — white card, ruled rows */
+.ledger { margin: 0 var(--s16) var(--s16); background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); overflow: hidden; }
+.row { position: relative; display: flex; align-items: center; gap: var(--s12); min-height: 56px; padding-block: var(--s10); padding-inline: var(--s14) var(--s8); border-top: 1px solid var(--c-outline-variant); }
+.row:first-child { border-top: 0; }
+.rail { flex: none; align-self: stretch; width: 4px; margin-block: var(--s2); border-radius: var(--r-pill); background: transparent; }
+.row.quiet .rail { background: var(--c-outline); }
+.row .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s4); }
+.row .l1 { display: flex; align-items: baseline; gap: var(--s8); }
+.row .name { flex: 1; min-width: 0; font-size: 0.9375rem; font-weight: 600; color: var(--c-on-surface); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .meta { display: flex; align-items: center; gap: var(--s6); flex-wrap: wrap; font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.row .meta .dot { color: var(--c-outline); }
+.phone { font-weight: 500; }
+
+/* outline badge — «بدون تليفون» (CustomBadge outline variant) */
+.badge { display: inline-flex; align-items: center; min-height: 20px; padding: 1px var(--s8); border: 1px solid var(--c-outline-variant); border-radius: var(--r-pill); background: transparent; color: var(--c-on-surface-variant); font-size: 0.6875rem; font-weight: 600; white-space: nowrap; }
+
+/* trailing ⋮ — RowCollectMenu (opens collect/call sheet) */
+.iconbtn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--c-on-surface-variant); cursor: pointer; }
+.iconbtn .i { font-size: 20px; }
+
+/* centred states — CustomEmptyView / CustomErrorView (bare 40px icon, no circle) */
+.center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: var(--s8); padding: var(--s20); }
+.center .big { font-size: 40px; color: var(--c-on-surface-variant); }
+.center .big.err { color: var(--c-danger-solid); }
+.center h2 { margin: 0; font-size: 1.0625rem; font-weight: 700; color: var(--c-on-surface); }
+.center p { margin: 0; font-size: 0.8125rem; color: var(--c-on-surface-variant); max-width: 260px; line-height: 1.5; }
+.center .retry { display: inline-flex; align-items: center; gap: var(--s6); min-height: 48px; padding: 0 var(--s12); border: 0; background: transparent; color: var(--c-primary-ink); font-family: var(--font); font-size: 0.875rem; font-weight: 600; cursor: pointer; margin-top: var(--s4); }
+.center .retry .i { font-size: 18px; }
+
+/* loading — kit spinner (no skeleton) */
+.spinner { width: 44px; height: 44px; border-radius: var(--r-pill); border: 3px solid var(--c-outline-variant); border-top-color: var(--c-primary); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* collect/call bottom sheet (row-menu state) */
+.scrim { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; z-index: 5; }
+.scrim::before { content: ""; position: absolute; inset: 0; background: var(--c-on-surface); opacity: .42; }
+.sheet { position: relative; background: var(--c-card); border-radius: var(--r-card) var(--r-card) 0 0; padding: var(--s8) var(--s16) var(--s16); display: flex; flex-direction: column; gap: var(--s4); }
+.sheet .handle { align-self: center; width: 36px; height: 4px; border-radius: var(--r-pill); background: var(--c-outline-variant); margin-bottom: var(--s8); }
+.sheet .sh-name { font-size: 1.0625rem; font-weight: 700; color: var(--c-on-surface); }
+.sheet .sh-sub { display: flex; align-items: baseline; gap: var(--s6); font-size: 0.8125rem; color: var(--c-on-surface-variant); margin-bottom: var(--s8); }
+.sheet .act { display: flex; align-items: center; gap: var(--s10); min-height: 52px; padding: 0 var(--s4); border: 0; background: transparent; font-family: var(--font); font-size: 0.9375rem; font-weight: 600; color: var(--c-on-surface); cursor: pointer; text-align: start; }
+.sheet .act .i { font-size: 22px; width: 24px; text-align: center; }
+.sheet .act.primary { color: var(--c-primary-ink); }
+.sheet .act.primary .i { color: var(--c-primary); }
+.sheet .act + .act { border-top: 1px solid var(--c-outline-variant); }
+
+/* bottom nav */
+.nav { flex: none; display: flex; border-top: 1px solid var(--c-outline-variant); background: var(--c-card); }
+.nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s4); min-height: 56px; color: var(--c-on-surface-variant); font-size: 0.6875rem; font-weight: 500; text-decoration: none; }
+.nav a .i { font-size: 22px; }
+.nav a.on { color: var(--c-primary-ink); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <section data-state="populated">
+        <header class="appbar"><h1>المديونيات</h1></header>
+        <div class="scroll">
+          <div class="herocard">
+            <div class="herocol">
+              <span class="herolabel">إجمالي الديون</span>
+              <span class="money danger xxl"><span class="amt">13,000</span><span class="cur">ج.م</span></span>
+            </div>
+            <div class="herocol end">
+              <span class="herolabel">عدد العملاء</span>
+              <span class="herocount">6</span>
+            </div>
+          </div>
+          <div class="segment" role="tablist">
+            <button role="tab" aria-selected="true">الأعلى مديونية</button>
+            <button role="tab" aria-selected="false">آخر دفعة</button>
+          </div>
+          <div class="searchbar"><i class="i">&#xe151;</i><span>ابحث بالاسم أو التليفون أو اللوحة</span></div>
+          <div class="ledger">
+            <div class="row">
+              <span class="rail"></span>
+              <div class="body">
+                <div class="l1">
+                  <span class="name">ورشة الحاج مجدي</span>
+                  <span class="money danger md"><span class="amt">4,850</span><span class="cur">ج.م</span></span>
+                </div>
+                <div class="meta"><bdi class="phone" dir="ltr">010 2233 4455</bdi><span class="dot">·</span><span>آخر دفعة امبارح</span></div>
+              </div>
+              <button class="iconbtn" aria-label="تحصيل أو اتصال"><i class="i">&#xe0b7;</i></button>
+            </div>
+            <div class="row">
+              <span class="rail"></span>
+              <div class="body">
+                <div class="l1">
+                  <span class="name">شركة النيل للنقل</span>
+                  <span class="money danger md"><span class="amt">3,200</span><span class="cur">ج.م</span></span>
+                </div>
+                <div class="meta"><bdi class="phone" dir="ltr">012 3456 7890</bdi><span class="dot">·</span><span>آخر دفعة 12 أكتوبر</span></div>
+              </div>
+              <button class="iconbtn" aria-label="تحصيل أو اتصال"><i class="i">&#xe0b7;</i></button>
+            </div>
+            <div class="row quiet">
+              <span class="rail"></span>
+              <div class="body">
+                <div class="l1">
+                  <span class="name">كراج النور</span>
+                  <span class="money danger md"><span class="amt">2,100</span><span class="cur">ج.م</span></span>
+                </div>
+                <div class="meta"><bdi class="phone" dir="ltr">011 9988 7766</bdi><span class="dot">·</span><span>لسه مفيش دفعات</span></div>
+              </div>
+              <button class="iconbtn" aria-label="تحصيل أو اتصال"><i class="i">&#xe0b7;</i></button>
+            </div>
+            <div class="row">
+              <span class="rail"></span>
+              <div class="body">
+                <div class="l1">
+                  <span class="name">أحمد سيد</span>
+                  <span class="money danger md"><span class="amt">1,300</span><span class="cur">ج.م</span></span>
+                </div>
+                <div class="meta"><bdi class="phone" dir="ltr">010 1234 5678</bdi><span class="dot">·</span><span>آخر دفعة 28 سبتمبر</span></div>
+              </div>
+              <button class="iconbtn" aria-label="تحصيل أو اتصال"><i class="i">&#xe0b7;</i></button>
+            </div>
+            <div class="row">
+              <span class="rail"></span>
+              <div class="body">
+                <div class="l1">
+                  <span class="name">محل البركة</span>
+                  <span class="money danger md"><span class="amt">950</span><span class="cur">ج.م</span></span>
+                </div>
+                <div class="meta"><span class="badge">بدون تليفون</span><span class="dot">·</span><span>آخر دفعة 15 سبتمبر</span></div>
+              </div>
+              <button class="iconbtn" aria-label="تحصيل"><i class="i">&#xe0b7;</i></button>
+            </div>
+            <div class="row quiet">
+              <span class="rail"></span>
+              <div class="body">
+                <div class="l1">
+                  <span class="name">حسن علي</span>
+                  <span class="money danger md"><span class="amt">600</span><span class="cur">ج.م</span></span>
+                </div>
+                <div class="meta"><bdi class="phone" dir="ltr">015 5544 3322</bdi><span class="dot">·</span><span>لسه مفيش دفعات</span></div>
+              </div>
+              <button class="iconbtn" aria-label="تحصيل أو اتصال"><i class="i">&#xe0b7;</i></button>
+            </div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#" class="on"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+      <section data-state="empty">
+        <header class="appbar"><h1>المديونيات</h1></header>
+        <div class="center">
+          <i class="i big">&#xe204;</i>
+          <h2>مفيش ديون</h2>
+          <p>كله متحصّل، مفيش عميل عليه فلوس دلوقتي.</p>
+        </div>
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#" class="on"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+      <section data-state="loading">
+        <header class="appbar"><h1>المديونيات</h1></header>
+        <div class="center"><span class="spinner"></span></div>
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#" class="on"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+      <section data-state="error">
+        <header class="appbar"><h1>المديونيات</h1></header>
+        <div class="center">
+          <i class="i big err">&#xe077;</i>
+          <p>حصلت مشكلة في بيانات المحل، حاول تاني</p>
+          <button class="retry"><i class="i">&#xe148;</i>حاول تاني</button>
+        </div>
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#" class="on"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+      <section data-state="row-menu">
+        <header class="appbar"><h1>المديونيات</h1></header>
+        <div class="scroll">
+          <div class="herocard">
+            <div class="herocol">
+              <span class="herolabel">إجمالي الديون</span>
+              <span class="money danger xxl"><span class="amt">13,000</span><span class="cur">ج.م</span></span>
+            </div>
+            <div class="herocol end">
+              <span class="herolabel">عدد العملاء</span>
+              <span class="herocount">6</span>
+            </div>
+          </div>
+          <div class="segment" role="tablist">
+            <button role="tab" aria-selected="true">الأعلى مديونية</button>
+            <button role="tab" aria-selected="false">آخر دفعة</button>
+          </div>
+          <div class="searchbar"><i class="i">&#xe151;</i><span>ابحث بالاسم أو التليفون أو اللوحة</span></div>
+          <div class="ledger">
+            <div class="row">
+              <span class="rail"></span>
+              <div class="body">
+                <div class="l1"><span class="name">ورشة الحاج مجدي</span><span class="money danger md"><span class="amt">4,850</span><span class="cur">ج.م</span></span></div>
+                <div class="meta"><bdi class="phone" dir="ltr">010 2233 4455</bdi><span class="dot">·</span><span>آخر دفعة امبارح</span></div>
+              </div>
+              <button class="iconbtn" aria-label="تحصيل أو اتصال"><i class="i">&#xe0b7;</i></button>
+            </div>
+            <div class="row">
+              <span class="rail"></span>
+              <div class="body">
+                <div class="l1"><span class="name">شركة النيل للنقل</span><span class="money danger md"><span class="amt">3,200</span><span class="cur">ج.م</span></span></div>
+                <div class="meta"><bdi class="phone" dir="ltr">012 3456 7890</bdi><span class="dot">·</span><span>آخر دفعة 12 أكتوبر</span></div>
+              </div>
+              <button class="iconbtn" aria-label="تحصيل أو اتصال"><i class="i">&#xe0b7;</i></button>
+            </div>
+            <div class="row quiet">
+              <span class="rail"></span>
+              <div class="body">
+                <div class="l1"><span class="name">كراج النور</span><span class="money danger md"><span class="amt">2,100</span><span class="cur">ج.م</span></span></div>
+                <div class="meta"><bdi class="phone" dir="ltr">011 9988 7766</bdi><span class="dot">·</span><span>لسه مفيش دفعات</span></div>
+              </div>
+              <button class="iconbtn" aria-label="تحصيل أو اتصال"><i class="i">&#xe0b7;</i></button>
+            </div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#" class="on"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+        <div class="scrim">
+          <div class="sheet">
+            <span class="handle"></span>
+            <span class="sh-name">ورشة الحاج مجدي</span>
+            <div class="sh-sub"><span>عليه</span><span class="money danger md"><span class="amt">4,850</span><span class="cur">ج.م</span></span></div>
+            <button class="act primary"><i class="i">&#xe5b8;</i>تسجيل دفعة</button>
+            <button class="act"><i class="i">&#xe133;</i>اتصال</button>
+          </div>
+        </div>
+      </section>
+      <section data-state="no-results">
+        <header class="appbar"><h1>المديونيات</h1></header>
+        <div class="scroll">
+          <div class="herocard">
+            <div class="herocol">
+              <span class="herolabel">إجمالي الديون</span>
+              <span class="money danger xxl"><span class="amt">13,000</span><span class="cur">ج.م</span></span>
+            </div>
+            <div class="herocol end">
+              <span class="herolabel">عدد العملاء</span>
+              <span class="herocount">6</span>
+            </div>
+          </div>
+          <div class="segment" role="tablist">
+            <button role="tab" aria-selected="true">الأعلى مديونية</button>
+            <button role="tab" aria-selected="false">آخر دفعة</button>
+          </div>
+          <div class="searchbar typed"><i class="i">&#xe151;</i><span class="q" dir="ltr">0100 000</span><button class="clear" aria-label="مسح البحث"><i class="i">&#xe1b2;</i></button></div>
+          <div class="center">
+            <i class="i big">&#xe151;</i>
+            <h2>مفيش نتايج</h2>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#" class="on"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>

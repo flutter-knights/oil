@@ -1,0 +1,397 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sales/expense-sheet — variant C</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ===== sales/expense-sheet — variant C «الشريط» ===== */
+/* Dimmed host (lean FlowTape top) */
+.host { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--c-surface); }
+.appbar { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 16px 6px 12px; background: var(--c-surface); }
+.appbar .title { font-size: 1.1875rem; font-weight: 700; color: var(--c-on-surface); flex: 1; }
+.appbar .actions { display: flex; align-items: center; gap: 8px; }
+.icon-btn { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; border: 1px solid var(--c-outline); border-radius: var(--r-button); background: var(--c-card); color: var(--c-primary-ink); }
+.icon-btn .i { font-size: 20px; }
+.btn-primary { min-height: 48px; display: flex; align-items: center; gap: 6px; padding: 0 16px; border: 0; border-radius: var(--r-button); background: var(--c-primary); color: var(--c-on-primary); font-family: var(--font); font-size: 0.875rem; font-weight: 600; }
+.btn-primary .i { font-size: 18px; }
+.searchwrap { flex: none; padding: 6px 16px 4px; }
+.search { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-field); color: var(--c-on-surface-variant); }
+.search .i { font-size: 18px; }
+.search .ph { font-size: 0.8125rem; }
+.daynav-wrap { flex: none; padding: 4px 16px; }
+.daynav { display: flex; align-items: center; gap: 4px; background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); padding: 4px; }
+.daynav .nav-btn { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--c-on-surface-variant); border-radius: var(--r-button); }
+.daynav .nav-btn .i { font-size: 22px; }
+.daynav .nav-btn.is-disabled { color: var(--c-outline-variant); }
+.daynav .dn-title { flex: 1; text-align: center; }
+.daynav .dn-day { font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); }
+.daynav .dn-date { font-size: 0.75rem; color: var(--c-on-surface-variant); margin-top: 2px; }
+.summary-wrap { flex: none; padding: 6px 16px 2px; }
+.summary { background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); padding: 12px 14px; }
+.summary .s-label { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.summary .s-hero { margin-top: 2px; display: flex; align-items: baseline; gap: 4px; }
+.summary .s-hero .amt { font-size: 1.75rem; font-weight: 700; color: var(--c-on-surface); line-height: 1.1; }
+.summary .s-hero .cur { font-size: 0.875rem; font-weight: 600; color: var(--c-on-surface-variant); }
+.segments-wrap { flex: none; padding: 6px 16px 4px; }
+.segments { display: flex; background: var(--c-card); border: 1px solid var(--c-outline); border-radius: var(--r-segment); padding: 4px; gap: 4px; }
+.seg { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; background: transparent; border-radius: 6px; font-family: var(--font); font-size: 0.8125rem; font-weight: 600; color: var(--c-on-surface-variant); white-space: nowrap; }
+.seg .cnt { font-size: 0.75rem; font-weight: 700; opacity: .85; }
+.seg.is-sel { background: var(--c-primary); color: var(--c-on-primary); }
+.tape { margin: 2px 16px 0; background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); overflow: hidden; }
+.flow { display: flex; align-items: flex-start; gap: 12px; padding: 10px 14px; min-height: 64px; }
+.flow + .flow { border-top: 1px solid var(--c-outline-variant); }
+.token { width: 30px; height: 30px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: var(--r-field); }
+.token .i { font-size: 16px; }
+.token.in { background: var(--c-primary-container); color: var(--c-primary-ink); }
+.token.out { background: var(--c-danger-container); color: var(--c-danger-ink); }
+.flow-main { flex: 1; min-width: 0; }
+.flow-top { display: flex; align-items: center; gap: 8px; }
+.flow-amt { display: flex; align-items: baseline; gap: 4px; flex: 1; min-width: 0; }
+.flow-amt .amt { font-size: 1.0625rem; font-weight: 700; color: var(--c-on-surface); white-space: nowrap; }
+.flow-amt .cur { font-size: 0.6875rem; font-weight: 600; color: var(--c-on-surface-variant); }
+.flow.out .flow-amt .amt { color: var(--c-danger-ink); }
+.badge { flex: none; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--r-pill); font-size: 0.6875rem; font-weight: 600; white-space: nowrap; }
+.badge.cash { background: var(--c-primary-container); color: var(--c-primary-ink); }
+.badge.debt { background: var(--c-warning-container); color: var(--c-warning-ink); }
+.chev { flex: none; color: var(--c-on-surface-variant); display: flex; align-items: center; }
+.chev .i { font-size: 18px; }
+.flow-name { margin-top: 4px; font-size: 0.8125rem; font-weight: 600; color: var(--c-on-surface); line-height: 1.4; }
+.flow-sub { margin-top: 2px; font-size: 0.75rem; color: var(--c-on-surface-variant); line-height: 1.4; }
+
+/* Scrim */
+.scrim { position: absolute; inset: 0; background: var(--c-on-surface); opacity: .45; }
+
+/* Bottom sheet */
+.sheet { position: absolute; inset-inline: 0; bottom: 0; background: var(--c-card); border-radius: 14px 14px 0 0; display: flex; flex-direction: column; max-height: 92%; }
+.sheet-handle { flex: none; display: flex; justify-content: center; padding: 8px 0 2px; }
+.sheet-handle::after { content: ""; width: 36px; height: 4px; border-radius: var(--r-pill); background: var(--c-outline-variant); }
+.sheet-head { flex: none; padding: 6px 16px 10px; }
+.sheet-head .sh-title { font-size: 1.125rem; font-weight: 700; color: var(--c-on-surface); }
+.sheet-head .sh-sub { margin-top: 2px; font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 16px 10px; display: flex; flex-direction: column; gap: 12px; }
+
+/* Fields */
+.field .f-label { display: flex; align-items: baseline; gap: 4px; font-size: 0.875rem; font-weight: 600; color: var(--c-on-surface); margin-bottom: 6px; }
+.field .req { color: var(--c-danger-ink); font-weight: 700; }
+.field .opt { font-size: 0.75rem; font-weight: 500; color: var(--c-on-surface-variant); }
+.input { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 14px; background: var(--c-card); border: 1px solid var(--c-outline); border-radius: var(--r-field); }
+.input.focused { border-color: var(--c-primary); box-shadow: 0 0 0 1px var(--c-primary); }
+.input.err { border-color: var(--c-danger-solid); box-shadow: 0 0 0 1px var(--c-danger-solid); }
+.input.amount { min-height: 64px; direction: ltr; }
+.input .amt-val { flex: 1; font-size: 1.75rem; font-weight: 700; color: var(--c-on-surface); line-height: 1.1; text-align: left; }
+.input .caret { display: inline-block; width: 2px; height: 1.6rem; background: var(--c-primary); vertical-align: -4px; margin-inline-start: 2px; }
+.input .amt-cur { font-size: 0.875rem; font-weight: 600; color: var(--c-on-surface-variant); }
+.input .txt-val { flex: 1; font-size: 0.9375rem; color: var(--c-on-surface); }
+.input .txt-ph { flex: 1; font-size: 0.9375rem; color: var(--c-on-surface-variant); }
+.caption { margin-top: 6px; font-size: 0.75rem; line-height: 1.4; color: var(--c-on-surface-variant); }
+.caption.err { color: var(--c-danger-ink); font-weight: 600; }
+
+/* Chips */
+.chips .ch-label { font-size: 0.875rem; font-weight: 600; color: var(--c-on-surface); margin-bottom: 8px; }
+.chips .ch-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 36px; display: inline-flex; align-items: center; padding: 0 14px; border: 1px solid var(--c-outline-variant); border-radius: var(--r-pill); background: var(--c-card); font-size: 0.8125rem; font-weight: 500; color: var(--c-on-surface); }
+.chip.is-sel { background: var(--c-primary-container); border-color: var(--c-primary-container); color: var(--c-primary-ink); font-weight: 600; }
+
+/* Footer */
+.sheet-foot { flex: none; display: flex; gap: 10px; padding: 10px 16px 14px; border-top: 1px solid var(--c-outline-variant); background: var(--c-card); }
+.btn { min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 6px; padding-inline: 12px; border-radius: var(--r-button); font-family: var(--font); font-size: 1rem; font-weight: 700; white-space: nowrap; }
+.btn-save { flex: 1.4; border: 0; background: var(--c-primary); color: var(--c-on-primary); }
+.btn-del { flex: 1; border: 1px solid var(--c-danger-border); background: var(--c-card); color: var(--c-danger-ink); }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <section data-state="populated">
+        <div class="host">
+          <div class="appbar">
+            <div class="title">المبيعات</div>
+            <div class="actions">
+              <button class="icon-btn" aria-label="مصروف جديد"><i class="i">&#xe052;</i></button>
+              <button class="btn-primary"><i class="i">&#xe13d;</i>بيع جديد</button>
+            </div>
+          </div>
+          <div class="searchwrap">
+            <div class="search"><i class="i">&#xe151;</i><span class="ph">ابحث باسم العميل أو رقم الفاتورة أو اللوحة</span></div>
+          </div>
+          <div class="daynav-wrap">
+            <div class="daynav">
+              <button class="nav-btn" aria-label="اليوم اللي قبله"><i class="i">&#xe06f;</i></button>
+              <div class="dn-title"><div class="dn-day">النهارده</div><div class="dn-date">الجمعة 25 سبتمبر 2026</div></div>
+              <button class="nav-btn is-disabled" aria-label="اليوم اللي بعده"><i class="i">&#xe06e;</i></button>
+            </div>
+          </div>
+          <div class="summary-wrap">
+            <div class="summary">
+              <div class="s-label">إجمالي اليوم</div>
+              <div class="s-hero"><bdi class="amt">8,025</bdi><span class="cur">ج.م</span></div>
+            </div>
+          </div>
+          <div class="segments-wrap">
+            <div class="segments">
+              <button class="seg is-sel">الكل<span class="cnt">9</span></button>
+              <button class="seg">آجل<span class="cnt">3</span></button>
+              <button class="seg">مصروفات<span class="cnt">3</span></button>
+            </div>
+          </div>
+          <div class="tape">
+            <div class="flow in">
+              <div class="token in"><i class="i">&#xe13d;</i></div>
+              <div class="flow-main">
+                <div class="flow-top"><div class="flow-amt"><bdi class="amt">3,190</bdi><span class="cur">ج.م</span></div><span class="badge debt">آجل</span><span class="chev"><i class="i">&#xe06e;</i></span></div>
+                <div class="flow-name">أحمد سيد</div>
+                <div class="flow-sub">فاتورة 1065 · 3:40 م · صنفين</div>
+              </div>
+            </div>
+            <div class="flow out">
+              <div class="token out"><i class="i">&#xe11c;</i></div>
+              <div class="flow-main">
+                <div class="flow-top"><div class="flow-amt"><bdi class="amt">1,500</bdi><span class="cur">ج.م</span></div><span class="chev"><i class="i">&#xe06e;</i></span></div>
+                <div class="flow-name">إيجار المحل</div>
+                <div class="flow-sub">3:05 م</div>
+              </div>
+            </div>
+            <div class="flow in">
+              <div class="token in"><i class="i">&#xe13d;</i></div>
+              <div class="flow-main">
+                <div class="flow-top"><div class="flow-amt"><bdi class="amt">950</bdi><span class="cur">ج.م</span></div><span class="badge cash">كاش</span><span class="chev"><i class="i">&#xe06e;</i></span></div>
+                <div class="flow-name">محمود عبد الله</div>
+                <div class="flow-sub">فاتورة 1064 · 2:15 م · صنف واحد</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <div class="sheet-head">
+            <div class="sh-title">تعديل المصروف</div>
+            <div class="sh-sub">هيتسجل على النهارده</div>
+          </div>
+          <div class="sheet-body">
+            <div class="field">
+              <div class="f-label">المبلغ <span class="req">*</span></div>
+              <div class="input amount focused">
+                <span class="amt-val"><bdi>1,500</bdi><span class="caret"></span></span>
+                <span class="amt-cur">ج.م</span>
+              </div>
+              <div class="caption">بالجنيه الصحيح</div>
+            </div>
+            <div class="field">
+              <div class="f-label">الوصف <span class="opt">اختياري</span></div>
+              <div class="input"><span class="txt-val">إيجار المحل</span></div>
+              <div class="caption">لو الوصف فاضي هيتسجل «مصروف»</div>
+            </div>
+            <div class="chips">
+              <div class="ch-label">اتكتب قبل كده</div>
+              <div class="ch-row">
+                <span class="chip is-sel">إيجار المحل</span>
+                <span class="chip">كهرباء</span>
+                <span class="chip">بنزين العربية</span>
+                <span class="chip">نقل</span>
+              </div>
+            </div>
+          </div>
+          <div class="sheet-foot">
+            <button class="btn btn-del">حذف المصروف</button>
+            <button class="btn btn-save">حفظ التعديل</button>
+          </div>
+        </div>
+      </section>
+      <section data-state="validation">
+        <div class="host">
+          <div class="appbar">
+            <div class="title">المبيعات</div>
+            <div class="actions">
+              <button class="icon-btn" aria-label="مصروف جديد"><i class="i">&#xe052;</i></button>
+              <button class="btn-primary"><i class="i">&#xe13d;</i>بيع جديد</button>
+            </div>
+          </div>
+          <div class="searchwrap">
+            <div class="search"><i class="i">&#xe151;</i><span class="ph">ابحث باسم العميل أو رقم الفاتورة أو اللوحة</span></div>
+          </div>
+          <div class="daynav-wrap">
+            <div class="daynav">
+              <button class="nav-btn" aria-label="اليوم اللي قبله"><i class="i">&#xe06f;</i></button>
+              <div class="dn-title"><div class="dn-day">النهارده</div><div class="dn-date">الجمعة 25 سبتمبر 2026</div></div>
+              <button class="nav-btn is-disabled" aria-label="اليوم اللي بعده"><i class="i">&#xe06e;</i></button>
+            </div>
+          </div>
+          <div class="summary-wrap">
+            <div class="summary">
+              <div class="s-label">إجمالي اليوم</div>
+              <div class="s-hero"><bdi class="amt">8,025</bdi><span class="cur">ج.م</span></div>
+            </div>
+          </div>
+          <div class="segments-wrap">
+            <div class="segments">
+              <button class="seg is-sel">الكل<span class="cnt">9</span></button>
+              <button class="seg">آجل<span class="cnt">3</span></button>
+              <button class="seg">مصروفات<span class="cnt">3</span></button>
+            </div>
+          </div>
+          <div class="tape">
+            <div class="flow in">
+              <div class="token in"><i class="i">&#xe13d;</i></div>
+              <div class="flow-main">
+                <div class="flow-top"><div class="flow-amt"><bdi class="amt">3,190</bdi><span class="cur">ج.م</span></div><span class="badge debt">آجل</span><span class="chev"><i class="i">&#xe06e;</i></span></div>
+                <div class="flow-name">أحمد سيد</div>
+                <div class="flow-sub">فاتورة 1065 · 3:40 م · صنفين</div>
+              </div>
+            </div>
+            <div class="flow out">
+              <div class="token out"><i class="i">&#xe11c;</i></div>
+              <div class="flow-main">
+                <div class="flow-top"><div class="flow-amt"><bdi class="amt">1,500</bdi><span class="cur">ج.م</span></div><span class="chev"><i class="i">&#xe06e;</i></span></div>
+                <div class="flow-name">إيجار المحل</div>
+                <div class="flow-sub">3:05 م</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <div class="sheet-head">
+            <div class="sh-title">مصروف جديد</div>
+            <div class="sh-sub">هيتسجل على النهارده</div>
+          </div>
+          <div class="sheet-body">
+            <div class="field">
+              <div class="f-label">المبلغ <span class="req">*</span></div>
+              <div class="input amount focused err">
+                <span class="amt-val"><span class="caret"></span></span>
+                <span class="amt-cur">ج.م</span>
+              </div>
+              <div class="caption err">مطلوب</div>
+            </div>
+            <div class="field">
+              <div class="f-label">الوصف <span class="opt">اختياري</span></div>
+              <div class="input"><span class="txt-ph">مثلاً: إيجار، كهرباء، نقل</span></div>
+              <div class="caption">لو الوصف فاضي هيتسجل «مصروف»</div>
+            </div>
+            <div class="chips">
+              <div class="ch-label">اتكتب قبل كده</div>
+              <div class="ch-row">
+                <span class="chip">إيجار المحل</span>
+                <span class="chip">كهرباء</span>
+                <span class="chip">بنزين العربية</span>
+                <span class="chip">نقل</span>
+              </div>
+            </div>
+          </div>
+          <div class="sheet-foot">
+            <button class="btn btn-save" style="flex:1">حفظ المصروف</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>

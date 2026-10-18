@@ -1,0 +1,473 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sales/sales — variant A</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ---- sales/sales — variant A «يومية المبيعات» (day-book) ---- */
+.appbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s10); padding: var(--s10) var(--s16) var(--s8); background: var(--c-surface); }
+.appbar h1 { margin: 0; font-size: 1.1875rem; font-weight: 700; color: var(--c-on-surface); white-space: nowrap; }
+.actions { display: flex; align-items: center; gap: var(--s8); }
+.cta { display: inline-flex; align-items: center; gap: var(--s6); min-height: 48px; padding: 0 var(--s12); border: 0; border-radius: var(--r-button); background: var(--c-primary); color: var(--c-on-primary); font-family: var(--font); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.cta .i { font-size: 18px; }
+.ghost { display: inline-flex; align-items: center; gap: var(--s6); min-height: 48px; padding: 0 var(--s12); border: 1px solid var(--c-outline); border-radius: var(--r-button); background: var(--c-card); color: var(--c-primary-ink); font-family: var(--font); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.ghost .i { font-size: 18px; }
+
+.searchbar { flex: none; display: flex; align-items: center; gap: var(--s8); min-height: 48px; margin: var(--s4) var(--s16) var(--s8); padding: 0 var(--s12); background: var(--c-card); border: 1px solid var(--c-outline); border-radius: var(--r-field); color: var(--c-on-surface-variant); }
+.searchbar .i { font-size: 18px; }
+.searchbar span { font-size: 0.875rem; }
+.searchbar.typed { color: var(--c-on-surface); border-color: var(--c-primary); }
+.searchbar.typed .q { flex: 1; font-size: 0.875rem; font-weight: 500; }
+.searchbar .clear { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-inline-start: auto; border: 0; background: transparent; color: var(--c-on-surface-variant); cursor: pointer; }
+.searchbar .clear .i { font-size: 18px; }
+
+/* DayStrip — compact day navigator (SectionCard) */
+.daystrip { flex: none; display: flex; align-items: center; gap: var(--s4); margin: 0 var(--s16) var(--s12); padding: var(--s4); background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); }
+.daybtn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 0; border-radius: var(--r-button); background: transparent; color: var(--c-on-surface-variant); cursor: pointer; }
+.daybtn .i { font-size: 22px; }
+.daybtn[disabled] { color: var(--c-outline-variant); cursor: default; }
+.daylabel { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.daylabel .rel { font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); }
+.daylabel .date { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+
+/* MetricLedgerBar — one dominant total, two quiet tiles */
+.metricbar { display: flex; flex-direction: column; gap: var(--s8); margin: 0 var(--s16) var(--s12); }
+.bigtile { display: flex; flex-direction: column; gap: var(--s4); padding: var(--s12) var(--s14); background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); }
+.bigtile .lbl { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.bigtile .val { display: flex; align-items: baseline; gap: 3px; font-size: 1.375rem; font-weight: 700; color: var(--c-on-surface); line-height: 1.1; }
+.bigtile .cur { font-size: 0.6875rem; font-weight: 600; color: var(--c-on-surface-variant); }
+.qtiles { display: flex; gap: var(--s8); }
+.qtile { flex: 1; display: flex; flex-direction: column; gap: var(--s2); padding: var(--s8) var(--s10); background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-button); }
+.qtile .lbl { font-size: 0.6875rem; color: var(--c-on-surface-variant); }
+.qtile .val { display: flex; align-items: baseline; gap: 2px; font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); }
+.qtile .cur { font-size: 0.6875rem; font-weight: 600; color: var(--c-on-surface-variant); }
+
+/* section header */
+.sechead { display: flex; align-items: center; margin: 0 var(--s16) var(--s8); }
+.sechead .t { font-size: 0.8125rem; font-weight: 700; color: var(--c-on-surface-variant); }
+
+/* ledger list */
+.ledger { margin: 0 var(--s16) var(--s16); background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); overflow: hidden; }
+.row { position: relative; display: flex; align-items: center; gap: var(--s10); min-height: 56px; padding-block: var(--s8); padding-inline: var(--s12) var(--s6); border-top: 1px solid var(--c-outline-variant); }
+.row:first-child { border-top: 0; }
+.rail { flex: none; align-self: stretch; width: 4px; border-radius: var(--r-pill); background: transparent; }
+.rail.warn { background: var(--c-warning-ink); }
+.row .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.row .l1 { display: flex; align-items: center; gap: var(--s8); }
+.row .title { flex: 1; min-width: 0; font-size: 0.875rem; font-weight: 600; color: var(--c-on-surface); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .sub { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.row .sub bdi { white-space: nowrap; }
+.row .paid { font-size: 0.75rem; font-weight: 500; color: var(--c-warning-ink); }
+
+/* payment badge — tinted, tone semantics kept */
+.badge { flex: none; display: inline-flex; align-items: center; min-height: 20px; padding: 1px var(--s8); border-radius: var(--r-pill); font-size: 0.6875rem; font-weight: 600; white-space: nowrap; }
+.badge.cash { background: var(--c-primary-container); color: var(--c-info-ink); }
+.badge.debt { background: var(--c-warning-container); color: var(--c-warning-ink); }
+.badge.paid { background: var(--c-success-container); color: var(--c-success-ink); }
+
+/* AmountAnchor — the trailing scan anchor (money frame) */
+.amount { flex: none; display: flex; align-items: baseline; gap: 3px; font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); white-space: nowrap; }
+.amount .cur { font-size: 0.6875rem; font-weight: 600; color: var(--c-on-surface-variant); }
+.amount.danger { color: var(--c-danger-ink); }
+.amount.danger .cur { color: var(--c-danger-ink); }
+.chev { flex: none; font-size: 18px; color: var(--c-on-surface-variant); }
+.iconbtn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--c-on-surface-variant); cursor: pointer; }
+.iconbtn .i { font-size: 20px; }
+
+/* centred states — CustomEmptyView / CustomErrorView (bare 40px icon) */
+.center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: var(--s8); padding: var(--s20); }
+.center .big { font-size: 40px; color: var(--c-on-surface-variant); }
+.center .big.err { color: var(--c-danger-solid); }
+.center h2 { margin: 0; font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); }
+.center p { margin: 0; font-size: 0.8125rem; color: var(--c-on-surface-variant); max-width: 260px; line-height: 1.5; }
+.center .retry { display: inline-flex; align-items: center; gap: var(--s6); min-height: 48px; padding: 0 var(--s12); border: 0; background: transparent; color: var(--c-primary-ink); font-family: var(--font); font-size: 0.875rem; font-weight: 600; cursor: pointer; margin-top: var(--s4); }
+.center .retry .i { font-size: 18px; }
+.spinner { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--c-outline-variant); border-top-color: var(--c-primary); }
+
+/* bottom nav */
+.nav { flex: none; display: flex; border-top: 1px solid var(--c-outline-variant); background: var(--c-card); }
+.nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s4); min-height: 56px; color: var(--c-on-surface-variant); font-size: 0.6875rem; font-weight: 500; text-decoration: none; }
+.nav a .i { font-size: 22px; }
+.nav a.on { color: var(--c-primary-ink); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <section data-state="populated">
+        <header class="appbar">
+          <h1>المبيعات</h1>
+          <div class="actions">
+            <button class="ghost"><i class="i">&#xe052;</i>مصروف</button>
+            <button class="cta"><i class="i">&#xe13d;</i>بيع جديد</button>
+          </div>
+        </header>
+        <div class="searchbar"><i class="i">&#xe151;</i><span>ابحث باسم العميل أو رقم الفاتورة أو اللوحة</span></div>
+        <div class="daystrip">
+          <button class="daybtn" aria-label="اليوم اللي قبله"><i class="i">&#xe06f;</i></button>
+          <div class="daylabel">
+            <span class="rel">النهارده</span>
+            <span class="date">الأحد 18 أكتوبر 2026</span>
+          </div>
+          <button class="daybtn" disabled aria-label="اليوم اللي بعده"><i class="i">&#xe06e;</i></button>
+        </div>
+        <div class="scroll">
+          <div class="metricbar">
+            <div class="bigtile">
+              <span class="lbl">إجمالي اليوم</span>
+              <span class="val"><bdi>7,455</bdi><span class="cur">ج.م</span></span>
+            </div>
+            <div class="qtiles">
+              <div class="qtile">
+                <span class="lbl">آجل</span>
+                <span class="val">3 فواتير</span>
+              </div>
+              <div class="qtile">
+                <span class="lbl">مصروفات</span>
+                <span class="val"><bdi>1,820</bdi><span class="cur">ج.م</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sechead"><span class="t">الفواتير · 5</span></div>
+          <div class="ledger">
+            <div class="row">
+              <span class="rail warn"></span>
+              <div class="body">
+                <div class="l1"><span class="title">أحمد سيد</span><span class="badge debt">آجل</span></div>
+                <div class="sub">فاتورة 1065 · 3:40 م · <bdi>م ص ر 2371</bdi></div>
+              </div>
+              <span class="amount"><bdi>3,190</bdi><span class="cur">ج.م</span></span>
+              <i class="i chev">&#xe06e;</i>
+            </div>
+            <div class="row">
+              <span class="rail"></span>
+              <div class="body">
+                <div class="l1"><span class="title">محمود عبد الله</span><span class="badge cash">كاش</span></div>
+                <div class="sub">فاتورة 1064 · 2:15 م</div>
+              </div>
+              <span class="amount"><bdi>950</bdi><span class="cur">ج.م</span></span>
+              <i class="i chev">&#xe06e;</i>
+            </div>
+            <div class="row">
+              <span class="rail warn"></span>
+              <div class="body">
+                <div class="l1"><span class="title">ورشة الحاج مجدي</span><span class="badge debt">آجل جزئي</span></div>
+                <div class="sub">فاتورة 1063 · 12:30 م · <bdi>ق ن ط 4823</bdi></div>
+                <div class="paid">مدفوع <bdi>1,000</bdi> · باقي <bdi>900</bdi></div>
+              </div>
+              <span class="amount"><bdi>1,900</bdi><span class="cur">ج.م</span></span>
+              <i class="i chev">&#xe06e;</i>
+            </div>
+            <div class="row">
+              <span class="rail"></span>
+              <div class="body">
+                <div class="l1"><span class="title">كراج النور</span><span class="badge paid">خالصة</span></div>
+                <div class="sub">فاتورة 1062 · 11:10 ص</div>
+              </div>
+              <span class="amount"><bdi>1,200</bdi><span class="cur">ج.م</span></span>
+              <i class="i chev">&#xe06e;</i>
+            </div>
+            <div class="row">
+              <span class="rail"></span>
+              <div class="body">
+                <div class="l1"><span class="title">كريم مصطفى</span><span class="badge cash">كاش</span></div>
+                <div class="sub">فاتورة 1061 · 10:05 ص</div>
+              </div>
+              <span class="amount"><bdi>215</bdi><span class="cur">ج.م</span></span>
+              <i class="i chev">&#xe06e;</i>
+            </div>
+          </div>
+
+          <div class="sechead"><span class="t">مصروفات اليوم · 2</span></div>
+          <div class="ledger">
+            <div class="row">
+              <span class="rail"></span>
+              <div class="body">
+                <div class="l1"><span class="title">إيجار المحل</span></div>
+                <div class="sub">11:00 ص</div>
+              </div>
+              <span class="amount danger"><bdi>1,500</bdi><span class="cur">ج.م</span></span>
+              <button class="iconbtn" aria-label="تعديل أو حذف المصروف"><i class="i">&#xe0b7;</i></button>
+            </div>
+            <div class="row">
+              <span class="rail"></span>
+              <div class="body">
+                <div class="l1"><span class="title">كهرباء</span></div>
+                <div class="sub">9:30 ص</div>
+              </div>
+              <span class="amount danger"><bdi>320</bdi><span class="cur">ج.م</span></span>
+              <button class="iconbtn" aria-label="تعديل أو حذف المصروف"><i class="i">&#xe0b7;</i></button>
+            </div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#" class="on"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+      <section data-state="empty">
+        <header class="appbar">
+          <h1>المبيعات</h1>
+          <div class="actions">
+            <button class="ghost"><i class="i">&#xe052;</i>مصروف</button>
+            <button class="cta"><i class="i">&#xe13d;</i>بيع جديد</button>
+          </div>
+        </header>
+        <div class="searchbar"><i class="i">&#xe151;</i><span>ابحث باسم العميل أو رقم الفاتورة أو اللوحة</span></div>
+        <div class="daystrip">
+          <button class="daybtn" aria-label="اليوم اللي قبله"><i class="i">&#xe06f;</i></button>
+          <div class="daylabel">
+            <span class="rel">النهارده</span>
+            <span class="date">الأحد 18 أكتوبر 2026</span>
+          </div>
+          <button class="daybtn" disabled aria-label="اليوم اللي بعده"><i class="i">&#xe06e;</i></button>
+        </div>
+        <div class="scroll">
+          <div class="metricbar">
+            <div class="bigtile">
+              <span class="lbl">إجمالي اليوم</span>
+              <span class="val"><bdi>0</bdi><span class="cur">ج.م</span></span>
+            </div>
+            <div class="qtiles">
+              <div class="qtile">
+                <span class="lbl">آجل</span>
+                <span class="val">0 فاتورة</span>
+              </div>
+              <div class="qtile">
+                <span class="lbl">مصروفات</span>
+                <span class="val"><bdi>0</bdi><span class="cur">ج.م</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="center">
+            <i class="i big">&#xe3d3;</i>
+            <h2>مفيش فواتير في اليوم ده</h2>
+            <p>سجّل أول بيعة النهارده من زر «بيع جديد».</p>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#" class="on"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+      <section data-state="no-results">
+        <header class="appbar">
+          <h1>المبيعات</h1>
+          <div class="actions">
+            <button class="ghost"><i class="i">&#xe052;</i>مصروف</button>
+            <button class="cta"><i class="i">&#xe13d;</i>بيع جديد</button>
+          </div>
+        </header>
+        <div class="searchbar typed"><i class="i">&#xe151;</i><span class="q">سامح</span><button class="clear" aria-label="مسح البحث"><i class="i">&#xe1b2;</i></button></div>
+        <div class="daystrip">
+          <button class="daybtn" aria-label="اليوم اللي قبله"><i class="i">&#xe06f;</i></button>
+          <div class="daylabel">
+            <span class="rel">النهارده</span>
+            <span class="date">الأحد 18 أكتوبر 2026</span>
+          </div>
+          <button class="daybtn" disabled aria-label="اليوم اللي بعده"><i class="i">&#xe06e;</i></button>
+        </div>
+        <div class="scroll">
+          <div class="metricbar">
+            <div class="bigtile">
+              <span class="lbl">إجمالي اليوم</span>
+              <span class="val"><bdi>7,455</bdi><span class="cur">ج.م</span></span>
+            </div>
+            <div class="qtiles">
+              <div class="qtile">
+                <span class="lbl">آجل</span>
+                <span class="val">3 فواتير</span>
+              </div>
+              <div class="qtile">
+                <span class="lbl">مصروفات</span>
+                <span class="val"><bdi>1,820</bdi><span class="cur">ج.م</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="center">
+            <i class="i big">&#xe151;</i>
+            <h2>مفيش نتايج</h2>
+            <p>مفيش فاتورة باسم «سامح» النهارده. جرّب اسم أو رقم فاتورة تاني.</p>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#" class="on"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+      <section data-state="loading">
+        <header class="appbar">
+          <h1>المبيعات</h1>
+          <div class="actions">
+            <button class="ghost"><i class="i">&#xe052;</i>مصروف</button>
+            <button class="cta"><i class="i">&#xe13d;</i>بيع جديد</button>
+          </div>
+        </header>
+        <div class="searchbar"><i class="i">&#xe151;</i><span>ابحث باسم العميل أو رقم الفاتورة أو اللوحة</span></div>
+        <div class="daystrip">
+          <button class="daybtn" aria-label="اليوم اللي قبله"><i class="i">&#xe06f;</i></button>
+          <div class="daylabel">
+            <span class="rel">النهارده</span>
+            <span class="date">الأحد 18 أكتوبر 2026</span>
+          </div>
+          <button class="daybtn" disabled aria-label="اليوم اللي بعده"><i class="i">&#xe06e;</i></button>
+        </div>
+        <div class="center"><span class="spinner"></span></div>
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#" class="on"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+      <section data-state="error">
+        <header class="appbar">
+          <h1>المبيعات</h1>
+          <div class="actions">
+            <button class="ghost"><i class="i">&#xe052;</i>مصروف</button>
+            <button class="cta"><i class="i">&#xe13d;</i>بيع جديد</button>
+          </div>
+        </header>
+        <div class="searchbar"><i class="i">&#xe151;</i><span>ابحث باسم العميل أو رقم الفاتورة أو اللوحة</span></div>
+        <div class="daystrip">
+          <button class="daybtn" aria-label="اليوم اللي قبله"><i class="i">&#xe06f;</i></button>
+          <div class="daylabel">
+            <span class="rel">النهارده</span>
+            <span class="date">الأحد 18 أكتوبر 2026</span>
+          </div>
+          <button class="daybtn" disabled aria-label="اليوم اللي بعده"><i class="i">&#xe06e;</i></button>
+        </div>
+        <div class="center">
+          <i class="i big err">&#xe077;</i>
+          <p>حصلت مشكلة، حاول تاني</p>
+          <button class="retry"><i class="i">&#xe148;</i>حاول تاني</button>
+        </div>
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#" class="on"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>

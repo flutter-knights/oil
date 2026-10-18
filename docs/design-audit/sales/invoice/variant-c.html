@@ -1,0 +1,273 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sales/invoice — variant C</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ---- sales/invoice — variant C (Share-first) ---- */
+/* App bar (AppScaffold): back on the right (RTL), titles right-aligned */
+.appbar { flex: none; display: flex; align-items: center; gap: var(--s8); padding: var(--s12) var(--s16);
+  background: var(--c-card); border-bottom: 1px solid var(--c-outline-variant); }
+.back { flex: none; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+  border: 0; background: transparent; color: var(--c-on-surface); cursor: pointer; border-radius: var(--r-pill); }
+.back .i { font-size: 24px; }
+.titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; text-align: start; }
+.title { font-size: 1.0625rem; font-weight: 700; color: var(--c-on-surface); line-height: 1.3; }
+.subtitle { font-size: 0.8125rem; font-weight: 500; color: var(--c-on-surface-variant); line-height: 1.3; }
+
+/* Body: framed A5 paper on the grey page, s16 gutter */
+.preview { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: var(--s16);
+  display: flex; flex-direction: column; align-items: stretch; }
+.paper { background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: 0; padding: 20px 18px; }
+
+/* The A5 PDF content is FIXED CODE — drawn here faithfully, px-sized so it does NOT scale at 1.3x
+   (PdfPreview rasterises the page to a bitmap, which ignores TextScaler). Deliberate exception. */
+.paper * { font-size: 11px; }
+.pshop { text-align: center; font-size: 17px !important; font-weight: 700; color: var(--c-on-surface); }
+.pcontact { text-align: center; font-size: 9px !important; color: var(--c-on-surface-variant); margin-top: 4px; }
+.prule { height: 0; border-top: 1px solid var(--c-outline-variant); margin: 14px 0; }
+.phairline { height: 0; border-top: 1px solid var(--c-outline-variant); }
+.ppair { display: flex; gap: 12px; }
+.ppair > div { flex: 1; min-width: 0; }
+.pf-end { text-align: end; }
+.plabel { font-size: 9px !important; color: var(--c-on-surface-variant); }
+.pval { font-size: 12px !important; color: var(--c-on-surface); }
+.pgap { height: 10px; }
+.pband { display: flex; align-items: center; background: var(--c-surface); padding: 7px 6px; margin-top: 14px; }
+.prow { display: flex; align-items: center; padding: 7px 6px; }
+.pcol-item { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; color: var(--c-on-surface); }
+.pcol-item .pdash { color: var(--c-on-surface-variant); }
+.pcol-item bdi { white-space: nowrap; }
+.pcol-num { width: 52px; text-align: center; flex: none; }
+.phead { font-size: 9px !important; font-weight: 700; color: var(--c-on-surface-variant); }
+.ptotals { margin-top: 2px; }
+.ptotal { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 0; }
+.ptotal .plbl { font-size: 14px !important; font-weight: 700; color: var(--c-on-surface); }
+.ptotal .pamt { font-size: 14px !important; font-weight: 700; color: var(--c-on-surface); }
+.ptotal .cur { font-size: 14px !important; font-weight: 700; margin-inline-start: 4px; }
+.ptotal.sub .plbl, .ptotal.sub .pamt, .ptotal.sub .cur { font-size: 12px !important; font-weight: 600; }
+.ptotal.paid .pamt, .ptotal.paid .cur, .ptotal.paid .plbl { color: var(--c-success-ink); }
+.ptotal.owed .pamt, .ptotal.owed .cur, .ptotal.owed .plbl { color: var(--c-danger-ink); }
+.pthanks { text-align: center; font-size: 9px !important; color: var(--c-on-surface-variant); margin-top: 16px; }
+
+/* Reassurance caption — muted, pinned above the footer (present in both states) */
+.caption { flex: none; padding: var(--s12) var(--s16); text-align: center;
+  font-size: 0.75rem; font-weight: 400; color: var(--c-on-surface-variant); line-height: 1.5; }
+
+/* Footer (FormFooter): primary (first child) renders on the RIGHT in RTL.
+   Variant C: Share = primary (filled, right), Print = secondary (ghost/outlined, left). */
+.footer { flex: none; display: flex; gap: var(--s10); align-items: stretch;
+  padding: var(--s12) var(--s16); background: var(--c-card); border-top: 1px solid var(--c-outline-variant); }
+.btn { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: var(--s8);
+  border-radius: var(--r-button); font-size: 0.9375rem; font-weight: 700; cursor: pointer; }
+.btn .i { font-size: 20px; }
+.btn-primary { background: var(--c-primary); color: var(--c-on-primary); border: 0; }
+.btn-ghost { background: transparent; color: var(--c-primary-ink); border: 1px solid var(--c-outline); }
+
+/* Loading: labelled spinner, footer reserved (drawn disabled) so nothing jumps */
+.loadwrap { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--s16); padding: var(--s16); }
+.spinner { width: 40px; height: 40px; border-radius: 50%; border: 4px solid var(--c-primary-container);
+  border-top-color: var(--c-primary); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loadlabel { font-size: 0.875rem; font-weight: 500; color: var(--c-on-surface-variant); }
+.footer.is-disabled .btn { pointer-events: none; }
+.footer.is-disabled .btn-primary { background: var(--c-outline-variant); color: var(--c-on-surface-variant); }
+.footer.is-disabled .btn-ghost { border-color: var(--c-outline-variant); color: var(--c-on-surface-variant); }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <section data-state="populated">
+        <header class="appbar">
+          <button class="back" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+          <div class="titles">
+            <div class="title">فاتورة 1042</div>
+            <div class="subtitle">معاينة قبل الطباعة</div>
+          </div>
+        </header>
+        <div class="preview">
+          <div class="paper">
+            <div class="pshop">محل الجنزوري للزيوت</div>
+            <div class="pcontact"><bdi dir="ltr">010 1234 5678</bdi> · شارع الجمهورية، طنطا</div>
+            <div class="prule"></div>
+            <div class="ppair">
+              <div><div class="plabel">فاتورة رقم</div><div class="pval"><bdi>1042</bdi></div></div>
+              <div class="pf-end"><div class="plabel">التاريخ</div><div class="pval"><bdi dir="ltr">12/09/2026</bdi></div></div>
+            </div>
+            <div class="pgap"></div>
+            <div class="ppair">
+              <div><div class="plabel">العميل</div><div class="pval">ورشة الحاج مجدي</div></div>
+              <div class="pf-end"><div class="plabel">رقم اللوحة</div><div class="pval"><bdi>س ب ع 2190</bdi></div></div>
+            </div>
+            <div class="pband">
+              <div class="pcol-item phead">الصنف</div>
+              <div class="pcol-num phead">الكمية</div>
+              <div class="pcol-num phead">السعر</div>
+              <div class="pcol-num phead">الإجمالي</div>
+            </div>
+            <div class="prow">
+              <div class="pcol-item"><bdi dir="ltr">Mobil Super 5W-30</bdi><span class="pdash">—</span><span>4 لتر</span></div>
+              <div class="pcol-num">1 جركن</div>
+              <div class="pcol-num"><bdi>720</bdi></div>
+              <div class="pcol-num"><bdi>720</bdi></div>
+            </div>
+            <div class="phairline"></div>
+            <div class="prow">
+              <div class="pcol-item"><bdi dir="ltr">Castrol GTX 20W-50</bdi><span class="pdash">—</span><span>1 لتر</span></div>
+              <div class="pcol-num">2 عبوة</div>
+              <div class="pcol-num"><bdi>185</bdi></div>
+              <div class="pcol-num"><bdi>370</bdi></div>
+            </div>
+            <div class="phairline"></div>
+            <div class="prow">
+              <div class="pcol-item"><bdi dir="ltr">Shell Helix HX7 10W-40</bdi><span class="pdash">—</span><span>سايب</span></div>
+              <div class="pcol-num">3 لتر</div>
+              <div class="pcol-num"><bdi>90</bdi></div>
+              <div class="pcol-num"><bdi>270</bdi></div>
+            </div>
+            <div class="prule"></div>
+            <div class="ptotals">
+              <div class="ptotal"><span class="plbl">الإجمالي</span><span><bdi class="pamt">1,360</bdi><span class="cur">ج.م</span></span></div>
+              <div class="ptotal sub paid"><span class="plbl">المدفوع</span><span><bdi class="pamt">800</bdi><span class="cur">ج.م</span></span></div>
+              <div class="ptotal sub owed"><span class="plbl">الباقي آجل</span><span><bdi class="pamt">560</bdi><span class="cur">ج.م</span></span></div>
+            </div>
+            <div class="pthanks">شكرًا لتعاملكم معنا</div>
+          </div>
+        </div>
+        <p class="caption">التكلفة والربح مش بيظهروا على الفاتورة</p>
+        <div class="footer">
+          <button class="btn btn-primary"><i class="i">&#xe156;</i><span>مشاركة</span></button>
+          <button class="btn btn-ghost"><i class="i">&#xe141;</i><span>طباعة</span></button>
+        </div>
+      </section>
+      <section data-state="loading">
+        <header class="appbar">
+          <button class="back" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+          <div class="titles">
+            <div class="title">فاتورة 1042</div>
+            <div class="subtitle">معاينة قبل الطباعة</div>
+          </div>
+        </header>
+        <div class="loadwrap">
+          <div class="spinner" role="progressbar" aria-label="بنجهّز الفاتورة"></div>
+          <div class="loadlabel">بنجهّز الفاتورة…</div>
+        </div>
+        <p class="caption">التكلفة والربح مش بيظهروا على الفاتورة</p>
+        <div class="footer is-disabled" aria-hidden="true">
+          <button class="btn btn-primary" disabled><i class="i">&#xe156;</i><span>مشاركة</span></button>
+          <button class="btn btn-ghost" disabled><i class="i">&#xe141;</i><span>طباعة</span></button>
+        </div>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>

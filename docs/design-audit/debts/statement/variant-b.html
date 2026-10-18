@@ -1,0 +1,397 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>debts/statement — variant B</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ---- debts/statement variant B ---- */
+.scroll { padding: var(--s16); }
+.stack { display: flex; flex-direction: column; }
+
+/* App bar (AppScaffold) */
+.appbar { flex: none; display: flex; align-items: center; gap: var(--s4); padding: var(--s8) var(--s8); background: var(--c-card); border-bottom: 1px solid var(--c-outline-variant); }
+.iconbtn { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; border: 0; background: transparent; padding: 0; cursor: pointer; }
+.iconbtn .sq { width: 36px; height: 36px; border-radius: var(--r-button); display: flex; align-items: center; justify-content: center; }
+.iconbtn.back .sq { background: var(--c-card); border: 1px solid var(--c-outline); color: var(--c-on-surface); }
+.iconbtn.call .sq { background: var(--c-primary-container); color: var(--c-primary-ink); }
+.iconbtn .i { font-size: 20px; }
+.appbar .titles { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.appbar .name { font-size: 1.125rem; font-weight: 700; color: var(--c-on-surface); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.appbar .phone { font-size: 0.8125rem; font-weight: 400; color: var(--c-on-surface-variant); }
+
+/* Cards */
+.card { background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); padding: var(--s16); }
+
+/* Header card */
+.head-top { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s8); flex-wrap: wrap; }
+.owes-label { font-size: 0.75rem; color: var(--c-on-surface-variant); margin-bottom: var(--s2); }
+.head-right { text-align: end; }
+.head-right .count { font-size: 0.75rem; font-weight: 500; color: var(--c-on-surface-variant); }
+.head-right .lastpay { font-size: 0.75rem; color: var(--c-on-surface-variant); margin-top: var(--s2); }
+.rule { font-size: 0.75rem; color: var(--c-on-surface-variant); text-align: center; margin-top: var(--s12); }
+
+/* Money frame */
+.m { display: inline-flex; align-items: baseline; gap: var(--s4); }
+.m .cur { color: var(--c-on-surface-variant); font-weight: 600; }
+.m.xxl .amt { font-size: 1.875rem; font-weight: 700; line-height: 1.1; }
+.m.xxl .cur { font-size: 0.9375rem; }
+.m.md .amt { font-size: 1.375rem; font-weight: 700; line-height: 1.15; }
+.m.md .cur { font-size: 0.6875rem; }
+.m.sm .amt { font-size: 0.9375rem; font-weight: 700; }
+.m.sm .cur { font-size: 0.6875rem; font-weight: 400; }
+.danger .amt, .danger .cur { color: var(--c-danger-ink); }
+
+/* Primary button */
+.btn { width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: center; gap: var(--s8); border: 0; border-radius: var(--r-button); background: var(--c-primary); color: var(--c-on-primary); font-family: var(--font); font-size: 0.9375rem; font-weight: 600; cursor: pointer; margin-top: var(--s12); }
+.btn .i { font-size: 20px; }
+
+/* Section header */
+.sec-head { font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); margin: var(--s16) 0 var(--s8); }
+
+/* Invoice card */
+.inv { background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); padding: var(--s14); display: flex; flex-direction: column; gap: var(--s10); margin-bottom: var(--s8); }
+.inv-top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s8); }
+.inv-id { font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); }
+.inv-date { font-size: 0.75rem; color: var(--c-on-surface-variant); margin-top: var(--s2); }
+.badge { display: inline-flex; align-items: center; gap: var(--s4); font-size: 0.75rem; font-weight: 500; padding: 3px var(--s8); border-radius: var(--r-pill); white-space: nowrap; }
+.badge.neutral { background: var(--c-surface); color: var(--c-on-surface-variant); border: 1px solid var(--c-outline-variant); }
+.badge.success { background: var(--c-success-container); color: var(--c-success-ink); }
+
+/* DominantRemaining tile (tinted danger) */
+.remain { background: var(--c-danger-container); border-radius: var(--r-button); padding: var(--s12); }
+.remain .lbl { font-size: 0.75rem; color: var(--c-danger-ink); margin-bottom: var(--s4); }
+
+/* total + paid demoted tiles */
+.tiles2 { display: flex; gap: var(--s8); }
+.tile { flex: 1; background: var(--c-surface); border-radius: var(--r-button); padding: var(--s8) var(--s10); text-align: center; }
+.tile .lbl { font-size: 0.6875rem; color: var(--c-on-surface-variant); margin-bottom: var(--s2); }
+.tile .m .amt, .tile .m .cur { color: var(--c-on-surface); }
+.tile .m .cur { color: var(--c-on-surface-variant); }
+
+/* Progress track */
+.track { height: 6px; border-radius: var(--r-pill); background: var(--c-outline-variant); overflow: hidden; }
+.track.zero { background: var(--c-outline); }
+.track .fill { height: 100%; background: var(--c-success-ink); border-radius: var(--r-pill); }
+.inv-foot { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+
+/* Divided list rows */
+.list { background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); padding: 0 var(--s14); }
+.row { display: flex; align-items: center; gap: var(--s10); min-height: 56px; padding: var(--s8) 0; border-top: 1px solid var(--c-outline-variant); }
+.row:first-child { border-top: 0; }
+.row .body { flex: 1; min-width: 0; }
+.row .r-title { font-size: 0.875rem; font-weight: 600; color: var(--c-on-surface); }
+.row .r-sub { font-size: 0.75rem; color: var(--c-on-surface-variant); margin-top: var(--s2); }
+.row .chev { font-size: 18px; color: var(--c-on-surface-variant); flex: none; }
+.row .title-wrap { display: flex; align-items: center; gap: var(--s8); }
+.row .title-wrap .r-title { flex: 1; min-width: 0; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+
+/* Settled callout */
+.callout { display: flex; gap: var(--s8); align-items: flex-start; background: var(--c-success-container); border: 1px solid var(--c-success-container); border-radius: var(--r-button); padding: var(--s12); }
+.callout .i { font-size: 18px; color: var(--c-success-ink); flex: none; margin-top: 1px; }
+.callout .c-title { font-size: 0.8125rem; font-weight: 700; color: var(--c-success-ink); }
+.callout .c-body { font-size: 0.75rem; color: var(--c-on-surface); margin-top: var(--s2); }
+
+/* Centered states */
+.center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s12); padding: var(--s20); text-align: center; }
+.spinner { width: 44px; height: 44px; border-radius: 50%; border: 4px solid var(--c-outline-variant); border-top-color: var(--c-primary); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.err-icon { font-size: 40px; color: var(--c-danger-ink); }
+.err-msg { font-size: 0.875rem; color: var(--c-on-surface); max-width: 260px; }
+.btn.ghost { width: auto; min-height: 48px; padding: 0 var(--s20); background: var(--c-primary-container); color: var(--c-primary-ink); margin-top: 0; }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <section data-state="populated">
+        <div class="appbar">
+          <button class="iconbtn back" aria-label="رجوع"><span class="sq"><i class="i">&#xe06f;</i></span></button>
+          <div class="titles">
+            <div class="name">أحمد سيد</div>
+            <div class="phone"><bdi>010 1234 5678</bdi></div>
+          </div>
+          <button class="iconbtn call" aria-label="اتصال"><span class="sq"><i class="i">&#xe133;</i></span></button>
+        </div>
+        <div class="scroll">
+          <div class="card">
+            <div class="head-top">
+              <div>
+                <div class="owes-label">المتبقي عليه</div>
+                <span class="m xxl danger"><span class="amt">1,300</span><span class="cur">ج.م</span></span>
+              </div>
+              <div class="head-right">
+                <div class="count">فاتورتين مفتوحتين</div>
+                <div class="lastpay">آخر دفعة 15 سبتمبر</div>
+              </div>
+            </div>
+            <button class="btn"><i class="i">&#xe13d;</i>تسجيل دفعة</button>
+            <div class="rule">الدفعة بتتوزع تلقائي على الفواتير من الأقدم للأحدث</div>
+          </div>
+
+          <div class="sec-head">الفواتير المفتوحة</div>
+
+          <div class="inv">
+            <div class="inv-top">
+              <div>
+                <div class="inv-id">فاتورة 1042</div>
+                <div class="inv-date">12 سبتمبر 2026</div>
+              </div>
+              <span class="badge neutral">لوحة <bdi>س ب ع 2190</bdi></span>
+            </div>
+            <div class="remain">
+              <div class="lbl">المتبقي</div>
+              <span class="m md danger"><span class="amt">300</span><span class="cur">ج.م</span></span>
+            </div>
+            <div class="tiles2">
+              <div class="tile"><div class="lbl">الإجمالي</div><span class="m sm"><span class="amt">500</span><span class="cur">ج.م</span></span></div>
+              <div class="tile"><div class="lbl">المدفوع</div><span class="m sm"><span class="amt">200</span><span class="cur">ج.م</span></span></div>
+            </div>
+            <div class="track"><div class="fill" style="width:40%"></div></div>
+            <div class="inv-foot">دفعة 200 ج.م · 15 سبتمبر</div>
+          </div>
+
+          <div class="inv">
+            <div class="inv-top">
+              <div>
+                <div class="inv-id">فاتورة 1057</div>
+                <div class="inv-date">20 سبتمبر 2026</div>
+              </div>
+              <span class="badge neutral">لوحة <bdi>ط ر 441</bdi></span>
+            </div>
+            <div class="remain">
+              <div class="lbl">المتبقي</div>
+              <span class="m md danger"><span class="amt">1,000</span><span class="cur">ج.م</span></span>
+            </div>
+            <div class="tiles2">
+              <div class="tile"><div class="lbl">الإجمالي</div><span class="m sm"><span class="amt">1,000</span><span class="cur">ج.م</span></span></div>
+              <div class="tile"><div class="lbl">المدفوع</div><span class="m sm"><span class="amt">0</span><span class="cur">ج.م</span></span></div>
+            </div>
+            <div class="track zero"></div>
+            <div class="inv-foot">لسه مفيش دفعات</div>
+          </div>
+
+          <div class="sec-head">فواتير خالصة</div>
+          <div class="list">
+            <div class="row">
+              <div class="body">
+                <div class="title-wrap">
+                  <div class="r-title">فاتورة 1031</div>
+                  <span class="badge success">خالصة</span>
+                </div>
+                <div class="r-sub">10 سبتمبر 2026 · لوحة <bdi>س ب ع 2190</bdi></div>
+              </div>
+              <i class="i chev">&#xe06e;</i>
+            </div>
+            <div class="row">
+              <div class="body">
+                <div class="title-wrap">
+                  <div class="r-title">فاتورة 1018</div>
+                  <span class="badge success">خالصة</span>
+                </div>
+                <div class="r-sub">28 أغسطس 2026 · لوحة <bdi>م ق 553</bdi></div>
+              </div>
+              <i class="i chev">&#xe06e;</i>
+            </div>
+          </div>
+
+          <div class="sec-head">سجل الدفعات</div>
+          <div class="list">
+            <div class="row">
+              <div class="body">
+                <div class="r-title">850 ج.م · 15 سبتمبر</div>
+                <div class="r-sub">650 ج.م على فاتورة 1031 · 200 ج.م على فاتورة 1042</div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="body">
+                <div class="r-title">500 ج.م · 28 أغسطس</div>
+                <div class="r-sub">على فاتورة 1018</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section data-state="empty">
+        <div class="appbar">
+          <button class="iconbtn back" aria-label="رجوع"><span class="sq"><i class="i">&#xe06f;</i></span></button>
+          <div class="titles">
+            <div class="name">ورشة الحاج مجدي</div>
+            <div class="phone"><bdi>012 2345 6789</bdi></div>
+          </div>
+          <button class="iconbtn call" aria-label="اتصال"><span class="sq"><i class="i">&#xe133;</i></span></button>
+        </div>
+        <div class="scroll">
+          <div class="card">
+            <div class="callout">
+              <i class="i">&#xe226;</i>
+              <div>
+                <div class="c-title">خالص الحساب</div>
+                <div class="c-body">مفيش فلوس عليه، كله اتسدد.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sec-head">فواتير خالصة</div>
+          <div class="list">
+            <div class="row">
+              <div class="body">
+                <div class="title-wrap">
+                  <div class="r-title">فاتورة 1066</div>
+                  <span class="badge success">خالصة</span>
+                </div>
+                <div class="r-sub">14 أكتوبر 2026 · لوحة <bdi>ن ص 1204</bdi></div>
+              </div>
+              <i class="i chev">&#xe06e;</i>
+            </div>
+            <div class="row">
+              <div class="body">
+                <div class="title-wrap">
+                  <div class="r-title">فاتورة 1052</div>
+                  <span class="badge success">خالصة</span>
+                </div>
+                <div class="r-sub">2 أكتوبر 2026 · لوحة <bdi>ن ص 1204</bdi></div>
+              </div>
+              <i class="i chev">&#xe06e;</i>
+            </div>
+          </div>
+
+          <div class="sec-head">سجل الدفعات</div>
+          <div class="list">
+            <div class="row">
+              <div class="body">
+                <div class="r-title">1,680 ج.م · امبارح</div>
+                <div class="r-sub">1,200 ج.م على فاتورة 1066 · 480 ج.م على فاتورة 1052</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section data-state="loading">
+        <div class="appbar">
+          <button class="iconbtn back" aria-label="رجوع"><span class="sq"><i class="i">&#xe06f;</i></span></button>
+          <div class="titles"><div class="name">كشف حساب</div></div>
+        </div>
+        <div class="center"><div class="spinner"></div></div>
+      </section>
+      <section data-state="error">
+        <div class="appbar">
+          <button class="iconbtn back" aria-label="رجوع"><span class="sq"><i class="i">&#xe06f;</i></span></button>
+          <div class="titles"><div class="name">كشف حساب</div></div>
+        </div>
+        <div class="center">
+          <i class="i err-icon">&#xe077;</i>
+          <div class="err-msg">حصلت مشكلة، حاول تاني</div>
+          <button class="btn ghost"><i class="i">&#xe148;</i>حاول تاني</button>
+        </div>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>

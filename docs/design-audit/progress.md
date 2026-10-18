@@ -1,3 +1,12 @@
 - products/new-product: winner b, effort S
 - products/products: winner a, effort M
 - products/stop-product-sheet: winner b, effort S
+- sales/new-sale: winner b, effort S
+- sales/stock-shortage-sheet: winner a, effort S
+- sales/expense-sheet: winner b, effort M
+- sales/sales: winner a, effort M
+- sales/sale-line-sheet: winner b, effort S
+- sales/invoice: winner c, effort S
+- debts/statement: winner a, effort M
+- debts/debts: winner a, effort M
+- debts/collection-sheet: winner b, effort S

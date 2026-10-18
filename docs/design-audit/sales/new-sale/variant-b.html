@@ -1,0 +1,511 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sales/new-sale — variant B</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ---------- sales/new-sale — variant B «نفس الشكل، مظبوط» ---------- */
+.screen { background: var(--c-surface); }
+bdi { unicode-bidi: isolate; }
+
+/* App bar: back (chevron-right, right edge) → title → «إلغاء» (left) */
+.appbar { flex: none; display: flex; align-items: center; gap: var(--s4);
+  height: 56px; padding-inline: var(--s4) var(--s8);
+  background: var(--c-card); border-bottom: 1px solid var(--c-outline-variant); }
+.appbar .title { flex: 1; min-width: 0; font-size: 1.1875rem; font-weight: 700; color: var(--c-on-surface);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iconbtn { width: 48px; height: 48px; flex: none; display: grid; place-items: center;
+  background: transparent; border: 0; padding: 0; cursor: pointer; color: var(--c-on-surface); }
+.iconbtn .i { font-size: 24px; }
+.txtbtn { min-height: 48px; display: inline-flex; align-items: center; padding-inline: var(--s12);
+  background: transparent; border: 0; cursor: pointer; font-family: var(--font);
+  font-size: 0.875rem; font-weight: 700; color: var(--c-on-surface-variant); }
+
+.scroll { padding: var(--s16); display: flex; flex-direction: column; gap: var(--s12); }
+
+/* Cards */
+.card { background: var(--c-card); border: 1px solid var(--c-outline-variant);
+  border-radius: var(--r-card); padding: var(--s14); display: flex; flex-direction: column; gap: var(--s12); }
+
+/* Section header (in-card) */
+.shead { display: flex; align-items: center; justify-content: space-between; gap: var(--s8); min-height: 36px; }
+.shead .st { font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); }
+.shead .addbtn { min-height: 48px; display: inline-flex; align-items: center; gap: var(--s6);
+  padding-inline: var(--s10); background: transparent; border: 0; cursor: pointer; font-family: var(--font);
+  font-size: 0.8125rem; font-weight: 700; color: var(--c-primary-ink); }
+.shead .addbtn .i { font-size: 18px; }
+
+/* Fields */
+.field { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+.lbl { display: flex; align-items: center; gap: var(--s4); min-height: 1.1rem; }
+.lbl .t { font-size: 0.75rem; font-weight: 500; color: var(--c-on-surface-variant); }
+.lbl .req { font-size: 0.75rem; font-weight: 500; color: var(--c-danger-ink); }
+.lbl .opt { font-size: 0.6875rem; font-weight: 600; color: var(--c-on-surface-variant);
+  background: var(--c-surface); border-radius: var(--r-pill); padding: 1px var(--s8); }
+.input { min-height: 48px; display: flex; align-items: center; gap: var(--s8); overflow: hidden;
+  background: var(--c-card); border: 1px solid var(--c-outline); border-radius: var(--r-field);
+  padding-inline: var(--s12); font-size: 0.875rem; font-weight: 500; color: var(--c-on-surface); }
+.input .ph { color: var(--c-on-surface-variant); font-weight: 400; }
+.input .i.pfx { font-size: 20px; color: var(--c-on-surface-variant); flex: none; }
+.input.focus { border-color: var(--c-primary); border-width: 1.5px; }
+.input.err { border-color: var(--c-danger-solid); }
+.input.ltr { direction: ltr; justify-content: flex-end; text-align: right; }
+.input .sfx { flex: none; color: var(--c-on-surface-variant); font-size: 0.8125rem; font-weight: 400; }
+.cap { font-size: 0.75rem; font-weight: 400; line-height: 1.35; }
+.cap.help { color: var(--c-on-surface-variant); }
+.cap.error { color: var(--c-danger-ink); font-weight: 500; }
+
+/* Segmented control (payment) ≥48 */
+.segrow { display: flex; align-items: center; justify-content: space-between; gap: var(--s8); }
+.segrow .st { font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); }
+.seg { display: flex; gap: var(--s2); background: var(--c-surface);
+  border: 1px solid var(--c-outline); border-radius: var(--r-field); padding: var(--s4); min-height: 48px; }
+.seg button { min-width: 64px; min-height: 40px; border: 0; cursor: pointer; background: transparent;
+  border-radius: var(--r-segment); font-family: var(--font); font-size: 0.8125rem; font-weight: 700;
+  color: var(--c-on-surface); padding-inline: var(--s12); }
+.seg button.on { background: var(--c-primary); color: var(--c-on-primary); }
+
+/* Line rows */
+.lines { display: flex; flex-direction: column; gap: var(--s10); }
+.line { background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-button);
+  padding: var(--s12); display: flex; align-items: flex-start; gap: var(--s8); }
+.line.short { background: var(--c-danger-container); border-color: var(--c-danger-border); }
+.line .det { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s4); }
+.line .ttl { font-size: 0.875rem; font-weight: 600; color: var(--c-on-surface); }
+.line .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s6); }
+.line .qty { font-size: 0.8125rem; color: var(--c-on-surface-variant); }
+.line .struck { font-size: 0.8125rem; color: var(--c-on-surface-variant); text-decoration: line-through; }
+.badge { display: inline-flex; align-items: center; height: 20px; padding-inline: var(--s8);
+  border-radius: var(--r-pill); font-size: 0.6875rem; font-weight: 600; }
+.badge.success { background: var(--c-success-container); color: var(--c-success-ink); }
+.line .note { font-size: 0.75rem; font-weight: 500; color: var(--c-danger-ink); line-height: 1.4; }
+.line.short .qty, .line.short .struck { color: var(--c-on-surface); }
+.line .end { flex: none; display: flex; align-items: center; gap: var(--s8); }
+.line .tot { font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); white-space: nowrap; }
+.pencil { width: 48px; height: 48px; flex: none; display: grid; place-items: center;
+  background: transparent; border: 0; cursor: pointer; }
+.pencil .box { width: 36px; height: 36px; display: grid; place-items: center;
+  border: 1px solid var(--c-primary); border-radius: var(--r-field);
+  color: var(--c-primary-ink); background: var(--c-card); }
+.pencil .i { font-size: 18px; }
+
+/* Empty-lines prompt = the single CTA */
+.addrow { min-height: 56px; display: flex; align-items: center; justify-content: center; gap: var(--s8);
+  background: var(--c-surface); border: 1px solid var(--c-outline-variant); border-radius: var(--r-button);
+  cursor: pointer; color: var(--c-primary-ink); font-size: 0.875rem; font-weight: 700; padding: var(--s12); }
+.addrow.err { border-color: var(--c-danger-solid); }
+.addrow .i { font-size: 20px; }
+
+/* Deferred callout */
+.callout { background: var(--c-warning-container); border: 1px solid var(--c-warning-border);
+  border-radius: var(--r-button); padding: var(--s12); display: flex; flex-direction: column; gap: var(--s12); }
+.callout .chead { display: flex; align-items: center; gap: var(--s8); }
+.callout .chead .i { font-size: 18px; color: var(--c-warning-ink); }
+.callout .chead .ct { font-size: 0.8125rem; font-weight: 700; color: var(--c-warning-ink); }
+.pair { display: flex; flex-wrap: wrap; gap: var(--s10); }
+.pair .field { flex: 1 1 8.5rem; }
+/* read-only remainder — tinted, no border, grows */
+.remain { min-height: 48px; display: flex; align-items: center; gap: var(--s8);
+  background: var(--c-primary-container); border-radius: var(--r-field); padding-inline: var(--s12); }
+.remain .amt { font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); }
+.remain .sfx { font-size: 0.75rem; font-weight: 600; color: var(--c-primary-ink); }
+.nophone { font-size: 0.75rem; font-weight: 500; color: var(--c-warning-ink); line-height: 1.4; }
+
+/* Footer */
+.footer { flex: none; background: var(--c-card); border-top: 1px solid var(--c-outline-variant);
+  padding: var(--s12) var(--s16); display: flex; align-items: center; gap: var(--s12); }
+.footer .sum { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.footer .sum .list { font-size: 0.6875rem; font-weight: 400; color: var(--c-on-surface-variant); }
+.footer .sum .lab { font-size: 0.75rem; font-weight: 400; color: var(--c-on-surface-variant); }
+.footer .sum .money { display: flex; align-items: baseline; gap: var(--s4); }
+.footer .sum .money .amt { font-size: 1.5rem; font-weight: 700; color: var(--c-on-surface); }
+.footer .sum .money .sfx { font-size: 0.75rem; font-weight: 600; color: var(--c-on-surface-variant); }
+.footer .sum .save { font-size: 0.75rem; font-weight: 600; color: var(--c-success-ink); }
+.footer .primary { flex: none; max-width: 62%; min-height: 48px; display: inline-flex; align-items: center;
+  justify-content: center; gap: var(--s8); background: var(--c-primary); color: var(--c-on-primary);
+  border: 0; border-radius: var(--r-button); padding-inline: var(--s14); font-family: var(--font);
+  font-size: 0.875rem; font-weight: 700; cursor: pointer; }
+.footer .primary .i { font-size: 18px; flex: none; }
+
+/* Discard sheet over dimmed host */
+.scrim { position: absolute; inset: 0; background: var(--c-on-surface); opacity: .45; z-index: 5; }
+.sheet { position: absolute; inset-inline: 0; bottom: 0; z-index: 6; background: var(--c-card);
+  border-radius: var(--r-card) var(--r-card) 0 0; padding: var(--s16);
+  display: flex; flex-direction: column; gap: var(--s12); }
+.sheet .handle { width: 40px; height: 4px; border-radius: 3px; background: var(--c-outline-variant);
+  align-self: center; }
+.sheet .shdr { display: flex; align-items: center; gap: var(--s10); }
+.sheet .shdr .ic { width: 40px; height: 40px; flex: none; display: grid; place-items: center;
+  border-radius: var(--r-field); background: var(--c-danger-container); color: var(--c-danger-ink); }
+.sheet .shdr .ic .i { font-size: 20px; }
+.sheet .shdr .st { font-size: 1rem; font-weight: 700; color: var(--c-on-surface); }
+.sheet .sbody { font-size: 0.8125rem; font-weight: 400; line-height: 1.5; color: var(--c-on-surface-variant); }
+.sheet .sfoot { display: flex; gap: var(--s10); }
+.sheet .sfoot button { flex: 1; min-height: 48px; border-radius: var(--r-button); cursor: pointer;
+  font-family: var(--font); font-size: 0.875rem; font-weight: 700; border: 1px solid transparent; }
+.sheet .sfoot .keep { background: var(--c-card); color: var(--c-primary-ink); border-color: var(--c-outline); }
+.sheet .sfoot .discard { background: var(--c-danger-solid); color: var(--c-on-primary); }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <section data-state="editing">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+          <span class="title">بيع جديد</span>
+          <button class="txtbtn">إلغاء</button>
+        </div>
+        <div class="scroll">
+          <!-- customer -->
+          <div class="card">
+            <div class="field">
+              <div class="lbl"><span class="t">اسم العميل</span><span class="req">*</span></div>
+              <div class="input"><i class="i pfx">&#xe1a4;</i><bdi>ورشة الحاج مجدي</bdi></div>
+            </div>
+          </div>
+          <!-- lines -->
+          <div class="card">
+            <div class="shead">
+              <span class="st">الأصناف · 2</span>
+              <button class="addbtn"><i class="i">&#xe13d;</i>إضافة صنف</button>
+            </div>
+            <div class="lines">
+              <div class="line short">
+                <div class="det">
+                  <span class="ttl"><bdi>Mobil Super 5W-30</bdi> — 4 لتر</span>
+                  <div class="meta"><span class="qty">2 جركن × 950</span></div>
+                  <span class="note">المتاح جركن واحد بس · بعد البيع هيبقى سالب جركن واحد</span>
+                </div>
+                <div class="end">
+                  <span class="tot">1,900</span>
+                  <button class="pencil" aria-label="تعديل الصنف"><span class="box"><i class="i">&#xe1f9;</i></span></button>
+                </div>
+              </div>
+              <div class="line">
+                <div class="det">
+                  <span class="ttl"><bdi>Castrol GTX 20W-50</bdi> — 4 لتر</span>
+                  <div class="meta">
+                    <span class="qty">6 لتر سايب × 215</span>
+                    <span class="struck">230</span>
+                    <span class="badge success">خصم 15</span>
+                  </div>
+                </div>
+                <div class="end">
+                  <span class="tot">1,290</span>
+                  <button class="pencil" aria-label="تعديل الصنف"><span class="box"><i class="i">&#xe1f9;</i></span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- payment -->
+          <div class="card">
+            <div class="segrow">
+              <span class="st">طريقة الدفع</span>
+              <div class="seg"><button>كاش</button><button class="on">آجل</button></div>
+            </div>
+            <div class="callout">
+              <div class="chead"><i class="i">&#xe193;</i><span class="ct">بيانات الآجل</span></div>
+              <div class="pair">
+                <div class="field">
+                  <div class="lbl"><span class="t">المدفوع دلوقتي</span></div>
+                  <div class="input ltr"><span class="sfx">ج.م</span><span>1,500</span></div>
+                </div>
+                <div class="field">
+                  <div class="lbl"><span class="t">الباقي آجل</span></div>
+                  <div class="remain"><span class="amt">1,690</span><span class="sfx">ج.م</span></div>
+                </div>
+              </div>
+              <div class="pair">
+                <div class="field">
+                  <div class="lbl"><span class="t">رقم اللوحة</span><span class="req">*</span></div>
+                  <div class="input"><bdi>س ب ع 2190</bdi></div>
+                </div>
+                <div class="field">
+                  <div class="lbl"><span class="t">رقم التليفون</span><span class="opt">اختياري</span></div>
+                  <div class="input ltr"><bdi dir="ltr">010 1234 5678</bdi></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="footer">
+          <div class="sum">
+            <span class="list">الأصناف 3,280 قبل الخصم</span>
+            <span class="lab">الإجمالي</span>
+            <div class="money"><span class="amt">3,190</span><span class="sfx">ج.م</span></div>
+            <span class="save">وفّر 90 ج.م</span>
+          </div>
+          <button class="primary"><i class="i">&#xe3d3;</i>حفظ وإصدار الفاتورة</button>
+        </div>
+      </section>
+
+      <section data-state="empty">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+          <span class="title">بيع جديد</span>
+          <button class="txtbtn">إلغاء</button>
+        </div>
+        <div class="scroll">
+          <!-- customer -->
+          <div class="card">
+            <div class="field">
+              <div class="lbl"><span class="t">اسم العميل</span><span class="req">*</span></div>
+              <div class="input"><i class="i pfx">&#xe1a4;</i><span class="ph">اكتب اسم العميل أو دوّر عليه</span></div>
+            </div>
+          </div>
+          <!-- lines: single CTA prompt -->
+          <div class="card">
+            <div class="shead"><span class="st">الأصناف · 0</span></div>
+            <button class="addrow"><i class="i">&#xe13d;</i>ضيف أول صنف للبيع</button>
+          </div>
+          <!-- payment -->
+          <div class="card">
+            <div class="segrow">
+              <span class="st">طريقة الدفع</span>
+              <div class="seg"><button class="on">كاش</button><button>آجل</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="footer">
+          <div class="sum">
+            <span class="lab">الإجمالي</span>
+            <div class="money"><span class="amt">0</span><span class="sfx">ج.م</span></div>
+          </div>
+          <button class="primary"><i class="i">&#xe3d3;</i>حفظ وإصدار الفاتورة</button>
+        </div>
+      </section>
+      <section data-state="validation">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+          <span class="title">بيع جديد</span>
+          <button class="txtbtn">إلغاء</button>
+        </div>
+        <div class="scroll">
+          <!-- customer: required error -->
+          <div class="card">
+            <div class="field">
+              <div class="lbl"><span class="t">اسم العميل</span><span class="req">*</span></div>
+              <div class="input err"><i class="i pfx">&#xe1a4;</i><span class="ph">اكتب اسم العميل أو دوّر عليه</span></div>
+              <span class="cap error">مطلوب</span>
+            </div>
+          </div>
+          <!-- lines: error attached under the prompt (12px) -->
+          <div class="card">
+            <div class="shead"><span class="st">الأصناف · 0</span></div>
+            <button class="addrow err"><i class="i">&#xe13d;</i>ضيف أول صنف للبيع</button>
+            <span class="cap error">ضيف صنف واحد على الأقل</span>
+          </div>
+          <!-- payment آجل: plate required -->
+          <div class="card">
+            <div class="segrow">
+              <span class="st">طريقة الدفع</span>
+              <div class="seg"><button>كاش</button><button class="on">آجل</button></div>
+            </div>
+            <div class="callout">
+              <div class="chead"><i class="i">&#xe193;</i><span class="ct">بيانات الآجل</span></div>
+              <div class="pair">
+                <div class="field">
+                  <div class="lbl"><span class="t">المدفوع دلوقتي</span></div>
+                  <div class="input ltr"><span class="sfx">ج.م</span><span class="ph">0</span></div>
+                </div>
+                <div class="field">
+                  <div class="lbl"><span class="t">الباقي آجل</span></div>
+                  <div class="remain"><span class="amt">0</span><span class="sfx">ج.م</span></div>
+                </div>
+              </div>
+              <div class="pair">
+                <div class="field">
+                  <div class="lbl"><span class="t">رقم اللوحة</span><span class="req">*</span></div>
+                  <div class="input err"><span class="ph">مثال: س ب ع 2190</span></div>
+                  <span class="cap error">مطلوب</span>
+                </div>
+                <div class="field">
+                  <div class="lbl"><span class="t">رقم التليفون</span><span class="opt">اختياري</span></div>
+                  <div class="input ltr"><span class="ph" dir="ltr">01xxxxxxxxx</span></div>
+                </div>
+              </div>
+              <span class="nophone">من غير تليفون هيبقى صعب تتابع الدين</span>
+            </div>
+          </div>
+        </div>
+        <div class="footer">
+          <div class="sum">
+            <span class="lab">الإجمالي</span>
+            <div class="money"><span class="amt">0</span><span class="sfx">ج.م</span></div>
+          </div>
+          <button class="primary"><i class="i">&#xe3d3;</i>حفظ وإصدار الفاتورة</button>
+        </div>
+      </section>
+      <section data-state="discard">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+          <span class="title">بيع جديد</span>
+          <button class="txtbtn">إلغاء</button>
+        </div>
+        <div class="scroll">
+          <div class="card">
+            <div class="field">
+              <div class="lbl"><span class="t">اسم العميل</span><span class="req">*</span></div>
+              <div class="input"><i class="i pfx">&#xe1a4;</i><bdi>ورشة الحاج مجدي</bdi></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="shead">
+              <span class="st">الأصناف · 2</span>
+              <button class="addbtn"><i class="i">&#xe13d;</i>إضافة صنف</button>
+            </div>
+            <div class="lines">
+              <div class="line">
+                <div class="det">
+                  <span class="ttl"><bdi>Mobil Super 5W-30</bdi> — 4 لتر</span>
+                  <div class="meta"><span class="qty">2 جركن × 950</span></div>
+                </div>
+                <div class="end"><span class="tot">1,900</span>
+                  <button class="pencil" aria-label="تعديل الصنف"><span class="box"><i class="i">&#xe1f9;</i></span></button>
+                </div>
+              </div>
+              <div class="line">
+                <div class="det">
+                  <span class="ttl"><bdi>Castrol GTX 20W-50</bdi> — 4 لتر</span>
+                  <div class="meta"><span class="qty">6 لتر سايب × 215</span><span class="struck">230</span><span class="badge success">خصم 15</span></div>
+                </div>
+                <div class="end"><span class="tot">1,290</span>
+                  <button class="pencil" aria-label="تعديل الصنف"><span class="box"><i class="i">&#xe1f9;</i></span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="footer">
+          <div class="sum">
+            <span class="list">الأصناف 3,280 قبل الخصم</span>
+            <span class="lab">الإجمالي</span>
+            <div class="money"><span class="amt">3,190</span><span class="sfx">ج.م</span></div>
+          </div>
+          <button class="primary"><i class="i">&#xe3d3;</i>حفظ وإصدار الفاتورة</button>
+        </div>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="handle"></div>
+          <div class="shdr">
+            <span class="ic"><i class="i">&#xe193;</i></span>
+            <span class="st">تلغي البيع؟</span>
+          </div>
+          <div class="sbody">فيه صنفين في البيع ده لسه ما اتسجلوش. لو خرجت دلوقتي هيتلغوا.</div>
+          <div class="sfoot">
+            <button class="keep">كمّل البيع</button>
+            <button class="discard">إلغاء البيع</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>
