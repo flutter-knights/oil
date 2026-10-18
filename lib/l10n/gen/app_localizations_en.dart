@@ -117,6 +117,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String usedOilIdentity(String litres) {
+    return '$litres L · no stock';
+  }
+
+  @override
   String stockJerrycans(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -215,6 +220,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoNameEmpty => 'Automatic from brand, grade and size';
+
+  @override
+  String get usedOil => 'Used oil';
+
+  @override
+  String get usedOilHint => 'No stock, no cost: its whole price is profit';
 
   @override
   String get brand => 'Brand';
@@ -948,6 +959,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportUnitPrice => 'Jerrycan/bottle price';
 
   @override
+  String get profitsLoss => 'Loss';
+
+  @override
+  String get homeProfit => 'Today\'s net profit';
+
+  @override
+  String get homeLoss => 'Today\'s loss';
+
+  @override
+  String get periodDay => 'Day';
+
+  @override
+  String get periodWeek => 'Week';
+
+  @override
+  String get periodMonth => 'Month';
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
+  String weekOf(String date) {
+    return 'Week of $date';
+  }
+
+  @override
+  String periodRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get previousWeek => 'Previous week';
+
+  @override
+  String get nextWeek => 'Next week';
+
+  @override
+  String get previousMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String profitsDayLine(String profit, String expenses) {
+    return 'Sales profit $profit · Expenses $expenses';
+  }
+
+  @override
   String get backupTitle => 'Backup · Google Drive';
 
   @override
@@ -1037,4 +1096,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupInvalid => 'This file isn\'t a valid copy.';
+
+  @override
+  String get barcode => 'Barcode';
+
+  @override
+  String get scanBarcode => 'Scan barcode';
+
+  @override
+  String get scanHint => 'Point the camera at the barcode';
+
+  @override
+  String get torchOn => 'Turn on the flash';
+
+  @override
+  String get torchOff => 'Turn off the flash';
+
+  @override
+  String get cameraDenied => 'No camera access';
+
+  @override
+  String get cameraDeniedBody =>
+      'Allow the app to use the camera in the phone\'s settings, or type the barcode';
+
+  @override
+  String get cameraUnavailable => 'The camera isn\'t working';
+
+  @override
+  String get scanTypeInstead => 'Type it instead';
+
+  @override
+  String get fieldBarcodeTaken => 'This barcode is on another product';
+
+  @override
+  String get fieldUnknownBarcode => 'No product has this barcode';
 }

@@ -35,6 +35,27 @@ class SaleLineCubit extends Cubit<SaleLineState> {
     _emitListPrice(picked.copyWith(unit: picked.units.first));
   }
 
+  void barcodeScanned(String barcode) {
+    final product = _withBarcode(barcode);
+    if (product != null) {
+      productSelected(product);
+      return;
+    }
+    emit(
+      state.copyWith(
+        errors: {
+          ...state.errors,
+          SaleLineField.product: FieldError.unknownBarcode,
+        },
+      ),
+    );
+  }
+
+  void searchSubmitted(String text) {
+    final product = _withBarcode(text);
+    if (product != null) productSelected(product);
+  }
+
   void productCleared() {
     emit(state.copyWith(product: () => null, price: ''));
   }
@@ -69,6 +90,13 @@ class SaleLineCubit extends Cubit<SaleLineState> {
         errors: {...next.errors}..remove(SaleLineField.price),
       ),
     );
+  }
+
+  Product? _withBarcode(String text) {
+    final code = text.trim();
+    return state.products
+        .where((product) => product.barcode == code)
+        .firstOrNull;
   }
 
   Map<SaleLineField, FieldError> _without(SaleLineField field) =>

@@ -16,6 +16,7 @@ class AppAutocompleteField<T extends Object> extends StatefulWidget {
   final FutureOr<Iterable<T>> Function(String query) optionsBuilder;
   final String Function(T option) displayString;
   final ValueChanged<T> onSelected;
+  final ValueChanged<String>? onSubmitted;
   final bool isRequired;
   final String? hint;
   final String? helper;
@@ -31,6 +32,7 @@ class AppAutocompleteField<T extends Object> extends StatefulWidget {
     required this.optionsBuilder,
     required this.displayString,
     required this.onSelected,
+    this.onSubmitted,
     this.isRequired = false,
     this.hint,
     this.helper,
@@ -79,6 +81,7 @@ class _AppAutocompleteFieldState<T extends Object>
         errorText: widget.errorText,
         prefix: widget.prefix,
         suffix: widget.suffix,
+        onSubmitted: widget.onSubmitted,
         inputFormatters: [DigitsInputFormatter.asciiDigits],
       ),
       optionsViewBuilder: (context, onSelected, options) => _Options<T>(

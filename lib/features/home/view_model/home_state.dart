@@ -21,6 +21,7 @@ final class HomeLoaded extends HomeState {
   final Money debt;
   final int debtors;
   final int customers;
+  final Money profit;
   final List<Product> lowStock;
 
   const HomeLoaded({
@@ -28,6 +29,7 @@ final class HomeLoaded extends HomeState {
     required this.debt,
     required this.debtors,
     required this.customers,
+    required this.profit,
     required this.lowStock,
   });
 
@@ -37,6 +39,7 @@ final class HomeLoaded extends HomeState {
     debt,
     debtors,
     customers,
+    profit,
     lowStock,
   ];
 }

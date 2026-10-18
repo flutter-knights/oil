@@ -29,6 +29,7 @@ import '../../core/widgets/field_label.dart';
 import '../../core/widgets/form_footer.dart';
 import '../../core/widgets/metric_tile.dart';
 import '../../core/widgets/money_text.dart';
+import '../../core/widgets/period_navigator.dart';
 import '../../core/widgets/quantity_stepper.dart';
 import '../../core/widgets/scrollable_center.dart';
 import '../../core/widgets/section_card.dart';
@@ -679,6 +680,21 @@ class _GalleryBodyState extends State<_GalleryBody> {
                   onDestinationTap: (index) =>
                       setState(() => _navIndex = index),
                 ),
+              ),
+              PeriodNavigator(
+                title: 'النهارده',
+                subtitle: 'الجمعة 25 سبتمبر 2026',
+                previousTooltip: l10n.previousDay,
+                nextTooltip: l10n.nextDay,
+                onPrevious: () {},
+              ),
+              PeriodNavigator(
+                title: 'أسبوع 12 سبتمبر',
+                subtitle: '12 سبتمبر – 18 سبتمبر 2026',
+                previousTooltip: l10n.previousWeek,
+                nextTooltip: l10n.nextWeek,
+                onPrevious: () {},
+                onNext: () {},
               ),
             ],
           ),

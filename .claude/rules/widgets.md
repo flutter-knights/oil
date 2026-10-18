@@ -13,6 +13,10 @@ and `lib/app/widgets/`. Design and reasoning:
 a raw `FilledButton`, `OutlinedButton`, `TextButton`, `IconButton`, `TextField`,
 `SegmentedButton`, `ChoiceChip`, `SnackBar` or `showModalBottomSheet` — the kit wraps each one.
 
+The one raw Material control a feature builds is 05's used-oil `Switch`, the app's only switch:
+`AppListTile`'s trailing control under `MergeSemantics`, so its label, hint and toggle are one
+stop. A kit switch joins on a second feature's switch.
+
 ## Catalogue
 
 ### Scaffolding
@@ -29,7 +33,7 @@ a raw `FilledButton`, `OutlinedButton`, `TextButton`, `IconButton`, `TextField`,
 - **CustomTextInput** — a forced `textDirection` still aligns to the page's start; `emphasized` draws the value large and bold in a taller field (`label, controller, isRequired, isOptional, hint, helper, errorText, validator, keyboardType, prefix, suffix, textDirection, onChanged, onSubmitted, focusNode, textInputAction, emphasized`)
 - **CustomNumericInput** — normalises Arabic-Indic digits; a comma groups thousands, never a decimal point; a whole-number field (`allowDecimal: false`) groups thousands while it is typed and keeps the caret after the same digit; the number lays out left-to-right, aligned to the start (`label, controller, allowDecimal, prefix, suffix, suffixIcon, emphasized, …`)
 - **AppSearchBar** — owns the debounce (`onChanged, hintText, debounce`)
-- **AppAutocompleteField<T>** — normalises digits; filter options with `AppAutocompleteField.matches(option, query)`, which finds the query anywhere in the name and ignores case and Arabic spelling variants (`SearchText.fold`); Done keeps the typed text, only a tap picks an option (`label, controller, optionsBuilder, displayString, onSelected, isRequired, hint, helper, errorText, prefix, suffix`)
+- **AppAutocompleteField<T>** — normalises digits; filter options with `AppAutocompleteField.matches(option, query)`, which finds the query anywhere in the name and ignores case and Arabic spelling variants (`SearchText.fold`); Done keeps the typed text and hands it to `onSubmitted`; only a tap or the caller picks an option, as 03b picks an exactly typed barcode (`label, controller, optionsBuilder, displayString, onSelected, onSubmitted, isRequired, hint, helper, errorText, prefix, suffix`)
 - **FieldLabel** — a field's label row (red star when required, the optional chip) above a control that is not a text field; `CustomTextInput` draws its own (`label, isRequired, isOptional`)
 - **ChoiceChips<T>** — quick-fill pills under a field, solid when selected; they wrap (`label, options, selected, onSelected`)
 - **CustomSegmentedControl<T>** — keyboard-focusable (`selected, segments, onSegmentChanged, compact`)
@@ -43,6 +47,7 @@ a raw `FilledButton`, `OutlinedButton`, `TextButton`, `IconButton`, `TextField`,
 - **MoneyText** (`amount, size: sm|md|lg|xl|xxl, tone, inlineStyle, symbol`)
 - **SummaryRow** — a sheet's computed total above its button, in a tone's container; one stop (`label, amount, tone, badge`)
 - **MetricTile** — `inlineMoney` draws the amount and its symbol as one line at the value's size (`label, value | money, icon, caption, tone, style: bordered|filled|tinted, large, inlineMoney`)
+- **PeriodNavigator** — a period's title over its subtitle as one node between previous and next arrows that mirror in RTL; a null `onNext` disables next; 02's `DayNavigator` and «الأرباح» use it (`title, subtitle, previousTooltip, nextTooltip, onPrevious, onNext`)
 - **CalloutPanel** (`tone, title, icon, body, child, actions`)
 
 ### Feedback
@@ -86,6 +91,7 @@ both languages.
 | WhatsApp: 07's button, 08's «واتساب» and the send sheet's icon | `success` |
 | a backup waiting for the internet (09's status line) | `warning` |
 | a backup that failed (09's status line) | `danger` |
+| a loss («خسارة» on the profits hero and home's row, a losing day's net) and the profits screen's expenses | `danger` |
 | the last backup made, and the backup card's icon | `success` |
 
 ## Admission to `core/widgets/`

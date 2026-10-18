@@ -117,6 +117,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String usedOilIdentity(String litres) {
+    return '$litres لتر · من غير مخزون';
+  }
+
+  @override
   String stockJerrycans(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -221,6 +226,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get autoNameEmpty => 'تلقائي من الماركة واللزوجة والحجم';
+
+  @override
+  String get usedOil => 'زيت مستعمل';
+
+  @override
+  String get usedOilHint => 'من غير مخزون ولا تكلفة، وسعره كله ربح';
 
   @override
   String get brand => 'الماركة';
@@ -981,6 +992,54 @@ class AppLocalizationsAr extends AppLocalizations {
   String get exportUnitPrice => 'سعر الجركن/العبوة';
 
   @override
+  String get profitsLoss => 'خسارة';
+
+  @override
+  String get homeProfit => 'صافي ربح النهارده';
+
+  @override
+  String get homeLoss => 'خسارة النهارده';
+
+  @override
+  String get periodDay => 'يوم';
+
+  @override
+  String get periodWeek => 'أسبوع';
+
+  @override
+  String get periodMonth => 'شهر';
+
+  @override
+  String get thisWeek => 'الأسبوع ده';
+
+  @override
+  String weekOf(String date) {
+    return 'أسبوع $date';
+  }
+
+  @override
+  String periodRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get previousWeek => 'الأسبوع اللي قبله';
+
+  @override
+  String get nextWeek => 'الأسبوع اللي بعده';
+
+  @override
+  String get previousMonth => 'الشهر اللي قبله';
+
+  @override
+  String get nextMonth => 'الشهر اللي بعده';
+
+  @override
+  String profitsDayLine(String profit, String expenses) {
+    return 'ربح المبيعات $profit · المصروفات $expenses';
+  }
+
+  @override
   String get backupTitle => 'النسخ الاحتياطي · Google Drive';
 
   @override
@@ -1067,4 +1126,38 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupInvalid => 'الملف ده مش نسخة سليمة';
+
+  @override
+  String get barcode => 'الباركود';
+
+  @override
+  String get scanBarcode => 'امسح الباركود';
+
+  @override
+  String get scanHint => 'وجّه الكاميرا على الباركود';
+
+  @override
+  String get torchOn => 'شغّل الفلاش';
+
+  @override
+  String get torchOff => 'اقفل الفلاش';
+
+  @override
+  String get cameraDenied => 'مفيش إذن للكاميرا';
+
+  @override
+  String get cameraDeniedBody =>
+      'اسمح للبرنامج يستخدم الكاميرا من إعدادات الموبايل، أو اكتب الباركود بإيدك';
+
+  @override
+  String get cameraUnavailable => 'الكاميرا مش شغالة';
+
+  @override
+  String get scanTypeInstead => 'اكتبه بإيدك';
+
+  @override
+  String get fieldBarcodeTaken => 'الباركود ده على منتج تاني';
+
+  @override
+  String get fieldUnknownBarcode => 'مفيش منتج بالباركود ده';
 }

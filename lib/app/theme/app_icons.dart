@@ -37,4 +37,8 @@ abstract final class AppIcons {
   static const IconData edit = IconData(0xe1f9, fontFamily: _family);
   static const IconData collapse = IconData(0xe070, fontFamily: _family);
   static const IconData expand = IconData(0xe06d, fontFamily: _family);
+  static const IconData scanBarcode = IconData(0xe535, fontFamily: _family);
+  static const IconData torch = IconData(0xe0d3, fontFamily: _family);
+  static const IconData torchOff = IconData(0xe0d4, fontFamily: _family);
+  static const IconData cameraOff = IconData(0xe065, fontFamily: _family);
 }

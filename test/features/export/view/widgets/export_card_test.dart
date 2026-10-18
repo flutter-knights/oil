@@ -15,9 +15,11 @@ import 'package:oil/features/export/model/export_kind.dart';
 import 'package:oil/features/export/view/widgets/export_card.dart';
 import 'package:oil/features/export/view_model/export_cubit.dart';
 import 'package:oil/features/export/view_model/export_state.dart';
+import 'package:oil/features/sales/model/profit.dart';
 
 import '../../../../support/export.dart';
 import '../../../../support/pump_app.dart';
+import '../../../../support/sales.dart';
 
 const _arabic = ['المخزون', 'النواقص', 'العملاء', 'المبيعات', 'الأرباح'];
 const _english = ['Stock', 'Shortages', 'Customers', 'Sales', 'Profits'];
@@ -29,8 +31,7 @@ final _ready = ExportState(
   kind: ExportKind.profits,
   data: ProfitsExport(
     month: DateTime(2026, 9),
-    sales: [sampleExportSale()],
-    expenses: const [],
+    profit: Profit(sales: [sampleCostedSale()], expenses: const []),
   ),
 );
 

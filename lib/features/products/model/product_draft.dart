@@ -15,6 +15,8 @@ class ProductDraft extends Equatable {
   final int sealedQty;
   final int looseMl;
   final int minSealed;
+  final bool usedOil;
+  final String? barcode;
 
   const ProductDraft({
     this.name,
@@ -28,6 +30,8 @@ class ProductDraft extends Equatable {
     required this.sealedQty,
     required this.looseMl,
     required this.minSealed,
+    this.usedOil = false,
+    this.barcode,
   });
 
   @override
@@ -43,5 +47,7 @@ class ProductDraft extends Equatable {
     sealedQty,
     looseMl,
     minSealed,
+    usedOil,
+    barcode,
   ];
 }

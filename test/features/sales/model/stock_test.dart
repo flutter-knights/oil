@@ -171,5 +171,17 @@ void main() {
         Shortage(line: line, requested: 1000, available: -2000, after: -3000),
       );
     });
+
+    test('used oil is never short, alone or after earlier used-oil lines', () {
+      final usedOil = sampleUsedOil();
+
+      expect(shortageFor(sampleLine(product: usedOil, qty: 3), []), isNull);
+      expect(
+        shortageFor(sampleLine(product: usedOil), [
+          sampleLine(product: usedOil, qty: 5),
+        ]),
+        isNull,
+      );
+    });
   });
 }

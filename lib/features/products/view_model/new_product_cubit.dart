@@ -17,6 +17,7 @@ class NewProductCubit extends Cubit<NewProductState> {
   final ProductsRepository repository;
   final SettingsRepository settingsRepository;
   Map<String, Product> _stopped = const {};
+  Set<String> _barcodes = const {};
   String? _dismissed;
 
   NewProductCubit({required this.repository, required this.settingsRepository})
@@ -42,13 +43,18 @@ class NewProductCubit extends Cubit<NewProductState> {
     loaded.fold((_) {}, (products) {
       _stopped = {
         for (final product in products)
-          if (product.isStopped) _identity(product): product,
+          if (product.isStopped && !product.usedOil)
+            _identity(product): product,
       };
+      _barcodes = {for (final product in products) ?product.barcode};
       emit(
         _withMatch(
           state.copyWith(
-            brands: {for (final product in products) product.brand}.toList()
-              ..sort(),
+            brands: {
+              for (final product in products)
+                if (!product.usedOil) product.brand,
+            }.toList()..sort(),
+            offersUsedOil: !products.any((product) => product.usedOil),
           ),
         ),
       );
@@ -79,6 +85,10 @@ class NewProductCubit extends Cubit<NewProductState> {
           ..remove(ProductField.loose),
       ),
     );
+  }
+
+  void usedOilChanged(bool usedOil) {
+    emit(_withMatch(state.copyWith(usedOil: usedOil, errors: const {})));
   }
 
   void dismissMatch() {
@@ -129,7 +139,7 @@ class NewProductCubit extends Cubit<NewProductState> {
     final brand = next.text(ProductField.brand);
     final grade = next.text(ProductField.grade);
     final sizeMl = next.sizeMl;
-    if (brand.isEmpty || grade.isEmpty || sizeMl == null) {
+    if (next.usedOil || brand.isEmpty || grade.isEmpty || sizeMl == null) {
       return next.copyWith(match: () => null);
     }
     final key = _key(brand, grade, sizeMl);
@@ -182,6 +192,25 @@ class NewProductCubit extends Cubit<NewProductState> {
       return (litres * 1000).round();
     }
 
+    if (state.usedOil) {
+      final name = word(ProductField.name);
+      final sizeMl = millilitres(ProductField.size, positive: true);
+      final wholePrice = whole(ProductField.wholePrice);
+      if (errors.isNotEmpty) return null;
+      return ProductDraft(
+        name: name,
+        brand: '',
+        grade: '',
+        sizeMl: sizeMl!,
+        saleMode: SaleMode.whole,
+        cost: Money.zero,
+        wholePrice: Money.pounds(wholePrice!),
+        sealedQty: 0,
+        looseMl: 0,
+        minSealed: 0,
+        usedOil: true,
+      );
+    }
     final brand = word(ProductField.brand);
     final grade = word(ProductField.grade);
     final sizeMl = millilitres(ProductField.size, positive: true);
@@ -197,6 +226,10 @@ class NewProductCubit extends Cubit<NewProductState> {
         ? millilitres(ProductField.loose, needed: false) ?? 0
         : 0;
     final minSealed = whole(ProductField.minSealed, needed: false) ?? 0;
+    final barcode = state.text(ProductField.barcode);
+    if (_barcodes.contains(barcode)) {
+      errors[ProductField.barcode] = FieldError.barcodeTaken;
+    }
     if (errors.isNotEmpty) return null;
     final name = state.text(ProductField.name);
     return ProductDraft(
@@ -211,6 +244,7 @@ class NewProductCubit extends Cubit<NewProductState> {
       sealedQty: sealed!,
       looseMl: looseMl,
       minSealed: minSealed,
+      barcode: barcode.isEmpty ? null : barcode,
     );
   }
 }

@@ -87,6 +87,14 @@ void main() {
     expect(AppFormat.dayMonthYear(sale, 'fr'), '12 سبتمبر 2026');
   });
 
+  test('monthYear gives the month name and the year', () {
+    final day = DateTime(2026, 8, 14);
+
+    expect(AppFormat.monthYear(day, 'ar'), 'أغسطس 2026');
+    expect(AppFormat.monthYear(day, 'en'), 'August 2026');
+    expect(AppFormat.monthYear(day, 'fr'), 'أغسطس 2026');
+  });
+
   group('time', () {
     final afternoon = DateTime(2026, 9, 25, 15, 40);
     final morning = DateTime(2026, 9, 25, 11, 10);

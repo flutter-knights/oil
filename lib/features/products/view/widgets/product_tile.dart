@@ -31,18 +31,21 @@ class ProductTile extends StatelessWidget {
       meta: SizedBox(
         width: double.infinity,
         child: Wrap(
-          alignment: WrapAlignment.spaceBetween,
+          alignment: product.usedOil
+              ? WrapAlignment.end
+              : WrapAlignment.spaceBetween,
           spacing: AppSpacing.s8,
           runSpacing: AppSpacing.s2,
           children: [
-            Text(
-              product.stockLine(l10n),
-              style: TS.medium12.copyWith(
-                color: product.isNegative
-                    ? AppTone.danger.colors.color
-                    : scheme.onSurface,
+            if (!product.usedOil)
+              Text(
+                product.stockLine(l10n),
+                style: TS.medium12.copyWith(
+                  color: product.isNegative
+                      ? AppTone.danger.colors.color
+                      : scheme.onSurface,
+                ),
               ),
-            ),
             Text(
               product.priceLine(l10n),
               style: TS.regular12.copyWith(color: scheme.onSurfaceVariant),

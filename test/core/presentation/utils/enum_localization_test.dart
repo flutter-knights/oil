@@ -12,6 +12,11 @@ void main() {
     expect(FieldError.invalidNumber.localized(l10n), 'رقم مش صحيح');
     expect(FieldError.tooLarge.localized(l10n), 'لازم يكون أقل من الإجمالي');
     expect(FieldError.aboveRemaining.localized(l10n), 'أكبر من المتبقي عليه');
+    expect(
+      FieldError.barcodeTaken.localized(l10n),
+      'الباركود ده على منتج تاني',
+    );
+    expect(FieldError.unknownBarcode.localized(l10n), 'مفيش منتج بالباركود ده');
   });
 
   test('field errors localize in English', () {
@@ -22,6 +27,14 @@ void main() {
     expect(
       FieldError.aboveRemaining.localized(l10n),
       'More than the customer owes',
+    );
+    expect(
+      FieldError.barcodeTaken.localized(l10n),
+      'This barcode is on another product',
+    );
+    expect(
+      FieldError.unknownBarcode.localized(l10n),
+      'No product has this barcode',
     );
   });
 

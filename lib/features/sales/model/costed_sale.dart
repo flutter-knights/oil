@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../core/utils/money.dart';
 
-class ExportSale extends Equatable {
+class CostedSale extends Equatable {
   final int id;
   final DateTime createdAt;
   final String customerName;
@@ -11,7 +11,7 @@ class ExportSale extends Equatable {
   final Money paid;
   final Money cost;
 
-  const ExportSale({
+  const CostedSale({
     required this.id,
     required this.createdAt,
     required this.customerName,

@@ -50,6 +50,18 @@ void main() {
     expect(product.isStopped, isFalse);
   });
 
+  test('used oil reads back with no cost, stock or threshold', () async {
+    final id = await source.add(usedOilDraft());
+
+    expect((await source.getAll()).single, sampleUsedOil(id: id));
+  });
+
+  test('an ordinary product is not used oil', () async {
+    await source.add(_mobilSuper);
+
+    expect((await source.getAll()).single.usedOil, isFalse);
+  });
+
   test('a sealed-only product keeps no litre price and no name', () async {
     await source.add(_total);
     final product = (await source.getAll()).single;
@@ -63,6 +75,21 @@ void main() {
 
     expect((await source.getAll()).single.isNegative, isTrue);
   });
+
+  test(
+    'a barcode reads back from both reads, and none reads back null',
+    () async {
+      await source.add(sampleDraft(barcode: '6221234567890'));
+      await source.add(_castrol);
+
+      final products = await source.getAll();
+      expect(
+        [for (final product in products) product.barcode],
+        [null, '6221234567890'],
+      );
+      expect(await source.watchAll().first, products);
+    },
+  );
 
   test('products are listed by brand, grade and size', () async {
     await source.add(_total);

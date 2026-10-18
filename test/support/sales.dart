@@ -2,6 +2,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/products/model/product.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
+import 'package:oil/features/sales/model/costed_sale.dart';
 import 'package:oil/features/sales/model/customer.dart';
 import 'package:oil/features/sales/model/expense.dart';
 import 'package:oil/features/sales/model/invoice.dart';
@@ -73,6 +74,24 @@ SaleSummary sampleSummary({
   plate: plate,
   paid: paid,
   lineCount: lineCount,
+);
+
+CostedSale sampleCostedSale({
+  int id = 1,
+  DateTime? createdAt,
+  String customerName = 'محمد',
+  bool isDebt = false,
+  Money total = const Money.pounds(400),
+  Money paid = Money.zero,
+  Money cost = const Money.pounds(300),
+}) => CostedSale(
+  id: id,
+  createdAt: createdAt ?? DateTime(2026, 9, 25, 10),
+  customerName: customerName,
+  isDebt: isDebt,
+  total: total,
+  paid: paid,
+  cost: cost,
 );
 
 Expense sampleExpense({

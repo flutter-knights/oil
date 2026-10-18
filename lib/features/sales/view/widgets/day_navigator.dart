@@ -1,14 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme/app_icons.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../app/theme/color_scheme.dart';
-import '../../../../app/theme/typography_styles.dart';
 import '../../../../core/constants/locale_info.dart';
 import '../../../../core/presentation/utils/relative_day.dart';
 import '../../../../core/utils/app_format.dart';
-import '../../../../core/widgets/custom_icon_button.dart';
-import '../../../../core/widgets/section_card.dart';
+import '../../../../core/widgets/period_navigator.dart';
 
 class DayNavigator extends StatelessWidget {
   final DateTime day;
@@ -27,48 +22,13 @@ class DayNavigator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final scheme = context.colorScheme;
-    final isToday = DateUtils.isSameDay(day, today);
-    final title = relativeDay(l10n, context.locale, day, today: today);
-    return SectionCard(
-      padding: const EdgeInsetsDirectional.all(AppSpacing.s4),
-      child: Row(
-        children: [
-          CustomIconButton(
-            icon: AppIcons.back,
-            tooltip: l10n.previousDay,
-            style: CustomIconButtonStyle.neutral,
-            onTap: onPrevious,
-          ),
-          Expanded(
-            child: MergeSemantics(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: TS.bold15.copyWith(color: scheme.onSurface),
-                  ),
-                  Text(
-                    AppFormat.date(day, context.locale),
-                    textAlign: TextAlign.center,
-                    style: TS.regular12.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          CustomIconButton(
-            icon: AppIcons.forward,
-            tooltip: l10n.nextDay,
-            style: CustomIconButtonStyle.neutral,
-            onTap: isToday ? null : onNext,
-          ),
-        ],
-      ),
+    return PeriodNavigator(
+      title: relativeDay(l10n, context.locale, day, today: today),
+      subtitle: AppFormat.date(day, context.locale),
+      previousTooltip: l10n.previousDay,
+      nextTooltip: l10n.nextDay,
+      onPrevious: onPrevious,
+      onNext: DateUtils.isSameDay(day, today) ? null : onNext,
     );
   }
 }

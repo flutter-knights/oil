@@ -14,6 +14,7 @@ import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/presentation/manager/locale/locale_cubit.dart';
 import 'package:oil/core/utils/app_format.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/core/widgets/app_list_tile.dart';
 import 'package:oil/core/widgets/custom_elevated_button.dart';
 import 'package:oil/core/widgets/custom_numeric_input.dart';
 import 'package:oil/core/widgets/custom_text_input.dart';
@@ -26,6 +27,7 @@ import 'package:oil/features/home/view/home_view.dart';
 import 'package:oil/features/products/data/products_local_data_source.dart';
 import 'package:oil/features/products/view/new_product_view.dart';
 import 'package:oil/features/products/view/products_view.dart';
+import 'package:oil/features/profits/view/profits_view.dart';
 import 'package:oil/features/sales/data/sales_local_data_source.dart';
 import 'package:oil/features/sales/view/invoice_view.dart';
 import 'package:oil/features/sales/view/new_sale_view.dart';
@@ -46,6 +48,10 @@ void main() {
   setUp(() async {
     await initTestDependencies();
   });
+
+  String profitRow(WidgetTester tester) => tester
+      .getSemantics(find.widgetWithText(AppListTile, 'صافي ربح النهارده'))
+      .label;
 
   Future<GoRouter> pumpRouter(WidgetTester tester) async {
     final router = AppRouter.create();
@@ -122,6 +128,22 @@ void main() {
     );
   });
 
+  testWidgets('«الأرباح» covers the bar as a MaterialPage', (tester) async {
+    final router = await pumpRouter(tester);
+
+    router.push(AppRoutes.profitsPath);
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ProfitsView), findsOneWidget);
+    expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+    expect(
+      ModalRoute.of(tester.element(find.byType(ProfitsView)))!.settings,
+      isA<MaterialPage<void>>(),
+    );
+    expect(find.text('النهارده'), findsOneWidget);
+  });
+
   testWidgets('settings opens the gallery in debug builds', (tester) async {
     await pumpRouter(tester);
 
@@ -151,7 +173,7 @@ void main() {
     expect(find.text('محل الجنزوري للزيوت'), findsOneWidget);
     expect(find.bySemanticsLabel('0 جنيه'), findsOneWidget);
     expect(find.text('مفيش ديون'), findsOneWidget);
-    expect(find.text('0'), findsNWidgets(2));
+    expect(find.text('0'), findsNWidgets(3));
     expect(find.text('قرب يخلص'), findsNothing);
 
     final products = sl<ProductsLocalDataSource>();
@@ -171,6 +193,7 @@ void main() {
     expect(find.text('على عميل واحد'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
     expect(find.text('قرب يخلص'), findsNothing);
+    expect(profitRow(tester), contains('130 جنيه'));
 
     final karim = (await sl<SalesLocalDataSource>().getCustomers()).single;
     await sl<DebtsLocalDataSource>().addCollection(
@@ -182,7 +205,40 @@ void main() {
     expect(find.bySemanticsLabel('0 جنيه'), findsOneWidget);
     expect(find.text('مفيش ديون'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
+    expect(profitRow(tester), contains('130 جنيه'));
   });
+
+  testWidgets(
+    'home\'s profit row opens «الأرباح» on today with the same sale; back lands on home',
+    (tester) async {
+      await pumpRouter(tester);
+
+      final products = sl<ProductsLocalDataSource>();
+      await products.add(sampleDraft());
+      final product = (await products.getAll()).single;
+      await sl<SalesLocalDataSource>().add(
+        sampleSaleDraft(lines: [sampleLine(product: product, qty: 1)]),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('صافي ربح النهارده'));
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ProfitsView), findsOneWidget);
+      expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+      expect(
+        tester.getSemantics(find.text('الصافي')).label,
+        contains('130 جنيه'),
+      );
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ProfitsView), findsNothing);
+      expect(find.byType(HomeView), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'a product at its threshold shows on home until it is stopped, and «عرض الكل» opens the products tab',

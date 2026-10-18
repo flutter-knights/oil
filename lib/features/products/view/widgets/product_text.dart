@@ -26,11 +26,13 @@ extension ProductText on Product {
     _litres(sizeMl),
   );
 
-  String identity(AppLocalizations l10n) => l10n.productIdentity(
-    AppFormat.isolate(brand),
-    AppFormat.isolate(grade),
-    _litres(sizeMl),
-  );
+  String identity(AppLocalizations l10n) => usedOil
+      ? l10n.usedOilIdentity(_litres(sizeMl))
+      : l10n.productIdentity(
+          AppFormat.isolate(brand),
+          AppFormat.isolate(grade),
+          _litres(sizeMl),
+        );
 
   String saleModeBadge(AppLocalizations l10n) => switch (saleMode) {
     SaleMode.whole => l10n.saleModeWhole,
