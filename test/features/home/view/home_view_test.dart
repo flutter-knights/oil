@@ -13,6 +13,7 @@ import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/core/widgets/app_list_tile.dart';
+import 'package:oil/core/widgets/custom_elevated_button.dart';
 import 'package:oil/core/widgets/metric_tile.dart';
 import 'package:oil/features/backup/view_model/backup_cubit.dart';
 import 'package:oil/features/backup/view_model/backup_state.dart';
@@ -22,6 +23,7 @@ import 'package:oil/features/home/view/home_view.dart';
 import 'package:oil/features/home/view/widgets/backup_status_chip.dart';
 import 'package:oil/features/home/view/widgets/home_header.dart';
 import 'package:oil/features/home/view/widgets/low_stock_card.dart';
+import 'package:oil/features/home/view/widgets/top_debtors_card.dart';
 import 'package:oil/features/home/view_model/home_cubit.dart';
 import 'package:oil/features/home/view_model/home_state.dart';
 import 'package:oil/features/products/data/products_repository.dart';
@@ -34,6 +36,7 @@ import '../../../support/backup.dart';
 import '../../../support/debts.dart';
 import '../../../support/products.dart';
 import '../../../support/pump_app.dart';
+import '../../../support/sales.dart';
 import '../../../support/settings.dart';
 
 class _FakeHomeCubit extends Cubit<HomeState> implements HomeCubit {
@@ -112,6 +115,18 @@ HomeLoaded _loaded({
   todayDebt: todayDebt,
   monthNet: monthNet,
   lastMonthNet: lastMonthNet,
+);
+
+Statement _debtor(int id, String name, int pounds) => sampleStatement(
+  customer: sampleCustomer(id: id, name: name),
+  open: [
+    sampleDebtInvoice(
+      id: 1000 + id,
+      total: Money.pounds(pounds),
+      paid: Money.zero,
+    ),
+  ],
+  payments: const [],
 );
 
 Color? _colorOf(WidgetTester tester, String text) =>
@@ -220,8 +235,14 @@ void main() {
       inset + AppSpacing.s16,
     );
     expect(
-      tester.getTopLeft(find.byType(MetricTile).first).dy,
+      tester.getTopLeft(find.byType(CustomElevatedButton).first).dy,
       tester.getBottomLeft(find.byType(HomeHeader)).dy + AppSpacing.s12,
+    );
+    expect(
+      tester.getTopLeft(find.byType(MetricTile).first).dy,
+      greaterThan(
+        tester.getTopLeft(find.byType(CustomElevatedButton).first).dy,
+      ),
     );
   });
 
@@ -307,7 +328,13 @@ void main() {
   ) async {
     await pump(
       tester,
-      _loaded(debt: Money.zero, debtors: 0, profit: const Money.pounds(1240)),
+      _loaded(
+        debt: Money.zero,
+        debtors: 0,
+        profit: const Money.pounds(1240),
+        todayCash: const Money.pounds(300),
+        monthNet: const Money.pounds(500),
+      ),
     );
 
     expect(find.bySemanticsLabel('0 جنيه'), findsOneWidget);
@@ -386,6 +413,7 @@ void main() {
     addTearDown(router.dispose);
     await tester.pumpWidget(testRouterApp(router));
 
+    await tester.ensureVisible(find.text('عرض الكل'));
     await tester.tap(find.text('عرض الكل'));
     await tester.pumpAndSettle();
 
@@ -460,6 +488,7 @@ void main() {
     addTearDown(router.dispose);
     await tester.pumpWidget(testRouterApp(router));
 
+    await tester.ensureVisible(find.text('صافي ربح النهارده'));
     await tester.tap(find.text('صافي ربح النهارده'));
     await tester.pumpAndSettle();
 
@@ -485,6 +514,261 @@ void main() {
     expect(cubit.calls, ['refresh']);
   });
 
+  testWidgets('the quick actions push new sale and go to debts', (
+    tester,
+  ) async {
+    final cubit = _FakeHomeCubit(_loaded());
+    addTearDown(cubit.close);
+    final settings = FakeSettingsCubit(
+      SettingsLoaded(settings: sampleSettings()),
+    );
+    addTearDown(settings.close);
+    final backup = FakeBackupCubit(BackupState(today: sampleToday));
+    addTearDown(backup.close);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => MultiBlocProvider(
+            providers: [
+              BlocProvider<SettingsCubit>.value(value: settings),
+              BlocProvider<BackupCubit>.value(value: backup),
+              BlocProvider<HomeCubit>.value(value: cubit),
+            ],
+            child: const HomeView(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.newSalePath,
+          builder: (context, state) => const Text('new sale'),
+        ),
+        GoRoute(
+          path: AppRoutes.debtsPath,
+          builder: (context, state) => const Text('debts'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(testRouterApp(router));
+
+    await tester.tap(find.text('بيع جديد'));
+    await tester.pumpAndSettle();
+    expect(find.text('new sale'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('تسجيل دفعة'));
+    await tester.pumpAndSettle();
+    expect(find.text('debts'), findsOneWidget);
+  });
+
+  testWidgets(
+    '«النهارده لحد دلوقتي» shows the count, the split and the total',
+    (tester) async {
+      await pump(
+        tester,
+        _loaded(
+          todaySalesCount: 3,
+          todayCash: const Money.pounds(1200),
+          todayDebt: const Money.pounds(950),
+        ),
+      );
+      final row = find.widgetWithText(AppListTile, 'النهارده لحد دلوقتي');
+
+      expect(
+        find.descendant(of: row, matching: find.text('3 فواتير')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: row, matching: find.text('كاش 1,200 · آجل 950')),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('2,150 جنيه'), findsOneWidget);
+    },
+  );
+
+  testWidgets('a quiet «النهارده لحد دلوقتي» reads zeros', (tester) async {
+    await pump(tester, _loaded());
+    final row = find.widgetWithText(AppListTile, 'النهارده لحد دلوقتي');
+
+    expect(
+      find.descendant(of: row, matching: find.text('0 فاتورة')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: row, matching: find.text('كاش 0 · آجل 0')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets(
+    '«الشهر ده مقابل اللي فات» words the delta above, below and equal',
+    (tester) async {
+      final cubit = await pump(
+        tester,
+        _loaded(
+          monthNet: const Money.pounds(900),
+          lastMonthNet: const Money.pounds(700),
+        ),
+      );
+      final row = find.widgetWithText(AppListTile, 'الشهر ده مقابل اللي فات');
+
+      expect(
+        find.descendant(of: row, matching: find.text('أكتر بـ 200')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: row, matching: find.text('الشهر اللي فات 700')),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('900 جنيه'), findsOneWidget);
+
+      cubit.push(
+        _loaded(
+          monthNet: const Money.pounds(700),
+          lastMonthNet: const Money.pounds(900),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: row, matching: find.text('أقل بـ 200')),
+        findsOneWidget,
+      );
+
+      cubit.push(
+        _loaded(
+          monthNet: const Money.pounds(700),
+          lastMonthNet: const Money.pounds(700),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: row, matching: find.text('زي اللي فات')),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'a losing month reads the absolute in danger, last month «خسارة …», no minus',
+    (tester) async {
+      await pump(
+        tester,
+        _loaded(
+          monthNet: const Money.pounds(-200),
+          lastMonthNet: const Money.pounds(-50),
+          lowStock: const [],
+        ),
+      );
+      final row = find.widgetWithText(AppListTile, 'الشهر ده مقابل اللي فات');
+
+      expect(find.bySemanticsLabel('200 جنيه'), findsOneWidget);
+      expect(_colorOf(tester, '200'), AppTone.danger.colors.color);
+      expect(
+        find.descendant(
+          of: row,
+          matching: find.text('الشهر اللي فات خسارة 50'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('-'), findsNothing);
+    },
+  );
+
+  testWidgets('the top-debtors list shows with debtors and is gone with none', (
+    tester,
+  ) async {
+    final cubit = await pump(
+      tester,
+      _loaded(topDebtors: [_debtor(1, 'كريم فؤاد', 5200)]),
+    );
+
+    expect(find.byType(TopDebtorsCard), findsOneWidget);
+    expect(find.text('كريم فؤاد'), findsOneWidget);
+
+    cubit.push(_loaded());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TopDebtorsCard), findsNothing);
+  });
+
+  testWidgets('a top-debtor row opens that customer\'s statement', (
+    tester,
+  ) async {
+    final cubit = _FakeHomeCubit(
+      _loaded(topDebtors: [_debtor(7, 'كريم فؤاد', 5200)]),
+    );
+    addTearDown(cubit.close);
+    final settings = FakeSettingsCubit(
+      SettingsLoaded(settings: sampleSettings()),
+    );
+    addTearDown(settings.close);
+    final backup = FakeBackupCubit(BackupState(today: sampleToday));
+    addTearDown(backup.close);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => MultiBlocProvider(
+            providers: [
+              BlocProvider<SettingsCubit>.value(value: settings),
+              BlocProvider<BackupCubit>.value(value: backup),
+              BlocProvider<HomeCubit>.value(value: cubit),
+            ],
+            child: const HomeView(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.customerStatementPath,
+          builder: (context, state) => Text('statement ${state.extra}'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(testRouterApp(router));
+
+    await tester.ensureVisible(find.text('كريم فؤاد'));
+    await tester.tap(find.text('كريم فؤاد'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('statement 7'), findsOneWidget);
+  });
+
+  for (final (label, state, text) in [
+    (
+      'top debtors',
+      _loaded(topDebtors: [_debtor(1, 'وليد سمير', 400)]),
+      'وليد سمير',
+    ),
+    ('the day count', _loaded(todaySalesCount: 5), '5 فواتير'),
+    (
+      'today\'s cash',
+      _loaded(todayCash: const Money.pounds(300)),
+      'كاش 300 · آجل 0',
+    ),
+    (
+      'today\'s debt',
+      _loaded(todayDebt: const Money.pounds(800)),
+      'كاش 0 · آجل 800',
+    ),
+    ('this month', _loaded(monthNet: const Money.pounds(500)), 'أكتر بـ 500'),
+    (
+      'last month',
+      _loaded(lastMonthNet: const Money.pounds(400)),
+      'أقل بـ 400',
+    ),
+  ]) {
+    testWidgets('buildWhen repaints when only $label changes', (tester) async {
+      final cubit = await pump(tester, _loaded());
+
+      cubit.push(state);
+      await tester.pumpAndSettle();
+
+      expect(find.text(text), findsOneWidget);
+    });
+  }
+
   for (final locale in testLocales) {
     testWidgets(
       'holds at 320 wide and 1.3x text with tiles of one height, ${locale.languageCode}',
@@ -495,7 +779,19 @@ void main() {
 
         await pump(
           tester,
-          _loaded(debt: const Money.pounds(123450)),
+          _loaded(
+            debt: const Money.pounds(123450),
+            topDebtors: [
+              _debtor(1, 'عبد الرحمن أبو العلا الشناوي', 98760),
+              _debtor(2, 'محمود عبد الفتاح القصبي', 54320),
+              _debtor(3, 'سمية عبد الحكيم الدسوقي', 21000),
+            ],
+            todaySalesCount: 12,
+            todayCash: const Money.pounds(45600),
+            todayDebt: const Money.pounds(78900),
+            monthNet: const Money.pounds(654300),
+            lastMonthNet: const Money.pounds(123400),
+          ),
           locale: locale,
           textScale: 1.3,
         );
@@ -522,9 +818,18 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
 
-        await pump(tester, _loaded(), locale: locale, textScale: 2);
+        await pump(
+          tester,
+          _loaded(
+            monthNet: const Money.pounds(900),
+            lastMonthNet: const Money.pounds(700),
+          ),
+          locale: locale,
+          textScale: 2,
+        );
 
         expect(tester.takeException(), isNull);
+        await tester.ensureVisible(find.text(viewAll));
         expect(
           tester.getTopLeft(find.text(viewAll)).dy,
           greaterThan(tester.getBottomLeft(find.text(title)).dy),

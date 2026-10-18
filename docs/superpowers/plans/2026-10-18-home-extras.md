@@ -541,3 +541,28 @@ git commit -m "Document home's extras" -m "CLAUDE.md and the rules record home's
 After this task the branch is ready for the user. On the merged `test` branch they run `/code-review` and `/simplify`
 (reports in `docs/review/`), build the debug APK, and run the spec's phone checks. No task here pushes, opens a PR or
 merges.
+
+---
+
+## Deviations
+
+- **Task 2 — the day split carried across midnight.** The plan was silent on the day split in the "a new day in the
+  month moves today" case. Per D6 (`refreshDay` carries every field, as it already carries `profit`), the re-emitted
+  `HomeLoaded` keeps the old day's `todaySalesCount`/`todayCash`/`todayDebt` until the new day's stream delivers, so the
+  test expects `_home` to carry them. Cost if wrong: one test-expectation edit.
+
+- **Task 4 — the debtor-row push got its own view test.** Plan Task 3 moved the `/customer-statement` push out of
+  `TopDebtorsCard` into the view's `onOpen` callback, but Task 4's test list never re-added the spec's assertion ("a row
+  tap pushes `/customer-statement` with `customer.id`", spec Testing). That left `onOpen: (debtor) => context.push(
+  AppRoutes.customerStatementPath, extra: debtor.customer.id)` untested — the router test only checked the name was
+  present. Added `home_view_test`'s 'a top-debtor row opens that customer's statement' (router-backed, asserts
+  `statement 7` from `state.extra`). Cost if wrong: one test.
+
+- **Task 4 — resumed from a prior session's uncommitted, green work.** Task 4's `home_view.dart` and the two test files
+  were implemented by an earlier session, left uncommitted and green (`t4-test.txt` → 1414) but with no commit and no
+  ledger line. Rather than discard correct, reviewed work and re-implement (which would risk regression), this session
+  got the RED evidence against the resumed code before committing: stashing the Task 4 view (the pre-Task-4 view) fails
+  14 `home_view_test` cases including the new debtor-row test, and removing only the six new `buildWhen` clauses fails
+  all six `buildWhen repaints` cases (proving each isolates its field — the `_loaded` helper shares one `_lowStock`
+  instance, so `lowStock` never masks the field under test), then GREEN with the code restored. Cost if wrong: none
+  beyond the prior work standing.

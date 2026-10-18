@@ -171,9 +171,9 @@ void main() {
     await pumpRouter(tester);
 
     expect(find.text('محل الجنزوري للزيوت'), findsOneWidget);
-    expect(find.bySemanticsLabel('0 جنيه'), findsOneWidget);
+    expect(find.bySemanticsLabel('0 جنيه'), findsNWidgets(3));
     expect(find.text('مفيش ديون'), findsOneWidget);
-    expect(find.text('0'), findsNWidgets(3));
+    expect(find.text('0'), findsNWidgets(5));
     expect(find.text('قرب يخلص'), findsNothing);
 
     final products = sl<ProductsLocalDataSource>();
@@ -189,7 +189,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.bySemanticsLabel('950 جنيه'), findsOneWidget);
+    expect(find.text('كاش 0 · آجل 950'), findsOneWidget);
+    expect(find.text('أكتر بـ 130'), findsOneWidget);
+    expect(find.text('كريم'), findsOneWidget);
     expect(find.text('على عميل واحد'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
     expect(find.text('قرب يخلص'), findsNothing);
@@ -202,9 +204,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('كريم'), findsNothing);
     expect(find.bySemanticsLabel('0 جنيه'), findsOneWidget);
     expect(find.text('مفيش ديون'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
+    expect(find.text('كاش 0 · آجل 950'), findsOneWidget);
+    expect(find.text('أكتر بـ 130'), findsOneWidget);
     expect(profitRow(tester), contains('130 جنيه'));
   });
 
@@ -221,6 +226,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('صافي ربح النهارده'));
       await tester.tap(find.text('صافي ربح النهارده'));
       await tester.pump();
       await tester.pumpAndSettle();
@@ -240,6 +246,31 @@ void main() {
     },
   );
 
+  testWidgets('home\'s quick actions open new sale and the debts tab', (
+    tester,
+  ) async {
+    await pumpRouter(tester);
+
+    await tester.tap(find.text('بيع جديد'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(NewSaleView), findsOneWidget);
+    expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('تسجيل دفعة'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NavigationBar).hitTestable(), findsOneWidget);
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      3,
+    );
+  });
+
   testWidgets(
     'a product at its threshold shows on home until it is stopped, and «عرض الكل» opens the products tab',
     (tester) async {
@@ -252,6 +283,7 @@ void main() {
       expect(find.text('قرب يخلص'), findsOneWidget);
       expect(find.text('الحد 3'), findsOneWidget);
 
+      await tester.ensureVisible(find.text('عرض الكل'));
       await tester.tap(find.text('عرض الكل'));
       await tester.pumpAndSettle();
 

@@ -6,9 +6,13 @@ import '../../../app/routes/app_routes.dart';
 import '../../../app/theme/app_icons.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_tone.dart';
+import '../../../app/theme/color_scheme.dart';
+import '../../../app/theme/typography_styles.dart';
 import '../../../core/constants/locale_info.dart';
 import '../../../core/presentation/utils/enum_localization.dart';
+import '../../../core/utils/app_format.dart';
 import '../../../core/widgets/app_list_tile.dart';
+import '../../../core/widgets/custom_elevated_button.dart';
 import '../../../core/widgets/custom_error_view.dart';
 import '../../../core/widgets/divided_list.dart';
 import '../../../core/widgets/metric_tile.dart';
@@ -22,6 +26,7 @@ import '../view_model/home_cubit.dart';
 import '../view_model/home_state.dart';
 import 'widgets/home_header.dart';
 import 'widgets/low_stock_card.dart';
+import 'widgets/top_debtors_card.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -82,7 +87,13 @@ class _HomeViewState extends State<HomeView> {
                     previous.debtors != current.debtors ||
                     previous.customers != current.customers ||
                     previous.profit != current.profit ||
-                    previous.lowStock != current.lowStock,
+                    previous.lowStock != current.lowStock ||
+                    previous.topDebtors != current.topDebtors ||
+                    previous.todaySalesCount != current.todaySalesCount ||
+                    previous.todayCash != current.todayCash ||
+                    previous.todayDebt != current.todayDebt ||
+                    previous.monthNet != current.monthNet ||
+                    previous.lastMonthNet != current.lastMonthNet,
                 builder: (context, state) => switch (state) {
                   HomeLoading() => const Center(
                     child: CircularProgressIndicator(),
@@ -112,7 +123,14 @@ class _HomeBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final scheme = context.colorScheme;
+    final caption = TS.regular12.copyWith(color: scheme.onSurfaceVariant);
     final loss = state.profit.isNegative;
+    final monthLoss = state.monthNet.isNegative;
+    final delta = state.monthNet - state.lastMonthNet;
+    final lastMonth = state.lastMonthNet.isNegative
+        ? '${l10n.profitsLoss} ${AppFormat.money(-state.lastMonthNet)}'
+        : AppFormat.money(state.lastMonthNet);
     return SingleChildScrollView(
       padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpacing.s16,
@@ -124,6 +142,26 @@ class _HomeBody extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.s12,
         children: [
+          Row(
+            spacing: AppSpacing.s10,
+            children: [
+              Expanded(
+                child: CustomElevatedButton(
+                  size: ButtonSize.xl,
+                  onPressed: () => context.push(AppRoutes.newSalePath),
+                  child: Text(l10n.newSale),
+                ),
+              ),
+              Expanded(
+                child: CustomElevatedButton(
+                  size: ButtonSize.xl,
+                  variant: ButtonVariant.tonal,
+                  onPressed: () => context.go(AppRoutes.debtsPath),
+                  child: Text(l10n.recordPayment),
+                ),
+              ),
+            ],
+          ),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -151,8 +189,31 @@ class _HomeBody extends StatelessWidget {
               ],
             ),
           ),
+          if (state.topDebtors.isNotEmpty)
+            TopDebtorsCard(
+              debtors: state.topDebtors,
+              onOpen: (debtor) => context.push(
+                AppRoutes.customerStatementPath,
+                extra: debtor.customer.id,
+              ),
+            ),
           DividedList(
             children: [
+              AppListTile(
+                title: l10n.homeTodaySoFar,
+                subtitle: l10n.invoiceCount(state.todaySalesCount),
+                meta: Text(
+                  l10n.homeCashDebt(
+                    AppFormat.money(state.todayCash),
+                    AppFormat.money(state.todayDebt),
+                  ),
+                  style: caption,
+                ),
+                trailing: MoneyText(
+                  state.todayCash + state.todayDebt,
+                  size: MoneySize.sm,
+                ),
+              ),
               AppListTile(
                 title: loss ? l10n.homeLoss : l10n.homeProfit,
                 trailing: MoneyText(
@@ -161,6 +222,20 @@ class _HomeBody extends StatelessWidget {
                   tone: loss ? AppTone.danger : null,
                 ),
                 onTap: () => context.push(AppRoutes.profitsPath),
+              ),
+              AppListTile(
+                title: l10n.homeMonthVsLast,
+                subtitle: delta.isZero
+                    ? l10n.homeMonthSame
+                    : delta.isNegative
+                    ? l10n.homeMonthDown(AppFormat.money(-delta))
+                    : l10n.homeMonthUp(AppFormat.money(delta)),
+                meta: Text(l10n.homeLastMonth(lastMonth), style: caption),
+                trailing: MoneyText(
+                  monthLoss ? -state.monthNet : state.monthNet,
+                  size: MoneySize.sm,
+                  tone: monthLoss ? AppTone.danger : null,
+                ),
               ),
             ],
           ),
