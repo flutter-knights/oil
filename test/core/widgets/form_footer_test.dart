@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/app/theme/app_icons.dart';
+import 'package:oil/app/theme/app_tone.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/core/widgets/custom_elevated_button.dart';
 import 'package:oil/core/widgets/form_footer.dart';
@@ -128,6 +130,32 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'primaryTone fills the primary green with a white label and icon',
+    (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          SizedBox(
+            width: 390,
+            child: FormFooter(
+              onPrimary: () {},
+              primaryLabel: 'واتساب',
+              primaryIcon: AppIcons.whatsapp,
+              primaryTone: AppTone.success,
+              onSecondary: () {},
+              secondaryLabel: 'مشاركة',
+            ),
+          ),
+        ),
+      );
+
+      final button = tester.widget<CustomElevatedButton>(
+        find.widgetWithText(CustomElevatedButton, 'واتساب'),
+      );
+      expect(button.tone, AppTone.success);
+    },
+  );
 
   testWidgets('undecorated drops the bar', (tester) async {
     await tester.pumpWidget(
