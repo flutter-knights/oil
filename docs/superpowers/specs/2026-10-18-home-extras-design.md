@@ -62,8 +62,9 @@ primary without touching the hero (the hero is fixed above the scroll; the butto
 - **Why `push` vs `go`:** `/new-sale` is a root flow over the bar (push, as the Sales tab pushes it); the debts tab is
   a branch root (go, so the bar follows). routing-and-navigation.md.
 
-Block 1 re-adds a sell affordance to home, which note `2067:752` had moved to the Sales tab. The issue asks for it, so
-it is built; flagged as #27 flagged note 12.
+Block 1 re-adds a sell affordance to home, which note `2067:752` («زرار البيع اتنقل لتاب المبيعات الجديد», home spec
+intro) had moved to the Sales tab. The issue asks for it, so it is built, and flagged — the way #27 flagged its own
+reversal of note 12 (profit off home).
 
 **Touches:** `home_view.dart` (`_HomeBody`), `app_routes.dart` (read only). Strings: `newSale`, `recordPayment`
 (reused).
@@ -76,12 +77,16 @@ derives the count and the split from that list.
 - **Split by sale type, not by money collected (my call).** كاش total is Σ `total` over `!isDebt` sales; آجل total is
   Σ `total` over `isDebt` sales. The two partition the day's total exactly. This matches the كاش/آجل badges
   (`saleBadgeCash`/`saleBadgeDebt`) and 02's «آجل» metric, and — unlike a collected/remaining split — it does **not
-  move when a collection lands** (`collected` reads `payment_allocations`; `total` and `isDebt` do not), so `Equatable`
-  still drops a collection's no-op re-emit. Flagged: a part-paid آجل sale shows its whole total under آجل, even though
-  the down-payment is كاش in the till.
-- **Shown as one non-tappable row** in #27's card (D5): title «النهارده لحد دلوقتي», a neutral `CustomBadge` with
-  `invoiceCount(count)`, subtitle `homeCashDebt(cash, debt)` = «كاش {cash} · آجل {debt}» (plain figures, no «ج.م», as
-  `salePaidLine` and `profitsDayLine` write them), and the day's total trailing as `MoneyText(size: sm)`.
+  move when a collection lands** (`CostedSale.paid` comes from `payment_allocations`; `total` and `isDebt` do not). So
+  when the sales stream re-delivers today's sales after a collection (only `paid` changed), the derived split and net are
+  equal and `Equatable` drops that re-emit; the debtors stream's own re-delivery still re-emits and updates the debts
+  tile's total. Flagged: a part-paid آجل sale shows its whole total under آجل, even though the down-payment is كاش in the
+  till.
+- **Shown as one non-tappable row** in #27's card (D5): `AppListTile` with `title: homeTodaySoFar` «النهارده لحد
+  دلوقتي», `badge:` a neutral `CustomBadge(invoiceCount(count))`, `subtitle: homeCashDebt(cash, debt)` = «كاش {cash} ·
+  آجل {debt}» (plain figures, no «ج.م», as `salePaidLine` and `profitsDayLine` write them), and `trailing:` the day's
+  total as `MoneyText(size: sm)`. `AppListTile`'s `title`, `badge`, `subtitle` and `trailing` are its existing slots (no
+  kit change); the title is `Expanded` with `maxLines: 2` + ellipsis, so a badge beside it never overflows.
 - **Quiet day:** «0 فاتورة», «كاش 0 · آجل 0», total «0» — reads clean.
 
 **Touches:** `home_state.dart` (`todaySalesCount`, `todayCash`, `todayDebt` on `HomeLoaded`), `home_cubit.dart`
@@ -132,8 +137,9 @@ This month's net next to last month's, with the difference. Two watched streams,
   - `thisStart = ProfitPeriod.month.startOf(today)`, `lastStart = ProfitPeriod.month.shift(thisStart, -1)`, `nextStart
     = ProfitPeriod.month.shift(thisStart, 1)` (D7). `DateTime(y, 0)` normalises to December, `DateTime(y, 13)` to
     January.
-- **The figures (D5):** one non-tappable row — title «الشهر ده مقابل اللي فات»; a neutral `CustomBadge` with the
-  **difference worded, never a minus**: `d = monthNet − lastMonthNet`, `homeMonthUp(money)` when `d > 0`,
+- **The figures (D5):** one non-tappable `AppListTile` — `title: homeMonthVsLast` «الشهر ده مقابل اللي فات» (the longest
+  of the three titles; it `Expanded`-ellipsizes at 320 × 1.3× beside the badge, D2); `badge:` a neutral `CustomBadge`
+  with the **difference worded, never a minus**: `d = monthNet − lastMonthNet`, `homeMonthUp(money)` when `d > 0`,
   `homeMonthDown(money)` when `d < 0` (the absolute), `homeMonthSame` when equal (advisor, #27 loss rule). The badge
   stays neutral: a smaller-but-still-profit month is a decline, not a loss, so it is not `danger` — `danger` stays
   reserved for an actual loss (#27). Subtitle `homeLastMonth(net)` = «الشهر اللي فات {net}», where a losing last month
@@ -160,7 +166,7 @@ blocks integrate rather than stack:
 `_HomeBody` (one `SingleChildScrollView`, `Column(stretch, spacing: s12)`):
 
 1. **Quick actions** — the two-button `Row` (D1). Not a card.
-2. **The two tiles** — `IntrinsicHeight` + `Row`, Debts then Customers, unchanged (home D9).
+2. **The two tiles** — `IntrinsicHeight` + `Row`, Debts then Customers, unchanged (home D8).
 3. **Top debtors** — the `DividedList` of D3, only when `topDebtors` is not empty. The one new surface, under the
    debts tile.
 4. **The day-and-month card** — #27's one `DividedList`, now three rows, so no new card is born:
@@ -180,10 +186,11 @@ assertions pass; the sibling rows only add to the counts the router and view tes
 `HomeLoaded` gains, beside `today`, `debt`, `debtors`, `customers`, `profit`, `lowStock`: `List<Statement> topDebtors`,
 `int todaySalesCount`, `Money todayCash`, `Money todayDebt`, `Money monthNet`, `Money lastMonthNet`.
 
-- **Derived, not raw (advisor).** The state holds the counts and `Money` totals, never the sales lists, so `Equatable`
-  drops a collection's no-op re-emit (the split and the nets do not change when only `paid` does). `topDebtors` holds
-  `Statement`s, so a payment that changes a top debtor's remaining re-emits (correct), and one to a non-top debtor that
-  does not reorder the top three does not.
+- **Derived, not raw (advisor).** The state holds the counts and `Money` totals, never the sales lists, so when the
+  sales stream re-delivers after a collection (only `paid` changed) `Equatable` drops that re-emit — the split and the
+  nets do not change. `topDebtors` holds `Statement`s, so a payment that changes a top debtor's remaining re-emits the
+  list (correct); a payment to a non-top debtor leaves `topDebtors` unchanged, so the top-debtors list does not rebuild
+  even though the state still re-emits (its `debt` total and `debtors` count change, repainting the debts tile).
 - **`refreshDay` rebuilds `HomeLoaded` field by field** (home D7, and the bug #27's review caught), so it must carry
   every new field from `current.*`. Missing one would blank a block across midnight.
 - `_emitLoaded` now waits for seven held values (products, debtors, customers, today-sales, today-expenses,
@@ -194,10 +201,11 @@ assertions pass; the sibling rows only add to the counts the router and view tes
 
 Home computes the two month ranges with `ProfitPeriod.month.startOf` / `.shift` (D4), so home's "this month" is the
 **same month** the profits screen and the Excel file use (profits' one-computation goal). This adds `home → profits`
-(a model import, which architecture.md allows), **superseding** #27's line "home keeps its own day; neither imports
-profits" and architecture.md's "nothing imports profits but the router and DI". The task asks to reuse the range and
-not reinvent it; the edge is a plain `enum` import, nothing imports home, and home still imports no profits view or
-view-model. Flagged in Rules and docs.
+(a model import, which architecture.md allows across features), **superseding** architecture.md's two lines "nothing
+imports home, export or profits" and "Home pushes `/profits` by its path and imports nothing from profits", and the
+profits spec's "Neither imports profits" (D7 there). Only `home → profits` for one `enum` changes; the router and DI
+still import profits as before, nothing imports home, and home still imports no profits view or view-model. The task
+asks to reuse the range and not reinvent it. Flagged in Rules and docs.
 
 The alternative — computing `DateTime(y, m − 1)`, `(y, m)`, `(y, m + 1)` inline, as `_watchDay` computes its day — was
 rejected: it would duplicate the month definition that already lives on `ProfitPeriod`, and the task says reuse it.
@@ -243,7 +251,7 @@ end (my call, as profits did):
 |---|---|---|
 | `homeTopDebtors` | أكتر ناس عليهم فلوس | Who owes the most |
 | `homeTodaySoFar` | النهارده لحد دلوقتي | Today so far |
-| `homeCashDebt` | كاش {cash} · آجل {debt} | Cash {cash} · Credit {debt} |
+| `homeCashDebt` | كاش {cash} · آجل {debt} | Cash {cash} · Deferred {debt} |
 | `homeMonthVsLast` | الشهر ده مقابل اللي فات | This month vs last |
 | `homeLastMonth` | الشهر اللي فات {net} | Last month {net} |
 | `homeMonthUp` | أكتر بـ {amount} | Up {amount} |
@@ -258,14 +266,15 @@ end (my call, as profits did):
 («خسارة», D4, the last-month and this-month loss wording); `currencySymbol` and `moneySemantics` (through `MoneyText`);
 `retry`, `genericError` and `databaseError` (through `Failure.localized`). The كاش/آجل words are inlined in
 `homeCashDebt` rather than reusing `saleBadgeCash`/`saleBadgeDebt`, because one ICU message with the «·» separator
-reads better than two composed badges (my call).
+reads better than two composed badges (my call); the inlined words copy the badges' vocabulary exactly — «كاش»/«آجل»
+in Arabic, «Cash»/«Deferred» in English — so home and 02 read the same (not «Credit», which the badge never uses).
 
 ## Rules and docs
 
 | File | Change |
 |---|---|
 | `CLAUDE.md` | Built: home now also shows quick actions, today's كاش/آجل split, the top three debtors and this-month-vs-last; `HomeCubit` watches seven streams and imports `ProfitPeriod`. The issue list gains #34 |
-| `architecture.md` | Imports: `home → profits` for `ProfitPeriod` (a model), **superseding** "nothing imports profits but the router and DI"; nothing imports home still. `HomeCubit` watches seven streams |
+| `architecture.md` | Imports: add `home → profits` for `ProfitPeriod` (a model) to the import-graph line, **superseding** "nothing imports home, export or profits" and "Home … imports nothing from profits"; nothing imports home still. `HomeCubit` watches seven streams |
 | `state-management-patterns.md` | `HomeCubit` now waits for seven streams; a new month swaps the two month streams (clearing their held lists) in the same `newMonth` branch as the customer count; the two-month range is partitioned at the stored month start, never `state.today` |
 | `routing-and-navigation.md` | Navigation from home: «بيع جديد» `push('/new-sale')`; «تسجيل دفعة» and the debtor rows reach the debts tab / a statement (`go('/debts')`, `push('/customer-statement', extra: id)`) |
 | `docs/superpowers/specs/2026-10-17-profits-design.md` | One line under D3 and D7: since #34, home imports `ProfitPeriod.month` for its month comparison, and `_todaySales` also feeds the day's كاش/آجل split |
@@ -284,9 +293,9 @@ own node, so block 2's and block 4's amounts are found by `find.bySemanticsLabel
 
 | Test | Asserts |
 |---|---|
-| `test/features/home/view_model/home_cubit_test.dart` (extended) | Loaded now waits for seven streams (six delivered stays Loading). `todaySalesCount`, `todayCash`, `todayDebt` from `_todaySales`: a كاش and an آجل sale split by `isDebt`, a part-paid آجل sale's full total under آجل, count over both; a later collection on an آجل sale changes `paid` but re-emits nothing (the split and nets are equal). `topDebtors` = the first three of `watchDebtors()`'s order, and fewer than three when so; a payment reordering the top three re-emits. `monthNet`/`lastMonthNet` from one two-month stream pair partitioned at the month start: a sale at the last of last month 23:59:59 counts last month, one at 00:00 on the first counts this month; `watchPeriodSales`/`watchPeriodExpenses` are subscribed with `[lastStart, nextStart)`. `refreshDay`: same day emits nothing; a new day in the month keeps the month streams; a new month re-subscribes both month streams (and customers), clears their lists, and the re-emitted `HomeLoaded` carries every field (topDebtors, split, nets) until the new month delivers. A `Left` on either month stream → Error; retry re-subscribes all seven. `close()` cancels all seven |
+| `test/features/home/view_model/home_cubit_test.dart` (extended) | Loaded now waits for seven streams (six delivered stays Loading). `todaySalesCount`, `todayCash`, `todayDebt` from `_todaySales`: a كاش and an آجل sale split by `isDebt`, a part-paid آجل sale's full total under آجل, count over both; re-delivering the sales stream after a collection on an آجل sale (only `paid` changed) emits no new `HomeLoaded`, because the split and nets are equal (the debtors stream, re-delivered, is what re-emits a real collection). `topDebtors` = the first three of `watchDebtors()`'s order, and fewer than three when so; a payment reordering the top three re-emits. `monthNet`/`lastMonthNet` from one two-month stream pair partitioned at the month start: a sale at the last of last month 23:59:59 counts last month, one at 00:00 on the first counts this month; `watchPeriodSales`/`watchPeriodExpenses` are subscribed with `[lastStart, nextStart)`. `refreshDay`: same day emits nothing; a new day in the month keeps the month streams; a new month re-subscribes both month streams (and customers), clears their lists, and the re-emitted `HomeLoaded` carries every field (topDebtors, split, nets) until the new month delivers. A `Left` on either month stream → Error; retry re-subscribes all seven. `close()` cancels all seven |
 | `test/features/home/view/widgets/top_debtors_card_test.dart` (new) | The header «أكتر ناس عليهم فلوس»; one row per top debtor with the name and the remaining in danger; a row tap pushes `/customer-statement` with `customer.id` (stub router through `testRouterApp`); no phone badge, no subtitle; ar and en, `expectMeetsGuidelines` |
-| `test/features/home/view/home_view_test.dart` (extended) | `_loaded` gains the six fields. Quick actions: «بيع جديد» pushes `/new-sale`, «تسجيل دفعة» goes to `/debts` (stub router); both fit at 320 × 1.3× in ar and en with no overflow. «النهارده لحد دلوقتي» shows the count badge, «كاش x · آجل y», and the total (`bySemanticsLabel`); a quiet day reads «0 فاتورة», «كاش 0 · آجل 0», «0». #27's net row stays tappable to `/profits`. «الشهر ده مقابل اللي فات»: the trailing this-month net, «الشهر اللي فات {n}», and the delta badge «أكتر بـ d» / «أقل بـ d» / «زي اللي فات» for `monthNet` above, below and equal to `lastMonthNet`; a losing month shows the absolute in danger and a losing last month reads «خسارة {abs}», neither with a minus. Top-debtors shows with debtors and is gone with none. A no-op (`profit`/nets unchanged) collection does not rebuild the body; 320 × 640 at 1.3× in both languages: no overflow, `expectMeetsGuidelines` |
+| `test/features/home/view/home_view_test.dart` (extended) | `_loaded` gains the six fields. Quick actions: «بيع جديد» pushes `/new-sale`, «تسجيل دفعة» goes to `/debts` (stub router); both fit at 320 × 1.3× in ar and en with no overflow. «النهارده لحد دلوقتي» shows the count badge, «كاش x · آجل y», and the total (`bySemanticsLabel`); a quiet day reads «0 فاتورة», «كاش 0 · آجل 0», «0». #27's net row stays tappable to `/profits`. «الشهر ده مقابل اللي فات»: the trailing this-month net, «الشهر اللي فات {n}», and the delta badge «أكتر بـ d» / «أقل بـ d» / «زي اللي فات» for `monthNet` above, below and equal to `lastMonthNet`; a losing month shows the absolute in danger and a losing last month reads «خسارة {abs}», neither with a minus. Top-debtors shows with debtors and is gone with none. An equal `HomeLoaded` re-emit (the split, nets, debt and top debtors all unchanged, as a collection's sales-stream re-delivery produces) does not rebuild the body; 320 × 640 at 1.3× in both languages: no overflow, `expectMeetsGuidelines` |
 | `test/features/home/home_di_test.dart` (unchanged) | `HomeCubit` is a factory |
 | `test/app/routes/app_router_test.dart` (updated) | A fresh home reads the database: quick actions navigate (`/new-sale`, the debts tab), no debtor list, zeros in every block; the `find.text('0')` count on a quiet home rises (the day total and this-month net add two more zeros) — update the existing counts. A آجل sale through `SalesLocalDataSource.add` updates the day split, the top-debtors list and the month comparison live; a collection clears a debtor from the list and leaves the day split unchanged |
 
