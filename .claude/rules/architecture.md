@@ -64,16 +64,16 @@ A feature may import another feature's `model/`, its repository and its view tex
 (`view/widgets/<name>_text.dart`), never its screens, sheets or ViewModels — the one exception is
 debts importing the invoice's `view/invoice/pdf_parts.dart` for the statement PDF (WhatsApp D18).
 Imports go one way: home → debts → sales → products → settings, export → debts, sales and
-products, and profits → sales; home also reads backup's app-scoped `BackupCubit`, as it reads
-`SettingsCubit`. Products never imports sales, sales never imports debts, nothing imports home,
-export or profits, and settings and backup import no other feature.
+products, profits → sales, and home → profits (`ProfitPeriod` only); home also reads backup's
+app-scoped `BackupCubit`, as it reads `SettingsCubit`. Products never imports sales, sales never
+imports debts, nothing imports home or export, and settings and backup import no other feature.
 `NewSaleCubit` takes `ProductsRepository` and reads `getAll()`; the sales views use `Product`,
 `SaleMode` and `ProductText` (`sizedTitle`, `countsBottles`, `stockLine`), so no product wording
 is copied into sales. Debts imports sales' `Customer` and `Invoice`, and `StatementCubit` takes
 `SalesRepository` and reads `getInvoice` for 07's statement PDF; `statement_pdf.dart` imports the
-invoice's `pdf_parts.dart` (the view-code exception above). Home imports all three and nothing
-imports home: `HomeCubit` takes
-`ProductsRepository`, `DebtsRepository` and `SalesRepository`, and its «قرب يخلص» card draws
+invoice's `pdf_parts.dart` (the view-code exception above). Home imports all three, and
+`ProfitPeriod` from profits, and nothing imports home: `HomeCubit` takes `ProductsRepository`,
+`DebtsRepository` and `SalesRepository`, watches seven streams, and its «قرب يخلص» card draws
 `ProductText`'s `sizedTitle` and `stockLine`. A ViewModel may take several features'
 repositories, as `NewSaleCubit` and `StatementCubit` take two and `HomeCubit` and `ExportCubit`
 three. Wording a
@@ -87,10 +87,11 @@ DI: `ExportCubit` takes `SalesRepository` (the month's `getPeriodSales` and `get
 `ProductsRepository` and `DebtsRepository`; its files use `Product`, `runningLow` and
 `ProductText`, sales' `CostedSale` and `Profit`, and debts' `Statement`.
 
-Profits reads sales the same way, and nothing imports it but the router and DI: `ProfitsCubit`
+Profits reads sales the same way; the router and DI import its views, and home imports its
+`ProfitPeriod`: `ProfitsCubit`
 takes `SalesRepository` and folds `watchPeriodSales` and `watchPeriodExpenses` into a `Profit`,
 the model the «الأرباح» file and home's row use too. Home pushes `/profits` by its path and
-imports nothing from profits.
+imports its `ProfitPeriod.month` for the month comparison.
 
 Settings is the leaf the others read. Products imports `SettingsRepository` (`NewProductCubit`
 reads `get()` once); sales imports its model (in `invoice_pdf.dart`) and the app-scoped

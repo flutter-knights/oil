@@ -566,3 +566,12 @@ merges.
   all six `buildWhen repaints` cases (proving each isolates its field — the `_loaded` helper shares one `_lowStock`
   instance, so `lowStock` never masks the field under test), then GREEN with the code restored. Cost if wrong: none
   beyond the prior work standing.
+
+- **Task 5 — the Step 6 grep is legitimately non-empty, and the profits D7 line follows the spec, not Step 5.** Step 6's
+  Expected says the stale-line grep "returns only rewritten lines". After the edits it still matches `architecture.md`'s
+  rewritten line (which now names home's `ProfitPeriod`), the home-extras spec's own "superseding"/"D3 there" references,
+  and the historical plan files — none of which should change (editing a historical plan retroactively would be wrong).
+  All live doc assertions (CLAUDE.md, the three rules, the profits spec's D3 import note) are rewritten. Separately, the
+  spec's Rules-and-docs row asks for a line under the profits spec's **D3 and D7** — Step 5 named only the D3 import note,
+  so the spec wins: a D7 line was added noting `_todaySales` also feeds home's كاش/آجل split and `ProfitPeriod.month`
+  computes the month comparison. Cost if wrong: a doc wording edit.
