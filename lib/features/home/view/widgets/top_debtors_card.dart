@@ -10,7 +10,7 @@ import '../../../debts/model/statement.dart';
 
 class TopDebtorsCard extends StatelessWidget {
   final List<Statement> debtors;
-  final void Function(Statement) onOpen;
+  final ValueChanged<Statement> onOpen;
 
   const TopDebtorsCard({
     super.key,

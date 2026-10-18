@@ -51,24 +51,13 @@ final _valvoline = sampleProduct(
 );
 final _shelf = [_castrol, _healthy, _mobil1, _valvoline];
 
-Statement _owes(int id, int pounds) => sampleStatement(
-  customer: sampleCustomer(id: id),
-  open: [
-    sampleDebtInvoice(
-      id: 1000 + id,
-      total: Money.pounds(pounds),
-      paid: Money.zero,
-    ),
-  ],
-  payments: const [],
-);
 final _owing = [
-  _owes(1, 5200),
-  _owes(2, 3090),
-  _owes(3, 2400),
-  _owes(4, 1900),
-  _owes(5, 1300),
-  _owes(6, 600),
+  sampleDebtor(id: 1, pounds: 5200),
+  sampleDebtor(id: 2, pounds: 3090),
+  sampleDebtor(id: 3, pounds: 2400),
+  sampleDebtor(id: 4, pounds: 1900),
+  sampleDebtor(id: 5, pounds: 1300),
+  sampleDebtor(id: 6, pounds: 600),
 ];
 
 HomeLoaded _home(
@@ -334,8 +323,8 @@ void main() {
     await loadOn(DateTime(2026, 9, 25, 15, 40));
     expect(loaded().topDebtors, _owing.take(3).toList());
 
-    await deliver(owing: [_owes(9, 100)]);
-    expect(loaded().topDebtors, [_owes(9, 100)]);
+    await deliver(owing: [sampleDebtor(id: 9, pounds: 100)]);
+    expect(loaded().topDebtors, [sampleDebtor(id: 9, pounds: 100)]);
 
     states.clear();
     await deliver(owing: [_owing[1], _owing[0], ..._owing.skip(2)]);

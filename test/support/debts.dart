@@ -72,3 +72,19 @@ Statement sampleStatement({
   paidOff: paidOff,
   payments: payments ?? [samplePayment()],
 );
+
+Statement sampleDebtor({
+  required int id,
+  String name = 'محمد فتحي',
+  required int pounds,
+}) => sampleStatement(
+  customer: sampleCustomer(id: id, name: name),
+  open: [
+    sampleDebtInvoice(
+      id: 1000 + id,
+      total: Money.pounds(pounds),
+      paid: Money.zero,
+    ),
+  ],
+  payments: const [],
+);

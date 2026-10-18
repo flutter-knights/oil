@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/app/theme/app_tone.dart';
 import 'package:oil/core/constants/app_locales.dart';
-import 'package:oil/core/utils/money.dart';
 import 'package:oil/core/widgets/app_list_tile.dart';
 import 'package:oil/core/widgets/custom_badge.dart';
 import 'package:oil/features/debts/model/statement.dart';
@@ -10,42 +9,24 @@ import 'package:oil/features/home/view/widgets/top_debtors_card.dart';
 
 import '../../../../support/debts.dart';
 import '../../../../support/pump_app.dart';
-import '../../../../support/sales.dart';
-
-Statement _owes(int id, String name, int pounds) => sampleStatement(
-  customer: sampleCustomer(id: id, name: name),
-  open: [
-    sampleDebtInvoice(
-      id: 1000 + id,
-      total: Money.pounds(pounds),
-      paid: Money.zero,
-    ),
-  ],
-  payments: const [],
-);
 
 final _top = [
-  _owes(1, 'كريم فؤاد', 5200),
-  _owes(2, 'سامح لبيب', 3090),
-  _owes(3, 'هالة منير', 1900),
+  sampleDebtor(id: 1, name: 'كريم فؤاد', pounds: 5200),
+  sampleDebtor(id: 2, name: 'سامح لبيب', pounds: 3090),
+  sampleDebtor(id: 3, name: 'هالة منير', pounds: 1900),
 ];
 
 void main() {
   setUpAll(loadAppFonts);
 
-  Future<List<Statement>> pump(
-    WidgetTester tester, {
-    List<Statement>? debtors,
-    Locale locale = AppLocales.arabic,
-  }) async {
+  Future<List<Statement>> pump(WidgetTester tester) async {
     final opened = <Statement>[];
     await tester.pumpWidget(
       testApp(
         SizedBox(
           width: 328,
-          child: TopDebtorsCard(debtors: debtors ?? _top, onOpen: opened.add),
+          child: TopDebtorsCard(debtors: _top, onOpen: opened.add),
         ),
-        locale: locale,
       ),
     );
     return opened;

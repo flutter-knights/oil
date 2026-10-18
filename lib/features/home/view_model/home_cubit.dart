@@ -225,6 +225,12 @@ class HomeCubit extends Cubit<HomeState> {
     final todayDebt = todaySales
         .where((sale) => sale.isDebt)
         .fold(Money.zero, (sum, sale) => sum + sale.total);
+    Money netWhere(bool Function(DateTime at) keep) => Profit(
+      sales: monthSales.where((sale) => keep(sale.createdAt)).toList(),
+      expenses: monthExpenses
+          .where((expense) => keep(expense.spentAt))
+          .toList(),
+    ).net;
     emit(
       HomeLoaded(
         today: state.today,
@@ -237,22 +243,8 @@ class HomeCubit extends Cubit<HomeState> {
         todaySalesCount: todaySales.length,
         todayCash: todayCash,
         todayDebt: todayDebt,
-        monthNet: Profit(
-          sales: monthSales
-              .where((sale) => !sale.createdAt.isBefore(thisStart))
-              .toList(),
-          expenses: monthExpenses
-              .where((expense) => !expense.spentAt.isBefore(thisStart))
-              .toList(),
-        ).net,
-        lastMonthNet: Profit(
-          sales: monthSales
-              .where((sale) => sale.createdAt.isBefore(thisStart))
-              .toList(),
-          expenses: monthExpenses
-              .where((expense) => expense.spentAt.isBefore(thisStart))
-              .toList(),
-        ).net,
+        monthNet: netWhere((at) => !at.isBefore(thisStart)),
+        lastMonthNet: netWhere((at) => at.isBefore(thisStart)),
       ),
     );
   }

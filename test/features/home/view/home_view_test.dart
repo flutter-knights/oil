@@ -36,7 +36,6 @@ import '../../../support/backup.dart';
 import '../../../support/debts.dart';
 import '../../../support/products.dart';
 import '../../../support/pump_app.dart';
-import '../../../support/sales.dart';
 import '../../../support/settings.dart';
 
 class _FakeHomeCubit extends Cubit<HomeState> implements HomeCubit {
@@ -115,18 +114,6 @@ HomeLoaded _loaded({
   todayDebt: todayDebt,
   monthNet: monthNet,
   lastMonthNet: lastMonthNet,
-);
-
-Statement _debtor(int id, String name, int pounds) => sampleStatement(
-  customer: sampleCustomer(id: id, name: name),
-  open: [
-    sampleDebtInvoice(
-      id: 1000 + id,
-      total: Money.pounds(pounds),
-      paid: Money.zero,
-    ),
-  ],
-  payments: const [],
 );
 
 Color? _colorOf(WidgetTester tester, String text) =>
@@ -686,7 +673,9 @@ void main() {
   ) async {
     final cubit = await pump(
       tester,
-      _loaded(topDebtors: [_debtor(1, 'كريم فؤاد', 5200)]),
+      _loaded(
+        topDebtors: [sampleDebtor(id: 1, name: 'كريم فؤاد', pounds: 5200)],
+      ),
     );
 
     expect(find.byType(TopDebtorsCard), findsOneWidget);
@@ -702,7 +691,9 @@ void main() {
     tester,
   ) async {
     final cubit = _FakeHomeCubit(
-      _loaded(topDebtors: [_debtor(7, 'كريم فؤاد', 5200)]),
+      _loaded(
+        topDebtors: [sampleDebtor(id: 7, name: 'كريم فؤاد', pounds: 5200)],
+      ),
     );
     addTearDown(cubit.close);
     final settings = FakeSettingsCubit(
@@ -743,7 +734,9 @@ void main() {
   for (final (label, state, text) in [
     (
       'top debtors',
-      _loaded(topDebtors: [_debtor(1, 'وليد سمير', 400)]),
+      _loaded(
+        topDebtors: [sampleDebtor(id: 1, name: 'وليد سمير', pounds: 400)],
+      ),
       'وليد سمير',
     ),
     ('the day count', _loaded(todaySalesCount: 5), '5 فواتير'),
@@ -787,9 +780,21 @@ void main() {
           _loaded(
             debt: const Money.pounds(123450),
             topDebtors: [
-              _debtor(1, 'عبد الرحمن أبو العلا الشناوي', 98760),
-              _debtor(2, 'محمود عبد الفتاح القصبي', 54320),
-              _debtor(3, 'سمية عبد الحكيم الدسوقي', 21000),
+              sampleDebtor(
+                id: 1,
+                name: 'عبد الرحمن أبو العلا الشناوي',
+                pounds: 98760,
+              ),
+              sampleDebtor(
+                id: 2,
+                name: 'محمود عبد الفتاح القصبي',
+                pounds: 54320,
+              ),
+              sampleDebtor(
+                id: 3,
+                name: 'سمية عبد الحكيم الدسوقي',
+                pounds: 21000,
+              ),
             ],
             todaySalesCount: 12,
             todayCash: const Money.pounds(45600),
