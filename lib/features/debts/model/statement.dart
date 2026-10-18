@@ -27,6 +27,8 @@ class Statement extends Equatable {
       return byDate != 0 ? byDate : a.id.compareTo(b.id);
     });
 
+  List<Payment> get paymentsOldestFirst => payments.reversed.toList();
+
   DateTime? get lastPaymentAt => payments.firstOrNull?.createdAt;
 
   @override

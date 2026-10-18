@@ -744,8 +744,8 @@ are the invoice's (D18).
 **Payments (full mode only):** the «سجل الدفعات» heading (`paymentsHeader`), then one row per payment, oldest first:
 its date (`numericDate`) and its amount with «ج.م». The heading and the first row are one `pw.Inseparable`.
 **Builder check (2026-10-18):** `statement.payments` is newest-first (`_fold` sorts descending, and
-`Statement.lastPaymentAt` reads `payments.first`), so `buildStatementPdf` iterates `statement.payments.reversed` to
-print them oldest-first. A test pins the order.
+`Statement.lastPaymentAt` reads `payments.first`), so `buildStatementPdf` iterates `statement.paymentsOldestFirst`
+(the model getter that reverses them) to print them oldest-first. `statement_test` pins the getter's order.
 
 **The closing totals**, one `pw.Inseparable`, at the invoice's total sizes:
 - open mode: «إجمالي المتبقي», red, bold 14;

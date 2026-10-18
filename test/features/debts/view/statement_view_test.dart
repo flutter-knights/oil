@@ -680,7 +680,7 @@ void main() {
   ) async {
     final shares = mockShare();
     mockWhatsapp(reply: false);
-    await sendReady(
+    final cubit = await sendReady(
       tester,
       _ready(full: false, invoices: [sampleInvoice()]),
       shares,
@@ -693,6 +693,7 @@ void main() {
       endsWith('/whatsapp/الفواتير المفتوحة 18-10-2026.pdf'),
     );
     expect(shares.single.arguments['text'], _owing('زيوت التحرير', '1,300'));
+    expect(cubit.doneCalls, 1);
   });
 
   testWidgets('a statement re-emission while ready does not send twice', (

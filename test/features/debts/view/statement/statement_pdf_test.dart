@@ -158,4 +158,75 @@ void main() {
 
     expect(fallback.drawing, named.drawing);
   });
+
+  test('the customer phone never reaches the page', () async {
+    final withPhone = await render(
+      openInvoices,
+      full: false,
+      statement: sampleStatement(
+        customer: sampleCustomer(
+          id: 12,
+          name: 'أحمد سعيد',
+          phone: '01012345678',
+        ),
+      ),
+      shop: sampleSettings(),
+    );
+    final withoutPhone = await render(
+      openInvoices,
+      full: false,
+      statement: sampleStatement(
+        customer: sampleCustomer(id: 12, name: 'أحمد سعيد'),
+      ),
+      shop: sampleSettings(),
+    );
+
+    expect(withPhone.drawing, withoutPhone.drawing);
+  });
+
+  test('the closing totals sum the passed invoices and 07’s balance', () {
+    final totals = statementTotals(openInvoices);
+
+    expect(totals.invoices, const Money.pounds(1500));
+    expect(totals.paid, const Money.pounds(200));
+    expect(totals.remaining, const Money.pounds(1300));
+    expect(totals.remaining, sampleStatement().remaining);
+  });
+
+  test('a paid-off invoice draws the «خالصة» badge in green', () async {
+    final line = sampleInvoiceLine();
+    final paidOff = await render(
+      [
+        sampleInvoice(
+          id: 1001,
+          isDebt: true,
+          total: const Money.pounds(500),
+          paid: const Money.pounds(500),
+          lines: [line],
+        ),
+      ],
+      full: false,
+      statement: sampleStatement(payments: const []),
+      shop: sampleSettings(),
+    );
+    final owing = await render(
+      [
+        sampleInvoice(
+          id: 1001,
+          isDebt: true,
+          total: const Money.pounds(500),
+          paid: const Money.pounds(200),
+          lines: [line],
+        ),
+      ],
+      full: false,
+      statement: sampleStatement(payments: const []),
+      shop: sampleSettings(),
+    );
+    int texts(String drawing) => RegExp(r'\bBT\b').allMatches(drawing).length;
+    int greens(String drawing) => drawing.split(_green700).length - 1;
+
+    expect(texts(paidOff.drawing), texts(owing.drawing) + 1);
+    expect(greens(paidOff.drawing), greens(owing.drawing) + 1);
+  });
 }

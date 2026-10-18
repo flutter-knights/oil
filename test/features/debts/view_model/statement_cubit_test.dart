@@ -198,6 +198,33 @@ void main() {
       verifyNever(() => sales.getInvoice(1057));
     });
 
+    test('a second send while in progress reads nothing more', () async {
+      final gates = <Completer<Either<Failure, Invoice>>>[];
+      when(() => sales.getInvoice(any())).thenAnswer((_) {
+        final completer = Completer<Either<Failure, Invoice>>();
+        gates.add(completer);
+        return completer.future;
+      });
+      await load();
+
+      final first = cubit.send(full: false);
+      await settle();
+      expect(gates, hasLength(1));
+      clearInteractions(sales);
+
+      await cubit.send(full: false);
+      await settle();
+
+      expect(gates, hasLength(1));
+      verifyNever(() => sales.getInvoice(any()));
+
+      gates[0].complete(invoiceFor(Invocation.method(#getInvoice, [1042])));
+      await settle();
+      gates[1].complete(invoiceFor(Invocation.method(#getInvoice, [1057])));
+      await settle();
+      await first;
+    });
+
     test('a send while already ready does nothing', () async {
       when(
         () => sales.getInvoice(any()),

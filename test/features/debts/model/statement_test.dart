@@ -27,6 +27,18 @@ void main() {
     );
   });
 
+  test('paymentsOldestFirst reverses the newest-first payments', () {
+    final newer = samplePayment(id: 2, createdAt: DateTime(2026, 9, 20));
+    final older = samplePayment(id: 1, createdAt: DateTime(2026, 9, 5));
+
+    expect(
+      sampleStatement(
+        payments: [newer, older],
+      ).paymentsOldestFirst.map((payment) => payment.id),
+      [1, 2],
+    );
+  });
+
   test('the last payment is the first in the list, newest first', () {
     final collection = samplePayment(
       id: 9,

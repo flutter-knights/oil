@@ -20,18 +20,7 @@ Future<Uint8List> buildStatementPdf(
 }) async {
   final doc = await pdfDocument();
   final title = full ? ar.statementTitle : ar.openInvoicesHeader;
-  final totalInvoices = invoices.fold(
-    Money.zero,
-    (sum, invoice) => sum + invoice.total,
-  );
-  final totalPaid = invoices.fold(
-    Money.zero,
-    (sum, invoice) => sum + invoice.paid,
-  );
-  final totalRemaining = invoices.fold(
-    Money.zero,
-    (sum, invoice) => sum + invoice.remaining,
-  );
+  final totals = statementTotals(invoices);
   pdfPage(
     doc,
     ar: ar,
@@ -93,15 +82,15 @@ Future<Uint8List> buildStatementPdf(
           pdfTotalRow(
             ar,
             ar.statementTotalInvoices,
-            totalInvoices,
+            totals.invoices,
             color: pdfInk,
           ),
-          pdfTotalRow(ar, ar.statementTotalPaid, totalPaid, color: pdfPaid),
+          pdfTotalRow(ar, ar.statementTotalPaid, totals.paid, color: pdfPaid),
         ],
         pdfTotalRow(
           ar,
           ar.statementTotalRemaining,
-          totalRemaining,
+          totals.remaining,
           color: pdfOwed,
           bold: true,
         ),
@@ -110,6 +99,17 @@ Future<Uint8List> buildStatementPdf(
   );
   return doc.save();
 }
+
+({Money invoices, Money paid, Money remaining}) statementTotals(
+  List<Invoice> invoices,
+) => (
+  invoices: invoices.fold(Money.zero, (sum, invoice) => sum + invoice.total),
+  paid: invoices.fold(Money.zero, (sum, invoice) => sum + invoice.paid),
+  remaining: invoices.fold(
+    Money.zero,
+    (sum, invoice) => sum + invoice.remaining,
+  ),
+);
 
 pw.Widget _heading(AppLocalizations ar, Invoice invoice) {
   final plate = invoice.plate;
@@ -135,7 +135,7 @@ pw.Widget _heading(AppLocalizations ar, Invoice invoice) {
 }
 
 List<pw.Widget> _payments(AppLocalizations ar, Statement statement) {
-  final payments = statement.payments.reversed.toList();
+  final payments = statement.paymentsOldestFirst;
   pw.Widget row(Payment payment) => pdfTotalRow(
     ar,
     AppFormat.numericDate(payment.createdAt),
