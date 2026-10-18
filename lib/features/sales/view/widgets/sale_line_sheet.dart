@@ -203,7 +203,7 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
               style: CustomIconButtonStyle.plain,
               onTap: _product.clear,
             ),
-      helper: picked == null
+      helper: picked == null || picked.usedOil
           ? null
           : l10n.saleLineAvailable(picked.stockLine(l10n, state.available)),
       errorText: state.errors[SaleLineField.product]?.localized(l10n),

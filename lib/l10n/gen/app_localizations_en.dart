@@ -117,6 +117,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String usedOilIdentity(String litres) {
+    return '$litres L · no stock';
+  }
+
+  @override
   String stockJerrycans(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -215,6 +220,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoNameEmpty => 'Automatic from brand, grade and size';
+
+  @override
+  String get usedOil => 'Used oil';
+
+  @override
+  String get usedOilHint => 'No stock, no cost: its whole price is profit';
 
   @override
   String get brand => 'Brand';

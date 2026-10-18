@@ -156,3 +156,6 @@ codepoint comes from `lucide_icons_flutter` 3.1.20's `assets/codepoints.json`.
 input decoration, navigation bar, bottom sheet and progress indicator. Every text slot names a `TS`
 style. The theme owns colour, shape, padding and type; a kit widget picks variant, size and tone.
 A widget whose text has no theme slot (`TextField` input text) passes `style: TS.x` itself.
+
+There is no `switchTheme`: 05's used-oil `Switch` draws Material 3's defaults over
+`lightColorScheme` until a frame draws a switch or a second one arrives.

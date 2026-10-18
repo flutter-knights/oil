@@ -106,4 +106,16 @@ void main() {
       'جركنين · 0 لتر سايب',
     );
   });
+
+  test(
+    'used oil is named by its name, and its identity says it has no stock',
+    () {
+      final usedOil = sampleUsedOil();
+
+      expect(usedOil.title(ar), 'زيت مستعمل');
+      expect(usedOil.sizedTitle(ar), '\u2068زيت مستعمل\u2069 — 20 لتر');
+      expect(usedOil.identity(ar), '20 لتر · من غير مخزون');
+      expect(usedOil.identity(en), '20 L · no stock');
+    },
+  );
 }

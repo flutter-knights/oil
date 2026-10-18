@@ -146,6 +146,21 @@ class $ProductsTable extends Products
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _usedOilMeta = const VerificationMeta(
+    'usedOil',
+  );
+  @override
+  late final GeneratedColumn<bool> usedOil = GeneratedColumn<bool>(
+    'used_oil',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("used_oil" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -161,6 +176,7 @@ class $ProductsTable extends Products
     looseMl,
     minSealed,
     stoppedAt,
+    usedOil,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -265,6 +281,12 @@ class $ProductsTable extends Products
         stoppedAt.isAcceptableOrUnknown(data['stopped_at']!, _stoppedAtMeta),
       );
     }
+    if (data.containsKey('used_oil')) {
+      context.handle(
+        _usedOilMeta,
+        usedOil.isAcceptableOrUnknown(data['used_oil']!, _usedOilMeta),
+      );
+    }
     return context;
   }
 
@@ -326,6 +348,10 @@ class $ProductsTable extends Products
         DriftSqlType.dateTime,
         data['${effectivePrefix}stopped_at'],
       ),
+      usedOil: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}used_oil'],
+      )!,
     );
   }
 
@@ -349,6 +375,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
   final int looseMl;
   final int minSealed;
   final DateTime? stoppedAt;
+  final bool usedOil;
   const ProductRow({
     required this.id,
     this.name,
@@ -363,6 +390,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     required this.looseMl,
     required this.minSealed,
     this.stoppedAt,
+    required this.usedOil,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -388,6 +416,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     if (!nullToAbsent || stoppedAt != null) {
       map['stopped_at'] = Variable<DateTime>(stoppedAt);
     }
+    map['used_oil'] = Variable<bool>(usedOil);
     return map;
   }
 
@@ -412,6 +441,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       stoppedAt: stoppedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(stoppedAt),
+      usedOil: Value(usedOil),
     );
   }
 
@@ -434,6 +464,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       looseMl: serializer.fromJson<int>(json['looseMl']),
       minSealed: serializer.fromJson<int>(json['minSealed']),
       stoppedAt: serializer.fromJson<DateTime?>(json['stoppedAt']),
+      usedOil: serializer.fromJson<bool>(json['usedOil']),
     );
   }
   @override
@@ -453,6 +484,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       'looseMl': serializer.toJson<int>(looseMl),
       'minSealed': serializer.toJson<int>(minSealed),
       'stoppedAt': serializer.toJson<DateTime?>(stoppedAt),
+      'usedOil': serializer.toJson<bool>(usedOil),
     };
   }
 
@@ -470,6 +502,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     int? looseMl,
     int? minSealed,
     Value<DateTime?> stoppedAt = const Value.absent(),
+    bool? usedOil,
   }) => ProductRow(
     id: id ?? this.id,
     name: name.present ? name.value : this.name,
@@ -484,6 +517,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     looseMl: looseMl ?? this.looseMl,
     minSealed: minSealed ?? this.minSealed,
     stoppedAt: stoppedAt.present ? stoppedAt.value : this.stoppedAt,
+    usedOil: usedOil ?? this.usedOil,
   );
   ProductRow copyWithCompanion(ProductsCompanion data) {
     return ProductRow(
@@ -504,6 +538,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       looseMl: data.looseMl.present ? data.looseMl.value : this.looseMl,
       minSealed: data.minSealed.present ? data.minSealed.value : this.minSealed,
       stoppedAt: data.stoppedAt.present ? data.stoppedAt.value : this.stoppedAt,
+      usedOil: data.usedOil.present ? data.usedOil.value : this.usedOil,
     );
   }
 
@@ -522,7 +557,8 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
           ..write('sealedQty: $sealedQty, ')
           ..write('looseMl: $looseMl, ')
           ..write('minSealed: $minSealed, ')
-          ..write('stoppedAt: $stoppedAt')
+          ..write('stoppedAt: $stoppedAt, ')
+          ..write('usedOil: $usedOil')
           ..write(')'))
         .toString();
   }
@@ -542,6 +578,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     looseMl,
     minSealed,
     stoppedAt,
+    usedOil,
   );
   @override
   bool operator ==(Object other) =>
@@ -559,7 +596,8 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
           other.sealedQty == this.sealedQty &&
           other.looseMl == this.looseMl &&
           other.minSealed == this.minSealed &&
-          other.stoppedAt == this.stoppedAt);
+          other.stoppedAt == this.stoppedAt &&
+          other.usedOil == this.usedOil);
 }
 
 class ProductsCompanion extends UpdateCompanion<ProductRow> {
@@ -576,6 +614,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
   final Value<int> looseMl;
   final Value<int> minSealed;
   final Value<DateTime?> stoppedAt;
+  final Value<bool> usedOil;
   const ProductsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -590,6 +629,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     this.looseMl = const Value.absent(),
     this.minSealed = const Value.absent(),
     this.stoppedAt = const Value.absent(),
+    this.usedOil = const Value.absent(),
   });
   ProductsCompanion.insert({
     this.id = const Value.absent(),
@@ -605,6 +645,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     required int looseMl,
     required int minSealed,
     this.stoppedAt = const Value.absent(),
+    this.usedOil = const Value.absent(),
   }) : brand = Value(brand),
        grade = Value(grade),
        sizeMl = Value(sizeMl),
@@ -627,6 +668,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     Expression<int>? looseMl,
     Expression<int>? minSealed,
     Expression<DateTime>? stoppedAt,
+    Expression<bool>? usedOil,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -642,6 +684,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
       if (looseMl != null) 'loose_ml': looseMl,
       if (minSealed != null) 'min_sealed': minSealed,
       if (stoppedAt != null) 'stopped_at': stoppedAt,
+      if (usedOil != null) 'used_oil': usedOil,
     });
   }
 
@@ -659,6 +702,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     Value<int>? looseMl,
     Value<int>? minSealed,
     Value<DateTime?>? stoppedAt,
+    Value<bool>? usedOil,
   }) {
     return ProductsCompanion(
       id: id ?? this.id,
@@ -674,6 +718,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
       looseMl: looseMl ?? this.looseMl,
       minSealed: minSealed ?? this.minSealed,
       stoppedAt: stoppedAt ?? this.stoppedAt,
+      usedOil: usedOil ?? this.usedOil,
     );
   }
 
@@ -719,6 +764,9 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     if (stoppedAt.present) {
       map['stopped_at'] = Variable<DateTime>(stoppedAt.value);
     }
+    if (usedOil.present) {
+      map['used_oil'] = Variable<bool>(usedOil.value);
+    }
     return map;
   }
 
@@ -737,7 +785,8 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
           ..write('sealedQty: $sealedQty, ')
           ..write('looseMl: $looseMl, ')
           ..write('minSealed: $minSealed, ')
-          ..write('stoppedAt: $stoppedAt')
+          ..write('stoppedAt: $stoppedAt, ')
+          ..write('usedOil: $usedOil')
           ..write(')'))
         .toString();
   }
@@ -3262,6 +3311,7 @@ typedef $$ProductsTableCreateCompanionBuilder =
       required int looseMl,
       required int minSealed,
       Value<DateTime?> stoppedAt,
+      Value<bool> usedOil,
     });
 typedef $$ProductsTableUpdateCompanionBuilder =
     ProductsCompanion Function({
@@ -3278,6 +3328,7 @@ typedef $$ProductsTableUpdateCompanionBuilder =
       Value<int> looseMl,
       Value<int> minSealed,
       Value<DateTime?> stoppedAt,
+      Value<bool> usedOil,
     });
 
 final class $$ProductsTableReferences
@@ -3374,6 +3425,11 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<DateTime> get stoppedAt => $composableBuilder(
     column: $table.stoppedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get usedOil => $composableBuilder(
+    column: $table.usedOil,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3476,6 +3532,11 @@ class $$ProductsTableOrderingComposer
     column: $table.stoppedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get usedOil => $composableBuilder(
+    column: $table.usedOil,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ProductsTableAnnotationComposer
@@ -3529,6 +3590,9 @@ class $$ProductsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get stoppedAt =>
       $composableBuilder(column: $table.stoppedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get usedOil =>
+      $composableBuilder(column: $table.usedOil, builder: (column) => column);
 
   Expression<T> saleLinesRefs<T extends Object>(
     Expression<T> Function($$SaleLinesTableAnnotationComposer a) f,
@@ -3597,6 +3661,7 @@ class $$ProductsTableTableManager
                 Value<int> looseMl = const Value.absent(),
                 Value<int> minSealed = const Value.absent(),
                 Value<DateTime?> stoppedAt = const Value.absent(),
+                Value<bool> usedOil = const Value.absent(),
               }) => ProductsCompanion(
                 id: id,
                 name: name,
@@ -3611,6 +3676,7 @@ class $$ProductsTableTableManager
                 looseMl: looseMl,
                 minSealed: minSealed,
                 stoppedAt: stoppedAt,
+                usedOil: usedOil,
               ),
           createCompanionCallback:
               ({
@@ -3627,6 +3693,7 @@ class $$ProductsTableTableManager
                 required int looseMl,
                 required int minSealed,
                 Value<DateTime?> stoppedAt = const Value.absent(),
+                Value<bool> usedOil = const Value.absent(),
               }) => ProductsCompanion.insert(
                 id: id,
                 name: name,
@@ -3641,6 +3708,7 @@ class $$ProductsTableTableManager
                 looseMl: looseMl,
                 minSealed: minSealed,
                 stoppedAt: stoppedAt,
+                usedOil: usedOil,
               ),
           withReferenceMapper: (p0) => p0
               .map(

@@ -117,6 +117,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String usedOilIdentity(String litres) {
+    return '$litres لتر · من غير مخزون';
+  }
+
+  @override
   String stockJerrycans(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -221,6 +226,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get autoNameEmpty => 'تلقائي من الماركة واللزوجة والحجم';
+
+  @override
+  String get usedOil => 'زيت مستعمل';
+
+  @override
+  String get usedOilHint => 'من غير مخزون ولا تكلفة، وسعره كله ربح';
 
   @override
   String get brand => 'الماركة';
