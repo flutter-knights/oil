@@ -1,13 +1,17 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:oil/app/theme/app_icons.dart';
+import 'package:oil/app/theme/app_tone.dart';
 import 'package:oil/app/theme/color_scheme.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/core/widgets/custom_elevated_button.dart';
 import 'package:oil/core/widgets/form_footer.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/sales/view/invoice/invoice_pdf.dart';
@@ -21,10 +25,12 @@ import 'package:oil/l10n/gen/app_localizations.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 
+import '../../../support/export.dart';
 import '../../../support/pdf.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/sales.dart';
 import '../../../support/settings.dart';
+import '../../../support/whatsapp.dart';
 
 class _FakeInvoiceCubit extends Cubit<InvoiceState> implements InvoiceCubit {
   _FakeInvoiceCubit(super.initialState);
@@ -41,24 +47,23 @@ class _FakeInvoiceCubit extends Cubit<InvoiceState> implements InvoiceCubit {
 }
 
 const _channel = MethodChannel('net.nfet.printing');
-const _launcher = MethodChannel('plugins.flutter.io/url_launcher');
 const _genericError = 'حصلت مشكلة، حاول تاني';
-final _loaded = InvoiceLoaded(invoice: sampleInvoice());
 const _whatsapp = 'واتساب';
+final _loaded = InvoiceLoaded(invoice: sampleInvoice());
 final _withPhone = InvoiceLoaded(
-  invoice: sampleInvoice(customerPhone: '01012345678'),
+  invoice: sampleInvoice(
+    customerName: 'أحمد سعيد',
+    customerPhone: '01012345678',
+  ),
 );
 
-String _debtMessage(String shop) =>
-    '$shop\n'
-    'فاتورة 1065\n'
-    'الإجمالي: 3,090 ج.م\n'
-    'المدفوع: 1,000 ج.م\n'
-    'الباقي آجل: 2,090 ج.م\n'
-    'شكرًا لتعاملك معانا';
+const _name = '\u2068أحمد سعيد\u2069';
 
-Uri _chat(MethodCall launch) =>
-    Uri.parse((launch.arguments as Map)['url'] as String);
+String _cashCaption(String shop) =>
+    'أهلًا يا $_name، دي فاتورتك رقم 1065 من \u2068$shop\u2069. الإجمالي 3,090 ج.م';
+
+String _debtCaption(String shop) =>
+    '${_cashCaption(shop)}، والباقي عليك 2,090 ج.م';
 
 Future<Object?> _fromPlatform(
   String method,
@@ -81,6 +86,15 @@ Future<void> _raster(WidgetTester tester) async {
   await tester.pump();
 }
 
+Future<void> _drain(WidgetTester tester) async {
+  for (var round = 0; round < 40; round++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 5)),
+    );
+    await tester.pump();
+  }
+}
+
 Future<void> _dismissSnackBar(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 3));
   await tester.pump(const Duration(milliseconds: 300));
@@ -97,7 +111,6 @@ Future<Uint8List> _invoicePdf({required ShopSettings? shop}) => buildInvoicePdf(
 
 void main() {
   late List<MethodCall> calls;
-  late List<MethodCall> launches;
   late bool shareFails;
   late FakeSettingsCubit settings;
 
@@ -108,15 +121,9 @@ void main() {
 
   setUp(() {
     calls = [];
-    launches = [];
     shareFails = false;
     settings = FakeSettingsCubit(SettingsLoaded(settings: sampleSettings()));
     addTearDown(settings.close);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(_launcher, (call) async {
-          launches.add(call);
-          return true;
-        });
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_channel, (call) async {
           calls.add(call);
@@ -127,8 +134,6 @@ void main() {
               _fromPlatform('onPageRasterEnd', {
                 'job': (call.arguments as Map)['job'],
               });
-            case 'printPdf':
-              return 1;
             case 'sharePdf':
               if (shareFails) throw PlatformException(code: 'share');
               return 1;
@@ -173,24 +178,10 @@ void main() {
     ),
   );
 
-  Future<Object?> completePrint(
-    WidgetTester tester,
-    Map<String, Object?> outcome,
-  ) async {
-    final job = lastCall('printPdf')['job'];
-    final printed = await _fromPlatform('onLayout', {
-      'job': job,
-      'width': PdfPageFormat.a5.width,
-      'height': PdfPageFormat.a5.height,
-      'marginLeft': 0.0,
-      'marginTop': 0.0,
-      'marginRight': 0.0,
-      'marginBottom': 0.0,
-    });
-    await _fromPlatform('onCompleted', {'job': job, ...outcome});
-    await tester.pump();
-    return printed;
-  }
+  CustomElevatedButton shareButton(WidgetTester tester) =>
+      tester.widget<CustomElevatedButton>(
+        find.widgetWithText(CustomElevatedButton, 'مشاركة'),
+      );
 
   testWidgets('loading shows the title over a spinner, with no footer', (
     tester,
@@ -202,7 +193,6 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.byType(PdfPreview), findsNothing);
     expect(find.byType(FormFooter), findsNothing);
-    expect(find.byTooltip(_whatsapp), findsNothing);
   });
 
   testWidgets('an error shows the localized message and retries the invoice', (
@@ -214,14 +204,13 @@ void main() {
     expect(find.text('فاتورة 1065'), findsOneWidget);
     expect(find.text('حصلت مشكلة في بيانات المحل، حاول تاني'), findsOneWidget);
     expect(find.byType(FormFooter), findsNothing);
-    expect(find.byTooltip(_whatsapp), findsNothing);
 
     await tester.tap(find.text('حاول تاني'));
     expect(cubit.loads, [1065]);
   });
 
   testWidgets(
-    'the invoice, once it arrives, previews on A5 once with print and share',
+    'the invoice previews on A5 once, with «واتساب» then «مشاركة» and no app-bar action',
     (tester) async {
       final cubit = cubitWith(const InvoiceLoading());
       await pump(tester, cubit);
@@ -239,9 +228,20 @@ void main() {
       );
       expect(rastered(), hasLength(1));
       expect(String.fromCharCodes(rastered().single.take(5)), '%PDF-');
-      expect(find.text('طباعة'), findsOneWidget);
-      expect(find.text('مشاركة'), findsOneWidget);
-      expect(find.byTooltip(_whatsapp), findsNothing);
+
+      final footer = tester.widget<FormFooter>(find.byType(FormFooter));
+      expect(footer.primaryLabel, _whatsapp);
+      expect(footer.primaryIcon, AppIcons.whatsapp);
+      expect(footer.primaryTone, AppTone.success);
+      expect(footer.secondaryLabel, 'مشاركة');
+      expect(find.text('طباعة'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byType(IconButton),
+        ),
+        findsNothing,
+      );
     },
   );
 
@@ -284,38 +284,7 @@ void main() {
   });
 
   testWidgets(
-    'a PDF that fails to build shows the error and keeps «واتساب», and a retry rebuilds it',
-    (tester) async {
-      final messenger =
-          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-      messenger.allMessagesHandler = (channel, handler, message) =>
-          channel == 'flutter/assets' ? null : handler?.call(message);
-      addTearDown(() => messenger.allMessagesHandler = null);
-      final cubit = cubitWith(_withPhone);
-      await pump(tester, cubit);
-      await _raster(tester);
-
-      expect(tester.takeException(), isNotNull);
-      expect(find.text(_genericError), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp(_genericError)), findsOneWidget);
-      expect(find.byTooltip(_whatsapp), findsOneWidget);
-      expect(rastered(), isEmpty);
-
-      messenger.allMessagesHandler = null;
-      await tester.tap(find.text('حاول تاني'));
-      expect(cubit.loads, [1065]);
-      cubit.push(const InvoiceLoading());
-      await tester.pump();
-      cubit.push(_withPhone);
-      await _raster(tester);
-
-      expect(find.text(_genericError), findsNothing);
-      expect(rastered(), hasLength(1));
-    },
-  );
-
-  testWidgets(
-    'another language or text size keeps the one PDF, and print and share hand over its bytes',
+    'another language or text size keeps the one PDF, and «مشاركة» hands over its bytes',
     (tester) async {
       final cubit = cubitWith(_loaded);
       await pump(tester, cubit);
@@ -331,61 +300,22 @@ void main() {
       await _raster(tester);
       expect(rastered(), everyElement(pdf));
 
-      await tester.tap(find.byIcon(AppIcons.print));
-      await tester.pump();
-      expect(await completePrint(tester, {'completed': true}), pdf);
-
       await tester.tap(find.byIcon(AppIcons.share));
       await tester.pump();
       expect(lastCall('sharePdf')['doc'], pdf);
     },
   );
 
-  testWidgets(
-    '«طباعة» sends the invoice on A5, and a cancelled print says nothing',
-    (tester) async {
-      await pump(tester, cubitWith(_loaded));
-      await _raster(tester);
-
-      await tester.tap(find.text('طباعة'));
-      await tester.pump();
-
-      expect(
-        lastCall('printPdf'),
-        allOf(
-          containsPair('name', 'فاتورة 1065'),
-          containsPair('width', PdfPageFormat.a5.width),
-          containsPair('height', PdfPageFormat.a5.height),
-        ),
-      );
-      await completePrint(tester, {'completed': false});
-      expect(find.text(_genericError), findsNothing);
-    },
-  );
-
-  testWidgets('a print the platform fails shows the error', (tester) async {
-    await pump(tester, cubitWith(_loaded));
-    await _raster(tester);
-
-    await tester.tap(find.text('طباعة'));
-    await tester.pump();
-    await completePrint(tester, {
-      'completed': false,
-      'error': 'Printer offline',
-    });
-
-    expect(find.text(_genericError), findsOneWidget);
-    await _dismissSnackBar(tester);
-  });
-
-  testWidgets('«مشاركة» shares the invoice as a named PDF', (tester) async {
+  testWidgets('«مشاركة» shares the invoice as «فاتورة 1065.pdf»', (
+    tester,
+  ) async {
     await pump(tester, cubitWith(_loaded));
     await _raster(tester);
 
     await tester.tap(find.text('مشاركة'));
     await tester.pump();
 
-    expect(lastCall('sharePdf'), containsPair('name', 'invoice-1065.pdf'));
+    expect(lastCall('sharePdf'), containsPair('name', 'فاتورة 1065.pdf'));
     expect(lastCall('sharePdf')['doc'], rastered().single);
     expect(find.text(_genericError), findsNothing);
   });
@@ -403,28 +333,38 @@ void main() {
   });
 
   testWidgets(
-    'a آجل invoice whose customer has a phone sends its figures on WhatsApp',
+    'a آجل invoice whose customer has a phone sends the PDF with its آجل caption',
     (tester) async {
+      mockShare();
+      final sends = mockWhatsapp();
       await pump(tester, cubitWith(_withPhone));
       await _raster(tester);
+      final pdf = rastered().single;
 
-      await tester.tap(find.byTooltip(_whatsapp));
-      await tester.pump();
+      await tester.tap(find.text(_whatsapp));
+      await settleShare(tester, sends);
 
-      final chat = _chat(launches.single);
-      expect((chat.host, chat.path), ('wa.me', '/201012345678'));
-      expect(chat.queryParameters['text'], _debtMessage('زيوت التحرير'));
+      expect(sends, hasLength(1));
+      expect(sends.single.method, 'sendFile');
+      final args = sends.single.arguments as Map;
+      expect(args['path'], endsWith('/whatsapp/فاتورة 1065.pdf'));
+      expect(args['phone'], '201012345678');
+      expect(args['text'], _debtCaption('زيوت التحرير'));
+      expect(File(args['path'] as String).readAsBytesSync(), pdf);
     },
   );
 
-  testWidgets('a cash invoice with a phone sends its total alone', (
+  testWidgets('a cash invoice with a phone sends the cash caption', (
     tester,
   ) async {
+    mockShare();
+    final sends = mockWhatsapp();
     await pump(
       tester,
       cubitWith(
         InvoiceLoaded(
           invoice: sampleInvoice(
+            customerName: 'أحمد سعيد',
             isDebt: false,
             plate: null,
             paid: Money.zero,
@@ -435,30 +375,119 @@ void main() {
     );
     await _raster(tester);
 
-    await tester.tap(find.byTooltip(_whatsapp));
-    await tester.pump();
+    await tester.tap(find.text(_whatsapp));
+    await settleShare(tester, sends);
 
     expect(
-      _chat(launches.single).queryParameters['text'],
-      'زيوت التحرير\n'
-      'فاتورة 1065\n'
-      'الإجمالي: 3,090 ج.م\n'
-      'شكرًا لتعاملك معانا',
+      (sends.single.arguments as Map)['text'],
+      _cashCaption('زيوت التحرير'),
     );
   });
 
   testWidgets(
-    'in English the button reads «WhatsApp» and the message stays Arabic',
+    'a customer without a phone still shows «واتساب» and sends no jid',
     (tester) async {
-      await pump(tester, cubitWith(_withPhone), locale: AppLocales.english);
+      mockShare();
+      final sends = mockWhatsapp();
+      await pump(tester, cubitWith(_loaded));
       await _raster(tester);
 
-      await tester.tap(find.byTooltip('WhatsApp'));
+      expect(find.text(_whatsapp), findsOneWidget);
+
+      await tester.tap(find.text(_whatsapp));
+      await settleShare(tester, sends);
+
+      expect((sends.single.arguments as Map)['phone'], isNull);
+    },
+  );
+
+  testWidgets(
+    'while sending «واتساب» spins and «مشاركة» is disabled, then both return',
+    (tester) async {
+      mockShare();
+      final sends = mockWhatsapp();
+      await pump(tester, cubitWith(_withPhone));
+      await _raster(tester);
+
+      await tester.tap(find.text(_whatsapp));
       await tester.pump();
 
       expect(
-        _chat(launches.single).queryParameters['text'],
-        _debtMessage('زيوت التحرير'),
+        find.descendant(
+          of: find.byType(FormFooter),
+          matching: find.byType(CircularProgressIndicator),
+        ),
+        findsOneWidget,
+      );
+      expect(shareButton(tester).onPressed, isNull);
+
+      await settleShare(tester, sends);
+      await tester.pump();
+
+      expect(find.text(_whatsapp), findsOneWidget);
+      expect(shareButton(tester).onPressed, isNotNull);
+    },
+  );
+
+  testWidgets('a false reply shares the same file and caption', (tester) async {
+    final shares = mockShare();
+    mockWhatsapp(reply: false);
+    await pump(tester, cubitWith(_withPhone));
+    await _raster(tester);
+
+    await tester.tap(find.text(_whatsapp));
+    await settleShare(tester, shares);
+
+    expect(shares, hasLength(1));
+    final paths = shares.single.arguments['paths'] as List;
+    expect(paths.single, endsWith('/whatsapp/فاتورة 1065.pdf'));
+    expect(shares.single.arguments['mimeTypes'], ['application/pdf']);
+    expect(shares.single.arguments['text'], _debtCaption('زيوت التحرير'));
+  });
+
+  testWidgets(
+    'a PDF that fails to build keeps «واتساب»; a tap shows the error and calls no channel',
+    (tester) async {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.allMessagesHandler = (channel, handler, message) =>
+          channel == 'flutter/assets' ? null : handler?.call(message);
+      addTearDown(() => messenger.allMessagesHandler = null);
+      mockShare();
+      final sends = mockWhatsapp();
+      await pump(tester, cubitWith(_withPhone));
+      await _raster(tester);
+
+      expect(tester.takeException(), isNotNull);
+      expect(find.text(_genericError), findsOneWidget);
+      expect(find.text(_whatsapp), findsOneWidget);
+      expect(rastered(), isEmpty);
+
+      await tester.tap(find.text(_whatsapp));
+      await _drain(tester);
+
+      expect(find.text(_genericError), findsNWidgets(2));
+      expect(sends, isEmpty);
+      await _dismissSnackBar(tester);
+    },
+  );
+
+  testWidgets(
+    'in English the button reads «WhatsApp» and the caption stays Arabic',
+    (tester) async {
+      mockShare();
+      final sends = mockWhatsapp();
+      await pump(tester, cubitWith(_withPhone), locale: AppLocales.english);
+      await _raster(tester);
+
+      expect(find.text('WhatsApp'), findsOneWidget);
+
+      await tester.tap(find.text('WhatsApp'));
+      await settleShare(tester, sends);
+
+      expect(
+        (sends.single.arguments as Map)['text'],
+        _debtCaption('زيوت التحرير'),
       );
     },
   );
@@ -467,15 +496,17 @@ void main() {
     tester,
   ) async {
     settings.push(const SettingsLoading());
+    mockShare();
+    final sends = mockWhatsapp();
     await pump(tester, cubitWith(_withPhone));
     await _raster(tester);
 
-    await tester.tap(find.byTooltip(_whatsapp));
-    await tester.pump();
+    await tester.tap(find.text(_whatsapp));
+    await settleShare(tester, sends);
 
     expect(
-      _chat(launches.single).queryParameters['text'],
-      _debtMessage('محل الجنزوري للزيوت'),
+      (sends.single.arguments as Map)['text'],
+      _debtCaption('محل الجنزوري للزيوت'),
     );
   });
 
@@ -492,7 +523,7 @@ void main() {
 
       expect(find.byType(FormFooter), findsOneWidget);
       expect(tester.takeException(), isNull);
-      expect(find.byIcon(AppIcons.message), findsOneWidget);
+      expect(find.byIcon(AppIcons.whatsapp), findsOneWidget);
       await expectMeetsGuidelines(tester);
     });
   }

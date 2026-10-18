@@ -621,9 +621,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get invoicePreview => 'معاينة PDF · A5';
 
   @override
-  String get invoicePrint => 'طباعة';
-
-  @override
   String get invoiceShare => 'مشاركة';
 
   @override
@@ -688,19 +685,19 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String whatsappInvoice(String shop, int number, String total) {
-    return '$shop\nفاتورة $number\nالإجمالي: $total ج.م\nشكرًا لتعاملك معانا';
+  String whatsappInvoice(String name, int number, String shop, String total) {
+    return 'أهلًا يا $name، دي فاتورتك رقم $number من $shop. الإجمالي $total ج.م';
   }
 
   @override
   String whatsappDebtInvoice(
-    String shop,
+    String name,
     int number,
+    String shop,
     String total,
-    String paid,
     String remaining,
   ) {
-    return '$shop\nفاتورة $number\nالإجمالي: $total ج.م\nالمدفوع: $paid ج.م\nالباقي آجل: $remaining ج.م\nشكرًا لتعاملك معانا';
+    return 'أهلًا يا $name، دي فاتورتك رقم $number من $shop. الإجمالي $total ج.م، والباقي عليك $remaining ج.م';
   }
 
   @override

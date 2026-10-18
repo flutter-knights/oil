@@ -198,38 +198,46 @@ void main() {
   });
 
   group('InvoiceText', () {
-    const head = 'زيوت التحرير\nفاتورة 1065\nالإجمالي: 3,090 ج.م\n';
-    const thanks = 'شكرًا لتعاملك معانا';
+    const name = '\u2068أحمد سعيد\u2069';
+    const shop = '\u2068زيوت التحرير\u2069';
+    const head =
+        'أهلًا يا $name، دي فاتورتك رقم 1065 من $shop. الإجمالي 3,090 ج.م';
 
-    test('a cash invoice sends the shop, its number and its total', () {
+    test(
+      'a cash invoice greets the customer with the number, shop and total',
+      () {
+        expect(
+          sampleInvoice(
+            customerName: 'أحمد سعيد',
+            isDebt: false,
+            plate: null,
+            paid: Money.zero,
+          ).whatsappMessage(ar, 'زيوت التحرير'),
+          head,
+        );
+      },
+    );
+
+    test('a part-paid آجل invoice adds what remains', () {
       expect(
         sampleInvoice(
-          isDebt: false,
-          plate: null,
-          paid: Money.zero,
+          customerName: 'أحمد سعيد',
         ).whatsappMessage(ar, 'زيوت التحرير'),
-        '$head$thanks',
+        '$head، والباقي عليك 2,090 ج.م',
       );
     });
 
-    test('a part-paid آجل invoice adds what was paid and what remains', () {
-      expect(
-        sampleInvoice().whatsappMessage(ar, 'زيوت التحرير'),
-        '$headالمدفوع: 1,000 ج.م\nالباقي آجل: 2,090 ج.م\n$thanks',
-      );
-    });
-
-    test('an unpaid آجل invoice says it paid 0, a paid-off one owes 0', () {
-      expect(
-        sampleInvoice(paid: Money.zero).whatsappMessage(ar, 'زيوت التحرير'),
-        '$headالمدفوع: 0 ج.م\nالباقي آجل: 3,090 ج.م\n$thanks',
-      );
-      expect(
-        sampleInvoice(
+    test(
+      'a fully paid آجل invoice still shows what remains and never «المدفوع»',
+      () {
+        final message = sampleInvoice(
+          customerName: 'أحمد سعيد',
           paid: const Money.pounds(3090),
-        ).whatsappMessage(ar, 'زيوت التحرير'),
-        '$headالمدفوع: 3,090 ج.م\nالباقي آجل: 0 ج.م\n$thanks',
-      );
-    });
+        ).whatsappMessage(ar, 'زيوت التحرير');
+
+        expect(message, '$head، والباقي عليك 0 ج.م');
+        expect(message.contains('المدفوع'), isFalse);
+      },
+    );
   });
 }

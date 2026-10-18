@@ -599,9 +599,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invoicePreview => 'PDF preview · A5';
 
   @override
-  String get invoicePrint => 'Print';
-
-  @override
   String get invoiceShare => 'Share';
 
   @override
@@ -666,19 +663,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String whatsappInvoice(String shop, int number, String total) {
-    return '$shop\nInvoice $number\nTotal: $total EGP\nThank you for your business';
+  String whatsappInvoice(String name, int number, String shop, String total) {
+    return 'Hello $name, here is your invoice $number from $shop. Total $total EGP';
   }
 
   @override
   String whatsappDebtInvoice(
-    String shop,
+    String name,
     int number,
+    String shop,
     String total,
-    String paid,
     String remaining,
   ) {
-    return '$shop\nInvoice $number\nTotal: $total EGP\nPaid: $paid EGP\nLeft to pay: $remaining EGP\nThank you for your business';
+    return 'Hello $name, here is your invoice $number from $shop. Total $total EGP, and you still owe $remaining EGP';
   }
 
   @override

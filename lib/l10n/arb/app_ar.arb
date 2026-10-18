@@ -411,8 +411,6 @@
   },
   "invoicePreview": "معاينة PDF · A5",
   "@invoicePreview": { "description": "Subtitle of the invoice screen: what the preview shows" },
-  "invoicePrint": "طباعة",
-  "@invoicePrint": { "description": "Prints the invoice" },
   "invoiceShare": "مشاركة",
   "@invoiceShare": { "description": "Shares the invoice PDF" },
   "invoiceNumber": "فاتورة رقم",
@@ -453,21 +451,21 @@
   "callCustomer": "اتصال",
   "@callCustomer": { "description": "Tooltip of the statement's button that dials the customer" },
   "whatsapp": "واتساب",
-  "@whatsapp": { "description": "Tooltip of the button that opens the customer's WhatsApp chat with a ready message (07, 08)" },
+  "@whatsapp": { "description": "The WhatsApp button: the tooltip of 07's app-bar button and the label of 08's footer button" },
   "whatsappStatement": "أهلًا يا {name}\nمعاك {shop}\nالمتبقي عليك {amount} ج.م\nشكرًا لتعاملك معانا",
   "@whatsappStatement": {
     "description": "WhatsApp message from a customer's statement, always sent in Arabic: a greeting with their name, the shop's name, what they owe now",
     "placeholders": { "name": { "type": "String", "example": "أحمد سعيد" }, "shop": { "type": "String", "example": "محل الجنزوري للزيوت" }, "amount": { "type": "String", "example": "1,300" } }
   },
-  "whatsappInvoice": "{shop}\nفاتورة {number}\nالإجمالي: {total} ج.م\nشكرًا لتعاملك معانا",
+  "whatsappInvoice": "أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م",
   "@whatsappInvoice": {
-    "description": "WhatsApp message for a cash invoice, always sent in Arabic: the shop, the invoice number, the total",
-    "placeholders": { "shop": { "type": "String", "example": "محل الجنزوري للزيوت" }, "number": { "type": "int" }, "total": { "type": "String", "example": "1,300" } }
+    "description": "Caption of a cash invoice's PDF sent on WhatsApp, always Arabic: a greeting, the number, the shop, the total",
+    "placeholders": { "name": { "type": "String", "example": "أحمد سعيد" }, "number": { "type": "int" }, "shop": { "type": "String", "example": "محل الجنزوري للزيوت" }, "total": { "type": "String", "example": "1,300" } }
   },
-  "whatsappDebtInvoice": "{shop}\nفاتورة {number}\nالإجمالي: {total} ج.م\nالمدفوع: {paid} ج.م\nالباقي آجل: {remaining} ج.م\nشكرًا لتعاملك معانا",
+  "whatsappDebtInvoice": "أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م، والباقي عليك {remaining} ج.م",
   "@whatsappDebtInvoice": {
-    "description": "WhatsApp message for a آجل invoice, always sent in Arabic: the shop, the number, the total, what was paid and what remains",
-    "placeholders": { "shop": { "type": "String", "example": "محل الجنزوري للزيوت" }, "number": { "type": "int" }, "total": { "type": "String", "example": "1,300" }, "paid": { "type": "String", "example": "1,300" }, "remaining": { "type": "String", "example": "1,300" } }
+    "description": "Caption of a آجل invoice's PDF sent on WhatsApp, always Arabic: as for cash, plus what remains",
+    "placeholders": { "name": { "type": "String", "example": "أحمد سعيد" }, "number": { "type": "int" }, "shop": { "type": "String", "example": "محل الجنزوري للزيوت" }, "total": { "type": "String", "example": "1,300" }, "remaining": { "type": "String", "example": "1,300" } }
   },
   "statementTotalInvoices": "إجمالي الفواتير",
   "@statementTotalInvoices": { "description": "The statement PDF's closing total of every invoice (always Arabic)" },

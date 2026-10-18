@@ -1052,12 +1052,6 @@ abstract class AppLocalizations {
   /// **'معاينة PDF · A5'**
   String get invoicePreview;
 
-  /// Prints the invoice
-  ///
-  /// In ar, this message translates to:
-  /// **'طباعة'**
-  String get invoicePrint;
-
   /// Shares the invoice PDF
   ///
   /// In ar, this message translates to:
@@ -1166,7 +1160,7 @@ abstract class AppLocalizations {
   /// **'اتصال'**
   String get callCustomer;
 
-  /// Tooltip of the button that opens the customer's WhatsApp chat with a ready message (07, 08)
+  /// The WhatsApp button: the tooltip of 07's app-bar button and the label of 08's footer button
   ///
   /// In ar, this message translates to:
   /// **'واتساب'**
@@ -1178,21 +1172,21 @@ abstract class AppLocalizations {
   /// **'أهلًا يا {name}\nمعاك {shop}\nالمتبقي عليك {amount} ج.م\nشكرًا لتعاملك معانا'**
   String whatsappStatement(String name, String shop, String amount);
 
-  /// WhatsApp message for a cash invoice, always sent in Arabic: the shop, the invoice number, the total
+  /// Caption of a cash invoice's PDF sent on WhatsApp, always Arabic: a greeting, the number, the shop, the total
   ///
   /// In ar, this message translates to:
-  /// **'{shop}\nفاتورة {number}\nالإجمالي: {total} ج.م\nشكرًا لتعاملك معانا'**
-  String whatsappInvoice(String shop, int number, String total);
+  /// **'أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م'**
+  String whatsappInvoice(String name, int number, String shop, String total);
 
-  /// WhatsApp message for a آجل invoice, always sent in Arabic: the shop, the number, the total, what was paid and what remains
+  /// Caption of a آجل invoice's PDF sent on WhatsApp, always Arabic: as for cash, plus what remains
   ///
   /// In ar, this message translates to:
-  /// **'{shop}\nفاتورة {number}\nالإجمالي: {total} ج.م\nالمدفوع: {paid} ج.م\nالباقي آجل: {remaining} ج.م\nشكرًا لتعاملك معانا'**
+  /// **'أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م، والباقي عليك {remaining} ج.م'**
   String whatsappDebtInvoice(
-    String shop,
+    String name,
     int number,
+    String shop,
     String total,
-    String paid,
     String remaining,
   );
 
