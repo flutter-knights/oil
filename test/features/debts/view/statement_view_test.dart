@@ -21,6 +21,7 @@ import 'package:oil/features/debts/view/widgets/deferred_invoice_card.dart';
 import 'package:oil/features/debts/view_model/collection_cubit.dart';
 import 'package:oil/features/debts/view_model/statement_cubit.dart';
 import 'package:oil/features/debts/view_model/statement_state.dart';
+import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/settings/view_model/settings_cubit.dart';
 import 'package:oil/features/settings/view_model/settings_state.dart';
 
@@ -39,10 +40,19 @@ class _FakeStatementCubit extends Cubit<StatementState>
   DebtsRepository get repository => throw UnimplementedError();
 
   @override
+  SalesRepository get sales => throw UnimplementedError();
+
+  @override
   DateTime Function() get now => throw UnimplementedError();
 
   @override
   void watch(int customerId) => watches.add(customerId);
+
+  @override
+  Future<void> send({required bool full}) async {}
+
+  @override
+  void done() {}
 
   void push(StatementState state) => emit(state);
 }

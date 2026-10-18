@@ -4,14 +4,18 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/error/failures.dart';
+import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/debts/model/statement.dart';
 import 'package:oil/features/debts/view_model/statement_cubit.dart';
 import 'package:oil/features/debts/view_model/statement_state.dart';
+import 'package:oil/features/sales/model/invoice.dart';
 
 import '../../../support/debts.dart';
+import '../../../support/sales.dart';
 
 void main() {
   late MockDebtsRepository repository;
+  late MockSalesRepository sales;
   late StreamController<Either<Failure, Statement>> statement;
   late DateTime clock;
   late StatementCubit cubit;
@@ -19,12 +23,17 @@ void main() {
 
   setUp(() {
     repository = MockDebtsRepository();
+    sales = MockSalesRepository();
     statement = StreamController();
     when(
       () => repository.watchStatement(12),
     ).thenAnswer((_) => statement.stream);
     clock = DateTime(2026, 9, 25, 15, 40);
-    cubit = StatementCubit(repository: repository, now: () => clock);
+    cubit = StatementCubit(
+      repository: repository,
+      sales: sales,
+      now: () => clock,
+    );
     states = [];
     cubit.stream.listen(states.add);
   });
@@ -109,5 +118,166 @@ void main() {
     await cubit.close();
 
     expect(statement.hasListener, isFalse);
+  });
+
+  group('send', () {
+    Either<Failure, Invoice> invoiceFor(Invocation call) =>
+        Right(sampleInvoice(id: call.positionalArguments.first as int));
+
+    Future<void> load([Statement? value]) async {
+      cubit.watch(12);
+      statement.add(Right(value ?? sampleStatement()));
+      await settle();
+      states.clear();
+    }
+
+    List<StatementSend> sends() =>
+        states.map((state) => (state as StatementLoaded).send).toList();
+
+    test(
+      'open: emits inProgress then ready with the open invoices, in order',
+      () async {
+        when(
+          () => sales.getInvoice(any()),
+        ).thenAnswer((call) async => invoiceFor(call));
+        await load();
+
+        await cubit.send(full: false);
+        await settle();
+
+        expect(sends(), [StatementSend.inProgress, StatementSend.ready]);
+        final ready = states.last as StatementLoaded;
+        expect(ready.full, isFalse);
+        expect(ready.invoices.map((invoice) => invoice.id), [1042, 1057]);
+        verifyInOrder([
+          () => sales.getInvoice(1042),
+          () => sales.getInvoice(1057),
+        ]);
+      },
+    );
+
+    test('full: reads every invoice oldest first', () async {
+      when(
+        () => sales.getInvoice(any()),
+      ).thenAnswer((call) async => invoiceFor(call));
+      final paidOff = sampleDebtInvoice(
+        id: 1001,
+        createdAt: DateTime(2026, 9, 10),
+        paid: const Money.pounds(500),
+      );
+      await load(sampleStatement(paidOff: [paidOff]));
+
+      await cubit.send(full: true);
+      await settle();
+
+      final ready = states.last as StatementLoaded;
+      expect(ready.full, isTrue);
+      expect(ready.invoices.map((invoice) => invoice.id), [1001, 1042, 1057]);
+      verifyInOrder([
+        () => sales.getInvoice(1001),
+        () => sales.getInvoice(1042),
+        () => sales.getInvoice(1057),
+      ]);
+    });
+
+    test('failure: a Left emits failed and reads no further', () async {
+      when(
+        () => sales.getInvoice(1042),
+      ).thenAnswer((_) async => const Left(DatabaseFailure('x')));
+      await load();
+
+      await cubit.send(full: false);
+      await settle();
+
+      expect(sends(), [StatementSend.inProgress, StatementSend.failed]);
+      expect(
+        (states.last as StatementLoaded).sendFailure,
+        const DatabaseFailure('x'),
+      );
+      verify(() => sales.getInvoice(1042)).called(1);
+      verifyNever(() => sales.getInvoice(1057));
+    });
+
+    test('a send while already ready does nothing', () async {
+      when(
+        () => sales.getInvoice(any()),
+      ).thenAnswer((call) async => invoiceFor(call));
+      await load();
+      await cubit.send(full: false);
+      await settle();
+      states.clear();
+      clearInteractions(sales);
+
+      await cubit.send(full: false);
+      await settle();
+
+      expect(states, isEmpty);
+      verifyNever(() => sales.getInvoice(any()));
+    });
+
+    test('done returns to idle with no invoices or failure', () async {
+      when(
+        () => sales.getInvoice(any()),
+      ).thenAnswer((call) async => invoiceFor(call));
+      await load();
+      await cubit.send(full: false);
+      await settle();
+      states.clear();
+
+      cubit.done();
+      await settle();
+
+      final idle = states.single as StatementLoaded;
+      expect(idle.send, StatementSend.idle);
+      expect(idle.invoices, isEmpty);
+      expect(idle.sendFailure, isNull);
+    });
+
+    test(
+      'a statement emission mid-send keeps the send and still reaches ready',
+      () async {
+        final gates = <Completer<Either<Failure, Invoice>>>[];
+        when(() => sales.getInvoice(any())).thenAnswer((_) {
+          final completer = Completer<Either<Failure, Invoice>>();
+          gates.add(completer);
+          return completer.future;
+        });
+        await load();
+
+        final sending = cubit.send(full: true);
+        await settle();
+        expect(gates, hasLength(1));
+
+        statement.add(Right(sampleStatement()));
+        await settle();
+        final mid = states.last as StatementLoaded;
+        expect(mid.send, StatementSend.inProgress);
+        expect(mid.full, isTrue);
+
+        gates[0].complete(invoiceFor(Invocation.method(#getInvoice, [1042])));
+        await settle();
+        expect(gates, hasLength(2));
+        gates[1].complete(invoiceFor(Invocation.method(#getInvoice, [1057])));
+        await settle();
+        await sending;
+
+        final ready = states.last as StatementLoaded;
+        expect(ready.send, StatementSend.ready);
+        expect(ready.invoices.map((invoice) => invoice.id), [1042, 1057]);
+      },
+    );
+
+    test('after close, a send emits nothing', () async {
+      when(
+        () => sales.getInvoice(any()),
+      ).thenAnswer((call) async => invoiceFor(call));
+      await load();
+      await cubit.close();
+
+      await cubit.send(full: false);
+      await settle();
+
+      expect(states, isEmpty);
+    });
   });
 }
