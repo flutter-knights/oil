@@ -58,10 +58,10 @@ primary without touching the hero (the hero is fixed above the scroll; the butto
 - **No icon, `ButtonSize.xl` (my call).** At 320 dp the two `Expanded` buttons are ~140 dp each; the Sales button
   carries `AppIcons.add`, but at 1.3× the English «Record payment» plus an icon overflows. `CustomElevatedButton`'s
   `icon` is optional (null → label only, no kit change), so dropping it buys the room, and `ButtonSize.xl` (48 dp) sizes
-  the pair as the primary landing actions, like the statement screen's save. The plain `Row` of two `Expanded` buttons
-  holds at 320 × 1.3× in both languages — **measured** against the real kit and fonts before this spec was fixed (a
-  throwaway pump at 320 × {1.3×, 2×}, English, `tester.takeException()` null) — so there is no stacked fallback. A widget
-  test pins no overflow.
+  the pair as the primary landing actions, like the statement screen's save. The two `Expanded` buttons sit in an
+  `IntrinsicHeight` `Row` with `crossAxisAlignment: stretch`, like the tiles below (#34 review), so they share the taller
+  height when «تسجيل دفعة» / «Record payment» wraps at 1.3× — **measured** against the real kit and fonts (a throwaway
+  pump at 320 × {1.3×, 2×}); no stacked fallback is needed. A widget test pins no overflow and equal button heights.
 - **Why `push` vs `go`:** `/new-sale` is a root flow over the bar (push, as the Sales tab pushes it); the debts tab is
   a branch root (go, so the bar follows). routing-and-navigation.md.
 
