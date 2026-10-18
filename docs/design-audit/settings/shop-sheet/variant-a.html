@@ -1,0 +1,328 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>settings/shop-sheet — variant A</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ===== settings/shop-sheet — variant A «لوحة واحدة»: sheet over dimmed settings board ===== */
+
+/* modal barrier covers status bar + home-indicator (real showModalBottomSheet, root navigator) */
+.status-bar { position: relative; z-index: 0; }
+.status-bar::after { content: ""; position: absolute; inset: 0; background: var(--c-on-surface); opacity: .5; }
+.status-bar span { position: relative; z-index: 1; color: var(--c-on-primary); }
+.home-indicator { background: var(--c-card); }
+
+/* ---- dimmed host: the Family-A settings board ---- */
+.host { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--c-surface); }
+.appbar { flex: none; display: flex; align-items: center; gap: var(--s8); padding: var(--s8) var(--s16); background: var(--c-card); border-bottom: 1px solid var(--c-outline-variant); }
+.appbar__title { font-size: 1.1875rem; font-weight: 700; color: var(--c-on-surface); }
+.appbar__chip { margin-inline-start: auto; display: inline-flex; align-items: center; gap: var(--s6); min-height: 32px; padding: 0 var(--s10); border-radius: var(--r-pill); background: var(--c-success-container); color: var(--c-success-ink); font-size: 0.75rem; font-weight: 600; }
+.appbar__chip .i { font-size: 15px; }
+.host .scroll { padding: var(--s12) var(--s16) var(--s16); display: flex; flex-direction: column; gap: var(--s12); }
+.card { background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); overflow: hidden; }
+.htile { display: flex; align-items: center; gap: var(--s10); padding: var(--s10) var(--s12); min-height: 48px; }
+.htile__ic { flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: var(--r-field); background: var(--c-primary-container); color: var(--c-primary-ink); }
+.htile__ic .i { font-size: 18px; }
+.htile__main { flex: 1; min-width: 0; }
+.htile__t { font-size: 0.875rem; font-weight: 600; color: var(--c-on-surface); }
+.htile__s { margin-top: 1px; font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.htile__badge { flex: none; font-size: 0.6875rem; font-weight: 600; color: var(--c-info-ink); background: var(--c-primary-container); border-radius: var(--r-pill); padding: 2px var(--s8); }
+.htile__chev { flex: none; font-size: 18px; color: var(--c-on-surface-variant); }
+.hrow { display: flex; align-items: center; gap: var(--s10); padding: var(--s8) var(--s12); min-height: 48px; }
+.hrow + .hrow { border-top: 1px solid var(--c-outline-variant); }
+.hrow__l { flex: 1; font-size: 0.875rem; font-weight: 500; color: var(--c-on-surface); }
+.hrow__v { flex: none; font-size: 0.8125rem; color: var(--c-on-surface-variant); }
+.lockbadge { flex: none; display: inline-flex; align-items: center; gap: var(--s4); font-size: 0.75rem; font-weight: 600; color: var(--c-on-surface-variant); border: 1px solid var(--c-outline-variant); border-radius: var(--r-pill); padding: 2px var(--s8); }
+.seg { flex: none; display: flex; background: var(--c-surface); border: 1px solid var(--c-outline); border-radius: var(--r-segment); padding: 2px; }
+.seg span { padding: var(--s4) var(--s10); font-size: 0.75rem; font-weight: 600; border-radius: calc(var(--r-segment) - 2px); color: var(--c-on-surface-variant); }
+.seg span.on { background: var(--c-primary); color: var(--c-on-primary); }
+.step { flex: none; display: flex; align-items: center; gap: var(--s8); }
+.step b { min-width: 20px; text-align: center; font-size: 0.875rem; font-weight: 700; color: var(--c-on-surface); }
+.step i { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--c-outline); border-radius: var(--r-field); color: var(--c-primary-ink); font-size: 16px; }
+.cardhd { padding: var(--s10) var(--s12) var(--s2); font-size: 0.875rem; font-weight: 600; color: var(--c-on-surface); }
+.exphd { padding: var(--s8) var(--s12) var(--s4); font-size: 0.6875rem; font-weight: 600; color: var(--c-on-surface-variant); }
+.expgrid { display: flex; flex-wrap: wrap; gap: var(--s8); padding: 0 var(--s12) var(--s10); }
+.expbtn { display: inline-flex; align-items: center; gap: var(--s6); min-height: 48px; padding: 0 var(--s12); border: 1px solid var(--c-outline); border-radius: var(--r-field); background: var(--c-card); font-size: 0.75rem; font-weight: 600; color: var(--c-primary-ink); }
+.expbtn .i { font-size: 15px; }
+
+/* ---- scrim + sheet (AppBottomSheet, 14px radius) ---- */
+.scrim { position: absolute; inset: 0; z-index: 5; background: var(--c-on-surface); opacity: .5; }
+.sheet { position: absolute; inset-inline: 0; bottom: 0; z-index: 6; max-height: calc(100% - 48px); background: var(--c-card); border-radius: var(--r-card) var(--r-card) 0 0; display: flex; flex-direction: column; }
+.handle { width: 40px; height: 4px; border-radius: var(--r-pill); background: var(--c-outline-variant); align-self: center; margin: var(--s12) 0 0; }
+.shead { display: flex; flex-direction: column; gap: 2px; padding: var(--s14) var(--s20) 0; }
+.stitle { font-size: 1.125rem; font-weight: 700; color: var(--c-on-surface); }
+.ssub { font-size: 0.8125rem; font-weight: 400; color: var(--c-on-surface-variant); line-height: 1.45; }
+.sbody { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--s20); display: flex; flex-direction: column; gap: var(--s12); }
+
+/* ---- fields (CustomTextInput) ---- */
+.field { display: flex; flex-direction: column; gap: var(--s4); }
+.flabel { display: flex; align-items: center; gap: var(--s6); }
+.flabel b { font-size: 0.75rem; font-weight: 500; color: var(--c-on-surface-variant); }
+.flabel .req { color: var(--c-danger-ink); font-weight: 700; }
+.flabel .opt { font-size: 0.6875rem; font-weight: 600; color: var(--c-on-surface-variant); background: var(--c-surface); border-radius: var(--r-pill); padding: 1px var(--s8); }
+.inp { min-height: 48px; display: flex; align-items: center; gap: var(--s8); padding: var(--s12); border: 1px solid var(--c-outline); border-radius: var(--r-field); background: var(--c-card); }
+.inp--err { border-color: var(--c-danger-solid); }
+.inp--multiline { align-items: flex-start; }
+.inp .val { flex: 1; min-width: 0; font-size: 0.875rem; font-weight: 500; color: var(--c-on-surface); }
+.inp .val--ltr { direction: ltr; text-align: end; }
+.inp .val--multiline { line-height: 1.5; }
+.inp .ph { color: var(--c-on-surface-variant); font-weight: 400; font-size: 0.8125rem; }
+.caption { font-size: 0.6875rem; line-height: 1.4; }
+.caption--err { color: var(--c-danger-ink); font-weight: 500; }
+
+/* ---- footer (FormFooter, decorated:false) ---- */
+.sfoot { padding: 0 var(--s20) var(--s16); }
+.btn { width: 100%; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: var(--s6); border-radius: var(--r-button); font-family: var(--font); font-size: 0.9375rem; font-weight: 700; border: 1px solid transparent; }
+.btn--primary { background: var(--c-primary); color: var(--c-on-primary); }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <section data-state="populated">
+        <div class="host" aria-hidden="true">
+          <header class="appbar">
+            <span class="appbar__title">الإعدادات</span>
+            <span class="appbar__chip"><i class="i">&#xe088;</i>آخر نسخة النهارده</span>
+          </header>
+          <div class="scroll">
+            <div class="card">
+              <div class="htile">
+                <div class="htile__ic"><i class="i">&#xe3e4;</i></div>
+                <div class="htile__main">
+                  <div class="htile__t"><bdi>محل الجنزوري للزيوت</bdi></div>
+                  <div class="htile__s"><bdi dir="ltr">012 2345 6789</bdi></div>
+                  <div class="htile__s"><bdi>ش الجمهورية، بجوار موقف الزيتون</bdi></div>
+                </div>
+                <span class="htile__badge">على الفاتورة</span>
+                <i class="i htile__chev">&#xe06e;</i>
+              </div>
+            </div>
+            <div class="card">
+              <div class="hrow"><span class="hrow__l">اللغة</span><span class="seg"><span class="on">عربي</span><span>English</span></span></div>
+              <div class="hrow"><span class="hrow__l">العملة</span><span class="lockbadge"><i class="i">&#xe0f9;</i>جنيه مصري · ج.م</span></div>
+              <div class="hrow"><span class="hrow__l">حد النقص الافتراضي</span><span class="step"><i class="i">&#xe11c;</i><b>3</b><i class="i">&#xe13d;</i></span></div>
+            </div>
+            <div class="card">
+              <div class="hrow"><span class="hrow__l">النسخ الاحتياطي · Google Drive</span><span class="hrow__v">محفوظة</span></div>
+              <div class="hrow"><span class="hrow__l" style="color:var(--c-primary-ink);font-weight:600">نسخ دلوقتي</span><span class="hrow__l" style="flex:none;color:var(--c-primary-ink);font-weight:600">استرجاع نسخة</span></div>
+            </div>
+            <div class="card">
+              <div class="cardhd">تصدير Excel</div>
+              <div class="exphd">النهارده</div>
+              <div class="expgrid">
+                <span class="expbtn"><i class="i">&#xe326;</i>المخزون</span>
+                <span class="expbtn"><i class="i">&#xe326;</i>النواقص</span>
+                <span class="expbtn"><i class="i">&#xe326;</i>العملاء</span>
+              </div>
+              <div class="exphd">الشهر ده</div>
+              <div class="expgrid">
+                <span class="expbtn"><i class="i">&#xe326;</i>المبيعات</span>
+                <span class="expbtn"><i class="i">&#xe326;</i>الأرباح</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scrim"></div>
+        <aside class="sheet" role="dialog" aria-modal="true" aria-labelledby="sa-p-title">
+          <div class="handle"></div>
+          <div class="shead">
+            <span class="stitle" id="sa-p-title">بيانات المحل</span>
+            <span class="ssub">الاسم والتليفون والعنوان بيظهروا في الفاتورة</span>
+          </div>
+          <div class="sbody">
+            <div class="field">
+              <div class="flabel"><b>اسم المحل</b><span class="req">*</span></div>
+              <div class="inp">
+                <span class="val"><bdi>محل الجنزوري للزيوت</bdi></span>
+              </div>
+            </div>
+            <div class="field">
+              <div class="flabel"><b>التليفون</b><span class="opt">اختياري</span></div>
+              <div class="inp">
+                <span class="val val--ltr"><bdi dir="ltr">012 2345 6789</bdi></span>
+              </div>
+            </div>
+            <div class="field">
+              <div class="flabel"><b>العنوان</b><span class="opt">اختياري</span></div>
+              <div class="inp inp--multiline">
+                <span class="val val--multiline"><bdi>ش الجمهورية، بجوار موقف الزيتون، الزيتون، القاهرة</bdi></span>
+              </div>
+            </div>
+          </div>
+          <div class="sfoot">
+            <button class="btn btn--primary">حفظ</button>
+          </div>
+        </aside>
+      </section>
+      <section data-state="validation">
+        <div class="host" aria-hidden="true">
+          <header class="appbar">
+            <span class="appbar__title">الإعدادات</span>
+            <span class="appbar__chip"><i class="i">&#xe088;</i>آخر نسخة النهارده</span>
+          </header>
+          <div class="scroll">
+            <div class="card">
+              <div class="htile">
+                <div class="htile__ic"><i class="i">&#xe3e4;</i></div>
+                <div class="htile__main">
+                  <div class="htile__t"><bdi>محل الجنزوري للزيوت</bdi></div>
+                  <div class="htile__s"><bdi dir="ltr">012 2345 6789</bdi></div>
+                  <div class="htile__s"><bdi>ش الجمهورية، بجوار موقف الزيتون</bdi></div>
+                </div>
+                <span class="htile__badge">على الفاتورة</span>
+                <i class="i htile__chev">&#xe06e;</i>
+              </div>
+            </div>
+            <div class="card">
+              <div class="hrow"><span class="hrow__l">اللغة</span><span class="seg"><span class="on">عربي</span><span>English</span></span></div>
+              <div class="hrow"><span class="hrow__l">العملة</span><span class="lockbadge"><i class="i">&#xe0f9;</i>جنيه مصري · ج.م</span></div>
+              <div class="hrow"><span class="hrow__l">حد النقص الافتراضي</span><span class="step"><i class="i">&#xe11c;</i><b>3</b><i class="i">&#xe13d;</i></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scrim"></div>
+        <aside class="sheet" role="dialog" aria-modal="true" aria-labelledby="sa-v-title">
+          <div class="handle"></div>
+          <div class="shead">
+            <span class="stitle" id="sa-v-title">بيانات المحل</span>
+            <span class="ssub">الاسم والتليفون والعنوان بيظهروا في الفاتورة</span>
+          </div>
+          <div class="sbody">
+            <div class="field">
+              <div class="flabel"><b>اسم المحل</b><span class="req">*</span></div>
+              <div class="inp inp--err">
+                <span class="val">&nbsp;</span>
+              </div>
+              <span class="caption caption--err">مطلوب</span>
+            </div>
+            <div class="field">
+              <div class="flabel"><b>التليفون</b><span class="opt">اختياري</span></div>
+              <div class="inp">
+                <span class="val val--ltr"><span class="ph"><bdi dir="ltr">010 1234 5678</bdi></span></span>
+              </div>
+            </div>
+            <div class="field">
+              <div class="flabel"><b>العنوان</b><span class="opt">اختياري</span></div>
+              <div class="inp inp--multiline">
+                <span class="val val--multiline"><bdi>ش الجمهورية، بجوار موقف الزيتون، الزيتون، القاهرة</bdi></span>
+              </div>
+            </div>
+          </div>
+          <div class="sfoot">
+            <button class="btn btn--primary">حفظ</button>
+          </div>
+        </aside>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>

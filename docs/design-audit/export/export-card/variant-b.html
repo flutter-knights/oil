@@ -1,0 +1,380 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>export/export-card — variant B</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ---- export/export-card — variant B (نفس الشكل، مظبوط) ---- */
+.appbar { flex: none; background: var(--c-card); border-bottom: 1px solid var(--c-outline-variant); padding: var(--s14) var(--s16); }
+.appbar h1 { margin: 0; font-size: 1.1875rem; font-weight: 700; color: var(--c-on-surface); text-align: start; }
+
+.scroll { padding: var(--s16); background: var(--c-surface); }
+.card { background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); overflow: hidden; }
+.card + .card { margin-top: var(--s12); }
+.card-pad { padding: var(--s16); }
+
+/* context rows (shop + prefs) — reused from the decided settings-b frame */
+.row { display: flex; align-items: center; gap: var(--s12); padding: var(--s12) var(--s16); min-height: 48px; }
+.row + .row { border-top: 1px solid var(--c-outline-variant); }
+.row-main { flex: 1; min-width: 0; }
+.row-title { font-size: 0.875rem; font-weight: 600; color: var(--c-on-surface); line-height: 1.4; }
+.row-meta { font-size: 0.75rem; font-weight: 400; color: var(--c-on-surface-variant); line-height: 1.5; margin-top: var(--s2); }
+.row-meta bdi { unicode-bidi: isolate; }
+.row-meta bdi.nowrap { white-space: nowrap; }
+.row.read-only .row-value { font-size: 0.75rem; font-weight: 500; color: var(--c-on-surface-variant); margin-top: var(--s2); }
+.row-chevron { flex: none; width: 24px; height: 24px; display: grid; place-items: center; color: var(--c-on-surface-variant); }
+.row-chevron .i { font-size: 20px; }
+.badge-info { display: inline-flex; align-items: center; border-radius: var(--r-pill); font-size: 0.6875rem; font-weight: 600; padding: var(--s4) var(--s8); white-space: nowrap; background: var(--c-primary-container); color: var(--c-primary-ink); }
+.seg { display: inline-flex; background: var(--c-surface); border: 1px solid var(--c-outline); border-radius: var(--r-segment); padding: var(--s2); gap: var(--s2); }
+.seg button { font-family: var(--font); border: 0; background: transparent; border-radius: 6px; padding: var(--s6) var(--s12); min-height: 44px; font-size: 0.8125rem; font-weight: 600; color: var(--c-on-surface); cursor: pointer; }
+.seg button.on { background: var(--c-primary); color: var(--c-on-primary); }
+.row.ctl { flex-wrap: wrap; row-gap: var(--s8); }
+.row.ctl .row-main { flex: 1 1 120px; }
+.stepper { display: inline-flex; align-items: center; gap: var(--s10); }
+.stepper .btn { width: 48px; height: 48px; margin: -8px; display: grid; place-items: center; background: transparent; border: 0; cursor: pointer; }
+.stepper .btn span { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; background: var(--c-primary-container); color: var(--c-primary-ink); }
+.stepper .btn .i { font-size: 18px; }
+.stepper .val { min-width: 24px; text-align: center; font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); }
+
+/* backup card (context) — rhythm export now matches: 48px buttons, s12 gap */
+.bk-head { display: flex; align-items: flex-start; gap: var(--s10); }
+.bk-icon { flex: none; width: 24px; height: 24px; display: grid; place-items: center; color: var(--c-primary-ink); }
+.bk-icon .i { font-size: 22px; }
+.bk-title { flex: 1; min-width: 0; font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); line-height: 1.4; }
+.bk-title bdi { unicode-bidi: isolate; }
+.bk-status { margin-top: var(--s12); display: flex; flex-direction: column; align-items: flex-start; gap: var(--s6); }
+.bk-badge { display: inline-flex; align-items: center; gap: var(--s4); border-radius: var(--r-pill); font-size: 0.6875rem; font-weight: 600; padding: var(--s4) var(--s8); background: var(--c-primary-container); color: var(--c-primary-ink); }
+.bk-badge .i { font-size: 12px; }
+.bk-last { font-size: 0.875rem; font-weight: 600; color: var(--c-on-surface); line-height: 1.4; }
+.bk-last bdi { unicode-bidi: isolate; }
+.bk-note { margin-top: var(--s10); font-size: 0.75rem; font-weight: 400; color: var(--c-on-surface-variant); line-height: 1.5; }
+.bk-actions { margin-top: var(--s14); display: flex; gap: var(--s12); }
+.btn-el { flex: 1; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: var(--s8); border-radius: var(--r-button); font-family: var(--font); font-size: 0.8125rem; font-weight: 600; cursor: pointer; border: 1px solid transparent; padding: 0 var(--s12); }
+.btn-el .i { font-size: 18px; flex: none; }
+.btn-tonal { background: var(--c-primary-container); color: var(--c-primary-ink); }
+.btn-ghost { background: var(--c-card); color: var(--c-on-surface); border-color: var(--c-outline); }
+
+/* ---- the export card (the focus) ---- */
+.sec-head { font-size: 0.8125rem; font-weight: 700; color: var(--c-on-surface); padding-bottom: var(--s10); border-bottom: 1px solid var(--c-outline-variant); }
+/* caption — mirrors backup's note line so the two injected cards rhyme (P1) */
+.ex-caption { margin-top: var(--s10); font-size: 0.75rem; font-weight: 400; color: var(--c-on-surface-variant); line-height: 1.5; }
+.ex-caption bdi { unicode-bidi: isolate; }
+.ex-group { margin-top: var(--s14); }
+/* scope group label (P1): النهارده / الشهر ده — reused ARB dayToday / homeThisMonth */
+.ex-label { font-size: 0.75rem; font-weight: 600; color: var(--c-on-surface-variant); margin-bottom: var(--s8); }
+/* grid mirrors the Flutter LayoutBuilder: column count tracks text scale (minmax in rem),
+   tracks preserved (auto-fill) so an orphan keeps column width & left-packs — never flex-stretch.
+   gap + runSpacing both s12, unified with the backup card above (P2-2, P2-3). */
+.ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: var(--s12); }
+.btn-ex { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: var(--s6); border-radius: var(--r-button); font-family: var(--font); font-size: 0.8125rem; font-weight: 600; cursor: pointer; border: 0; padding: 0 var(--s10); background: var(--c-success-container); color: var(--c-on-surface); white-space: nowrap; }
+.btn-ex .i { font-size: 18px; flex: none; color: var(--c-success-ink); }
+/* exporting gate: all five disabled (one BlocListener); pressed one carries the spinner */
+.btn-ex.off { background: var(--c-surface); color: var(--c-on-surface-variant); opacity: .6; cursor: default; }
+.btn-ex.off .i { color: var(--c-on-surface-variant); }
+.btn-ex.busy { background: var(--c-surface); color: var(--c-on-surface-variant); opacity: 1; cursor: default; }
+.spin { width: 18px; height: 18px; flex: none; border-radius: var(--r-pill); border: 2px solid var(--c-primary-container); border-top-color: var(--c-primary); }
+body.render .spin { border-top-color: var(--c-primary); transform: rotate(120deg); }
+
+/* bottom nav */
+.nav { flex: none; display: flex; background: var(--c-card); border-top: 1px solid var(--c-outline-variant); padding: var(--s6) var(--s4) var(--s2); }
+.nav a { flex: 1; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s2); text-decoration: none; color: var(--c-on-surface-variant); }
+.nav a .i { font-size: 22px; }
+.nav a span { font-size: 0.6875rem; font-weight: 500; }
+.nav a.on { color: var(--c-primary-ink); }
+.nav a.on span { font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <section data-state="ready">
+        <div class="appbar"><h1>الإعدادات</h1></div>
+        <div class="scroll">
+
+          <!-- shop identity (context) -->
+          <div class="card">
+            <div class="row">
+              <div class="row-main">
+                <div class="row-title">بيانات المحل</div>
+                <div class="row-meta"><bdi>محل الجنزوري للزيوت</bdi> · <bdi dir="ltr" class="nowrap">010 1234 5678</bdi></div>
+                <div class="row-meta"><bdi>15 شارع ترعة الزمر، فيصل — الجيزة</bdi></div>
+              </div>
+              <span class="badge-info">على الفاتورة</span>
+              <span class="row-chevron"><i class="i">&#xe06e;</i></span>
+            </div>
+          </div>
+
+          <!-- preferences (context) -->
+          <div class="card">
+            <div class="row ctl">
+              <div class="row-main"><div class="row-title">اللغة</div></div>
+              <div class="seg"><button class="on">العربية</button><button>English</button></div>
+            </div>
+            <div class="row read-only">
+              <div class="row-main">
+                <div class="row-title">العملة</div>
+                <div class="row-value">جنيه مصري · ج.م</div>
+              </div>
+            </div>
+            <div class="row ctl">
+              <div class="row-main">
+                <div class="row-title">حد النقص الافتراضي</div>
+                <div class="row-meta">للمنتجات الجديدة · بالجراكن</div>
+              </div>
+              <div class="stepper">
+                <button class="btn"><span><i class="i">&#xe11c;</i></span></button>
+                <span class="val">3</span>
+                <button class="btn"><span><i class="i">&#xe13d;</i></span></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- backup card (context) — first router-injected extra card -->
+          <div class="card card-pad">
+            <div class="bk-head">
+              <span class="bk-icon"><i class="i">&#xe088;</i></span>
+              <span class="bk-title">النسخ الاحتياطي · <bdi dir="ltr">Google&nbsp;Drive</bdi></span>
+            </div>
+            <div class="bk-status">
+              <span class="bk-badge"><i class="i">&#xe0f9;</i>في تغييرات لسه ما اتنسختش</span>
+              <span class="bk-last">آخر نسخة: <bdi>النهارده 2:14 م</bdi></span>
+            </div>
+            <div class="bk-note">بيحتفظ بآخر 3 نسخ · بيكمل لوحده أول ما النت يرجع</div>
+            <div class="bk-actions">
+              <button class="btn-el btn-tonal"><i class="i">&#xe088;</i>نسخ دلوقتي</button>
+              <button class="btn-el btn-ghost"><i class="i">&#xe148;</i>استرجاع نسخة</button>
+            </div>
+          </div>
+
+          <!-- export card — THE FOCUS, second router-injected extra card -->
+          <div class="card card-pad">
+            <div class="sec-head">تصدير <bdi dir="ltr">Excel</bdi></div>
+            <div class="ex-caption">كل زر بيعمل ملف <bdi dir="ltr">Excel</bdi> ويفتح المشاركة</div>
+            <div class="ex-group">
+              <div class="ex-label">النهارده</div>
+              <div class="ex-grid">
+                <button class="btn-ex"><i class="i">&#xe326;</i>المخزون</button>
+                <button class="btn-ex"><i class="i">&#xe326;</i>النواقص</button>
+                <button class="btn-ex"><i class="i">&#xe326;</i>العملاء</button>
+              </div>
+            </div>
+            <div class="ex-group">
+              <div class="ex-label">الشهر ده</div>
+              <div class="ex-grid">
+                <button class="btn-ex"><i class="i">&#xe326;</i>المبيعات</button>
+                <button class="btn-ex"><i class="i">&#xe326;</i>الأرباح</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <nav class="nav">
+          <a><i class="i">&#xe0f5;</i><span>الرئيسية</span></a>
+          <a><i class="i">&#xe3d3;</i><span>المبيعات</span></a>
+          <a><i class="i">&#xe129;</i><span>المنتجات</span></a>
+          <a><i class="i">&#xe204;</i><span>المديونيات</span></a>
+          <a class="on"><i class="i">&#xe29a;</i><span>الإعدادات</span></a>
+        </nav>
+      </section>
+
+      <section data-state="exporting">
+        <div class="appbar"><h1>الإعدادات</h1></div>
+        <div class="scroll">
+
+          <!-- shop identity (context) -->
+          <div class="card">
+            <div class="row">
+              <div class="row-main">
+                <div class="row-title">بيانات المحل</div>
+                <div class="row-meta"><bdi>محل الجنزوري للزيوت</bdi> · <bdi dir="ltr" class="nowrap">010 1234 5678</bdi></div>
+                <div class="row-meta"><bdi>15 شارع ترعة الزمر، فيصل — الجيزة</bdi></div>
+              </div>
+              <span class="badge-info">على الفاتورة</span>
+              <span class="row-chevron"><i class="i">&#xe06e;</i></span>
+            </div>
+          </div>
+
+          <!-- preferences (context) -->
+          <div class="card">
+            <div class="row ctl">
+              <div class="row-main"><div class="row-title">اللغة</div></div>
+              <div class="seg"><button class="on">العربية</button><button>English</button></div>
+            </div>
+            <div class="row read-only">
+              <div class="row-main">
+                <div class="row-title">العملة</div>
+                <div class="row-value">جنيه مصري · ج.م</div>
+              </div>
+            </div>
+            <div class="row ctl">
+              <div class="row-main">
+                <div class="row-title">حد النقص الافتراضي</div>
+                <div class="row-meta">للمنتجات الجديدة · بالجراكن</div>
+              </div>
+              <div class="stepper">
+                <button class="btn"><span><i class="i">&#xe11c;</i></span></button>
+                <span class="val">3</span>
+                <button class="btn"><span><i class="i">&#xe13d;</i></span></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- backup card (context) -->
+          <div class="card card-pad">
+            <div class="bk-head">
+              <span class="bk-icon"><i class="i">&#xe088;</i></span>
+              <span class="bk-title">النسخ الاحتياطي · <bdi dir="ltr">Google&nbsp;Drive</bdi></span>
+            </div>
+            <div class="bk-status">
+              <span class="bk-badge"><i class="i">&#xe0f9;</i>في تغييرات لسه ما اتنسختش</span>
+              <span class="bk-last">آخر نسخة: <bdi>النهارده 2:14 م</bdi></span>
+            </div>
+            <div class="bk-note">بيحتفظ بآخر 3 نسخ · بيكمل لوحده أول ما النت يرجع</div>
+            <div class="bk-actions">
+              <button class="btn-el btn-tonal"><i class="i">&#xe088;</i>نسخ دلوقتي</button>
+              <button class="btn-el btn-ghost"><i class="i">&#xe148;</i>استرجاع نسخة</button>
+            </div>
+          </div>
+
+          <!-- export card — exporting: one gate disables all five; «المبيعات» pressed shows the spinner -->
+          <div class="card card-pad">
+            <div class="sec-head">تصدير <bdi dir="ltr">Excel</bdi></div>
+            <div class="ex-caption">كل زر بيعمل ملف <bdi dir="ltr">Excel</bdi> ويفتح المشاركة</div>
+            <div class="ex-group">
+              <div class="ex-label">النهارده</div>
+              <div class="ex-grid">
+                <button class="btn-ex off"><i class="i">&#xe326;</i>المخزون</button>
+                <button class="btn-ex off"><i class="i">&#xe326;</i>النواقص</button>
+                <button class="btn-ex off"><i class="i">&#xe326;</i>العملاء</button>
+              </div>
+            </div>
+            <div class="ex-group">
+              <div class="ex-label">الشهر ده</div>
+              <div class="ex-grid">
+                <button class="btn-ex busy"><span class="spin"></span>المبيعات</button>
+                <button class="btn-ex off"><i class="i">&#xe326;</i>الأرباح</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <nav class="nav">
+          <a><i class="i">&#xe0f5;</i><span>الرئيسية</span></a>
+          <a><i class="i">&#xe3d3;</i><span>المبيعات</span></a>
+          <a><i class="i">&#xe129;</i><span>المنتجات</span></a>
+          <a><i class="i">&#xe204;</i><span>المديونيات</span></a>
+          <a class="on"><i class="i">&#xe29a;</i><span>الإعدادات</span></a>
+        </nav>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+    const active = document.querySelector(`[data-state="${state}"] .scroll`);
+    if (active) requestAnimationFrame(() => { active.scrollTop = active.scrollHeight; });
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>

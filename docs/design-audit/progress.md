@@ -10,3 +10,11 @@
 - debts/statement: winner a, effort M
 - debts/debts: winner a, effort M
 - debts/collection-sheet: winner b, effort S
+- home/home: winner a, effort M
+- settings/shop-sheet: winner b, effort S
+- settings/settings: winner b, effort S
+- backup/backup-copies-sheet: winner a, effort S
+- backup/backup-card: winner b, effort S
+- backup/found-copies-sheet: winner a, effort M
+- backup/restore-confirm-sheet: winner a, effort S
+- export/export-card: winner a, effort S

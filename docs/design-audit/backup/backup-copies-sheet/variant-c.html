@@ -1,0 +1,319 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>backup/backup-copies-sheet — variant C</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ---------- backup/backup-copies-sheet — variant C ---------- */
+[data-state] { position: relative; }
+
+/* dimmed settings host behind the sheet */
+.host { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--c-surface); }
+.host-bar { flex: none; display: flex; align-items: center; gap: var(--s12); padding: var(--s12) var(--s16);
+  background: var(--c-card); border-bottom: 1px solid var(--c-outline-variant); }
+.host-bar .i { font-size: 22px; color: var(--c-on-surface-variant); }
+.host-bar h1 { margin: 0; font-size: 1.1875rem; font-weight: 700; color: var(--c-on-surface); }
+.host-body { flex: 1; min-height: 0; overflow: hidden; padding: var(--s16); display: flex; flex-direction: column; gap: var(--s12); }
+.host-hdr { font-size: 0.8125rem; font-weight: 600; color: var(--c-on-surface-variant); padding: 0 var(--s4); margin-top: var(--s4); }
+.host-hero { background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); padding: var(--s16); display: flex; gap: var(--s12); align-items: flex-start; }
+.host-hero .badge { width: 44px; height: 44px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; background: var(--c-primary-container); }
+.host-hero .badge .i { font-size: 20px; color: var(--c-primary-ink); }
+.host-hero .t1 { font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); }
+.host-hero .t2 { font-size: 0.8125rem; color: var(--c-on-surface-variant); margin-top: var(--s2); }
+.host-card { background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); }
+.host-row { display: flex; align-items: center; gap: var(--s12); padding: var(--s14) var(--s16); }
+.host-row + .host-row { border-top: 1px solid var(--c-outline-variant); }
+.host-row .i { font-size: 20px; color: var(--c-on-surface-variant); flex: none; }
+.host-row .lbl { flex: 1; font-size: 0.875rem; font-weight: 500; color: var(--c-on-surface); }
+.host-row .val { font-size: 0.8125rem; color: var(--c-on-surface-variant); }
+.host-nav { flex: none; display: flex; background: var(--c-card); border-top: 1px solid var(--c-outline-variant); padding: var(--s6) 0 var(--s4); }
+.host-nav div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.6875rem; color: var(--c-on-surface-variant); }
+.host-nav div .i { font-size: 22px; }
+.host-nav div.on { color: var(--c-primary-ink); }
+
+/* scrim */
+.scrim { position: absolute; inset: 0; background: var(--c-on-surface); opacity: .48; }
+
+/* the modal sheet */
+.sheet { position: absolute; inset-inline: 0; bottom: 0; background: var(--c-card);
+  border-radius: var(--r-card) var(--r-card) 0 0; display: flex; flex-direction: column; max-height: 82%; }
+.sheet-handle { width: 40px; height: 4px; border-radius: var(--r-pill); background: var(--c-outline-variant);
+  margin: var(--s12) auto 0; flex: none; }
+.sheet-head { display: flex; align-items: center; gap: var(--s12); padding: var(--s14) var(--s20) 0; }
+.sheet-head .icon { width: 44px; height: 44px; border-radius: 50%; flex: none; display: flex; align-items: center;
+  justify-content: center; background: var(--c-primary-container); }
+.sheet-head .icon .i { font-size: 18px; color: var(--c-primary-ink); }
+.sheet-head .htext { flex: 1; min-width: 0; }
+.sheet-head h2 { margin: 0; font-size: 1.125rem; font-weight: 700; color: var(--c-on-surface); }
+.sheet-head .sub { font-size: 0.8125rem; color: var(--c-on-surface-variant); margin-top: var(--s2); }
+.sheet-head .close { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center;
+  color: var(--c-on-surface-variant); }
+.sheet-head .close .i { font-size: 20px; }
+.sheet-body { padding: var(--s16) var(--s20) var(--s20); overflow-y: auto; }
+
+/* copies list */
+.copies { border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); overflow: hidden; }
+.copy { display: flex; align-items: center; gap: var(--s10); padding: var(--s10) var(--s14); min-height: 64px; }
+.copy + .copy { border-top: 1px solid var(--c-outline-variant); }
+.copy .main { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s8); flex-wrap: nowrap; }
+.copy .when { flex: 1; min-width: 0; font-size: 0.875rem; font-weight: 600; color: var(--c-on-surface); }
+.copy .size { flex: none; font-size: 0.75rem; font-weight: 500; color: var(--c-on-surface-variant);
+  background: transparent; border: 1px solid var(--c-outline-variant); border-radius: var(--r-pill);
+  padding: 2px var(--s8); white-space: nowrap; }
+.restore { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--s6);
+  min-height: 48px; padding: 0 var(--s14); border-radius: var(--r-button);
+  background: var(--c-primary-container); color: var(--c-primary-ink);
+  font-family: var(--font); font-size: 0.875rem; font-weight: 600; border: 0; cursor: pointer; }
+.restore .i { font-size: 17px; }
+
+/* empty */
+.empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s12);
+  padding: var(--s20) var(--s16) var(--s16); }
+.empty .circle { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--c-primary-container); }
+.empty .circle .i { font-size: 28px; color: var(--c-primary-ink); }
+.empty h3 { margin: 0; font-size: 1rem; font-weight: 700; color: var(--c-on-surface); }
+.empty p { margin: 0; font-size: 0.8125rem; line-height: 1.6; color: var(--c-on-surface-variant); max-width: 280px; }
+.host-hero-btns { display: flex; gap: var(--s8); margin-top: var(--s12); }
+.host-hero-btns span { display: inline-flex; align-items: center; gap: var(--s6); font-size: 0.8125rem; font-weight: 600;
+  border-radius: var(--r-button); padding: var(--s8) var(--s12); }
+.host-hero-btns .primary { background: var(--c-primary-container); color: var(--c-primary-ink); }
+.host-hero-btns .ghost { color: var(--c-primary-ink); border: 1px solid var(--c-outline-variant); }
+.host-hero-btns .i { font-size: 15px; }
+bdi { unicode-bidi: isolate; }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <section data-state="populated">
+        <div class="host" aria-hidden="true">
+          <div class="host-bar"><i class="i">&#xe29a;</i><h1>الإعدادات</h1></div>
+          <div class="host-body">
+            <div class="host-hdr">بياناتك</div>
+            <div class="host-hero">
+              <div class="badge"><i class="i">&#xe088;</i></div>
+              <div>
+                <div class="t1">في تغييرات لسه ما اتنسختش</div>
+                <div class="t2">آخر نسخة: <bdi>النهارده 3:40 م</bdi></div>
+                <div class="host-hero-btns">
+                  <span class="primary"><i class="i">&#xe088;</i>نسخ دلوقتي</span>
+                  <span class="ghost"><i class="i">&#xe148;</i>استرجاع نسخة</span>
+                </div>
+              </div>
+            </div>
+            <div class="host-card">
+              <div class="host-row"><i class="i">&#xe326;</i><span class="lbl">تصدير Excel</span><i class="i">&#xe06e;</i></div>
+            </div>
+            <div class="host-hdr">محلك</div>
+            <div class="host-card">
+              <div class="host-row"><i class="i">&#xe3e4;</i><span class="lbl">محل الجنزوري للزيوت</span><i class="i">&#xe06e;</i></div>
+            </div>
+          </div>
+          <div class="host-nav">
+            <div><i class="i">&#xe0f5;</i>الرئيسية</div>
+            <div><i class="i">&#xe3d3;</i>المبيعات</div>
+            <div><i class="i">&#xe129;</i>المنتجات</div>
+            <div><i class="i">&#xe204;</i>الديون</div>
+            <div class="on"><i class="i">&#xe29a;</i>الإعدادات</div>
+          </div>
+        </div>
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-label="اختار نسخة">
+          <div class="sheet-handle"></div>
+          <div class="sheet-head">
+            <div class="icon"><i class="i">&#xe148;</i></div>
+            <div class="htext">
+              <h2>اختار نسخة</h2>
+              <div class="sub">بيحتفظ بآخر 3 نسخ</div>
+            </div>
+          </div>
+          <div class="sheet-body">
+            <div class="copies">
+              <div class="copy" role="button" tabindex="0" aria-label="استرجاع نسخة النهارده 3:40 م">
+                <div class="main">
+                  <span class="when"><bdi>النهارده 3:40 م</bdi></span>
+                  <span class="size"><bdi>2.4 ميجا</bdi></span>
+                </div>
+                <button class="restore"><i class="i">&#xe148;</i>استرجاع</button>
+              </div>
+              <div class="copy" role="button" tabindex="0" aria-label="استرجاع نسخة النهارده 11:05 ص">
+                <div class="main">
+                  <span class="when"><bdi>النهارده 11:05 ص</bdi></span>
+                  <span class="size"><bdi>2.4 ميجا</bdi></span>
+                </div>
+                <button class="restore"><i class="i">&#xe148;</i>استرجاع</button>
+              </div>
+              <div class="copy" role="button" tabindex="0" aria-label="استرجاع نسخة امبارح 9:12 م">
+                <div class="main">
+                  <span class="when"><bdi>امبارح 9:12 م</bdi></span>
+                  <span class="size"><bdi>2.3 ميجا</bdi></span>
+                </div>
+                <button class="restore"><i class="i">&#xe148;</i>استرجاع</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section data-state="empty">
+        <div class="host" aria-hidden="true">
+          <div class="host-bar"><i class="i">&#xe29a;</i><h1>الإعدادات</h1></div>
+          <div class="host-body">
+            <div class="host-hdr">بياناتك</div>
+            <div class="host-hero">
+              <div class="badge"><i class="i">&#xe088;</i></div>
+              <div>
+                <div class="t1">لسه ما اتعملتش نسخة</div>
+                <div class="t2">دوس «نسخ دلوقتي» عشان تعمل أول نسخة</div>
+                <div class="host-hero-btns">
+                  <span class="primary"><i class="i">&#xe088;</i>نسخ دلوقتي</span>
+                  <span class="ghost"><i class="i">&#xe148;</i>استرجاع نسخة</span>
+                </div>
+              </div>
+            </div>
+            <div class="host-card">
+              <div class="host-row"><i class="i">&#xe326;</i><span class="lbl">تصدير Excel</span><i class="i">&#xe06e;</i></div>
+            </div>
+            <div class="host-hdr">محلك</div>
+            <div class="host-card">
+              <div class="host-row"><i class="i">&#xe3e4;</i><span class="lbl">محل الجنزوري للزيوت</span><i class="i">&#xe06e;</i></div>
+            </div>
+          </div>
+          <div class="host-nav">
+            <div><i class="i">&#xe0f5;</i>الرئيسية</div>
+            <div><i class="i">&#xe3d3;</i>المبيعات</div>
+            <div><i class="i">&#xe129;</i>المنتجات</div>
+            <div><i class="i">&#xe204;</i>الديون</div>
+            <div class="on"><i class="i">&#xe29a;</i>الإعدادات</div>
+          </div>
+        </div>
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-label="اختار نسخة">
+          <div class="sheet-handle"></div>
+          <div class="sheet-head">
+            <div class="icon"><i class="i">&#xe148;</i></div>
+            <div class="htext">
+              <h2>اختار نسخة</h2>
+              <div class="sub">بيحتفظ بآخر 3 نسخ</div>
+            </div>
+            <div class="close" role="button" aria-label="إغلاق"><i class="i">&#xe1b2;</i></div>
+          </div>
+          <div class="sheet-body">
+            <div class="empty">
+              <div class="circle"><i class="i">&#xe0f9;</i></div>
+              <h3>مفيش نسخ على حساب جوجل ده</h3>
+              <p>لسه ما اتعملتش ولا نسخة. دوس «نسخ دلوقتي» عشان تعمل أول نسخة.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>

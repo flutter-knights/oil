@@ -1,0 +1,361 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>home/home — variant C</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ---- home/home — variant C «محتاج منك» (prioritised attention feed) ---- */
+/* blue status bar — the hero runs to the top in every state */
+.status-bar { background: var(--c-primary); color: var(--c-on-primary); }
+
+/* HomeHeader — blue hero, shop name + date + demoted customers subline + white backup pill */
+.hero { flex: none; background: var(--c-primary); color: var(--c-on-primary); padding: var(--s16) var(--s16) var(--s20); }
+.hero .top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s12); }
+.hero .name { font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
+.hero .date { margin-top: var(--s2); font-size: 0.75rem; font-weight: 400; color: var(--c-on-primary); }
+.hero .sub { margin-top: var(--s10); display: inline-flex; align-items: center; gap: var(--s6); font-size: 0.8125rem; font-weight: 500; color: var(--c-on-primary); }
+.hero .sub .i { font-size: 16px; }
+/* white-fill BackupStatusChip — blue700 ink on white (AA), fixes the on-blue merge */
+.bkpill { flex: none; display: inline-flex; align-items: center; gap: var(--s6); min-height: 28px; padding: var(--s4) var(--s12); background: var(--c-card); border-radius: var(--r-pill); color: var(--c-primary-ink); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+.bkpill .i { font-size: 15px; }
+
+/* SectionHeader «محتاج منك» + count badge */
+.feedhead { display: flex; align-items: center; gap: var(--s8); padding: var(--s14) var(--s4) var(--s8); }
+.feedhead h2 { margin: 0; font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); }
+.cbadge { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 20px; padding: 0 var(--s6); border-radius: var(--r-pill); background: var(--c-danger-container); color: var(--c-danger-ink); font-size: 0.6875rem; font-weight: 700; }
+
+/* AttentionFeed — white SectionCard + DividedList of uniform _AttentionRows */
+.feed { background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); overflow: hidden; }
+.frow { position: relative; display: flex; align-items: stretch; gap: var(--s10); min-height: 64px; padding-block: var(--s12); padding-inline: var(--s10) var(--s14); border-top: 1px solid var(--c-outline-variant); text-align: start; width: 100%; background: transparent; border-left: 0; border-right: 0; border-bottom: 0; font-family: var(--font); cursor: pointer; }
+.frow:first-child { border-top: 0; }
+/* StatusRail — 4px, danger only on negative rows; transparent elsewhere (uniform edge) */
+.frow .rail { flex: none; width: 4px; border-radius: var(--r-pill); background: transparent; }
+.frow.neg .rail { background: var(--c-danger-solid); }
+/* leading tone icon — tinted square */
+.frow .lead { flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--r-field); }
+.frow .lead .i { font-size: 20px; }
+.lead.danger { background: var(--c-danger-container); color: var(--c-danger-ink); }
+.lead.warning { background: var(--c-warning-container); color: var(--c-warning-ink); }
+.frow .body { flex: 1; min-width: 0; align-self: center; display: flex; flex-direction: column; gap: var(--s4); }
+.frow .title { font-size: 0.9375rem; font-weight: 600; color: var(--c-on-surface); line-height: 1.3; }
+.frow .meta { font-size: 0.8125rem; font-weight: 500; color: var(--c-on-surface-variant); line-height: 1.3; }
+.frow .meta.alert { color: var(--c-danger-ink); font-weight: 600; }
+.frow bdi { font-weight: inherit; }
+
+/* trailing signal — flex:none so it never shrinks the number at 1.3× */
+.frow .trail { flex: none; align-self: center; display: inline-flex; align-items: center; }
+/* state badge — soft (low) / solid (negative) / warning (backup) */
+.pill { display: inline-flex; align-items: center; min-height: 24px; padding: 2px var(--s10); border-radius: var(--r-pill); font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+.pill.soft { background: var(--c-danger-container); color: var(--c-danger-ink); }
+.pill.solid { background: var(--c-danger-solid); color: var(--c-on-primary); }
+.pill.warn { background: var(--c-warning-container); color: var(--c-warning-ink); }
+
+/* money frame — amount bold, «ج.م» ~0.5× semibold */
+.money { display: inline-flex; align-items: baseline; gap: var(--s4); white-space: nowrap; }
+.money .amt { font-weight: 700; color: var(--c-on-surface); line-height: 1.1; }
+.money .cur { font-weight: 600; color: var(--c-on-surface-variant); }
+.money.danger .amt, .money.danger .cur { color: var(--c-danger-ink); }
+.money.md .amt { font-size: 1.375rem; } .money.md .cur { font-size: 0.6875rem; }
+
+/* centred states — CustomEmptyView / CustomErrorView / all-clear */
+.center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: var(--s8); padding: var(--s20); }
+.center .big { font-size: 44px; }
+.center .big.muted { color: var(--c-on-surface-variant); }
+.center .big.err { color: var(--c-danger-solid); }
+.center .big.ok { color: var(--c-success-ink); }
+.center h2 { margin: var(--s4) 0 0; font-size: 1.0625rem; font-weight: 700; color: var(--c-on-surface); }
+.center p { margin: 0; font-size: 0.8125rem; color: var(--c-on-surface-variant); max-width: 260px; line-height: 1.5; }
+.center .cta { display: inline-flex; align-items: center; gap: var(--s6); min-height: 48px; margin-top: var(--s8); padding: 0 var(--s20); border: 0; border-radius: var(--r-button); background: var(--c-primary); color: var(--c-on-primary); font-family: var(--font); font-size: 0.9375rem; font-weight: 700; cursor: pointer; }
+.center .cta .i { font-size: 18px; }
+.center .retry { display: inline-flex; align-items: center; gap: var(--s6); min-height: 48px; padding: 0 var(--s12); border: 0; background: transparent; color: var(--c-primary-ink); font-family: var(--font); font-size: 0.875rem; font-weight: 600; cursor: pointer; margin-top: var(--s4); }
+.center .retry .i { font-size: 18px; }
+
+/* loading — kit spinner */
+.spinner { width: 44px; height: 44px; border-radius: var(--r-pill); border: 3px solid var(--c-outline-variant); border-top-color: var(--c-primary); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* body scroll padding */
+.scroll { padding: 0 var(--s16) var(--s16); }
+
+/* bottom nav */
+.nav { flex: none; display: flex; border-top: 1px solid var(--c-outline-variant); background: var(--c-card); }
+.nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s4); min-height: 56px; color: var(--c-on-surface-variant); font-size: 0.6875rem; font-weight: 500; text-decoration: none; }
+.nav a .i { font-size: 22px; }
+.nav a.on { color: var(--c-primary-ink); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <section data-state="populated">
+        <header class="hero">
+          <div class="top">
+            <div>
+              <div class="name">محل الجنزوري للزيوت</div>
+              <div class="date">الأحد 18 أكتوبر 2026</div>
+            </div>
+            <span class="bkpill"><i class="i">&#xe088;</i>آخر نسخة امبارح</span>
+          </div>
+          <div class="sub"><i class="i">&#xe1a4;</i>6 عملاء اشتروا الشهر ده</div>
+        </header>
+        <div class="scroll">
+          <div class="feedhead">
+            <h2>محتاج منك</h2>
+            <span class="cbadge">5</span>
+          </div>
+          <div class="feed">
+            <button class="frow neg">
+              <span class="rail"></span>
+              <span class="lead danger"><i class="i">&#xe129;</i></span>
+              <div class="body">
+                <div class="title"><bdi>Castrol GTX 20W-50</bdi>&nbsp;—&nbsp;4&nbsp;لتر</div>
+                <div class="meta alert">0 جركن · سالب 2 لتر · راجع العدّ</div>
+              </div>
+              <span class="trail"><span class="pill solid">بالسالب</span></span>
+            </button>
+            <button class="frow">
+              <span class="rail"></span>
+              <span class="lead danger"><i class="i">&#xe204;</i></span>
+              <div class="body">
+                <div class="title">إجمالي الديون</div>
+                <div class="meta">على 5 عملاء</div>
+              </div>
+              <span class="trail"><span class="money danger md"><span class="amt">12,400</span><span class="cur">ج.م</span></span></span>
+            </button>
+            <button class="frow">
+              <span class="rail"></span>
+              <span class="lead danger"><i class="i">&#xe129;</i></span>
+              <div class="body">
+                <div class="title"><bdi>Valvoline 10W-40</bdi>&nbsp;—&nbsp;4&nbsp;لتر</div>
+                <div class="meta alert">جركنين · 1.5 لتر سايب</div>
+              </div>
+              <span class="trail"><span class="pill soft">الحد 3</span></span>
+            </button>
+            <button class="frow">
+              <span class="rail"></span>
+              <span class="lead danger"><i class="i">&#xe129;</i></span>
+              <div class="body">
+                <div class="title"><bdi>Mobil 1 0W-20</bdi>&nbsp;—&nbsp;1&nbsp;لتر</div>
+                <div class="meta alert">عبوتين</div>
+              </div>
+              <span class="trail"><span class="pill soft">الحد 5</span></span>
+            </button>
+            <button class="frow">
+              <span class="rail"></span>
+              <span class="lead warning"><i class="i">&#xe091;</i></span>
+              <div class="body">
+                <div class="title">اعمل نسخة احتياطية</div>
+                <div class="meta">فيه تغييرات من آخر نسخة</div>
+              </div>
+              <span class="trail"><span class="pill warn">متأخرة</span></span>
+            </button>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#" class="on"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+      <section data-state="empty">
+        <header class="hero">
+          <div class="top">
+            <div>
+              <div class="name">محل الجنزوري للزيوت</div>
+              <div class="date">الأحد 18 أكتوبر 2026</div>
+            </div>
+          </div>
+          <div class="sub"><i class="i">&#xe1a4;</i>لسه مفيش عملاء الشهر ده</div>
+        </header>
+        <div class="center">
+          <i class="i big muted">&#xe3e4;</i>
+          <h2>لسه مفيش منتجات</h2>
+          <p>ضيف أول منتج وابدأ تسجّل البيع والمخزون والديون.</p>
+          <button class="cta"><i class="i">&#xe13d;</i>منتج جديد</button>
+        </div>
+        <nav class="nav">
+          <a href="#" class="on"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+      <section data-state="all-clear">
+        <header class="hero">
+          <div class="top">
+            <div>
+              <div class="name">محل الجنزوري للزيوت</div>
+              <div class="date">الأحد 18 أكتوبر 2026</div>
+            </div>
+            <span class="bkpill"><i class="i">&#xe088;</i>آخر نسخة 2:14 م</span>
+          </div>
+          <div class="sub"><i class="i">&#xe1a4;</i>6 عملاء اشتروا الشهر ده</div>
+        </header>
+        <div class="center">
+          <i class="i big ok">&#xe226;</i>
+          <h2>كله تمام</h2>
+          <p>مفيش حاجة محتاجة منك دلوقتي.</p>
+        </div>
+        <nav class="nav">
+          <a href="#" class="on"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+      <section data-state="loading">
+        <header class="hero">
+          <div class="top">
+            <div>
+              <div class="name">محل الجنزوري للزيوت</div>
+              <div class="date">الأحد 18 أكتوبر 2026</div>
+            </div>
+            <span class="bkpill"><i class="i">&#xe088;</i>آخر نسخة امبارح</span>
+          </div>
+        </header>
+        <div class="center"><span class="spinner"></span></div>
+        <nav class="nav">
+          <a href="#" class="on"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+      <section data-state="error">
+        <header class="hero">
+          <div class="top">
+            <div>
+              <div class="name">محل الجنزوري للزيوت</div>
+              <div class="date">الأحد 18 أكتوبر 2026</div>
+            </div>
+            <span class="bkpill"><i class="i">&#xe088;</i>آخر نسخة امبارح</span>
+          </div>
+        </header>
+        <div class="center">
+          <i class="i big err">&#xe077;</i>
+          <p>حصلت مشكلة في بيانات المحل، حاول تاني</p>
+          <button class="retry"><i class="i">&#xe148;</i>حاول تاني</button>
+        </div>
+        <nav class="nav">
+          <a href="#" class="on"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>
