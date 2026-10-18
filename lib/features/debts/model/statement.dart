@@ -21,6 +21,12 @@ class Statement extends Equatable {
   Money get remaining =>
       open.fold(Money.zero, (sum, invoice) => sum + invoice.remaining);
 
+  List<DebtInvoice> get allInvoices => [...open, ...paidOff]
+    ..sort((a, b) {
+      final byDate = a.createdAt.compareTo(b.createdAt);
+      return byDate != 0 ? byDate : a.id.compareTo(b.id);
+    });
+
   DateTime? get lastPaymentAt => payments.firstOrNull?.createdAt;
 
   @override

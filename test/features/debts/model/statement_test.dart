@@ -46,6 +46,17 @@ void main() {
     );
   });
 
+  test('allInvoices merges open and paid-off, oldest first and by id '
+      'within a second', () {
+    final a = sampleDebtInvoice(id: 1, createdAt: DateTime(2026, 10, 1));
+    final b = sampleDebtInvoice(id: 2, createdAt: DateTime(2026, 10, 1));
+    final c = sampleDebtInvoice(id: 3, createdAt: DateTime(2026, 10, 2));
+    expect(
+      sampleStatement(open: [c], paidOff: [b, a]).allInvoices.map((i) => i.id),
+      [1, 2, 3],
+    );
+  });
+
   test('every model compares by value', () {
     expect(sampleStatement(), sampleStatement());
     expect(sampleDebtInvoice(), isNot(sampleStatement().open.first));
