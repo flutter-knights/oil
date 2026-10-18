@@ -1,0 +1,124 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCREEN — variant X</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <section data-state="populated"></section>
+      <section data-state="empty"></section>
+      <section data-state="loading"></section>
+      <section data-state="error"></section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>

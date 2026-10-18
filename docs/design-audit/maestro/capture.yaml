@@ -1,0 +1,53 @@
+appId: com.flutterknights.oil
+name: oil before-capture (non-destructive — read/navigate only)
+---
+- launchApp
+- takeScreenshot: shots/app-start
+
+# 5 tabs (bottom nav, RTL)
+- tapOn:
+    text: "الرئيسية"
+    optional: true
+- takeScreenshot: shots/app-home
+- tapOn:
+    text: "المبيعات"
+    optional: true
+- takeScreenshot: shots/app-sales
+- tapOn:
+    text: "المنتجات"
+    optional: true
+- takeScreenshot: shots/app-products
+- tapOn:
+    text: "المديونيات"
+    optional: true
+- takeScreenshot: shots/app-debts
+- tapOn:
+    text: "الإعدادات"
+    optional: true
+- takeScreenshot: shots/app-settings
+
+# 05 new product (from products tab action) — non-destructive, no save
+- tapOn:
+    text: "المنتجات"
+    optional: true
+- tapOn:
+    text: "منتج جديد"
+    optional: true
+- takeScreenshot: shots/app-new-product
+- back
+
+# 03 new sale (FAB / action on sales tab) — no save
+- tapOn:
+    text: "المبيعات"
+    optional: true
+- tapOn:
+    text: "بيع جديد"
+    optional: true
+- takeScreenshot: shots/app-new-sale
+- back
+
+# settings sheets — shop data + cards visible on the settings tab
+- tapOn:
+    text: "الإعدادات"
+    optional: true
+- takeScreenshot: shots/app-settings-full
