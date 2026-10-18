@@ -1166,11 +1166,17 @@ abstract class AppLocalizations {
   /// **'واتساب'**
   String get whatsapp;
 
-  /// WhatsApp message from a customer's statement, always sent in Arabic: a greeting with their name, the shop's name, what they owe now
+  /// Caption of the statement PDF sent on WhatsApp, always Arabic: a greeting with the customer's name, the shop, what they owe now
   ///
   /// In ar, this message translates to:
-  /// **'أهلًا يا {name}\nمعاك {shop}\nالمتبقي عليك {amount} ج.م\nشكرًا لتعاملك معانا'**
+  /// **'أهلًا يا {name}، ده كشف حسابك عند {shop}. المتبقي عليك {amount} ج.م'**
   String whatsappStatement(String name, String shop, String amount);
+
+  /// Caption of the statement PDF sent on WhatsApp when nothing is owed, always Arabic
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا يا {name}، ده كشف حسابك عند {shop}. حسابك خالص'**
+  String whatsappStatementSettled(String name, String shop);
 
   /// Caption of a cash invoice's PDF sent on WhatsApp, always Arabic: a greeting, the number, the shop, the total
   ///

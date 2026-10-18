@@ -452,10 +452,15 @@
   "@callCustomer": { "description": "Tooltip of the statement's button that dials the customer" },
   "whatsapp": "واتساب",
   "@whatsapp": { "description": "The WhatsApp button: the tooltip of 07's app-bar button and the label of 08's footer button" },
-  "whatsappStatement": "أهلًا يا {name}\nمعاك {shop}\nالمتبقي عليك {amount} ج.م\nشكرًا لتعاملك معانا",
+  "whatsappStatement": "أهلًا يا {name}، ده كشف حسابك عند {shop}. المتبقي عليك {amount} ج.م",
   "@whatsappStatement": {
-    "description": "WhatsApp message from a customer's statement, always sent in Arabic: a greeting with their name, the shop's name, what they owe now",
+    "description": "Caption of the statement PDF sent on WhatsApp, always Arabic: a greeting with the customer's name, the shop, what they owe now",
     "placeholders": { "name": { "type": "String", "example": "أحمد سعيد" }, "shop": { "type": "String", "example": "محل الجنزوري للزيوت" }, "amount": { "type": "String", "example": "1,300" } }
+  },
+  "whatsappStatementSettled": "أهلًا يا {name}، ده كشف حسابك عند {shop}. حسابك خالص",
+  "@whatsappStatementSettled": {
+    "description": "Caption of the statement PDF sent on WhatsApp when nothing is owed, always Arabic",
+    "placeholders": { "name": { "type": "String", "example": "أحمد سعيد" }, "shop": { "type": "String", "example": "محل الجنزوري للزيوت" } }
   },
   "whatsappInvoice": "أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م",
   "@whatsappInvoice": {

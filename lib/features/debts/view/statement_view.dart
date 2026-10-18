@@ -11,8 +11,8 @@ import '../../../app/theme/typography_styles.dart';
 import '../../../core/constants/locale_info.dart';
 import '../../../core/presentation/utils/enum_localization.dart';
 import '../../../core/presentation/utils/url_launching.dart';
+import '../../../core/presentation/utils/whatsapp_sending.dart';
 import '../../../core/utils/app_format.dart';
-import '../../../core/utils/whatsapp.dart';
 import '../../../core/widgets/app_list_tile.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/custom_badge.dart';
@@ -27,12 +27,13 @@ import '../../../core/widgets/section_card.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../settings/view_model/settings_cubit.dart';
-import '../model/statement.dart';
 import '../view_model/statement_cubit.dart';
 import '../view_model/statement_state.dart';
+import 'statement/statement_pdf.dart';
 import 'widgets/collection_sheet.dart';
 import 'widgets/debt_text.dart';
 import 'widgets/deferred_invoice_card.dart';
+import 'widgets/statement_send_sheet.dart';
 
 class StatementView extends StatelessWidget {
   final int id;
@@ -42,7 +43,26 @@ class StatementView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return BlocBuilder<StatementCubit, StatementState>(
+    return BlocConsumer<StatementCubit, StatementState>(
+      listenWhen: (previous, current) =>
+          previous is StatementLoaded &&
+          current is StatementLoaded &&
+          previous.send != current.send,
+      listener: (context, state) {
+        if (state is! StatementLoaded) return;
+        switch (state.send) {
+          case StatementSend.ready:
+            _sendPdf(context, state);
+          case StatementSend.failed:
+            CustomSnackBar.showError(
+              context,
+              message: state.sendFailure!.localized(context.l10n),
+            );
+          case StatementSend.idle:
+          case StatementSend.inProgress:
+            break;
+        }
+      },
       builder: (context, state) {
         final customer = state is StatementLoaded
             ? state.statement.customer
@@ -59,14 +79,14 @@ class StatementView extends StatelessWidget {
                 onTap: () =>
                     launchExternalUri(context, Uri(scheme: 'tel', path: phone)),
               ),
-            if (state is StatementLoaded &&
-                state.statement.remaining.piasters > 0)
-              if (whatsappNumber(phone) case final number?)
-                CustomIconButton(
-                  icon: AppIcons.message,
-                  tooltip: l10n.whatsapp,
-                  onTap: () => _sendWhatsapp(context, number, state.statement),
-                ),
+            if (state is StatementLoaded)
+              CustomIconButton(
+                icon: AppIcons.whatsapp,
+                tooltip: l10n.whatsapp,
+                style: CustomIconButtonStyle.filled,
+                tone: AppTone.success,
+                onTap: state.isSending ? null : () => _choose(context, state),
+              ),
           ],
           body: switch (state) {
             StatementLoading() => const Center(
@@ -232,16 +252,34 @@ Future<void> _record(BuildContext context, StatementLoaded state) async {
   );
 }
 
-Future<void> _sendWhatsapp(
-  BuildContext context,
-  String number,
-  Statement statement,
-) {
+Future<void> _choose(BuildContext context, StatementLoaded state) async {
+  final cubit = context.read<StatementCubit>();
+  if (state.statement.remaining.isZero) {
+    cubit.send(full: true);
+    return;
+  }
+  final full = await showStatementSendSheet(context);
+  if (full != null) cubit.send(full: full);
+}
+
+Future<void> _sendPdf(BuildContext context, StatementLoaded state) async {
   final ar = lookupAppLocalizations(const Locale('ar'));
-  final shopName =
-      context.read<SettingsCubit>().state.settings?.shopName ?? ar.appTitle;
-  return launchExternalUri(
+  final settings = context.read<SettingsCubit>().state.settings;
+  final shopName = settings?.shopName ?? ar.appTitle;
+  final title = state.full ? ar.statementTitle : ar.openInvoicesHeader;
+  await sendOnWhatsapp(
     context,
-    whatsappUri(number, statement.whatsappMessage(ar, shopName)),
+    pdf: buildStatementPdf(
+      state.statement,
+      state.invoices,
+      ar,
+      full: state.full,
+      today: state.today,
+      shop: settings,
+    ),
+    fileName: '$title ${AppFormat.fileDate(state.today)}.pdf',
+    text: state.statement.whatsappMessage(ar, shopName),
+    phone: state.statement.customer.phone,
   );
+  if (context.mounted) context.read<StatementCubit>().done();
 }

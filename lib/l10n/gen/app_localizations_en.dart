@@ -659,7 +659,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String whatsappStatement(String name, String shop, String amount) {
-    return 'Hello $name\nThis is $shop\nYou owe $amount EGP\nThank you for your business';
+    return 'Hello $name, here is your statement at $shop. You owe $amount EGP';
+  }
+
+  @override
+  String whatsappStatementSettled(String name, String shop) {
+    return 'Hello $name, here is your statement at $shop. Your account is settled';
   }
 
   @override
