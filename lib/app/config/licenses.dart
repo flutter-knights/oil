@@ -10,4 +10,10 @@ void registerLicenses() {
     );
     yield LicenseEntryWithLineBreaks(const ['Lucide'], text);
   });
+  LicenseRegistry.addLicense(() async* {
+    final text = await rootBundle.loadString(
+      AssetsDir.fontsDir('FONT_AWESOME_LICENSE.txt'),
+    );
+    yield LicenseEntryWithLineBreaks(const ['Font Awesome'], text);
+  });
 }

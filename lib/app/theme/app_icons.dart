@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 abstract final class AppIcons {
   static const _family = 'Lucide';
+  static const _brands = 'FontAwesomeBrands';
 
   static const IconData home = IconData(0xe0f5, fontFamily: _family);
   static const IconData sales = IconData(0xe3d3, fontFamily: _family);
@@ -16,6 +17,7 @@ abstract final class AppIcons {
   static const IconData share = IconData(0xe156, fontFamily: _family);
   static const IconData print = IconData(0xe141, fontFamily: _family);
   static const IconData phone = IconData(0xe133, fontFamily: _family);
+  static const IconData whatsapp = IconData(0xf232, fontFamily: _brands);
   static const IconData message = IconData(0xe116, fontFamily: _family);
   static const IconData back = IconData(
     0xe06e,

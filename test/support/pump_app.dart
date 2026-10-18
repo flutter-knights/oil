@@ -17,6 +17,9 @@ Future<void> loadAppFonts() async {
   await (FontLoader(
     'Lucide',
   )..addFont(rootBundle.load(AssetsDir.fontsDir('Lucide'.ttf)))).load();
+  await (FontLoader(
+    'FontAwesomeBrands',
+  )..addFont(rootBundle.load(AssetsDir.fontsDir('fa-brands-400'.ttf)))).load();
 }
 
 TransitionBuilder _textScaled(double textScale) =>
