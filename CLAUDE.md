@@ -4,9 +4,9 @@ Guidance for Claude Code (claude.ai/code) when working in this repository.
 
 `oil` is an Arabic-first Flutter application for an Egyptian oil shop. The app shell, theme,
 localization and the local database are built; Products, Sales and Debts are the features with
-data, Home shows the day across all three, Settings holds the shop's details, Export hands the
-numbers out as spreadsheets, and Backup keeps copies of the database in the shop's Google
-Drive. The architecture below is partly built and partly the **target** — see "Current state"
+data, Home shows the day across all three, Profits shows what a day, a week or a month earned,
+Settings holds the shop's details, Export hands the numbers out as spreadsheets, and Backup keeps
+copies of the database in the shop's Google Drive. The architecture below is partly built and partly the **target** — see "Current state"
 for which is which before assuming anything is there.
 
 ## Build & Run Commands
@@ -116,8 +116,9 @@ lib/
 
 ## Current state
 
-The app shell, theme, localization, the Drift database, Products, Sales, Debts, Home, Settings,
-the Excel export, the Google Drive backup and barcodes are built. `flutter analyze` is clean and the suite
+The app shell, theme, localization, the Drift database, Products, Sales, Debts, Home, Profits,
+Settings, the Excel export, the Google Drive backup and barcodes are built. `flutter analyze` is
+clean and the suite
 passes. The app is Android only: the id is `com.flutterknights.oil`, the launcher label
 «الجنزوري», and release builds sign with `android/key.properties` when it exists (the README has
 the steps).
@@ -132,8 +133,8 @@ the steps).
 - `lib/core/widgets/` — the widget kit, and `lib/app/widgets/main_nav_scaffold.dart`. See
   `.claude/rules/widgets.md`.
 - `lib/app/routes/` — the 5-tab shell (all five tabs are live), `/new-product`, `/new-sale`,
-  `/invoice` (the sale id in `extra`), `/customer-statement` (the customer id in `extra`), and the
-  debug-only gallery at `/gallery`. See `.claude/rules/routing-and-navigation.md`.
+  `/invoice` (the sale id in `extra`), `/customer-statement` (the customer id in `extra`),
+  `/profits`, and the debug-only gallery at `/gallery`. See `.claude/rules/routing-and-navigation.md`.
 - `lib/core/utils/money.dart`, `digits_input_formatter.dart` and `search_text.dart`; beside
   `lib/core/presentation/utils/enum_localization.dart`, `relative_day.dart` (`relativeDay`:
   «النهارده», «امبارح», else the day and month), `url_launching.dart` (`launchExternalUri`) and
@@ -165,10 +166,25 @@ the steps).
 - `lib/features/products/` — the Products tab (04) and new product (05) end to end: model, local
   data source, repository, `ProductsCubit`, `NewProductCubit`, views. Spec and plan:
   `docs/superpowers/specs/2026-10-04-data-layer-and-products-design.md` and the matching plan.
+- Used oil, inside `lib/features/products/`: one product with no stock and no cost (`used_oil`,
+  `Product.usedOil`), made on 05 through a «زيت مستعمل» switch that shows only while no used-oil
+  product exists, stopped or not. Its form asks for a name, the container size and «سعر الجركن»;
+  it is always sold by the container, with brand and grade stored empty, so it is always named by
+  its name. Sales never takes its stock (`_takeStock`) or finds it short (`shortageFor`), and 03b
+  shows no «متاح» for it. `isRunningLow` is false for it, so «قرب يخلص» and the «النواقص» file
+  skip it; `ExportCubit` leaves it out of «المخزون»; 04 shows its price and «20 لتر · من غير
+  مخزون» with no stock line. Each of its lines snapshots cost 0, so its whole total is profit
+  on «الأرباح», home and the file with no profit code. Only the UI keeps it to one product. It adds no import: sales and export
+  read `usedOil` through Products' model, which they already import. Spec and plan:
+  `docs/superpowers/specs/2026-10-17-used-oil-design.md` and the matching plan.
 - `lib/features/sales/` — the Sales tab (02), the expense sheet (02b), new sale (03), the add-item
   sheet (03b) and the shortage sheet (03c) end to end: models with `stockAfter` and `shortageFor`,
   one local data source whose `add()` is one transaction, one repository, `SalesCubit`,
-  `ExpenseCubit`, `SaleLineCubit`, `NewSaleCubit`, views. Sales imports Products' model,
+  `ExpenseCubit`, `SaleLineCubit`, `NewSaleCubit`, views. Since #27 the data source also reads a
+  period's sales, `[start, end)`, through one join of sales, customers and their lines folded into
+  one `CostedSale` per sale, and the period's expenses, each through `.get()` and `.watch()`.
+  `Profit` (`model/profit.dart`) folds them into `days`, `salesTotal`, `cost`, `salesProfit`,
+  `expenseTotal` and `net` for the export, profits and home. Sales imports Products' model,
   `ProductsRepository` and `ProductText`; Products never imports Sales. Spec and plan:
   `docs/superpowers/specs/2026-10-08-sales-and-expenses-design.md` and the matching plan.
 - The invoice (08), inside `lib/features/sales/`: `getInvoice`, `InvoiceCubit` and `InvoiceView`,
@@ -195,10 +211,12 @@ the steps).
 - `url_launcher` is a dependency, for 07's dial; the manifest's `<queries>` declares the `tel`
   scheme. Tests mock its method channel, `plugins.flutter.io/url_launcher`.
 - `lib/features/home/` — the home tab (01): the blue hero with the shop's name and today's date,
-  the debts and this month's customers, and «قرب يخلص». Home has no `data/`, no `model/` and no
-  tables of its own: `HomeCubit` composes three existing streams, `ProductsRepository.watchAll()`,
-  `DebtsRepository.watchDebtors()` and `SalesRepository.watchMonthCustomers(month)`, and its
-  `refreshDay()` re-reads today on resume. `Product.isRunningLow` decides who is running low,
+  the debts and this month's customers, today's net profit, and «قرب يخلص». Home has no `data/`,
+  no `model/` and no tables of its own: `HomeCubit` composes five existing streams,
+  `ProductsRepository.watchAll()`, `DebtsRepository.watchDebtors()`,
+  `SalesRepository.watchMonthCustomers(month)` and today's `watchPeriodSales` and
+  `watchPeriodExpenses`, and its `refreshDay()` re-reads today on resume. The profit row under the
+  tiles reads `Profit.net`, or «خسارة النهارده» in red below zero, and pushes `/profits`. `Product.isRunningLow` decides who is running low,
   and `runningLow()` beside it in `product.dart` lists them, negatives first.
   Home imports debts, sales and products, and reads the app-scoped `SettingsCubit` for the hero's
   name and `BackupCubit` for the last-backup pill opposite it (`BackupStatusChip`); nothing
@@ -218,13 +236,28 @@ the steps).
 - `lib/features/export/` — 09's «تصدير Excel» card and the five files (12): «المخزون»,
   «النواقص» and «العملاء» snapshot today; «المبيعات» and «الأرباح» (12's sheets «ملخص يومي»,
   «الأرباح بالفاتورة» and «المصروفات») cover the current calendar month. `ExportCubit` takes
-  `ExportRepository` (the month's sales with their cost and collections, and its expenses),
-  `ProductsRepository` and `DebtsRepository`, and emits `ready` with plain models; the card's
-  `BlocListener` builds the `.xlsx` with `exportFile` (`view/xlsx/`, always Arabic), shares it and
-  calls `done()`, so `ready` keeps all five buttons disabled until the share returns. Profit is
-  `ExportSale.profit` and `ProfitsExport.days`; the sheet builders only lay rows out. Export
+  `SalesRepository` (the month's `getPeriodSales` and `getProfit`), `ProductsRepository` and
+  `DebtsRepository`, and emits `ready` with plain models; the card's `BlocListener` builds the
+  `.xlsx` with `exportFile` (`view/xlsx/`, always Arabic), shares it and calls `done()`, so `ready`
+  keeps all five buttons disabled until the share returns. Profit is sales' `CostedSale.profit`
+  and `Profit`, which «الأرباح» and home read too; the sheet builders only lay rows out. Export
   imports products, sales and debts; only the router and DI import export. Spec and plan:
   `docs/superpowers/specs/2026-10-09-excel-export-design.md` and the matching plan.
+- `lib/features/profits/` — «الأرباح» (#27), pushed from home's profit row:
+  - a يوم/أسبوع/شهر switch;
+  - the kit's `PeriodNavigator`, which 02's `DayNavigator` now wraps;
+  - the net as the hero («خسارة» unsigned in red below zero);
+  - the period's sales, cost, sales profit and expenses;
+  - for a week or a month, «ملخص يومي» from `Profit.days`.
+
+  `ProfitPeriod` (`model/`) builds a calendar day, a Saturday-to-Friday week and a calendar month
+  with the `DateTime` constructor, never a `Duration`, because Egypt keeps summer time.
+  `ProfitsCubit` watches `SalesRepository.watchPeriodSales` and `watchPeriodExpenses` as
+  `SalesCubit` watches its day, lands a kind switch on the current period, and never steps past
+  it. There is no `data/`: the reads are sales', so the screen, home and the «الأرباح» file share
+  one computation, and `profit_parity_test.dart` pins September on the screen to the file's
+  «الإجمالي». Profits imports sales; only the router and DI import profits. Spec and plan:
+  `docs/superpowers/specs/2026-10-17-profits-design.md` and the matching plan.
 - `excel_plus` 2.27.1 (imported `as xl`, only in `xlsx_writer.dart` and tests; `excel` conflicts
   with `pdf` over `xml`) and `share_plus` 13.3.1 (only in `export_card.dart`) are dependencies.
   share_plus writes the file through `path_provider`, so tests mock
@@ -265,7 +298,8 @@ the steps).
   Drive copy made before it fails restore's column check. 05's optional «الباركود» is text: left to
   right, ASCII digits, the number pad, never grouped. Its end button scans into it.
   `NewProductCubit.start()` keeps every product's barcode, stopped ones included, and a taken one is
-  `FieldError.barcodeTaken` on save; a blank field saves null. 03b's picker ends in a scan button
+  `FieldError.barcodeTaken` on save; a blank field saves null. Used oil's form hides the field,
+  never checks it and saves none (`shows`). 03b's picker ends in a scan button
   while nothing is picked and in ✕ once something is. `SaleLineCubit.barcodeScanned` picks the
   sheet's active product with that code or shows `FieldError.unknownBarcode`. The search also lists
   a product whose barcode is typed exactly, and Enter picks it (`AppAutocompleteField.onSubmitted` →
@@ -286,18 +320,22 @@ the steps).
 
 **Not built yet:** `core/network/` — so `ApiClient` and `ApiConstants` are still names the docs
 use that the code has not defined. The export has no period picker, so a month exports only
-while it is current (export spec D5). Backup runs only while the app is open, makes no scheduled
-daily copy, and never shows, switches or signs out of the Google account (backup spec D2): no
-frame draws them. Thermal printing stays deferred. Picking which invoice a payment goes to
+while it is current (export spec D5); «الأرباح» shows any past month, but the file does not.
+Backup runs only while the app is open, makes no scheduled daily copy, and never shows, switches
+or signs out of the Google account (backup spec D2): no frame draws them. Thermal printing stays deferred. Picking which invoice a payment goes to
 («اختيار فاتورة معينة») and voiding or editing a payment wait for a frame (debts spec D10).
-A barcode is read only on 05 and 03b: no screen adds one to an existing product, 04, the invoice and the export
-show none, and nothing looks one up online (barcode spec Out).
+More than one used-oil product, a cost or a stock for used oil, and selling it by the litre are
+out (used-oil spec Out). A barcode is read only on 05 and 03b: no screen adds one to an existing
+product, 04, the invoice and the export show none, and nothing looks one up online (barcode spec
+Out).
 Issue #3 built the kit and the shell, issue #6 the database and Products, issue #12 Sales, issue
 #14 the invoice, issue #16 Debts, issue #18 Home, issue #20 Settings, issue #22 the Excel export,
-issue #24 the Google Drive backup and issue #28 barcodes.
+issue #24 the Google Drive backup, issue #26 used oil, issue #27 the profits screen and issue #28
+barcodes.
 
 No screen restocks, recounts or edits a product, because no frame draws one, so stock only goes
-down. That gap is with the design owner.
+down and used oil's list price stays as it was saved: the agreed price on 03b follows the
+market. That gap is with the design owner.
 
 Every Cubit state extends `Equatable`, which arrived with Products. `LocaleCubit` is the exception:
 its state is a `Locale`, which already has value equality.

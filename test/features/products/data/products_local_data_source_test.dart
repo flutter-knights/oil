@@ -50,6 +50,18 @@ void main() {
     expect(product.isStopped, isFalse);
   });
 
+  test('used oil reads back with no cost, stock or threshold', () async {
+    final id = await source.add(usedOilDraft());
+
+    expect((await source.getAll()).single, sampleUsedOil(id: id));
+  });
+
+  test('an ordinary product is not used oil', () async {
+    await source.add(_mobilSuper);
+
+    expect((await source.getAll()).single.usedOil, isFalse);
+  });
+
   test('a sealed-only product keeps no litre price and no name', () async {
     await source.add(_total);
     final product = (await source.getAll()).single;

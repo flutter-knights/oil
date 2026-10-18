@@ -6,6 +6,7 @@ import '../../features/debts/debts_di.dart';
 import '../../features/export/export_di.dart';
 import '../../features/home/home_di.dart';
 import '../../features/products/products_di.dart';
+import '../../features/profits/profits_di.dart';
 import '../../features/sales/sales_di.dart';
 import '../../features/settings/settings_di.dart';
 import '../database/app_database.dart';
@@ -29,5 +30,6 @@ Future<void> initializeDependencies({AppDatabase? database}) async {
   initDebts();
   initHome();
   initExport();
+  initProfits();
   initBackup();
 }

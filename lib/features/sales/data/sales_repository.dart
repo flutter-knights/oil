@@ -2,10 +2,12 @@ import 'package:dartz/dartz.dart';
 
 import '../../../core/error/failures.dart';
 import '../../../core/utils/guard.dart';
+import '../model/costed_sale.dart';
 import '../model/customer.dart';
 import '../model/expense.dart';
 import '../model/expense_draft.dart';
 import '../model/invoice.dart';
+import '../model/profit.dart';
 import '../model/sale_draft.dart';
 import '../model/sale_summary.dart';
 import 'sales_local_data_source.dart';
@@ -23,6 +25,29 @@ class SalesRepository {
 
   Stream<Either<Failure, List<Expense>>> watchExpenses(DateTime day) =>
       guardStream(() => local.watchExpenses(day));
+
+  Future<Either<Failure, List<CostedSale>>> getPeriodSales(
+    DateTime start,
+    DateTime end,
+  ) => guard(() => local.getPeriodSales(start, end));
+
+  Stream<Either<Failure, List<CostedSale>>> watchPeriodSales(
+    DateTime start,
+    DateTime end,
+  ) => guardStream(() => local.watchPeriodSales(start, end));
+
+  Stream<Either<Failure, List<Expense>>> watchPeriodExpenses(
+    DateTime start,
+    DateTime end,
+  ) => guardStream(() => local.watchPeriodExpenses(start, end));
+
+  Future<Either<Failure, Profit>> getProfit(DateTime start, DateTime end) =>
+      guard(
+        () async => Profit(
+          sales: await local.getPeriodSales(start, end),
+          expenses: await local.getPeriodExpenses(start, end),
+        ),
+      );
 
   Future<Either<Failure, List<Customer>>> getCustomers() =>
       guard(local.getCustomers);

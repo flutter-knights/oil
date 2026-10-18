@@ -9,4 +9,5 @@ abstract final class AppRoutes {
   static const newSalePath = '/new-sale';
   static const invoicePath = '/invoice';
   static const customerStatementPath = '/customer-statement';
+  static const profitsPath = '/profits';
 }

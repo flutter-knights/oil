@@ -10,6 +10,7 @@ import '../../../core/presentation/utils/barcode_scanning.dart';
 import '../../../core/presentation/utils/enum_localization.dart';
 import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/widgets/app_autocomplete_field.dart';
+import '../../../core/widgets/app_list_tile.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/callout_panel.dart';
 import '../../../core/widgets/custom_elevated_button.dart';
@@ -106,7 +107,9 @@ class _NewProductViewState extends State<NewProductView> {
               previous.saleMode != current.saleMode ||
               previous.errors != current.errors ||
               previous.brands != current.brands ||
-              previous.match != current.match,
+              previous.match != current.match ||
+              previous.usedOil != current.usedOil ||
+              previous.offersUsedOil != current.offersUsedOil,
           builder: (context, state) => SingleChildScrollView(
             padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
             child: Column(
@@ -184,56 +187,74 @@ class _NewProductViewState extends State<NewProductView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.s12,
       children: [
+        if (state.offersUsedOil)
+          MergeSemantics(
+            child: AppListTile(
+              title: l10n.usedOil,
+              subtitle: l10n.usedOilHint,
+              trailing: Switch(
+                value: state.usedOil,
+                onChanged: cubit.usedOilChanged,
+              ),
+            ),
+          ),
         CustomTextInput(
           label: l10n.productName,
           controller: _controllers[ProductField.name]!,
-          isOptional: true,
-          hint: brand.isEmpty || grade.isEmpty || sizeMl == null
+          isRequired: state.usedOil,
+          isOptional: !state.usedOil,
+          hint: state.usedOil
+              ? null
+              : brand.isEmpty || grade.isEmpty || sizeMl == null
               ? l10n.autoNameEmpty
               : l10n.autoNameHint(autoName(l10n, brand, grade, sizeMl)),
+          errorText: _error(state, ProductField.name, l10n),
         ),
-        CustomTextInput(
-          label: l10n.barcode,
-          controller: _controllers[ProductField.barcode]!,
-          isOptional: true,
-          keyboardType: TextInputType.number,
-          textDirection: TextDirection.ltr,
-          inputFormatters: [DigitsInputFormatter.asciiDigits],
-          errorText: _error(state, ProductField.barcode, l10n),
-          suffix: CustomIconButton(
-            icon: AppIcons.scanBarcode,
-            tooltip: l10n.scanBarcode,
-            style: CustomIconButtonStyle.plain,
-            onTap: _scanBarcode,
+        if (state.shows(ProductField.barcode))
+          CustomTextInput(
+            label: l10n.barcode,
+            controller: _controllers[ProductField.barcode]!,
+            isOptional: true,
+            keyboardType: TextInputType.number,
+            textDirection: TextDirection.ltr,
+            inputFormatters: [DigitsInputFormatter.asciiDigits],
+            errorText: _error(state, ProductField.barcode, l10n),
+            suffix: CustomIconButton(
+              icon: AppIcons.scanBarcode,
+              tooltip: l10n.scanBarcode,
+              style: CustomIconButtonStyle.plain,
+              onTap: _scanBarcode,
+            ),
           ),
-        ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: AppSpacing.s10,
           children: [
-            Expanded(
-              child: AppAutocompleteField(
-                label: l10n.brand,
-                controller: _controllers[ProductField.brand]!,
-                isRequired: true,
-                optionsBuilder: (query) => state.brands.where(
-                  (brand) => AppAutocompleteField.matches(brand, query),
+            if (state.shows(ProductField.brand))
+              Expanded(
+                child: AppAutocompleteField(
+                  label: l10n.brand,
+                  controller: _controllers[ProductField.brand]!,
+                  isRequired: true,
+                  optionsBuilder: (query) => state.brands.where(
+                    (brand) => AppAutocompleteField.matches(brand, query),
+                  ),
+                  displayString: (brand) => brand,
+                  onSelected: (brand) =>
+                      cubit.fieldChanged(ProductField.brand, brand),
+                  errorText: _error(state, ProductField.brand, l10n),
                 ),
-                displayString: (brand) => brand,
-                onSelected: (brand) =>
-                    cubit.fieldChanged(ProductField.brand, brand),
-                errorText: _error(state, ProductField.brand, l10n),
               ),
-            ),
-            Expanded(
-              child: CustomTextInput(
-                label: l10n.grade,
-                controller: _controllers[ProductField.grade]!,
-                isRequired: true,
-                textDirection: TextDirection.ltr,
-                errorText: _error(state, ProductField.grade, l10n),
+            if (state.shows(ProductField.grade))
+              Expanded(
+                child: CustomTextInput(
+                  label: l10n.grade,
+                  controller: _controllers[ProductField.grade]!,
+                  isRequired: true,
+                  textDirection: TextDirection.ltr,
+                  errorText: _error(state, ProductField.grade, l10n),
+                ),
               ),
-            ),
             Expanded(
               child: _number(
                 state,
@@ -247,37 +268,47 @@ class _NewProductViewState extends State<NewProductView> {
             ),
           ],
         ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.s4,
-          children: [
-            FieldLabel(label: l10n.saleMode, isRequired: true),
-            CustomSegmentedControl(
-              selected: state.saleMode,
-              segments: [
-                (SaleMode.whole, l10n.saleModeWhole),
-                (SaleMode.liter, l10n.saleModeLiter),
-                (SaleMode.both, l10n.saleModeBoth),
-              ],
-              onSegmentChanged: cubit.saleModeChanged,
-            ),
-          ],
-        ),
+        if (!state.usedOil)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.s4,
+            children: [
+              FieldLabel(label: l10n.saleMode, isRequired: true),
+              CustomSegmentedControl(
+                selected: state.saleMode,
+                segments: [
+                  (SaleMode.whole, l10n.saleModeWhole),
+                  (SaleMode.liter, l10n.saleModeLiter),
+                  (SaleMode.both, l10n.saleModeBoth),
+                ],
+                onSegmentChanged: cubit.saleModeChanged,
+              ),
+            ],
+          ),
       ],
     );
   }
 
   Widget _stock(NewProductState state, AppLocalizations l10n) {
-    Widget row(List<Widget> fields) => Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpacing.s10,
-      children: [for (final field in fields) Expanded(child: field)],
-    );
+    Widget? row(List<Widget> fields) => fields.isEmpty
+        ? null
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpacing.s10,
+            children: [for (final field in fields) Expanded(child: field)],
+          );
     return Column(
       spacing: AppSpacing.s12,
       children: [
-        row([
-          _number(state, l10n, ProductField.cost, l10n.cost, isRequired: true),
+        ?row([
+          if (state.shows(ProductField.cost))
+            _number(
+              state,
+              l10n,
+              ProductField.cost,
+              l10n.cost,
+              isRequired: true,
+            ),
           if (state.shows(ProductField.wholePrice))
             _number(
               state,
@@ -295,14 +326,15 @@ class _NewProductViewState extends State<NewProductView> {
               isRequired: true,
             ),
         ]),
-        row([
-          _number(
-            state,
-            l10n,
-            ProductField.sealed,
-            l10n.sealedQty,
-            isRequired: true,
-          ),
+        ?row([
+          if (state.shows(ProductField.sealed))
+            _number(
+              state,
+              l10n,
+              ProductField.sealed,
+              l10n.sealedQty,
+              isRequired: true,
+            ),
           if (state.shows(ProductField.loose))
             _number(
               state,
@@ -311,7 +343,8 @@ class _NewProductViewState extends State<NewProductView> {
               l10n.looseLitres,
               decimal: true,
             ),
-          _number(state, l10n, ProductField.minSealed, l10n.minSealed),
+          if (state.shows(ProductField.minSealed))
+            _number(state, l10n, ProductField.minSealed, l10n.minSealed),
         ]),
       ],
     );

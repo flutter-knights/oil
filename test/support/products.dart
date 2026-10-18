@@ -62,4 +62,43 @@ ProductDraft sampleDraft({
   );
 }
 
+Product sampleUsedOil({
+  int id = 9,
+  int sealedQty = 0,
+  int minSealed = 0,
+  DateTime? stoppedAt,
+}) {
+  return Product(
+    id: id,
+    name: 'زيت مستعمل',
+    brand: '',
+    grade: '',
+    sizeMl: 20000,
+    saleMode: SaleMode.whole,
+    cost: Money.zero,
+    wholePrice: const Money.pounds(300),
+    sealedQty: sealedQty,
+    looseMl: 0,
+    minSealed: minSealed,
+    stoppedAt: stoppedAt,
+    usedOil: true,
+  );
+}
+
+ProductDraft usedOilDraft() {
+  return const ProductDraft(
+    name: 'زيت مستعمل',
+    brand: '',
+    grade: '',
+    sizeMl: 20000,
+    saleMode: SaleMode.whole,
+    cost: Money.zero,
+    wholePrice: Money.pounds(300),
+    sealedQty: 0,
+    looseMl: 0,
+    minSealed: 0,
+    usedOil: true,
+  );
+}
+
 class MockProductsRepository extends Mock implements ProductsRepository {}

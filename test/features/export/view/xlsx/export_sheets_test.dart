@@ -8,6 +8,7 @@ import 'package:oil/features/export/model/export_data.dart';
 import 'package:oil/features/export/view/xlsx/export_sheets.dart';
 import 'package:oil/features/products/model/sale_mode.dart';
 import 'package:oil/features/sales/model/expense.dart';
+import 'package:oil/features/sales/model/profit.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
 
 import '../../../../support/debts.dart';
@@ -21,49 +22,38 @@ final _month = DateTime(2026, 9);
 
 final _profits = ProfitsExport(
   month: _month,
-  sales: [
-    sampleExportSale(id: 1050, createdAt: DateTime(2026, 9, 30, 23, 59, 59)),
-    sampleExportSale(
-      id: 1042,
-      createdAt: DateTime(2026, 9, 25, 14, 14),
-      total: const Money.pounds(780),
-      cost: const Money.pounds(615),
-    ),
-    sampleExportSale(
-      id: 1041,
-      createdAt: DateTime(2026, 9, 25, 10),
-      isDebt: true,
-      total: const Money.pounds(250),
-      cost: const Money(28050),
-    ),
-  ],
-  expenses: [
-    Expense(
-      id: 3,
-      spentAt: DateTime(2026, 9, 28, 18),
-      amount: const Money.pounds(150),
-    ),
-    Expense(
-      id: 2,
-      spentAt: DateTime(2026, 9, 25, 12),
-      amount: const Money.pounds(40),
-      title: 'كهربا',
-    ),
-  ],
+  profit: Profit(
+    sales: [
+      sampleCostedSale(id: 1050, createdAt: DateTime(2026, 9, 30, 23, 59, 59)),
+      sampleCostedSale(
+        id: 1042,
+        createdAt: DateTime(2026, 9, 25, 14, 14),
+        total: const Money.pounds(780),
+        cost: const Money.pounds(615),
+      ),
+      sampleCostedSale(
+        id: 1041,
+        createdAt: DateTime(2026, 9, 25, 10),
+        isDebt: true,
+        total: const Money.pounds(250),
+        cost: const Money(28050),
+      ),
+    ],
+    expenses: [
+      Expense(
+        id: 3,
+        spentAt: DateTime(2026, 9, 28, 18),
+        amount: const Money.pounds(150),
+      ),
+      Expense(
+        id: 2,
+        spentAt: DateTime(2026, 9, 25, 12),
+        amount: const Money.pounds(40),
+        title: 'كهربا',
+      ),
+    ],
+  ),
 );
-
-Object? _plain(xl.Data? cell) => switch (cell?.value) {
-  xl.TextCellValue(:final value) => value.text,
-  xl.IntCellValue(:final value) => value,
-  xl.DoubleCellValue(:final value) => value,
-  final xl.DateCellValue date => date.asDateTimeLocal(),
-  final other => other,
-};
-
-List<List<Object?>> _rows(ExportFile file, String sheet) => [
-  for (final row in decodeXlsx(file.bytes)[sheet].rows)
-    [for (final cell in row) _plain(cell)],
-];
 
 xl.NumFormat? _format(ExportFile file, String sheet, String id) => decodeXlsx(
   file.bytes,
@@ -80,7 +70,10 @@ void main() {
       ShortagesExport(day: _today, products: const []),
       CustomersExport(day: _today, customers: const []),
       SalesExport(month: _month, sales: const []),
-      ProfitsExport(month: _month, sales: const [], expenses: const []),
+      ProfitsExport(
+        month: _month,
+        profit: const Profit(sales: [], expenses: []),
+      ),
     ];
 
     expect(
@@ -102,7 +95,7 @@ void main() {
   });
 
   test('the daily summary has a row per day, newest first, and the total', () {
-    expect(_rows(exportFile(_profits, _ar), 'ملخص يومي'), [
+    expect(sheetRows(exportFile(_profits, _ar), 'ملخص يومي'), [
       ['التاريخ', 'ربح المبيعات', 'المصروفات', 'الصافي'],
       [DateTime(2026, 9, 30), 100, 0, 100],
       [DateTime(2026, 9, 28), 0, 150, -150],
@@ -131,7 +124,7 @@ void main() {
   });
 
   test('profit by invoice lists each sale\'s cost and price', () {
-    expect(_rows(exportFile(_profits, _ar), 'الأرباح بالفاتورة'), [
+    expect(sheetRows(exportFile(_profits, _ar), 'الأرباح بالفاتورة'), [
       ['التاريخ', 'فاتورة', 'التكلفة', 'السعر'],
       [DateTime(2026, 9, 30), 1050, 300, 400],
       [DateTime(2026, 9, 25), 1042, 615, 780],
@@ -144,7 +137,7 @@ void main() {
   });
 
   test('the expenses sheet words an untitled expense «مصروف»', () {
-    expect(_rows(exportFile(_profits, _ar), 'المصروفات'), [
+    expect(sheetRows(exportFile(_profits, _ar), 'المصروفات'), [
       ['التاريخ', 'الوصف', 'المبلغ'],
       [DateTime(2026, 9, 28), 'مصروف', 150],
       [DateTime(2026, 9, 25), 'كهربا', 40],
@@ -155,21 +148,20 @@ void main() {
     final file = exportFile(
       ProfitsExport(
         month: DateTime(2026, 10),
-        sales: const [],
-        expenses: const [],
+        profit: const Profit(sales: [], expenses: []),
       ),
       _ar,
     );
 
     expect(file.name, 'الأرباح_أكتوبر_2026.xlsx');
-    expect(_rows(file, 'ملخص يومي'), [
+    expect(sheetRows(file, 'ملخص يومي'), [
       ['التاريخ', 'ربح المبيعات', 'المصروفات', 'الصافي'],
       ['الإجمالي', 0, 0, 0],
     ]);
-    expect(_rows(file, 'الأرباح بالفاتورة'), [
+    expect(sheetRows(file, 'الأرباح بالفاتورة'), [
       ['التاريخ', 'فاتورة', 'التكلفة', 'السعر'],
     ]);
-    expect(_rows(file, 'المصروفات'), [
+    expect(sheetRows(file, 'المصروفات'), [
       ['التاريخ', 'الوصف', 'المبلغ'],
     ]);
   });
@@ -179,7 +171,7 @@ void main() {
       SalesExport(
         month: _month,
         sales: [
-          sampleExportSale(
+          sampleCostedSale(
             id: 1043,
             createdAt: DateTime(2026, 9, 25, 14, 14),
             customerName: 'أحمد سعيد',
@@ -187,8 +179,8 @@ void main() {
             total: const Money.pounds(1000),
             paid: const Money.pounds(400),
           ),
-          sampleExportSale(id: 1042),
-          sampleExportSale(
+          sampleCostedSale(id: 1042),
+          sampleCostedSale(
             id: 1040,
             createdAt: DateTime(2026, 9, 24, 9, 5),
             customerName: 'محمود',
@@ -201,7 +193,7 @@ void main() {
       _ar,
     );
 
-    expect(_rows(file, 'المبيعات'), [
+    expect(sheetRows(file, 'المبيعات'), [
       [
         'التاريخ',
         'الوقت',
@@ -259,7 +251,7 @@ void main() {
       _ar,
     );
 
-    expect(_rows(file, 'المخزون'), [
+    expect(sheetRows(file, 'المخزون'), [
       [
         'الصنف',
         'المقفول',
@@ -297,7 +289,7 @@ void main() {
       _ar,
     );
 
-    expect(_rows(file, 'النواقص'), [
+    expect(sheetRows(file, 'النواقص'), [
       [
         'الصنف',
         'المقفول',
@@ -345,7 +337,7 @@ void main() {
       _ar,
     );
 
-    expect(_rows(file, 'العملاء'), [
+    expect(sheetRows(file, 'العملاء'), [
       ['اسم العميل', 'التليفون', 'المتبقي عليه', 'الفواتير المفتوحة'],
       ['أحمد سعيد', '01012345678', 1300, 2],
       ['محمد', null, 0, 0],

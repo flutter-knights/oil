@@ -19,6 +19,7 @@ class Product extends Equatable {
   final int looseMl;
   final int minSealed;
   final DateTime? stoppedAt;
+  final bool usedOil;
   final String? barcode;
 
   const Product({
@@ -35,6 +36,7 @@ class Product extends Equatable {
     required this.looseMl,
     required this.minSealed,
     this.stoppedAt,
+    this.usedOil = false,
     this.barcode,
   });
 
@@ -43,7 +45,9 @@ class Product extends Equatable {
   bool get isNegative => sealedQty < 0 || looseMl < 0;
 
   bool get isRunningLow =>
-      !isStopped && (isNegative || (minSealed > 0 && sealedQty <= minSealed));
+      !usedOil &&
+      !isStopped &&
+      (isNegative || (minSealed > 0 && sealedQty <= minSealed));
 
   StockLevel get stock => (sealedQty: sealedQty, looseMl: looseMl);
 
@@ -62,6 +66,7 @@ class Product extends Equatable {
     looseMl,
     minSealed,
     stoppedAt,
+    usedOil,
     barcode,
   ];
 }

@@ -31,7 +31,8 @@ are about to run out. Every number already has a stream; home composes three of 
 languages; rule and doc updates; tests.
 
 **Out:** the backup pill and backup (a later phase); settings; Excel; profit (12 moved it off home); a low-stock
-screen; taps on the stat tiles or the low-stock rows; a «مقفول/مقفولة» stock-line variant; a schema change.
+screen; taps on the stat tiles or the low-stock rows; a «مقفول/مقفولة» stock-line variant; a schema change. #27 adds
+today's net under the tiles (`2026-10-17-profits-design.md` D7).
 
 ## Decisions
 
@@ -45,7 +46,8 @@ run one way: home → debts, sales, products (models, repositories and `ProductT
 
 The distinct `sales.customer_id` with at least one sale, cash or آجل, from the first of the current calendar month
 (local time) to the first of the next. No schema change: `customers` has no `created_at`. Flagged to the design owner:
-the row 6 notes promised a profit card here, and 12 moved profit off home.
+the row 6 notes promised a profit card here, and 12 moved profit off home. #27 adds today's net under the tiles
+(`2026-10-17-profits-design.md` D7).
 
 ### D3 — Who is «قرب يخلص» (Q4)
 

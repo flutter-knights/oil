@@ -32,6 +32,8 @@ void main() {
   );
   const mobilTitle = '\u2068Mobil Super 5W-30\u2069 — 4 لتر';
   const castrolTitle = '\u2068Castrol GTX 20W-50\u2069 — 4 لتر';
+  final usedOil = sampleUsedOil();
+  const usedOilTitle = '\u2068زيت مستعمل\u2069 — 20 لتر';
   SaleLineResult? result;
   var closed = false;
 
@@ -47,6 +49,7 @@ void main() {
 
   Future<void> open(
     WidgetTester tester, {
+    List<Product>? products,
     List<SaleLine> earlierLines = const [],
     SaleLine? initial,
     bool editing = false,
@@ -62,7 +65,7 @@ void main() {
             onPressed: () async {
               result = await showSaleLineSheet(
                 context,
-                products: [mobil, castrol],
+                products: products ?? [mobil, castrol],
                 earlierLines: earlierLines,
                 initial: initial,
                 editing: editing,
@@ -193,6 +196,34 @@ void main() {
     await pick(tester, 'Mobil', mobilTitle);
 
     expect(find.text('متاح: 10 جراكن · 2.5 لتر سايب'), findsOneWidget);
+  });
+
+  testWidgets('used oil shows no stock and is added at the agreed price', (
+    tester,
+  ) async {
+    await open(tester, products: [mobil, usedOil]);
+    await pick(tester, 'زيت', usedOilTitle);
+
+    expect(find.textContaining('متاح'), findsNothing);
+    expect(textOf(tester, 'سعر الجركن'), '300');
+
+    await tester.enterText(field('سعر الجركن'), '350');
+    await tester.pump();
+    await tester.tap(find.text('إضافة للفاتورة'));
+    await tester.pumpAndSettle();
+
+    expect(
+      result,
+      LineSaved(
+        SaleLine(
+          product: usedOil,
+          unit: LineUnit.whole,
+          qty: 1,
+          listPrice: const Money.pounds(300),
+          unitPrice: const Money.pounds(350),
+        ),
+      ),
+    );
   });
 
   testWidgets('clearing the item empties the field and its price', (

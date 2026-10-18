@@ -7,10 +7,12 @@ import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/sales/data/sales_local_data_source.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
+import 'package:oil/features/sales/model/costed_sale.dart';
 import 'package:oil/features/sales/model/customer.dart';
 import 'package:oil/features/sales/model/expense.dart';
 import 'package:oil/features/sales/model/expense_draft.dart';
 import 'package:oil/features/sales/model/invoice.dart';
+import 'package:oil/features/sales/model/profit.dart';
 import 'package:oil/features/sales/model/sale_summary.dart';
 import 'package:sqlite3/common.dart' show SqliteException;
 
@@ -19,6 +21,15 @@ import '../../../support/sales.dart';
 class _MockSource extends Mock implements SalesLocalDataSource {}
 
 final _day = DateTime(2026, 10, 8);
+final _start = DateTime(2026, 9);
+final _end = DateTime(2026, 10);
+
+final _sales = [
+  sampleCostedSale(id: 2, createdAt: DateTime(2026, 9, 25, 15, 40)),
+  sampleCostedSale(isDebt: true, paid: const Money.pounds(100)),
+];
+
+final _expenses = [sampleExpense()];
 
 final _saleDraft = sampleSaleDraft();
 
@@ -184,5 +195,98 @@ void main() {
     when(() => source.getInvoice(1065)).thenThrow(_sqlite);
 
     expect(await repository.getInvoice(1065), _failed<Invoice>());
+  });
+
+  test(
+    'getPeriodSales returns the period\'s costed sales or a failure',
+    () async {
+      when(
+        () => source.getPeriodSales(_start, _end),
+      ).thenAnswer((_) async => _sales);
+
+      expect(
+        await repository.getPeriodSales(_start, _end),
+        Right<Failure, List<CostedSale>>(_sales),
+      );
+
+      when(() => source.getPeriodSales(_start, _end)).thenThrow(_sqlite);
+
+      expect(
+        await repository.getPeriodSales(_start, _end),
+        _failed<List<CostedSale>>(),
+      );
+    },
+  );
+
+  test('watchPeriodSales passes costed sales and turns errors into Lefts', () {
+    final sales = StreamController<List<CostedSale>>();
+    when(
+      () => source.watchPeriodSales(_start, _end),
+    ).thenAnswer((_) => sales.stream);
+    final guarded = repository.watchPeriodSales(_start, _end);
+    sales
+      ..add(_sales)
+      ..addError(_sqlite)
+      ..close();
+
+    expect(
+      guarded,
+      emitsInOrder([
+        Right<Failure, List<CostedSale>>(_sales),
+        _failed<List<CostedSale>>(),
+        emitsDone,
+      ]),
+    );
+  });
+
+  test('watchPeriodExpenses passes expenses and turns errors into Lefts', () {
+    final expenses = StreamController<List<Expense>>();
+    when(
+      () => source.watchPeriodExpenses(_start, _end),
+    ).thenAnswer((_) => expenses.stream);
+    final guarded = repository.watchPeriodExpenses(_start, _end);
+    expenses
+      ..add(_expenses)
+      ..addError(_sqlite)
+      ..close();
+
+    expect(
+      guarded,
+      emitsInOrder([
+        Right<Failure, List<Expense>>(_expenses),
+        _failed<List<Expense>>(),
+        emitsDone,
+      ]),
+    );
+  });
+
+  test('getProfit joins the period\'s sales and expenses', () async {
+    when(
+      () => source.getPeriodSales(_start, _end),
+    ).thenAnswer((_) async => _sales);
+    when(
+      () => source.getPeriodExpenses(_start, _end),
+    ).thenAnswer((_) async => _expenses);
+
+    expect(
+      await repository.getProfit(_start, _end),
+      Right<Failure, Profit>(Profit(sales: _sales, expenses: _expenses)),
+    );
+  });
+
+  test('getProfit fails when either read fails', () async {
+    when(() => source.getPeriodSales(_start, _end)).thenThrow(_sqlite);
+    when(
+      () => source.getPeriodExpenses(_start, _end),
+    ).thenAnswer((_) async => _expenses);
+
+    expect(await repository.getProfit(_start, _end), _failed<Profit>());
+
+    when(
+      () => source.getPeriodSales(_start, _end),
+    ).thenAnswer((_) async => _sales);
+    when(() => source.getPeriodExpenses(_start, _end)).thenThrow(_sqlite);
+
+    expect(await repository.getProfit(_start, _end), _failed<Profit>());
   });
 }
