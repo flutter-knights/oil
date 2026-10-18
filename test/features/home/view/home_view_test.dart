@@ -17,6 +17,7 @@ import 'package:oil/core/widgets/metric_tile.dart';
 import 'package:oil/features/backup/view_model/backup_cubit.dart';
 import 'package:oil/features/backup/view_model/backup_state.dart';
 import 'package:oil/features/debts/data/debts_repository.dart';
+import 'package:oil/features/debts/model/statement.dart';
 import 'package:oil/features/home/view/home_view.dart';
 import 'package:oil/features/home/view/widgets/backup_status_chip.dart';
 import 'package:oil/features/home/view/widgets/home_header.dart';
@@ -92,6 +93,12 @@ HomeLoaded _loaded({
   int customers = 143,
   Money profit = Money.zero,
   List<Product>? lowStock,
+  List<Statement> topDebtors = const [],
+  int todaySalesCount = 0,
+  Money todayCash = Money.zero,
+  Money todayDebt = Money.zero,
+  Money monthNet = Money.zero,
+  Money lastMonthNet = Money.zero,
 }) => HomeLoaded(
   today: today ?? sampleToday,
   debt: debt,
@@ -99,6 +106,12 @@ HomeLoaded _loaded({
   customers: customers,
   profit: profit,
   lowStock: lowStock ?? _lowStock,
+  topDebtors: topDebtors,
+  todaySalesCount: todaySalesCount,
+  todayCash: todayCash,
+  todayDebt: todayDebt,
+  monthNet: monthNet,
+  lastMonthNet: lastMonthNet,
 );
 
 Color? _colorOf(WidgetTester tester, String text) =>
