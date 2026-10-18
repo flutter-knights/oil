@@ -912,6 +912,38 @@ class AppLocalizationsAr extends AppLocalizations {
       'النقص بالجراكن المقفولة · «بالسالب» = راجع العدّ';
 
   @override
+  String get homeTopDebtors => 'أكتر ناس عليهم فلوس';
+
+  @override
+  String get homeTodaySoFar => 'النهارده لحد دلوقتي';
+
+  @override
+  String homeCashDebt(String cash, String debt) {
+    return 'كاش $cash · آجل $debt';
+  }
+
+  @override
+  String get homeMonthVsLast => 'الشهر ده مقابل اللي فات';
+
+  @override
+  String homeLastMonth(String net) {
+    return 'الشهر اللي فات $net';
+  }
+
+  @override
+  String homeMonthUp(String amount) {
+    return 'أكتر بـ $amount';
+  }
+
+  @override
+  String homeMonthDown(String amount) {
+    return 'أقل بـ $amount';
+  }
+
+  @override
+  String get homeMonthSame => 'زي اللي فات';
+
+  @override
   String get settingsShop => 'بيانات المحل';
 
   @override

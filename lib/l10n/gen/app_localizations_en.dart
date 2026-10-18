@@ -879,6 +879,38 @@ class AppLocalizationsEn extends AppLocalizations {
       'Counted in sealed containers · “Negative” = recount';
 
   @override
+  String get homeTopDebtors => 'Who owes the most';
+
+  @override
+  String get homeTodaySoFar => 'Today so far';
+
+  @override
+  String homeCashDebt(String cash, String debt) {
+    return 'Cash $cash · Deferred $debt';
+  }
+
+  @override
+  String get homeMonthVsLast => 'This month vs last';
+
+  @override
+  String homeLastMonth(String net) {
+    return 'Last month $net';
+  }
+
+  @override
+  String homeMonthUp(String amount) {
+    return 'Up $amount';
+  }
+
+  @override
+  String homeMonthDown(String amount) {
+    return 'Down $amount';
+  }
+
+  @override
+  String get homeMonthSame => 'Same as last month';
+
+  @override
   String get settingsShop => 'Shop details';
 
   @override

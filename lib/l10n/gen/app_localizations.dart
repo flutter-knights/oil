@@ -1472,6 +1472,54 @@ abstract class AppLocalizations {
   /// **'النقص بالجراكن المقفولة · «بالسالب» = راجع العدّ'**
   String get lowStockFooter;
 
+  /// Home list header over the top three debtors by what they owe; a row opens that customer's statement
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر ناس عليهم فلوس'**
+  String get homeTopDebtors;
+
+  /// Home row title: today's sales so far — the invoice count and the cash/deferred split
+  ///
+  /// In ar, this message translates to:
+  /// **'النهارده لحد دلوقتي'**
+  String get homeTodaySoFar;
+
+  /// Home «today so far» line: today's cash total and deferred total, without the currency (placeholders cash «1,200», debt «950»)
+  ///
+  /// In ar, this message translates to:
+  /// **'كاش {cash} · آجل {debt}'**
+  String homeCashDebt(String cash, String debt);
+
+  /// Home row title: this calendar month's net profit against all of last month's
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر ده مقابل اللي فات'**
+  String get homeMonthVsLast;
+
+  /// Home «this month vs last» line: last month's net, preformatted, a loss already worded (placeholder net «3,400» or «خسارة 200»)
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر اللي فات {net}'**
+  String homeLastMonth(String net);
+
+  /// Home «this month vs last» delta when this month is ahead, by the amount (placeholder amount «1,200»)
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر بـ {amount}'**
+  String homeMonthUp(String amount);
+
+  /// Home «this month vs last» delta when this month is behind, by the amount, shown without a minus (placeholder amount «1,200»)
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل بـ {amount}'**
+  String homeMonthDown(String amount);
+
+  /// Home «this month vs last» delta when the two months' nets are equal
+  ///
+  /// In ar, this message translates to:
+  /// **'زي اللي فات'**
+  String get homeMonthSame;
+
   /// Settings row and sheet title for the shop's name, phone and address
   ///
   /// In ar, this message translates to:
