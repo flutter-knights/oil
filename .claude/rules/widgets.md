@@ -47,6 +47,7 @@ stop. A kit switch joins on a second feature's switch.
 - **MoneyText** (`amount, size: sm|md|lg|xl|xxl, tone, inlineStyle, symbol`)
 - **SummaryRow** — a sheet's computed total above its button, in a tone's container; one stop (`label, amount, tone, badge`)
 - **MetricTile** — `inlineMoney` draws the amount and its symbol as one line at the value's size (`label, value | money, icon, caption, tone, style: bordered|filled|tinted, large, inlineMoney`)
+- **PeriodNavigator** — a period's title over its subtitle as one node between previous and next arrows that mirror in RTL; a null `onNext` disables next; 02's `DayNavigator` and «الأرباح» use it (`title, subtitle, previousTooltip, nextTooltip, onPrevious, onNext`)
 - **CalloutPanel** (`tone, title, icon, body, child, actions`)
 
 ### Feedback
@@ -89,6 +90,7 @@ both languages.
 | success feedback | `success` |
 | a backup waiting for the internet (09's status line) | `warning` |
 | a backup that failed (09's status line) | `danger` |
+| a loss («خسارة» on the profits hero and home's row, a losing day's net) and the profits screen's expenses | `danger` |
 | the last backup made, and the backup card's icon | `success` |
 
 ## Admission to `core/widgets/`

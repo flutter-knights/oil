@@ -9,8 +9,11 @@ import 'package:oil/features/products/data/products_local_data_source.dart';
 import 'package:oil/features/products/model/product.dart';
 import 'package:oil/features/products/model/sale_mode.dart';
 import 'package:oil/features/sales/data/sales_local_data_source.dart';
+import 'package:oil/features/sales/model/costed_sale.dart';
+import 'package:oil/features/sales/model/expense.dart';
 import 'package:oil/features/sales/model/expense_draft.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
+import 'package:oil/features/sales/model/profit.dart';
 import 'package:oil/features/sales/model/sale_draft.dart';
 import 'package:oil/features/sales/model/sale_line.dart';
 
@@ -107,18 +110,24 @@ void main() {
         );
   }
 
-  Future<void> addLineTo(int saleId, Product product) {
+  Future<void> addLineTo(
+    int saleId,
+    Product product, {
+    LineUnit unit = LineUnit.whole,
+    int qty = 1,
+    Money cost = const Money.pounds(820),
+  }) {
     return db
         .into(db.saleLines)
         .insert(
           SaleLinesCompanion.insert(
             saleId: saleId,
             productId: product.id,
-            unit: 'whole',
-            qty: 1,
+            unit: unit.name,
+            qty: qty,
             listPrice: 95000,
             unitPrice: 95000,
-            costSnapshot: 82000,
+            costSnapshot: cost.piasters,
           ),
         );
   }
@@ -714,5 +723,352 @@ void main() {
     final id = await source.add(cash([sampleLine(product: mobil)]));
 
     await expectLater(source.getInvoice(id + 1), throwsStateError);
+  });
+
+  group('period reads', () {
+    Future<List<int>> salesIn(DateTime start, DateTime end) async => [
+      for (final sale in await source.getPeriodSales(start, end)) sale.id,
+    ];
+
+    Future<List<int>> expensesIn(DateTime start, DateTime end) async => [
+      for (final expense in await source.getPeriodExpenses(start, end))
+        expense.id,
+    ];
+
+    test(
+      'a period runs from its first midnight to the second before its end',
+      () async {
+        final customer = await addCustomer('محمود حسن');
+        final eve = await addSaleAt(
+          DateTime(2026, 8, 31, 23, 59, 59),
+          customer,
+        );
+        final first = await addSaleAt(DateTime(2026, 9), customer);
+        final last = await addSaleAt(
+          DateTime(2026, 9, 30, 23, 59, 59),
+          customer,
+        );
+        final next = await addSaleAt(DateTime(2026, 10), customer);
+        final spentEve = await source.addExpense(
+          spending(DateTime(2026, 8, 31, 23, 59, 59)),
+        );
+        final spentFirst = await source.addExpense(spending(DateTime(2026, 9)));
+        final spentLast = await source.addExpense(
+          spending(DateTime(2026, 9, 30, 23, 59, 59)),
+        );
+        final spentNext = await source.addExpense(spending(DateTime(2026, 10)));
+
+        expect(await salesIn(DateTime(2026, 8), DateTime(2026, 9)), [eve]);
+        expect(await salesIn(DateTime(2026, 9), DateTime(2026, 10)), [
+          last,
+          first,
+        ]);
+        expect(await salesIn(DateTime(2026, 10), DateTime(2026, 11)), [next]);
+        expect(await expensesIn(DateTime(2026, 8), DateTime(2026, 9)), [
+          spentEve,
+        ]);
+        expect(await expensesIn(DateTime(2026, 9), DateTime(2026, 10)), [
+          spentLast,
+          spentFirst,
+        ]);
+        expect(await expensesIn(DateTime(2026, 10), DateTime(2026, 11)), [
+          spentNext,
+        ]);
+      },
+    );
+
+    test(
+      'a period ending on the first of January holds the 31st of December',
+      () async {
+        final customer = await addCustomer('محمود حسن');
+        final december = await addSaleAt(
+          DateTime(2026, 12, 31, 23, 59, 59),
+          customer,
+        );
+        final january = await addSaleAt(DateTime(2027), customer);
+        final spentDecember = await source.addExpense(
+          spending(DateTime(2026, 12, 31, 23, 59, 59)),
+        );
+        final spentJanuary = await source.addExpense(spending(DateTime(2027)));
+
+        expect(await salesIn(DateTime(2026, 12), DateTime(2027)), [december]);
+        expect(await salesIn(DateTime(2027), DateTime(2027, 2)), [january]);
+        expect(await expensesIn(DateTime(2026, 12), DateTime(2027)), [
+          spentDecember,
+        ]);
+        expect(await expensesIn(DateTime(2027), DateTime(2027, 2)), [
+          spentJanuary,
+        ]);
+      },
+    );
+
+    test(
+      'a litre line costs its litres, a container line its containers',
+      () async {
+        final mobil = await addProduct();
+        final customer = await addCustomer('محمود حسن');
+        final litres = await addSaleAt(DateTime(2026, 9, 25, 10), customer);
+        await addLineTo(
+          litres,
+          mobil,
+          unit: LineUnit.liter,
+          qty: 3000,
+          cost: const Money.pounds(205),
+        );
+        final jerrycans = await addSaleAt(DateTime(2026, 9, 25, 9), customer);
+        await addLineTo(jerrycans, mobil, qty: 2, cost: const Money(82050));
+
+        final costs = {
+          for (final sale in await source.getPeriodSales(
+            DateTime(2026, 9),
+            DateTime(2026, 10),
+          ))
+            sale.id: sale.cost,
+        };
+
+        expect(costs, {
+          litres: const Money.pounds(615),
+          jerrycans: const Money.pounds(1641),
+        });
+      },
+    );
+
+    test(
+      'period sales list newest first, equal times by id, with customer, paid and cost',
+      () async {
+        final mobil = await addProduct();
+        final mahmoud = await addCustomer('محمود حسن');
+        final karim = await addCustomer('كريم');
+        final morning = await addSaleAt(DateTime(2026, 9, 8, 9), karim);
+        await addLineTo(morning, mobil);
+        final partial = await addSaleAt(
+          DateTime(2026, 9, 8, 15, 40),
+          mahmoud,
+          total: const Money.pounds(3090),
+          isDebt: true,
+        );
+        await addLineTo(partial, mobil, qty: 2);
+        await addLineTo(
+          partial,
+          mobil,
+          unit: LineUnit.liter,
+          qty: 3000,
+          cost: const Money.pounds(205),
+        );
+        final sameSecond = await addSaleAt(DateTime(2026, 9, 8, 15, 40), karim);
+        final unpaid = await addSaleAt(
+          DateTime(2026, 9, 2, 12),
+          mahmoud,
+          total: const Money.pounds(500),
+          isDebt: true,
+        );
+        await allocate(mahmoud, partial, const Money.pounds(600));
+        await allocate(mahmoud, partial, const Money.pounds(400));
+
+        expect(
+          await source.getPeriodSales(DateTime(2026, 9), DateTime(2026, 10)),
+          [
+            CostedSale(
+              id: sameSecond,
+              createdAt: DateTime(2026, 9, 8, 15, 40),
+              customerName: 'كريم',
+              isDebt: false,
+              total: const Money.pounds(950),
+              paid: Money.zero,
+              cost: Money.zero,
+            ),
+            CostedSale(
+              id: partial,
+              createdAt: DateTime(2026, 9, 8, 15, 40),
+              customerName: 'محمود حسن',
+              isDebt: true,
+              total: const Money.pounds(3090),
+              paid: const Money.pounds(1000),
+              cost: const Money.pounds(2255),
+            ),
+            CostedSale(
+              id: morning,
+              createdAt: DateTime(2026, 9, 8, 9),
+              customerName: 'كريم',
+              isDebt: false,
+              total: const Money.pounds(950),
+              paid: Money.zero,
+              cost: const Money.pounds(820),
+            ),
+            CostedSale(
+              id: unpaid,
+              createdAt: DateTime(2026, 9, 2, 12),
+              customerName: 'محمود حسن',
+              isDebt: true,
+              total: const Money.pounds(500),
+              paid: Money.zero,
+              cost: Money.zero,
+            ),
+          ],
+        );
+      },
+    );
+
+    test(
+      'period expenses list newest first, equal times by id, a missing title kept null',
+      () async {
+        final tea = await source.addExpense(
+          spending(DateTime(2026, 9), title: 'شاي'),
+        );
+        final power = await source.addExpense(
+          ExpenseDraft(
+            spentAt: DateTime(2026, 9, 25, 11, 20),
+            amount: const Money(20050),
+            title: 'كهربا',
+          ),
+        );
+        final untitled = await source.addExpense(
+          spending(DateTime(2026, 9, 25, 11, 20)),
+        );
+
+        expect(
+          await source.getPeriodExpenses(DateTime(2026, 9), DateTime(2026, 10)),
+          [
+            Expense(
+              id: untitled,
+              spentAt: DateTime(2026, 9, 25, 11, 20),
+              amount: const Money.pounds(50),
+            ),
+            Expense(
+              id: power,
+              spentAt: DateTime(2026, 9, 25, 11, 20),
+              amount: const Money(20050),
+              title: 'كهربا',
+            ),
+            Expense(
+              id: tea,
+              spentAt: DateTime(2026, 9),
+              amount: const Money.pounds(50),
+              title: 'شاي',
+            ),
+          ],
+        );
+      },
+    );
+
+    test('an empty period reads no sales and no expenses', () async {
+      expect(
+        await source.getPeriodSales(DateTime(2026, 9), DateTime(2026, 10)),
+        isEmpty,
+      );
+      expect(
+        await source.getPeriodExpenses(DateTime(2026, 9), DateTime(2026, 10)),
+        isEmpty,
+      );
+    });
+
+    test('a used-oil line sold at an agreed price is all profit', () async {
+      final id = await products.add(usedOilDraft());
+      final usedOil = (await products.getAll()).singleWhere(
+        (product) => product.id == id,
+      );
+      await source.add(
+        sampleSaleDraft(
+          lines: [
+            sampleLine(product: usedOil, unitPrice: const Money.pounds(350)),
+          ],
+        ),
+      );
+      final createdAt = (await db.select(db.sales).getSingle()).createdAt;
+
+      final sale = (await source.getPeriodSales(
+        DateTime(createdAt.year, createdAt.month),
+        DateTime(createdAt.year, createdAt.month + 1),
+      )).single;
+      final profit = Profit(sales: [sale], expenses: const []);
+
+      expect(
+        (sale.cost, sale.total, sale.profit),
+        (Money.zero, const Money.pounds(700), const Money.pounds(700)),
+      );
+      expect(profit.salesProfit, const Money.pounds(700));
+      expect(profit.days.single.salesProfit, const Money.pounds(700));
+    });
+
+    test('a one-day range holds only that day', () async {
+      final customer = await addCustomer('محمود حسن');
+      await addSaleAt(DateTime(2026, 9, 24, 23, 59, 59), customer);
+      final first = await addSaleAt(DateTime(2026, 9, 25), customer);
+      final last = await addSaleAt(DateTime(2026, 9, 25, 23, 59, 59), customer);
+      await addSaleAt(DateTime(2026, 9, 26), customer);
+
+      expect(await salesIn(DateTime(2026, 9, 25), DateTime(2026, 9, 26)), [
+        last,
+        first,
+      ]);
+    });
+
+    test(
+      'the period sales follow a new sale, costed as a read costs it, and a later payment',
+      () async {
+        final mobil = await addProduct();
+        final now = DateTime.now();
+        final start = DateTime(now.year, now.month, now.day);
+        final end = DateTime(now.year, now.month, now.day + 2);
+        final sales = StreamIterator(source.watchPeriodSales(start, end));
+        addTearDown(sales.cancel);
+
+        expect(await sales.moveNext(), isTrue);
+        expect(sales.current, isEmpty);
+
+        final id = await source.add(
+          debt([
+            sampleLine(product: mobil),
+            sampleLine(product: mobil, unit: LineUnit.liter, qty: 1000),
+          ], paidNow: const Money.pounds(500)),
+        );
+
+        expect(await sales.moveNext(), isTrue);
+        final sale = sales.current.single;
+        expect(
+          (sale.id, sale.total, sale.cost, sale.paid),
+          (
+            id,
+            const Money.pounds(2160),
+            const Money.pounds(1845),
+            const Money.pounds(500),
+          ),
+        );
+        expect(sales.current, await source.getPeriodSales(start, end));
+
+        final customer = await db.select(db.customers).getSingle();
+        await allocate(customer.id, id, const Money.pounds(160));
+
+        expect(await sales.moveNext(), isTrue);
+        expect(sales.current.single.paid, const Money.pounds(660));
+      },
+    );
+
+    test('the period expenses follow a new expense', () async {
+      final expenses = StreamIterator(
+        source.watchPeriodExpenses(
+          DateTime(2026, 10, 8),
+          DateTime(2026, 10, 9),
+        ),
+      );
+      addTearDown(expenses.cancel);
+
+      expect(await expenses.moveNext(), isTrue);
+      expect(expenses.current, isEmpty);
+
+      final id = await source.addExpense(
+        spending(DateTime(2026, 10, 8, 9), title: 'شاي'),
+      );
+
+      expect(await expenses.moveNext(), isTrue);
+      expect(expenses.current, [
+        Expense(
+          id: id,
+          spentAt: DateTime(2026, 10, 8, 9),
+          amount: const Money.pounds(50),
+          title: 'شاي',
+        ),
+      ]);
+    });
   });
 }

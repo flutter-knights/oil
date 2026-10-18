@@ -17,6 +17,8 @@ import '../../features/products/view/new_product_view.dart';
 import '../../features/products/view/products_view.dart';
 import '../../features/products/view_model/new_product_cubit.dart';
 import '../../features/products/view_model/products_cubit.dart';
+import '../../features/profits/view/profits_view.dart';
+import '../../features/profits/view_model/profits_cubit.dart';
 import '../../features/sales/view/invoice_view.dart';
 import '../../features/sales/view/new_sale_view.dart';
 import '../../features/sales/view/sales_view.dart';
@@ -92,6 +94,16 @@ abstract final class AppRouter {
             ),
           );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.profitsPath,
+        pageBuilder: (context, state) => _page(
+          state,
+          BlocProvider(
+            create: (_) => sl<ProfitsCubit>()..watch(),
+            child: const ProfitsView(),
+          ),
+        ),
       ),
       StatefulShellRoute.indexedStack(
         pageBuilder: (context, state, navigationShell) =>

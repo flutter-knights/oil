@@ -110,7 +110,7 @@ abstract class AppLocalizations {
   /// **'الرئيسية'**
   String get navHome;
 
-  /// Bottom navigation label for the sales tab
+  /// Bottom navigation label for the sales tab, the sales file's name, and the profits screen's figure for the period's total sales
   ///
   /// In ar, this message translates to:
   /// **'المبيعات'**
@@ -488,7 +488,7 @@ abstract class AppLocalizations {
   /// **'الاتنين'**
   String get saleModeBoth;
 
-  /// Cost of one sealed container
+  /// Cost of one sealed container, and on the profits screen what the period's sales cost
   ///
   /// In ar, this message translates to:
   /// **'التكلفة'**
@@ -608,13 +608,13 @@ abstract class AppLocalizations {
   /// **'امبارح'**
   String get dayYesterday;
 
-  /// Tooltip of the day navigator's previous-day button
+  /// Tooltip of the day navigator's previous-day button, on the sales tab and the profits screen
   ///
   /// In ar, this message translates to:
   /// **'اليوم اللي قبله'**
   String get previousDay;
 
-  /// Tooltip of the day navigator's next-day button
+  /// Tooltip of the day navigator's next-day button, on the sales tab and the profits screen
   ///
   /// In ar, this message translates to:
   /// **'اليوم اللي بعده'**
@@ -1370,7 +1370,7 @@ abstract class AppLocalizations {
   /// **'العملاء'**
   String get homeCustomers;
 
-  /// Caption under the home customers tile: the count covers this calendar month
+  /// Caption under the home customers tile, and the profits navigator's title for the current month
   ///
   /// In ar, this message translates to:
   /// **'الشهر ده'**
@@ -1496,13 +1496,13 @@ abstract class AppLocalizations {
   /// **'النواقص'**
   String get exportShortages;
 
-  /// Export button for this month's profit, and its file name, always Arabic in the file
+  /// Export button for this month's profit and its file name (always Arabic in the file), and the profits screen's title
   ///
   /// In ar, this message translates to:
   /// **'الأرباح'**
   String get exportProfits;
 
-  /// Profit file sheet name: one row per day with its sales profit, expenses and net, always Arabic in the file
+  /// Profit file sheet name (always Arabic in the file) and the profits screen's per-day list header: one row per day with its sales profit, expenses and net
   ///
   /// In ar, this message translates to:
   /// **'ملخص يومي'**
@@ -1514,19 +1514,19 @@ abstract class AppLocalizations {
   /// **'الأرباح بالفاتورة'**
   String get exportProfitByInvoice;
 
-  /// Profit file sheet name and the daily summary's expenses column header, always Arabic in the file
+  /// Profit file sheet name and the daily summary's expenses column header (always Arabic in the file), and the profits screen's expenses figure
   ///
   /// In ar, this message translates to:
   /// **'المصروفات'**
   String get exportExpenses;
 
-  /// Daily summary column header: the day's sales price minus their cost, always Arabic in the file
+  /// Daily summary column header (always Arabic in the file) and the profits screen's figure: the sales price minus their cost
   ///
   /// In ar, this message translates to:
   /// **'ربح المبيعات'**
   String get exportSalesProfit;
 
-  /// Daily summary column header: sales profit minus expenses, always Arabic in the file
+  /// Daily summary column header (always Arabic in the file) and the profits screen's hero label: sales profit minus expenses
   ///
   /// In ar, this message translates to:
   /// **'الصافي'**
@@ -1561,6 +1561,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سعر الجركن/العبوة'**
   String get exportUnitPrice;
+
+  /// Profits screen hero label when the period's net is below zero; the amount shows without its sign
+  ///
+  /// In ar, this message translates to:
+  /// **'خسارة'**
+  String get profitsLoss;
+
+  /// Home row under the tiles: today's sales profit minus today's expenses; opens the profits screen
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي ربح النهارده'**
+  String get homeProfit;
+
+  /// Home row under the tiles when today's net is below zero; the amount shows without its sign
+  ///
+  /// In ar, this message translates to:
+  /// **'خسارة النهارده'**
+  String get homeLoss;
+
+  /// Profits screen segment: one calendar day
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم'**
+  String get periodDay;
+
+  /// Profits screen segment: one Saturday-to-Friday week
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوع'**
+  String get periodWeek;
+
+  /// Profits screen segment: one calendar month
+  ///
+  /// In ar, this message translates to:
+  /// **'شهر'**
+  String get periodMonth;
+
+  /// Profits navigator title for the week that holds today
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسبوع ده'**
+  String get thisWeek;
+
+  /// Profits navigator title for an earlier week: the day and month of its Saturday
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوع {date}'**
+  String weekOf(String date);
+
+  /// Profits navigator subtitle: a week's or a month's first and last day
+  ///
+  /// In ar, this message translates to:
+  /// **'{from} – {to}'**
+  String periodRange(String from, String to);
+
+  /// Tooltip of the profits navigator's previous-week button
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسبوع اللي قبله'**
+  String get previousWeek;
+
+  /// Tooltip of the profits navigator's next-week button
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسبوع اللي بعده'**
+  String get nextWeek;
+
+  /// Tooltip of the profits navigator's previous-month button
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر اللي قبله'**
+  String get previousMonth;
+
+  /// Tooltip of the profits navigator's next-month button
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر اللي بعده'**
+  String get nextMonth;
+
+  /// A day's row in the profits screen's daily summary: its sales profit and its expenses, without the currency
+  ///
+  /// In ar, this message translates to:
+  /// **'ربح المبيعات {profit} · المصروفات {expenses}'**
+  String profitsDayLine(String profit, String expenses);
 
   /// Title of the settings card that backs the shop's data up to Google Drive
   ///

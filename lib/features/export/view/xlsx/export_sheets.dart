@@ -5,8 +5,8 @@ import '../../../../l10n/gen/app_localizations.dart';
 import '../../../debts/model/statement.dart';
 import '../../../products/model/product.dart';
 import '../../../products/view/widgets/product_text.dart';
+import '../../../sales/model/costed_sale.dart';
 import '../../model/export_data.dart';
-import '../../model/export_sale.dart';
 import '../widgets/export_text.dart';
 import 'xlsx_writer.dart';
 
@@ -95,7 +95,7 @@ XlsxSheet _customers(
   ],
 );
 
-XlsxSheet _sales(String name, List<ExportSale> sales, AppLocalizations ar) =>
+XlsxSheet _sales(String name, List<CostedSale> sales, AppLocalizations ar) =>
     XlsxSheet(
       name,
       columns: [
@@ -123,44 +123,51 @@ XlsxSheet _sales(String name, List<ExportSale> sales, AppLocalizations ar) =>
       ],
     );
 
-List<XlsxSheet> _profits(ProfitsExport profits, AppLocalizations ar) => [
-  XlsxSheet(
-    ar.exportDaily,
-    columns: [
-      XlsxColumn(ar.invoiceDate),
-      XlsxColumn(ar.exportSalesProfit),
-      XlsxColumn(ar.exportExpenses, red: true),
-      XlsxColumn(ar.exportNet, bold: true),
-    ],
-    rows: [
-      for (final day in profits.days)
-        [day.day, day.salesProfit, day.expenses, day.net],
-    ],
-    total: [ar.total, profits.salesProfit, profits.expenseTotal, profits.net],
-  ),
-  XlsxSheet(
-    ar.exportProfitByInvoice,
-    columns: [
-      XlsxColumn(ar.invoiceDate),
-      XlsxColumn(ar.exportInvoice),
-      XlsxColumn(ar.cost),
-      XlsxColumn(ar.invoicePrice),
-    ],
-    rows: [
-      for (final sale in profits.sales)
-        [sale.createdAt, sale.id, sale.cost, sale.total],
-    ],
-  ),
-  XlsxSheet(
-    ar.exportExpenses,
-    columns: [
-      XlsxColumn(ar.invoiceDate),
-      XlsxColumn(ar.expenseTitle, width: _nameWidth),
-      XlsxColumn(ar.amount),
-    ],
-    rows: [
-      for (final expense in profits.expenses)
-        [expense.spentAt, expense.title ?? ar.expenseUntitled, expense.amount],
-    ],
-  ),
-];
+List<XlsxSheet> _profits(ProfitsExport profits, AppLocalizations ar) {
+  final profit = profits.profit;
+  return [
+    XlsxSheet(
+      ar.exportDaily,
+      columns: [
+        XlsxColumn(ar.invoiceDate),
+        XlsxColumn(ar.exportSalesProfit),
+        XlsxColumn(ar.exportExpenses, red: true),
+        XlsxColumn(ar.exportNet, bold: true),
+      ],
+      rows: [
+        for (final day in profit.days)
+          [day.day, day.salesProfit, day.expenses, day.net],
+      ],
+      total: [ar.total, profit.salesProfit, profit.expenseTotal, profit.net],
+    ),
+    XlsxSheet(
+      ar.exportProfitByInvoice,
+      columns: [
+        XlsxColumn(ar.invoiceDate),
+        XlsxColumn(ar.exportInvoice),
+        XlsxColumn(ar.cost),
+        XlsxColumn(ar.invoicePrice),
+      ],
+      rows: [
+        for (final sale in profit.sales)
+          [sale.createdAt, sale.id, sale.cost, sale.total],
+      ],
+    ),
+    XlsxSheet(
+      ar.exportExpenses,
+      columns: [
+        XlsxColumn(ar.invoiceDate),
+        XlsxColumn(ar.expenseTitle, width: _nameWidth),
+        XlsxColumn(ar.amount),
+      ],
+      rows: [
+        for (final expense in profit.expenses)
+          [
+            expense.spentAt,
+            expense.title ?? ar.expenseUntitled,
+            expense.amount,
+          ],
+      ],
+    ),
+  ];
+}
