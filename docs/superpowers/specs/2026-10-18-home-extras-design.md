@@ -203,11 +203,15 @@ assertions pass; the sibling rows only add to the counts the router and view tes
 - **Derived, not raw (my call).** The state holds the counts and `Money` totals, never the sales lists, so when the
   sales stream re-delivers after a collection (only `paid` changed) `Equatable` drops that re-emit — the split and the
   nets do not change. `topDebtors` holds `Statement`s, so a payment that changes a top debtor's remaining re-emits the
-  list (correct); a payment to a non-top debtor leaves `topDebtors` unchanged, so the top-debtors list does not rebuild
-  even though the state still re-emits (its `debt` total changes — and the `debtors` count too, if the payment clears
-  them — repainting the debts tile).
-- **`refreshDay` rebuilds `HomeLoaded` field by field** (home D7, and the bug #27's review caught), so it must carry
-  every new field from `current.*`. Missing one would blank a block across midnight.
+  list with new content; a payment to a non-top debtor leaves `topDebtors` `Equatable`-equal, so although the body still
+  rebuilds (its `debt` total changed — and the `debtors` count too, if the payment cleared them — repainting the debts
+  tile), the top-debtors list rebuilds with identical content and shows no change.
+- **The six new `HomeLoaded` fields are `required` (no default).** A required field makes a missing one in the
+  `refreshDay` arm a compile error, not a block silently blanked across midnight — exactly the bug class #27's review
+  caught. "Widen, don't break" means adding fields and renaming none, not defaulting them.
+- **`refreshDay` rebuilds `HomeLoaded` field by field** (home D7), so it must carry every new field from `current.*`,
+  passing `current.topDebtors` through as the **same instance** — `buildWhen` compares lists by identity (as it already
+  does for `lowStock`), so the same instance keeps the top-debtors list from a needless repaint on a date-only change.
 - `_emitLoaded` now waits for seven held values (products, debtors, customers, today-sales, today-expenses,
   month-sales, month-expenses); any `null` returns. `_fail` clears all of them; `close()` cancels all of them. The
   existing `_day != state.today` guard is unchanged.
@@ -326,7 +330,7 @@ composed `subtitle`/`meta` text is unique) rather than by the shared label.
 |---|---|
 | `test/features/home/view_model/home_cubit_test.dart` (extended) | Loaded now waits for seven streams (six delivered stays Loading). `todaySalesCount`, `todayCash`, `todayDebt` from `_todaySales`: a كاش and an آجل sale split by `isDebt`, a part-paid آجل sale's full total under آجل, count over both; re-delivering the sales stream after a collection on an آجل sale (only `paid` changed) emits no new `HomeLoaded`, because the split and nets are equal (the debtors stream, re-delivered, is what re-emits a real collection). `topDebtors` = the first three of `watchDebtors()`'s order, and fewer than three when so; a payment reordering the top three re-emits. `monthNet`/`lastMonthNet` from one two-month stream pair partitioned at the month start: a sale at the last of last month 23:59:59 counts last month, one at 00:00 on the first counts this month; `watchPeriodSales`/`watchPeriodExpenses` are subscribed with `[lastStart, nextStart)`. `refreshDay`: same day emits nothing; a new day in the month keeps the month streams; a new month re-subscribes both month streams (and customers), clears their lists, and the re-emitted `HomeLoaded` carries every field (topDebtors, split, nets) until the new month delivers. A `Left` on either month stream → Error; retry re-subscribes all seven. `close()` cancels all seven |
 | `test/features/home/view/widgets/top_debtors_card_test.dart` (new) | The header «أكتر ناس عليهم فلوس»; one row per top debtor with the name and the remaining in danger; a row tap pushes `/customer-statement` with `customer.id` (stub router through `testRouterApp`); no phone badge, no subtitle; ar and en, `expectMeetsGuidelines` |
-| `test/features/home/view/home_view_test.dart` (extended) | `_loaded` gains the six fields (defaults in Testing above). Quick actions: «بيع جديد» pushes `/new-sale`, «تسجيل دفعة» goes to `/debts` (stub router). «النهارده لحد دلوقتي» shows the count line «{n} فاتورة», the «كاش x · آجل y» meta, and the total (`bySemanticsLabel`, with the day total non-zero so its node is unique); a quiet day reads «0 فاتورة», «كاش 0 · آجل 0», «0». #27's net row stays tappable to `/profits`. «الشهر ده مقابل اللي فات»: the trailing this-month net, the «الشهر اللي فات {n}» meta, and the delta line «أكتر بـ d» / «أقل بـ d» / «زي اللي فات» for `monthNet` above, below and equal to `lastMonthNet`; a losing month shows the absolute in danger and a losing last month reads «خسارة {abs}», neither with a minus. Top-debtors shows with debtors (a row per `topDebtor`) and is gone with none. **`buildWhen` covers every new field:** a state that differs only in `topDebtors`, only in `todaySalesCount`, only in `todayCash`/`todayDebt`, only in `monthNet` or only in `lastMonthNet` repaints the body (one small case per field — an *equal* re-emit can't be tested through a fake Cubit, which drops it before `buildWhen`). The 320 × 640 layout loop at 1.3× (both languages) pumps `_loaded` with long debtor names, large cash/debt/net figures and an **unequal** delta (never «Same as last month»): `expectMeetsGuidelines`, no overflow |
+| `test/features/home/view/home_view_test.dart` (extended) | `_loaded` gains the six fields (defaults in Testing above). Quick actions: «بيع جديد» pushes `/new-sale`, «تسجيل دفعة» goes to `/debts` (stub router), and the quick-action `Row` is the body's first child — the existing «the hero takes the top inset once» test now measures the `Row`'s top (not `MetricTile.first`) at header bottom + `s12`, with the tiles below it. The quiet-home «no debtor» test scopes its `0`-colour check to the debt tile's `MoneyText` (or uses non-zero day/month figures), because `find.text('0')` now also matches the day total and the this-month net. «النهارده لحد دلوقتي» shows the count line «{n} فاتورة», the «كاش x · آجل y» meta, and the total (`bySemanticsLabel`, with the day total non-zero so its node is unique); a quiet day reads «0 فاتورة», «كاش 0 · آجل 0», «0». #27's net row stays tappable to `/profits`. «الشهر ده مقابل اللي فات»: the trailing this-month net, the «الشهر اللي فات {n}» meta, and the delta line «أكتر بـ d» / «أقل بـ d» / «زي اللي فات» for `monthNet` above, below and equal to `lastMonthNet`; a losing month shows the absolute in danger and a losing last month reads «خسارة {abs}», neither with a minus. Top-debtors shows with debtors (a row per `topDebtor`) and is gone with none. **`buildWhen` covers every new field:** a state that differs only in `topDebtors`, only in `todaySalesCount`, only in `todayCash`/`todayDebt`, only in `monthNet` or only in `lastMonthNet` repaints the body (one small case per field — an *equal* re-emit can't be tested through a fake Cubit, which drops it before `buildWhen`). The 320 × 640 layout loop at 1.3× (both languages) pumps `_loaded` with long debtor names, large cash/debt/net figures and an **unequal** delta (never «Same as last month»): `expectMeetsGuidelines`, no overflow |
 | `test/features/home/home_di_test.dart` (unchanged) | `HomeCubit` is a factory |
 | `test/app/routes/app_router_test.dart` (updated) | A fresh home reads the database: quick actions navigate (`/new-sale`, the debts tab), no debtor list, zeros in every block. Update the existing quiet-home counts: `bySemanticsLabel('0 جنيه')` 1 → 3 (debt tile, day total, this-month net) and `find.text('0')` 3 → 5 (those three plus the customers count and #27's net). A آجل sale through `SalesLocalDataSource.add` then shows the day split and the month comparison via their unique composed lines («كاش 0 · آجل 950», «أكتر بـ 130») and the top-debtor row (the customer's name), rather than the now-ambiguous `bySemanticsLabel('950 جنيه')` (which matches two); a collection clears the debtor from the list and the debts tile, and leaves the day split and the month comparison lines unchanged |
 
@@ -375,7 +379,8 @@ month comparison follow; tap a top debtor; resume after midnight and after a mon
 **Invented here (my calls):**
 
 - «تسجيل دفعة» → the debts tab, the nearest real target (D1).
-- No icon on the quick-action buttons, to fit 320 × 1.3× English, with a stacked fallback (D1).
+- No icon and `ButtonSize.xl` on the quick-action buttons, measured to fit 320 × {1.3×, 2×} English, so no stacked
+  fallback (D1).
 - The day split is by `isDebt`, not by money collected (D2).
 - The top three are a short list under the debts tile, the issue's offered option, not a fourth card (D3); no
   «عرض الكل» (D3).
@@ -387,8 +392,8 @@ month comparison follow; tap a top debtor; resume after midnight and after a mon
 
 - The task's "on `getProfit`" is one-shot; home is live, so block 4 watches instead — code wins (D4).
 - `watchDebtors()` already sorts by debt, so "top three" is `take(3)`, no sort (D3).
-- `CostedSale` carries `isDebt`, `total`, `collected` and `remaining`; the split uses `isDebt`+`total` for a
-  collection-stable, exact partition (D2).
+- `CostedSale` carries `isDebt`, `total`, `paid` and `cost` (with `remaining`/`collected`/`profit` getters); the split
+  uses `isDebt`+`total` for a collection-stable, exact partition (D2).
 - A throwaway pump at 320 × {1.3×, 2×} showed a title `CustomBadge` carrying the count or the delta overflows the row
   («Same as last month» even at 1.3×), while the `ButtonSize.xl` quick-action `Row` holds; so D2/D4 moved the count and
   the delta to wrapping `subtitle`/`meta` lines, and D1 kept the plain `Row` with no fallback (spec fix).

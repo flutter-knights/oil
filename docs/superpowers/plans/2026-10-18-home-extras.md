@@ -28,7 +28,9 @@ No new package, no `build_runner`, no schema change.
 - Omit every type annotation the compiler infers. Annotate only fields, return types and parameters.
 - No new package. No schema change: `AppDatabase` stays at version 1, `app_database.g.dart` is untouched.
 - Imports run one way: the only new cross-feature edge is `home → profits` for the `ProfitPeriod` enum (D7). Home still
-  imports no profits view or view-model; nothing imports home. Only the router and DI import profits.
+  imports no profits view or view-model; nothing imports home. The router and DI still import profits' views/DI; home now
+  also imports its `ProfitPeriod` — so the existing lines that say *only* the router and DI import profits (Global
+  Constraints below, CLAUDE.md, architecture.md, the profits spec) are now false and Task 5 rewrites each.
 - Build every month boundary with `ProfitPeriod.month.startOf` / `.shift` (D4/D7), never a `Duration` and never an
   inline `DateTime(y, m ± 1)`.
 - Money is `Money` (integer piasters), drawn through `MoneyText` or `AppFormat.money`; never a raw minus on screen —
@@ -206,9 +208,10 @@ with `where`/`fold`, no `Duration`.
 - `loadOn(at)` additionally delivers the month empties: after the day delivery, `await deliver(sales: const [],
   expenses: const [], day: _aug1)` (every `loadOn` caller uses a September clock, so `last == _aug1`).
 - `_home(...)` gains the six fields as named params (the fields are required on `HomeLoaded`, but `_home` gives them
-  defaults): `topDebtors` **defaults to `_owing.take(3).toList()`** (every `loadOn`/`deliver` feeds the six-debtor
-  `_owing`), and `todaySalesCount = 0`, `todayCash`/`todayDebt`/`monthNet`/`lastMonthNet = Money.zero` (empty day and
-  month on load).
+  defaults). `_owing.take(3).toList()` is **not const**, so it can't be a parameter default: take
+  `List<Statement>? topDebtors` and write `topDebtors ?? _owing.take(3).toList()` in the body (the pattern `_loaded`
+  already uses for `lowStock ?? _lowStock`); `todaySalesCount = 0` and `todayCash`/`todayDebt`/`monthNet`/`lastMonthNet =
+  Money.zero` are const and stay parameter defaults (empty day and month on load).
 - `_loaded(...)` in `home_view_test` gains the same six as optional params forwarded to `HomeLoaded` (defaults
   `topDebtors = const []`, `0`, `Money.zero`), so the file compiles; its existing cases are unchanged and still pass
   (the view is untouched this task).
@@ -321,14 +324,18 @@ git commit -m "HomeCubit: today's split, the top three debtors and this month vs
   children: [for (final debtor in debtors) AppListTile(title: debtor.customer.name, trailing:
   MoneyText(debtor.remaining, size: MoneySize.sm, tone: AppTone.danger), onTap: () => onOpen(debtor))])` — name and
   amount only, no badge, no subtitle (D3). The caller supplies `onOpen`, so the widget needs no router (like
-  `LowStockCard`'s `onViewAll`).
+  `LowStockCard`'s `onViewAll`). **This `onOpen` callback replaces the spec's in-card `context.push` and its router
+  stub** (D3's row `onTap` push and the spec Testing line's "stub router"): the push moves to the view in Task 4, and
+  this widget just reports the tapped `Statement`. Each row is tappable, so `AppListTile` wraps it in `MergeSemantics`
+  and the amount's semantics node merges into the row.
 
 - [ ] **Step 1: Write the failing test** `top_debtors_card_test.dart`, using `sampleStatement`/`sampleCustomer`
   (debts support) and `testApp` (framed). For each of `testLocales`, pump three debtors and a recording `onOpen`:
   - the header reads «أكتر ناس عليهم فلوس» / "Who owes the most";
   - there is one `AppListTile` per debtor, each showing its `customer.name`;
-  - a debtor's remaining shows through `find.bySemanticsLabel('… جنيه')` and its amount `Text` colour is
-    `AppTone.danger.colors.color`;
+  - give the debtors distinct remainings; because each row is merged, read a debtor's amount through its row —
+    `tester.getSemantics(find.widgetWithText(AppListTile, name)).label` contains «… جنيه» (not `find.bySemanticsLabel`
+    on the amount, which the merge hides) — and check its colour via `tester.widget<Text>(find.text(<that amount>)).style.color == AppTone.danger.colors.color`;
   - tapping a row calls `onOpen` once with that `Statement` (assert on the captured argument);
   - no `CustomBadge` and no subtitle (`expect(find.byType(CustomBadge), findsNothing)`);
   - `await expectMeetsGuidelines(tester)`.
@@ -410,24 +417,30 @@ The `_loaded` helper already carries the six fields (widened in Task 2); this ta
     `_loaded(monthNet: 900, lastMonthNet: 700)` → «أكتر بـ 200»; `(700, 900)` → «أقل بـ 200»; `(700, 700)` → «زي اللي
     فات»; each shows «الشهر اللي فات …» and the trailing this-month net.
   - 'a losing month reads the absolute in danger, last month «خسارة …», no minus':
-    `_loaded(monthNet: const Money.pounds(-200), lastMonthNet: const Money.pounds(-50))`; the trailing shows
-    `bySemanticsLabel('200 جنيه')` with `_colorOf(tester, '200') == AppTone.danger.colors.color`, the meta reads «الشهر
-    اللي فات خسارة 50», and no «-» appears.
+    `_loaded(monthNet: const Money.pounds(-200), lastMonthNet: const Money.pounds(-50), lowStock: const [])`; the trailing
+    shows `bySemanticsLabel('200 جنيه')` with `_colorOf(tester, '200') == AppTone.danger.colors.color`, the meta reads
+    «الشهر اللي فات خسارة 50», and no «-» appears (`find.textContaining('-')` findsNothing — pass `lowStock: const []`
+    so the default grades' hyphens, «GTX 20W-50» etc., don't match; or scope the check to the D4 tile with
+    `find.descendant`).
   - 'the top-debtors list shows with debtors and is gone with none': `_loaded(topDebtors: [<three statements>])` shows a
     `TopDebtorsCard`; `_loaded()` shows none.
   - '`buildWhen` repaints on each new field': one small case per field — push `_loaded()` then a state differing only in
     `topDebtors` (a list with a debtor name), only in `todaySalesCount`, only in `todayCash`, only in `todayDebt`, only
     in `monthNet`, only in `lastMonthNet`, and assert the changed value renders. (An *equal* re-emit can't be tested
     through `_FakeHomeCubit` — the Cubit drops it before `buildWhen`.)
-  - Fix 'no debtor reads «مفيش ديون»': give the case a non-zero day total and month net
-    (`_loaded(debt: Money.zero, debtors: 0, todayCash: const Money.pounds(300), monthNet: const Money.pounds(500))`) so
-    `bySemanticsLabel('0 جنيه')` and `find.text('0')` match only the debt tile.
+  - Fix 'no debtor reads «مفيش ديون»': **keep the existing `profit: const Money.pounds(1240)`** (without it #27's net row
+    draws `'0'`, so `find.text('0')` matches two and `_colorOf` throws) and add non-zero day and month figures
+    (`_loaded(debt: Money.zero, debtors: 0, profit: const Money.pounds(1240), todayCash: const Money.pounds(300),
+    monthNet: const Money.pounds(500))`), so `bySemanticsLabel('0 جنيه')` and `find.text('0')` match only the debt tile.
   - Widen the 320 × 1.3× guideline loop's `_loaded` with long debtor names, large `debt`/`todayCash`/`todayDebt`/`monthNet`
     figures and an **unequal** `lastMonthNet` (so the delta is «Up/Down …», never «Same as last month»); it keeps
     `expectMeetsGuidelines` and `takeException()` null. The existing 2× «عرض الكل» loop pumps `_loaded()` with the new
     rows present — give it the same unequal delta so its `takeException()` stays null.
   - #27's three profit-row cases ('…sits under the tiles with a chevron', '…losing day…', 'a tap…pushes /profits') stay
     as they are (the row is unchanged); confirm they still pass.
+  - The new blocks push the card and «قرب يخلص» lower in the 800 × 600 test view, so any tap on a target that may fall
+    below the fold (the profit row, «عرض الكل», a top-debtor row) calls `tester.ensureVisible(finder)` first, as the
+    settings/gallery router tests do, or scrolls the `SingleChildScrollView`, to avoid a "would not hit test" warning.
 
   `app_router_test.dart` (spec Testing):
   - In 'the home tab follows a deferred sale and its collection', update the quiet-home counts: `find.bySemanticsLabel('0
@@ -478,12 +491,15 @@ Read each file in the worktree first for its exact current wording.
 - [ ] **Step 1: `CLAUDE.md`** — in the home bullet (around «the debts and this month's customers, today's net profit, and
   «قرب يخلص»»): add the quick actions, today's كاش/آجل split, the top three debtors and this-month-vs-last; change
   `HomeCubit` "composes five existing streams … `watchPeriodExpenses`" to "composes seven existing streams" and add the
-  two-month pair; add that `HomeCubit` imports `ProfitPeriod` for the month boundaries. Add #34 to the issue list.
+  two-month pair; add that `HomeCubit` imports `ProfitPeriod` for the month boundaries. In the **profits bullet**, fix the
+  line that says only the router and DI import profits (home now imports its `ProfitPeriod`). Add #34 to the issue list.
 
-- [ ] **Step 2: `.claude/rules/architecture.md`** — add `home → profits` (for `ProfitPeriod`) to the import-graph line,
-  and change "nothing imports home, export or profits" to "nothing imports home or export" (profits now has one
-  importer, home, for a model); note `HomeCubit` watches seven streams. Leave profits' other no-import lines as they
-  stand except the superseded phrase.
+- [ ] **Step 2: `.claude/rules/architecture.md`** — three lines are now false and must be rewritten: the import-graph
+  line gains `home → profits` (for `ProfitPeriod`); "nothing imports home, export or profits" → "nothing imports home or
+  export" (profits now has one importer, home, for a model); "Home imports all three and nothing imports home" (the
+  `HomeCubit` paragraph) → "all three, and `ProfitPeriod` from profits"; and the profits paragraph's "Home pushes
+  `/profits` by its path and imports nothing from profits" → it imports `ProfitPeriod`. Note `HomeCubit` watches seven
+  streams.
 
 - [ ] **Step 3: `.claude/rules/state-management-patterns.md`** — in the `HomeCubit` paragraph: "five streams" → "seven
   streams" (adding this month's and last month's sales/expenses as one two-month pair); add that a new month swaps the
@@ -493,10 +509,10 @@ Read each file in the worktree first for its exact current wording.
 - [ ] **Step 4: `.claude/rules/routing-and-navigation.md`** — under navigation from home: «بيع جديد» `push('/new-sale')`;
   «تسجيل دفعة» `go('/debts')`; a top-debtor row `push('/customer-statement', extra: customerId)`.
 
-- [ ] **Step 5: The two earlier specs** — one line each: in `2026-10-17-profits-design.md` (under D3/D7), that since #34
-  home imports `ProfitPeriod.month` for its month comparison; in `2026-10-09-home-design.md` (under Out/D7), that #34
-  adds the quick actions, the day split, the top debtors and the month comparison, folded into the existing card and one
-  list.
+- [ ] **Step 5: The two earlier specs** — in `2026-10-17-profits-design.md` (under D3/D7), add that since #34 home
+  imports `ProfitPeriod.month` for its month comparison, and fix its "Neither imports profits" line (home now does, for
+  the enum); in `2026-10-09-home-design.md` (under Out/D7), one line that #34 adds the quick actions, the day split, the
+  top debtors and the month comparison, folded into the existing card and one list.
 
 - [ ] **Step 6: Verify everything**
 
@@ -505,12 +521,15 @@ dart format --set-exit-if-changed lib test
 flutter analyze
 flutter test
 grep -rnE "^import .*/profits/" lib/features/home | grep -v "profit_period"
+grep -rn "only the router and DI import profits\|imports nothing from profits\|Neither imports profits\|imports all three" CLAUDE.md .claude docs/superpowers
 git status --short
 ```
 
 Expected: `dart format` changes nothing (exit 0); `flutter analyze` prints `No issues found!`; `flutter test` ends with
-`All tests passed!`, above the 1388 baseline; the import grep prints nothing (home imports only `profit_period.dart`
-from profits); `git status --short` lists the six doc files and nothing else.
+`All tests passed!`, above the 1388 baseline; the first import grep prints nothing (home imports only
+`profit_period.dart` from profits); the second grep returns only rewritten lines (each now naming home's `ProfitPeriod`
+import), no stale "only the router and DI" / "imports nothing from profits" / "Neither imports profits" / "imports all
+three"; `git status --short` lists the six doc files and nothing else.
 
 - [ ] **Step 7: Commit**
 
