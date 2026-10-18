@@ -937,6 +937,54 @@ class AppLocalizationsAr extends AppLocalizations {
   String get exportUnitPrice => 'سعر الجركن/العبوة';
 
   @override
+  String get profitsLoss => 'خسارة';
+
+  @override
+  String get homeProfit => 'صافي ربح النهارده';
+
+  @override
+  String get homeLoss => 'خسارة النهارده';
+
+  @override
+  String get periodDay => 'يوم';
+
+  @override
+  String get periodWeek => 'أسبوع';
+
+  @override
+  String get periodMonth => 'شهر';
+
+  @override
+  String get thisWeek => 'الأسبوع ده';
+
+  @override
+  String weekOf(String date) {
+    return 'أسبوع $date';
+  }
+
+  @override
+  String periodRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get previousWeek => 'الأسبوع اللي قبله';
+
+  @override
+  String get nextWeek => 'الأسبوع اللي بعده';
+
+  @override
+  String get previousMonth => 'الشهر اللي قبله';
+
+  @override
+  String get nextMonth => 'الشهر اللي بعده';
+
+  @override
+  String profitsDayLine(String profit, String expenses) {
+    return 'ربح المبيعات $profit · المصروفات $expenses';
+  }
+
+  @override
   String get backupTitle => 'النسخ الاحتياطي · Google Drive';
 
   @override

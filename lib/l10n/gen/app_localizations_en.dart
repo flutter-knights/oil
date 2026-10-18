@@ -904,6 +904,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportUnitPrice => 'Jerrycan/bottle price';
 
   @override
+  String get profitsLoss => 'Loss';
+
+  @override
+  String get homeProfit => 'Today\'s net profit';
+
+  @override
+  String get homeLoss => 'Today\'s loss';
+
+  @override
+  String get periodDay => 'Day';
+
+  @override
+  String get periodWeek => 'Week';
+
+  @override
+  String get periodMonth => 'Month';
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
+  String weekOf(String date) {
+    return 'Week of $date';
+  }
+
+  @override
+  String periodRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get previousWeek => 'Previous week';
+
+  @override
+  String get nextWeek => 'Next week';
+
+  @override
+  String get previousMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String profitsDayLine(String profit, String expenses) {
+    return 'Sales profit $profit · Expenses $expenses';
+  }
+
+  @override
   String get backupTitle => 'Backup · Google Drive';
 
   @override

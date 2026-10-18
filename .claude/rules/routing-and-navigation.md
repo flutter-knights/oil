@@ -13,8 +13,8 @@ Re-ported from wakil's `routing-and-navigation.md` now that oil has a shell.
   for a fresh router with fresh navigator keys.
 - `StatefulShellRoute.indexedStack` holds five branches in logical order: home, sales,
   products, debts, settings. `MainNavScaffold` renders it.
-- Full-screen flows (new sale, new product, customer statement, invoice) and `/gallery` are
-  top-level `GoRoute`s beside the shell, so they render on the root navigator and cover the
+- Full-screen flows (new sale, new product, customer statement, invoice, profits) and `/gallery`
+  are top-level `GoRoute`s beside the shell, so they render on the root navigator and cover the
   bar. Their `BlocProvider`s live in their page builders.
 - An unknown location renders `RouteErrorView` through `errorPageBuilder`.
 
@@ -45,6 +45,7 @@ when a root flow is pushed over it. `test/app/routes/app_router_test.dart` pins 
   `redirect: (context, state) => state.extra is int ? null : AppRoutes.salesPath`. A `go`
   lands on that tab; a `push` stacks the tab's page over the current branch, so callers always
   pass the `int`.
+- `/profits` takes no `extra`; home's profit row pushes it.
 
 ## Navigation calls
 

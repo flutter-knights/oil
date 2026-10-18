@@ -8,8 +8,11 @@ import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_tone.dart';
 import '../../../core/constants/locale_info.dart';
 import '../../../core/presentation/utils/enum_localization.dart';
+import '../../../core/widgets/app_list_tile.dart';
 import '../../../core/widgets/custom_error_view.dart';
+import '../../../core/widgets/divided_list.dart';
 import '../../../core/widgets/metric_tile.dart';
+import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/scrollable_center.dart';
 import '../../backup/view_model/backup_cubit.dart';
 import '../../backup/view_model/backup_state.dart';
@@ -78,6 +81,7 @@ class _HomeViewState extends State<HomeView> {
                     previous.debt != current.debt ||
                     previous.debtors != current.debtors ||
                     previous.customers != current.customers ||
+                    previous.profit != current.profit ||
                     previous.lowStock != current.lowStock,
                 builder: (context, state) => switch (state) {
                   HomeLoading() => const Center(
@@ -108,6 +112,7 @@ class _HomeBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final loss = state.profit.isNegative;
     return SingleChildScrollView(
       padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpacing.s16,
@@ -145,6 +150,19 @@ class _HomeBody extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          DividedList(
+            children: [
+              AppListTile(
+                title: loss ? l10n.homeLoss : l10n.homeProfit,
+                trailing: MoneyText(
+                  loss ? -state.profit : state.profit,
+                  size: MoneySize.sm,
+                  tone: loss ? AppTone.danger : null,
+                ),
+                onTap: () => context.push(AppRoutes.profitsPath),
+              ),
+            ],
           ),
           if (state.lowStock.isNotEmpty)
             LowStockCard(
