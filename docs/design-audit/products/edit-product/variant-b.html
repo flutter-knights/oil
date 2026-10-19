@@ -1,0 +1,796 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>products/edit-product — variant B</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ---------- products/edit-product — variant B «نفس الشكل، مظبوط» ---------- */
+.screen { background: var(--c-surface); }
+
+/* App bar — back (leading) first in DOM → RIGHT in RTL (conflict #6), title after it */
+.appbar { flex: none; display: flex; align-items: center; justify-content: flex-start;
+  gap: var(--s4); height: 56px; padding-inline: var(--s8) var(--s16);
+  background: var(--c-card); border-bottom: 1px solid var(--c-outline-variant); }
+.appbar .title { font-size: 1.1875rem; font-weight: 700; color: var(--c-on-surface); }
+.iconbtn { width: 48px; height: 48px; flex: none; display: grid; place-items: center;
+  background: transparent; border: 0; padding: 0; cursor: pointer; }
+.iconbtn .box { width: 36px; height: 36px; display: grid; place-items: center;
+  border: 1px solid var(--c-outline); border-radius: var(--r-field);
+  color: var(--c-on-surface); background: var(--c-card); }
+.iconbtn .i { font-size: 20px; }
+
+.scroll { padding: var(--s16); display: flex; flex-direction: column; gap: var(--s12); }
+
+/* Cards + in-card section headers */
+.card { background: var(--c-card); border: 1px solid var(--c-outline-variant);
+  border-radius: var(--r-card); padding: var(--s14); display: flex; flex-direction: column; gap: var(--s12); }
+.shead { display: flex; align-items: center; gap: var(--s8); padding-bottom: var(--s8);
+  border-bottom: 1px solid var(--c-outline-variant); }
+.shead .t { font-size: 0.8125rem; font-weight: 700; color: var(--c-on-surface-variant); }
+
+/* Fields */
+.field { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+.lbl { display: flex; align-items: center; gap: var(--s4); min-height: 1.1rem; }
+.lbl .t { font-size: 0.75rem; font-weight: 500; color: var(--c-on-surface-variant); }
+.lbl .req { font-size: 0.75rem; font-weight: 500; color: var(--c-danger-ink); }
+.lbl .opt { font-size: 0.6875rem; font-weight: 600; color: var(--c-on-surface-variant);
+  background: var(--c-surface); border-radius: var(--r-pill); padding: 1px var(--s8); }
+.input { min-height: 48px; display: flex; align-items: center; gap: var(--s8); overflow: hidden;
+  background: var(--c-card); border: 1px solid var(--c-outline); border-radius: var(--r-field);
+  padding-inline: var(--s12); font-size: 0.875rem; font-weight: 500; color: var(--c-on-surface); }
+.input > bdi, .input > .num { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.input .ph { color: var(--c-on-surface-variant); font-weight: 400; }
+.input.focus { border-color: var(--c-primary); border-width: 1.5px; }
+.input.err { border-color: var(--c-danger-solid); }
+.input.ltr { direction: ltr; justify-content: flex-end; text-align: right; }
+.input.ltr.unit { justify-content: space-between; }
+.input .sfx { flex: none; color: var(--c-on-surface-variant); font-size: 0.8125rem; font-weight: 400; }
+.input .scan { flex: none; margin-inline-start: auto; width: 32px; height: 32px; display: grid;
+  place-items: center; color: var(--c-primary-ink); }
+.input .scan .i { font-size: 18px; }
+/* locked (read-only) field */
+.input.lock { background: var(--c-surface); border-color: var(--c-outline-variant); color: var(--c-on-surface-variant); }
+.cap { font-size: 0.6875rem; font-weight: 400; line-height: 1.35; min-height: 0.95rem; }
+.cap.help { color: var(--c-on-surface-variant); }
+.cap.error { color: var(--c-danger-ink); }
+.cap.autoname { color: var(--c-on-surface-variant); }
+.cap.lockn { display: flex; align-items: center; gap: var(--s4); color: var(--c-on-surface-variant); }
+.cap.lockn .i { font-size: 13px; }
+
+/* Numeric grid — shared min-height so bottoms never go ragged under scale/errors */
+.grid { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: var(--s10); align-items: start; }
+.grid.two { --cols: 2; }
+.grid .field .lbl { align-items: flex-end; min-height: 1.2em; }
+.grid .field .cap { min-height: 1.3em; }
+
+/* Segmented control (locked in edit) */
+.segwrap { display: flex; flex-direction: column; gap: var(--s4); }
+.seg { display: flex; gap: var(--s2); background: var(--c-surface);
+  border: 1px solid var(--c-outline); border-radius: var(--r-field); padding: var(--s4); min-height: 48px; }
+.seg button { flex: 1; min-width: 0; min-height: 36px; border: 0; cursor: default; background: transparent;
+  border-radius: var(--r-segment); font-family: var(--font); font-size: 0.8125rem; font-weight: 700;
+  color: var(--c-on-surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg button.on { background: var(--c-primary); color: var(--c-on-primary); }
+.seg.lock { background: var(--c-surface); border-color: var(--c-outline-variant); opacity: .7; }
+.seg.lock button { color: var(--c-on-surface-variant); }
+.seg.lock button.on { background: var(--c-primary); color: var(--c-on-primary); }
+
+/* Read-only stock context row (stock is edited in توريد / جرد, not here) */
+.stockrow { display: flex; align-items: center; gap: var(--s10); padding: var(--s10) var(--s12);
+  background: var(--c-surface); border: 1px solid var(--c-outline-variant); border-radius: var(--r-field); }
+.stockrow .lead { flex: none; width: 36px; height: 36px; border-radius: var(--r-field);
+  display: grid; place-items: center; background: var(--c-card); color: var(--c-on-surface-variant);
+  border: 1px solid var(--c-outline-variant); }
+.stockrow .lead .i { font-size: 18px; }
+.stockrow .txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.stockrow .txt .v { font-size: 0.8125rem; font-weight: 600; color: var(--c-on-surface); }
+.stockrow .txt .h { font-size: 0.6875rem; font-weight: 400; color: var(--c-on-surface-variant); }
+.stockrow .go { flex: none; margin-inline-start: auto; color: var(--c-on-surface-variant); font-size: 18px; }
+
+/* Reactivate callout (amber warning) */
+.callout { background: var(--c-warning-container); border: 1px solid var(--c-warning-border);
+  border-radius: var(--r-button); padding: var(--s12); display: flex; flex-direction: column; gap: var(--s8); }
+.callout .head { display: flex; align-items: center; gap: var(--s8); }
+.callout .head .i { font-size: 18px; color: var(--c-warning-ink); }
+.callout .head .ct { font-size: 0.8125rem; font-weight: 700; color: var(--c-warning-ink); }
+.callout .cb { font-size: 0.75rem; line-height: 1.5; color: var(--c-on-surface); }
+.callout .acts { display: flex; flex-wrap: wrap; gap: var(--s8); }
+.btn { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: var(--s6);
+  padding-inline: var(--s16); border-radius: var(--r-button); font-family: var(--font);
+  font-size: 0.8125rem; font-weight: 700; cursor: pointer; border: 1px solid transparent; }
+.btn .i { font-size: 16px; }
+.btn.filled { background: var(--c-primary); color: var(--c-on-primary); }
+
+/* Footer */
+.footer { flex: none; background: var(--c-card); border-top: 1px solid var(--c-outline-variant);
+  padding: var(--s12) var(--s16); }
+.footer .save { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center;
+  gap: var(--s8); background: var(--c-primary); color: var(--c-on-primary); border: 0; border-radius: var(--r-button);
+  font-family: var(--font); font-size: 0.9375rem; font-weight: 700; cursor: pointer; }
+.footer .save[disabled], .footer .save.off { background: var(--c-outline-variant); color: var(--c-on-surface-variant); cursor: default; }
+.footer .save .spin { width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid var(--c-outline); border-top-color: var(--c-on-surface-variant); }
+
+/* Snackbar (saved / error) */
+.snack { position: absolute; inset-inline: var(--s16); bottom: calc(var(--s12) + 64px); z-index: 5;
+  display: flex; align-items: center; gap: var(--s10); padding: var(--s12) var(--s14);
+  border-radius: var(--r-button); box-shadow: 0 6px 20px rgba(17,24,39,.22); }
+.snack .i { font-size: 20px; flex: none; }
+.snack .m { font-size: 0.8125rem; font-weight: 600; }
+.snack.ok { background: var(--c-success-container); }
+.snack.ok .i, .snack.ok .m { color: var(--c-success-ink); }
+.snack.bad { background: var(--c-danger-container); }
+.snack.bad .i, .snack.bad .m { color: var(--c-danger-ink); }
+
+bdi { unicode-bidi: isolate; }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <section data-state="editing">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><span class="box"><i class="i">&#xe06f;</i></span></button>
+          <span class="title">تعديل المنتج</span>
+        </div>
+        <div class="scroll">
+          <div class="card">
+            <div class="shead"><span class="t">الأساسيات</span></div>
+            <div class="field">
+              <div class="lbl"><span class="t">اسم المنتج</span><span class="opt">اختياري</span></div>
+              <div class="input"></div>
+              <div class="cap autoname">تلقائي: <bdi>Mobil Super 5W-30</bdi> — 4 لتر</div>
+            </div>
+            <div class="field">
+              <div class="lbl"><span class="t">الباركود</span><span class="opt">اختياري</span></div>
+              <div class="input ltr"><bdi>6221234567890</bdi><span class="scan" aria-label="مسح باركود"><i class="i">&#xe535;</i></span></div>
+              <div class="cap"></div>
+            </div>
+            <div class="grid">
+              <div class="field">
+                <div class="lbl"><span class="t">الماركة</span><span class="req">*</span></div>
+                <div class="input"><bdi>Mobil Super</bdi></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">اللزوجة</span><span class="req">*</span></div>
+                <div class="input ltr"><bdi>5W-30</bdi></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">الحجم</span></div>
+                <div class="input lock ltr unit"><span class="sfx">لتر</span><span class="num">4</span></div>
+                <div class="cap lockn"><i class="i">&#xe0f9;</i>مش بيتغير</div>
+              </div>
+            </div>
+            <div class="segwrap">
+              <div class="lbl"><span class="t">طريقة البيع</span></div>
+              <div class="seg lock">
+                <button>جركن بس</button>
+                <button>لتر بس</button>
+                <button class="on">الاتنين</button>
+              </div>
+              <div class="cap lockn"><i class="i">&#xe0f9;</i>مش بتتغير — مربوطة بفواتير قديمة</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="shead"><span class="t">البيع والسعر</span></div>
+            <div class="grid two">
+              <div class="field">
+                <div class="lbl"><span class="t">سعر الجركن</span><span class="req">*</span></div>
+                <div class="input ltr unit focus"><span class="sfx">ج.م</span><span class="num">980</span></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">سعر اللتر</span><span class="req">*</span></div>
+                <div class="input ltr unit"><span class="sfx">ج.م</span><span class="num">260</span></div>
+                <div class="cap"></div>
+              </div>
+            </div>
+            <div class="field">
+              <div class="lbl"><span class="t">حد النقص</span></div>
+              <div class="input ltr"><span class="num">3</span></div>
+              <div class="cap"></div>
+            </div>
+            <div class="shead"><span class="t">المخزون</span></div>
+            <div class="stockrow">
+              <span class="lead"><i class="i">&#xe129;</i></span>
+              <span class="txt"><span class="v">10 جراكن · 0 لتر سايب</span><span class="h">المخزون بيتعدّل من توريد أو جرد</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="footer"><button class="save">حفظ التعديلات</button></div>
+      </section>
+
+      <section data-state="validation">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><span class="box"><i class="i">&#xe06f;</i></span></button>
+          <span class="title">تعديل المنتج</span>
+        </div>
+        <div class="scroll">
+          <div class="card">
+            <div class="shead"><span class="t">الأساسيات</span></div>
+            <div class="field">
+              <div class="lbl"><span class="t">اسم المنتج</span><span class="opt">اختياري</span></div>
+              <div class="input"></div>
+              <div class="cap autoname">تلقائي: <bdi>Mobil Super 5W-30</bdi> — 4 لتر</div>
+            </div>
+            <div class="field">
+              <div class="lbl"><span class="t">الباركود</span><span class="opt">اختياري</span></div>
+              <div class="input ltr"><bdi>6221234567890</bdi><span class="scan" aria-label="مسح باركود"><i class="i">&#xe535;</i></span></div>
+              <div class="cap"></div>
+            </div>
+            <div class="grid">
+              <div class="field">
+                <div class="lbl"><span class="t">الماركة</span><span class="req">*</span></div>
+                <div class="input"><bdi>Mobil Super</bdi></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">اللزوجة</span><span class="req">*</span></div>
+                <div class="input ltr"><bdi>5W-30</bdi></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">الحجم</span></div>
+                <div class="input lock ltr unit"><span class="sfx">لتر</span><span class="num">4</span></div>
+                <div class="cap lockn"><i class="i">&#xe0f9;</i>مش بيتغير</div>
+              </div>
+            </div>
+            <div class="segwrap">
+              <div class="lbl"><span class="t">طريقة البيع</span></div>
+              <div class="seg lock">
+                <button>جركن بس</button>
+                <button>لتر بس</button>
+                <button class="on">الاتنين</button>
+              </div>
+              <div class="cap lockn"><i class="i">&#xe0f9;</i>مش بتتغير — مربوطة بفواتير قديمة</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="shead"><span class="t">البيع والسعر</span></div>
+            <div class="grid two">
+              <div class="field">
+                <div class="lbl"><span class="t">سعر الجركن</span><span class="req">*</span></div>
+                <div class="input err ltr unit"><span class="sfx">ج.م</span></div>
+                <div class="cap error">مطلوب</div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">سعر اللتر</span><span class="req">*</span></div>
+                <div class="input ltr unit"><span class="sfx">ج.م</span><span class="num">260</span></div>
+                <div class="cap"></div>
+              </div>
+            </div>
+            <div class="field">
+              <div class="lbl"><span class="t">حد النقص</span></div>
+              <div class="input ltr"><span class="num">3</span></div>
+              <div class="cap"></div>
+            </div>
+            <div class="shead"><span class="t">المخزون</span></div>
+            <div class="stockrow">
+              <span class="lead"><i class="i">&#xe129;</i></span>
+              <span class="txt"><span class="v">10 جراكن · 0 لتر سايب</span><span class="h">المخزون بيتعدّل من توريد أو جرد</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="footer"><button class="save">حفظ التعديلات</button></div>
+      </section>
+
+      <section data-state="inProgress">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><span class="box"><i class="i">&#xe06f;</i></span></button>
+          <span class="title">تعديل المنتج</span>
+        </div>
+        <div class="scroll">
+          <div class="card">
+            <div class="shead"><span class="t">الأساسيات</span></div>
+            <div class="field">
+              <div class="lbl"><span class="t">اسم المنتج</span><span class="opt">اختياري</span></div>
+              <div class="input"></div>
+              <div class="cap autoname">تلقائي: <bdi>Mobil Super 5W-30</bdi> — 4 لتر</div>
+            </div>
+            <div class="field">
+              <div class="lbl"><span class="t">الباركود</span><span class="opt">اختياري</span></div>
+              <div class="input ltr"><bdi>6221234567890</bdi><span class="scan" aria-label="مسح باركود"><i class="i">&#xe535;</i></span></div>
+              <div class="cap"></div>
+            </div>
+            <div class="grid">
+              <div class="field">
+                <div class="lbl"><span class="t">الماركة</span><span class="req">*</span></div>
+                <div class="input"><bdi>Mobil Super</bdi></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">اللزوجة</span><span class="req">*</span></div>
+                <div class="input ltr"><bdi>5W-30</bdi></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">الحجم</span></div>
+                <div class="input lock ltr unit"><span class="sfx">لتر</span><span class="num">4</span></div>
+                <div class="cap lockn"><i class="i">&#xe0f9;</i>مش بيتغير</div>
+              </div>
+            </div>
+            <div class="segwrap">
+              <div class="lbl"><span class="t">طريقة البيع</span></div>
+              <div class="seg lock">
+                <button>جركن بس</button>
+                <button>لتر بس</button>
+                <button class="on">الاتنين</button>
+              </div>
+              <div class="cap lockn"><i class="i">&#xe0f9;</i>مش بتتغير — مربوطة بفواتير قديمة</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="shead"><span class="t">البيع والسعر</span></div>
+            <div class="grid two">
+              <div class="field">
+                <div class="lbl"><span class="t">سعر الجركن</span><span class="req">*</span></div>
+                <div class="input ltr unit"><span class="sfx">ج.م</span><span class="num">980</span></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">سعر اللتر</span><span class="req">*</span></div>
+                <div class="input ltr unit"><span class="sfx">ج.م</span><span class="num">260</span></div>
+                <div class="cap"></div>
+              </div>
+            </div>
+            <div class="field">
+              <div class="lbl"><span class="t">حد النقص</span></div>
+              <div class="input ltr"><span class="num">3</span></div>
+              <div class="cap"></div>
+            </div>
+            <div class="shead"><span class="t">المخزون</span></div>
+            <div class="stockrow">
+              <span class="lead"><i class="i">&#xe129;</i></span>
+              <span class="txt"><span class="v">10 جراكن · 0 لتر سايب</span><span class="h">المخزون بيتعدّل من توريد أو جرد</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="footer"><button class="save off" disabled><span class="spin"></span>حفظ التعديلات</button></div>
+      </section>
+
+      <section data-state="saved">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><span class="box"><i class="i">&#xe06f;</i></span></button>
+          <span class="title">تعديل المنتج</span>
+        </div>
+        <div class="scroll">
+          <div class="card">
+            <div class="shead"><span class="t">الأساسيات</span></div>
+            <div class="field">
+              <div class="lbl"><span class="t">اسم المنتج</span><span class="opt">اختياري</span></div>
+              <div class="input"></div>
+              <div class="cap autoname">تلقائي: <bdi>Mobil Super 5W-30</bdi> — 4 لتر</div>
+            </div>
+            <div class="field">
+              <div class="lbl"><span class="t">الباركود</span><span class="opt">اختياري</span></div>
+              <div class="input ltr"><bdi>6221234567890</bdi><span class="scan" aria-label="مسح باركود"><i class="i">&#xe535;</i></span></div>
+              <div class="cap"></div>
+            </div>
+            <div class="grid">
+              <div class="field">
+                <div class="lbl"><span class="t">الماركة</span><span class="req">*</span></div>
+                <div class="input"><bdi>Mobil Super</bdi></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">اللزوجة</span><span class="req">*</span></div>
+                <div class="input ltr"><bdi>5W-30</bdi></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">الحجم</span></div>
+                <div class="input lock ltr unit"><span class="sfx">لتر</span><span class="num">4</span></div>
+                <div class="cap lockn"><i class="i">&#xe0f9;</i>مش بيتغير</div>
+              </div>
+            </div>
+            <div class="segwrap">
+              <div class="lbl"><span class="t">طريقة البيع</span></div>
+              <div class="seg lock">
+                <button>جركن بس</button>
+                <button>لتر بس</button>
+                <button class="on">الاتنين</button>
+              </div>
+              <div class="cap lockn"><i class="i">&#xe0f9;</i>مش بتتغير — مربوطة بفواتير قديمة</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="shead"><span class="t">البيع والسعر</span></div>
+            <div class="grid two">
+              <div class="field">
+                <div class="lbl"><span class="t">سعر الجركن</span><span class="req">*</span></div>
+                <div class="input ltr unit"><span class="sfx">ج.م</span><span class="num">980</span></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">سعر اللتر</span><span class="req">*</span></div>
+                <div class="input ltr unit"><span class="sfx">ج.م</span><span class="num">260</span></div>
+                <div class="cap"></div>
+              </div>
+            </div>
+            <div class="field">
+              <div class="lbl"><span class="t">حد النقص</span></div>
+              <div class="input ltr"><span class="num">3</span></div>
+              <div class="cap"></div>
+            </div>
+            <div class="shead"><span class="t">المخزون</span></div>
+            <div class="stockrow">
+              <span class="lead"><i class="i">&#xe129;</i></span>
+              <span class="txt"><span class="v">10 جراكن · 0 لتر سايب</span><span class="h">المخزون بيتعدّل من توريد أو جرد</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="snack ok"><i class="i">&#xe226;</i><span class="m">اتحفظت التعديلات</span></div>
+        <div class="footer"><button class="save">حفظ التعديلات</button></div>
+      </section>
+
+      <section data-state="error">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><span class="box"><i class="i">&#xe06f;</i></span></button>
+          <span class="title">تعديل المنتج</span>
+        </div>
+        <div class="scroll">
+          <div class="card">
+            <div class="shead"><span class="t">الأساسيات</span></div>
+            <div class="field">
+              <div class="lbl"><span class="t">اسم المنتج</span><span class="opt">اختياري</span></div>
+              <div class="input"></div>
+              <div class="cap autoname">تلقائي: <bdi>Mobil Super 5W-30</bdi> — 4 لتر</div>
+            </div>
+            <div class="field">
+              <div class="lbl"><span class="t">الباركود</span><span class="opt">اختياري</span></div>
+              <div class="input ltr"><bdi>6221234567890</bdi><span class="scan" aria-label="مسح باركود"><i class="i">&#xe535;</i></span></div>
+              <div class="cap"></div>
+            </div>
+            <div class="grid">
+              <div class="field">
+                <div class="lbl"><span class="t">الماركة</span><span class="req">*</span></div>
+                <div class="input"><bdi>Mobil Super</bdi></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">اللزوجة</span><span class="req">*</span></div>
+                <div class="input ltr"><bdi>5W-30</bdi></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">الحجم</span></div>
+                <div class="input lock ltr unit"><span class="sfx">لتر</span><span class="num">4</span></div>
+                <div class="cap lockn"><i class="i">&#xe0f9;</i>مش بيتغير</div>
+              </div>
+            </div>
+            <div class="segwrap">
+              <div class="lbl"><span class="t">طريقة البيع</span></div>
+              <div class="seg lock">
+                <button>جركن بس</button>
+                <button>لتر بس</button>
+                <button class="on">الاتنين</button>
+              </div>
+              <div class="cap lockn"><i class="i">&#xe0f9;</i>مش بتتغير — مربوطة بفواتير قديمة</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="shead"><span class="t">البيع والسعر</span></div>
+            <div class="grid two">
+              <div class="field">
+                <div class="lbl"><span class="t">سعر الجركن</span><span class="req">*</span></div>
+                <div class="input ltr unit"><span class="sfx">ج.م</span><span class="num">980</span></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">سعر اللتر</span><span class="req">*</span></div>
+                <div class="input ltr unit"><span class="sfx">ج.م</span><span class="num">260</span></div>
+                <div class="cap"></div>
+              </div>
+            </div>
+            <div class="field">
+              <div class="lbl"><span class="t">حد النقص</span></div>
+              <div class="input ltr"><span class="num">3</span></div>
+              <div class="cap"></div>
+            </div>
+            <div class="shead"><span class="t">المخزون</span></div>
+            <div class="stockrow">
+              <span class="lead"><i class="i">&#xe129;</i></span>
+              <span class="txt"><span class="v">10 جراكن · 0 لتر سايب</span><span class="h">المخزون بيتعدّل من توريد أو جرد</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="snack bad"><i class="i">&#xe077;</i><span class="m">حصلت مشكلة، حاول تاني</span></div>
+        <div class="footer"><button class="save">حفظ التعديلات</button></div>
+      </section>
+
+      <section data-state="barcode-taken">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><span class="box"><i class="i">&#xe06f;</i></span></button>
+          <span class="title">تعديل المنتج</span>
+        </div>
+        <div class="scroll">
+          <div class="card">
+            <div class="shead"><span class="t">الأساسيات</span></div>
+            <div class="field">
+              <div class="lbl"><span class="t">اسم المنتج</span><span class="opt">اختياري</span></div>
+              <div class="input"></div>
+              <div class="cap autoname">تلقائي: <bdi>Mobil Super 5W-30</bdi> — 4 لتر</div>
+            </div>
+            <div class="field">
+              <div class="lbl"><span class="t">الباركود</span><span class="opt">اختياري</span></div>
+              <div class="input err ltr"><bdi>6221234567906</bdi><span class="scan" aria-label="مسح باركود"><i class="i">&#xe535;</i></span></div>
+              <div class="cap error">الباركود ده على منتج تاني</div>
+            </div>
+            <div class="grid">
+              <div class="field">
+                <div class="lbl"><span class="t">الماركة</span><span class="req">*</span></div>
+                <div class="input"><bdi>Mobil Super</bdi></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">اللزوجة</span><span class="req">*</span></div>
+                <div class="input ltr"><bdi>5W-30</bdi></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">الحجم</span></div>
+                <div class="input lock ltr unit"><span class="sfx">لتر</span><span class="num">4</span></div>
+                <div class="cap lockn"><i class="i">&#xe0f9;</i>مش بيتغير</div>
+              </div>
+            </div>
+            <div class="segwrap">
+              <div class="lbl"><span class="t">طريقة البيع</span></div>
+              <div class="seg lock">
+                <button>جركن بس</button>
+                <button>لتر بس</button>
+                <button class="on">الاتنين</button>
+              </div>
+              <div class="cap lockn"><i class="i">&#xe0f9;</i>مش بتتغير — مربوطة بفواتير قديمة</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="shead"><span class="t">البيع والسعر</span></div>
+            <div class="grid two">
+              <div class="field">
+                <div class="lbl"><span class="t">سعر الجركن</span><span class="req">*</span></div>
+                <div class="input ltr unit"><span class="sfx">ج.م</span><span class="num">980</span></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">سعر اللتر</span><span class="req">*</span></div>
+                <div class="input ltr unit"><span class="sfx">ج.م</span><span class="num">260</span></div>
+                <div class="cap"></div>
+              </div>
+            </div>
+            <div class="field">
+              <div class="lbl"><span class="t">حد النقص</span></div>
+              <div class="input ltr"><span class="num">3</span></div>
+              <div class="cap"></div>
+            </div>
+            <div class="shead"><span class="t">المخزون</span></div>
+            <div class="stockrow">
+              <span class="lead"><i class="i">&#xe129;</i></span>
+              <span class="txt"><span class="v">10 جراكن · 0 لتر سايب</span><span class="h">المخزون بيتعدّل من توريد أو جرد</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="footer"><button class="save">حفظ التعديلات</button></div>
+      </section>
+
+      <section data-state="used-oil">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><span class="box"><i class="i">&#xe06f;</i></span></button>
+          <span class="title">تعديل المنتج</span>
+        </div>
+        <div class="scroll">
+          <div class="card">
+            <div class="shead"><span class="t">الأساسيات</span></div>
+            <div class="field">
+              <div class="lbl"><span class="t">اسم المنتج</span><span class="req">*</span></div>
+              <div class="input">زيت مستعمل</div>
+              <div class="cap"></div>
+            </div>
+            <div class="field">
+              <div class="lbl"><span class="t">الحجم</span></div>
+              <div class="input ltr unit"><span class="sfx">لتر</span><span class="num">20</span></div>
+              <div class="cap help">حجم الجركن</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="shead"><span class="t">البيع والسعر</span></div>
+            <div class="field">
+              <div class="lbl"><span class="t">سعر الجركن</span><span class="req">*</span></div>
+              <div class="input ltr unit"><span class="sfx">ج.م</span><span class="num">180</span></div>
+              <div class="cap"></div>
+            </div>
+            <div class="stockrow">
+              <span class="lead"><i class="i">&#xe0b4;</i></span>
+              <span class="txt"><span class="v">20 لتر · من غير مخزون</span><span class="h">الزيت المستعمل بيتباع بالجركن</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="footer"><button class="save">حفظ التعديلات</button></div>
+      </section>
+
+      <section data-state="reactivate">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><span class="box"><i class="i">&#xe06f;</i></span></button>
+          <span class="title">تعديل المنتج</span>
+        </div>
+        <div class="scroll">
+          <div class="callout">
+            <div class="head"><i class="i">&#xe193;</i><span class="ct">المنتج ده موقوف</span></div>
+            <div class="cb">مخفي من البيع والنقص — فعّله تاني علشان يرجع.</div>
+            <div class="acts">
+              <button class="btn filled"><i class="i">&#xe148;</i>تفعيل المنتج</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="shead"><span class="t">الأساسيات</span></div>
+            <div class="field">
+              <div class="lbl"><span class="t">اسم المنتج</span><span class="opt">اختياري</span></div>
+              <div class="input"></div>
+              <div class="cap autoname">تلقائي: <bdi>Castrol GTX 20W-50</bdi> — 1 لتر</div>
+            </div>
+            <div class="field">
+              <div class="lbl"><span class="t">الباركود</span><span class="opt">اختياري</span></div>
+              <div class="input ltr"><bdi>5000112345678</bdi><span class="scan" aria-label="مسح باركود"><i class="i">&#xe535;</i></span></div>
+              <div class="cap"></div>
+            </div>
+            <div class="grid">
+              <div class="field">
+                <div class="lbl"><span class="t">الماركة</span><span class="req">*</span></div>
+                <div class="input"><bdi>Castrol GTX</bdi></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">اللزوجة</span><span class="req">*</span></div>
+                <div class="input ltr"><bdi>20W-50</bdi></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">الحجم</span></div>
+                <div class="input lock ltr unit"><span class="sfx">لتر</span><span class="num">1</span></div>
+                <div class="cap lockn"><i class="i">&#xe0f9;</i>مش بيتغير</div>
+              </div>
+            </div>
+            <div class="segwrap">
+              <div class="lbl"><span class="t">طريقة البيع</span></div>
+              <div class="seg lock">
+                <button class="on">عبوة بس</button>
+                <button>لتر بس</button>
+                <button>الاتنين</button>
+              </div>
+              <div class="cap lockn"><i class="i">&#xe0f9;</i>مش بتتغير — مربوطة بفواتير قديمة</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="shead"><span class="t">البيع والسعر</span></div>
+            <div class="grid two">
+              <div class="field">
+                <div class="lbl"><span class="t">سعر العبوة</span><span class="req">*</span></div>
+                <div class="input ltr unit"><span class="sfx">ج.م</span><span class="num">720</span></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">حد النقص</span></div>
+                <div class="input ltr"><span class="num">3</span></div>
+                <div class="cap"></div>
+              </div>
+            </div>
+            <div class="shead"><span class="t">المخزون</span></div>
+            <div class="stockrow">
+              <span class="lead"><i class="i">&#xe129;</i></span>
+              <span class="txt"><span class="v">6 عبوات</span><span class="h">المخزون بيتعدّل من توريد أو جرد</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="footer"><button class="save off" disabled>حفظ التعديلات</button></div>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>

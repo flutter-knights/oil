@@ -1,0 +1,578 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>products/recount — variant B</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ---------- products/recount — variant B «نفس الشكل، مظبوط» ---------- */
+.screen { background: var(--c-surface); }
+bdi { unicode-bidi: isolate; }
+
+/* ---- form screen (new-product-B language) ---- */
+.appbar { flex: none; display: flex; align-items: center; justify-content: space-between;
+  gap: var(--s8); min-height: 56px; padding-inline: var(--s12) var(--s8);
+  background: var(--c-card); border-bottom: 1px solid var(--c-outline-variant); }
+.appbar .ttl { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; padding-inline-start: var(--s4); }
+.appbar .ttl .t { font-size: 1.1875rem; font-weight: 700; color: var(--c-on-surface); line-height: 1.25; }
+.appbar .ttl .s { font-size: 0.75rem; font-weight: 500; color: var(--c-on-surface-variant);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iconbtn { width: 48px; height: 48px; flex: none; display: grid; place-items: center;
+  background: transparent; border: 0; padding: 0; cursor: pointer; }
+.iconbtn .box { width: 36px; height: 36px; display: grid; place-items: center;
+  border: 1px solid var(--c-outline); border-radius: var(--r-field);
+  color: var(--c-primary-ink); background: var(--c-card); }
+.iconbtn .i { font-size: 20px; }
+
+.scroll { padding: var(--s16); display: flex; flex-direction: column; gap: var(--s12); }
+
+.card { background: var(--c-card); border: 1px solid var(--c-outline-variant);
+  border-radius: var(--r-card); padding: var(--s14); display: flex; flex-direction: column; gap: var(--s12); }
+
+/* product title inside card 1 */
+.pname { font-size: 1rem; font-weight: 700; color: var(--c-on-surface); line-height: 1.3; }
+
+/* in-card SectionHeader */
+.sechead { display: flex; align-items: center; gap: var(--s8); }
+.sechead .t { font-size: 0.8125rem; font-weight: 700; color: var(--c-on-surface-variant); white-space: nowrap; }
+.sechead .rule { flex: 1; height: 1px; background: var(--c-outline-variant); }
+.hint { font-size: 0.75rem; font-weight: 400; line-height: 1.4; color: var(--c-on-surface-variant); }
+
+/* fields */
+.field { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+.lbl { display: flex; align-items: center; gap: var(--s4); min-height: 1.1rem; }
+.lbl .t { font-size: 0.75rem; font-weight: 500; color: var(--c-on-surface-variant); }
+.lbl .req { font-size: 0.75rem; font-weight: 500; color: var(--c-danger-ink); }
+.input { min-height: 48px; display: flex; align-items: center; gap: var(--s8); overflow: hidden;
+  background: var(--c-card); border: 1px solid var(--c-outline); border-radius: var(--r-field);
+  padding-inline: var(--s12); font-size: 0.9375rem; font-weight: 600; color: var(--c-on-surface); }
+.input.ltr { direction: ltr; justify-content: flex-end; text-align: right; }
+.input.ltr.unit { justify-content: space-between; }
+.input.focus { border-color: var(--c-primary); border-width: 1.5px; }
+.input.err { border-color: var(--c-danger-solid); }
+.input .sfx { flex: none; color: var(--c-on-surface-variant); font-size: 0.8125rem; font-weight: 400; }
+.input .num { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.input .ph { color: var(--c-on-surface-variant); font-weight: 400; }
+.cap { font-size: 0.6875rem; font-weight: 400; line-height: 1.35; min-height: 0.95rem; }
+.cap.error { color: var(--c-danger-ink); }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s10); align-items: start; }
+.grid.one { grid-template-columns: 1fr; }
+
+/* ---- before→after preview ---- */
+.preview { gap: var(--s10); }
+.prow { display: flex; align-items: center; justify-content: space-between; gap: var(--s12); min-height: 28px; }
+.prow .k { font-size: 0.8125rem; font-weight: 500; color: var(--c-on-surface-variant); }
+.prow .v { font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); text-align: left; }
+.prow .v.muted { color: var(--c-on-surface-variant); font-weight: 500; }
+.arrow { display: flex; justify-content: center; color: var(--c-on-surface-variant); }
+.arrow .i { font-size: 18px; }
+
+/* StockPill — danger-container fill + danger ink, number is the hero (ok = plain text, no pill) */
+.pill { display: inline-flex; align-items: center; gap: var(--s4); min-height: 24px;
+  padding: 2px var(--s10); border-radius: var(--r-pill);
+  font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+.pill.danger { background: var(--c-danger-container); color: var(--c-danger-ink); }
+.pill .num { font-weight: 700; }
+
+/* diff pill — neutral/info ink, never green/red; signed by the arrow */
+.difrow { display: flex; justify-content: flex-end; }
+.diff { display: inline-flex; align-items: center; gap: var(--s4); min-height: 28px;
+  padding: 2px var(--s10); border-radius: var(--r-pill);
+  background: var(--c-primary-container); color: var(--c-primary-ink);
+  font-size: 0.8125rem; font-weight: 700; }
+.diff .i { font-size: 15px; }
+.nochange { display: flex; align-items: center; gap: var(--s6); font-size: 0.8125rem;
+  font-weight: 500; color: var(--c-on-surface-variant); }
+.nochange .i { font-size: 16px; }
+
+/* sticky footer */
+.footer { flex: none; background: var(--c-card); border-top: 1px solid var(--c-outline-variant);
+  padding: var(--s12) var(--s16); }
+.footer .save { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center;
+  gap: var(--s8); background: var(--c-primary); color: var(--c-on-primary); border: 0; border-radius: var(--r-button);
+  font-family: var(--font); font-size: 0.9375rem; font-weight: 700; cursor: pointer; }
+.footer .save.off { background: var(--c-outline-variant); color: var(--c-on-surface-variant); }
+
+/* ---- host: products-A ledger (dimmed for confirm, live for saved) ---- */
+.l-appbar { flex: none; display: flex; align-items: center; justify-content: space-between;
+  gap: var(--s12); padding: var(--s10) var(--s16) var(--s8); background: var(--c-surface); }
+.l-appbar h1 { margin: 0; font-size: 1.1875rem; font-weight: 700; color: var(--c-on-surface); }
+.cta { display: inline-flex; align-items: center; gap: var(--s6); min-height: 48px; padding: 0 var(--s14);
+  border: 0; border-radius: var(--r-button); background: var(--c-primary); color: var(--c-on-primary);
+  font-family: var(--font); font-size: 0.875rem; font-weight: 600; }
+.cta .i { font-size: 18px; }
+.searchbar { flex: none; display: flex; align-items: center; gap: var(--s8); min-height: 48px;
+  margin: var(--s4) var(--s16) var(--s8); padding: 0 var(--s12); background: var(--c-card);
+  border: 1px solid var(--c-outline); border-radius: var(--r-field); color: var(--c-on-surface-variant); }
+.searchbar .i { font-size: 18px; }
+.searchbar span { font-size: 0.875rem; }
+.segment { flex: none; display: flex; margin: 0 var(--s16) var(--s12); padding: var(--s2);
+  background: var(--c-surface); border: 1px solid var(--c-outline); border-radius: var(--r-segment); }
+.segment button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--s6);
+  min-height: 48px; border: 0; border-radius: var(--r-segment); background: transparent;
+  color: var(--c-on-surface-variant); font-family: var(--font); font-size: 0.8125rem; font-weight: 600; }
+.segment button[aria-selected="true"] { background: var(--c-primary); color: var(--c-on-primary); }
+.segment .n { font-size: 0.8125rem; font-weight: 700; opacity: .9; }
+.ledger { margin: 0 var(--s16) var(--s16); background: var(--c-card);
+  border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); overflow: hidden; }
+.row { position: relative; display: flex; align-items: stretch; gap: var(--s12); min-height: 56px;
+  padding-block: var(--s10); padding-inline: var(--s14) var(--s8); border-top: 1px solid var(--c-outline-variant); }
+.row:first-child { border-top: 0; }
+.rail { flex: none; width: 4px; border-radius: var(--r-pill); background: var(--c-outline-variant); }
+.rail.low, .rail.neg { background: var(--c-danger-solid); }
+.row .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s4); }
+.row .l1 { display: flex; align-items: center; gap: var(--s8); }
+.row .title { flex: 1; min-width: 0; font-size: 0.9375rem; font-weight: 600; color: var(--c-on-surface); }
+.row .ident { font-size: 0.75rem; color: var(--c-on-surface-variant); margin-top: -2px; }
+.row .l2 { display: flex; align-items: center; gap: var(--s8); flex-wrap: wrap; }
+.row .l2 .price { margin-inline-start: auto; }
+.lstock { font-size: 0.8125rem; font-weight: 500; color: var(--c-on-surface); }
+.price { font-size: 0.8125rem; color: var(--c-on-surface-variant); white-space: nowrap; }
+.price .cur { font-size: 0.6875rem; font-weight: 600; margin-inline-start: 2px; }
+.chip { flex: none; display: inline-flex; align-items: center; min-height: 20px; padding: 1px var(--s8);
+  border: 1px solid var(--c-outline-variant); border-radius: var(--r-pill); background: transparent;
+  color: var(--c-on-surface-variant); font-size: 0.6875rem; font-weight: 600; white-space: nowrap; }
+.kbtn { flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px; border: 0; border-radius: var(--r-pill); background: transparent;
+  color: var(--c-on-surface-variant); }
+.kbtn .i { font-size: 20px; }
+.nav { flex: none; display: flex; border-top: 1px solid var(--c-outline-variant); background: var(--c-card); }
+.nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--s4); min-height: 56px; color: var(--c-on-surface-variant); font-size: 0.6875rem;
+  font-weight: 500; text-decoration: none; }
+.nav a .i { font-size: 22px; }
+.nav a.on { color: var(--c-primary-ink); font-weight: 700; }
+
+/* ---- scrim + confirm sheet (stop-sheet-B shell, warning tone) ---- */
+.host { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.scrim { position: absolute; inset: 0; background: var(--c-on-surface); opacity: .5; z-index: 5; }
+.sheet { position: absolute; inset-inline: 0; bottom: 0; z-index: 6; background: var(--c-card);
+  border-radius: var(--r-card) var(--r-card) 0 0; display: flex; flex-direction: column; }
+.handle { width: 40px; height: 4px; border-radius: var(--r-pill); background: var(--c-outline-variant); margin: 12px auto 0; }
+.sheet-head { display: flex; gap: var(--s12); padding: var(--s14) var(--s20) 0; }
+.circle { flex: none; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; background: var(--c-warning-container); color: var(--c-warning-ink); }
+.circle .i { font-size: 18px; }
+.head-text { flex: 1; min-width: 0; }
+.sheet-title { font-size: 1.125rem; font-weight: 700; color: var(--c-on-surface); line-height: 1.3; }
+.sheet-sub { font-size: 0.8125rem; color: var(--c-on-surface-variant); margin-top: 1px; }
+.sheet-body { padding: var(--s16) var(--s20) var(--s20); font-size: 0.875rem;
+  color: var(--c-on-surface); line-height: 1.6; }
+.sheet-body .rec { font-weight: 700; }
+.sheet-foot { display: flex; gap: var(--s10); padding: 0 var(--s20) var(--s16); }
+.btn { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-button); font-size: 0.9375rem; font-weight: 700; }
+.btn-primary { background: var(--c-warning-ink); color: var(--c-on-primary); }
+.btn-ghost { background: var(--c-card); border: 1px solid var(--c-outline); color: var(--c-on-surface); }
+
+/* ---- snackbar (CustomSnackBar success / error) ---- */
+.snackbar { position: absolute; inset-inline: var(--s12); bottom: var(--s12); z-index: 7;
+  display: flex; align-items: center; gap: var(--s10); min-height: 48px; padding: 0 var(--s16);
+  border-radius: var(--r-button); color: var(--c-on-primary); font-size: 0.8125rem; font-weight: 600; }
+.snackbar.foot { bottom: 84px; }   /* clears the sticky FormFooter (12 + 48 + 12 + 12) */
+.snackbar.navbar { bottom: 68px; } /* clears the bottom nav (56 + 12) */
+.snackbar.ok { background: var(--c-success-ink); }
+.snackbar.err { background: var(--c-danger-ink); }
+.snackbar .i { font-size: 18px; }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <!-- ===== editing — negative-pill entry, both-mode (sealed + loose) ===== -->
+      <section data-state="editing">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><span class="box"><i class="i">&#xe06f;</i></span></button>
+          <div class="ttl">
+            <span class="t">جرد المخزون</span>
+            <span class="s"><bdi>Mobil Super 5W-30</bdi> — 4 لتر</span>
+          </div>
+        </div>
+        <div class="scroll">
+          <!-- card 1: product + العدد الفعلي -->
+          <div class="card">
+            <div class="pname"><bdi>Mobil Super 5W-30</bdi> — 4 لتر</div>
+            <div class="sechead"><span class="t">العدد الفعلي</span><span class="rule"></span></div>
+            <div class="hint">عُدّ اللي على الرف دلوقتي واكتب العدد الصح — ده هيصلّح المخزون المسجّل.</div>
+            <div class="grid">
+              <div class="field">
+                <div class="lbl"><span class="t">جراكن مقفولة</span><span class="req">*</span></div>
+                <div class="input ltr"><span class="num">6</span></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">لتر سايب</span></div>
+                <div class="input ltr unit"><span class="sfx">لتر</span><span class="num">1.5</span></div>
+                <div class="cap"></div>
+              </div>
+            </div>
+          </div>
+          <!-- card 2: before → after -->
+          <div class="card preview">
+            <div class="prow">
+              <span class="k">المسجّل دلوقتي</span>
+              <span class="pill danger"><span class="num">سالب جركنين</span> · 1.5 لتر سايب · راجع العدّ</span>
+            </div>
+            <div class="arrow"><i class="i">&#xe042;</i></div>
+            <div class="prow">
+              <span class="k">الفعلي بعد الجرد</span>
+              <span class="v">6 جراكن · 1.5 لتر سايب</span>
+            </div>
+            <div class="difrow"><span class="diff"><i class="i">&#xe04a;</i>زيادة 8 جراكن</span></div>
+          </div>
+        </div>
+        <div class="footer"><button class="save">حفظ الجرد</button></div>
+      </section>
+      <!-- ===== no-change — counted == current (sealed-only, عبوة) ===== -->
+      <section data-state="no-change">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><span class="box"><i class="i">&#xe06f;</i></span></button>
+          <div class="ttl">
+            <span class="t">جرد المخزون</span>
+            <span class="s"><bdi>Shell Helix HX5 15W-40</bdi> — 1 لتر</span>
+          </div>
+        </div>
+        <div class="scroll">
+          <div class="card">
+            <div class="pname"><bdi>Shell Helix HX5 15W-40</bdi> — 1 لتر</div>
+            <div class="sechead"><span class="t">العدد الفعلي</span><span class="rule"></span></div>
+            <div class="hint">عُدّ اللي على الرف دلوقتي واكتب العدد الصح — ده هيصلّح المخزون المسجّل.</div>
+            <div class="grid one">
+              <div class="field">
+                <div class="lbl"><span class="t">عبوات مقفولة</span><span class="req">*</span></div>
+                <div class="input ltr"><span class="num">21</span></div>
+                <div class="cap"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card preview">
+            <div class="prow">
+              <span class="k">المسجّل دلوقتي</span>
+              <span class="v muted">21 عبوة</span>
+            </div>
+            <div class="arrow"><i class="i">&#xe042;</i></div>
+            <div class="prow">
+              <span class="k">الفعلي بعد الجرد</span>
+              <span class="v">21 عبوة</span>
+            </div>
+            <div class="difrow"><span class="nochange"><i class="i">&#xe0f9;</i>العدد زي المسجّل — مفيش حاجة هتتغير</span></div>
+          </div>
+        </div>
+        <div class="footer"><button class="save off">حفظ الجرد</button></div>
+      </section>
+      <!-- ===== validation — empty count field, مطلوب (sealed-only) ===== -->
+      <section data-state="validation">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><span class="box"><i class="i">&#xe06f;</i></span></button>
+          <div class="ttl">
+            <span class="t">جرد المخزون</span>
+            <span class="s"><bdi>Castrol GTX 20W-50</bdi> — 1 لتر</span>
+          </div>
+        </div>
+        <div class="scroll">
+          <div class="card">
+            <div class="pname"><bdi>Castrol GTX 20W-50</bdi> — 1 لتر</div>
+            <div class="sechead"><span class="t">العدد الفعلي</span><span class="rule"></span></div>
+            <div class="hint">عُدّ اللي على الرف دلوقتي واكتب العدد الصح — ده هيصلّح المخزون المسجّل.</div>
+            <div class="grid one">
+              <div class="field">
+                <div class="lbl"><span class="t">عبوات مقفولة</span><span class="req">*</span></div>
+                <div class="input err ltr"></div>
+                <div class="cap error">مطلوب</div>
+              </div>
+            </div>
+          </div>
+          <div class="card preview">
+            <div class="prow">
+              <span class="k">المسجّل دلوقتي</span>
+              <span class="v muted">5 عبوات</span>
+            </div>
+            <div class="arrow"><i class="i">&#xe042;</i></div>
+            <div class="prow">
+              <span class="k">الفعلي بعد الجرد</span>
+              <span class="v muted">—</span>
+            </div>
+            <div class="difrow"><span class="nochange"><i class="i">&#xe0f9;</i>اكتب العدد الأول عشان تشوف الفرق</span></div>
+          </div>
+        </div>
+        <div class="footer"><button class="save off">حفظ الجرد</button></div>
+      </section>
+      <!-- ===== confirm — large-delta guard, over the dimmed products-A ledger ===== -->
+      <section data-state="confirm">
+        <div class="host" aria-hidden="true">
+          <div class="l-appbar">
+            <h1>المنتجات</h1>
+            <span class="cta"><i class="i">&#xe13d;</i>منتج جديد</span>
+          </div>
+          <div class="searchbar"><i class="i">&#xe151;</i><span>ابحث بالاسم أو الماركة أو اللزوجة</span></div>
+          <div class="segment" role="tablist">
+            <button role="tab" aria-selected="true">النشطة <span class="n">24</span></button>
+            <button role="tab" aria-selected="false">الموقوفة <span class="n">3</span></button>
+          </div>
+          <div class="scroll">
+            <div class="ledger">
+              <div class="row">
+                <span class="rail neg"></span>
+                <div class="body">
+                  <div class="l1"><span class="title"><bdi>Mobil Super 5W-30</bdi>&nbsp;—&nbsp;4&nbsp;لتر</span></div>
+                  <div class="l2">
+                    <span class="chip">جركن + لتر</span>
+                    <span class="pill danger"><span class="num">سالب جركنين</span> · 1.5 لتر سايب · راجع العدّ</span>
+                    <span class="price">جركن 950 <span class="cur">ج.م</span></span>
+                  </div>
+                </div>
+                <button class="kbtn" aria-label="إجراءات المنتج"><i class="i">&#xe0b7;</i></button>
+              </div>
+              <div class="row">
+                <span class="rail"></span>
+                <div class="body">
+                  <div class="l1"><span class="title"><bdi>Total Quartz 9000 5W-40</bdi>&nbsp;—&nbsp;5&nbsp;لتر</span></div>
+                  <div class="l2">
+                    <span class="chip">جركن بس</span>
+                    <span class="lstock">14 جركن</span>
+                    <span class="price">جركن 1,150 <span class="cur">ج.م</span></span>
+                  </div>
+                </div>
+                <button class="kbtn" aria-label="إجراءات المنتج"><i class="i">&#xe0b7;</i></button>
+              </div>
+            </div>
+          </div>
+          <nav class="nav">
+            <a href="#"><i class="i">&#xe0f5;</i>الرئيسية</a>
+            <a href="#"><i class="i">&#xe3d3;</i>المبيعات</a>
+            <a href="#" class="on"><i class="i">&#xe129;</i>المنتجات</a>
+            <a href="#"><i class="i">&#xe204;</i>المديونيات</a>
+            <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+          </nav>
+        </div>
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ct">
+          <div class="handle"></div>
+          <div class="sheet-head">
+            <span class="circle"><i class="i">&#xe193;</i></span>
+            <div class="head-text">
+              <div class="sheet-title" id="ct">الفرق كبير شوية</div>
+              <div class="sheet-sub"><bdi>Total Quartz 9000 5W-40</bdi> — 5 لتر</div>
+            </div>
+          </div>
+          <div class="sheet-body">المسجّل <span class="rec">14 جركن</span> والفعلي <span class="rec">جركنين</span> — فرق أقل بـ 12 جركن. تأكد إنك عدّيت صح قبل ما تحفظ.</div>
+          <div class="sheet-foot">
+            <span class="btn btn-primary">احفظ الجرد</span>
+            <span class="btn btn-ghost">راجع تاني</span>
+          </div>
+        </div>
+      </section>
+      <!-- ===== saved — popped back to the list, negative cleared, success toast ===== -->
+      <section data-state="saved">
+        <div class="l-appbar">
+          <h1>المنتجات</h1>
+          <span class="cta"><i class="i">&#xe13d;</i>منتج جديد</span>
+        </div>
+        <div class="searchbar"><i class="i">&#xe151;</i><span>ابحث بالاسم أو الماركة أو اللزوجة</span></div>
+        <div class="segment" role="tablist">
+          <button role="tab" aria-selected="true">النشطة <span class="n">24</span></button>
+          <button role="tab" aria-selected="false">الموقوفة <span class="n">3</span></button>
+        </div>
+        <div class="scroll">
+          <div class="ledger">
+            <div class="row">
+              <span class="rail"></span>
+              <div class="body">
+                <div class="l1"><span class="title"><bdi>Mobil Super 5W-30</bdi>&nbsp;—&nbsp;4&nbsp;لتر</span></div>
+                <div class="l2">
+                  <span class="chip">جركن + لتر</span>
+                  <span class="lstock">6 جراكن · 1.5 لتر سايب</span>
+                  <span class="price">جركن 950 <span class="cur">ج.م</span></span>
+                </div>
+              </div>
+              <button class="kbtn" aria-label="إجراءات المنتج"><i class="i">&#xe0b7;</i></button>
+            </div>
+            <div class="row">
+              <span class="rail"></span>
+              <div class="body">
+                <div class="l1"><span class="title"><bdi>Total Quartz 9000 5W-40</bdi>&nbsp;—&nbsp;5&nbsp;لتر</span></div>
+                <div class="l2">
+                  <span class="chip">جركن بس</span>
+                  <span class="lstock">14 جركن</span>
+                  <span class="price">جركن 1,150 <span class="cur">ج.م</span></span>
+                </div>
+              </div>
+              <button class="kbtn" aria-label="إجراءات المنتج"><i class="i">&#xe0b7;</i></button>
+            </div>
+            <div class="row">
+              <span class="rail low"></span>
+              <div class="body">
+                <div class="l1"><span class="title"><bdi>Castrol GTX 20W-50</bdi>&nbsp;—&nbsp;1&nbsp;لتر</span></div>
+                <div class="l2">
+                  <span class="chip">عبوة بس</span>
+                  <span class="pill danger"><span class="num">عبوتين</span> · قرب يخلص</span>
+                  <span class="price">عبوة 185 <span class="cur">ج.م</span></span>
+                </div>
+              </div>
+              <button class="kbtn" aria-label="إجراءات المنتج"><i class="i">&#xe0b7;</i></button>
+            </div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#" class="on"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+        <div class="snackbar ok navbar"><i class="i">&#xe226;</i>اتظبط المخزون</div>
+      </section>
+      <!-- ===== error — write failed, form kept, error toast ===== -->
+      <section data-state="error">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><span class="box"><i class="i">&#xe06f;</i></span></button>
+          <div class="ttl">
+            <span class="t">جرد المخزون</span>
+            <span class="s"><bdi>Mobil Super 5W-30</bdi> — 4 لتر</span>
+          </div>
+        </div>
+        <div class="scroll">
+          <div class="card">
+            <div class="pname"><bdi>Mobil Super 5W-30</bdi> — 4 لتر</div>
+            <div class="sechead"><span class="t">العدد الفعلي</span><span class="rule"></span></div>
+            <div class="hint">عُدّ اللي على الرف دلوقتي واكتب العدد الصح — ده هيصلّح المخزون المسجّل.</div>
+            <div class="grid">
+              <div class="field">
+                <div class="lbl"><span class="t">جراكن مقفولة</span><span class="req">*</span></div>
+                <div class="input ltr"><span class="num">6</span></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">لتر سايب</span></div>
+                <div class="input ltr unit"><span class="sfx">لتر</span><span class="num">1.5</span></div>
+                <div class="cap"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card preview">
+            <div class="prow">
+              <span class="k">المسجّل دلوقتي</span>
+              <span class="pill danger"><span class="num">سالب جركنين</span> · 1.5 لتر سايب · راجع العدّ</span>
+            </div>
+            <div class="arrow"><i class="i">&#xe042;</i></div>
+            <div class="prow">
+              <span class="k">الفعلي بعد الجرد</span>
+              <span class="v">6 جراكن · 1.5 لتر سايب</span>
+            </div>
+            <div class="difrow"><span class="diff"><i class="i">&#xe04a;</i>زيادة 8 جراكن</span></div>
+          </div>
+        </div>
+        <div class="footer"><button class="save">حفظ الجرد</button></div>
+        <div class="snackbar err foot"><i class="i">&#xe077;</i>حصلت مشكلة، حاول تاني</div>
+      </section>
+
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>

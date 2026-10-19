@@ -1,0 +1,496 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>products/recount — variant C</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ===== products/recount — variant C ===== */
+.scroll { padding: var(--s16); display: flex; flex-direction: column; gap: var(--s14); }
+
+/* App bar (AppScaffold, back on the RIGHT / RTL start) */
+.appbar { flex: none; display: flex; align-items: center; gap: var(--s12); padding: var(--s8) var(--s16); min-height: 60px; background: var(--c-surface); }
+.appbar .title { flex: 1; font-size: 1.125rem; font-weight: 700; color: var(--c-on-surface); text-align: start; }
+.iconbtn { width: 48px; height: 48px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--c-outline-variant); border-radius: var(--r-button); background: var(--c-card); color: var(--c-primary-ink); }
+.iconbtn .i { font-size: 22px; }
+
+/* Mode segmented control — زيادة / عدّ */
+.seg { flex: none; display: flex; gap: 2px; margin: 0 var(--s16); padding: 3px; background: var(--c-surface); border: 1px solid var(--c-outline); border-radius: var(--r-segment); }
+.seg button { flex: 1; min-height: 48px; border: 0; border-radius: 6px; background: transparent; font-family: var(--font); font-size: 0.9375rem; font-weight: 600; color: var(--c-on-surface-variant); display: inline-flex; align-items: center; justify-content: center; gap: var(--s6); }
+.seg button .i { font-size: 17px; }
+.seg button[aria-pressed="true"] { background: var(--c-primary); color: var(--c-on-primary); }
+
+/* Hero: identity + twin StockPill preview */
+.hero { background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); padding: var(--s16); display: flex; flex-direction: column; gap: var(--s14); }
+.idrow { display: flex; align-items: center; gap: var(--s8); flex-wrap: wrap; }
+.idrow .pname { flex: 1; min-width: 0; font-size: 1rem; font-weight: 700; color: var(--c-on-surface); }
+.modechip { flex: none; font-size: 0.75rem; font-weight: 600; color: var(--c-on-surface-variant); border: 1px solid var(--c-outline-variant); border-radius: var(--r-pill); padding: 3px var(--s10); }
+
+.twin { display: flex; align-items: stretch; gap: var(--s8); }
+.slot { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s6); align-items: center; text-align: center; padding: var(--s10) var(--s6); border-radius: var(--r-field); }
+.slot.after { background: var(--c-surface); }
+.slot .slabel { font-size: 0.6875rem; font-weight: 600; color: var(--c-on-surface-variant); }
+.conn { flex: none; align-self: center; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; color: var(--c-on-surface-variant); }
+.conn .i { font-size: 22px; }
+
+/* StockPill — danger container + danger ink; number is the hero. ok = quiet plain text */
+.pill { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 6px; line-height: 1.3; }
+.pill .n { font-weight: 700; }
+.pill .sub { font-size: 0.8125rem; color: var(--c-on-surface-variant); }
+.pill.danger { background: var(--c-danger-container); color: var(--c-danger-ink); border-radius: 14px; padding: var(--s8) var(--s12); }
+.pill.danger .sub { color: var(--c-danger-ink); }
+.pill.quiet { color: var(--c-on-surface); }
+.cur .n { font-size: 1rem; }
+.cur { font-size: 0.8125rem; }
+.aft .n { font-size: 1.375rem; }
+.aft { font-size: 0.875rem; }
+.aft.placeholder { color: var(--c-on-surface-variant); font-size: 1.375rem; font-weight: 700; }
+
+.diffwrap { display: flex; flex-wrap: wrap; gap: var(--s6); justify-content: center; }
+.diffchip { display: inline-flex; align-items: center; gap: var(--s4); font-size: 0.75rem; font-weight: 600; color: var(--c-on-surface); background: var(--c-surface); border: 1px solid var(--c-outline-variant); border-radius: var(--r-pill); padding: var(--s4) var(--s10); }
+.diffchip .i { font-size: 14px; color: var(--c-on-surface-variant); }
+.diffchip .lab { color: var(--c-on-surface-variant); font-weight: 600; }
+
+/* Input SectionCard */
+.card { background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); padding: var(--s16); display: flex; flex-direction: column; gap: var(--s14); }
+.sechead { display: flex; align-items: center; gap: var(--s8); font-size: 0.875rem; font-weight: 700; color: var(--c-on-surface); }
+.sechead::after { content: ""; flex: 1; height: 1px; background: var(--c-outline-variant); }
+.sechead .i { font-size: 18px; color: var(--c-primary-ink); }
+.fields { display: flex; gap: var(--s12); }
+.fld { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s6); }
+.flabel { font-size: 0.8125rem; font-weight: 600; color: var(--c-on-surface); }
+.input { height: 52px; display: flex; align-items: center; gap: var(--s8); border: 1px solid var(--c-outline); border-radius: var(--r-field); background: var(--c-card); padding: 0 var(--s12); direction: ltr; }
+.input .val { flex: 1; text-align: left; font-size: 1.0625rem; font-weight: 600; color: var(--c-on-surface); }
+.input .val.ph { color: var(--c-on-surface-variant); font-weight: 500; }
+.input .unit { font-size: 0.8125rem; color: var(--c-on-surface-variant); }
+.input.focus { border-color: var(--c-primary); box-shadow: 0 0 0 1px var(--c-primary); }
+.input.err { border-color: var(--c-danger-solid); }
+.fnote { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.fnote.err { color: var(--c-danger-ink); font-weight: 600; }
+
+/* Footer (FormFooter, sticky) */
+.footer { flex: none; background: var(--c-card); border-top: 1px solid var(--c-outline-variant); padding: var(--s12) var(--s16); padding-bottom: var(--s16); display: flex; gap: var(--s12); }
+.btn { flex: 1; min-height: 52px; border-radius: var(--r-button); font-family: var(--font); font-size: 1rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: var(--s8); border: 1px solid transparent; }
+.btn.primary { background: var(--c-primary); color: var(--c-on-primary); }
+.btn.primary[aria-disabled="true"] { background: var(--c-outline-variant); color: var(--c-on-surface-variant); }
+.btn.warning { background: var(--c-warning-ink); color: var(--c-on-primary); }
+.btn.ghost { background: var(--c-card); color: var(--c-primary-ink); border-color: var(--c-outline); }
+.btn.flex2 { flex: 1.4; }
+
+/* Inline large-delta confirm (CalloutPanel in the footer region) */
+.confirm { flex: none; background: var(--c-card); border-top: 1px solid var(--c-outline-variant); padding: var(--s12) var(--s16) var(--s16); display: flex; flex-direction: column; gap: var(--s12); }
+.callout { display: flex; gap: var(--s10); background: var(--c-warning-container); border: 1px solid var(--c-warning-border); border-radius: var(--r-card); padding: var(--s12); }
+.callout .i { font-size: 20px; color: var(--c-warning-ink); flex: none; }
+.callout .ctxt { display: flex; flex-direction: column; gap: 3px; }
+.callout .ctitle { font-size: 0.875rem; font-weight: 700; color: var(--c-warning-ink); }
+.callout .cbody { font-size: 0.8125rem; color: var(--c-on-surface); line-height: 1.5; }
+
+/* Snackbar */
+.snackbar { position: absolute; inset-inline: var(--s16); bottom: calc(var(--safe-bottom) + 8px); z-index: 5; display: flex; align-items: center; gap: var(--s10); padding: var(--s12) var(--s14); border-radius: var(--r-button); color: var(--c-on-primary); font-size: 0.875rem; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.22); }
+.snackbar .i { font-size: 20px; flex: none; }
+.snackbar.ok { background: var(--c-success-ink); }
+.snackbar.bad { background: var(--c-danger-solid); }
+
+/* Dimmed veil behind a result toast is not needed (full screen); products-A list for 'saved' */
+.plist { display: flex; flex-direction: column; }
+.topbar { flex: none; display: flex; align-items: center; justify-content: space-between; padding: var(--s14) var(--s16) var(--s8); }
+.topbar .htitle { font-size: 1.375rem; font-weight: 700; }
+.topbar .add { display: inline-flex; align-items: center; gap: var(--s6); background: var(--c-primary); color: var(--c-on-primary); border-radius: var(--r-button); padding: var(--s10) var(--s14); font-size: 0.875rem; font-weight: 700; }
+.topbar .add .i { font-size: 18px; }
+.listcard { margin: 0 var(--s16) var(--s8); background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); overflow: hidden; }
+.prow { position: relative; display: flex; align-items: center; gap: var(--s10); padding: var(--s12) var(--s16); border-bottom: 1px solid var(--c-outline-variant); }
+.prow:last-child { border-bottom: 0; }
+.prow .rail { position: absolute; inset-inline-start: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 0 3px 3px 0; }
+.prow .rail.danger { background: var(--c-danger-solid); }
+.prow .rail.ok { background: var(--c-outline-variant); }
+.navbar { flex: none; display: flex; border-top: 1px solid var(--c-outline-variant); background: var(--c-card); padding: var(--s6) 0; }
+.navbar a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 48px; justify-content: center; font-size: 0.6875rem; font-weight: 600; color: var(--c-on-surface-variant); }
+.navbar a .i { font-size: 22px; }
+.navbar a.active { color: var(--c-primary-ink); }
+.prow .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.prow .l1 { font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); }
+.prow .l2 { display: flex; align-items: center; gap: var(--s6); flex-wrap: wrap; font-size: 0.8125rem; }
+.prow .l2 .stk { color: var(--c-on-surface); }
+.prow .l2 .stkpill { background: var(--c-danger-container); color: var(--c-danger-ink); border-radius: var(--r-pill); padding: 2px var(--s8); font-weight: 600; }
+.prow .l3 { font-size: 0.8125rem; color: var(--c-on-surface-variant); }
+.prow .kebab { flex: none; width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; color: var(--c-on-surface-variant); }
+.prow .kebab .i { font-size: 20px; }
+.money { font-weight: 700; color: var(--c-on-surface); }
+.money .cur { font-size: 0.6875rem; font-weight: 600; color: var(--c-on-surface-variant); }
+.bdi { unicode-bidi: isolate; }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <section data-state="editing">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+          <div class="title">ضبط المخزون</div>
+        </div>
+        <div class="seg" role="tablist" aria-label="نوع الضبط">
+          <button role="tab"><i class="i">&#xe13d;</i>زيادة</button>
+          <button role="tab" aria-pressed="true"><i class="i">&#xe1bc;</i>عدّ</button>
+        </div>
+        <div class="scroll">
+          <div class="hero">
+            <div class="idrow">
+              <div class="pname"><bdi>Castrol GTX 20W-50 — 4 لتر</bdi></div>
+              <span class="modechip">جركن + لتر</span>
+            </div>
+            <div class="twin">
+              <div class="slot">
+                <span class="slabel">المسجّل دلوقتي</span>
+                <span class="pill danger cur"><span><span class="n">0</span> جركن</span><span>·</span><span>سالب <span class="n">2</span> لتر</span><span>· راجع العدّ</span></span>
+              </div>
+              <div class="conn"><i class="i">&#xe06e;</i></div>
+              <div class="slot after">
+                <span class="slabel">هيبقى بعد الجرد</span>
+                <span class="pill quiet aft"><span><span class="n">8</span> جراكن</span><span class="sub">· 1.5 لتر سايب</span></span>
+              </div>
+            </div>
+            <div class="diffwrap">
+              <span class="diffchip"><i class="i">&#xe04a;</i>أكتر بـ 8 جراكن</span>
+              <span class="diffchip"><i class="i">&#xe04a;</i>أكتر بـ 3.5 لتر</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="sechead"><i class="i">&#xe1bc;</i>العدد الفعلي</div>
+            <div class="fields">
+              <div class="fld">
+                <span class="flabel">جراكن مقفولة</span>
+                <div class="input focus"><span class="val">8</span><span class="unit">جركن</span></div>
+              </div>
+              <div class="fld">
+                <span class="flabel">لتر سايب</span>
+                <div class="input"><span class="val">1.5</span><span class="unit">لتر</span></div>
+              </div>
+            </div>
+            <span class="fnote">عدّ الرف واكتب اللي موجود فعلاً — هيتسجّل بدل المسجّل.</span>
+          </div>
+        </div>
+        <div class="footer">
+          <button class="btn ghost">إلغاء</button>
+          <button class="btn primary flex2"><i class="i">&#xe06c;</i>حفظ الجرد</button>
+        </div>
+      </section>
+      <section data-state="validation">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+          <div class="title">ضبط المخزون</div>
+        </div>
+        <div class="seg" role="tablist" aria-label="نوع الضبط">
+          <button role="tab"><i class="i">&#xe13d;</i>زيادة</button>
+          <button role="tab" aria-pressed="true"><i class="i">&#xe1bc;</i>عدّ</button>
+        </div>
+        <div class="scroll">
+          <div class="hero">
+            <div class="idrow">
+              <div class="pname"><bdi>Shell Helix HX5 15W-40 — 1 لتر</bdi></div>
+              <span class="modechip">عبوة بس</span>
+            </div>
+            <div class="twin">
+              <div class="slot">
+                <span class="slabel">المسجّل دلوقتي</span>
+                <span class="pill quiet cur"><span><span class="n">21</span> عبوة</span></span>
+              </div>
+              <div class="conn"><i class="i">&#xe06e;</i></div>
+              <div class="slot after">
+                <span class="slabel">هيبقى بعد الجرد</span>
+                <span class="pill aft placeholder">—</span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="sechead"><i class="i">&#xe1bc;</i>العدد الفعلي</div>
+            <div class="fields">
+              <div class="fld">
+                <span class="flabel">عبوات مقفولة</span>
+                <div class="input err"><span class="val">-3</span><span class="unit">عبوة</span></div>
+                <span class="fnote err">العدد ما يصحّش بالسالب</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="footer">
+          <button class="btn ghost">إلغاء</button>
+          <button class="btn primary flex2" aria-disabled="true"><i class="i">&#xe06c;</i>حفظ الجرد</button>
+        </div>
+      </section>
+      <section data-state="confirm">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+          <div class="title">ضبط المخزون</div>
+        </div>
+        <div class="seg" role="tablist" aria-label="نوع الضبط">
+          <button role="tab"><i class="i">&#xe13d;</i>زيادة</button>
+          <button role="tab" aria-pressed="true"><i class="i">&#xe1bc;</i>عدّ</button>
+        </div>
+        <div class="scroll">
+          <div class="hero">
+            <div class="idrow">
+              <div class="pname"><bdi>Total Quartz 9000 5W-40 — 5 لتر</bdi></div>
+              <span class="modechip">جركن بس</span>
+            </div>
+            <div class="twin">
+              <div class="slot">
+                <span class="slabel">المسجّل دلوقتي</span>
+                <span class="pill quiet cur"><span><span class="n">4</span> جراكن</span></span>
+              </div>
+              <div class="conn"><i class="i">&#xe06e;</i></div>
+              <div class="slot after">
+                <span class="slabel">هيبقى بعد الجرد</span>
+                <span class="pill danger aft"><span><span class="n">0</span> جركن</span><span class="sub">· قرب يخلص</span></span>
+              </div>
+            </div>
+            <div class="diffwrap">
+              <span class="diffchip"><i class="i">&#xe042;</i>أقل بـ 4 جراكن</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="sechead"><i class="i">&#xe1bc;</i>العدد الفعلي</div>
+            <div class="fields">
+              <div class="fld">
+                <span class="flabel">جراكن مقفولة</span>
+                <div class="input"><span class="val">0</span><span class="unit">جركن</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="confirm">
+          <div class="callout">
+            <i class="i">&#xe193;</i>
+            <div class="ctxt">
+              <span class="ctitle">الفرق كبير شوية</span>
+              <span class="cbody">المسجّل 4 جراكن والفعلي 0 جركن — تأكد إنك عدّيت صح قبل ما تظبط.</span>
+            </div>
+          </div>
+          <div class="footer" style="border-top:0;padding:0;">
+            <button class="btn ghost">راجع العدّ</button>
+            <button class="btn warning flex2"><i class="i">&#xe06c;</i>أكّد وظبط</button>
+          </div>
+        </div>
+      </section>
+      <section data-state="saved">
+        <div class="plist">
+          <div class="topbar">
+            <span class="htitle">المنتجات</span>
+            <a class="add"><i class="i">&#xe13d;</i>منتج جديد</a>
+          </div>
+          <div style="margin:0 var(--s16) var(--s8);height:48px;display:flex;align-items:center;gap:var(--s8);border:1px solid var(--c-outline);border-radius:var(--r-field);padding:0 var(--s12);color:var(--c-on-surface-variant);font-size:0.875rem;">
+            <i class="i">&#xe151;</i><span>ابحث بالاسم أو الماركة أو الزوجة</span>
+          </div>
+          <div class="seg" style="margin-bottom:var(--s8);">
+            <button aria-pressed="true">النشطة 24</button>
+            <button>الموقوفة 3</button>
+          </div>
+        </div>
+        <div class="scroll" style="padding:0;gap:0;">
+          <div class="listcard">
+          <div class="prow">
+            <span class="rail ok"></span>
+            <div class="body">
+              <span class="l1"><bdi>Mobil Super 5W-30 — 4 لتر</bdi></span>
+              <span class="l2"><span class="modechip">جركن + لتر</span><span class="stk">12 جركن · 2.5 لتر سايب</span></span>
+              <span class="l3">جركن 950 · لتر 260 <span class="money"><span class="cur">ج.م</span></span></span>
+            </div>
+            <span class="kebab"><i class="i">&#xe0b7;</i></span>
+          </div>
+          <div class="prow">
+            <span class="rail ok"></span>
+            <div class="body">
+              <span class="l1"><bdi>Castrol GTX 20W-50 — 4 لتر</bdi></span>
+              <span class="l2"><span class="modechip">جركن + لتر</span><span class="stk">8 جراكن · 1.5 لتر سايب</span></span>
+              <span class="l3">جركن 780 · لتر 215 <span class="money"><span class="cur">ج.م</span></span></span>
+            </div>
+            <span class="kebab"><i class="i">&#xe0b7;</i></span>
+          </div>
+          <div class="prow">
+            <span class="rail danger"></span>
+            <div class="body">
+              <span class="l1"><bdi>Shell Helix HX7 10W-40 — 4 لتر</bdi></span>
+              <span class="l2"><span class="modechip">جركن بس</span><span class="stkpill">جركنين · قرب يخلص</span></span>
+              <span class="l3">جركن 820 <span class="money"><span class="cur">ج.م</span></span></span>
+            </div>
+            <span class="kebab"><i class="i">&#xe0b7;</i></span>
+          </div>
+          <div class="prow">
+            <span class="rail ok"></span>
+            <div class="body">
+              <span class="l1"><bdi>Total Quartz 9000 5W-40 — 5 لتر</bdi></span>
+              <span class="l2"><span class="modechip">جركن بس</span><span class="stk">4 جراكن</span></span>
+              <span class="l3">جركن 1,150 <span class="money"><span class="cur">ج.م</span></span></span>
+            </div>
+            <span class="kebab"><i class="i">&#xe0b7;</i></span>
+          </div>
+          </div>
+        </div>
+        <div class="snackbar ok" style="bottom:92px;"><i class="i">&#xe226;</i>اتظبط المخزون — المسجّل بقى زي الفعلي</div>
+        <div class="navbar">
+          <a><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a class="active"><i class="i">&#xe129;</i>المنتجات</a>
+          <a><i class="i">&#xe204;</i>المديونيات</a>
+          <a><i class="i">&#xe29a;</i>الإعدادات</a>
+        </div>
+      </section>
+      <section data-state="error">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+          <div class="title">ضبط المخزون</div>
+        </div>
+        <div class="seg" role="tablist" aria-label="نوع الضبط">
+          <button role="tab"><i class="i">&#xe13d;</i>زيادة</button>
+          <button role="tab" aria-pressed="true"><i class="i">&#xe1bc;</i>عدّ</button>
+        </div>
+        <div class="scroll">
+          <div class="hero">
+            <div class="idrow">
+              <div class="pname"><bdi>Castrol GTX 20W-50 — 4 لتر</bdi></div>
+              <span class="modechip">جركن + لتر</span>
+            </div>
+            <div class="twin">
+              <div class="slot">
+                <span class="slabel">المسجّل دلوقتي</span>
+                <span class="pill danger cur"><span><span class="n">0</span> جركن</span><span>·</span><span>سالب <span class="n">2</span> لتر</span><span>· راجع العدّ</span></span>
+              </div>
+              <div class="conn"><i class="i">&#xe06e;</i></div>
+              <div class="slot after">
+                <span class="slabel">هيبقى بعد الجرد</span>
+                <span class="pill quiet aft"><span><span class="n">8</span> جراكن</span><span class="sub">· 1.5 لتر سايب</span></span>
+              </div>
+            </div>
+            <div class="diffwrap">
+              <span class="diffchip"><i class="i">&#xe04a;</i>أكتر بـ 8 جراكن</span>
+              <span class="diffchip"><i class="i">&#xe04a;</i>أكتر بـ 3.5 لتر</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="sechead"><i class="i">&#xe1bc;</i>العدد الفعلي</div>
+            <div class="fields">
+              <div class="fld">
+                <span class="flabel">جراكن مقفولة</span>
+                <div class="input"><span class="val">8</span><span class="unit">جركن</span></div>
+              </div>
+              <div class="fld">
+                <span class="flabel">لتر سايب</span>
+                <div class="input"><span class="val">1.5</span><span class="unit">لتر</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="snackbar bad" style="bottom:100px;"><i class="i">&#xe077;</i>حصلت مشكلة، حاول تاني</div>
+        <div class="footer">
+          <button class="btn ghost">إلغاء</button>
+          <button class="btn primary flex2"><i class="i">&#xe06c;</i>حفظ الجرد</button>
+        </div>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>

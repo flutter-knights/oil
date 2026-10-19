@@ -1,0 +1,451 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>products/product-actions-sheet — variant B</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ================= products/product-actions-sheet — variant B «نفس الشكل، مظبوط» ================= */
+/* host = the shipped products-A list, dimmed behind the sheet (product_tile.dart _ProductRow) */
+.appbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s12); padding: var(--s10) var(--s16) var(--s8); background: var(--c-surface); }
+.appbar h1 { margin: 0; font-size: 1.1875rem; font-weight: 700; color: var(--c-on-surface); }
+.cta { display: inline-flex; align-items: center; gap: var(--s6); min-height: 48px; padding: 0 var(--s14); border: 0; border-radius: var(--r-button); background: var(--c-primary); color: var(--c-on-primary); font-family: var(--font); font-size: 0.875rem; font-weight: 600; }
+.cta .i { font-size: 18px; }
+
+.searchbar { flex: none; display: flex; align-items: center; gap: var(--s8); min-height: 48px; margin: var(--s4) var(--s16) var(--s8); padding: 0 var(--s12); background: var(--c-card); border: 1px solid var(--c-outline); border-radius: var(--r-field); color: var(--c-on-surface-variant); }
+.searchbar .i { font-size: 18px; }
+.searchbar span { font-size: 0.875rem; }
+
+.segment { flex: none; display: flex; margin: 0 var(--s16) var(--s12); padding: var(--s2); background: var(--c-surface); border: 1px solid var(--c-outline); border-radius: var(--r-segment); }
+.segment button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--s6); min-height: 48px; border: 0; border-radius: var(--r-segment); background: transparent; color: var(--c-on-surface-variant); font-family: var(--font); font-size: 0.8125rem; font-weight: 600; }
+.segment button[aria-selected="true"] { background: var(--c-primary); color: var(--c-on-primary); }
+.segment .n { font-size: 0.8125rem; font-weight: 700; opacity: .9; }
+
+.ledger { margin: 0 var(--s16) var(--s16); background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); overflow: hidden; }
+.row { position: relative; display: flex; align-items: stretch; gap: var(--s12); min-height: 56px; padding-block: var(--s10); padding-inline: var(--s14) var(--s8); border-top: 1px solid var(--c-outline-variant); }
+.row:first-child { border-top: 0; }
+.rail { flex: none; width: 4px; border-radius: var(--r-pill); background: var(--c-outline-variant); }
+.rail.low, .rail.neg { background: var(--c-danger-solid); }
+.row .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s4); }
+.row .l1 { display: flex; align-items: center; gap: var(--s8); }
+.row .title { flex: 1; min-width: 0; font-size: 0.9375rem; font-weight: 600; color: var(--c-on-surface); }
+.row .ident { font-size: 0.75rem; color: var(--c-on-surface-variant); margin-top: -2px; }
+.row .l2 { display: flex; align-items: center; gap: var(--s8); flex-wrap: wrap; }
+.row .l2 .price { margin-inline-start: auto; }
+.row .stock { font-size: 0.8125rem; font-weight: 500; color: var(--c-on-surface); }
+.row .stock.alert { color: var(--c-danger-ink); font-weight: 600; }
+.price { font-size: 0.8125rem; color: var(--c-on-surface-variant); white-space: nowrap; }
+.price .cur { font-size: 0.6875rem; font-weight: 600; margin-inline-start: 2px; }
+.chip { flex: none; display: inline-flex; align-items: center; min-height: 20px; padding: 1px var(--s8); border: 1px solid var(--c-outline-variant); border-radius: var(--r-pill); background: transparent; color: var(--c-on-surface-variant); font-size: 0.6875rem; font-weight: 600; white-space: nowrap; }
+.iconbtn { flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--c-on-surface-variant); }
+.iconbtn .i { font-size: 20px; }
+/* graft from stop-sheet-B: anchor the acted-on row's ⋮ in its active state */
+.iconbtn.active { background: var(--c-primary-container); color: var(--c-primary-ink); }
+
+.nav { flex: none; display: flex; border-top: 1px solid var(--c-outline-variant); background: var(--c-card); }
+.nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s4); min-height: 56px; color: var(--c-on-surface-variant); font-size: 0.6875rem; font-weight: 500; text-decoration: none; }
+.nav a .i { font-size: 22px; }
+.nav a.on { color: var(--c-primary-ink); font-weight: 700; }
+
+/* ---- scrim + actions sheet (stop-sheet-B shell) ---- */
+.home-indicator { background: var(--c-card); }
+.home-indicator::after { opacity: .3; }
+.host { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.scrim { position: absolute; inset: 0; background: var(--c-on-surface); opacity: .5; z-index: 5; }
+.sheet { position: absolute; inset-inline: 0; bottom: 0; z-index: 6; background: var(--c-card); border-radius: var(--r-card) var(--r-card) 0 0; display: flex; flex-direction: column; }
+.handle { width: 40px; height: 4px; border-radius: var(--r-pill); background: var(--c-outline-variant); margin: 12px auto 0; }
+
+/* sheet header — sizedTitle + current StockPill + priceLine (no confirm circle: this is a menu) */
+.sheet-head { padding: 14px 20px 14px; border-bottom: 1px solid var(--c-outline-variant); }
+.sheet-title { font-size: 1.0625rem; font-weight: 700; color: var(--c-on-surface); line-height: 1.3; }
+.head-meta { display: flex; align-items: center; gap: var(--s8); flex-wrap: wrap; margin-top: var(--s6); }
+.head-stock { font-size: 0.8125rem; font-weight: 500; color: var(--c-on-surface); }
+.head-price { font-size: 0.8125rem; color: var(--c-on-surface-variant); white-space: nowrap; }
+.head-price .cur { font-size: 0.6875rem; font-weight: 600; margin-inline-start: 2px; }
+/* StockPill — danger-container fill, danger ink, number is the hero (negative only on this header) */
+.stockpill { display: inline-flex; align-items: center; gap: var(--s6); padding: 2px var(--s10); border-radius: var(--r-pill); background: var(--c-danger-container); color: var(--c-danger-ink); font-size: 0.8125rem; font-weight: 700; }
+
+/* action rows — AppListTile: leading tinted icon tile + title + subtitle hint, no chevron */
+.actions { padding: var(--s8) var(--s12) var(--s8); }
+.act { display: flex; align-items: center; gap: var(--s12); width: 100%; min-height: 56px; padding: var(--s8) var(--s8); border: 0; background: transparent; border-radius: var(--r-field); font-family: var(--font); text-align: start; }
+.act + .act { border-top: 1px solid var(--c-outline-variant); }
+.act .tile { flex: none; width: 40px; height: 40px; border-radius: var(--r-field); display: flex; align-items: center; justify-content: center; background: var(--c-primary-container); color: var(--c-primary-ink); }
+.act .tile .i { font-size: 20px; }
+.act .lbl { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.act .lbl b { font-size: 0.9375rem; font-weight: 600; color: var(--c-on-surface); }
+.act .lbl .hint { font-size: 0.75rem; color: var(--c-on-surface-variant); line-height: 1.4; }
+/* إيقاف — warning tone on the tile only (danger is reserved for the header StockPill) */
+.act.stop .tile { background: var(--c-warning-container); color: var(--c-warning-ink); }
+/* جرد as the fix-it «primary pull» on a negative product — filled primary tile, no danger */
+.act.fix .tile { background: var(--c-primary); color: var(--c-on-primary); }
+.act-foot { padding: 0 20px 16px; }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <section data-state="populated">
+        <div class="host" aria-hidden="true">
+          <header class="appbar">
+            <h1>المنتجات</h1>
+            <span class="cta"><i class="i">&#xe13d;</i>منتج جديد</span>
+          </header>
+          <div class="searchbar"><i class="i">&#xe151;</i><span>ابحث بالاسم أو الماركة أو اللزوجة</span></div>
+          <div class="segment" role="tablist">
+            <button role="tab" aria-selected="true">النشطة <span class="n">24</span></button>
+            <button role="tab" aria-selected="false">الموقوفة <span class="n">3</span></button>
+          </div>
+          <div class="scroll">
+            <div class="ledger">
+              <div class="row">
+                <span class="rail"></span>
+                <div class="body">
+                  <div class="l1"><span class="title"><bdi>Mobil Super 5W-30</bdi>&nbsp;—&nbsp;4&nbsp;لتر</span></div>
+                  <div class="l2"><span class="chip">جركن + لتر</span><span class="stock">12 جركن · 2.5 لتر سايب</span><span class="price">جركن 950 · لتر 260 <span class="cur">ج.م</span></span></div>
+                </div>
+                <button class="iconbtn" aria-label="إجراءات المنتج"><i class="i">&#xe0b7;</i></button>
+              </div>
+              <div class="row">
+                <span class="rail"></span>
+                <div class="body">
+                  <div class="l1"><span class="title">زيت الملكي</span></div>
+                  <div class="ident"><bdi>Shell</bdi> · <bdi>10W-40</bdi> · 4&nbsp;لتر</div>
+                  <div class="l2"><span class="chip">جركن بس</span><span class="stock">5 جراكن</span><span class="price">جركن 1,050 <span class="cur">ج.م</span></span></div>
+                </div>
+                <button class="iconbtn active" aria-label="إجراءات المنتج"><i class="i">&#xe0b7;</i></button>
+              </div>
+              <div class="row">
+                <span class="rail low"></span>
+                <div class="body">
+                  <div class="l1"><span class="title"><bdi>Castrol GTX 20W-50</bdi>&nbsp;—&nbsp;1&nbsp;لتر</span></div>
+                  <div class="l2"><span class="chip">عبوة بس</span><span class="stockpill">عبوتين · قرب يخلص</span><span class="price">عبوة 185 <span class="cur">ج.م</span></span></div>
+                </div>
+                <button class="iconbtn" aria-label="إجراءات المنتج"><i class="i">&#xe0b7;</i></button>
+              </div>
+              <div class="row">
+                <span class="rail"></span>
+                <div class="body">
+                  <div class="l1"><span class="title"><bdi>Total Quartz 9000 5W-40</bdi>&nbsp;—&nbsp;5&nbsp;لتر</span></div>
+                  <div class="l2"><span class="chip">جركن بس</span><span class="stock">4 جراكن</span><span class="price">جركن 1,150 <span class="cur">ج.م</span></span></div>
+                </div>
+                <button class="iconbtn" aria-label="إجراءات المنتج"><i class="i">&#xe0b7;</i></button>
+              </div>
+            </div>
+          </div>
+          <nav class="nav">
+            <a><i class="i">&#xe0f5;</i>الرئيسية</a>
+            <a><i class="i">&#xe3d3;</i>المبيعات</a>
+            <a class="on"><i class="i">&#xe129;</i>المنتجات</a>
+            <a><i class="i">&#xe204;</i>المديونيات</a>
+            <a><i class="i">&#xe29a;</i>الإعدادات</a>
+          </nav>
+        </div>
+
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pt1">
+          <div class="handle"></div>
+          <div class="sheet-head">
+            <div class="sheet-title" id="pt1">زيت الملكي&nbsp;—&nbsp;4&nbsp;لتر</div>
+            <div class="head-meta">
+              <span class="head-stock">5 جراكن</span>
+              <span class="head-price">جركن 1,050 <span class="cur">ج.م</span></span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="act">
+              <span class="tile"><i class="i">&#xe1f9;</i></span>
+              <span class="lbl"><b>تعديل</b><span class="hint">الاسم والأسعار والباركود وحد النقص</span></span>
+            </button>
+            <button class="act">
+              <span class="tile"><i class="i">&#xe268;</i></span>
+              <span class="lbl"><b>توريد</b><span class="hint">زوّد المخزون واكتب آخر سعر</span></span>
+            </button>
+            <button class="act">
+              <span class="tile"><i class="i">&#xe086;</i></span>
+              <span class="lbl"><b>جرد</b><span class="hint">صحّح العدد الفعلي في المخزن</span></span>
+            </button>
+            <button class="act stop">
+              <span class="tile"><i class="i">&#xe051;</i></span>
+              <span class="lbl"><b>إيقاف</b><span class="hint">هيتخفى من البيع والنقص، وتاريخه محفوظ</span></span>
+            </button>
+          </div>
+          <div class="act-foot"></div>
+        </div>
+      </section>
+      <section data-state="used-oil">
+        <div class="host" aria-hidden="true">
+          <header class="appbar">
+            <h1>المنتجات</h1>
+            <span class="cta"><i class="i">&#xe13d;</i>منتج جديد</span>
+          </header>
+          <div class="searchbar"><i class="i">&#xe151;</i><span>ابحث بالاسم أو الماركة أو اللزوجة</span></div>
+          <div class="segment" role="tablist">
+            <button role="tab" aria-selected="true">النشطة <span class="n">24</span></button>
+            <button role="tab" aria-selected="false">الموقوفة <span class="n">3</span></button>
+          </div>
+          <div class="scroll">
+            <div class="ledger">
+              <div class="row">
+                <span class="rail"></span>
+                <div class="body">
+                  <div class="l1"><span class="title"><bdi>Mobil Super 5W-30</bdi>&nbsp;—&nbsp;4&nbsp;لتر</span></div>
+                  <div class="l2"><span class="chip">جركن + لتر</span><span class="stock">12 جركن · 2.5 لتر سايب</span><span class="price">جركن 950 · لتر 260 <span class="cur">ج.م</span></span></div>
+                </div>
+                <button class="iconbtn" aria-label="إجراءات المنتج"><i class="i">&#xe0b7;</i></button>
+              </div>
+              <div class="row">
+                <span class="rail"></span>
+                <div class="body">
+                  <div class="l1"><span class="title">زيت مستعمل</span></div>
+                  <div class="l2"><span class="chip">جركن بس</span><span class="stock">20 لتر · من غير مخزون</span><span class="price">جركن 120 <span class="cur">ج.م</span></span></div>
+                </div>
+                <button class="iconbtn active" aria-label="إجراءات المنتج"><i class="i">&#xe0b7;</i></button>
+              </div>
+              <div class="row">
+                <span class="rail"></span>
+                <div class="body">
+                  <div class="l1"><span class="title">زيت الملكي</span></div>
+                  <div class="ident"><bdi>Shell</bdi> · <bdi>10W-40</bdi> · 4&nbsp;لتر</div>
+                  <div class="l2"><span class="chip">جركن بس</span><span class="stock">5 جراكن</span><span class="price">جركن 1,050 <span class="cur">ج.م</span></span></div>
+                </div>
+                <button class="iconbtn" aria-label="إجراءات المنتج"><i class="i">&#xe0b7;</i></button>
+              </div>
+              <div class="row">
+                <span class="rail"></span>
+                <div class="body">
+                  <div class="l1"><span class="title"><bdi>Total Quartz 9000 5W-40</bdi>&nbsp;—&nbsp;5&nbsp;لتر</span></div>
+                  <div class="l2"><span class="chip">جركن بس</span><span class="stock">4 جراكن</span><span class="price">جركن 1,150 <span class="cur">ج.م</span></span></div>
+                </div>
+                <button class="iconbtn" aria-label="إجراءات المنتج"><i class="i">&#xe0b7;</i></button>
+              </div>
+            </div>
+          </div>
+          <nav class="nav">
+            <a><i class="i">&#xe0f5;</i>الرئيسية</a>
+            <a><i class="i">&#xe3d3;</i>المبيعات</a>
+            <a class="on"><i class="i">&#xe129;</i>المنتجات</a>
+            <a><i class="i">&#xe204;</i>المديونيات</a>
+            <a><i class="i">&#xe29a;</i>الإعدادات</a>
+          </nav>
+        </div>
+
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pt2">
+          <div class="handle"></div>
+          <div class="sheet-head">
+            <div class="sheet-title" id="pt2">زيت مستعمل&nbsp;—&nbsp;20&nbsp;لتر</div>
+            <div class="head-meta">
+              <span class="head-stock">من غير مخزون</span>
+              <span class="head-price">جركن 120 <span class="cur">ج.م</span></span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="act">
+              <span class="tile"><i class="i">&#xe1f9;</i></span>
+              <span class="lbl"><b>تعديل</b><span class="hint">الاسم والحجم وسعر الجركن</span></span>
+            </button>
+            <button class="act stop">
+              <span class="tile"><i class="i">&#xe051;</i></span>
+              <span class="lbl"><b>إيقاف</b><span class="hint">هيتخفى من البيع، وتاريخه محفوظ</span></span>
+            </button>
+          </div>
+          <div class="act-foot"></div>
+        </div>
+      </section>
+      <section data-state="negative">
+        <div class="host" aria-hidden="true">
+          <header class="appbar">
+            <h1>المنتجات</h1>
+            <span class="cta"><i class="i">&#xe13d;</i>منتج جديد</span>
+          </header>
+          <div class="searchbar"><i class="i">&#xe151;</i><span>ابحث بالاسم أو الماركة أو اللزوجة</span></div>
+          <div class="segment" role="tablist">
+            <button role="tab" aria-selected="true">النشطة <span class="n">24</span></button>
+            <button role="tab" aria-selected="false">الموقوفة <span class="n">3</span></button>
+          </div>
+          <div class="scroll">
+            <div class="ledger">
+              <div class="row">
+                <span class="rail"></span>
+                <div class="body">
+                  <div class="l1"><span class="title"><bdi>Mobil Super 5W-30</bdi>&nbsp;—&nbsp;4&nbsp;لتر</span></div>
+                  <div class="l2"><span class="chip">جركن + لتر</span><span class="stock">12 جركن · 2.5 لتر سايب</span><span class="price">جركن 950 · لتر 260 <span class="cur">ج.م</span></span></div>
+                </div>
+                <button class="iconbtn" aria-label="إجراءات المنتج"><i class="i">&#xe0b7;</i></button>
+              </div>
+              <div class="row">
+                <span class="rail neg"></span>
+                <div class="body">
+                  <div class="l1"><span class="title"><bdi>Castrol GTX 20W-50</bdi>&nbsp;—&nbsp;4&nbsp;لتر</span></div>
+                  <div class="l2"><span class="chip">جركن + لتر</span><span class="stockpill">0 جركن · سالب 2 لتر · راجع العدّ</span><span class="price">جركن 780 <span class="cur">ج.م</span></span></div>
+                </div>
+                <button class="iconbtn active" aria-label="إجراءات المنتج"><i class="i">&#xe0b7;</i></button>
+              </div>
+              <div class="row">
+                <span class="rail"></span>
+                <div class="body">
+                  <div class="l1"><span class="title">زيت الملكي</span></div>
+                  <div class="ident"><bdi>Shell</bdi> · <bdi>10W-40</bdi> · 4&nbsp;لتر</div>
+                  <div class="l2"><span class="chip">جركن بس</span><span class="stock">5 جراكن</span><span class="price">جركن 1,050 <span class="cur">ج.م</span></span></div>
+                </div>
+                <button class="iconbtn" aria-label="إجراءات المنتج"><i class="i">&#xe0b7;</i></button>
+              </div>
+              <div class="row">
+                <span class="rail"></span>
+                <div class="body">
+                  <div class="l1"><span class="title"><bdi>Total Quartz 9000 5W-40</bdi>&nbsp;—&nbsp;5&nbsp;لتر</span></div>
+                  <div class="l2"><span class="chip">جركن بس</span><span class="stock">4 جراكن</span><span class="price">جركن 1,150 <span class="cur">ج.م</span></span></div>
+                </div>
+                <button class="iconbtn" aria-label="إجراءات المنتج"><i class="i">&#xe0b7;</i></button>
+              </div>
+            </div>
+          </div>
+          <nav class="nav">
+            <a><i class="i">&#xe0f5;</i>الرئيسية</a>
+            <a><i class="i">&#xe3d3;</i>المبيعات</a>
+            <a class="on"><i class="i">&#xe129;</i>المنتجات</a>
+            <a><i class="i">&#xe204;</i>المديونيات</a>
+            <a><i class="i">&#xe29a;</i>الإعدادات</a>
+          </nav>
+        </div>
+
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pt3">
+          <div class="handle"></div>
+          <div class="sheet-head">
+            <div class="sheet-title" id="pt3"><bdi>Castrol GTX 20W-50</bdi>&nbsp;—&nbsp;4&nbsp;لتر</div>
+            <div class="head-meta">
+              <span class="stockpill"><bdi>0 جركن · سالب 2 لتر · راجع العدّ</bdi></span>
+              <span class="head-price">جركن 780 <span class="cur">ج.م</span></span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="act">
+              <span class="tile"><i class="i">&#xe1f9;</i></span>
+              <span class="lbl"><b>تعديل</b><span class="hint">الاسم والأسعار والباركود وحد النقص</span></span>
+            </button>
+            <button class="act">
+              <span class="tile"><i class="i">&#xe268;</i></span>
+              <span class="lbl"><b>توريد</b><span class="hint">زوّد المخزون واكتب آخر سعر</span></span>
+            </button>
+            <button class="act fix">
+              <span class="tile"><i class="i">&#xe086;</i></span>
+              <span class="lbl"><b>جرد</b><span class="hint">العدد بالسالب · صحّحه بالعدد الفعلي</span></span>
+            </button>
+            <button class="act stop">
+              <span class="tile"><i class="i">&#xe051;</i></span>
+              <span class="lbl"><b>إيقاف</b><span class="hint">هيتخفى من البيع والنقص، وتاريخه محفوظ</span></span>
+            </button>
+          </div>
+          <div class="act-foot"></div>
+        </div>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>

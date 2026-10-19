@@ -1,0 +1,552 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>products/restock — variant B</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  --c-primary: #1F6FEB;
+  --c-primary-ink: #1360D8;
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;
+  --c-primary-050: #D6E4FF;
+
+  --c-surface: #F5F7FA;
+  --c-on-surface: #111827;
+  --c-on-surface-variant: #6B7280;
+  --c-card: #FFFFFF;
+  --c-outline: #858C99;
+  --c-outline-variant: #E5E7EB;
+
+  --c-success-ink: #15803D;
+  --c-success-container: #E8F5EC;
+  --c-warning-ink: #B45309;
+  --c-warning-container: #FFF7E6;
+  --c-warning-border: #F3D9A4;
+  --c-danger-ink: #C42020;
+  --c-danger-solid: #DC2626;
+  --c-danger-container: #FDECEC;
+  --c-danger-border: #F6C4C4;
+  --c-info-ink: #1360D8;
+
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ---------- products/restock — variant B «نفس الشكل، مظبوط» (new-product-B form language) ---------- */
+.screen { background: var(--c-surface); }
+bdi { unicode-bidi: isolate; }
+
+/* App bar — AppScaffold: back (chevron-right) on the RIGHT/start in RTL, then title */
+.appbar { flex: none; display: flex; align-items: center; gap: var(--s8); height: 56px;
+  padding-inline: var(--s8) var(--s16); background: var(--c-card); border-bottom: 1px solid var(--c-outline-variant); }
+.appbar .title { font-size: 1.1875rem; font-weight: 700; color: var(--c-on-surface); }
+.iconbtn { width: 48px; height: 48px; flex: none; display: grid; place-items: center;
+  background: transparent; border: 0; padding: 0; cursor: pointer; }
+.iconbtn .box { width: 36px; height: 36px; display: grid; place-items: center;
+  border: 1px solid var(--c-outline); border-radius: var(--r-field);
+  color: var(--c-primary-ink); background: var(--c-card); }
+.iconbtn .i { font-size: 20px; }
+
+.scroll { padding: var(--s16); display: flex; flex-direction: column; gap: var(--s12); }
+
+/* Cards (SectionCard) */
+.card { background: var(--c-card); border: 1px solid var(--c-outline-variant);
+  border-radius: var(--r-card); padding: var(--s14); display: flex; flex-direction: column; gap: var(--s12); }
+
+/* in-card SectionHeader (label + hairline rule; no icon — SectionHeader has none) */
+.shead { display: flex; align-items: center; gap: var(--s8); padding-bottom: var(--s10);
+  border-bottom: 1px solid var(--c-outline-variant); }
+.shead .t { font-size: 0.8125rem; font-weight: 700; color: var(--c-on-surface); }
+
+/* product header card (read-only identity + current stock) */
+.phead { display: flex; flex-direction: column; gap: var(--s8); }
+.phead .pname { font-size: 0.9375rem; font-weight: 600; color: var(--c-on-surface); line-height: 1.4; }
+.phead .cur { display: flex; align-items: center; gap: var(--s8); flex-wrap: wrap; }
+.phead .cur .lab { font-size: 0.6875rem; font-weight: 500; color: var(--c-on-surface-variant); }
+
+/* StockPill — danger-container fill + danger ink; number is the hero. ok = quiet plain text */
+.pill { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: var(--s6); max-width: 100%;
+  min-height: 24px; padding: 2px var(--s10); border-radius: var(--r-pill);
+  background: var(--c-danger-container); color: var(--c-danger-ink); }
+.pill .n { font-size: 0.875rem; font-weight: 700; white-space: nowrap; }
+.pill .w { font-size: 0.6875rem; font-weight: 600; }
+.pill.ok { background: transparent; padding-inline: 0; color: var(--c-on-surface); }
+.pill.ok .n { font-weight: 600; }
+.pill.ok .w { color: var(--c-on-surface-variant); }
+
+/* Fields (new-product-B) */
+.field { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+.lbl { display: flex; align-items: center; gap: var(--s4); min-height: 1.1rem; }
+.lbl .t { font-size: 0.75rem; font-weight: 500; color: var(--c-on-surface-variant); }
+.lbl .req { font-size: 0.75rem; font-weight: 500; color: var(--c-danger-ink); }
+.lbl .opt { font-size: 0.6875rem; font-weight: 600; color: var(--c-on-surface-variant);
+  background: var(--c-surface); border-radius: var(--r-pill); padding: 1px var(--s8); }
+.input { min-height: 48px; display: flex; align-items: center; gap: var(--s8); overflow: hidden;
+  background: var(--c-card); border: 1px solid var(--c-outline); border-radius: var(--r-field);
+  padding-inline: var(--s12); font-size: 0.875rem; font-weight: 500; color: var(--c-on-surface); }
+.input.focus { border-color: var(--c-primary); border-width: 1.5px; }
+.input.err { border-color: var(--c-danger-solid); }
+.input.ltr { direction: ltr; justify-content: flex-end; text-align: right; }
+.input.ltr.unit { justify-content: space-between; }
+.input .sfx { flex: none; color: var(--c-on-surface-variant); font-size: 0.8125rem; font-weight: 400; }
+.input .num { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.input .ph { color: var(--c-on-surface-variant); font-weight: 400; }
+.cap { font-size: 0.6875rem; font-weight: 400; line-height: 1.35; min-height: 0.95rem; }
+.cap.help { color: var(--c-on-surface-variant); }
+.cap.error { color: var(--c-danger-ink); }
+
+.grid { display: grid; grid-template-columns: repeat(var(--cols, 2), 1fr); gap: var(--s10); align-items: start; }
+.grid .field .lbl { align-items: flex-end; min-height: 1.2em; }
+.grid .field .cap { min-height: 1.3em; }
+
+/* preview row — current → after StockPill (no SummaryRow; Money-only) */
+.preview { display: flex; align-items: flex-start; gap: var(--s10); }
+.preview .side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s6); }
+.preview .side .k { font-size: 0.6875rem; font-weight: 500; color: var(--c-on-surface-variant); }
+.preview .arrow { flex: none; align-self: center; color: var(--c-on-surface-variant); }
+.preview .arrow .i { font-size: 18px; }
+
+/* Footer (FormFooter) */
+.footer { flex: none; background: var(--c-card); border-top: 1px solid var(--c-outline-variant);
+  padding: var(--s12) var(--s16); }
+.footer .save { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center;
+  gap: var(--s8); background: var(--c-primary); color: var(--c-on-primary); border: 0; border-radius: var(--r-button);
+  font-family: var(--font); font-size: 0.9375rem; font-weight: 700; cursor: pointer; }
+.footer .save .i { font-size: 18px; }
+.footer .save[disabled] { opacity: .85; cursor: default; }
+.spin { width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--c-on-primary) 40%, transparent);
+  border-top-color: var(--c-on-primary); }
+
+/* snackbar (CustomSnackBar) over the host */
+.snack { position: absolute; inset-inline: var(--s16); bottom: calc(var(--s16) + 56px); z-index: 5;
+  display: flex; align-items: center; gap: var(--s8); padding: var(--s12) var(--s14);
+  border-radius: var(--r-button); box-shadow: 0 6px 18px rgba(16,20,28,.22); }
+.snack .i { font-size: 18px; flex: none; }
+.snack .msg { font-size: 0.8125rem; font-weight: 600; }
+.snack.ok { background: var(--c-success-container); color: var(--c-success-ink); }
+.snack.bad { background: var(--c-danger-container); color: var(--c-danger-ink); }
+
+/* centred states (CustomErrorView / spinner) — bare 40px icon, no circle */
+.center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: var(--s10); padding: var(--s20); }
+.center .big { font-size: 40px; color: var(--c-on-surface-variant); }
+.center h2 { margin: 0; font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); }
+.center p { margin: 0; font-size: 0.8125rem; color: var(--c-on-surface-variant); max-width: 240px; line-height: 1.5; }
+.center .back { display: inline-flex; align-items: center; gap: var(--s6); min-height: 48px; padding: 0 var(--s16);
+  border: 1px solid var(--c-outline); border-radius: var(--r-button); background: var(--c-card);
+  color: var(--c-primary-ink); font-family: var(--font); font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+.center .back .i { font-size: 18px; }
+.ring { width: 36px; height: 36px; border-radius: 50%;
+  border: 3px solid var(--c-outline-variant); border-top-color: var(--c-primary); }
+
+/* saved-state host = products-A list (popped back) */
+.host-appbar { flex: none; display: flex; align-items: center; justify-content: space-between;
+  gap: var(--s12); padding: var(--s10) var(--s16) var(--s8); background: var(--c-surface); }
+.host-appbar h1 { margin: 0; font-size: 1.1875rem; font-weight: 700; color: var(--c-on-surface); }
+.cta { display: inline-flex; align-items: center; gap: var(--s6); min-height: 48px; padding: 0 var(--s14);
+  border: 0; border-radius: var(--r-button); background: var(--c-primary); color: var(--c-on-primary);
+  font-family: var(--font); font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+.cta .i { font-size: 18px; }
+.ledger { margin: var(--s4) var(--s16) var(--s16); background: var(--c-card);
+  border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); overflow: hidden; }
+.lrow { position: relative; display: flex; align-items: stretch; gap: var(--s12); min-height: 56px;
+  padding-block: var(--s10); padding-inline: var(--s14) var(--s8); border-top: 1px solid var(--c-outline-variant); }
+.lrow:first-child { border-top: 0; }
+.rail { flex: none; width: 4px; border-radius: var(--r-pill); background: var(--c-outline-variant); }
+.rail.low { background: var(--c-danger-solid); }
+.lrow .lbody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s4); }
+.lrow .lt { font-size: 0.9375rem; font-weight: 600; color: var(--c-on-surface); }
+.lrow .l2 { display: flex; align-items: center; gap: var(--s8); flex-wrap: wrap; }
+.lrow .l2 .lp { margin-inline-start: auto; }
+.chip { flex: none; display: inline-flex; align-items: center; min-height: 20px; padding: 1px var(--s8);
+  border: 1px solid var(--c-outline-variant); border-radius: var(--r-pill); background: transparent;
+  color: var(--c-on-surface-variant); font-size: 0.6875rem; font-weight: 600; white-space: nowrap; }
+.stock { font-size: 0.8125rem; font-weight: 500; color: var(--c-on-surface); }
+.lp { font-size: 0.8125rem; color: var(--c-on-surface-variant); white-space: nowrap; }
+.lp .cur { font-size: 0.6875rem; font-weight: 600; margin-inline-start: 2px; }
+.rowkebab { flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px; border: 0; border-radius: var(--r-pill); background: transparent;
+  color: var(--c-on-surface-variant); cursor: pointer; }
+.rowkebab .i { font-size: 20px; }
+.nav { flex: none; display: flex; border-top: 1px solid var(--c-outline-variant); background: var(--c-card); }
+.nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--s4); min-height: 56px; color: var(--c-on-surface-variant); font-size: 0.6875rem;
+  font-weight: 500; text-decoration: none; }
+.nav a .i { font-size: 22px; }
+.nav a.on { color: var(--c-primary-ink); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+
+      <section data-state="editing">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><span class="box"><i class="i">&#xe06f;</i></span></button>
+          <span class="title">توريد</span>
+        </div>
+        <div class="scroll">
+          <div class="card">
+            <div class="phead">
+              <div class="pname"><bdi>Mobil Super 5W-30</bdi>&nbsp;—&nbsp;4&nbsp;لتر</div>
+              <div class="cur">
+                <span class="lab">المخزون دلوقتي</span>
+                <span class="pill"><span class="n">جركنين</span><span class="w">· 1.5 لتر سايب · قرب يخلص</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="shead"><span class="t">الكمية اللي جت</span></div>
+            <div class="grid">
+              <div class="field">
+                <div class="lbl"><span class="t">الكمية المضافة</span><span class="req">*</span></div>
+                <div class="input ltr unit"><span class="sfx">جركن</span><span class="num">10</span></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">لتر سايب</span><span class="opt">اختياري</span></div>
+                <div class="input ltr unit"><span class="sfx">لتر</span><span class="num">0</span></div>
+                <div class="cap"></div>
+              </div>
+            </div>
+            <div class="field">
+              <div class="lbl"><span class="t">سعر التوريد</span><span class="req">*</span></div>
+              <div class="input ltr unit"><span class="sfx">ج.م</span><span class="num">860</span></div>
+              <div class="cap help">ده بيبقى آخر سعر للتكلفة</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="shead"><span class="t">بعد التوريد</span></div>
+            <div class="preview">
+              <div class="side">
+                <span class="k">دلوقتي</span>
+                <span class="pill"><span class="n">جركنين</span><span class="w">· 1.5 لتر سايب</span></span>
+              </div>
+              <span class="arrow"><i class="i">&#xe06e;</i></span>
+              <div class="side">
+                <span class="k">هيبقى</span>
+                <span class="pill ok"><span class="n">12 جركن</span><span class="w">· 1.5 لتر سايب</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="footer"><button class="save"><i class="i">&#xe13d;</i>زوّد المخزون</button></div>
+      </section>
+
+      <section data-state="validation">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><span class="box"><i class="i">&#xe06f;</i></span></button>
+          <span class="title">توريد</span>
+        </div>
+        <div class="scroll">
+          <div class="card">
+            <div class="phead">
+              <div class="pname"><bdi>Mobil Super 5W-30</bdi>&nbsp;—&nbsp;4&nbsp;لتر</div>
+              <div class="cur">
+                <span class="lab">المخزون دلوقتي</span>
+                <span class="pill"><span class="n">جركنين</span><span class="w">· 1.5 لتر سايب · قرب يخلص</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="shead"><span class="t">الكمية اللي جت</span></div>
+            <div class="grid">
+              <div class="field">
+                <div class="lbl"><span class="t">الكمية المضافة</span><span class="req">*</span></div>
+                <div class="input err ltr unit"><span class="sfx">جركن</span><span class="num ph">0</span></div>
+                <div class="cap error">زوّد كمية أول</div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">لتر سايب</span><span class="opt">اختياري</span></div>
+                <div class="input ltr unit"><span class="sfx">لتر</span><span class="num">0</span></div>
+                <div class="cap"></div>
+              </div>
+            </div>
+            <div class="field">
+              <div class="lbl"><span class="t">سعر التوريد</span><span class="req">*</span></div>
+              <div class="input err ltr unit"><span class="sfx">ج.م</span><span class="num ph"></span></div>
+              <div class="cap error">مطلوب</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="shead"><span class="t">بعد التوريد</span></div>
+            <div class="preview">
+              <div class="side">
+                <span class="k">دلوقتي</span>
+                <span class="pill"><span class="n">جركنين</span><span class="w">· 1.5 لتر سايب</span></span>
+              </div>
+              <span class="arrow"><i class="i">&#xe06e;</i></span>
+              <div class="side">
+                <span class="k">هيبقى</span>
+                <span class="pill"><span class="n">جركنين</span><span class="w">· 1.5 لتر سايب</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="footer"><button class="save"><i class="i">&#xe13d;</i>زوّد المخزون</button></div>
+      </section>
+
+      <section data-state="inProgress">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><span class="box"><i class="i">&#xe06f;</i></span></button>
+          <span class="title">توريد</span>
+        </div>
+        <div class="scroll">
+          <div class="card">
+            <div class="phead">
+              <div class="pname"><bdi>Mobil Super 5W-30</bdi>&nbsp;—&nbsp;4&nbsp;لتر</div>
+              <div class="cur">
+                <span class="lab">المخزون دلوقتي</span>
+                <span class="pill"><span class="n">جركنين</span><span class="w">· 1.5 لتر سايب · قرب يخلص</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="shead"><span class="t">الكمية اللي جت</span></div>
+            <div class="grid">
+              <div class="field">
+                <div class="lbl"><span class="t">الكمية المضافة</span><span class="req">*</span></div>
+                <div class="input ltr unit"><span class="sfx">جركن</span><span class="num">10</span></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">لتر سايب</span><span class="opt">اختياري</span></div>
+                <div class="input ltr unit"><span class="sfx">لتر</span><span class="num">0</span></div>
+                <div class="cap"></div>
+              </div>
+            </div>
+            <div class="field">
+              <div class="lbl"><span class="t">سعر التوريد</span><span class="req">*</span></div>
+              <div class="input ltr unit"><span class="sfx">ج.م</span><span class="num">860</span></div>
+              <div class="cap help">ده بيبقى آخر سعر للتكلفة</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="shead"><span class="t">بعد التوريد</span></div>
+            <div class="preview">
+              <div class="side">
+                <span class="k">دلوقتي</span>
+                <span class="pill"><span class="n">جركنين</span><span class="w">· 1.5 لتر سايب</span></span>
+              </div>
+              <span class="arrow"><i class="i">&#xe06e;</i></span>
+              <div class="side">
+                <span class="k">هيبقى</span>
+                <span class="pill ok"><span class="n">12 جركن</span><span class="w">· 1.5 لتر سايب</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="footer"><button class="save" disabled><span class="spin"></span></button></div>
+      </section>
+
+      <section data-state="saved">
+        <div class="host-appbar">
+          <h1>المنتجات</h1>
+          <button class="cta"><i class="i">&#xe13d;</i>منتج جديد</button>
+        </div>
+        <div class="scroll">
+          <div class="ledger">
+            <div class="lrow">
+              <span class="rail"></span>
+              <div class="lbody">
+                <div class="lt"><bdi>Mobil Super 5W-30</bdi>&nbsp;—&nbsp;4&nbsp;لتر</div>
+                <div class="l2">
+                  <span class="chip">جركن + لتر</span>
+                  <span class="stock">12 جركن · 1.5 لتر سايب</span>
+                  <span class="lp">جركن 950 · لتر 260 <span class="cur">ج.م</span></span>
+                </div>
+              </div>
+              <button class="rowkebab" aria-label="إجراءات المنتج"><i class="i">&#xe0b7;</i></button>
+            </div>
+            <div class="lrow">
+              <span class="rail low"></span>
+              <div class="lbody">
+                <div class="lt"><bdi>Shell Helix HX7 10W-40</bdi>&nbsp;—&nbsp;4&nbsp;لتر</div>
+                <div class="l2">
+                  <span class="chip">جركن بس</span>
+                  <span class="stock"><span class="pill"><span class="n">3 جراكن</span><span class="w">· قرب يخلص</span></span></span>
+                  <span class="lp">جركن 910 <span class="cur">ج.م</span></span>
+                </div>
+              </div>
+              <button class="rowkebab" aria-label="إجراءات المنتج"><i class="i">&#xe0b7;</i></button>
+            </div>
+            <div class="lrow">
+              <span class="rail"></span>
+              <div class="lbody">
+                <div class="lt"><bdi>Total Quartz 5W-40</bdi>&nbsp;—&nbsp;5&nbsp;لتر</div>
+                <div class="l2">
+                  <span class="chip">جركن + لتر</span>
+                  <span class="stock">18 جركن · 4 لتر سايب</span>
+                  <span class="lp">جركن 1,250 · لتر 290 <span class="cur">ج.م</span></span>
+                </div>
+              </div>
+              <button class="rowkebab" aria-label="إجراءات المنتج"><i class="i">&#xe0b7;</i></button>
+            </div>
+          </div>
+        </div>
+        <div class="snack ok"><i class="i">&#xe226;</i><span class="msg">المخزون اتزوّد</span></div>
+        <nav class="nav">
+          <a class="on"><i class="i">&#xe129;</i>المنتجات</a>
+          <a><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a><i class="i">&#xe204;</i>الديون</a>
+          <a><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+
+      <section data-state="error">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><span class="box"><i class="i">&#xe06f;</i></span></button>
+          <span class="title">توريد</span>
+        </div>
+        <div class="scroll">
+          <div class="card">
+            <div class="phead">
+              <div class="pname"><bdi>Mobil Super 5W-30</bdi>&nbsp;—&nbsp;4&nbsp;لتر</div>
+              <div class="cur">
+                <span class="lab">المخزون دلوقتي</span>
+                <span class="pill"><span class="n">جركنين</span><span class="w">· 1.5 لتر سايب · قرب يخلص</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="shead"><span class="t">الكمية اللي جت</span></div>
+            <div class="grid">
+              <div class="field">
+                <div class="lbl"><span class="t">الكمية المضافة</span><span class="req">*</span></div>
+                <div class="input ltr unit"><span class="sfx">جركن</span><span class="num">10</span></div>
+                <div class="cap"></div>
+              </div>
+              <div class="field">
+                <div class="lbl"><span class="t">لتر سايب</span><span class="opt">اختياري</span></div>
+                <div class="input ltr unit"><span class="sfx">لتر</span><span class="num">0</span></div>
+                <div class="cap"></div>
+              </div>
+            </div>
+            <div class="field">
+              <div class="lbl"><span class="t">سعر التوريد</span><span class="req">*</span></div>
+              <div class="input ltr unit"><span class="sfx">ج.م</span><span class="num">860</span></div>
+              <div class="cap help">ده بيبقى آخر سعر للتكلفة</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="shead"><span class="t">بعد التوريد</span></div>
+            <div class="preview">
+              <div class="side">
+                <span class="k">دلوقتي</span>
+                <span class="pill"><span class="n">جركنين</span><span class="w">· 1.5 لتر سايب</span></span>
+              </div>
+              <span class="arrow"><i class="i">&#xe06e;</i></span>
+              <div class="side">
+                <span class="k">هيبقى</span>
+                <span class="pill ok"><span class="n">12 جركن</span><span class="w">· 1.5 لتر سايب</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="snack bad"><i class="i">&#xe077;</i><span class="msg">حصلت مشكلة، حاول تاني</span></div>
+        <div class="footer"><button class="save"><i class="i">&#xe13d;</i>زوّد المخزون</button></div>
+      </section>
+
+      <section data-state="loading">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><span class="box"><i class="i">&#xe06f;</i></span></button>
+          <span class="title">توريد</span>
+        </div>
+        <div class="center">
+          <span class="ring"></span>
+        </div>
+      </section>
+
+      <section data-state="notFound">
+        <div class="appbar">
+          <button class="iconbtn" aria-label="رجوع"><span class="box"><i class="i">&#xe06f;</i></span></button>
+          <span class="title">توريد</span>
+        </div>
+        <div class="center">
+          <i class="i big">&#xe0f7;</i>
+          <h2>المنتج ده مش موجود</h2>
+          <p>يمكن يكون اتشال. ارجع للمنتجات وجرّب تاني.</p>
+          <button class="back"><i class="i">&#xe06f;</i>رجوع للمنتجات</button>
+        </div>
+      </section>
+
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>
