@@ -1,0 +1,121 @@
+import 'package:dartz/dartz.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:oil/core/constants/app_locales.dart';
+import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/products/view/restock_view.dart';
+import 'package:oil/features/products/view/widgets/product_text.dart';
+import 'package:oil/features/products/view_model/restock_cubit.dart';
+import 'package:oil/l10n/gen/app_localizations.dart';
+
+import '../../../support/products.dart';
+import '../../../support/pump_app.dart';
+
+void main() {
+  late MockProductsRepository repository;
+  final l10n = lookupAppLocalizations(AppLocales.arabic);
+
+  setUpAll(() async {
+    await loadAppFonts();
+    registerFallbackValue(Money.zero);
+  });
+
+  setUp(() {
+    repository = MockProductsRepository();
+    when(
+      () => repository.restock(
+        any(),
+        addedSealed: any(named: 'addedSealed'),
+        addedLooseMl: any(named: 'addedLooseMl'),
+        cost: any(named: 'cost'),
+      ),
+    ).thenAnswer((_) async => const Right(unit));
+  });
+
+  Future<GoRouter> pump(WidgetTester tester, {int id = 7}) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (context, state) => const Text('home')),
+        GoRoute(
+          path: '/restock',
+          builder: (context, state) => BlocProvider(
+            create: (_) => RestockCubit(repository: repository)..load(id),
+            child: RestockView(id: id),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(testRouterApp(router, locale: AppLocales.arabic));
+    router.push('/restock');
+    await tester.pumpAndSettle();
+    return router;
+  }
+
+  Finder field(String label) => find.descendant(
+    of: find
+        .ancestor(of: find.text(label), matching: find.byType(Column))
+        .first,
+    matching: find.byType(TextField),
+  );
+
+  testWidgets('shows the current stock and the prefilled cost', (tester) async {
+    when(
+      () => repository.getById(7),
+    ).thenAnswer((_) async => Right(sampleProduct(id: 7)));
+
+    await pump(tester);
+
+    expect(find.text(sampleProduct(id: 7).stockLine(l10n)), findsNWidgets(2));
+    expect(
+      tester.widget<TextField>(field(l10n.restockCostField)).controller!.text,
+      '820',
+    );
+  });
+
+  testWidgets('the after line updates as a quantity is typed', (tester) async {
+    when(
+      () => repository.getById(7),
+    ).thenAnswer((_) async => Right(sampleProduct(id: 7)));
+    await pump(tester);
+
+    await tester.enterText(field(l10n.addedSealed), '6');
+    await tester.pump();
+
+    expect(
+      find.text(
+        sampleProduct(id: 7).stockLine(l10n, (sealedQty: 18, looseMl: 2500)),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a missing product shows the not-found view', (tester) async {
+    when(
+      () => repository.getById(7),
+    ).thenAnswer((_) async => const Right(null));
+
+    await pump(tester);
+
+    expect(find.text(l10n.restockNotFound), findsOneWidget);
+  });
+
+  testWidgets('a successful restock pops and shows the success snackbar', (
+    tester,
+  ) async {
+    when(
+      () => repository.getById(7),
+    ).thenAnswer((_) async => Right(sampleProduct(id: 7)));
+    await pump(tester);
+
+    await tester.enterText(field(l10n.addedSealed), '6');
+    await tester.tap(find.text(l10n.restockConfirm));
+    await tester.pumpAndSettle();
+
+    expect(find.text('home'), findsOneWidget);
+    expect(find.text(l10n.restockSaved), findsOneWidget);
+  });
+}
