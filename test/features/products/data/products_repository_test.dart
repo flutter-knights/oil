@@ -25,6 +25,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(_draft);
     registerFallbackValue(Money.zero);
+    registerFallbackValue((sealedQty: 0, looseMl: 0));
   });
 
   setUp(() {
@@ -151,6 +152,28 @@ void main() {
     when(() => source.update(any(), any())).thenThrow(_sqlite);
 
     final result = await repository.update(5, _draft);
+
+    expect(
+      result.fold((failure) => failure, (_) => null),
+      isA<DatabaseFailure>(),
+    );
+  });
+
+  test('setStock forwards the level and returns unit', () async {
+    when(
+      () => source.setStock(5, (sealedQty: 7, looseMl: 0)),
+    ).thenAnswer((_) async {});
+
+    expect(
+      await repository.setStock(5, (sealedQty: 7, looseMl: 0)),
+      const Right<Failure, Unit>(unit),
+    );
+  });
+
+  test('a failed setStock is a DatabaseFailure', () async {
+    when(() => source.setStock(any(), any())).thenThrow(_sqlite);
+
+    final result = await repository.setStock(5, (sealedQty: 7, looseMl: 0));
 
     expect(
       result.fold((failure) => failure, (_) => null),

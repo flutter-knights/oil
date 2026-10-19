@@ -235,4 +235,23 @@ void main() {
 
     expect((await source.getById(id))!.barcode, isNull);
   });
+
+  test('setStock writes the counted stock and keeps the cost', () async {
+    final id = await source.add(_mobilSuper);
+
+    await source.setStock(id, (sealedQty: 7, looseMl: 500));
+
+    final product = (await source.getById(id))!;
+    expect(product.sealedQty, 7);
+    expect(product.looseMl, 500);
+    expect(product.cost, _mobilSuper.cost);
+  });
+
+  test('setStock can clear a negative count', () async {
+    final id = await source.add(_castrol);
+
+    await source.setStock(id, (sealedQty: 0, looseMl: 0));
+
+    expect((await source.getById(id))!.isNegative, isFalse);
+  });
 }

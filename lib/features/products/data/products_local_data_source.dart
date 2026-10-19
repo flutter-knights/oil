@@ -80,6 +80,15 @@ class ProductsLocalDataSource {
     );
   }
 
+  Future<void> setStock(int id, StockLevel stock) {
+    return (db.update(db.products)..where((row) => row.id.equals(id))).write(
+      ProductsCompanion(
+        sealedQty: Value(stock.sealedQty),
+        looseMl: Value(stock.looseMl),
+      ),
+    );
+  }
+
   Future<void> stop(int id) => _setStoppedAt(id, DateTime.now());
 
   Future<void> reactivate(int id) => _setStoppedAt(id, null);
