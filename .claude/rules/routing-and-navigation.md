@@ -13,7 +13,7 @@ Re-ported from wakil's `routing-and-navigation.md` now that oil has a shell.
   for a fresh router with fresh navigator keys.
 - `StatefulShellRoute.indexedStack` holds five branches in logical order: home, sales,
   products, debts, settings. `MainNavScaffold` renders it.
-- Full-screen flows (new sale, new product, customer statement, invoice, profits) and `/gallery`
+- Full-screen flows (new sale, new product, restock, customer statement, invoice, profits) and `/gallery`
   are top-level `GoRoute`s beside the shell, so they render on the root navigator and cover the
   bar. Their `BlocProvider`s live in their page builders.
 - The barcode scanner is the one full-screen surface that is not a route. `scanBarcode(context)`
@@ -42,10 +42,11 @@ when a root flow is pushed over it. `test/app/routes/app_router_test.dart` pins 
 - Every path is an `AppRoutes` constant named `<name>Path`, kebab-case: `/sales`,
   `/new-product`, `/new-sale`. A root flow is a flat top-level path, not nested under its tab.
 - Never a string literal at a `GoRoute` or a `go`/`push` call.
-- Typed arguments travel in `state.extra`: `/invoice` takes the sale id and
-  `/customer-statement` the customer id, each an `int`. A route-level `redirect` sends a missing
+- Typed arguments travel in `state.extra`: `/invoice` takes the sale id, `/customer-statement` the
+  customer id, and `/restock` the product id, each an `int`. A route-level `redirect` sends a missing
   or wrongly typed `extra` to the flow's origin tab (`/invoice` → the sales tab,
-  `/customer-statement` → the debts tab), so the page builder can cast safely:
+  `/customer-statement` → the debts tab, `/restock` → the products tab), so the page builder can cast
+  safely:
   `redirect: (context, state) => state.extra is int ? null : AppRoutes.salesPath`. A `go`
   lands on that tab; a `push` stacks the tab's page over the current branch, so callers always
   pass the `int`.

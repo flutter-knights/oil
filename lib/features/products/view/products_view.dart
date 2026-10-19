@@ -18,6 +18,7 @@ import '../../../core/widgets/scrollable_center.dart';
 import '../model/product.dart';
 import '../view_model/products_cubit.dart';
 import '../view_model/products_state.dart';
+import 'widgets/product_actions_sheet.dart';
 import 'widgets/product_tile.dart';
 import 'widgets/stop_product_sheet.dart';
 import 'widgets/stopped_products_section.dart';
@@ -142,7 +143,7 @@ class _ProductsList extends StatelessWidget {
                 for (final product in state.active)
                   ProductTile(
                     product: product,
-                    onLongPress: () => _confirmStop(context, product),
+                    onLongPress: () => _openActions(context, product),
                   ),
               ],
             ),
@@ -154,6 +155,17 @@ class _ProductsList extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _openActions(BuildContext context, Product product) async {
+    final action = await showProductActionsSheet(context, product);
+    if (action == null || !context.mounted) return;
+    switch (action) {
+      case ProductAction.restock:
+        context.push(AppRoutes.restockPath, extra: product.id);
+      case ProductAction.stop:
+        await _confirmStop(context, product);
+    }
   }
 
   Future<void> _confirmStop(BuildContext context, Product product) async {

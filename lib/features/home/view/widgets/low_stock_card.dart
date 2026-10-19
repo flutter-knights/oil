@@ -16,11 +16,13 @@ import '../../../products/view/widgets/product_text.dart';
 class LowStockCard extends StatelessWidget {
   final List<Product> products;
   final VoidCallback onViewAll;
+  final void Function(Product product)? onTapProduct;
 
   const LowStockCard({
     super.key,
     required this.products,
     required this.onViewAll,
+    this.onTapProduct,
   });
 
   @override
@@ -43,6 +45,7 @@ class LowStockCard extends StatelessWidget {
           MergeSemantics(
             child: AppListTile(
               title: product.sizedTitle(l10n),
+              onTap: onTapProduct == null ? null : () => onTapProduct!(product),
               meta: Text(
                 product.stockLine(l10n),
                 style: TS.regular12.copyWith(

@@ -24,10 +24,12 @@ import 'package:oil/features/debts/data/debts_local_data_source.dart';
 import 'package:oil/features/debts/view/statement_view.dart';
 import 'package:oil/features/export/view/widgets/export_card.dart';
 import 'package:oil/features/home/view/home_view.dart';
+import 'package:oil/features/home/view/widgets/low_stock_card.dart';
 import 'package:oil/features/products/data/products_local_data_source.dart';
 import 'package:oil/features/products/view/new_product_view.dart';
 import 'package:oil/features/products/view/products_view.dart';
 import 'package:oil/features/products/view/restock_view.dart';
+import 'package:oil/features/products/view/widgets/product_tile.dart';
 import 'package:oil/features/profits/view/profits_view.dart';
 import 'package:oil/features/sales/data/sales_local_data_source.dart';
 import 'package:oil/features/sales/view/invoice_view.dart';
@@ -815,6 +817,40 @@ void main() {
 
     router.push(AppRoutes.restockPath, extra: product.id);
     await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RestockView), findsOneWidget);
+  });
+
+  testWidgets('the product-row menu reaches restock', (tester) async {
+    final products = sl<ProductsLocalDataSource>();
+    await products.add(sampleDraft());
+    final router = await pumpRouter(tester);
+    router.go(AppRoutes.productsPath);
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.byType(ProductTile).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('توريد'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RestockView), findsOneWidget);
+  });
+
+  testWidgets('a home low-stock item reaches restock', (tester) async {
+    final products = sl<ProductsLocalDataSource>();
+    await products.add(sampleDraft(sealedQty: 3));
+    await pumpRouter(tester);
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(LowStockCard),
+            matching: find.byType(AppListTile),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(RestockView), findsOneWidget);

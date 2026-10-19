@@ -353,9 +353,17 @@ Issue #3 built the kit and the shell, issue #6 the database and Products, issue 
 issue #24 the Google Drive backup, issue #26 used oil, issue #27 the profits screen, issue #28
 barcodes and issue #29 WhatsApp.
 
-No screen restocks, recounts or edits a product, because no frame draws one, so stock only goes
-down and used oil's list price stays as it was saved: the agreed price on 03b follows the
-market. That gap is with the design owner.
+توريد (restock) adds stock and records the latest cost: `lib/features/products/view/restock_view.dart`
+and `RestockCubit` over `ProductsRepository.getById`/`restock` (a transactional increment that reads the
+row inside the transaction), on the `/restock` route (the product id in `extra`), reached from the
+product row's long-press menu (`showProductActionsSheet` — توريد · إيقاف; used oil shows إيقاف only) and
+home's «قرب يخلص». The cost typed replaces `Product.cost` (آخر سعر); restock never edits prices and used
+oil is excluded. No schema change — it UPDATEs existing columns. Design/spec:
+`docs/superpowers/specs/2026-10-19-restock-design.md` and the matching plan.
+
+No screen recounts or edits a product yet, and used oil's list price stays as it was saved: the agreed
+price on 03b follows the market. Those gaps are with the design owner (mockups exist on the
+`design-audit` branch, not built).
 
 Every Cubit state extends `Equatable`, which arrived with Products. `LocaleCubit` is the exception:
 its state is a `Locale`, which already has value equality.
