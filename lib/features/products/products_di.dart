@@ -4,6 +4,7 @@ import 'data/products_repository.dart';
 import 'view_model/edit_product_cubit.dart';
 import 'view_model/new_product_cubit.dart';
 import 'view_model/products_cubit.dart';
+import 'view_model/recount_cubit.dart';
 import 'view_model/restock_cubit.dart';
 
 void initProducts() {
@@ -15,4 +16,5 @@ void initProducts() {
   );
   sl.registerFactory(() => RestockCubit(repository: sl()));
   sl.registerFactory(() => EditProductCubit(repository: sl()));
+  sl.registerFactory(() => RecountCubit(repository: sl()));
 }

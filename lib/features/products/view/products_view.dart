@@ -165,6 +165,8 @@ class _ProductsList extends StatelessWidget {
         context.push(AppRoutes.editProductPath, extra: product.id);
       case ProductAction.restock:
         context.push(AppRoutes.restockPath, extra: product.id);
+      case ProductAction.recount:
+        context.push(AppRoutes.recountPath, extra: product.id);
       case ProductAction.stop:
         await _confirmStop(context, product);
     }
