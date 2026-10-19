@@ -1,0 +1,847 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>debts/choose-invoice — variant B</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ================= debts/choose-invoice variant B · toggle bolted onto collection-sheet-B ================= */
+[data-state].is-active { overflow: hidden; }
+
+/* money frame (one convention): amount bold rem + «ج.م» ~0.5× SemiBold */
+.m { display: inline-flex; align-items: baseline; gap: var(--s4); direction: ltr; unicode-bidi: isolate; }
+.m .cur { color: var(--c-on-surface-variant); font-weight: 600; }
+.m.lg .amt { font-size: 1.5rem; font-weight: 700; line-height: 1.1; }
+.m.lg .cur { font-size: 0.75rem; }
+.m.md .amt { font-size: 1.375rem; font-weight: 700; line-height: 1.15; }
+.m.md .cur { font-size: 0.6875rem; }
+.m.sm .amt { font-size: 0.9375rem; font-weight: 700; }
+.m.sm .cur { font-size: 0.6875rem; }
+.m.xs .amt { font-size: 0.8125rem; font-weight: 600; }
+.m.xs .cur { font-size: 0.6875rem; font-weight: 600; }
+.m.danger .amt, .m.danger .cur { color: var(--c-danger-ink); }
+.m.success .amt, .m.success .cur { color: var(--c-success-ink); }
+
+/* ---- dimmed statement-A host (07) behind the sheet ---- */
+.host { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--c-surface); }
+.appbar { flex: none; display: flex; align-items: center; gap: var(--s4); padding: var(--s8); background: var(--c-card); border-bottom: 1px solid var(--c-outline-variant); }
+.iconbtn { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; border: 0; background: transparent; padding: 0; }
+.iconbtn .sq { width: 36px; height: 36px; border-radius: var(--r-button); display: flex; align-items: center; justify-content: center; }
+.iconbtn.back .sq { border: 1px solid var(--c-outline); color: var(--c-on-surface); }
+.iconbtn.call .sq { background: var(--c-primary-container); color: var(--c-primary-ink); }
+.iconbtn .i { font-size: 20px; }
+.appbar .titles { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.appbar .name { font-size: 1.125rem; font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.appbar .phone { font-size: 0.8125rem; color: var(--c-on-surface-variant); }
+.host .body { flex: 1; min-height: 0; padding: var(--s16); overflow: hidden; display: flex; flex-direction: column; gap: var(--s10); }
+.card { background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); padding: var(--s16); }
+.hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s8); }
+.hero-l .big { font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
+.hero-l .sub { font-size: 0.75rem; color: var(--c-on-surface-variant); margin-top: var(--s4); }
+.hero-r { text-align: end; }
+.hero-r .owes-label { font-size: 0.75rem; color: var(--c-on-surface-variant); margin-bottom: var(--s2); }
+.sec-head { font-size: 0.9375rem; font-weight: 700; margin: var(--s4) 0 0; }
+.ledger { background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); overflow: hidden; }
+.lrow { display: flex; align-items: flex-start; gap: var(--s10); padding: var(--s12) var(--s14); }
+.lrow + .lrow { border-top: 1px solid var(--c-outline-variant); }
+.lrow .lb { flex: 1; min-width: 0; }
+.lrow .lid { font-size: 0.9375rem; font-weight: 700; }
+.lrow .lmeta { font-size: 0.75rem; color: var(--c-on-surface-variant); margin-top: var(--s2); }
+.lrow .ltrail { flex: none; text-align: end; }
+.lrow .ltrail .rl { font-size: 0.6875rem; color: var(--c-on-surface-variant); }
+
+/* statement sticky footer (host, balance>0) */
+.host-foot { flex: none; padding: var(--s12) var(--s16) var(--s16); background: var(--c-card); border-top: 1px solid var(--c-outline-variant); }
+
+/* scrim */
+.scrim { position: absolute; inset: 0; background: var(--c-on-surface); opacity: .45; }
+
+/* ---- the collection sheet ---- */
+.sheet { position: absolute; inset-inline: 0; bottom: 0; max-height: 92%; background: var(--c-card); border-radius: var(--r-card) var(--r-card) 0 0; display: flex; flex-direction: column; min-height: 0; }
+.handle { flex: none; display: flex; justify-content: center; padding: var(--s8) 0 var(--s4); }
+.handle::after { content: ""; width: 36px; height: 4px; border-radius: var(--r-pill); background: var(--c-outline-variant); }
+.sheet-head { flex: none; display: flex; align-items: center; gap: var(--s12); padding: var(--s8) var(--s16) var(--s10); }
+.sheet-head .glyph { width: 40px; height: 40px; flex: none; border-radius: var(--r-pill); background: var(--c-primary-container); color: var(--c-primary-ink); display: flex; align-items: center; justify-content: center; }
+.sheet-head .glyph .i { font-size: 20px; }
+.sheet-head .st { flex: 1; min-width: 0; }
+.sheet-head .title { font-size: 1.0625rem; font-weight: 700; line-height: 1.2; }
+.sheet-head .sub { font-size: 0.8125rem; color: var(--c-on-surface-variant); margin-top: var(--s2); display: flex; align-items: baseline; gap: var(--s4); flex-wrap: wrap; }
+.sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--s16) var(--s10); display: flex; flex-direction: column; gap: var(--s10); }
+.sheet-body > * { flex-shrink: 0; }
+
+/* segmented toggle — CustomSegmentedControl (the one bolt-on) */
+.seg { display: flex; background: var(--c-surface); border: 1px solid var(--c-outline); border-radius: var(--r-segment); padding: 3px; gap: 3px; }
+.seg button { flex: 1; min-height: 48px; border: 0; border-radius: 6px; background: transparent; color: var(--c-on-surface-variant); font-family: var(--font); font-size: 0.8125rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: var(--s6); }
+.seg button .i { font-size: 16px; }
+.seg button[aria-selected="true"] { background: var(--c-primary); color: var(--c-on-primary); }
+
+.pick-hint { font-size: 0.75rem; color: var(--c-on-surface-variant); display: flex; align-items: center; gap: var(--s6); }
+.pick-hint .i { font-size: 15px; color: var(--c-on-surface-variant); }
+
+/* selectable open-invoice rows (chosen mode) — InvoiceLedgerRow + leading dot, no chevron */
+.picklist { display: flex; flex-direction: column; border: 1px solid var(--c-outline-variant); border-radius: var(--r-field); overflow: hidden; }
+.pickrow { display: flex; align-items: center; gap: var(--s10); min-height: 56px; padding: var(--s8) var(--s12); background: var(--c-card); text-align: start; }
+.pickrow + .pickrow { border-top: 1px solid var(--c-outline-variant); }
+.pickrow .dot { width: 22px; height: 22px; flex: none; border-radius: var(--r-pill); border: 2px solid var(--c-outline); display: flex; align-items: center; justify-content: center; }
+.pickrow .dot .i { font-size: 13px; color: var(--c-on-primary); opacity: 0; }
+.pickrow.sel { background: var(--c-primary-container); }
+.pickrow.sel .dot { background: var(--c-primary); border-color: var(--c-primary); }
+.pickrow.sel .dot .i { opacity: 1; }
+.pickrow .pb { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.pickrow .pid { font-size: 0.875rem; font-weight: 700; }
+.pickrow .pmeta { font-size: 0.75rem; color: var(--c-on-surface-variant); margin-top: var(--s2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pickrow .ptrail { flex: none; }
+
+/* field */
+.field { display: flex; flex-direction: column; gap: var(--s6); }
+.field .lbl { font-size: 0.8125rem; font-weight: 600; color: var(--c-on-surface-variant); }
+.field .lbl .req { color: var(--c-danger-ink); }
+.input { display: flex; align-items: center; gap: var(--s8); min-height: 48px; padding: 0 var(--s14); border: 1px solid var(--c-outline); border-radius: var(--r-field); background: var(--c-card); }
+.input.err { border-color: var(--c-danger-ink); border-width: 1.5px; }
+.input.empty .val { color: var(--c-on-surface-variant); font-weight: 400; }
+.input .val { flex: 1; font-size: 1.125rem; font-weight: 700; direction: ltr; text-align: start; }
+.input .suf { font-size: 0.8125rem; font-weight: 600; color: var(--c-on-surface-variant); }
+.field .msg { font-size: 0.75rem; display: flex; align-items: center; gap: var(--s4); }
+.field .msg.err { color: var(--c-danger-ink); }
+.field .msg .i { font-size: 14px; }
+
+/* preset chips */
+.chips { display: flex; flex-wrap: wrap; gap: var(--s8); }
+.chip { display: inline-flex; align-items: center; gap: var(--s4); min-height: 48px; padding: 0 var(--s12); border: 1px solid var(--c-outline); border-radius: var(--r-pill); background: var(--c-card); color: var(--c-on-surface); white-space: nowrap; }
+.chip .lead { font-size: 0.8125rem; font-weight: 600; }
+.chip.sel { background: var(--c-primary-container); border-color: var(--c-primary); }
+.chip.sel .lead, .chip.sel .m .amt, .chip.sel .m .cur { color: var(--c-primary-ink); }
+
+/* allocation preview (toned/bordered) */
+.alloc { background: var(--c-surface); border: 1px solid var(--c-outline-variant); border-radius: var(--r-button); padding: var(--s10) var(--s14) var(--s4); }
+.alloc-head { font-size: 0.8125rem; font-weight: 700; color: var(--c-on-surface-variant); padding-bottom: var(--s6); }
+.alloc-row { display: flex; align-items: flex-start; gap: var(--s10); padding: var(--s8) 0; border-top: 1px solid var(--c-outline-variant); }
+.alloc-row .ab { flex: 1; min-width: 0; }
+.alloc-row .ai { font-size: 0.875rem; font-weight: 700; display: flex; align-items: center; gap: var(--s6); }
+.alloc-row .ai .pick-tag { font-size: 0.75rem; font-weight: 600; color: var(--c-primary-ink); background: var(--c-primary-container); border-radius: var(--r-pill); padding: 1px var(--s8); }
+.alloc-row .asub { font-size: 0.75rem; color: var(--c-on-surface-variant); margin-top: var(--s2); display: flex; align-items: baseline; gap: var(--s4); flex-wrap: wrap; }
+.alloc-row .atrail { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: var(--s4); }
+.badge { display: inline-flex; align-items: center; gap: var(--s4); font-size: 0.75rem; font-weight: 600; padding: 2px var(--s8); border-radius: var(--r-pill); white-space: nowrap; }
+.badge.success { background: var(--c-success-container); color: var(--c-success-ink); }
+.badge .i { font-size: 13px; }
+.left-note { font-size: 0.75rem; color: var(--c-on-surface-variant); display: flex; align-items: baseline; gap: var(--s4); }
+
+/* after-balance summary row */
+.after { display: flex; align-items: center; justify-content: space-between; gap: var(--s8); min-height: 52px; padding: var(--s10) var(--s14); border-radius: var(--r-button); }
+.after.danger { background: var(--c-danger-container); border: 1px solid var(--c-danger-border); }
+.after.success { background: var(--c-success-container); border: 1px solid var(--c-success-container); }
+.after .alabel { font-size: 0.8125rem; font-weight: 600; }
+.after.danger .alabel { color: var(--c-danger-ink); }
+.after.success .alabel { color: var(--c-success-ink); }
+.after .settled { display: inline-flex; align-items: center; gap: var(--s6); font-size: 1rem; font-weight: 700; color: var(--c-success-ink); }
+.after .settled .i { font-size: 20px; }
+
+/* CalloutPanel (stale-pick, warning tone) */
+.callout { display: flex; gap: var(--s10); padding: var(--s12) var(--s14); border-radius: var(--r-button); background: var(--c-warning-container); border: 1px solid var(--c-warning-border); }
+.callout .ci { flex: none; color: var(--c-warning-ink); }
+.callout .ci .i { font-size: 20px; }
+.callout .cc { flex: 1; min-width: 0; }
+.callout .ct { font-size: 0.875rem; font-weight: 700; color: var(--c-warning-ink); }
+.callout .cb { font-size: 0.8125rem; color: var(--c-on-surface); margin-top: var(--s4); line-height: 1.4; }
+
+/* pinned sheet foot: after-balance + action stay above the fold however tall the body scrolls */
+.sheet-foot { flex: none; border-top: 1px solid var(--c-outline-variant); }
+.sheet-foot .after { margin: var(--s12) var(--s16) 0; }
+
+/* footer */
+.footer { flex: none; padding: var(--s12) var(--s16) var(--s16); }
+.btn { width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: center; gap: var(--s8); border: 0; border-radius: var(--r-button); background: var(--c-primary); color: var(--c-on-primary); font-family: var(--font); font-size: 0.9375rem; font-weight: 700; }
+.btn.disabled { background: var(--c-outline-variant); color: var(--c-on-surface-variant); }
+.btn .i { font-size: 20px; }
+
+/* success snackbar (saved) — CustomSnackBar.showSuccess = AppTone.success solid + onSolid */
+.snackbar { position: absolute; inset-inline: var(--s16); bottom: calc(var(--safe-bottom) + 84px); display: flex; align-items: center; gap: var(--s10); padding: var(--s12) var(--s14); border-radius: var(--r-button); background: var(--c-success-ink); color: var(--c-on-primary); box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+.snackbar .sbi { flex: none; color: var(--c-on-primary); }
+.snackbar .sbi .i { font-size: 20px; }
+.snackbar .sbt { flex: 1; min-width: 0; font-size: 0.8125rem; font-weight: 600; line-height: 1.35; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <section data-state="editing">
+        <div class="host">
+          <div class="appbar">
+            <button class="iconbtn back" aria-label="رجوع"><span class="sq"><i class="i">&#xe06f;</i></span></button>
+            <div class="titles">
+              <div class="name">ورشة الحاج مجدي</div>
+              <div class="phone"><bdi>010 1234 5678</bdi></div>
+            </div>
+            <button class="iconbtn call" aria-label="اتصال"><span class="sq"><i class="i">&#xe133;</i></span></button>
+          </div>
+          <div class="body">
+            <div class="card">
+              <div class="hero-top">
+                <div class="hero-l">
+                  <div class="big">3 فواتير مفتوحة</div>
+                  <div class="sub">آخر دفعة امبارح</div>
+                </div>
+                <div class="hero-r">
+                  <div class="owes-label">المتبقي عليه</div>
+                  <span class="m lg danger"><span class="amt">1,500</span><span class="cur">ج.م</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="sec-head">الفواتير المفتوحة</div>
+          </div>
+        </div>
+        <div class="scrim"></div>
+
+        <div class="sheet" role="dialog" aria-label="تسجيل دفعة">
+          <div class="handle"></div>
+          <div class="sheet-head">
+            <span class="glyph"><i class="i">&#xe5b8;</i></span>
+            <div class="st">
+              <div class="title">تسجيل دفعة</div>
+              <div class="sub"><span>ورشة الحاج مجدي · عليه</span><span class="m xs"><span class="amt">1,500</span><span class="cur">ج.م</span></span></div>
+            </div>
+          </div>
+          <div class="sheet-body">
+            <div class="seg" role="tablist" aria-label="طريقة التوزيع">
+              <button role="tab" aria-selected="true">الأقدم الأول</button>
+              <button role="tab" aria-selected="false"><i class="i">&#xe151;</i>اختار فاتورة</button>
+            </div>
+            <div class="pick-hint"><i class="i">&#xe0f9;</i>الدفعة بتتوزع تلقائي على الفواتير من الأقدم للأحدث</div>
+
+            <div class="field">
+              <div class="lbl">المبلغ <span class="req">*</span></div>
+              <div class="input empty">
+                <span class="val ltr">0.00</span>
+                <span class="suf">ج.م</span>
+              </div>
+            </div>
+
+            <div class="chips">
+              <span class="chip"><span class="lead">كل المتبقي ·</span><span class="m sm"><span class="amt">1,500</span><span class="cur">ج.م</span></span></span>
+              <span class="chip"><span class="m sm"><span class="amt">500</span><span class="cur">ج.م</span></span></span>
+              <span class="chip"><span class="m sm"><span class="amt">1,000</span><span class="cur">ج.م</span></span></span>
+            </div>
+          </div>
+          <div class="sheet-foot">
+            <div class="footer">
+              <button class="btn disabled" aria-disabled="true">تأكيد الدفعة</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section data-state="populated">
+        <div class="host">
+          <div class="appbar">
+            <button class="iconbtn back" aria-label="رجوع"><span class="sq"><i class="i">&#xe06f;</i></span></button>
+            <div class="titles">
+              <div class="name">ورشة الحاج مجدي</div>
+              <div class="phone"><bdi>010 1234 5678</bdi></div>
+            </div>
+            <button class="iconbtn call" aria-label="اتصال"><span class="sq"><i class="i">&#xe133;</i></span></button>
+          </div>
+          <div class="body">
+            <div class="card">
+              <div class="hero-top">
+                <div class="hero-l"><div class="big">3 فواتير مفتوحة</div></div>
+                <div class="hero-r">
+                  <div class="owes-label">المتبقي عليه</div>
+                  <span class="m lg danger"><span class="amt">1,500</span><span class="cur">ج.م</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="scrim"></div>
+
+        <div class="sheet" role="dialog" aria-label="تسجيل دفعة">
+          <div class="handle"></div>
+          <div class="sheet-head">
+            <span class="glyph"><i class="i">&#xe5b8;</i></span>
+            <div class="st">
+              <div class="title">تسجيل دفعة</div>
+              <div class="sub"><span>ورشة الحاج مجدي · عليه</span><span class="m xs"><span class="amt">1,500</span><span class="cur">ج.م</span></span></div>
+            </div>
+          </div>
+          <div class="sheet-body">
+            <div class="seg" role="tablist" aria-label="طريقة التوزيع">
+              <button role="tab" aria-selected="false">الأقدم الأول</button>
+              <button role="tab" aria-selected="true"><i class="i">&#xe151;</i>اختار فاتورة</button>
+            </div>
+
+            <div class="picklist">
+              <button class="pickrow" aria-pressed="false">
+                <span class="dot"><i class="i">&#xe06c;</i></span>
+                <span class="pb">
+                  <span class="pid">فاتورة 1042</span>
+                  <span class="pmeta">15 سبتمبر · لوحة ن ص ر 2190</span>
+                </span>
+                <span class="ptrail"><span class="m sm danger"><span class="amt">300</span><span class="cur">ج.م</span></span></span>
+              </button>
+              <button class="pickrow sel" aria-pressed="true">
+                <span class="dot"><i class="i">&#xe06c;</i></span>
+                <span class="pb">
+                  <span class="pid">فاتورة 1057</span>
+                  <span class="pmeta">20 سبتمبر · لوحة ر ط ب 4471</span>
+                </span>
+                <span class="ptrail"><span class="m sm danger"><span class="amt">1,000</span><span class="cur">ج.م</span></span></span>
+              </button>
+              <button class="pickrow" aria-pressed="false">
+                <span class="dot"><i class="i">&#xe06c;</i></span>
+                <span class="pb">
+                  <span class="pid">فاتورة 1071</span>
+                  <span class="pmeta">17 أكتوبر · لسه مفيش دفعات</span>
+                </span>
+                <span class="ptrail"><span class="m sm danger"><span class="amt">200</span><span class="cur">ج.م</span></span></span>
+              </button>
+            </div>
+
+            <div class="field">
+              <div class="lbl">المبلغ <span class="req">*</span></div>
+              <div class="input">
+                <span class="val ltr">1,300</span>
+                <span class="suf">ج.م</span>
+              </div>
+            </div>
+
+            <div class="chips">
+              <span class="chip"><span class="lead">كل المتبقي ·</span><span class="m sm"><span class="amt">1,500</span><span class="cur">ج.م</span></span></span>
+              <span class="chip"><span class="m sm"><span class="amt">500</span><span class="cur">ج.م</span></span></span>
+              <span class="chip"><span class="m sm"><span class="amt">1,000</span><span class="cur">ج.م</span></span></span>
+            </div>
+
+            <div class="alloc">
+              <div class="alloc-head">التوزيع · من الفاتورة المختارة</div>
+              <div class="alloc-row">
+                <div class="ab">
+                  <div class="ai">فاتورة 1057 <span class="pick-tag">المختارة</span></div>
+                  <div class="asub"><span>20 سبتمبر · متبقي</span><span class="m xs"><span class="amt">1,000</span><span class="cur">ج.م</span></span></div>
+                </div>
+                <div class="atrail">
+                  <span class="m sm success"><span class="amt">1,000</span><span class="cur">ج.م</span></span>
+                  <span class="badge success"><i class="i">&#xe06c;</i>هتتقفل</span>
+                </div>
+              </div>
+              <div class="alloc-row">
+                <div class="ab">
+                  <div class="ai">فاتورة 1042</div>
+                  <div class="asub"><span>15 سبتمبر · متبقي</span><span class="m xs"><span class="amt">300</span><span class="cur">ج.م</span></span></div>
+                </div>
+                <div class="atrail">
+                  <span class="m sm success"><span class="amt">300</span><span class="cur">ج.م</span></span>
+                  <span class="badge success"><i class="i">&#xe06c;</i>هتتقفل</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+          <div class="sheet-foot">
+            <div class="after danger">
+              <span class="alabel">المتبقي عليه بعد الدفعة</span>
+              <span class="m md danger"><span class="amt">200</span><span class="cur">ج.م</span></span>
+            </div>
+            <div class="footer">
+              <button class="btn">تأكيد الدفعة</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section data-state="validation">
+        <div class="host">
+          <div class="appbar">
+            <button class="iconbtn back" aria-label="رجوع"><span class="sq"><i class="i">&#xe06f;</i></span></button>
+            <div class="titles">
+              <div class="name">ورشة الحاج مجدي</div>
+              <div class="phone"><bdi>010 1234 5678</bdi></div>
+            </div>
+            <button class="iconbtn call" aria-label="اتصال"><span class="sq"><i class="i">&#xe133;</i></span></button>
+          </div>
+          <div class="body">
+            <div class="card">
+              <div class="hero-top">
+                <div class="hero-l"><div class="big">3 فواتير مفتوحة</div></div>
+                <div class="hero-r">
+                  <div class="owes-label">المتبقي عليه</div>
+                  <span class="m lg danger"><span class="amt">1,500</span><span class="cur">ج.م</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="scrim"></div>
+
+        <div class="sheet" role="dialog" aria-label="تسجيل دفعة">
+          <div class="handle"></div>
+          <div class="sheet-head">
+            <span class="glyph"><i class="i">&#xe5b8;</i></span>
+            <div class="st">
+              <div class="title">تسجيل دفعة</div>
+              <div class="sub"><span>ورشة الحاج مجدي · عليه</span><span class="m xs"><span class="amt">1,500</span><span class="cur">ج.م</span></span></div>
+            </div>
+          </div>
+          <div class="sheet-body">
+            <div class="seg" role="tablist" aria-label="طريقة التوزيع">
+              <button role="tab" aria-selected="false">الأقدم الأول</button>
+              <button role="tab" aria-selected="true"><i class="i">&#xe151;</i>اختار فاتورة</button>
+            </div>
+
+            <div class="picklist">
+              <button class="pickrow" aria-pressed="false">
+                <span class="dot"><i class="i">&#xe06c;</i></span>
+                <span class="pb">
+                  <span class="pid">فاتورة 1042</span>
+                  <span class="pmeta">15 سبتمبر · لوحة ن ص ر 2190</span>
+                </span>
+                <span class="ptrail"><span class="m sm danger"><span class="amt">300</span><span class="cur">ج.م</span></span></span>
+              </button>
+              <button class="pickrow sel" aria-pressed="true">
+                <span class="dot"><i class="i">&#xe06c;</i></span>
+                <span class="pb">
+                  <span class="pid">فاتورة 1057</span>
+                  <span class="pmeta">20 سبتمبر · لوحة ر ط ب 4471</span>
+                </span>
+                <span class="ptrail"><span class="m sm danger"><span class="amt">1,000</span><span class="cur">ج.م</span></span></span>
+              </button>
+              <button class="pickrow" aria-pressed="false">
+                <span class="dot"><i class="i">&#xe06c;</i></span>
+                <span class="pb">
+                  <span class="pid">فاتورة 1071</span>
+                  <span class="pmeta">17 أكتوبر · لسه مفيش دفعات</span>
+                </span>
+                <span class="ptrail"><span class="m sm danger"><span class="amt">200</span><span class="cur">ج.م</span></span></span>
+              </button>
+            </div>
+
+            <div class="field">
+              <div class="lbl">المبلغ <span class="req">*</span></div>
+              <div class="input err">
+                <span class="val ltr">5,000</span>
+                <span class="suf">ج.م</span>
+              </div>
+              <div class="msg err"><i class="i">&#xe077;</i>أكبر من المتبقي عليه</div>
+            </div>
+
+            <div class="chips">
+              <span class="chip"><span class="lead">كل المتبقي ·</span><span class="m sm"><span class="amt">1,500</span><span class="cur">ج.م</span></span></span>
+              <span class="chip"><span class="m sm"><span class="amt">500</span><span class="cur">ج.م</span></span></span>
+              <span class="chip"><span class="m sm"><span class="amt">1,000</span><span class="cur">ج.م</span></span></span>
+            </div>
+
+            <div class="alloc">
+              <div class="alloc-head">التوزيع · من الفاتورة المختارة</div>
+              <div class="alloc-row">
+                <div class="ab">
+                  <div class="ai">فاتورة 1057 <span class="pick-tag">المختارة</span></div>
+                  <div class="asub"><span>20 سبتمبر · متبقي</span><span class="m xs"><span class="amt">1,000</span><span class="cur">ج.م</span></span></div>
+                </div>
+                <div class="atrail">
+                  <span class="m sm success"><span class="amt">1,000</span><span class="cur">ج.م</span></span>
+                  <span class="badge success"><i class="i">&#xe06c;</i>هتتقفل</span>
+                </div>
+              </div>
+              <div class="alloc-row">
+                <div class="ab">
+                  <div class="ai">فاتورة 1042</div>
+                  <div class="asub"><span>15 سبتمبر · متبقي</span><span class="m xs"><span class="amt">300</span><span class="cur">ج.م</span></span></div>
+                </div>
+                <div class="atrail">
+                  <span class="m sm success"><span class="amt">300</span><span class="cur">ج.م</span></span>
+                  <span class="badge success"><i class="i">&#xe06c;</i>هتتقفل</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+          <div class="sheet-foot">
+            <div class="after danger">
+              <span class="alabel">المتبقي عليه بعد الدفعة</span>
+              <span class="m md danger"><span class="amt">200</span><span class="cur">ج.م</span></span>
+            </div>
+            <div class="footer">
+              <button class="btn disabled" aria-disabled="true">تأكيد الدفعة</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section data-state="confirm">
+        <div class="host">
+          <div class="appbar">
+            <button class="iconbtn back" aria-label="رجوع"><span class="sq"><i class="i">&#xe06f;</i></span></button>
+            <div class="titles">
+              <div class="name">ورشة الحاج مجدي</div>
+              <div class="phone"><bdi>010 1234 5678</bdi></div>
+            </div>
+            <button class="iconbtn call" aria-label="اتصال"><span class="sq"><i class="i">&#xe133;</i></span></button>
+          </div>
+          <div class="body">
+            <div class="card">
+              <div class="hero-top">
+                <div class="hero-l"><div class="big">3 فواتير مفتوحة</div></div>
+                <div class="hero-r">
+                  <div class="owes-label">المتبقي عليه</div>
+                  <span class="m lg danger"><span class="amt">1,500</span><span class="cur">ج.م</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="scrim"></div>
+
+        <div class="sheet" role="dialog" aria-label="تسجيل دفعة">
+          <div class="handle"></div>
+          <div class="sheet-head">
+            <span class="glyph"><i class="i">&#xe5b8;</i></span>
+            <div class="st">
+              <div class="title">تسجيل دفعة</div>
+              <div class="sub"><span>ورشة الحاج مجدي · عليه</span><span class="m xs"><span class="amt">1,500</span><span class="cur">ج.م</span></span></div>
+            </div>
+          </div>
+          <div class="sheet-body">
+            <div class="seg" role="tablist" aria-label="طريقة التوزيع">
+              <button role="tab" aria-selected="false">الأقدم الأول</button>
+              <button role="tab" aria-selected="true"><i class="i">&#xe151;</i>اختار فاتورة</button>
+            </div>
+
+            <div class="picklist">
+              <button class="pickrow" aria-pressed="false">
+                <span class="dot"><i class="i">&#xe06c;</i></span>
+                <span class="pb">
+                  <span class="pid">فاتورة 1042</span>
+                  <span class="pmeta">15 سبتمبر · لوحة ن ص ر 2190</span>
+                </span>
+                <span class="ptrail"><span class="m sm danger"><span class="amt">300</span><span class="cur">ج.م</span></span></span>
+              </button>
+              <button class="pickrow sel" aria-pressed="true">
+                <span class="dot"><i class="i">&#xe06c;</i></span>
+                <span class="pb">
+                  <span class="pid">فاتورة 1057</span>
+                  <span class="pmeta">20 سبتمبر · لوحة ر ط ب 4471</span>
+                </span>
+                <span class="ptrail"><span class="m sm danger"><span class="amt">1,000</span><span class="cur">ج.م</span></span></span>
+              </button>
+              <button class="pickrow" aria-pressed="false">
+                <span class="dot"><i class="i">&#xe06c;</i></span>
+                <span class="pb">
+                  <span class="pid">فاتورة 1071</span>
+                  <span class="pmeta">17 أكتوبر · لسه مفيش دفعات</span>
+                </span>
+                <span class="ptrail"><span class="m sm danger"><span class="amt">200</span><span class="cur">ج.م</span></span></span>
+              </button>
+            </div>
+
+            <div class="field">
+              <div class="lbl">المبلغ <span class="req">*</span></div>
+              <div class="input">
+                <span class="val ltr">1,500</span>
+                <span class="suf">ج.م</span>
+              </div>
+            </div>
+
+            <div class="chips">
+              <span class="chip sel"><span class="lead">كل المتبقي ·</span><span class="m sm"><span class="amt">1,500</span><span class="cur">ج.م</span></span></span>
+              <span class="chip"><span class="m sm"><span class="amt">500</span><span class="cur">ج.م</span></span></span>
+              <span class="chip"><span class="m sm"><span class="amt">1,000</span><span class="cur">ج.م</span></span></span>
+            </div>
+
+            <div class="alloc">
+              <div class="alloc-head">التوزيع · من الفاتورة المختارة</div>
+              <div class="alloc-row">
+                <div class="ab">
+                  <div class="ai">فاتورة 1057 <span class="pick-tag">المختارة</span></div>
+                  <div class="asub"><span>20 سبتمبر · متبقي</span><span class="m xs"><span class="amt">1,000</span><span class="cur">ج.م</span></span></div>
+                </div>
+                <div class="atrail">
+                  <span class="m sm success"><span class="amt">1,000</span><span class="cur">ج.م</span></span>
+                  <span class="badge success"><i class="i">&#xe06c;</i>هتتقفل</span>
+                </div>
+              </div>
+              <div class="alloc-row">
+                <div class="ab">
+                  <div class="ai">فاتورة 1042</div>
+                  <div class="asub"><span>15 سبتمبر · متبقي</span><span class="m xs"><span class="amt">300</span><span class="cur">ج.م</span></span></div>
+                </div>
+                <div class="atrail">
+                  <span class="m sm success"><span class="amt">300</span><span class="cur">ج.م</span></span>
+                  <span class="badge success"><i class="i">&#xe06c;</i>هتتقفل</span>
+                </div>
+              </div>
+              <div class="alloc-row">
+                <div class="ab">
+                  <div class="ai">فاتورة 1071</div>
+                  <div class="asub"><span>17 أكتوبر · متبقي</span><span class="m xs"><span class="amt">200</span><span class="cur">ج.م</span></span></div>
+                </div>
+                <div class="atrail">
+                  <span class="m sm success"><span class="amt">200</span><span class="cur">ج.م</span></span>
+                  <span class="badge success"><i class="i">&#xe06c;</i>هتتقفل</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+          <div class="sheet-foot">
+            <div class="after success">
+              <span class="alabel">المتبقي عليه بعد الدفعة</span>
+              <span class="settled"><i class="i">&#xe226;</i>خالصة</span>
+            </div>
+            <div class="footer">
+              <button class="btn">تأكيد الدفعة</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section data-state="saved">
+        <div class="host">
+          <div class="appbar">
+            <button class="iconbtn back" aria-label="رجوع"><span class="sq"><i class="i">&#xe06f;</i></span></button>
+            <div class="titles">
+              <div class="name">ورشة الحاج مجدي</div>
+              <div class="phone"><bdi>010 1234 5678</bdi></div>
+            </div>
+            <button class="iconbtn call" aria-label="اتصال"><span class="sq"><i class="i">&#xe133;</i></span></button>
+          </div>
+          <div class="body">
+            <div class="card">
+              <div class="hero-top">
+                <div class="hero-l"><div class="big">فاتورة واحدة مفتوحة</div><div class="sub">آخر دفعة النهارده</div></div>
+                <div class="hero-r">
+                  <div class="owes-label">المتبقي عليه</div>
+                  <span class="m lg danger"><span class="amt">200</span><span class="cur">ج.م</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="sec-head">الفواتير المفتوحة</div>
+            <div class="ledger">
+              <div class="lrow">
+                <div class="lb">
+                  <div class="lid">فاتورة 1071</div>
+                  <div class="lmeta">17 أكتوبر 2026 · لسه مفيش دفعات</div>
+                </div>
+                <div class="ltrail"><div class="rl">المتبقي</div><span class="m sm danger"><span class="amt">200</span><span class="cur">ج.م</span></span></div>
+              </div>
+            </div>
+            <div class="sec-head">فواتير خالصة</div>
+            <div class="ledger">
+              <div class="lrow">
+                <div class="lb">
+                  <div class="lid">فاتورة 1057</div>
+                  <div class="lmeta">20 سبتمبر 2026 · لوحة ر ط ب 4471</div>
+                </div>
+                <div class="ltrail"><span class="badge success"><i class="i">&#xe06c;</i>خالصة</span></div>
+              </div>
+              <div class="lrow">
+                <div class="lb">
+                  <div class="lid">فاتورة 1042</div>
+                  <div class="lmeta">15 سبتمبر 2026 · لوحة ن ص ر 2190</div>
+                </div>
+                <div class="ltrail"><span class="badge success"><i class="i">&#xe06c;</i>خالصة</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="host-foot">
+            <button class="btn"><i class="i">&#xe13d;</i>تسجيل دفعة</button>
+          </div>
+        </div>
+
+        <div class="snackbar" role="status">
+          <span class="sbi"><i class="i">&#xe226;</i></span>
+          <span class="sbt"><span>اتسجلت دفعة </span><span class="ltr">1,300</span><span> ج.م · فاتورتين اتقفلوا</span></span>
+        </div>
+      </section>
+      <section data-state="error">
+        <div class="host">
+          <div class="appbar">
+            <button class="iconbtn back" aria-label="رجوع"><span class="sq"><i class="i">&#xe06f;</i></span></button>
+            <div class="titles">
+              <div class="name">ورشة الحاج مجدي</div>
+              <div class="phone"><bdi>010 1234 5678</bdi></div>
+            </div>
+            <button class="iconbtn call" aria-label="اتصال"><span class="sq"><i class="i">&#xe133;</i></span></button>
+          </div>
+          <div class="body">
+            <div class="card">
+              <div class="hero-top">
+                <div class="hero-l"><div class="big">فاتورتين مفتوحتين</div></div>
+                <div class="hero-r">
+                  <div class="owes-label">المتبقي عليه</div>
+                  <span class="m lg danger"><span class="amt">500</span><span class="cur">ج.م</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="scrim"></div>
+
+        <div class="sheet" role="dialog" aria-label="تسجيل دفعة">
+          <div class="handle"></div>
+          <div class="sheet-head">
+            <span class="glyph"><i class="i">&#xe5b8;</i></span>
+            <div class="st">
+              <div class="title">تسجيل دفعة</div>
+              <div class="sub"><span>ورشة الحاج مجدي · عليه</span><span class="m xs"><span class="amt">500</span><span class="cur">ج.م</span></span></div>
+            </div>
+          </div>
+          <div class="sheet-body">
+            <div class="seg" role="tablist" aria-label="طريقة التوزيع">
+              <button role="tab" aria-selected="false">الأقدم الأول</button>
+              <button role="tab" aria-selected="true"><i class="i">&#xe151;</i>اختار فاتورة</button>
+            </div>
+
+            <div class="callout" role="alert">
+              <span class="ci"><i class="i">&#xe193;</i></span>
+              <div class="cc">
+                <div class="ct">الفاتورة اللي اخترتها اتقفلت دلوقتي</div>
+                <div class="cb">اختار فاتورة تانية أو سيبها للأقدم الأول.</div>
+              </div>
+            </div>
+
+            <div class="picklist">
+              <button class="pickrow" aria-pressed="false">
+                <span class="dot"><i class="i">&#xe06c;</i></span>
+                <span class="pb">
+                  <span class="pid">فاتورة 1042</span>
+                  <span class="pmeta">15 سبتمبر · لوحة ن ص ر 2190</span>
+                </span>
+                <span class="ptrail"><span class="m sm danger"><span class="amt">300</span><span class="cur">ج.م</span></span></span>
+              </button>
+              <button class="pickrow" aria-pressed="false">
+                <span class="dot"><i class="i">&#xe06c;</i></span>
+                <span class="pb">
+                  <span class="pid">فاتورة 1071</span>
+                  <span class="pmeta">17 أكتوبر · لسه مفيش دفعات</span>
+                </span>
+                <span class="ptrail"><span class="m sm danger"><span class="amt">200</span><span class="cur">ج.م</span></span></span>
+              </button>
+            </div>
+
+            <div class="field">
+              <div class="lbl">المبلغ <span class="req">*</span></div>
+              <div class="input empty">
+                <span class="val ltr">0.00</span>
+                <span class="suf">ج.م</span>
+              </div>
+            </div>
+
+            <div class="chips">
+              <span class="chip"><span class="lead">كل المتبقي ·</span><span class="m sm"><span class="amt">500</span><span class="cur">ج.م</span></span></span>
+              <span class="chip"><span class="m sm"><span class="amt">500</span><span class="cur">ج.م</span></span></span>
+              <span class="chip"><span class="m sm"><span class="amt">1,000</span><span class="cur">ج.م</span></span></span>
+            </div>
+          </div>
+          <div class="sheet-foot">
+            <div class="footer">
+              <button class="btn disabled" aria-disabled="true">تأكيد الدفعة</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>

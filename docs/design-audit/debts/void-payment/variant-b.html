@@ -1,0 +1,591 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>debts/void-payment — variant B</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ---- debts/void-payment variant B · danger confirm over dimmed statement (07) ---- */
+/* money frame (one convention): amount bold rem + «ج.م» ~0.5× SemiBold, onSurfaceVariant */
+.m { display: inline-flex; align-items: baseline; gap: var(--s4); white-space: nowrap; }
+.m .cur { color: var(--c-on-surface-variant); font-weight: 600; }
+.m.lg .amt { font-size: 1.875rem; font-weight: 700; line-height: 1.1; }
+.m.lg .cur { font-size: 0.875rem; }
+.m.md .amt { font-size: 1.375rem; font-weight: 700; line-height: 1.15; }
+.m.md .cur { font-size: 0.6875rem; }
+.m.rem .amt { font-size: 1.1875rem; font-weight: 700; }
+.m.rem .cur { font-size: 0.6875rem; }
+.m.sm .amt { font-size: 0.9375rem; font-weight: 700; }
+.m.sm .cur { font-size: 0.6875rem; }
+.m.xs .amt { font-size: 0.8125rem; font-weight: 600; }
+.m.xs .cur { font-size: 0.6875rem; font-weight: 600; }
+.m.danger .amt, .m.danger .cur { color: var(--c-danger-ink); }
+.m.success .amt, .m.success .cur { color: var(--c-success-ink); }
+
+/* ---- dimmed statement backdrop (07) ---- */
+.host { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
+.appbar { flex: none; display: flex; align-items: center; gap: var(--s4); padding: var(--s6) var(--s8) var(--s8); background: var(--c-surface); }
+.appbar .back, .appbar .call { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--c-on-surface); }
+.appbar .call { color: var(--c-primary-ink); background: var(--c-primary-container); }
+.appbar .back .i { font-size: 24px; }
+.appbar .call .i { font-size: 20px; }
+.appbar .titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.appbar h1 { margin: 0; font-size: 1.0625rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.appbar .sub { font-size: 0.75rem; font-weight: 500; color: var(--c-on-surface-variant); }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: var(--s8); }
+
+/* hero — TotalHeroHeader (SectionCard) */
+.hero { flex: none; margin: var(--s4) var(--s16) var(--s8); padding: var(--s14) var(--s16); background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); }
+.hero .row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s12); }
+.hero .lead { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+.hero .cap { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.hero .ctx { display: flex; flex-direction: column; align-items: flex-end; gap: var(--s2); text-align: end; }
+.hero .count { font-size: 0.75rem; font-weight: 500; color: var(--c-on-surface-variant); white-space: nowrap; }
+.hero .last { font-size: 0.75rem; color: var(--c-on-surface-variant); white-space: nowrap; }
+.hero .hint { display: flex; align-items: flex-start; gap: var(--s6); margin-top: var(--s10); padding-top: var(--s10); border-top: 1px solid var(--c-outline-variant); color: var(--c-on-surface-variant); font-size: 0.75rem; line-height: 1.5; }
+.hero .hint .i { flex: none; font-size: 15px; margin-top: 1px; }
+
+/* section label — SectionHeader */
+.sec { flex: none; margin: var(--s8) var(--s16) var(--s6); font-size: 0.9375rem; font-weight: 700; }
+
+/* ledger card + ruled rows — DividedList */
+.ledger { margin: 0 var(--s16) var(--s12); background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); overflow: hidden; }
+.inv { display: flex; align-items: center; gap: var(--s8); padding: var(--s12) var(--s14); border-top: 1px solid var(--c-outline-variant); }
+.inv:first-child, .tile:first-child { border-top: 0; }
+.inv-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s4); }
+.inv-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s10); }
+.inv-id { font-size: 0.9375rem; font-weight: 700; }
+.inv-remwrap { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+.inv-remcap { font-size: 0.6875rem; font-weight: 600; color: var(--c-on-surface-variant); }
+.inv-meta { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.track { height: 5px; border-radius: var(--r-pill); background: var(--c-outline-variant); overflow: hidden; margin-top: var(--s2); }
+.track.zero { background: var(--c-outline); }
+.track > span { display: block; height: 100%; border-radius: var(--r-pill); background: var(--c-success-ink); }
+
+/* list rows — AppListTile (paid-off, payments) */
+.tile { display: flex; align-items: center; gap: var(--s10); min-height: 56px; padding: var(--s10) var(--s14); border-top: 1px solid var(--c-outline-variant); }
+.tile .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.tile .t1 { font-size: 0.9375rem; font-weight: 600; }
+.tile .t2 { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.tile .t3 { font-size: 0.75rem; color: var(--c-on-surface-variant); display: inline-flex; align-items: center; gap: var(--s4); margin-top: var(--s2); }
+.tile .t3 .i { font-size: 13px; }
+.chev { flex: none; color: var(--c-on-surface-variant); }
+.chev .i { font-size: 20px; }
+.badge { flex: none; display: inline-flex; align-items: center; gap: var(--s4); min-height: 24px; padding: 2px var(--s10); border-radius: var(--r-pill); font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+.badge.success { background: var(--c-success-container); color: var(--c-success-ink); }
+.badge.warning { background: var(--c-warning-container); color: var(--c-warning-ink); }
+.badge .i { font-size: 13px; }
+
+/* sticky collect bar — FormFooter (returns at done) */
+.collectbar { flex: none; padding: var(--s10) var(--s16) var(--s12); background: var(--c-card); border-top: 1px solid var(--c-outline-variant); }
+.collect { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: var(--s8); min-height: 52px; border: 0; border-radius: var(--r-button); background: var(--c-primary); color: var(--c-on-primary); font-family: var(--font); font-size: 0.9375rem; font-weight: 700; }
+.collect .i { font-size: 20px; }
+
+/* snackbar — CustomSnackBar.showSuccess */
+.snackbar { position: absolute; inset-inline: var(--s12); bottom: var(--s12); z-index: 3; display: flex; align-items: center; gap: var(--s10); padding: var(--s12) var(--s14); border-radius: var(--r-button); background: var(--c-on-surface); color: var(--c-card); box-shadow: 0 6px 20px rgba(0,0,0,.28); }
+.snackbar .i { flex: none; font-size: 20px; color: var(--c-success-container); }
+.snackbar .txt { font-size: 0.8125rem; font-weight: 600; line-height: 1.4; }
+
+/* scrim over the dimmed statement */
+.scrim { position: absolute; inset: 0; background: var(--c-on-surface); opacity: .45; }
+
+/* ---- the danger confirm sheet ---- */
+.sheet { position: absolute; inset-inline: 0; bottom: 0; max-height: 90%; background: var(--c-card); border-radius: var(--r-card) var(--r-card) 0 0; display: flex; flex-direction: column; min-height: 0; z-index: 2; }
+.handle { flex: none; display: flex; justify-content: center; padding: var(--s8) 0 var(--s4); }
+.handle::after { content: ""; width: 36px; height: 4px; border-radius: var(--r-pill); background: var(--c-outline-variant); }
+.sheet-head { flex: none; display: flex; align-items: center; gap: var(--s12); padding: var(--s8) var(--s16) var(--s10); }
+.sheet-head .glyph { width: 40px; height: 40px; flex: none; border-radius: var(--r-pill); background: var(--c-danger-container); color: var(--c-danger-ink); display: flex; align-items: center; justify-content: center; }
+.sheet-head .glyph .i { font-size: 20px; }
+.sheet-head .st { flex: 1; min-width: 0; }
+.sheet-head .title { font-size: 1.0625rem; font-weight: 700; line-height: 1.2; }
+.sheet-head .sub { font-size: 0.8125rem; color: var(--c-on-surface-variant); margin-top: var(--s2); display: flex; align-items: baseline; gap: var(--s6); flex-wrap: wrap; }
+.sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--s16) var(--s12); display: flex; flex-direction: column; gap: var(--s12); }
+
+/* one neutral, conditional consequence line */
+.consequence { font-size: 0.8125rem; line-height: 1.5; color: var(--c-on-surface-variant); }
+
+/* reverse allocation preview (toned/bordered — surface + outline) */
+.alloc { background: var(--c-surface); border: 1px solid var(--c-outline-variant); border-radius: var(--r-button); padding: var(--s12) var(--s14); }
+.alloc-head { font-size: 0.8125rem; font-weight: 700; color: var(--c-on-surface-variant); padding-bottom: var(--s8); }
+.alloc-row { display: flex; align-items: flex-start; gap: var(--s10); padding: var(--s10) 0; border-top: 1px solid var(--c-outline-variant); }
+.alloc-row .ab { flex: 1; min-width: 0; }
+.alloc-row .ai { font-size: 0.875rem; font-weight: 700; }
+.alloc-row .asub { font-size: 0.75rem; color: var(--c-on-surface-variant); margin-top: var(--s2); }
+.alloc-row .atrail { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: var(--s4); }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+
+/* after-balance summary row — SummaryRow danger */
+.after { display: flex; align-items: center; justify-content: space-between; gap: var(--s8); min-height: 56px; padding: var(--s10) var(--s14); border-radius: var(--r-button); background: var(--c-danger-container); border: 1px solid var(--c-danger-border); }
+.after .alabel { font-size: 0.8125rem; font-weight: 600; color: var(--c-danger-ink); }
+
+/* inline error line — failure.localized */
+.errline { display: flex; align-items: center; gap: var(--s6); padding: var(--s10) var(--s12); border-radius: var(--r-button); background: var(--c-danger-container); border: 1px solid var(--c-danger-border); color: var(--c-danger-ink); font-size: 0.8125rem; font-weight: 600; }
+.errline .i { flex: none; font-size: 16px; }
+
+/* footer — FormFooter(primaryTone: danger) + ghost رجوع */
+.footer { flex: none; display: flex; gap: var(--s10); padding: var(--s12) var(--s16) var(--s16); }
+.btn { flex: 1; min-height: 52px; display: flex; align-items: center; justify-content: center; gap: var(--s8); border: 0; border-radius: var(--r-button); font-family: var(--font); font-size: 0.9375rem; font-weight: 700; }
+.btn.danger { background: var(--c-danger-solid); color: var(--c-on-primary); }
+.btn.ghost { flex: 0 1 auto; padding-inline: var(--s20); background: transparent; color: var(--c-primary-ink); }
+.btn .i { font-size: 20px; }
+.btn.dim { opacity: .5; }
+.btn .spin { width: 20px; height: 20px; border-radius: var(--r-pill); border: 3px solid var(--c-danger-border); border-top-color: var(--c-on-primary); animation: sp 0.9s linear infinite; }
+@keyframes sp { to { transform: rotate(360deg); } }
+.busy-dim { opacity: .5; }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <section data-state="confirm">
+        <div class="host">
+          <header class="appbar">
+            <button class="back" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+            <div class="titles">
+              <h1>أحمد سيد</h1>
+              <span class="sub"><bdi dir="ltr">010 1234 5678</bdi></span>
+            </div>
+            <button class="call" aria-label="اتصال"><i class="i">&#xe133;</i></button>
+          </header>
+          <div class="scroll">
+            <div class="hero">
+              <div class="row">
+                <div class="lead">
+                  <span class="cap">المتبقي عليه</span>
+                  <span class="m lg danger"><span class="amt">999.50</span><span class="cur">ج.م</span></span>
+                </div>
+                <div class="ctx">
+                  <span class="count">فاتورة واحدة مفتوحة</span>
+                  <span class="last">آخر دفعة 22 سبتمبر</span>
+                </div>
+              </div>
+            </div>
+            <div class="sec">سجل الدفعات</div>
+            <div class="ledger">
+              <div class="tile">
+                <div class="main">
+                  <span class="t1"><span class="m sm"><span class="amt">1,300</span><span class="cur">ج.م</span></span> · 22 سبتمبر</span>
+                  <span class="t2"><span class="m xs"><span class="amt">300</span><span class="cur">ج.م</span></span> على فاتورة 1042 · <span class="m xs"><span class="amt">1,000</span><span class="cur">ج.م</span></span> على فاتورة 1057</span>
+                </div>
+                <span class="chev"><i class="i">&#xe06e;</i></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="scrim"></div>
+
+        <div class="sheet" role="dialog" aria-label="إلغاء التحصيل">
+          <div class="handle"></div>
+          <div class="sheet-head">
+            <span class="glyph"><i class="i">&#xe148;</i></span>
+            <div class="st">
+              <div class="title">إلغاء التحصيل</div>
+              <div class="sub"><span class="m xs"><span class="amt">1,300</span><span class="cur">ج.م</span></span><span>· 22 سبتمبر</span></div>
+            </div>
+          </div>
+          <div class="sheet-body">
+            <p class="consequence">فاتورة 1042 هترجع مفتوحة، والمتبقي على أحمد سيد هيزيد.</p>
+
+            <div class="alloc">
+              <div class="alloc-head">الفواتير اللي كان عليها التحصيل ده</div>
+              <div class="alloc-row">
+                <div class="ab">
+                  <div class="ai">فاتورة 1042</div>
+                  <div class="asub">لوحة <bdi>ج ن ب 507</bdi> · 12 سبتمبر</div>
+                </div>
+                <div class="atrail">
+                  <span class="m sm"><span class="amt ltr">+300</span><span class="cur">ج.م</span></span>
+                  <span class="badge warning"><i class="i">&#xe148;</i>هتتفتح تاني</span>
+                </div>
+              </div>
+              <div class="alloc-row">
+                <div class="ab">
+                  <div class="ai">فاتورة 1057</div>
+                  <div class="asub">لوحة <bdi>ق ر م 318</bdi> · 20 سبتمبر</div>
+                </div>
+                <div class="atrail">
+                  <span class="m sm"><span class="amt ltr">+1,000</span><span class="cur">ج.م</span></span>
+                  <span class="asub">يبقى عليها <span class="m xs"><span class="amt">1,999.50</span><span class="cur">ج.م</span></span></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="after">
+              <span class="alabel">المتبقي عليه بعد الإلغاء</span>
+              <span class="m md danger"><span class="amt">2,299.50</span><span class="cur">ج.م</span></span>
+            </div>
+          </div>
+          <div class="footer">
+            <button class="btn danger"><i class="i">&#xe148;</i>إلغاء التحصيل</button>
+            <button class="btn ghost">رجوع</button>
+          </div>
+        </div>
+      </section>
+      <section data-state="inProgress">
+        <div class="host">
+          <header class="appbar">
+            <button class="back" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+            <div class="titles">
+              <h1>أحمد سيد</h1>
+              <span class="sub"><bdi dir="ltr">010 1234 5678</bdi></span>
+            </div>
+            <button class="call" aria-label="اتصال"><i class="i">&#xe133;</i></button>
+          </header>
+          <div class="scroll">
+            <div class="hero">
+              <div class="row">
+                <div class="lead">
+                  <span class="cap">المتبقي عليه</span>
+                  <span class="m lg danger"><span class="amt">999.50</span><span class="cur">ج.م</span></span>
+                </div>
+                <div class="ctx">
+                  <span class="count">فاتورة واحدة مفتوحة</span>
+                  <span class="last">آخر دفعة 22 سبتمبر</span>
+                </div>
+              </div>
+            </div>
+            <div class="sec">سجل الدفعات</div>
+            <div class="ledger">
+              <div class="tile">
+                <div class="main">
+                  <span class="t1"><span class="m sm"><span class="amt">1,300</span><span class="cur">ج.م</span></span> · 22 سبتمبر</span>
+                  <span class="t2"><span class="m xs"><span class="amt">300</span><span class="cur">ج.م</span></span> على فاتورة 1042 · <span class="m xs"><span class="amt">1,000</span><span class="cur">ج.م</span></span> على فاتورة 1057</span>
+                </div>
+                <span class="chev"><i class="i">&#xe06e;</i></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="scrim"></div>
+
+        <div class="sheet" role="dialog" aria-label="إلغاء التحصيل">
+          <div class="handle"></div>
+          <div class="sheet-head">
+            <span class="glyph"><i class="i">&#xe148;</i></span>
+            <div class="st">
+              <div class="title">إلغاء التحصيل</div>
+              <div class="sub"><span class="m xs"><span class="amt">1,300</span><span class="cur">ج.م</span></span><span>· 22 سبتمبر</span></div>
+            </div>
+          </div>
+          <div class="sheet-body">
+            <p class="consequence busy-dim">فاتورة 1042 هترجع مفتوحة، والمتبقي على أحمد سيد هيزيد.</p>
+
+            <div class="alloc busy-dim">
+              <div class="alloc-head">الفواتير اللي كان عليها التحصيل ده</div>
+              <div class="alloc-row">
+                <div class="ab">
+                  <div class="ai">فاتورة 1042</div>
+                  <div class="asub">لوحة <bdi>ج ن ب 507</bdi> · 12 سبتمبر</div>
+                </div>
+                <div class="atrail">
+                  <span class="m sm"><span class="amt ltr">+300</span><span class="cur">ج.م</span></span>
+                  <span class="badge warning"><i class="i">&#xe148;</i>هتتفتح تاني</span>
+                </div>
+              </div>
+              <div class="alloc-row">
+                <div class="ab">
+                  <div class="ai">فاتورة 1057</div>
+                  <div class="asub">لوحة <bdi>ق ر م 318</bdi> · 20 سبتمبر</div>
+                </div>
+                <div class="atrail">
+                  <span class="m sm"><span class="amt ltr">+1,000</span><span class="cur">ج.م</span></span>
+                  <span class="asub">يبقى عليها <span class="m xs"><span class="amt">1,999.50</span><span class="cur">ج.م</span></span></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="after busy-dim">
+              <span class="alabel">المتبقي عليه بعد الإلغاء</span>
+              <span class="m md danger"><span class="amt">2,299.50</span><span class="cur">ج.م</span></span>
+            </div>
+          </div>
+          <div class="footer">
+            <button class="btn danger" aria-disabled="true"><span class="spin"></span>بنلغي التحصيل…</button>
+            <button class="btn ghost dim" aria-disabled="true">رجوع</button>
+          </div>
+        </div>
+      </section>
+      <section data-state="done">
+        <header class="appbar">
+          <button class="back" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+          <div class="titles">
+            <h1>أحمد سيد</h1>
+            <span class="sub"><bdi dir="ltr">010 1234 5678</bdi></span>
+          </div>
+          <button class="call" aria-label="اتصال"><i class="i">&#xe133;</i></button>
+        </header>
+        <div class="scroll">
+          <div class="hero">
+            <div class="row">
+              <div class="lead">
+                <span class="cap">المتبقي عليه</span>
+                <span class="m lg danger"><span class="amt">2,299.50</span><span class="cur">ج.م</span></span>
+              </div>
+              <div class="ctx">
+                <span class="count">فاتورتين مفتوحتين</span>
+                <span class="last">آخر دفعة 20 سبتمبر</span>
+              </div>
+            </div>
+            <div class="hint"><i class="i">&#xe0f9;</i><span>الدفعة بتتوزع تلقائي على الفواتير من الأقدم للأحدث</span></div>
+          </div>
+
+          <div class="sec">الفواتير المفتوحة</div>
+          <div class="ledger">
+            <div class="inv">
+              <div class="inv-main">
+                <div class="inv-top">
+                  <span class="inv-id">فاتورة 1042</span>
+                  <span class="inv-remwrap"><span class="inv-remcap">المتبقي</span><span class="m rem danger"><span class="amt">300</span><span class="cur">ج.م</span></span></span>
+                </div>
+                <div class="inv-meta">12 سبتمبر 2026 · لوحة <bdi>ج ن ب 507</bdi> · لسه مفيش دفعات</div>
+                <div class="track zero"><span style="width:0"></span></div>
+              </div>
+              <span class="chev"><i class="i">&#xe06e;</i></span>
+            </div>
+            <div class="inv">
+              <div class="inv-main">
+                <div class="inv-top">
+                  <span class="inv-id">فاتورة 1057</span>
+                  <span class="inv-remwrap"><span class="inv-remcap">المتبقي</span><span class="m rem danger"><span class="amt">1,999.50</span><span class="cur">ج.م</span></span></span>
+                </div>
+                <div class="inv-meta">20 سبتمبر 2026 · لوحة <bdi>ق ر م 318</bdi> · دفع <span class="m xs"><span class="amt">500</span><span class="cur">ج.م</span></span> من <span class="m xs"><span class="amt">2,499.50</span><span class="cur">ج.م</span></span></div>
+                <div class="track"><span style="width:20%"></span></div>
+              </div>
+              <span class="chev"><i class="i">&#xe06e;</i></span>
+            </div>
+          </div>
+
+          <div class="sec">فواتير خالصة</div>
+          <div class="ledger">
+            <div class="tile">
+              <div class="main">
+                <span class="t1">فاتورة 1012</span>
+                <span class="t2">25 أغسطس 2026 · لوحة <bdi>ط ر 441</bdi></span>
+              </div>
+              <span class="badge success"><i class="i">&#xe06c;</i>خالصة</span>
+              <span class="chev"><i class="i">&#xe06e;</i></span>
+            </div>
+          </div>
+
+          <div class="sec">سجل الدفعات</div>
+          <div class="ledger">
+            <div class="tile">
+              <div class="main">
+                <span class="t1"><span class="m sm"><span class="amt">500</span><span class="cur">ج.م</span></span> · 20 سبتمبر</span>
+                <span class="t2">مقدّم فاتورة 1057</span>
+                <span class="t3"><i class="i">&#xe0f9;</i>المقدّم بيتلغي مع الفاتورة</span>
+              </div>
+            </div>
+            <div class="tile">
+              <div class="main">
+                <span class="t1"><span class="m sm"><span class="amt">441</span><span class="cur">ج.م</span></span> · 30 أغسطس</span>
+                <span class="t2">على فاتورة 1012</span>
+              </div>
+              <span class="chev"><i class="i">&#xe06e;</i></span>
+            </div>
+          </div>
+        </div>
+        <div class="collectbar">
+          <button class="collect"><i class="i">&#xe13d;</i>تسجيل دفعة</button>
+        </div>
+
+        <div class="snackbar" role="status">
+          <i class="i">&#xe226;</i>
+          <span class="txt">اتلغى تحصيل 1,300 ج.م · فاتورة 1042 اتفتحت تاني</span>
+        </div>
+      </section>
+      <section data-state="error">
+        <div class="host">
+          <header class="appbar">
+            <button class="back" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+            <div class="titles">
+              <h1>أحمد سيد</h1>
+              <span class="sub"><bdi dir="ltr">010 1234 5678</bdi></span>
+            </div>
+            <button class="call" aria-label="اتصال"><i class="i">&#xe133;</i></button>
+          </header>
+          <div class="scroll">
+            <div class="hero">
+              <div class="row">
+                <div class="lead">
+                  <span class="cap">المتبقي عليه</span>
+                  <span class="m lg danger"><span class="amt">999.50</span><span class="cur">ج.م</span></span>
+                </div>
+                <div class="ctx">
+                  <span class="count">فاتورة واحدة مفتوحة</span>
+                  <span class="last">آخر دفعة 22 سبتمبر</span>
+                </div>
+              </div>
+            </div>
+            <div class="sec">سجل الدفعات</div>
+            <div class="ledger">
+              <div class="tile">
+                <div class="main">
+                  <span class="t1"><span class="m sm"><span class="amt">1,300</span><span class="cur">ج.م</span></span> · 22 سبتمبر</span>
+                  <span class="t2"><span class="m xs"><span class="amt">300</span><span class="cur">ج.م</span></span> على فاتورة 1042 · <span class="m xs"><span class="amt">1,000</span><span class="cur">ج.م</span></span> على فاتورة 1057</span>
+                </div>
+                <span class="chev"><i class="i">&#xe06e;</i></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="scrim"></div>
+
+        <div class="sheet" role="dialog" aria-label="إلغاء التحصيل">
+          <div class="handle"></div>
+          <div class="sheet-head">
+            <span class="glyph"><i class="i">&#xe148;</i></span>
+            <div class="st">
+              <div class="title">إلغاء التحصيل</div>
+              <div class="sub"><span class="m xs"><span class="amt">1,300</span><span class="cur">ج.م</span></span><span>· 22 سبتمبر</span></div>
+            </div>
+          </div>
+          <div class="sheet-body">
+            <p class="consequence">فاتورة 1042 هترجع مفتوحة، والمتبقي على أحمد سيد هيزيد.</p>
+
+            <div class="alloc">
+              <div class="alloc-head">الفواتير اللي كان عليها التحصيل ده</div>
+              <div class="alloc-row">
+                <div class="ab">
+                  <div class="ai">فاتورة 1042</div>
+                  <div class="asub">لوحة <bdi>ج ن ب 507</bdi> · 12 سبتمبر</div>
+                </div>
+                <div class="atrail">
+                  <span class="m sm"><span class="amt ltr">+300</span><span class="cur">ج.م</span></span>
+                  <span class="badge warning"><i class="i">&#xe148;</i>هتتفتح تاني</span>
+                </div>
+              </div>
+              <div class="alloc-row">
+                <div class="ab">
+                  <div class="ai">فاتورة 1057</div>
+                  <div class="asub">لوحة <bdi>ق ر م 318</bdi> · 20 سبتمبر</div>
+                </div>
+                <div class="atrail">
+                  <span class="m sm"><span class="amt ltr">+1,000</span><span class="cur">ج.م</span></span>
+                  <span class="asub">يبقى عليها <span class="m xs"><span class="amt">1,999.50</span><span class="cur">ج.م</span></span></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="after">
+              <span class="alabel">المتبقي عليه بعد الإلغاء</span>
+              <span class="m md danger"><span class="amt">2,299.50</span><span class="cur">ج.م</span></span>
+            </div>
+
+            <div class="errline"><i class="i">&#xe077;</i>حصلت مشكلة، حاول تاني</div>
+          </div>
+          <div class="footer">
+            <button class="btn danger"><i class="i">&#xe145;</i>حاول تاني</button>
+            <button class="btn ghost">رجوع</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>

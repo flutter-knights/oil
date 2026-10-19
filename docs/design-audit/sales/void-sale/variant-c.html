@@ -1,0 +1,640 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sales/void-sale — variant C</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ================= sales/void-sale — variant C «قبل وبعد» =================
+   A reversal is a state change, so lead with the outcome: a before→after pair
+   (StockPreview «دلوقتي → بعد الإلغاء» idiom). Danger-toned confirm sheet drawn
+   over its dimmed host (the invoice 08, or the sales list 02 on done). */
+
+/* ---- host: invoice (08) preview, dimmed behind the scrim ---- */
+.appbar { flex: none; display: flex; align-items: center; gap: var(--s8); padding: var(--s12) var(--s16);
+  background: var(--c-card); border-bottom: 1px solid var(--c-outline-variant); }
+.appbar h1 { margin: 0; font-size: 1.1875rem; font-weight: 700; color: var(--c-on-surface); }
+.back { flex: none; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+  border: 0; background: transparent; color: var(--c-on-surface); border-radius: var(--r-pill); }
+.back .i { font-size: 24px; }
+.titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; text-align: start; }
+.titles .t { font-size: 1.0625rem; font-weight: 700; color: var(--c-on-surface); line-height: 1.3; }
+.titles .s { font-size: 0.8125rem; font-weight: 500; color: var(--c-on-surface-variant); line-height: 1.3; }
+
+.paper-wrap { flex: 1; min-height: 0; overflow: hidden; padding: var(--s16); }
+.paper { background: var(--c-card); border: 1px solid var(--c-outline-variant); padding: 18px 16px; }
+.paper * { font-size: 11px; }
+.pshop { text-align: center; font-size: 16px !important; font-weight: 700; }
+.pcontact { text-align: center; font-size: 9px !important; color: var(--c-on-surface-variant); margin-top: 3px; }
+.prule { border-top: 1px solid var(--c-outline-variant); margin: 12px 0; }
+.pband { display: flex; background: var(--c-surface); padding: 6px; margin-top: 10px; }
+.prow { display: flex; padding: 6px; border-top: 1px solid var(--c-outline-variant); }
+.pcol-item { flex: 1; min-width: 0; display: flex; gap: 4px; }
+.pcol-item bdi { white-space: nowrap; }
+.pcol-num { width: 48px; text-align: center; flex: none; }
+.phead { font-size: 9px !important; font-weight: 700; color: var(--c-on-surface-variant); }
+.ptotal { display: flex; justify-content: space-between; padding: 5px 0; margin-top: 4px; }
+.ptotal .plbl, .ptotal .pamt { font-size: 14px !important; font-weight: 700; }
+.ptotal .cur { font-size: 10px !important; font-weight: 600; margin-inline-start: 3px; }
+.ptotal.owed .pamt, .ptotal.owed .plbl { color: var(--c-danger-ink); }
+
+/* host footer (invoice-C FormFooter gains the danger «إلغاء الفاتورة» entry point) */
+.hfoot { flex: none; padding: var(--s12) var(--s16); background: var(--c-card); border-top: 1px solid var(--c-outline-variant);
+  display: flex; flex-direction: column; gap: var(--s8); }
+.hfoot .hrow { display: flex; gap: var(--s10); }
+.hbtn { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: var(--s8);
+  border-radius: var(--r-button); font-size: 0.9375rem; font-weight: 700; }
+.hbtn .i { font-size: 19px; }
+.hbtn.primary { background: var(--c-primary); color: var(--c-on-primary); border: 0; }
+.hbtn.ghost { background: transparent; color: var(--c-primary-ink); border: 1px solid var(--c-outline); }
+.hbtn.whatsapp { background: var(--c-success-ink); color: var(--c-on-primary); border: 0; }
+.hbtn.void { background: transparent; color: var(--c-danger-ink); border: 1px solid var(--c-danger-border); }
+
+/* host: sales list (02) rows, for the done state */
+.daynav { flex: none; display: flex; align-items: center; justify-content: center; gap: var(--s12);
+  padding: var(--s10) var(--s16); }
+.daynav .rel { font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); }
+.daynav .nvarrow { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+  color: var(--c-on-surface-variant); }
+.daynav .nvarrow .i { font-size: 22px; }
+.ledger { margin: 0 var(--s16) var(--s16); background: var(--c-card); border: 1px solid var(--c-outline-variant);
+  border-radius: var(--r-card); overflow: hidden; }
+.srow { display: flex; align-items: stretch; gap: var(--s12); min-height: 60px; padding-block: var(--s10);
+  padding-inline: var(--s14) var(--s16); border-top: 1px solid var(--c-outline-variant); }
+.srow:first-child { border-top: 0; }
+.srail { flex: none; width: 4px; border-radius: var(--r-pill); background: transparent; }
+.srail.warn { background: var(--c-warning-ink); }
+.srow .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s4); }
+.srow .l1 { display: flex; align-items: center; gap: var(--s8); }
+.srow .nm { font-size: 0.9375rem; font-weight: 600; color: var(--c-on-surface); }
+.srow .sub { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.sbadge { flex: none; display: inline-flex; align-items: center; min-height: 20px; padding: 1px var(--s8);
+  border-radius: var(--r-pill); font-size: 0.6875rem; font-weight: 600; white-space: nowrap; }
+.sbadge.cash { background: var(--c-primary-container); color: var(--c-info-ink); }
+.sbadge.debt { background: var(--c-warning-container); color: var(--c-warning-ink); }
+.sbadge.paid { background: var(--c-success-container); color: var(--c-on-surface); }
+.srow .amt { align-self: center; font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); white-space: nowrap; }
+.srow .amt .cur { font-size: 0.6875rem; font-weight: 600; margin-inline-start: 2px; }
+
+.nav { flex: none; display: flex; border-top: 1px solid var(--c-outline-variant); background: var(--c-card); }
+.nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s4);
+  min-height: 56px; color: var(--c-on-surface-variant); font-size: 0.6875rem; font-weight: 500; text-decoration: none; }
+.nav a .i { font-size: 22px; }
+.nav a.on { color: var(--c-primary-ink); font-weight: 700; }
+
+/* ---- scrim + danger confirm sheet ---- */
+.host { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.scrim { position: absolute; inset: 0; background: var(--c-on-surface); opacity: .5; z-index: 5; }
+.sheet { position: absolute; inset-inline: 0; bottom: 0; z-index: 6; background: var(--c-card);
+  border-radius: var(--r-card) var(--r-card) 0 0; display: flex; flex-direction: column; max-height: 94%; }
+.handle { width: 40px; height: 4px; border-radius: var(--r-pill); background: var(--c-outline-variant); margin: 12px auto 2px; }
+
+/* SheetHeader (danger tone): trash-2 tile + title + invoice meta */
+.shead { display: flex; align-items: center; gap: var(--s12); padding: var(--s8) var(--s20) var(--s14);
+  border-bottom: 1px solid var(--c-outline-variant); }
+.shead .tile { flex: none; width: 40px; height: 40px; border-radius: var(--r-field); display: flex;
+  align-items: center; justify-content: center; background: var(--c-danger-container); color: var(--c-danger-ink); }
+.shead .tile .i { font-size: 20px; }
+.shead .ht { flex: 1; min-width: 0; }
+.shead .ht b { display: block; font-size: 1.0625rem; font-weight: 700; color: var(--c-on-surface); line-height: 1.3; }
+.shead .ht .meta { display: flex; align-items: center; gap: var(--s6); margin-top: 2px; }
+.shead .ht .meta span { font-size: 0.8125rem; color: var(--c-on-surface-variant); }
+
+.sbody { padding: var(--s16) var(--s20) var(--s8); overflow-y: auto; display: flex; flex-direction: column; gap: var(--s14); }
+.block-lbl { display: flex; align-items: center; gap: var(--s6); font-size: 0.8125rem; font-weight: 700;
+  color: var(--c-on-surface); }
+.block-lbl .i { font-size: 16px; color: var(--c-on-surface-variant); }
+
+/* before→after pair — two full-width pills, stacked arrowDown between (scale-safe) */
+.ba { background: var(--c-surface); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card);
+  padding: var(--s12) var(--s14); display: flex; flex-direction: column; align-items: stretch; gap: var(--s4); }
+.ba .tag { font-size: 0.6875rem; font-weight: 600; color: var(--c-on-surface-variant); }
+.ba .flip { display: flex; align-items: center; justify-content: space-between; gap: var(--s10);
+  min-height: 44px; padding: var(--s6) var(--s14); border-radius: var(--r-field); }
+.ba .flip.now { background: var(--c-card); border: 1px solid var(--c-outline-variant); }
+.ba .flip.now.owed { background: var(--c-danger-container); border-color: var(--c-danger-border); }
+.ba .flip.after { background: var(--c-card); border: 1px solid var(--c-outline-variant); }
+.ba .flip.after.owed { background: var(--c-danger-container); border-color: var(--c-danger-border); }
+.ba .flip.after.ok { background: var(--c-success-container); border-color: transparent; }
+.ba .flip .lead { font-size: 0.8125rem; font-weight: 600; color: var(--c-on-surface); }
+.ba .flip .num { font-size: 1.25rem; font-weight: 700; color: var(--c-on-surface); white-space: nowrap; }
+.ba .flip .num .cur { font-size: 0.6875rem; font-weight: 600; margin-inline-start: 3px; }
+.ba .flip.owed .num, .ba .flip.owed .lead { color: var(--c-danger-ink); }
+.ba .flip.ok .num, .ba .flip.ok .lead { color: var(--c-success-ink); }
+.ba .arr { align-self: center; color: var(--c-on-surface-variant); line-height: 1; }
+.ba .arr .i { font-size: 20px; }
+
+/* stock restore — per-line rows, number is the before→after of one line */
+.restore { display: flex; flex-direction: column; gap: var(--s8); }
+.rline { display: flex; align-items: center; gap: var(--s10); min-height: 40px; }
+.rline .nm { flex: 1; min-width: 0; font-size: 0.8125rem; font-weight: 500; color: var(--c-on-surface); }
+.rline .delta { flex: none; display: inline-flex; align-items: baseline; gap: var(--s4); padding: 3px var(--s10);
+  border-radius: var(--r-pill); background: var(--c-surface); border: 1px solid var(--c-outline-variant); }
+.rline .delta .add { font-size: 0.8125rem; font-weight: 700; color: var(--c-on-surface); }
+.rline .delta .track { font-size: 0.6875rem; color: var(--c-on-surface-variant); }
+
+/* consequence chips — the quiet facts under the outcome */
+.facts { display: flex; flex-wrap: wrap; gap: var(--s6); }
+.fact { display: inline-flex; align-items: center; gap: var(--s6); min-height: 28px; padding: 3px var(--s10);
+  border-radius: var(--r-pill); background: var(--c-surface); border: 1px solid var(--c-outline-variant);
+  font-size: 0.75rem; font-weight: 500; color: var(--c-on-surface-variant); }
+.fact .i { font-size: 14px; }
+
+/* blocked: guided undo-first CalloutPanel (two ordered steps) */
+.callout { background: var(--c-danger-container); border: 1px solid var(--c-danger-border); border-radius: var(--r-card);
+  padding: var(--s14); }
+.callout .ctop { display: flex; align-items: flex-start; gap: var(--s10); }
+.callout .ctop .i { flex: none; font-size: 20px; color: var(--c-danger-ink); margin-top: 1px; }
+.callout .ctop .ctext b { display: block; font-size: 0.9375rem; font-weight: 700; color: var(--c-danger-ink); }
+.callout .ctop .ctext p { margin: var(--s4) 0 0; font-size: 0.8125rem; font-weight: 500; color: var(--c-on-surface);
+  line-height: 1.5; }
+.steps { margin-top: var(--s12); display: flex; flex-direction: column; gap: var(--s8); }
+.step { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s10); background: var(--c-card); border: 1px solid var(--c-outline-variant);
+  border-radius: var(--r-field); padding: var(--s10) var(--s12); min-height: 56px; }
+.step .no { flex: none; width: 24px; height: 24px; border-radius: var(--r-pill); display: flex; align-items: center;
+  justify-content: center; font-size: 0.8125rem; font-weight: 700; background: var(--c-danger-ink); color: var(--c-on-primary); }
+.step.locked .no { background: var(--c-outline-variant); color: var(--c-on-surface-variant); }
+.step .stxt { flex: 1; min-width: 0; }
+.step .stxt b { display: block; font-size: 0.875rem; font-weight: 600; color: var(--c-on-surface); }
+.step .stxt span { font-size: 0.75rem; color: var(--c-on-surface-variant); line-height: 1.4; }
+.step .go { flex: none; display: inline-flex; align-items: center; gap: var(--s4); min-height: 48px; padding: 0 var(--s14);
+  border-radius: var(--r-button); background: var(--c-primary); color: var(--c-on-primary); font-size: 0.8125rem; font-weight: 700; }
+.step .go .i { font-size: 16px; }
+.step.locked .stxt b { color: var(--c-on-surface-variant); }
+
+/* FormFooter (danger primary on the right in RTL) */
+.sfoot { flex: none; display: flex; gap: var(--s10); padding: var(--s12) var(--s20) var(--s16);
+  border-top: 1px solid var(--c-outline-variant); }
+.sfoot .fbtn { min-height: 48px; display: flex; align-items: center; justify-content: center; gap: var(--s8);
+  border-radius: var(--r-button); font-size: 0.9375rem; font-weight: 700; }
+.sfoot .fbtn .i { font-size: 19px; }
+.sfoot .ghost { flex: none; padding: 0 var(--s20); background: transparent; color: var(--c-on-surface);
+  border: 1px solid var(--c-outline); }
+.sfoot .danger { flex: 1; background: var(--c-danger-solid); color: var(--c-on-primary); border: 0; }
+.sfoot .danger.busy { background: var(--c-danger-container); color: var(--c-danger-ink); }
+.sfoot .ghost.wide { flex: 1; }
+.spin { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--c-danger-border);
+  border-top-color: var(--c-danger-ink); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
+
+/* CustomSnackBar — overlay above the sheet/scrim (OverlayEntry, not a Scaffold bar) */
+.snackbar { position: absolute; inset-inline: var(--s16); bottom: calc(var(--safe-bottom) + var(--s10)); z-index: 9;
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--s8) var(--s10); padding: var(--s12) var(--s14); border-radius: var(--r-card);
+  box-shadow: 0 6px 20px rgba(0,0,0,.28); }
+.snackbar .i { flex: none; font-size: 20px; }
+.snackbar .msg { flex: 1; min-width: 60%; font-size: 0.875rem; font-weight: 600; line-height: 1.4; }
+.snackbar .sb-act { flex: none; margin-inline-start: auto; min-height: 48px; display: inline-flex; align-items: center; padding: 0 var(--s12);
+  border-radius: var(--r-button); font-size: 0.8125rem; font-weight: 700; }
+.snackbar.success { background: var(--c-success-ink); color: var(--c-on-primary); }
+.snackbar.success .sb-act { background: transparent; border: 1px solid var(--c-on-primary); color: var(--c-on-primary); }
+.snackbar.danger { background: var(--c-danger-ink); color: var(--c-on-primary); }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <!-- ============ confirm (آجل): before→after balance flip + stock restore ============ -->
+      <section data-state="confirm">
+        <div class="host" aria-hidden="true">
+          <header class="appbar">
+            <button class="back" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+            <div class="titles"><span class="t">فاتورة 1042</span><span class="s">ورشة الحاج مجدي · آجل</span></div>
+          </header>
+          <div class="paper-wrap">
+            <div class="paper">
+              <div class="pshop">محل الجنزوري للزيوت</div>
+              <div class="pcontact"><bdi>010 1234 5678</bdi> · شارع الجلاء، طنطا</div>
+              <div class="prule"></div>
+              <div class="pband"><span class="pcol-item phead">الصنف</span><span class="pcol-num phead">الكمية</span><span class="pcol-num phead">السعر</span></div>
+              <div class="prow"><span class="pcol-item"><bdi>Mobil Super 5W-30</bdi><span>—</span>4 لتر</span><span class="pcol-num">2 جركن</span><span class="pcol-num">1,900</span></div>
+              <div class="prow"><span class="pcol-item"><bdi>Mobil Super 5W-30</bdi><span>·</span>بالتر</span><span class="pcol-num">3 لتر</span><span class="pcol-num">780</span></div>
+              <div class="ptotal"><span class="plbl">الإجمالي</span><span class="pamt">2,680<span class="cur">ج.م</span></span></div>
+              <div class="ptotal owed"><span class="plbl">الباقي آجل</span><span class="pamt">2,000<span class="cur">ج.م</span></span></div>
+            </div>
+          </div>
+          <div class="hfoot">
+            <div class="hrow">
+              <span class="hbtn whatsapp">واتساب</span>
+              <span class="hbtn ghost"><i class="i">&#xe156;</i>مشاركة</span>
+            </div>
+            <span class="hbtn void"><i class="i">&#xe18e;</i>إلغاء الفاتورة</span>
+          </div>
+        </div>
+
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ct">
+          <div class="handle"></div>
+          <div class="shead">
+            <span class="tile"><i class="i">&#xe18e;</i></span>
+            <div class="ht">
+              <b id="ct">إلغاء الفاتورة؟</b>
+              <div class="meta"><span>فاتورة 1042</span><span>·</span><span>آجل · دفع 680 من 2,680</span></div>
+            </div>
+          </div>
+          <div class="sbody">
+            <div>
+              <div class="block-lbl"><i class="i">&#xe204;</i>حساب ورشة الحاج مجدي</div>
+              <div class="ba" style="margin-top:8px">
+                <span class="tag">دلوقتي</span>
+                <div class="flip now owed"><span class="lead">عليه</span><span class="num">5,600<span class="cur">ج.م</span></span></div>
+                <div class="arr"><i class="i">&#xe042;</i></div>
+                <span class="tag">بعد الإلغاء</span>
+                <div class="flip after owed"><span class="lead">عليه</span><span class="num">3,600<span class="cur">ج.م</span></span></div>
+              </div>
+            </div>
+            <div>
+              <div class="block-lbl"><i class="i">&#xe129;</i>المخزون هيرجع</div>
+              <div class="restore" style="margin-top:8px">
+                <div class="rline">
+                  <span class="nm"><bdi>Mobil Super 5W-30</bdi>&nbsp;—&nbsp;4 لتر</span>
+                  <span class="delta"><span class="add">يرجع 2 جركن</span><span class="track" dir="ltr">12 → 14</span></span>
+                </div>
+                <div class="rline">
+                  <span class="nm"><bdi>Mobil Super 5W-30</bdi>&nbsp;·&nbsp;بالتر</span>
+                  <span class="delta"><span class="add">يرجع 3 لتر</span><span class="track" dir="ltr">0.5 → 3.5</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="facts">
+              <span class="fact"><i class="i">&#xe106;</i>الأصناف هتتشال</span>
+              <span class="fact"><i class="i">&#xe097;</i>المقدّم 680 ج.م يتلغي</span>
+              <span class="fact"><i class="i">&#xe077;</i>الرقم 1042 مش هيترجع</span>
+            </div>
+          </div>
+          <div class="sfoot">
+            <span class="fbtn ghost">سيبها</span>
+            <span class="fbtn danger"><i class="i">&#xe18e;</i>ألغِ الفاتورة</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ blocked: آجل invoice with later collections — guided undo-first ============ -->
+      <section data-state="blocked">
+        <div class="host" aria-hidden="true">
+          <header class="appbar">
+            <button class="back" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+            <div class="titles"><span class="t">فاتورة 1036</span><span class="s">محل البركة · آجل</span></div>
+          </header>
+          <div class="paper-wrap">
+            <div class="paper">
+              <div class="pshop">محل الجنزوري للزيوت</div>
+              <div class="pcontact"><bdi>010 1234 5678</bdi> · شارع الجلاء، طنطا</div>
+              <div class="prule"></div>
+              <div class="pband"><span class="pcol-item phead">الصنف</span><span class="pcol-num phead">الكمية</span><span class="pcol-num phead">السعر</span></div>
+              <div class="prow"><span class="pcol-item"><bdi>Shell Helix HX7 10W-40</bdi><span>—</span>4 لتر</span><span class="pcol-num">3 جركن</span><span class="pcol-num">2,940</span></div>
+              <div class="ptotal"><span class="plbl">الإجمالي</span><span class="pamt">2,940<span class="cur">ج.م</span></span></div>
+              <div class="ptotal owed"><span class="plbl">الباقي آجل</span><span class="pamt">1,440<span class="cur">ج.م</span></span></div>
+            </div>
+          </div>
+          <div class="hfoot">
+            <div class="hrow">
+              <span class="hbtn whatsapp">واتساب</span>
+              <span class="hbtn ghost"><i class="i">&#xe156;</i>مشاركة</span>
+            </div>
+            <span class="hbtn void"><i class="i">&#xe18e;</i>إلغاء الفاتورة</span>
+          </div>
+        </div>
+
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bt">
+          <div class="handle"></div>
+          <div class="shead">
+            <span class="tile"><i class="i">&#xe18e;</i></span>
+            <div class="ht">
+              <b id="bt">إلغاء الفاتورة؟</b>
+              <div class="meta"><span>فاتورة 1036</span><span>·</span><span>محل البركة · آجل</span></div>
+            </div>
+          </div>
+          <div class="sbody">
+            <div class="callout">
+              <div class="ctop">
+                <i class="i">&#xe193;</i>
+                <div class="ctext">
+                  <b>الفاتورة دي عليها تحصيل</b>
+                  <p>العميل دفع 1,500 ج.م على الفاتورة دي بعد كده. لازم تلغي التحصيل الأول، وبعدين ترجع تلغي الفاتورة.</p>
+                </div>
+              </div>
+              <div class="steps">
+                <div class="step">
+                  <span class="no">1</span>
+                  <div class="stxt"><b>ألغِ التحصيل</b><span>من كشف حساب محل البركة</span></div>
+                  <span class="go">افتح كشف الحساب<i class="i">&#xe06e;</i></span>
+                </div>
+                <div class="step locked">
+                  <span class="no">2</span>
+                  <div class="stxt"><b>ألغِ الفاتورة</b><span>ارجع هنا بعد ما التحصيل يتلغي</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="sfoot">
+            <span class="fbtn ghost wide">سيبها</span>
+          </div>
+        </div>
+      </section>
+      <!-- ============ inProgress: one transaction running, buttons disabled, footer spinner ============ -->
+      <section data-state="inProgress">
+        <div class="host" aria-hidden="true">
+          <header class="appbar">
+            <button class="back" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+            <div class="titles"><span class="t">فاتورة 1042</span><span class="s">ورشة الحاج مجدي · آجل</span></div>
+          </header>
+          <div class="paper-wrap">
+            <div class="paper">
+              <div class="pshop">محل الجنزوري للزيوت</div>
+              <div class="pcontact"><bdi>010 1234 5678</bdi> · شارع الجلاء، طنطا</div>
+              <div class="prule"></div>
+              <div class="pband"><span class="pcol-item phead">الصنف</span><span class="pcol-num phead">الكمية</span><span class="pcol-num phead">السعر</span></div>
+              <div class="prow"><span class="pcol-item"><bdi>Mobil Super 5W-30</bdi><span>—</span>4 لتر</span><span class="pcol-num">2 جركن</span><span class="pcol-num">1,900</span></div>
+              <div class="prow"><span class="pcol-item"><bdi>Mobil Super 5W-30</bdi><span>·</span>بالتر</span><span class="pcol-num">3 لتر</span><span class="pcol-num">780</span></div>
+              <div class="ptotal"><span class="plbl">الإجمالي</span><span class="pamt">2,680<span class="cur">ج.م</span></span></div>
+              <div class="ptotal owed"><span class="plbl">الباقي آجل</span><span class="pamt">2,000<span class="cur">ج.م</span></span></div>
+            </div>
+          </div>
+          <div class="hfoot">
+            <div class="hrow">
+              <span class="hbtn whatsapp">واتساب</span>
+              <span class="hbtn ghost"><i class="i">&#xe156;</i>مشاركة</span>
+            </div>
+            <span class="hbtn void"><i class="i">&#xe18e;</i>إلغاء الفاتورة</span>
+          </div>
+        </div>
+
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="it">
+          <div class="handle"></div>
+          <div class="shead">
+            <span class="tile"><i class="i">&#xe18e;</i></span>
+            <div class="ht">
+              <b id="it">إلغاء الفاتورة؟</b>
+              <div class="meta"><span>فاتورة 1042</span><span>·</span><span>آجل · دفع 680 من 2,680</span></div>
+            </div>
+          </div>
+          <div class="sbody">
+            <div>
+              <div class="block-lbl"><i class="i">&#xe204;</i>حساب ورشة الحاج مجدي</div>
+              <div class="ba" style="margin-top:8px">
+                <span class="tag">دلوقتي</span>
+                <div class="flip now owed"><span class="lead">عليه</span><span class="num">5,600<span class="cur">ج.م</span></span></div>
+                <div class="arr"><i class="i">&#xe042;</i></div>
+                <span class="tag">بعد الإلغاء</span>
+                <div class="flip after owed"><span class="lead">عليه</span><span class="num">3,600<span class="cur">ج.م</span></span></div>
+              </div>
+            </div>
+            <div>
+              <div class="block-lbl"><i class="i">&#xe129;</i>المخزون هيرجع</div>
+              <div class="restore" style="margin-top:8px">
+                <div class="rline">
+                  <span class="nm"><bdi>Mobil Super 5W-30</bdi>&nbsp;—&nbsp;4 لتر</span>
+                  <span class="delta"><span class="add">يرجع 2 جركن</span><span class="track" dir="ltr">12 → 14</span></span>
+                </div>
+                <div class="rline">
+                  <span class="nm"><bdi>Mobil Super 5W-30</bdi>&nbsp;·&nbsp;بالتر</span>
+                  <span class="delta"><span class="add">يرجع 3 لتر</span><span class="track" dir="ltr">0.5 → 3.5</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="facts">
+              <span class="fact"><i class="i">&#xe106;</i>الأصناف هتتشال</span>
+              <span class="fact"><i class="i">&#xe097;</i>المقدّم 680 ج.م يتلغي</span>
+              <span class="fact"><i class="i">&#xe077;</i>الرقم 1042 مش هيترجع</span>
+            </div>
+          </div>
+          <div class="sfoot">
+            <span class="fbtn ghost" style="opacity:.5">سيبها</span>
+            <span class="fbtn danger busy" aria-label="بنلغي الفاتورة"><span class="spin"></span></span>
+          </div>
+        </div>
+      </section>
+      <!-- ============ done: sheet popped, host is the sales list (02) — 1042 gone, success snackbar ============ -->
+      <section data-state="done">
+        <div class="host">
+          <header class="appbar"><h1>المبيعات</h1></header>
+          <div class="daynav">
+            <span class="nvarrow"><i class="i">&#xe06f;</i></span>
+            <span class="rel">النهارده</span>
+            <span class="nvarrow" style="opacity:.35"><i class="i">&#xe06e;</i></span>
+          </div>
+          <div class="scroll">
+            <div class="ledger">
+              <div class="srow">
+                <span class="srail warn"></span>
+                <div class="body">
+                  <div class="l1"><span class="nm">أحمد سيد</span><span class="sbadge debt">آجل</span></div>
+                  <div class="sub">فاتورة 1065 · 3:40 م · <bdi>م ص ر 2371</bdi></div>
+                </div>
+                <span class="amt">3,190<span class="cur">ج.م</span></span>
+              </div>
+              <div class="srow">
+                <span class="srail"></span>
+                <div class="body">
+                  <div class="l1"><span class="nm">محمود عبد الله</span><span class="sbadge cash">كاش</span></div>
+                  <div class="sub">فاتورة 1064 · 2:15 م</div>
+                </div>
+                <span class="amt">950<span class="cur">ج.م</span></span>
+              </div>
+              <div class="srow">
+                <span class="srail"></span>
+                <div class="body">
+                  <div class="l1"><span class="nm">كراج النور</span><span class="sbadge paid">خالصة</span></div>
+                  <div class="sub">فاتورة 1062 · 11:10 ص</div>
+                </div>
+                <span class="amt">1,200<span class="cur">ج.م</span></span>
+              </div>
+              <div class="srow">
+                <span class="srail"></span>
+                <div class="body">
+                  <div class="l1"><span class="nm">كريم مصطفى</span><span class="sbadge cash">كاش</span></div>
+                  <div class="sub">فاتورة 1061 · 10:05 ص</div>
+                </div>
+                <span class="amt">215<span class="cur">ج.م</span></span>
+              </div>
+            </div>
+          </div>
+          <nav class="nav">
+            <a><i class="i">&#xe0f5;</i>الرئيسية</a>
+            <a class="on"><i class="i">&#xe3d3;</i>المبيعات</a>
+            <a><i class="i">&#xe129;</i>المنتجات</a>
+            <a><i class="i">&#xe204;</i>المديونيات</a>
+            <a><i class="i">&#xe29a;</i>الإعدادات</a>
+          </nav>
+        </div>
+        <div class="snackbar success" style="bottom:72px" role="status">
+          <i class="i">&#xe226;</i>
+          <span class="msg">الفاتورة اتلغت والمخزون رجع</span>
+          <span class="sb-act">اعمل فاتورة جديدة</span>
+        </div>
+      </section>
+      <!-- ============ error (كاش): stock-led hero, write failed atomically, buttons re-enabled ============ -->
+      <section data-state="error">
+        <div class="host" aria-hidden="true">
+          <header class="appbar">
+            <button class="back" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+            <div class="titles"><span class="t">فاتورة 1039</span><span class="s">كراج النور · كاش</span></div>
+          </header>
+          <div class="paper-wrap">
+            <div class="paper">
+              <div class="pshop">محل الجنزوري للزيوت</div>
+              <div class="pcontact"><bdi>010 1234 5678</bdi> · شارع الجلاء، طنطا</div>
+              <div class="prule"></div>
+              <div class="pband"><span class="pcol-item phead">الصنف</span><span class="pcol-num phead">الكمية</span><span class="pcol-num phead">السعر</span></div>
+              <div class="prow"><span class="pcol-item"><bdi>Shell Helix HX7 10W-40</bdi><span>—</span>4 لتر</span><span class="pcol-num">3 جركن</span><span class="pcol-num">2,940</span></div>
+              <div class="ptotal"><span class="plbl">الإجمالي</span><span class="pamt">2,940<span class="cur">ج.م</span></span></div>
+            </div>
+          </div>
+          <div class="hfoot">
+            <div class="hrow">
+              <span class="hbtn whatsapp">واتساب</span>
+              <span class="hbtn ghost"><i class="i">&#xe156;</i>مشاركة</span>
+            </div>
+            <span class="hbtn void"><i class="i">&#xe18e;</i>إلغاء الفاتورة</span>
+          </div>
+        </div>
+
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="et">
+          <div class="handle"></div>
+          <div class="shead">
+            <span class="tile"><i class="i">&#xe18e;</i></span>
+            <div class="ht">
+              <b id="et">إلغاء الفاتورة؟</b>
+              <div class="meta"><span>فاتورة 1039</span><span>·</span><span>كاش · 2,940 ج.م</span></div>
+            </div>
+          </div>
+          <div class="sbody">
+            <div>
+              <div class="block-lbl"><i class="i">&#xe129;</i>المخزون هيرجع</div>
+              <div class="ba" style="margin-top:8px">
+                <span class="tag"><bdi>Shell Helix HX7 10W-40</bdi>&nbsp;—&nbsp;4 لتر · دلوقتي</span>
+                <div class="flip now"><span class="lead">في المخزن</span><span class="num">6 جراكن</span></div>
+                <div class="arr"><i class="i">&#xe042;</i></div>
+                <span class="tag">بعد الإلغاء</span>
+                <div class="flip after ok"><span class="lead">في المخزن</span><span class="num">9 جراكن</span></div>
+              </div>
+            </div>
+            <div class="facts">
+              <span class="fact"><i class="i">&#xe106;</i>الأصناف هتتشال</span>
+              <span class="fact"><i class="i">&#xe077;</i>الرقم 1039 مش هيترجع</span>
+            </div>
+          </div>
+          <div class="sfoot">
+            <span class="fbtn ghost">سيبها</span>
+            <span class="fbtn danger"><i class="i">&#xe18e;</i>ألغِ الفاتورة</span>
+          </div>
+        </div>
+
+        <div class="snackbar danger" style="bottom:104px" role="alert">
+          <i class="i">&#xe077;</i>
+          <span class="msg">محصلش، حاول تاني</span>
+        </div>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>

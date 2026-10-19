@@ -1,740 +1,1017 @@
 {
-  "rows": [
-    {
-      "id": "home/home",
-      "name_ar": "محل الجنزوري للزيوت",
-      "name_en": "Home",
-      "feature": "home",
-      "kind": "screen",
-      "route": "/home",
-      "figma_frame": "01",
-      "files": [
-        "lib/features/home/view/home_view.dart",
-        "lib/features/home/view/widgets/home_header.dart",
-        "lib/features/home/view/widgets/low_stock_card.dart",
-        "lib/features/home/view/widgets/backup_status_chip.dart"
-      ],
-      "cubits": [
-        "HomeCubit",
-        "SettingsCubit",
-        "BackupCubit"
-      ],
-      "models": [
-        "Product (lib/features/products/model/product.dart)",
-        "Statement (lib/features/debts/model/statement.dart)"
-      ],
-      "key_fields": [
-        "shopName String (SettingsCubit.state.settings.shopName, falls back to l10n.appTitle «محل الجنزوري للزيوت»)",
-        "today DateTime shown via AppFormat.date in header",
-        "lastBackupAt DateTime? -> BackupStatusChip: same-day shows AppFormat.time, else relativeDay, wrapped in l10n.backupPill «آخر نسخة {when}»; chip hidden when null",
-        "debt Money (piasters) via MetricTile money, total outstanding = sum of Statement.remaining — label «الديون المستحقة»",
-        "debtors int -> pluralized caption l10n.homeDebtors, AppTone.danger when >0 else null",
-        "customers int this month -> MetricTile value, label «العملاء» / caption «الشهر ده»",
-        "lowStock List<Product>: per row product.sizedTitle (brand+grade+size via l10n.productAutoName), product.stockLine (sealed/loose count), minSealed int -> badge «الحد {threshold}», isNegative -> solid danger badge «بالسالب»; card header badge = products.length, footer «النقص بالجراكن المقفولة · «بالسالب» = راجع العدّ»"
-      ],
-      "states": [
-        "loading",
-        "error",
-        "populated",
-        "empty",
-        "populated-scrolled"
-      ],
-      "notes": "First shell tab, no data/model/tables of its own: HomeCubit composes ProductsRepository.watchAll (runningLow() lists low products, negatives first), DebtsRepository.watchDebtors (debt total + debtors count), SalesRepository.watchMonthCustomers. Blue primary header (HomeHeader) is always visible above the body; body switches on HomeState (HomeLoading->spinner, HomeError->CustomErrorView with retry=cubit.watch, HomeLoaded->two MetricTiles + optional LowStockCard). 'empty' = no debts (debtors==0 caption «مفيش ديون», no danger tone), zero customers, and lowStock empty so the card is omitted; the two metric tiles always render. BackupStatusChip variant: present only when BackupCubit.lastBackupAt != null. «عرض الكل» button on the low-stock card navigates via context.go to products tab (AppRoutes.productsPath); no sheets opened from here. refreshDay() on app resume re-reads today and rolls the customers watch to a new month. Arabic RTL, EGP money through MoneyText/MetricTile. Imports sibling features products, debts, sales (and reads app-scoped settings + backup); nothing imports home.",
-      "figma_captured": true
-    },
-    {
-      "id": "products/products",
-      "name_ar": "المنتجات",
-      "name_en": "Products",
-      "feature": "products",
-      "kind": "screen",
-      "route": "/products",
-      "figma_frame": "04",
-      "files": [
-        "lib/features/products/view/products_view.dart",
-        "lib/features/products/view/widgets/product_tile.dart",
-        "lib/features/products/view/widgets/stopped_products_section.dart",
-        "lib/features/products/view/widgets/product_text.dart"
-      ],
-      "cubits": [
-        "ProductsCubit"
-      ],
-      "models": [
-        "Product (model/product.dart)"
-      ],
-      "key_fields": [
-        "Product.title (name ?? auto brand+grade+size litres)",
-        "saleModeBadge: SaleMode whole|liter|both → «جركن بس»/«لتر بس»/«جركن + لتر»",
-        "identity: brand · grade · litres (brand+grade via AppFormat.isolate for LTR)",
-        "stockLine: sealedQty int as bottles/jerrycans (by countsBottles, sizeMl≤1000) · looseMl as litres; negative → «سالب …» + «راجع العدّ»",
-        "priceLine: wholePrice Money piasters (per bottle/jerrycan) · literPrice Money piasters (per litre); shown as whole pounds",
-        "stopped rows: stoppedAt dayMonth «اتوقف {date}»"
-      ],
-      "states": [
-        "loading",
-        "error",
-        "empty",
-        "empty-no-results",
-        "populated",
-        "populated-scrolled",
-        "stopped-collapsed",
-        "stopped-expanded",
-        "negative-stock-row"
-      ],
-      "notes": "Tab 1 of the 5-tab shell. Opened as a shell branch; ProductsCubit started by router with ..watch(). App-bar «منتج جديد» action and the empty-state CTA both push /new-product (the only two entries to 05). Tiles have NO tap/edit action — long-press on an active row opens the stop sheet (stop-product-sheet). Stopped section is a collapsible; each stopped row has a direct «تفعيل» reactivate button (no confirmation). Stop/reactivate have NO in-progress UI (buildWhen ignores write) — only a success/error CustomSnackBar. Empty-no-results (query set, both lists empty) shows «مفيش نتايج»; first-run empty shows «لسه مفيش منتجات» + CTA. countsBottles (sizeMl≤1000) switches stock/price units bottle↔jerrycan. Latin grade like 5W-30 wrapped in AppFormat.isolate inside RTL. Known copy mismatch: list is unit-aware (bottle/jerrycan) but new-product form labels hardcode jerrycan wording. Imports no sibling feature.",
-      "figma_captured": true
-    },
-    {
-      "id": "products/new-product",
-      "name_ar": "منتج جديد",
-      "name_en": "New product",
-      "feature": "products",
-      "kind": "screen",
-      "route": "/new-product",
-      "figma_frame": "05",
-      "files": [
-        "lib/features/products/view/new_product_view.dart",
-        "lib/features/products/view/widgets/product_text.dart"
-      ],
-      "cubits": [
-        "NewProductCubit"
-      ],
-      "models": [
-        "ProductDraft (model/product_draft.dart)",
-        "Product (match, model/product.dart)",
-        "SaleMode (model/sale_mode.dart)"
-      ],
-      "key_fields": [
-        "name: optional String, autoName hint «تلقائي: …» from brand+grade+size",
-        "brand: required String, autocomplete over existing brands",
-        "grade: required String, forced TextDirection.ltr",
-        "size: required decimal litres → sizeMl int (×1000)",
-        "saleMode: SaleMode whole|liter|both segmented (default both) — decides visibility of wholePrice/literPrice/loose",
-        "cost: required whole pounds → Money.pounds (no piasters entry)",
-        "wholePrice/literPrice: whole pounds → Money (shown per saleMode)",
-        "sealed: required sealedQty int; loose: decimal litres → looseMl int",
-        "minSealed: int, seeded from SettingsRepository.defaultMinSealed",
-        "match: Product (stopped product with same brand|grade|sizeMl)"
-      ],
-      "states": [
-        "editing",
-        "validation",
-        "loading",
-        "error",
-        "saleMode-whole",
-        "saleMode-liter",
-        "saleMode-both",
-        "match-callout"
-      ],
-      "notes": "Root flow OVER the shell (no bottom nav); created by router with ..start(). Reached only from 04's app-bar action and empty-state CTA. start() has no loading state and silently swallows settings/getAll failures, so the form never errors on open. Validation = per-field errors map; «حفظ المنتج» footer shows a spinner in inProgress; failed save surfaces a CustomSnackBar and the form stays editable; saved/reactivated pop back to 04 with a snackbar. match-callout: a stopped product with identical brand/grade/size shows a warning CalloutPanel with «تفعيل المنتج» (reactivate instead of adding) and «لا، منتج جديد» (dismiss). Only products unit that imports a sibling: SettingsRepository. Copy mismatch: labels hardcode jerrycan wording — saleModeWhole «جركن بس», wholePrice «سعر الجركن», sealedQty «جراكن مقفولة» — while the list switches bottle/jerrycan by size.",
-      "figma_captured": true
-    },
-    {
-      "id": "products/stop-product-sheet",
-      "name_ar": "إيقاف المنتج؟",
-      "name_en": "Stop product confirmation",
-      "feature": "products",
-      "kind": "sheet",
-      "route": "(sheet over /products)",
-      "figma_frame": "—",
-      "files": [
-        "lib/features/products/view/widgets/stop_product_sheet.dart",
-        "lib/features/products/view/widgets/product_text.dart"
-      ],
-      "cubits": [
-        "ProductsCubit"
-      ],
-      "models": [
-        "Product (model/product.dart)"
-      ],
-      "key_fields": [
-        "title: «إيقاف المنتج؟» (stopProductTitle)",
-        "subtitle: product.title (name ?? auto brand+grade+size)",
-        "body: «هيتخفى من البيع والنقص، وتاريخه محفوظ.» (stopProductBody)",
-        "primary «إيقاف» (stopProduct) / secondary «إلغاء» (cancel), warning tone + warning icon"
-      ],
-      "states": [
-        "populated"
-      ],
-      "notes": "showModalBottomSheet via showAppBottomSheet, opened by long-press on an active product row on 04. Stateless — has no cubit of its own; returns bool?. On «إيقاف» (true) the caller (_ProductsList) calls ProductsCubit.stop(id); success/failure then shows as a snackbar on 04 after the sheet closes. Single confirmation state only.",
-      "figma_captured": false
-    },
-    {
-      "id": "sales/sales",
-      "name_ar": "المبيعات",
-      "name_en": "Sales (day view)",
-      "feature": "sales",
-      "kind": "screen",
-      "route": "/sales",
-      "figma_frame": "02",
-      "files": [
-        "lib/features/sales/view/sales_view.dart",
-        "lib/features/sales/view/widgets/sale_tile.dart",
-        "lib/features/sales/view/widgets/expense_tile.dart",
-        "lib/features/sales/view/widgets/day_navigator.dart",
-        "lib/features/sales/view/widgets/sale_text.dart"
-      ],
-      "cubits": [
-        "SalesCubit"
-      ],
-      "models": [
-        "SaleSummary (model/sale_summary.dart)",
-        "Expense (model/expense.dart)"
-      ],
-      "key_fields": [
-        "SaleSummary.customerName String",
-        "SaleSummary.total Money (piasters)",
-        "SaleSummary.isDebt bool; paid Money; remaining Money",
-        "SaleSummary.plate String?; lineCount int; createdAt DateTime",
-        "row badge: cash/debt/partial/paidOff (sale_text SaleBadge)",
-        "day metrics: dayTotal Money, expensesTotal Money, debtCount int (invoiceCount plural)",
-        "Expense.amount Money, title String?, spentAt DateTime"
-      ],
-      "states": [
-        "loading",
-        "populated",
-        "empty",
-        "error",
-        "populated-scrolled"
-      ],
-      "notes": "Shell tab (5-tab StatefulShellRoute). Top: AppSearchBar (name/invoice no./plate) + DayNavigator (prev/next day, next disabled when day==today), 3 MetricTiles. Lists invoices then expenses sections. «بيع جديد» action pushes /new-sale; «مصروف» action opens expense-sheet (02b). Tapping a sale row pushes /invoice with sale.id in extra; tapping an expense row re-opens expense-sheet to edit. refreshDay() on app resume. Two empties: noSalesOnDay (empty day) and noResults (search miss). Currency ج.م, Money in integer piasters, RTL Arabic.",
-      "name_ar_note": "",
-      "figma_captured": true
-    },
-    {
-      "id": "sales/new-sale",
-      "name_ar": "بيع جديد",
-      "name_en": "New Sale",
-      "feature": "sales",
-      "kind": "screen",
-      "route": "/new-sale",
-      "figma_frame": "03",
-      "files": [
-        "lib/features/sales/view/new_sale_view.dart",
-        "lib/features/sales/view/widgets/sale_line_card.dart",
-        "lib/features/sales/view/widgets/deferred_remainder_field.dart",
-        "lib/features/sales/view/widgets/struck_price.dart",
-        "lib/features/sales/view/widgets/sale_text.dart"
-      ],
-      "cubits": [
-        "NewSaleCubit"
-      ],
-      "models": [
-        "SaleLine (model/sale_line.dart)",
-        "Customer (model/customer.dart)",
-        "Shortage (model/stock.dart)",
-        "Product (products/model/product.dart)"
-      ],
-      "key_fields": [
-        "customer name autocomplete over Customer.name (SaleField.customerName, required)",
-        "lines: SaleLine.product.sizedTitle (brand+grade+size), quantityText, listPrice/unitPrice Money, discount Money, total Money; per-line Shortage note",
-        "payment mode SaleMode cash|deferred via segmented control (state.isDebt)",
-        "deferred block: paidNow Money (SaleField.paidNow), remaining Money (computed), plate String (required), phone String (optional, LTR ascii digits)",
-        "footer: total Money, listTotal Money, saving Money"
-      ],
-      "states": [
-        "loading",
-        "error",
-        "editing",
-        "validation",
-        "inProgress",
-        "saved",
-        "confirmShortage"
-      ],
-      "notes": "Three SectionCards (customer / lines / payment). Pushed from Sales «بيع جديد». AppScaffold Cancel action pops. On save: pushReplacement to /invoice with savedId in extra. «إضافة صنف» opens sale-line-sheet (03b); a stock shortage opens stock-shortage-sheet (03c) then confirmShortage/cancelShortage. Field errors (customerName, plate, paidNow, lines) are validation. NewSaleStatus.loadFailed is the error screen, loading is spinner. Imports Products (Product, ProductsRepository, ProductText). Money piasters, phone forced LTR.",
-      "name_ar_note": "",
-      "figma_captured": true
-    },
-    {
-      "id": "sales/sale-line-sheet",
-      "name_ar": "إضافة صنف",
-      "name_en": "Add / Edit Sale Line",
-      "feature": "sales",
-      "kind": "sheet",
-      "route": "(sheet over /new-sale)",
-      "figma_frame": "—",
-      "files": [
-        "lib/features/sales/view/widgets/sale_line_sheet.dart",
-        "lib/features/sales/view/widgets/struck_price.dart"
-      ],
-      "cubits": [
-        "SaleLineCubit"
-      ],
-      "models": [
-        "SaleLine (model/sale_line.dart)",
-        "Product (products/model/product.dart)",
-        "LineUnit (model/line_unit.dart)"
-      ],
-      "key_fields": [
-        "product picker autocomplete: Product.sizedTitle (brand+grade+size)",
-        "availability helper: StockLevel (sealedQty int, looseMl int) via product.stockLine",
-        "unit LineUnit whole|liter (segmented; whole label = bottle/jerrycan from product.countsBottles) — shown only when saleMode==both",
-        "quantity: QuantityStepper count int (min 1)",
-        "price Money (bottle/whole price or liter price per unit, required)",
-        "listPrice Money (struck) + discount Money badge; line total Money; saving Money"
-      ],
-      "states": [
-        "editing",
-        "populated",
-        "validation"
-      ],
-      "notes": "showModalBottomSheet (showAppBottomSheet) opened from new-sale add/edit line. Title إضافة صنف (add) vs تعديل الصنف (edit). Returns SaleLineResult: LineSaved(line) or LineRemoved (delete only in edit mode). Validation on SaleLineField.product and .price. Imports Products (Product, ProductText). Money piasters, currency ج.م.",
-      "name_ar_note": "تعديل الصنف when editing",
-      "figma_captured": false
-    },
-    {
-      "id": "sales/stock-shortage-sheet",
-      "name_ar": "المخزون مش كفاية",
-      "name_en": "Stock Shortage confirm",
-      "feature": "sales",
-      "kind": "sheet",
-      "route": "(sheet over /new-sale)",
-      "figma_frame": "03c",
-      "files": [
-        "lib/features/sales/view/widgets/stock_shortage_sheet.dart",
-        "lib/features/sales/view/widgets/sale_text.dart"
-      ],
-      "cubits": [],
-      "models": [
-        "Shortage (model/stock.dart)",
-        "SaleLine (model/sale_line.dart)"
-      ],
-      "key_fields": [
-        "subtitle: Shortage.line.product.sizedTitle",
-        "Shortage.requested int (shortageAmount formatted)",
-        "Shortage.available int",
-        "Shortage.after int (negative, danger tone)"
-      ],
-      "states": [
-        "populated"
-      ],
-      "notes": "Stateless confirmation showModalBottomSheet (no cubit), danger tone + warning icon. Three filled/tinted MetricTiles (requested/available/after) + body copy. Returns bool?: true = «أضِف برضه» (add anyway), false = «عدّل الكمية» (edit quantity). Opened by NewSaleView when NewSaleStatus.confirmShortage; on false it re-opens sale-line-sheet. Imports Products (ProductText).",
-      "name_ar_note": "",
-      "figma_captured": true
-    },
-    {
-      "id": "sales/expense-sheet",
-      "name_ar": "مصروف جديد",
-      "name_en": "New / Edit Expense",
-      "feature": "sales",
-      "kind": "sheet",
-      "route": "(sheet over /sales)",
-      "figma_frame": "—",
-      "files": [
-        "lib/features/sales/view/widgets/expense_sheet.dart"
-      ],
-      "cubits": [
-        "ExpenseCubit"
-      ],
-      "models": [
-        "Expense (model/expense.dart)"
-      ],
-      "key_fields": [
-        "amount Money (ExpenseField.amount, required, emphasized, ج.م suffix)",
-        "title String? (optional, 'مصروف' when blank)",
-        "titles List<String> suggestions (ChoiceChips, used-before)",
-        "day DateTime (subtitle: records onto displayed day)"
-      ],
-      "states": [
-        "editing",
-        "populated",
-        "validation",
-        "inProgress",
-        "saved",
-        "deleted",
-        "error"
-      ],
-      "notes": "showModalBottomSheet (showAppBottomSheet) opened from Sales «مصروف» action (new) and by tapping an expense row (edit). Title مصروف جديد vs تعديل المصروف. Returns ExpenseOutcome saved/deleted; parent shows success snackbar. Delete button only in edit mode. Validation on amount. Money piasters.",
-      "name_ar_note": "تعديل المصروف when editing",
-      "figma_captured": false
-    },
-    {
-      "id": "sales/invoice",
-      "name_ar": "فاتورة {number}",
-      "name_en": "Invoice preview",
-      "feature": "sales",
-      "kind": "screen",
-      "route": "/invoice",
-      "figma_frame": "08",
-      "files": [
-        "lib/features/sales/view/invoice_view.dart",
-        "lib/features/sales/view/invoice/invoice_pdf.dart",
-        "lib/features/sales/view/invoice/invoice_text.dart",
-        "lib/features/sales/view/invoice/pdf_text.dart"
-      ],
-      "cubits": [
-        "InvoiceCubit"
-      ],
-      "models": [
-        "Invoice + InvoiceLine (model/invoice.dart)"
-      ],
-      "key_fields": [
-        "Invoice.id int (title فاتورة {id}); createdAt DateTime",
-        "customerName String; plate String?; isDebt bool",
-        "total Money, paid Money, remaining Money (piasters)",
-        "InvoiceLine: brand/grade String, sizeMl int, unit LineUnit, qty int, unitPrice Money, total Money",
-        "PDF header: shop name/phone/address from SettingsCubit"
-      ],
-      "states": [
-        "loading",
-        "error",
-        "populated"
-      ],
-      "notes": "Route /invoice with sale id in `extra`. Opened from Sales rows and via pushReplacement after save on 03. PDF layout (buildInvoicePdf, A5, always Arabic, shop header, Inseparable rows, multi-page overflow) is FIXED CODE — only the screen chrome is in design scope: AppScaffold title/subtitle (معاينة PDF · A5), PdfPreview body, and FormFooter print/share buttons (printing package). Reads app-scoped SettingsCubit for shop details.",
-      "name_ar_note": "",
-      "figma_captured": true
-    },
-    {
-      "id": "debts/debts",
-      "name_ar": "المديونيات",
-      "name_en": "Debts",
-      "feature": "debts",
-      "kind": "screen",
-      "route": "/debts",
-      "figma_frame": "06",
-      "files": [
-        "lib/features/debts/view/debts_view.dart",
-        "lib/features/debts/view/widgets/debtor_tile.dart",
-        "lib/features/debts/view/widgets/debt_text.dart"
-      ],
-      "cubits": [
-        "DebtsCubit"
-      ],
-      "models": [
-        "Statement (model/statement.dart)",
-        "DebtInvoice (model/debt_invoice.dart)",
-        "Customer (sales/model/customer.dart, imported)"
-      ],
-      "key_fields": [
-        "DebtsLoaded.total: Money piasters (grand total owed, AppTone.danger, MoneySize.xl)",
-        "DebtsLoaded.count: int (customer count, bold28)",
-        "per debtor DebtorTile.title = Statement.customer.name (String)",
-        "customer.phone: String? -> 'بدون تليفون' neutral badge when null",
-        "Statement.remaining: Money piasters (sum of open.remaining, danger, MoneySize.sm)",
-        "debtorSubtitle: phone (AppFormat.isolate) + invoiceCount(open.length)"
-      ],
-      "states": [
-        "loading",
-        "error",
-        "empty",
-        "populated",
-        "empty"
-      ],
-      "notes": "Debts tab inside the 5-tab StatefulShellRoute. Header SectionCard shows total + customer count. AppSearchBar filters by name/phone/plate via DebtsCubit.search -> 'matches'; when matches empty but debtors exist it shows a 'مفيش نتايج' no-results CustomEmptyView (distinct from the whole-feature 'مفيش ديون' empty). Tapping a DebtorTile does context.push(/customer-statement, extra: customer.id). Imports Sales' Customer; Sales never imports Debts. RTL; phone isolated via AppFormat.isolate; Money rendered danger-toned.",
-      "figma_captured": true
-    },
-    {
-      "id": "debts/statement",
-      "name_ar": "كشف حساب",
-      "name_en": "Customer statement",
-      "feature": "debts",
-      "kind": "screen",
-      "route": "/customer-statement",
-      "figma_frame": "07",
-      "files": [
-        "lib/features/debts/view/statement_view.dart",
-        "lib/features/debts/view/widgets/deferred_invoice_card.dart",
-        "lib/features/debts/view/widgets/debt_text.dart"
-      ],
-      "cubits": [
-        "StatementCubit"
-      ],
-      "models": [
-        "Statement (model/statement.dart)",
-        "DebtInvoice (model/debt_invoice.dart)",
-        "Payment (model/payment.dart)",
-        "Allocation (model/allocation.dart)",
-        "Customer (sales/model/customer.dart)"
-      ],
-      "key_fields": [
-        "AppBar title = customer.name (fallback 'كشف حساب'), subtitle = customer.phone (AppFormat.isolate)",
-        "Statement.remaining: Money piasters (المتبقي عليه, danger, MoneySize.xxl)",
-        "openInvoiceCount(statement.open.length): int plural",
-        "lastPaymentText: relativeDay of statement.lastPaymentAt (نهارده/امبارح/date)",
-        "open -> DeferredInvoiceCard: invoiceTitle(id int), createdAt (dayMonthYear), plate (String badge), total/paid/remaining (Money, success/danger MetricTiles), progress = paid.piasters/total.piasters (double), footer = latest LatestAllocation (amount Money + relativeDay)",
-        "paidOff -> AppListTile: invoiceTitle, paidOffSubtitle (date+plate), 'خالصة' success badge",
-        "payments -> AppListTile: payment.title (amount Money + relativeDay), allocationsLine (per-sale split)"
-      ],
-      "states": [
-        "loading",
-        "error",
-        "populated"
-      ],
-      "notes": "Pushed from /debts (06) with customer id in extra; StatementCubit watches the id via one join. No empty/validation state class; open/paidOff/payments sections render only when non-empty. 'اتصال' action dials tel: via launchExternalUri (url_launcher). 'تسجيل دفعة' button shows only when remaining.piasters>0 and opens the collection sheet (07b); on return shows a success snackbar. Allocation-rule hint shows when open.length>1. Tapping any invoice does context.push(/invoice, extra: id) into Sales' invoice. Imports Sales' Customer. RTL; phone/plate isolated; Money in piasters.",
-      "figma_captured": true
-    },
-    {
-      "id": "debts/collection-sheet",
-      "name_ar": "تسجيل دفعة",
-      "name_en": "Record payment",
-      "feature": "debts",
-      "kind": "sheet",
-      "route": "(sheet over /customer-statement)",
-      "figma_frame": "—",
-      "files": [
-        "lib/features/debts/view/widgets/collection_sheet.dart",
-        "lib/features/debts/view/widgets/payment_allocation_preview.dart",
-        "lib/features/debts/view/widgets/debt_text.dart"
-      ],
-      "cubits": [
-        "CollectionCubit"
-      ],
-      "models": [
-        "CollectionState (view_model/collection_state.dart)",
-        "Statement (model/statement.dart)",
-        "DebtInvoice (model/debt_invoice.dart)",
-        "Allocation (model/allocation.dart)"
-      ],
-      "key_fields": [
-        "amount: String typed (whole pounds, no decimal) -> Money.pounds via DigitsInputFormatter; suffix 'ج.م'",
-        "subtitle recordSubtitle: customer.name + remaining (Money)",
-        "preset ChoiceChips: payAll(remaining) + Money.pounds(500)/1000 when < remaining",
-        "PaymentAllocationPreview per open invoice: allocate() amount (Money, success) + either 'هتتقفل' closes badge or allocationLeft remaining (Money)",
-        "after: Money piasters = remaining - value (owesAfterPayment, danger SummaryRow)",
-        "returns CollectionOutcome = (Money amount, List<int> closed)"
-      ],
-      "states": [
-        "populated",
-        "validation",
-        "loading",
-        "error"
-      ],
-      "notes": "showModalBottomSheet via showAppBottomSheet<CollectionOutcome>; opened by the 'تسجيل دفعة' button on the statement (07). CollectionCubit.start(statement) seeds it; auto-allocates oldest-first (allocate() in model/allocation.dart). Validation (FieldError.required / invalidNumber / aboveRemaining) shows as the input errorText, not a snackbar; inProgress disables inputs (isBusy); on saved it pops the outcome (statement shows success snackbar); on failed it shows an error snackbar. Allocation preview + after-balance appear only once a valid value is typed. RTL; Money in piasters; amounts via AppFormat.money.",
-      "figma_captured": false
-    },
-    {
-      "id": "settings/settings",
-      "name_ar": "الإعدادات",
-      "name_en": "Settings",
-      "feature": "settings",
-      "kind": "screen",
-      "route": "/settings",
-      "figma_frame": "09",
-      "files": [
-        "lib/features/settings/view/settings_view.dart"
-      ],
-      "cubits": [
-        "SettingsCubit",
-        "LocaleCubit",
-        "ShopCubit"
-      ],
-      "models": [
-        "ShopSettings (lib/features/settings/model/shop_settings.dart)"
-      ],
-      "key_fields": [
-        "ShopSettings.shopName String — shop card title/subtitle",
-        "ShopSettings.shopPhone String? — shown with name in subtitle «{name} · {phone}» via settingsShopSubtitle, AppFormat.isolate() bidi-wrapped",
-        "ShopSettings.shopAddress String? — not shown on screen, only edited in sheet",
-        "ShopSettings.defaultMinSealed int — QuantityStepper, max 99 (SettingsCubit.maxDefaultMinSealed), every step saves",
-        "language Locale ar|en — CustomSegmentedControl on LocaleCubit",
-        "currency read-only — settingsCurrencyValue «جنيه مصري · ج.م»"
-      ],
-      "states": [
-        "loading (SettingsLoading)",
-        "populated (SettingsLoaded)",
-        "error (SettingsError, with retry→cubit.watch)",
-        "populated-scrolled (ListView)"
-      ],
-      "notes": "Settings tab, 5th branch of the StatefulShellRoute. AppScaffold titled «الإعدادات» (navSettings). Shop card carries a «على الفاتورة» info badge and taps to open the shop sheet (showShopSheet); on save shows success snackbar «اتحفظت بيانات المحل». A failed threshold write surfaces via BlocListener as an error snackbar (write transitions), not a visible error state. SettingsView(extraCards:) renders cards after the preferences card — the router fills these with backup's then export's card (not in this feature). Debug-only gallery row appears under kDebugMode → pushes /gallery. SettingsCubit, LocaleCubit and SettingsCubit are app-scoped lazy singletons provided in OilApp; this feature imports no other feature (backup/export cards injected by router).",
-      "figma_captured": true
-    },
-    {
-      "id": "settings/shop-sheet",
-      "name_ar": "بيانات المحل",
-      "name_en": "Shop details",
-      "feature": "settings",
-      "kind": "sheet",
-      "route": "(sheet over /settings)",
-      "figma_frame": "—",
-      "files": [
-        "lib/features/settings/view/widgets/shop_sheet.dart"
-      ],
-      "cubits": [
-        "ShopCubit"
-      ],
-      "models": [
-        "ShopSettings (lib/features/settings/model/shop_settings.dart)"
-      ],
-      "key_fields": [
-        "name String required — CustomTextInput «اسم المحل», FieldError.required on empty",
-        "phone String? optional — CustomTextInput «التليفون», TextDirection.ltr, DigitsInputFormatter.asciiDigits, phone keyboard",
-        "address String? optional — CustomTextInput «العنوان»"
-      ],
-      "states": [
-        "populated (editing, seeded from current ShopSettings)",
-        "validation (name required → FieldError on the name field)",
-        "loading (inProgress / isBusy disables footer)",
-        "saved (pops true → success snackbar on parent)",
-        "error (failed → error snackbar)"
-      ],
-      "notes": "showModalBottomSheet via showAppBottomSheet, opened from the shop card on /settings. AppBottomSheet titled «بيانات المحل» (settingsShop) with FormFooter primary «حفظ». ShopCubit.submit() trims name/phone/address and saves cleared phone/address as null. Phone field is forced LTR with ASCII digits. On ShopStatus.saved it Navigator.pop(true); parent shows «اتحفظت بيانات المحل». ShopCubit is a registerFactory, created fresh per sheet and seeded via ..start(settings).",
-      "figma_captured": false
-    },
-    {
-      "id": "backup/backup-card",
-      "name_ar": "النسخ الاحتياطي · Google Drive",
-      "name_en": "Backup card (Google Drive)",
-      "feature": "backup",
-      "kind": "card",
-      "route": "(card in /settings)",
-      "figma_frame": "—",
-      "files": [
-        "lib/features/backup/view/widgets/backup_card.dart",
-        "lib/features/backup/view/widgets/backup_text.dart"
-      ],
-      "cubits": [
-        "BackupCubit"
-      ],
-      "models": [
-        "BackupState (view_model/backup_state.dart)",
-        "BackupCopy (model/backup_copy.dart)"
-      ],
-      "key_fields": [
-        "title backupTitle «النسخ الاحتياطي · Google Drive»",
-        "note backupNote «بيحتفظ بآخر 3 نسخ · بيكمل لوحده أول ما النت يرجع»",
-        "status line: backupLast(when)/backupNever/backupRunning/backupRestoring/backupWaiting/backupFailedLine with tone color (success/warning/danger/onSurfaceVariant)",
-        "line derived from BackupState.lastBackupAt (DateTime?) via backupWhen = backupDayTime(relativeDay, AppFormat.time)",
-        "BackupState.linked bool, pending bool, health BackupHealth{ok,offline,failed}",
-        "two buttons: backupNow «نسخ دلوقتي» (tonal/info), backupRestore «استرجاع نسخة» (ghost); each shows isLoading spinner during its phase; disabled when state.isBusy",
-        "BackupStatus enum {idle,checking,backingUp,autoBackingUp,listing,found,choosing,restoring,backedUp,restored,failed}"
-      ],
-      "states": [
-        "populated",
-        "linked",
-        "unlinked",
-        "loading",
-        "error"
-      ],
-      "notes": "Lives inside SettingsView.extraCards (router's settings branch), first extra card before export's. Reads the app-scoped BackupCubit (provided in OilApp). BlocListener shows success/error snackbars (backupDone, backupRestored, failure.localized) and drives the three sheets: 'backupNow' when unlinked with existing copies opens found-copies-sheet; 'استرجاع نسخة' opens backup-copies-sheet then restore-confirm-sheet. Loading states: _backUpRuns={checking,found,backingUp} spins the backup button, _restoreRuns={listing,choosing,restoring} spins the restore button. Buttons reflow Row->Column at narrow width (LayoutBuilder measuring widest word). RTL Arabic; no currency. Imports no other feature.",
-      "figma_captured": false
-    },
-    {
-      "id": "backup/backup-copies-sheet",
-      "name_ar": "اختار نسخة",
-      "name_en": "Choose a copy sheet",
-      "feature": "backup",
-      "kind": "sheet",
-      "route": "(sheet over /settings)",
-      "figma_frame": "—",
-      "files": [
-        "lib/features/backup/view/widgets/backup_copies_sheet.dart",
-        "lib/features/backup/view/widgets/backup_text.dart"
-      ],
-      "cubits": [
-        "BackupCubit"
-      ],
-      "models": [
-        "BackupCopy (model/backup_copy.dart)"
-      ],
-      "key_fields": [
-        "title backupChoose «اختار نسخة»",
-        "list row per copy: title = backupWhen(copy.createdAt) i.e. backupDayTime(relativeDay, AppFormat.time) e.g. «النهارده 3:40 م»",
-        "BackupCopy.createdAt DateTime (shown), id String + size int (held, not shown)",
-        "tapping a row pops that BackupCopy"
-      ],
-      "states": [
-        "populated"
-      ],
-      "notes": "showModalBottomSheet via showAppBottomSheet<BackupCopy>, restore icon. Opened from BackupCard restore button once BackupStatus.choosing is reached and copies are non-empty (empty copies shows backupNoCopies snackbar instead, no sheet). Returns the chosen copy which then opens restore-confirm-sheet; dismiss cancels restore. Lists at most keptCopies (3) copies newest-first. RTL Arabic; no currency.",
-      "figma_captured": false
-    },
-    {
-      "id": "backup/restore-confirm-sheet",
-      "name_ar": "ترجّع النسخة دي؟",
-      "name_en": "Confirm restore sheet",
-      "feature": "backup",
-      "kind": "sheet",
-      "route": "(sheet over /settings)",
-      "figma_frame": "—",
-      "files": [
-        "lib/features/backup/view/widgets/restore_confirm_sheet.dart",
-        "lib/features/backup/view/widgets/backup_text.dart"
-      ],
-      "cubits": [
-        "BackupCubit"
-      ],
-      "models": [
-        "BackupCopy (model/backup_copy.dart)"
-      ],
-      "key_fields": [
-        "title restoreConfirmTitle «ترجّع النسخة دي؟»",
-        "subtitle = backupWhen(copy.createdAt) (the copy's day + time)",
-        "body restoreConfirmBody «كل بيانات المحل اللي على الموبايل ده هتتمسح وتتبدّل ببيانات النسخة دي.»",
-        "conditional restorePendingWarning «في تغييرات على الموبايل ده لسه ما اتنسختش وهتضيع.» (danger color) shown only when pending==true",
-        "footer: primary backupRestore «استرجاع نسخة» -> pop(true), secondary cancel «إلغاء» -> pop(false)"
-      ],
-      "states": [
-        "populated"
-      ],
-      "notes": "showModalBottomSheet via showAppBottomSheet<bool>, warning icon + AppTone.warning. Destructive confirmation opened after a copy is chosen in backup-copies-sheet; takes copy + today + pending (BackupState.pending). pop(true) calls cubit.restore(copy); anything else cancels. RTL Arabic; no currency.",
-      "figma_captured": false
-    },
-    {
-      "id": "backup/found-copies-sheet",
-      "name_ar": "في نسخ على الحساب ده",
-      "name_en": "Existing copies found sheet",
-      "feature": "backup",
-      "kind": "sheet",
-      "route": "(sheet over /settings)",
-      "figma_frame": "—",
-      "files": [
-        "lib/features/backup/view/widgets/found_copies_sheet.dart",
-        "lib/features/backup/view/widgets/backup_text.dart"
-      ],
-      "cubits": [
-        "BackupCubit"
-      ],
-      "models": [
-        "BackupCopy (model/backup_copy.dart)"
-      ],
-      "key_fields": [
-        "title backupFoundTitle «في نسخ على الحساب ده»",
-        "body backupFoundBody(when) «آخر نسخة: {when}. لو نسخت الموبايل ده، نسخه هتاخد مكان القديمة.» where when = backupWhen(latest.createdAt)",
-        "latest BackupCopy.createdAt DateTime (shown in body)",
-        "footer: primary backupRestore «استرجاع نسخة» -> pop(true), secondary backupThisPhone «نسخ الموبايل ده» -> pop(false)"
-      ],
-      "states": [
-        "populated"
-      ],
-      "notes": "showModalBottomSheet via showAppBottomSheet<bool>, backup icon + AppTone.info. A new-install first-backup question: opened from BackupCard when an unlinked phone taps 'نسخ دلوقتي' and copies already exist on the Drive account (BackupStatus.found). pop(true)=restoreInstead (goes to choosing->copies sheet), pop(false)=backUpOver (upload, replacing), dismiss(null)=cancelRestore. Shows only the newest copy (state.copies.first). RTL Arabic; no currency.",
-      "figma_captured": false
-    },
-    {
-      "id": "export/export-card",
-      "name_ar": "تصدير Excel",
-      "name_en": "Excel export",
-      "feature": "export",
-      "kind": "card",
-      "route": "(card in /settings)",
-      "figma_frame": "—",
-      "files": [
-        "lib/features/export/view/widgets/export_card.dart",
-        "lib/features/export/view/widgets/export_text.dart"
-      ],
-      "cubits": [
-        "ExportCubit"
-      ],
-      "models": [
-        "ExportData (sealed: StockExport, ShortagesExport, CustomersExport, SalesExport, ProfitsExport) — model/export_data.dart",
-        "ExportSale — model/export_sale.dart",
-        "DayProfit — model/day_profit.dart",
-        "ExportKind — model/export_kind.dart"
-      ],
-      "key_fields": [
-        "SectionHeader title: exportTitle «تصدير Excel»",
-        "5 tonal success buttons (AppTone.success, ButtonVariant.tonal, ButtonSize.compact, AppIcons.spreadsheet), labels via ExportKind.label(): المخزون/النواقص/العملاء/المبيعات/الأرباح",
-        "active button shows isLoading spinner when state.kind==kind && isBusy",
-        "no data rendered on screen — the ExportData models (Product stock/shortages, Statement customers, ExportSale, DayProfit, Money piasters) only feed the generated .xlsx, never drawn in the card"
-      ],
-      "states": [
-        "populated",
-        "ready",
-        "disabled",
-        "loading",
-        "error"
-      ],
-      "notes": "Lives inside the Settings screen (/settings), injected by the router's settings branch after backup's card via SettingsView(extraCards:); export imports no other feature's views. Buttons are laid out by a Wrap that computes 1-3 columns from available width (TextPainter measures widest label). Tapping a button calls ExportCubit.export(kind): status idle(ready, buttons enabled) → inProgress(loading spinner, isBusy disables ALL buttons) → ready(still disabled while BlocListener builds the .xlsx via exportFile() always in Arabic — lookupAppLocalizations(Locale('ar')) — and shares it through SharePlus) → done()(back to idle). On failure → CustomSnackBar.showError with failure.localized(l10n) or genericError. ready keeps all five buttons disabled until the OS share sheet returns (cubit.done()). «المخزون/النواقص/العملاء» snapshot today; «المبيعات/الأرباح» cover the current calendar month only (no period picker). File building (xlsx_writer/export_sheets) is fixed code, always Arabic/RTL; the card chrome is the only UI in scope. Money is integer piasters.",
-      "figma_captured": false
-    }
-  ]
+ "rows": [
+  {
+   "id": "home/home",
+   "name_ar": "محل الجنزوري للزيوت",
+   "name_en": "Home",
+   "feature": "home",
+   "kind": "screen",
+   "route": "/home",
+   "figma_frame": "01",
+   "files": [
+    "lib/features/home/view/home_view.dart",
+    "lib/features/home/view/widgets/home_header.dart",
+    "lib/features/home/view/widgets/low_stock_card.dart",
+    "lib/features/home/view/widgets/backup_status_chip.dart"
+   ],
+   "cubits": [
+    "HomeCubit",
+    "SettingsCubit",
+    "BackupCubit"
+   ],
+   "models": [
+    "Product (lib/features/products/model/product.dart)",
+    "Statement (lib/features/debts/model/statement.dart)"
+   ],
+   "key_fields": [
+    "shopName String (SettingsCubit.state.settings.shopName, falls back to l10n.appTitle «محل الجنزوري للزيوت»)",
+    "today DateTime shown via AppFormat.date in header",
+    "lastBackupAt DateTime? -> BackupStatusChip: same-day shows AppFormat.time, else relativeDay, wrapped in l10n.backupPill «آخر نسخة {when}»; chip hidden when null",
+    "debt Money (piasters) via MetricTile money, total outstanding = sum of Statement.remaining — label «الديون المستحقة»",
+    "debtors int -> pluralized caption l10n.homeDebtors, AppTone.danger when >0 else null",
+    "customers int this month -> MetricTile value, label «العملاء» / caption «الشهر ده»",
+    "lowStock List<Product>: per row product.sizedTitle (brand+grade+size via l10n.productAutoName), product.stockLine (sealed/loose count), minSealed int -> badge «الحد {threshold}», isNegative -> solid danger badge «بالسالب»; card header badge = products.length, footer «النقص بالجراكن المقفولة · «بالسالب» = راجع العدّ»"
+   ],
+   "states": [
+    "loading",
+    "error",
+    "populated",
+    "empty",
+    "populated-scrolled"
+   ],
+   "notes": "First shell tab, no data/model/tables of its own: HomeCubit composes ProductsRepository.watchAll (runningLow() lists low products, negatives first), DebtsRepository.watchDebtors (debt total + debtors count), SalesRepository.watchMonthCustomers. Blue primary header (HomeHeader) is always visible above the body; body switches on HomeState (HomeLoading->spinner, HomeError->CustomErrorView with retry=cubit.watch, HomeLoaded->two MetricTiles + optional LowStockCard). 'empty' = no debts (debtors==0 caption «مفيش ديون», no danger tone), zero customers, and lowStock empty so the card is omitted; the two metric tiles always render. BackupStatusChip variant: present only when BackupCubit.lastBackupAt != null. «عرض الكل» button on the low-stock card navigates via context.go to products tab (AppRoutes.productsPath); no sheets opened from here. refreshDay() on app resume re-reads today and rolls the customers watch to a new month. Arabic RTL, EGP money through MoneyText/MetricTile. Imports sibling features products, debts, sales (and reads app-scoped settings + backup); nothing imports home.",
+   "figma_captured": true
+  },
+  {
+   "id": "products/products",
+   "name_ar": "المنتجات",
+   "name_en": "Products",
+   "feature": "products",
+   "kind": "screen",
+   "route": "/products",
+   "figma_frame": "04",
+   "files": [
+    "lib/features/products/view/products_view.dart",
+    "lib/features/products/view/widgets/product_tile.dart",
+    "lib/features/products/view/widgets/stopped_products_section.dart",
+    "lib/features/products/view/widgets/product_text.dart"
+   ],
+   "cubits": [
+    "ProductsCubit"
+   ],
+   "models": [
+    "Product (model/product.dart)"
+   ],
+   "key_fields": [
+    "Product.title (name ?? auto brand+grade+size litres)",
+    "saleModeBadge: SaleMode whole|liter|both → «جركن بس»/«لتر بس»/«جركن + لتر»",
+    "identity: brand · grade · litres (brand+grade via AppFormat.isolate for LTR)",
+    "stockLine: sealedQty int as bottles/jerrycans (by countsBottles, sizeMl≤1000) · looseMl as litres; negative → «سالب …» + «راجع العدّ»",
+    "priceLine: wholePrice Money piasters (per bottle/jerrycan) · literPrice Money piasters (per litre); shown as whole pounds",
+    "stopped rows: stoppedAt dayMonth «اتوقف {date}»"
+   ],
+   "states": [
+    "loading",
+    "error",
+    "empty",
+    "empty-no-results",
+    "populated",
+    "populated-scrolled",
+    "stopped-collapsed",
+    "stopped-expanded",
+    "negative-stock-row"
+   ],
+   "notes": "Tab 1 of the 5-tab shell. Opened as a shell branch; ProductsCubit started by router with ..watch(). App-bar «منتج جديد» action and the empty-state CTA both push /new-product (the only two entries to 05). Tiles have NO tap/edit action — long-press on an active row opens the stop sheet (stop-product-sheet). Stopped section is a collapsible; each stopped row has a direct «تفعيل» reactivate button (no confirmation). Stop/reactivate have NO in-progress UI (buildWhen ignores write) — only a success/error CustomSnackBar. Empty-no-results (query set, both lists empty) shows «مفيش نتايج»; first-run empty shows «لسه مفيش منتجات» + CTA. countsBottles (sizeMl≤1000) switches stock/price units bottle↔jerrycan. Latin grade like 5W-30 wrapped in AppFormat.isolate inside RTL. Known copy mismatch: list is unit-aware (bottle/jerrycan) but new-product form labels hardcode jerrycan wording. Imports no sibling feature.",
+   "figma_captured": true
+  },
+  {
+   "id": "products/new-product",
+   "name_ar": "منتج جديد",
+   "name_en": "New product",
+   "feature": "products",
+   "kind": "screen",
+   "route": "/new-product",
+   "figma_frame": "05",
+   "files": [
+    "lib/features/products/view/new_product_view.dart",
+    "lib/features/products/view/widgets/product_text.dart"
+   ],
+   "cubits": [
+    "NewProductCubit"
+   ],
+   "models": [
+    "ProductDraft (model/product_draft.dart)",
+    "Product (match, model/product.dart)",
+    "SaleMode (model/sale_mode.dart)"
+   ],
+   "key_fields": [
+    "name: optional String, autoName hint «تلقائي: …» from brand+grade+size",
+    "brand: required String, autocomplete over existing brands",
+    "grade: required String, forced TextDirection.ltr",
+    "size: required decimal litres → sizeMl int (×1000)",
+    "saleMode: SaleMode whole|liter|both segmented (default both) — decides visibility of wholePrice/literPrice/loose",
+    "cost: required whole pounds → Money.pounds (no piasters entry)",
+    "wholePrice/literPrice: whole pounds → Money (shown per saleMode)",
+    "sealed: required sealedQty int; loose: decimal litres → looseMl int",
+    "minSealed: int, seeded from SettingsRepository.defaultMinSealed",
+    "match: Product (stopped product with same brand|grade|sizeMl)"
+   ],
+   "states": [
+    "editing",
+    "validation",
+    "loading",
+    "error",
+    "saleMode-whole",
+    "saleMode-liter",
+    "saleMode-both",
+    "match-callout"
+   ],
+   "notes": "Root flow OVER the shell (no bottom nav); created by router with ..start(). Reached only from 04's app-bar action and empty-state CTA. start() has no loading state and silently swallows settings/getAll failures, so the form never errors on open. Validation = per-field errors map; «حفظ المنتج» footer shows a spinner in inProgress; failed save surfaces a CustomSnackBar and the form stays editable; saved/reactivated pop back to 04 with a snackbar. match-callout: a stopped product with identical brand/grade/size shows a warning CalloutPanel with «تفعيل المنتج» (reactivate instead of adding) and «لا، منتج جديد» (dismiss). Only products unit that imports a sibling: SettingsRepository. Copy mismatch: labels hardcode jerrycan wording — saleModeWhole «جركن بس», wholePrice «سعر الجركن», sealedQty «جراكن مقفولة» — while the list switches bottle/jerrycan by size.",
+   "figma_captured": true
+  },
+  {
+   "id": "products/stop-product-sheet",
+   "name_ar": "إيقاف المنتج؟",
+   "name_en": "Stop product confirmation",
+   "feature": "products",
+   "kind": "sheet",
+   "route": "(sheet over /products)",
+   "figma_frame": "—",
+   "files": [
+    "lib/features/products/view/widgets/stop_product_sheet.dart",
+    "lib/features/products/view/widgets/product_text.dart"
+   ],
+   "cubits": [
+    "ProductsCubit"
+   ],
+   "models": [
+    "Product (model/product.dart)"
+   ],
+   "key_fields": [
+    "title: «إيقاف المنتج؟» (stopProductTitle)",
+    "subtitle: product.title (name ?? auto brand+grade+size)",
+    "body: «هيتخفى من البيع والنقص، وتاريخه محفوظ.» (stopProductBody)",
+    "primary «إيقاف» (stopProduct) / secondary «إلغاء» (cancel), warning tone + warning icon"
+   ],
+   "states": [
+    "populated"
+   ],
+   "notes": "showModalBottomSheet via showAppBottomSheet, opened by long-press on an active product row on 04. Stateless — has no cubit of its own; returns bool?. On «إيقاف» (true) the caller (_ProductsList) calls ProductsCubit.stop(id); success/failure then shows as a snackbar on 04 after the sheet closes. Single confirmation state only.",
+   "figma_captured": false
+  },
+  {
+   "id": "sales/sales",
+   "name_ar": "المبيعات",
+   "name_en": "Sales (day view)",
+   "feature": "sales",
+   "kind": "screen",
+   "route": "/sales",
+   "figma_frame": "02",
+   "files": [
+    "lib/features/sales/view/sales_view.dart",
+    "lib/features/sales/view/widgets/sale_tile.dart",
+    "lib/features/sales/view/widgets/expense_tile.dart",
+    "lib/features/sales/view/widgets/day_navigator.dart",
+    "lib/features/sales/view/widgets/sale_text.dart"
+   ],
+   "cubits": [
+    "SalesCubit"
+   ],
+   "models": [
+    "SaleSummary (model/sale_summary.dart)",
+    "Expense (model/expense.dart)"
+   ],
+   "key_fields": [
+    "SaleSummary.customerName String",
+    "SaleSummary.total Money (piasters)",
+    "SaleSummary.isDebt bool; paid Money; remaining Money",
+    "SaleSummary.plate String?; lineCount int; createdAt DateTime",
+    "row badge: cash/debt/partial/paidOff (sale_text SaleBadge)",
+    "day metrics: dayTotal Money, expensesTotal Money, debtCount int (invoiceCount plural)",
+    "Expense.amount Money, title String?, spentAt DateTime"
+   ],
+   "states": [
+    "loading",
+    "populated",
+    "empty",
+    "error",
+    "populated-scrolled"
+   ],
+   "notes": "Shell tab (5-tab StatefulShellRoute). Top: AppSearchBar (name/invoice no./plate) + DayNavigator (prev/next day, next disabled when day==today), 3 MetricTiles. Lists invoices then expenses sections. «بيع جديد» action pushes /new-sale; «مصروف» action opens expense-sheet (02b). Tapping a sale row pushes /invoice with sale.id in extra; tapping an expense row re-opens expense-sheet to edit. refreshDay() on app resume. Two empties: noSalesOnDay (empty day) and noResults (search miss). Currency ج.م, Money in integer piasters, RTL Arabic.",
+   "name_ar_note": "",
+   "figma_captured": true
+  },
+  {
+   "id": "sales/new-sale",
+   "name_ar": "بيع جديد",
+   "name_en": "New Sale",
+   "feature": "sales",
+   "kind": "screen",
+   "route": "/new-sale",
+   "figma_frame": "03",
+   "files": [
+    "lib/features/sales/view/new_sale_view.dart",
+    "lib/features/sales/view/widgets/sale_line_card.dart",
+    "lib/features/sales/view/widgets/deferred_remainder_field.dart",
+    "lib/features/sales/view/widgets/struck_price.dart",
+    "lib/features/sales/view/widgets/sale_text.dart"
+   ],
+   "cubits": [
+    "NewSaleCubit"
+   ],
+   "models": [
+    "SaleLine (model/sale_line.dart)",
+    "Customer (model/customer.dart)",
+    "Shortage (model/stock.dart)",
+    "Product (products/model/product.dart)"
+   ],
+   "key_fields": [
+    "customer name autocomplete over Customer.name (SaleField.customerName, required)",
+    "lines: SaleLine.product.sizedTitle (brand+grade+size), quantityText, listPrice/unitPrice Money, discount Money, total Money; per-line Shortage note",
+    "payment mode SaleMode cash|deferred via segmented control (state.isDebt)",
+    "deferred block: paidNow Money (SaleField.paidNow), remaining Money (computed), plate String (required), phone String (optional, LTR ascii digits)",
+    "footer: total Money, listTotal Money, saving Money"
+   ],
+   "states": [
+    "loading",
+    "error",
+    "editing",
+    "validation",
+    "inProgress",
+    "saved",
+    "confirmShortage"
+   ],
+   "notes": "Three SectionCards (customer / lines / payment). Pushed from Sales «بيع جديد». AppScaffold Cancel action pops. On save: pushReplacement to /invoice with savedId in extra. «إضافة صنف» opens sale-line-sheet (03b); a stock shortage opens stock-shortage-sheet (03c) then confirmShortage/cancelShortage. Field errors (customerName, plate, paidNow, lines) are validation. NewSaleStatus.loadFailed is the error screen, loading is spinner. Imports Products (Product, ProductsRepository, ProductText). Money piasters, phone forced LTR.",
+   "name_ar_note": "",
+   "figma_captured": true
+  },
+  {
+   "id": "sales/sale-line-sheet",
+   "name_ar": "إضافة صنف",
+   "name_en": "Add / Edit Sale Line",
+   "feature": "sales",
+   "kind": "sheet",
+   "route": "(sheet over /new-sale)",
+   "figma_frame": "—",
+   "files": [
+    "lib/features/sales/view/widgets/sale_line_sheet.dart",
+    "lib/features/sales/view/widgets/struck_price.dart"
+   ],
+   "cubits": [
+    "SaleLineCubit"
+   ],
+   "models": [
+    "SaleLine (model/sale_line.dart)",
+    "Product (products/model/product.dart)",
+    "LineUnit (model/line_unit.dart)"
+   ],
+   "key_fields": [
+    "product picker autocomplete: Product.sizedTitle (brand+grade+size)",
+    "availability helper: StockLevel (sealedQty int, looseMl int) via product.stockLine",
+    "unit LineUnit whole|liter (segmented; whole label = bottle/jerrycan from product.countsBottles) — shown only when saleMode==both",
+    "quantity: QuantityStepper count int (min 1)",
+    "price Money (bottle/whole price or liter price per unit, required)",
+    "listPrice Money (struck) + discount Money badge; line total Money; saving Money"
+   ],
+   "states": [
+    "editing",
+    "populated",
+    "validation"
+   ],
+   "notes": "showModalBottomSheet (showAppBottomSheet) opened from new-sale add/edit line. Title إضافة صنف (add) vs تعديل الصنف (edit). Returns SaleLineResult: LineSaved(line) or LineRemoved (delete only in edit mode). Validation on SaleLineField.product and .price. Imports Products (Product, ProductText). Money piasters, currency ج.م.",
+   "name_ar_note": "تعديل الصنف when editing",
+   "figma_captured": false
+  },
+  {
+   "id": "sales/stock-shortage-sheet",
+   "name_ar": "المخزون مش كفاية",
+   "name_en": "Stock Shortage confirm",
+   "feature": "sales",
+   "kind": "sheet",
+   "route": "(sheet over /new-sale)",
+   "figma_frame": "03c",
+   "files": [
+    "lib/features/sales/view/widgets/stock_shortage_sheet.dart",
+    "lib/features/sales/view/widgets/sale_text.dart"
+   ],
+   "cubits": [],
+   "models": [
+    "Shortage (model/stock.dart)",
+    "SaleLine (model/sale_line.dart)"
+   ],
+   "key_fields": [
+    "subtitle: Shortage.line.product.sizedTitle",
+    "Shortage.requested int (shortageAmount formatted)",
+    "Shortage.available int",
+    "Shortage.after int (negative, danger tone)"
+   ],
+   "states": [
+    "populated"
+   ],
+   "notes": "Stateless confirmation showModalBottomSheet (no cubit), danger tone + warning icon. Three filled/tinted MetricTiles (requested/available/after) + body copy. Returns bool?: true = «أضِف برضه» (add anyway), false = «عدّل الكمية» (edit quantity). Opened by NewSaleView when NewSaleStatus.confirmShortage; on false it re-opens sale-line-sheet. Imports Products (ProductText).",
+   "name_ar_note": "",
+   "figma_captured": true
+  },
+  {
+   "id": "sales/expense-sheet",
+   "name_ar": "مصروف جديد",
+   "name_en": "New / Edit Expense",
+   "feature": "sales",
+   "kind": "sheet",
+   "route": "(sheet over /sales)",
+   "figma_frame": "—",
+   "files": [
+    "lib/features/sales/view/widgets/expense_sheet.dart"
+   ],
+   "cubits": [
+    "ExpenseCubit"
+   ],
+   "models": [
+    "Expense (model/expense.dart)"
+   ],
+   "key_fields": [
+    "amount Money (ExpenseField.amount, required, emphasized, ج.م suffix)",
+    "title String? (optional, 'مصروف' when blank)",
+    "titles List<String> suggestions (ChoiceChips, used-before)",
+    "day DateTime (subtitle: records onto displayed day)"
+   ],
+   "states": [
+    "editing",
+    "populated",
+    "validation",
+    "inProgress",
+    "saved",
+    "deleted",
+    "error"
+   ],
+   "notes": "showModalBottomSheet (showAppBottomSheet) opened from Sales «مصروف» action (new) and by tapping an expense row (edit). Title مصروف جديد vs تعديل المصروف. Returns ExpenseOutcome saved/deleted; parent shows success snackbar. Delete button only in edit mode. Validation on amount. Money piasters.",
+   "name_ar_note": "تعديل المصروف when editing",
+   "figma_captured": false
+  },
+  {
+   "id": "sales/invoice",
+   "name_ar": "فاتورة {number}",
+   "name_en": "Invoice preview",
+   "feature": "sales",
+   "kind": "screen",
+   "route": "/invoice",
+   "figma_frame": "08",
+   "files": [
+    "lib/features/sales/view/invoice_view.dart",
+    "lib/features/sales/view/invoice/invoice_pdf.dart",
+    "lib/features/sales/view/invoice/invoice_text.dart",
+    "lib/features/sales/view/invoice/pdf_text.dart"
+   ],
+   "cubits": [
+    "InvoiceCubit"
+   ],
+   "models": [
+    "Invoice + InvoiceLine (model/invoice.dart)"
+   ],
+   "key_fields": [
+    "Invoice.id int (title فاتورة {id}); createdAt DateTime",
+    "customerName String; plate String?; isDebt bool",
+    "total Money, paid Money, remaining Money (piasters)",
+    "InvoiceLine: brand/grade String, sizeMl int, unit LineUnit, qty int, unitPrice Money, total Money",
+    "PDF header: shop name/phone/address from SettingsCubit"
+   ],
+   "states": [
+    "loading",
+    "error",
+    "populated"
+   ],
+   "notes": "Route /invoice with sale id in `extra`. Opened from Sales rows and via pushReplacement after save on 03. PDF layout (buildInvoicePdf, A5, always Arabic, shop header, Inseparable rows, multi-page overflow) is FIXED CODE — only the screen chrome is in design scope: AppScaffold title/subtitle (معاينة PDF · A5), PdfPreview body, and FormFooter print/share buttons (printing package). Reads app-scoped SettingsCubit for shop details.",
+   "name_ar_note": "",
+   "figma_captured": true
+  },
+  {
+   "id": "debts/debts",
+   "name_ar": "المديونيات",
+   "name_en": "Debts",
+   "feature": "debts",
+   "kind": "screen",
+   "route": "/debts",
+   "figma_frame": "06",
+   "files": [
+    "lib/features/debts/view/debts_view.dart",
+    "lib/features/debts/view/widgets/debtor_tile.dart",
+    "lib/features/debts/view/widgets/debt_text.dart"
+   ],
+   "cubits": [
+    "DebtsCubit"
+   ],
+   "models": [
+    "Statement (model/statement.dart)",
+    "DebtInvoice (model/debt_invoice.dart)",
+    "Customer (sales/model/customer.dart, imported)"
+   ],
+   "key_fields": [
+    "DebtsLoaded.total: Money piasters (grand total owed, AppTone.danger, MoneySize.xl)",
+    "DebtsLoaded.count: int (customer count, bold28)",
+    "per debtor DebtorTile.title = Statement.customer.name (String)",
+    "customer.phone: String? -> 'بدون تليفون' neutral badge when null",
+    "Statement.remaining: Money piasters (sum of open.remaining, danger, MoneySize.sm)",
+    "debtorSubtitle: phone (AppFormat.isolate) + invoiceCount(open.length)"
+   ],
+   "states": [
+    "loading",
+    "error",
+    "empty",
+    "populated",
+    "empty"
+   ],
+   "notes": "Debts tab inside the 5-tab StatefulShellRoute. Header SectionCard shows total + customer count. AppSearchBar filters by name/phone/plate via DebtsCubit.search -> 'matches'; when matches empty but debtors exist it shows a 'مفيش نتايج' no-results CustomEmptyView (distinct from the whole-feature 'مفيش ديون' empty). Tapping a DebtorTile does context.push(/customer-statement, extra: customer.id). Imports Sales' Customer; Sales never imports Debts. RTL; phone isolated via AppFormat.isolate; Money rendered danger-toned.",
+   "figma_captured": true
+  },
+  {
+   "id": "debts/statement",
+   "name_ar": "كشف حساب",
+   "name_en": "Customer statement",
+   "feature": "debts",
+   "kind": "screen",
+   "route": "/customer-statement",
+   "figma_frame": "07",
+   "files": [
+    "lib/features/debts/view/statement_view.dart",
+    "lib/features/debts/view/widgets/deferred_invoice_card.dart",
+    "lib/features/debts/view/widgets/debt_text.dart"
+   ],
+   "cubits": [
+    "StatementCubit"
+   ],
+   "models": [
+    "Statement (model/statement.dart)",
+    "DebtInvoice (model/debt_invoice.dart)",
+    "Payment (model/payment.dart)",
+    "Allocation (model/allocation.dart)",
+    "Customer (sales/model/customer.dart)"
+   ],
+   "key_fields": [
+    "AppBar title = customer.name (fallback 'كشف حساب'), subtitle = customer.phone (AppFormat.isolate)",
+    "Statement.remaining: Money piasters (المتبقي عليه, danger, MoneySize.xxl)",
+    "openInvoiceCount(statement.open.length): int plural",
+    "lastPaymentText: relativeDay of statement.lastPaymentAt (نهارده/امبارح/date)",
+    "open -> DeferredInvoiceCard: invoiceTitle(id int), createdAt (dayMonthYear), plate (String badge), total/paid/remaining (Money, success/danger MetricTiles), progress = paid.piasters/total.piasters (double), footer = latest LatestAllocation (amount Money + relativeDay)",
+    "paidOff -> AppListTile: invoiceTitle, paidOffSubtitle (date+plate), 'خالصة' success badge",
+    "payments -> AppListTile: payment.title (amount Money + relativeDay), allocationsLine (per-sale split)"
+   ],
+   "states": [
+    "loading",
+    "error",
+    "populated"
+   ],
+   "notes": "Pushed from /debts (06) with customer id in extra; StatementCubit watches the id via one join. No empty/validation state class; open/paidOff/payments sections render only when non-empty. 'اتصال' action dials tel: via launchExternalUri (url_launcher). 'تسجيل دفعة' button shows only when remaining.piasters>0 and opens the collection sheet (07b); on return shows a success snackbar. Allocation-rule hint shows when open.length>1. Tapping any invoice does context.push(/invoice, extra: id) into Sales' invoice. Imports Sales' Customer. RTL; phone/plate isolated; Money in piasters.",
+   "figma_captured": true
+  },
+  {
+   "id": "debts/collection-sheet",
+   "name_ar": "تسجيل دفعة",
+   "name_en": "Record payment",
+   "feature": "debts",
+   "kind": "sheet",
+   "route": "(sheet over /customer-statement)",
+   "figma_frame": "—",
+   "files": [
+    "lib/features/debts/view/widgets/collection_sheet.dart",
+    "lib/features/debts/view/widgets/payment_allocation_preview.dart",
+    "lib/features/debts/view/widgets/debt_text.dart"
+   ],
+   "cubits": [
+    "CollectionCubit"
+   ],
+   "models": [
+    "CollectionState (view_model/collection_state.dart)",
+    "Statement (model/statement.dart)",
+    "DebtInvoice (model/debt_invoice.dart)",
+    "Allocation (model/allocation.dart)"
+   ],
+   "key_fields": [
+    "amount: String typed (whole pounds, no decimal) -> Money.pounds via DigitsInputFormatter; suffix 'ج.م'",
+    "subtitle recordSubtitle: customer.name + remaining (Money)",
+    "preset ChoiceChips: payAll(remaining) + Money.pounds(500)/1000 when < remaining",
+    "PaymentAllocationPreview per open invoice: allocate() amount (Money, success) + either 'هتتقفل' closes badge or allocationLeft remaining (Money)",
+    "after: Money piasters = remaining - value (owesAfterPayment, danger SummaryRow)",
+    "returns CollectionOutcome = (Money amount, List<int> closed)"
+   ],
+   "states": [
+    "populated",
+    "validation",
+    "loading",
+    "error"
+   ],
+   "notes": "showModalBottomSheet via showAppBottomSheet<CollectionOutcome>; opened by the 'تسجيل دفعة' button on the statement (07). CollectionCubit.start(statement) seeds it; auto-allocates oldest-first (allocate() in model/allocation.dart). Validation (FieldError.required / invalidNumber / aboveRemaining) shows as the input errorText, not a snackbar; inProgress disables inputs (isBusy); on saved it pops the outcome (statement shows success snackbar); on failed it shows an error snackbar. Allocation preview + after-balance appear only once a valid value is typed. RTL; Money in piasters; amounts via AppFormat.money.",
+   "figma_captured": false
+  },
+  {
+   "id": "settings/settings",
+   "name_ar": "الإعدادات",
+   "name_en": "Settings",
+   "feature": "settings",
+   "kind": "screen",
+   "route": "/settings",
+   "figma_frame": "09",
+   "files": [
+    "lib/features/settings/view/settings_view.dart"
+   ],
+   "cubits": [
+    "SettingsCubit",
+    "LocaleCubit",
+    "ShopCubit"
+   ],
+   "models": [
+    "ShopSettings (lib/features/settings/model/shop_settings.dart)"
+   ],
+   "key_fields": [
+    "ShopSettings.shopName String — shop card title/subtitle",
+    "ShopSettings.shopPhone String? — shown with name in subtitle «{name} · {phone}» via settingsShopSubtitle, AppFormat.isolate() bidi-wrapped",
+    "ShopSettings.shopAddress String? — not shown on screen, only edited in sheet",
+    "ShopSettings.defaultMinSealed int — QuantityStepper, max 99 (SettingsCubit.maxDefaultMinSealed), every step saves",
+    "language Locale ar|en — CustomSegmentedControl on LocaleCubit",
+    "currency read-only — settingsCurrencyValue «جنيه مصري · ج.م»"
+   ],
+   "states": [
+    "loading (SettingsLoading)",
+    "populated (SettingsLoaded)",
+    "error (SettingsError, with retry→cubit.watch)",
+    "populated-scrolled (ListView)"
+   ],
+   "notes": "Settings tab, 5th branch of the StatefulShellRoute. AppScaffold titled «الإعدادات» (navSettings). Shop card carries a «على الفاتورة» info badge and taps to open the shop sheet (showShopSheet); on save shows success snackbar «اتحفظت بيانات المحل». A failed threshold write surfaces via BlocListener as an error snackbar (write transitions), not a visible error state. SettingsView(extraCards:) renders cards after the preferences card — the router fills these with backup's then export's card (not in this feature). Debug-only gallery row appears under kDebugMode → pushes /gallery. SettingsCubit, LocaleCubit and SettingsCubit are app-scoped lazy singletons provided in OilApp; this feature imports no other feature (backup/export cards injected by router).",
+   "figma_captured": true
+  },
+  {
+   "id": "settings/shop-sheet",
+   "name_ar": "بيانات المحل",
+   "name_en": "Shop details",
+   "feature": "settings",
+   "kind": "sheet",
+   "route": "(sheet over /settings)",
+   "figma_frame": "—",
+   "files": [
+    "lib/features/settings/view/widgets/shop_sheet.dart"
+   ],
+   "cubits": [
+    "ShopCubit"
+   ],
+   "models": [
+    "ShopSettings (lib/features/settings/model/shop_settings.dart)"
+   ],
+   "key_fields": [
+    "name String required — CustomTextInput «اسم المحل», FieldError.required on empty",
+    "phone String? optional — CustomTextInput «التليفون», TextDirection.ltr, DigitsInputFormatter.asciiDigits, phone keyboard",
+    "address String? optional — CustomTextInput «العنوان»"
+   ],
+   "states": [
+    "populated (editing, seeded from current ShopSettings)",
+    "validation (name required → FieldError on the name field)",
+    "loading (inProgress / isBusy disables footer)",
+    "saved (pops true → success snackbar on parent)",
+    "error (failed → error snackbar)"
+   ],
+   "notes": "showModalBottomSheet via showAppBottomSheet, opened from the shop card on /settings. AppBottomSheet titled «بيانات المحل» (settingsShop) with FormFooter primary «حفظ». ShopCubit.submit() trims name/phone/address and saves cleared phone/address as null. Phone field is forced LTR with ASCII digits. On ShopStatus.saved it Navigator.pop(true); parent shows «اتحفظت بيانات المحل». ShopCubit is a registerFactory, created fresh per sheet and seeded via ..start(settings).",
+   "figma_captured": false
+  },
+  {
+   "id": "backup/backup-card",
+   "name_ar": "النسخ الاحتياطي · Google Drive",
+   "name_en": "Backup card (Google Drive)",
+   "feature": "backup",
+   "kind": "card",
+   "route": "(card in /settings)",
+   "figma_frame": "—",
+   "files": [
+    "lib/features/backup/view/widgets/backup_card.dart",
+    "lib/features/backup/view/widgets/backup_text.dart"
+   ],
+   "cubits": [
+    "BackupCubit"
+   ],
+   "models": [
+    "BackupState (view_model/backup_state.dart)",
+    "BackupCopy (model/backup_copy.dart)"
+   ],
+   "key_fields": [
+    "title backupTitle «النسخ الاحتياطي · Google Drive»",
+    "note backupNote «بيحتفظ بآخر 3 نسخ · بيكمل لوحده أول ما النت يرجع»",
+    "status line: backupLast(when)/backupNever/backupRunning/backupRestoring/backupWaiting/backupFailedLine with tone color (success/warning/danger/onSurfaceVariant)",
+    "line derived from BackupState.lastBackupAt (DateTime?) via backupWhen = backupDayTime(relativeDay, AppFormat.time)",
+    "BackupState.linked bool, pending bool, health BackupHealth{ok,offline,failed}",
+    "two buttons: backupNow «نسخ دلوقتي» (tonal/info), backupRestore «استرجاع نسخة» (ghost); each shows isLoading spinner during its phase; disabled when state.isBusy",
+    "BackupStatus enum {idle,checking,backingUp,autoBackingUp,listing,found,choosing,restoring,backedUp,restored,failed}"
+   ],
+   "states": [
+    "populated",
+    "linked",
+    "unlinked",
+    "loading",
+    "error"
+   ],
+   "notes": "Lives inside SettingsView.extraCards (router's settings branch), first extra card before export's. Reads the app-scoped BackupCubit (provided in OilApp). BlocListener shows success/error snackbars (backupDone, backupRestored, failure.localized) and drives the three sheets: 'backupNow' when unlinked with existing copies opens found-copies-sheet; 'استرجاع نسخة' opens backup-copies-sheet then restore-confirm-sheet. Loading states: _backUpRuns={checking,found,backingUp} spins the backup button, _restoreRuns={listing,choosing,restoring} spins the restore button. Buttons reflow Row->Column at narrow width (LayoutBuilder measuring widest word). RTL Arabic; no currency. Imports no other feature.",
+   "figma_captured": false
+  },
+  {
+   "id": "backup/backup-copies-sheet",
+   "name_ar": "اختار نسخة",
+   "name_en": "Choose a copy sheet",
+   "feature": "backup",
+   "kind": "sheet",
+   "route": "(sheet over /settings)",
+   "figma_frame": "—",
+   "files": [
+    "lib/features/backup/view/widgets/backup_copies_sheet.dart",
+    "lib/features/backup/view/widgets/backup_text.dart"
+   ],
+   "cubits": [
+    "BackupCubit"
+   ],
+   "models": [
+    "BackupCopy (model/backup_copy.dart)"
+   ],
+   "key_fields": [
+    "title backupChoose «اختار نسخة»",
+    "list row per copy: title = backupWhen(copy.createdAt) i.e. backupDayTime(relativeDay, AppFormat.time) e.g. «النهارده 3:40 م»",
+    "BackupCopy.createdAt DateTime (shown), id String + size int (held, not shown)",
+    "tapping a row pops that BackupCopy"
+   ],
+   "states": [
+    "populated"
+   ],
+   "notes": "showModalBottomSheet via showAppBottomSheet<BackupCopy>, restore icon. Opened from BackupCard restore button once BackupStatus.choosing is reached and copies are non-empty (empty copies shows backupNoCopies snackbar instead, no sheet). Returns the chosen copy which then opens restore-confirm-sheet; dismiss cancels restore. Lists at most keptCopies (3) copies newest-first. RTL Arabic; no currency.",
+   "figma_captured": false
+  },
+  {
+   "id": "backup/restore-confirm-sheet",
+   "name_ar": "ترجّع النسخة دي؟",
+   "name_en": "Confirm restore sheet",
+   "feature": "backup",
+   "kind": "sheet",
+   "route": "(sheet over /settings)",
+   "figma_frame": "—",
+   "files": [
+    "lib/features/backup/view/widgets/restore_confirm_sheet.dart",
+    "lib/features/backup/view/widgets/backup_text.dart"
+   ],
+   "cubits": [
+    "BackupCubit"
+   ],
+   "models": [
+    "BackupCopy (model/backup_copy.dart)"
+   ],
+   "key_fields": [
+    "title restoreConfirmTitle «ترجّع النسخة دي؟»",
+    "subtitle = backupWhen(copy.createdAt) (the copy's day + time)",
+    "body restoreConfirmBody «كل بيانات المحل اللي على الموبايل ده هتتمسح وتتبدّل ببيانات النسخة دي.»",
+    "conditional restorePendingWarning «في تغييرات على الموبايل ده لسه ما اتنسختش وهتضيع.» (danger color) shown only when pending==true",
+    "footer: primary backupRestore «استرجاع نسخة» -> pop(true), secondary cancel «إلغاء» -> pop(false)"
+   ],
+   "states": [
+    "populated"
+   ],
+   "notes": "showModalBottomSheet via showAppBottomSheet<bool>, warning icon + AppTone.warning. Destructive confirmation opened after a copy is chosen in backup-copies-sheet; takes copy + today + pending (BackupState.pending). pop(true) calls cubit.restore(copy); anything else cancels. RTL Arabic; no currency.",
+   "figma_captured": false
+  },
+  {
+   "id": "backup/found-copies-sheet",
+   "name_ar": "في نسخ على الحساب ده",
+   "name_en": "Existing copies found sheet",
+   "feature": "backup",
+   "kind": "sheet",
+   "route": "(sheet over /settings)",
+   "figma_frame": "—",
+   "files": [
+    "lib/features/backup/view/widgets/found_copies_sheet.dart",
+    "lib/features/backup/view/widgets/backup_text.dart"
+   ],
+   "cubits": [
+    "BackupCubit"
+   ],
+   "models": [
+    "BackupCopy (model/backup_copy.dart)"
+   ],
+   "key_fields": [
+    "title backupFoundTitle «في نسخ على الحساب ده»",
+    "body backupFoundBody(when) «آخر نسخة: {when}. لو نسخت الموبايل ده، نسخه هتاخد مكان القديمة.» where when = backupWhen(latest.createdAt)",
+    "latest BackupCopy.createdAt DateTime (shown in body)",
+    "footer: primary backupRestore «استرجاع نسخة» -> pop(true), secondary backupThisPhone «نسخ الموبايل ده» -> pop(false)"
+   ],
+   "states": [
+    "populated"
+   ],
+   "notes": "showModalBottomSheet via showAppBottomSheet<bool>, backup icon + AppTone.info. A new-install first-backup question: opened from BackupCard when an unlinked phone taps 'نسخ دلوقتي' and copies already exist on the Drive account (BackupStatus.found). pop(true)=restoreInstead (goes to choosing->copies sheet), pop(false)=backUpOver (upload, replacing), dismiss(null)=cancelRestore. Shows only the newest copy (state.copies.first). RTL Arabic; no currency.",
+   "figma_captured": false
+  },
+  {
+   "id": "export/export-card",
+   "name_ar": "تصدير Excel",
+   "name_en": "Excel export",
+   "feature": "export",
+   "kind": "card",
+   "route": "(card in /settings)",
+   "figma_frame": "—",
+   "files": [
+    "lib/features/export/view/widgets/export_card.dart",
+    "lib/features/export/view/widgets/export_text.dart"
+   ],
+   "cubits": [
+    "ExportCubit"
+   ],
+   "models": [
+    "ExportData (sealed: StockExport, ShortagesExport, CustomersExport, SalesExport, ProfitsExport) — model/export_data.dart",
+    "ExportSale — model/export_sale.dart",
+    "DayProfit — model/day_profit.dart",
+    "ExportKind — model/export_kind.dart"
+   ],
+   "key_fields": [
+    "SectionHeader title: exportTitle «تصدير Excel»",
+    "5 tonal success buttons (AppTone.success, ButtonVariant.tonal, ButtonSize.compact, AppIcons.spreadsheet), labels via ExportKind.label(): المخزون/النواقص/العملاء/المبيعات/الأرباح",
+    "active button shows isLoading spinner when state.kind==kind && isBusy",
+    "no data rendered on screen — the ExportData models (Product stock/shortages, Statement customers, ExportSale, DayProfit, Money piasters) only feed the generated .xlsx, never drawn in the card"
+   ],
+   "states": [
+    "populated",
+    "ready",
+    "disabled",
+    "loading",
+    "error"
+   ],
+   "notes": "Lives inside the Settings screen (/settings), injected by the router's settings branch after backup's card via SettingsView(extraCards:); export imports no other feature's views. Buttons are laid out by a Wrap that computes 1-3 columns from available width (TextPainter measures widest label). Tapping a button calls ExportCubit.export(kind): status idle(ready, buttons enabled) → inProgress(loading spinner, isBusy disables ALL buttons) → ready(still disabled while BlocListener builds the .xlsx via exportFile() always in Arabic — lookupAppLocalizations(Locale('ar')) — and shares it through SharePlus) → done()(back to idle). On failure → CustomSnackBar.showError with failure.localized(l10n) or genericError. ready keeps all five buttons disabled until the OS share sheet returns (cubit.done()). «المخزون/النواقص/العملاء» snapshot today; «المبيعات/الأرباح» cover the current calendar month only (no period picker). File building (xlsx_writer/export_sheets) is fixed code, always Arabic/RTL; the card chrome is the only UI in scope. Money is integer piasters.",
+   "figma_captured": false
+  },
+  {
+   "id": "products/product-actions-sheet",
+   "name_ar": "إجراءات المنتج",
+   "name_en": "Product actions sheet",
+   "feature": "products",
+   "kind": "sheet",
+   "route": "(sheet over /products)",
+   "figma_frame": "—",
+   "new_surface": true,
+   "scope": "current main (post #26-#29)",
+   "files": [
+    "NEW: lib/features/products/view/widgets/product_actions_sheet.dart",
+    "/Users/sameh/Documents/flutter_projects/oil/lib/features/products/view/widgets/product_tile.dart",
+    "/Users/sameh/Documents/flutter_projects/oil/lib/features/products/view/widgets/product_text.dart"
+   ],
+   "cubits": [
+    "ProductsCubit (host)"
+   ],
+   "models": [
+    "Product (/Users/sameh/Documents/flutter_projects/oil/lib/features/products/model/product.dart)"
+   ],
+   "key_fields": [
+    "header: product.title (bidi-isolated) + current StockPill (sealedQty/looseMl) + price frame",
+    "actions: تعديل (edit) · توريد (restock) · جرد (recount) · إيقاف (stop)",
+    "used oil (usedOil==true): only تعديل · إيقاف — no stock actions",
+    "opened from the products-A row ⋮ (supersedes today's direct stop); resolves open-Q #7"
+   ],
+   "states": [
+    "populated",
+    "used-oil",
+    "negative"
+   ],
+   "notes": "New surface. The products-A ⋮ opens this instead of going straight to the stop sheet; row-tap behaviour unchanged. Shortcuts into the flows: a negative StockPill «سالب … · راجع العدّ» taps to جرد; Home «قرب يخلص» taps to توريد. Compose stop-sheet-B AppBottomSheet; each action a ≥48dp row (icon + label); إيقاف warning-toned.",
+   "figma_captured": false
+  },
+  {
+   "id": "products/restock",
+   "name_ar": "توريد",
+   "name_en": "Restock",
+   "feature": "products",
+   "kind": "screen-or-sheet (variant axis)",
+   "route": "/restock (product id in extra) — tentative",
+   "figma_frame": "—",
+   "new_surface": true,
+   "scope": "current main (post #26-#29)",
+   "files": [
+    "NEW: lib/features/products/view/restock_view.dart (or a sheet)",
+    "NEW: lib/features/products/view_model/restock_cubit.dart",
+    "/Users/sameh/Documents/flutter_projects/oil/lib/features/products/view/widgets/product_text.dart"
+   ],
+   "cubits": [
+    "NEW RestockCubit"
+   ],
+   "models": [
+    "Product (/Users/sameh/Documents/flutter_projects/oil/lib/features/products/model/product.dart)",
+    "ProductDraft (/Users/sameh/Documents/flutter_projects/oil/lib/features/products/model/product_draft.dart)"
+   ],
+   "key_fields": [
+    "current stock shown: sealedQty (عبوات/جراكن by countsBottles) + looseMl litres",
+    "input: الكمية المضافة — sealed qty to add (+ optional loose litres)",
+    "input: سعر التوريد / التكلفة — new cost, whole pounds → REPLACES Product.cost (latest price, LOCKED)",
+    "optional: update wholePrice/literPrice (market moved) — variant axis",
+    "shows بعد التوريد: after-stock preview",
+    "used oil excluded (no stock)"
+   ],
+   "states": [
+    "editing",
+    "validation",
+    "inProgress",
+    "saved",
+    "error"
+   ],
+   "notes": "New flow. Cost entered becomes Product.cost (آخر سعر). NO history/supplier/last-restock UI. Reached from product-actions-sheet (توريد) and Home «قرب يخلص». Sheet vs full screen is a genuine variant choice. Compose new-product-B form kit (SectionCard/CustomNumericInput/FormFooter).",
+   "figma_captured": false
+  },
+  {
+   "id": "products/edit-product",
+   "name_ar": "تعديل المنتج",
+   "name_en": "Edit product",
+   "feature": "products",
+   "kind": "screen",
+   "route": "/edit-product (product id in extra) — tentative",
+   "figma_frame": "—",
+   "new_surface": true,
+   "scope": "current main (post #26-#29)",
+   "files": [
+    "NEW: lib/features/products/view/edit_product_view.dart (mirrors new_product_view.dart)",
+    "NEW: lib/features/products/view_model/edit_product_cubit.dart",
+    "/Users/sameh/Documents/flutter_projects/oil/lib/features/products/view/new_product_view.dart",
+    "/Users/sameh/Documents/flutter_projects/oil/lib/features/products/view/widgets/product_text.dart"
+   ],
+   "cubits": [
+    "NEW EditProductCubit (mirror NewProductCubit)"
+   ],
+   "models": [
+    "Product (/Users/sameh/Documents/flutter_projects/oil/lib/features/products/model/product.dart)",
+    "ProductDraft (/Users/sameh/Documents/flutter_projects/oil/lib/features/products/model/product_draft.dart)",
+    "SaleMode (/Users/sameh/Documents/flutter_projects/oil/lib/features/products/model/sale_mode.dart)"
+   ],
+   "key_fields": [
+    "seeded from Product: name, brand, grade",
+    "sizeMl + saleMode: LOCKED (read-only) or change-with-warning — owner Q + variant axis",
+    "wholePrice/literPrice (whole pounds), minSealed (threshold «حد النقص»)",
+    "barcode: editable, ASCII digits LTR, unique → FieldError.barcodeTaken, blank → null",
+    "reactivate a stopped product (stoppedAt != null)",
+    "used-oil variant: name + container (sizeMl) + سعر الجركن only — no barcode/cost/stock",
+    "stock counts NOT edited here (that is توريد / جرد)"
+   ],
+   "states": [
+    "editing",
+    "validation",
+    "inProgress",
+    "saved",
+    "error",
+    "barcode-taken",
+    "used-oil",
+    "reactivate"
+   ],
+   "notes": "New flow, mirrors new-product-B seeded. Edits identity/prices/threshold/barcode, and reactivates a stopped product; never edits stock counts. sizeMl/saleMode locked-or-warn. Compose new-product-B exactly (two SectionCards + in-card SectionHeaders + FormFooter, back on the right in RTL).",
+   "figma_captured": false
+  },
+  {
+   "id": "products/recount",
+   "name_ar": "جرد المخزون",
+   "name_en": "Recount stock",
+   "feature": "products",
+   "kind": "sheet-or-screen (variant axis)",
+   "route": "(sheet over /products) or /recount — tentative",
+   "figma_frame": "—",
+   "new_surface": true,
+   "scope": "current main (post #26-#29)",
+   "files": [
+    "NEW: lib/features/products/view/widgets/recount_sheet.dart (or a screen)",
+    "NEW: lib/features/products/view_model/recount_cubit.dart",
+    "/Users/sameh/Documents/flutter_projects/oil/lib/features/products/view/widgets/product_text.dart"
+   ],
+   "cubits": [
+    "NEW RecountCubit"
+   ],
+   "models": [
+    "Product (/Users/sameh/Documents/flutter_projects/oil/lib/features/products/model/product.dart)"
+   ],
+   "key_fields": [
+    "current stock: sealedQty (عبوات/جراكن) + looseMl litres",
+    "input: العدد الفعلي — counted sealedQty (+ loose litres)",
+    "shows الفرق: delta +/- vs current (can be negative → fixes a negative row)",
+    "does NOT touch cost or price",
+    "used oil excluded (no stock)"
+   ],
+   "states": [
+    "editing",
+    "validation",
+    "confirm",
+    "saved",
+    "error"
+   ],
+   "notes": "New flow. Sets stock to the counted value (corrects drift, incl. clearing a negative). confirm = a large-delta guard before saving. No cost/price change, no history. Reached from product-actions-sheet (جرد) and a negative StockPill tap. Compose stop-sheet-B AppBottomSheet + a compact count form.",
+   "figma_captured": false
+  },
+  {
+   "id": "sales/void-sale",
+   "name_ar": "إلغاء الفاتورة",
+   "name_en": "Void sale",
+   "feature": "sales",
+   "kind": "sheet",
+   "route": "(sheet over /invoice and /sales)",
+   "figma_frame": "—",
+   "new_surface": true,
+   "scope": "current main (post #26-#29)",
+   "files": [
+    "NEW: lib/features/sales/view/widgets/void_sale_sheet.dart",
+    "/Users/sameh/Documents/flutter_projects/oil/lib/features/sales/view/invoice/invoice_view.dart",
+    "/Users/sameh/Documents/flutter_projects/oil/lib/features/sales/data/sales_local_data_source.dart"
+   ],
+   "cubits": [
+    "SalesCubit / InvoiceCubit (host)",
+    "NEW void action"
+   ],
+   "models": [
+    "Invoice (/Users/sameh/Documents/flutter_projects/oil/lib/features/sales/model/invoice.dart)",
+    "SaleLine (/Users/sameh/Documents/flutter_projects/oil/lib/features/sales/model/sale_line.dart)"
+   ],
+   "key_fields": [
+    "shows what will be reversed: lines removed, stock restored (non-used-oil), debt/at-sale payment removed",
+    "cash vs آجل confirm; آجل total vs paid",
+    "BLOCKED case: آجل sale with later collections allocated against it → «الفاتورة دي عليها تحصيل» (block or undo-first)",
+    "invoice number is retired, never reused",
+    "offers «عدّل = ألغِ وأدخل من جديد» (void + re-enter) — not a line editor"
+   ],
+   "states": [
+    "confirm",
+    "blocked",
+    "inProgress",
+    "done",
+    "error"
+   ],
+   "notes": "New destructive flow. Reverses sales_local_data_source.add(): drops sale_lines, restores product stock, removes the at-sale payment+allocation. Compose stop-sheet-B AppBottomSheet but DANGER-toned (not warning amber). Reached from invoice (08) footer and sales row (02). Edit = void + re-enter (owner Q). Schema v1 has no voided flag — note hard-delete vs flag in the decision.",
+   "figma_captured": false
+  },
+  {
+   "id": "debts/void-payment",
+   "name_ar": "إلغاء التحصيل",
+   "name_en": "Void payment",
+   "feature": "debts",
+   "kind": "sheet",
+   "route": "(sheet over /customer-statement)",
+   "figma_frame": "—",
+   "new_surface": true,
+   "scope": "current main (post #26-#29)",
+   "files": [
+    "NEW: lib/features/debts/view/widgets/void_payment_sheet.dart",
+    "/Users/sameh/Documents/flutter_projects/oil/lib/features/debts/view/statement_view.dart",
+    "/Users/sameh/Documents/flutter_projects/oil/lib/features/debts/data/debts_local_data_source.dart"
+   ],
+   "cubits": [
+    "StatementCubit (host)",
+    "NEW void action"
+   ],
+   "models": [
+    "Payment (/Users/sameh/Documents/flutter_projects/oil/lib/features/debts/model/payment.dart)",
+    "Allocation (/Users/sameh/Documents/flutter_projects/oil/lib/features/debts/model/allocation.dart)",
+    "Statement (/Users/sameh/Documents/flutter_projects/oil/lib/features/debts/model/statement.dart)"
+   ],
+   "key_fields": [
+    "acts on a source:'collection' payment in the statement's payment history",
+    "shows the payment amount + date and WHICH invoices re-open (and by how much)",
+    "a paidOff invoice can move back to open",
+    "reverses payment_allocations for that payment"
+   ],
+   "states": [
+    "confirm",
+    "inProgress",
+    "done",
+    "error"
+   ],
+   "notes": "New destructive flow (debts D10). Reverses a collection: removes the payments row + its allocations; invoices it had paid re-open. Compose stop-sheet-B AppBottomSheet DANGER-toned; show the re-opened invoices (DebtInvoice rows from statement-A). Reached from the statement (07) payment-history row. Not for the at-sale source:'sale' payment (that goes with void-sale).",
+   "figma_captured": false
+  },
+  {
+   "id": "debts/choose-invoice",
+   "name_ar": "اختيار فاتورة",
+   "name_en": "Choose invoice for payment",
+   "feature": "debts",
+   "kind": "sheet",
+   "route": "(within/over the collection sheet, /customer-statement)",
+   "figma_frame": "—",
+   "new_surface": true,
+   "scope": "current main (post #26-#29)",
+   "files": [
+    "NEW: extends lib/features/debts/view/widgets/collection_sheet.dart",
+    "/Users/sameh/Documents/flutter_projects/oil/lib/features/debts/data/debts_local_data_source.dart"
+   ],
+   "cubits": [
+    "CollectionCubit (host)"
+   ],
+   "models": [
+    "DebtInvoice (/Users/sameh/Documents/flutter_projects/oil/lib/features/debts/model/debt_invoice.dart)",
+    "Allocation + allocate() (/Users/sameh/Documents/flutter_projects/oil/lib/features/debts/model/allocation.dart)",
+    "Statement (/Users/sameh/Documents/flutter_projects/oil/lib/features/debts/model/statement.dart)"
+   ],
+   "key_fields": [
+    "default is oldest-first (allocate()); this lets the owner direct the amount to a chosen open invoice",
+    "lists the customer's open DebtInvoices (number · date · remaining)",
+    "pick one (or split — owner Q); amount must not exceed owed",
+    "preview which invoices the payment settles"
+   ],
+   "states": [
+    "editing",
+    "populated",
+    "validation",
+    "confirm",
+    "saved",
+    "error"
+   ],
+   "notes": "New flow (debts D10): «اختيار فاتورة معينة». Reuses collection-sheet-B (07b); a picker over open invoices replaces the implicit oldest-first allocate(). Single-invoice vs split is an owner Q. Compose the statement-A open-invoice rows + collection-sheet-B amount field + FormFooter.",
+   "figma_captured": false
+  }
+ ]
 }
