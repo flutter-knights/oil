@@ -226,14 +226,19 @@ the steps).
   customer's current phone. Spec and plan:
   `docs/superpowers/specs/2026-10-17-whatsapp-design.md` and the matching plan.
 - `lib/features/home/` — the home tab (01): the blue hero with the shop's name and today's date,
-  the debts and this month's customers, today's net profit, and «قرب يخلص». Home has no `data/`,
-  no `model/` and no tables of its own: `HomeCubit` composes five existing streams,
+  two quick actions («بيع جديد» pushes `/new-sale`, «تسجيل دفعة» goes to the debts tab), the debts
+  and this month's customers, «أكتر ناس عليهم فلوس» (the top three debtors), «النهارده لحد دلوقتي»
+  (today's count and its كاش/آجل split), today's net profit and «الشهر ده مقابل اللي فات» (this month's
+  net against last month's), and «قرب يخلص». Home has no `data/`,
+  no `model/` and no tables of its own: `HomeCubit` composes seven existing streams,
   `ProductsRepository.watchAll()`, `DebtsRepository.watchDebtors()`,
-  `SalesRepository.watchMonthCustomers(month)` and today's `watchPeriodSales` and
-  `watchPeriodExpenses`, and its `refreshDay()` re-reads today on resume. The profit row under the
+  `SalesRepository.watchMonthCustomers(month)`, today's `watchPeriodSales` and `watchPeriodExpenses`,
+  and a two-month `watchPeriodSales`/`watchPeriodExpenses` pair partitioned in Dart at the stored
+  month start, and its `refreshDay()` re-reads today on resume. The profit row under the
   tiles reads `Profit.net`, or «خسارة النهارده» in red below zero, and pushes `/profits`. `Product.isRunningLow` decides who is running low,
   and `runningLow()` beside it in `product.dart` lists them, negatives first.
-  Home imports debts, sales and products, and reads the app-scoped `SettingsCubit` for the hero's
+  Home imports debts, sales and products, and `ProfitPeriod` from profits for its month boundaries,
+  and reads the app-scoped `SettingsCubit` for the hero's
   name and `BackupCubit` for the last-backup pill opposite it (`BackupStatusChip`); nothing
   imports home. Spec and plan: `docs/superpowers/specs/2026-10-09-home-design.md` and the
   matching plan.
@@ -272,7 +277,8 @@ the steps).
   `SalesCubit` watches its day, lands a kind switch on the current period, and never steps past
   it. There is no `data/`: the reads are sales', so the screen, home and the «الأرباح» file share
   one computation, and `profit_parity_test.dart` pins September on the screen to the file's
-  «الإجمالي». Profits imports sales; only the router and DI import profits. Spec and plan:
+  «الإجمالي». Profits imports sales; the router and DI import profits' views, and home imports its
+  `ProfitPeriod` for the month comparison. Spec and plan:
   `docs/superpowers/specs/2026-10-17-profits-design.md` and the matching plan.
 - `excel_plus` 2.27.1 (imported `as xl`, only in `xlsx_writer.dart` and tests; `excel` conflicts
   with `pdf` over `xml`) and `share_plus` 13.3.1 (in `export_card.dart` and `whatsapp_sending.dart`)
@@ -351,7 +357,8 @@ nothing from 06, in bulk, on a schedule or without the seller's tap (WhatsApp sp
 Issue #3 built the kit and the shell, issue #6 the database and Products, issue #12 Sales, issue
 #14 the invoice, issue #16 Debts, issue #18 Home, issue #20 Settings, issue #22 the Excel export,
 issue #24 the Google Drive backup, issue #26 used oil, issue #27 the profits screen, issue #28
-barcodes and issue #29 WhatsApp.
+barcodes, issue #29 WhatsApp and issue #34 home's extras (quick actions, today's split, the top
+debtors and this month vs last).
 
 توريد (restock) adds stock and records the latest cost: `lib/features/products/view/restock_view.dart`
 and `RestockCubit` over `ProductsRepository.getById`/`restock` (a transactional increment that reads the

@@ -32,7 +32,9 @@ languages; rule and doc updates; tests.
 
 **Out:** the backup pill and backup (a later phase); settings; Excel; profit (12 moved it off home); a low-stock
 screen; taps on the stat tiles or the low-stock rows; a «مقفول/مقفولة» stock-line variant; a schema change. #27 adds
-today's net under the tiles (`2026-10-17-profits-design.md` D7).
+today's net under the tiles (`2026-10-17-profits-design.md` D7). #34 adds two quick actions, today's كاش/آجل split,
+the top three debtors and this-month-vs-last, folded into the existing card and one list
+(`2026-10-18-home-extras-design.md`).
 
 ## Decisions
 
@@ -116,6 +118,10 @@ every state, so the hero renders while loading and on error. `HomeView` mirrors 
   and keeps the held count. In Loaded the last count stays on screen until the new stream delivers, so a resume never
   flashes a spinner.
 - **Error:** it moves `today` only and subscribes to nothing; retry's `watch()` subscribes all three for `_today()`.
+
+Since #34 `HomeCubit` also watches today's sales and expenses and a two-month sales/expenses pair (seven streams in
+all): `refreshDay` carries every derived field across midnight, and a new month swaps the two month streams in the same
+branch as the customers stream (`2026-10-18-home-extras-design.md` D4/D6).
 
 ### D8 — The tiles
 

@@ -225,15 +225,19 @@ kind, and `previous` and `next` swap both subscriptions. `next` reads the inject
 `SalesCubit.nextDay` does, so it never steps past the current period, even after midnight with a
 stale `today`.
 
-`HomeCubit` waits for five streams, the products, the debtors, this month's customers and today's
-sales and expenses, as `SalesCubit` waits for two. A failure on any of them shows `HomeError`, and
-retry's `watch()` subscribes all five again. Its `refreshDay()`, called on resume, re-emits the
-state with the new `today`. On a new month it swaps only the customers stream, subscribing to the
-new month first and cancelling the old one afterwards, and `HomeLoaded` keeps the last count until
-the new stream delivers, so a resume never flashes a spinner. On a new day it swaps the two day
-streams the same way and clears their held lists, so no `HomeLoaded` folds one day's sales with
-another day's expenses. The re-emitted state keeps the last profit until both deliver. In
-`HomeError` it moves `today` and subscribes to nothing; retry subscribes all five for the new day.
+`HomeCubit` waits for seven streams, the products, the debtors, this month's customers, today's
+sales and expenses, and a two-month sales and expenses pair (`watchPeriodSales`/`watchPeriodExpenses`
+over `[lastStart, nextStart)`, partitioned in Dart at the stored month start `_thisStart`, never
+`state.today`), as `SalesCubit` waits for two. A failure on any of them shows `HomeError`, and
+retry's `watch()` subscribes all seven again. Its `refreshDay()`, called on resume, re-emits the
+state with the new `today`, carrying every derived field (the top debtors by the same instance, the
+day split and the two month nets) so no block blanks across midnight. On a new month it swaps the
+customers stream and the two month streams in the same `newMonth` branch, subscribing to the new
+month first and cancelling the old ones afterwards and clearing the two month lists, and `HomeLoaded`
+keeps the last figures until they deliver, so a resume never flashes a spinner. On a new day it swaps
+the two day streams the same way and clears their held lists, so no `HomeLoaded` folds one day's sales
+with another day's expenses. The re-emitted state keeps the last profit until both deliver. In
+`HomeError` it moves `today` and subscribes to nothing; retry subscribes all seven for the new day.
 `_emitLoaded` returns while the held day is not `today`, so the old day's streams never load home
 under the new date.
 

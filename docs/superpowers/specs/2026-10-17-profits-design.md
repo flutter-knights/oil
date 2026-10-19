@@ -162,7 +162,9 @@ enum ProfitPeriod {
   - So the tests compare against dates built with the constructor and never assert an hour of 0. The user's own
     machine may run `flutter test` in the Cairo zone, where a `Duration` shift fails.
 - Export keeps its own month bounds (`DateTime(y, m)`, `DateTime(y, m + 1)`), and home its own day
-  (`DateTime(y, m, d + 1)`). Neither imports profits.
+  (`DateTime(y, m, d + 1)`). Export does not import profits; since #34 home imports
+  `ProfitPeriod.month` for its own month comparison (home-extras D4/D7), reusing the same month
+  definition the profits screen and the Excel file use, rather than reinventing the range.
 
 ### D4 — `ProfitsCubit` holds the period and its start
 
@@ -262,6 +264,9 @@ date says it (my call; two strings fewer). The range needs no isolation marks: l
 Arabic words with Latin digits. A test pins the strings, and the phone run checks the render.
 
 ### D7 — Home (01): today's net under the tiles
+
+Since #34 `_todaySales` also feeds home's «النهارده لحد دلوقتي» كاش/آجل split (home-extras D2), beside the day's net
+profit this row shows, and `ProfitPeriod.month` computes home's this-month-vs-last comparison (home-extras D4).
 
 A third tile does not fit 01's row: at 320 dp and 1.3× text «الديون المستحقة» already ellipsizes. `MetricTile` also has no
 `onTap`. So `_HomeBody` gains one full-width row between the tiles and «قرب يخلص», in 09's tappable-row idiom:
