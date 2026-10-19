@@ -870,6 +870,21 @@ void main() {
     expect(find.byType(RestockView), findsOneWidget);
   });
 
+  testWidgets('the product-row menu reaches edit', (tester) async {
+    final products = sl<ProductsLocalDataSource>();
+    await products.add(sampleDraft());
+    final router = await pumpRouter(tester);
+    router.go(AppRoutes.productsPath);
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.byType(ProductTile).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تعديل المنتج'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EditProductView), findsOneWidget);
+  });
+
   testWidgets('a home low-stock item reaches restock', (tester) async {
     final products = sl<ProductsLocalDataSource>();
     await products.add(sampleDraft(sealedQty: 3));

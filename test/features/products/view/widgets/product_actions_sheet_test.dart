@@ -5,7 +5,9 @@ import '../../../../support/products.dart';
 import '../../../../support/pump_app.dart';
 
 void main() {
-  testWidgets('an active product offers restock and stop', (tester) async {
+  testWidgets('an active product offers edit, restock and stop', (
+    tester,
+  ) async {
     ProductAction? result;
     await tester.pumpWidget(
       launcherApp(
@@ -16,6 +18,7 @@ void main() {
 
     await tester.tap(find.text('افتح'));
     await tester.pumpAndSettle();
+    expect(find.text('تعديل المنتج'), findsOneWidget);
     expect(find.text('توريد'), findsOneWidget);
     expect(find.text('إيقاف'), findsOneWidget);
 
@@ -24,17 +27,25 @@ void main() {
     expect(result, ProductAction.restock);
   });
 
-  testWidgets('used oil offers stop only', (tester) async {
+  testWidgets('used oil offers edit and stop only (no restock)', (
+    tester,
+  ) async {
+    ProductAction? result;
     await tester.pumpWidget(
       launcherApp(
-        (context) async => showProductActionsSheet(context, sampleUsedOil()),
+        (context) async =>
+            result = await showProductActionsSheet(context, sampleUsedOil()),
       ),
     );
 
     await tester.tap(find.text('افتح'));
     await tester.pumpAndSettle();
-
+    expect(find.text('تعديل المنتج'), findsOneWidget);
     expect(find.text('توريد'), findsNothing);
     expect(find.text('إيقاف'), findsOneWidget);
+
+    await tester.tap(find.text('تعديل المنتج'));
+    await tester.pumpAndSettle();
+    expect(result, ProductAction.edit);
   });
 }

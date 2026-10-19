@@ -6,7 +6,7 @@ import '../../../../core/widgets/app_list_tile.dart';
 import '../../model/product.dart';
 import 'product_text.dart';
 
-enum ProductAction { restock, stop }
+enum ProductAction { edit, restock, stop }
 
 Future<ProductAction?> showProductActionsSheet(
   BuildContext context,
@@ -20,6 +20,11 @@ Future<ProductAction?> showProductActionsSheet(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          AppListTile(
+            title: l10n.editProductTitle,
+            showChevron: false,
+            onTap: () => Navigator.of(sheetContext).pop(ProductAction.edit),
+          ),
           if (!product.usedOil)
             AppListTile(
               title: l10n.restock,
