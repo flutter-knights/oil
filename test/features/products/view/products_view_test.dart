@@ -108,13 +108,25 @@ void main() {
     expect(find.text('Valvoline 15W-40'), findsNothing);
   });
 
-  testWidgets('a long-press asks, then stops the product', (tester) async {
+  testWidgets('a long-press opens the actions menu', (tester) async {
+    await pump(tester, ProductsLoaded(active: [_mobil], stopped: const []));
+
+    await tester.longPress(find.text('Mobil Super 5W-30'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('توريد'), findsOneWidget);
+    expect(find.text('إيقاف'), findsOneWidget);
+  });
+
+  testWidgets('the menu\'s stop action confirms, then stops', (tester) async {
     final cubit = await pump(
       tester,
       ProductsLoaded(active: [_mobil], stopped: const []),
     );
 
     await tester.longPress(find.text('Mobil Super 5W-30'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إيقاف'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('إيقاف'));
     await tester.pumpAndSettle();

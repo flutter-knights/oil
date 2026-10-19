@@ -37,6 +37,33 @@ class ProductsLocalDataSource {
         );
   }
 
+  Future<Product?> getById(int id) async {
+    final row = await (db.select(
+      db.products,
+    )..where((row) => row.id.equals(id))).getSingleOrNull();
+    return row == null ? null : _toProduct(row);
+  }
+
+  Future<void> restock(
+    int id, {
+    required int addedSealed,
+    required int addedLooseMl,
+    required Money cost,
+  }) {
+    return db.transaction(() async {
+      final row = await (db.select(
+        db.products,
+      )..where((row) => row.id.equals(id))).getSingle();
+      await (db.update(db.products)..where((row) => row.id.equals(id))).write(
+        ProductsCompanion(
+          sealedQty: Value(row.sealedQty + addedSealed),
+          looseMl: Value(row.looseMl + addedLooseMl),
+          cost: Value(cost.piasters),
+        ),
+      );
+    });
+  }
+
   Future<void> stop(int id) => _setStoppedAt(id, DateTime.now());
 
   Future<void> reactivate(int id) => _setStoppedAt(id, null);

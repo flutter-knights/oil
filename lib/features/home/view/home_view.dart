@@ -168,6 +168,8 @@ class _HomeBody extends StatelessWidget {
             LowStockCard(
               products: state.lowStock,
               onViewAll: () => context.go(AppRoutes.productsPath),
+              onTapProduct: (product) =>
+                  context.push(AppRoutes.restockPath, extra: product.id),
             ),
         ],
       ),

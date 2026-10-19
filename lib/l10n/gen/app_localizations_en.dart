@@ -1130,4 +1130,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldUnknownBarcode => 'No product has this barcode';
+
+  @override
+  String get fieldAddedRequired => 'Add a quantity first';
+
+  @override
+  String get restock => 'Restock';
+
+  @override
+  String get restockConfirm => 'Add to stock';
+
+  @override
+  String get restockSaved => 'Stock updated';
+
+  @override
+  String get restockArrived => 'What arrived';
+
+  @override
+  String get addedSealed => 'Quantity added';
+
+  @override
+  String get restockCostField => 'Supply price';
+
+  @override
+  String get restockCostHelper => 'This becomes the latest cost';
+
+  @override
+  String get afterRestock => 'After restock';
+
+  @override
+  String get restockNotFound => 'This product isn\'t here';
 }

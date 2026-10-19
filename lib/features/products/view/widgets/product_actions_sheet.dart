@@ -1,0 +1,39 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/constants/locale_info.dart';
+import '../../../../core/widgets/app_bottom_sheet.dart';
+import '../../../../core/widgets/app_list_tile.dart';
+import '../../model/product.dart';
+import 'product_text.dart';
+
+enum ProductAction { restock, stop }
+
+Future<ProductAction?> showProductActionsSheet(
+  BuildContext context,
+  Product product,
+) {
+  final l10n = context.l10n;
+  return showAppBottomSheet<ProductAction>(
+    context: context,
+    builder: (sheetContext) => AppBottomSheet(
+      title: product.title(l10n),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!product.usedOil)
+            AppListTile(
+              title: l10n.restock,
+              showChevron: false,
+              onTap: () =>
+                  Navigator.of(sheetContext).pop(ProductAction.restock),
+            ),
+          AppListTile(
+            title: l10n.stopProduct,
+            showChevron: false,
+            onTap: () => Navigator.of(sheetContext).pop(ProductAction.stop),
+          ),
+        ],
+      ),
+    ),
+  );
+}

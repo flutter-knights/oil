@@ -4,6 +4,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/error/failures.dart';
+import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/products/data/products_local_data_source.dart';
 import 'package:oil/features/products/data/products_repository.dart';
 import 'package:oil/features/products/model/product.dart';
@@ -21,7 +22,10 @@ void main() {
   late _MockSource source;
   late ProductsRepository repository;
 
-  setUpAll(() => registerFallbackValue(_draft));
+  setUpAll(() {
+    registerFallbackValue(_draft);
+    registerFallbackValue(Money.zero);
+  });
 
   setUp(() {
     source = _MockSource();
@@ -70,5 +74,67 @@ void main() {
 
     expect(await repository.stop(3), const Right<Failure, Unit>(unit));
     expect(await repository.reactivate(3), const Right<Failure, Unit>(unit));
+  });
+
+  test('getById returns the product, or null', () async {
+    final product = sampleProduct(id: 5);
+    when(() => source.getById(5)).thenAnswer((_) async => product);
+    when(() => source.getById(9)).thenAnswer((_) async => null);
+
+    expect(await repository.getById(5), Right<Failure, Product?>(product));
+    expect(await repository.getById(9), const Right<Failure, Product?>(null));
+  });
+
+  test('a failed getById is a DatabaseFailure', () async {
+    when(() => source.getById(any())).thenThrow(_sqlite);
+
+    expect(
+      (await repository.getById(5)).fold((failure) => failure, (_) => null),
+      isA<DatabaseFailure>(),
+    );
+  });
+
+  test('restock forwards its arguments and returns unit', () async {
+    when(
+      () => source.restock(
+        3,
+        addedSealed: 6,
+        addedLooseMl: 2000,
+        cost: const Money.pounds(500),
+      ),
+    ).thenAnswer((_) async {});
+
+    expect(
+      await repository.restock(
+        3,
+        addedSealed: 6,
+        addedLooseMl: 2000,
+        cost: const Money.pounds(500),
+      ),
+      const Right<Failure, Unit>(unit),
+    );
+  });
+
+  test('a failed restock is a DatabaseFailure', () async {
+    when(
+      () => source.restock(
+        any(),
+        addedSealed: any(named: 'addedSealed'),
+        addedLooseMl: any(named: 'addedLooseMl'),
+        cost: any(named: 'cost'),
+      ),
+    ).thenThrow(_sqlite);
+
+    final result = await repository.restock(
+      3,
+      addedSealed: 1,
+      addedLooseMl: 0,
+      cost: const Money.pounds(500),
+    );
+
+    expect(
+      result.fold((failure) => failure, (_) => null),
+      isA<DatabaseFailure>(),
+    );
   });
 }

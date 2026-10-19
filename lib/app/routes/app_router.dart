@@ -15,8 +15,10 @@ import '../../features/home/view/home_view.dart';
 import '../../features/home/view_model/home_cubit.dart';
 import '../../features/products/view/new_product_view.dart';
 import '../../features/products/view/products_view.dart';
+import '../../features/products/view/restock_view.dart';
 import '../../features/products/view_model/new_product_cubit.dart';
 import '../../features/products/view_model/products_cubit.dart';
+import '../../features/products/view_model/restock_cubit.dart';
 import '../../features/profits/view/profits_view.dart';
 import '../../features/profits/view_model/profits_cubit.dart';
 import '../../features/sales/view/invoice_view.dart';
@@ -54,6 +56,21 @@ abstract final class AppRouter {
             child: const NewProductView(),
           ),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.restockPath,
+        redirect: (context, state) =>
+            state.extra is int ? null : AppRoutes.productsPath,
+        pageBuilder: (context, state) {
+          final id = state.extra as int;
+          return _page(
+            state,
+            BlocProvider(
+              create: (_) => sl<RestockCubit>()..load(id),
+              child: RestockView(id: id),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.newSalePath,

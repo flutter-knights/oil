@@ -124,4 +124,80 @@ void main() {
     await source.reactivate(id);
     expect((await source.getAll()).single.isStopped, isFalse);
   });
+
+  test('getById returns the stored product', () async {
+    final id = await source.add(_mobilSuper);
+
+    expect(await source.getById(id), (await source.getAll()).single);
+  });
+
+  test('getById returns null for a missing id', () async {
+    expect(await source.getById(999), isNull);
+  });
+
+  test('restock adds sealed quantity and replaces the cost', () async {
+    final id = await source.add(_total);
+
+    await source.restock(
+      id,
+      addedSealed: 6,
+      addedLooseMl: 0,
+      cost: const Money.pounds(500),
+    );
+
+    final product = (await source.getById(id))!;
+    expect(product.sealedQty, 24);
+    expect(product.cost, const Money.pounds(500));
+    expect(product.looseMl, 0);
+  });
+
+  test('restock increments from the stored row, not a snapshot', () async {
+    final id = await source.add(_total);
+
+    await source.restock(
+      id,
+      addedSealed: 5,
+      addedLooseMl: 0,
+      cost: const Money.pounds(500),
+    );
+    await source.restock(
+      id,
+      addedSealed: 5,
+      addedLooseMl: 0,
+      cost: const Money.pounds(500),
+    );
+
+    expect((await source.getById(id))!.sealedQty, 28);
+  });
+
+  test('restock adds loose millilitres', () async {
+    final id = await source.add(_mobilSuper);
+
+    await source.restock(
+      id,
+      addedSealed: 0,
+      addedLooseMl: 2000,
+      cost: const Money.pounds(820),
+    );
+
+    expect((await source.getById(id))!.looseMl, 4500);
+  });
+
+  test('a restock is visible to watchAll', () async {
+    final lists = StreamIterator(source.watchAll());
+    addTearDown(lists.cancel);
+    await lists.moveNext();
+    final id = await source.add(_total);
+    await lists.moveNext();
+
+    await source.restock(
+      id,
+      addedSealed: 2,
+      addedLooseMl: 0,
+      cost: const Money.pounds(500),
+    );
+
+    expect(await lists.moveNext(), isTrue);
+    expect(lists.current.single.sealedQty, 20);
+  });
 }

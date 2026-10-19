@@ -1933,6 +1933,66 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مفيش منتج بالباركود ده'**
   String get fieldUnknownBarcode;
+
+  /// Field error on the restock screen when no quantity was added
+  ///
+  /// In ar, this message translates to:
+  /// **'زوّد كمية أول'**
+  String get fieldAddedRequired;
+
+  /// Title of the restock screen and the restock action in the product actions sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'توريد'**
+  String get restock;
+
+  /// Primary button that saves a restock
+  ///
+  /// In ar, this message translates to:
+  /// **'زوّد المخزون'**
+  String get restockConfirm;
+
+  /// Success message after a restock
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزون اتزوّد'**
+  String get restockSaved;
+
+  /// Section header over the added-quantity fields on the restock screen
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية اللي جت'**
+  String get restockArrived;
+
+  /// Label of the added sealed-quantity field on the restock screen
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية المضافة'**
+  String get addedSealed;
+
+  /// Label of the new-cost field on the restock screen
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر التوريد'**
+  String get restockCostField;
+
+  /// Helper under the restock cost field, explaining it replaces the cost
+  ///
+  /// In ar, this message translates to:
+  /// **'ده بيبقى آخر سعر للتكلفة'**
+  String get restockCostHelper;
+
+  /// Section header over the after-restock stock preview
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد التوريد'**
+  String get afterRestock;
+
+  /// Error title when the restock screen opens on a missing or used-oil product
+  ///
+  /// In ar, this message translates to:
+  /// **'المنتج ده مش موجود'**
+  String get restockNotFound;
 }
 
 class _AppLocalizationsDelegate

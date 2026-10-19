@@ -1,0 +1,40 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/features/products/view/widgets/product_actions_sheet.dart';
+
+import '../../../../support/products.dart';
+import '../../../../support/pump_app.dart';
+
+void main() {
+  testWidgets('an active product offers restock and stop', (tester) async {
+    ProductAction? result;
+    await tester.pumpWidget(
+      launcherApp(
+        (context) async =>
+            result = await showProductActionsSheet(context, sampleProduct()),
+      ),
+    );
+
+    await tester.tap(find.text('افتح'));
+    await tester.pumpAndSettle();
+    expect(find.text('توريد'), findsOneWidget);
+    expect(find.text('إيقاف'), findsOneWidget);
+
+    await tester.tap(find.text('توريد'));
+    await tester.pumpAndSettle();
+    expect(result, ProductAction.restock);
+  });
+
+  testWidgets('used oil offers stop only', (tester) async {
+    await tester.pumpWidget(
+      launcherApp(
+        (context) async => showProductActionsSheet(context, sampleUsedOil()),
+      ),
+    );
+
+    await tester.tap(find.text('افتح'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('توريد'), findsNothing);
+    expect(find.text('إيقاف'), findsOneWidget);
+  });
+}
