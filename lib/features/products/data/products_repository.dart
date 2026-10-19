@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 
 import '../../../core/error/failures.dart';
 import '../../../core/utils/guard.dart';
+import '../../../core/utils/money.dart';
 import '../model/product.dart';
 import '../model/product_draft.dart';
 import 'products_local_data_source.dart';
@@ -24,4 +25,23 @@ class ProductsRepository {
 
   Future<Either<Failure, Unit>> reactivate(int id) =>
       guard(() => local.reactivate(id).then((_) => unit));
+
+  Future<Either<Failure, Product?>> getById(int id) =>
+      guard(() => local.getById(id));
+
+  Future<Either<Failure, Unit>> restock(
+    int id, {
+    required int addedSealed,
+    required int addedLooseMl,
+    required Money cost,
+  }) => guard(
+    () => local
+        .restock(
+          id,
+          addedSealed: addedSealed,
+          addedLooseMl: addedLooseMl,
+          cost: cost,
+        )
+        .then((_) => unit),
+  );
 }
