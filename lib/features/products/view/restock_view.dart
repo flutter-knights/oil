@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_spacing.dart';
+import '../../../app/theme/app_tone.dart';
 import '../../../app/theme/color_scheme.dart';
 import '../../../app/theme/typography_styles.dart';
 import '../../../core/constants/locale_info.dart';
@@ -96,23 +97,19 @@ class _RestockViewState extends State<RestockView> {
           buildWhen: (previous, current) =>
               previous.status != current.status ||
               previous.product != current.product ||
-              previous.input != current.input ||
-              previous.errors != current.errors,
+              previous.errors != current.errors ||
+              previous.quantityError != current.quantityError,
           builder: (context, state) {
             final product = state.product;
             return switch (state.status) {
               RestockStatus.loading => const Center(
                 child: CircularProgressIndicator(),
               ),
-              RestockStatus.notFound => ScrollableCenter(
-                child: CustomErrorView(
-                  message: l10n.restockNotFound,
-                  onRetry: () => cubit.load(widget.id),
-                ),
-              ),
               _ when product == null => ScrollableCenter(
                 child: CustomErrorView(
-                  message: state.failure?.localized(l10n) ?? l10n.genericError,
+                  message: state.status == RestockStatus.notFound
+                      ? l10n.restockNotFound
+                      : (state.failure?.localized(l10n) ?? l10n.genericError),
                   onRetry: () => cubit.load(widget.id),
                 ),
               ),
@@ -138,10 +135,6 @@ class _RestockViewState extends State<RestockView> {
 
   Widget _form(RestockState state, Product product, AppLocalizations l10n) {
     final scheme = context.colorScheme;
-    final after = (
-      sealedQty: product.sealedQty + state.addedSealed,
-      looseMl: product.looseMl + state.addedLooseMl,
-    );
     return SingleChildScrollView(
       padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
       child: Column(
@@ -167,6 +160,13 @@ class _RestockViewState extends State<RestockView> {
               spacing: AppSpacing.s12,
               children: [
                 SectionHeader(title: l10n.restockArrived),
+                if (state.quantityError case final error?)
+                  Text(
+                    error.localized(l10n),
+                    style: TS.regular12.copyWith(
+                      color: AppTone.danger.colors.color,
+                    ),
+                  ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: AppSpacing.s10,
@@ -205,15 +205,25 @@ class _RestockViewState extends State<RestockView> {
               ],
             ),
           ),
-          SectionCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.s4,
-              children: [
-                SectionHeader(title: l10n.afterRestock),
-                Text(product.stockLine(l10n, after), style: TS.semi14),
-              ],
-            ),
+          BlocSelector<RestockCubit, RestockState, (int, int)>(
+            selector: (state) =>
+                (state.addedSealed ?? 0, state.addedLooseMl ?? 0),
+            builder: (context, added) {
+              final after = (
+                sealedQty: product.sealedQty + added.$1,
+                looseMl: product.looseMl + added.$2,
+              );
+              return SectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.s4,
+                  children: [
+                    SectionHeader(title: l10n.afterRestock),
+                    Text(product.stockLine(l10n, after), style: TS.semi14),
+                  ],
+                ),
+              );
+            },
           ),
         ],
       ),

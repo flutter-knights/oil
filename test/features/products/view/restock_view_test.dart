@@ -120,6 +120,20 @@ void main() {
     expect(find.text(l10n.restockSaved), findsOneWidget);
   });
 
+  testWidgets('submitting with nothing added shows the quantity error', (
+    tester,
+  ) async {
+    when(
+      () => repository.getById(7),
+    ).thenAnswer((_) async => Right(sampleProduct(id: 7)));
+    await pump(tester);
+
+    await tester.tap(find.text(l10n.restockConfirm));
+    await tester.pump();
+
+    expect(find.text(l10n.fieldAddedRequired), findsOneWidget);
+  });
+
   testWidgets('the quantity field rejects a decimal', (tester) async {
     when(
       () => repository.getById(7),

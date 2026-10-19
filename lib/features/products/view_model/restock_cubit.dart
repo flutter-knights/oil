@@ -26,9 +26,7 @@ class RestockCubit extends Cubit<RestockState> {
           return RestockState(
             status: RestockStatus.editing,
             product: product,
-            input: {
-              RestockField.cost: '${(product.cost.piasters / 100).round()}',
-            },
+            input: {RestockField.cost: '${product.cost.piasters ~/ 100}'},
           );
         },
       ),
@@ -37,9 +35,16 @@ class RestockCubit extends Cubit<RestockState> {
 
   void fieldChanged(RestockField field, String text) {
     if ((state.input[field] ?? '') == text) return;
-    final errors = {...state.errors}..remove(field);
-    if (field == RestockField.loose) errors.remove(RestockField.addedSealed);
-    emit(state.copyWith(input: {...state.input, field: text}, errors: errors));
+    final errors = state.errors.containsKey(field)
+        ? ({...state.errors}..remove(field))
+        : state.errors;
+    emit(
+      state.copyWith(
+        input: {...state.input, field: text},
+        errors: errors,
+        quantityError: () => null,
+      ),
+    );
   }
 
   Future<void> submit() async {
@@ -48,24 +53,41 @@ class RestockCubit extends Cubit<RestockState> {
     if (product == null) return;
 
     final errors = <RestockField, FieldError>{};
-    final addedSealed = _whole(RestockField.addedSealed, errors);
-    final addedLooseMl = state.showsLoose
-        ? _loose(RestockField.loose, errors)
-        : 0;
-    final cost = _cost(RestockField.cost, errors);
-
-    if (!errors.containsKey(RestockField.addedSealed) &&
-        !errors.containsKey(RestockField.loose) &&
-        (addedSealed ?? 0) + (addedLooseMl ?? 0) <= 0) {
-      errors[RestockField.addedSealed] = FieldError.addedRequired;
+    final addedSealed = state.addedSealed;
+    final addedLooseMl = state.addedLooseMl;
+    if (addedSealed == null) {
+      errors[RestockField.addedSealed] = FieldError.invalidNumber;
     }
+    if (addedLooseMl == null) {
+      errors[RestockField.loose] = FieldError.invalidNumber;
+    }
+    final cost = _cost(errors);
 
-    if (errors.isNotEmpty) {
-      emit(state.copyWith(errors: errors, status: RestockStatus.editing));
+    final quantityError =
+        addedSealed != null &&
+            addedLooseMl != null &&
+            addedSealed + addedLooseMl <= 0
+        ? FieldError.addedRequired
+        : null;
+
+    if (errors.isNotEmpty || quantityError != null) {
+      emit(
+        state.copyWith(
+          errors: errors,
+          quantityError: () => quantityError,
+          status: RestockStatus.editing,
+        ),
+      );
       return;
     }
 
-    emit(state.copyWith(errors: const {}, status: RestockStatus.inProgress));
+    emit(
+      state.copyWith(
+        errors: const {},
+        quantityError: () => null,
+        status: RestockStatus.inProgress,
+      ),
+    );
     final result = await repository.restock(
       product.id,
       addedSealed: addedSealed!,
@@ -84,37 +106,15 @@ class RestockCubit extends Cubit<RestockState> {
     );
   }
 
-  int? _whole(RestockField field, Map<RestockField, FieldError> errors) {
-    final value = state.text(field);
-    if (value.isEmpty) return 0;
-    final number = DigitsInputFormatter.wholeNumber(value);
-    if (number == null || number < 0) {
-      errors[field] = FieldError.invalidNumber;
-      return null;
-    }
-    return number;
-  }
-
-  int? _loose(RestockField field, Map<RestockField, FieldError> errors) {
-    final value = state.text(field);
-    if (value.isEmpty) return 0;
-    final litres = double.tryParse(value);
-    if (litres == null || litres < 0) {
-      errors[field] = FieldError.invalidNumber;
-      return null;
-    }
-    return (litres * 1000).round();
-  }
-
-  int? _cost(RestockField field, Map<RestockField, FieldError> errors) {
-    final value = state.text(field);
+  int? _cost(Map<RestockField, FieldError> errors) {
+    final value = state.text(RestockField.cost);
     if (value.isEmpty) {
-      errors[field] = FieldError.required;
+      errors[RestockField.cost] = FieldError.required;
       return null;
     }
     final number = DigitsInputFormatter.wholeNumber(value);
     if (number == null || number < 0) {
-      errors[field] = FieldError.invalidNumber;
+      errors[RestockField.cost] = FieldError.invalidNumber;
       return null;
     }
     return number;

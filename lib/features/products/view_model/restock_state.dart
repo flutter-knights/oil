@@ -15,6 +15,7 @@ final class RestockState extends Equatable {
   final Product? product;
   final Map<RestockField, String> input;
   final Map<RestockField, FieldError> errors;
+  final FieldError? quantityError;
   final Failure? failure;
 
   const RestockState({
@@ -22,6 +23,7 @@ final class RestockState extends Equatable {
     this.product,
     this.input = const {},
     this.errors = const {},
+    this.quantityError,
     this.failure,
   });
 
@@ -29,13 +31,19 @@ final class RestockState extends Equatable {
 
   bool get showsLoose => product != null && product!.saleMode != SaleMode.whole;
 
-  int get addedSealed =>
-      DigitsInputFormatter.wholeNumber(text(RestockField.addedSealed)) ?? 0;
+  int? get addedSealed {
+    final value = text(RestockField.addedSealed);
+    if (value.isEmpty) return 0;
+    final number = DigitsInputFormatter.wholeNumber(value);
+    return number == null || number < 0 ? null : number;
+  }
 
-  int get addedLooseMl {
+  int? get addedLooseMl {
     if (!showsLoose) return 0;
-    final litres = double.tryParse(text(RestockField.loose));
-    return litres == null || litres < 0 ? 0 : (litres * 1000).round();
+    final value = text(RestockField.loose);
+    if (value.isEmpty) return 0;
+    final litres = double.tryParse(value);
+    return litres == null || litres < 0 ? null : (litres * 1000).round();
   }
 
   bool get isBusy => switch (status) {
@@ -48,6 +56,7 @@ final class RestockState extends Equatable {
     Product? product,
     Map<RestockField, String>? input,
     Map<RestockField, FieldError>? errors,
+    FieldError? Function()? quantityError,
     Failure? Function()? failure,
   }) {
     return RestockState(
@@ -55,10 +64,20 @@ final class RestockState extends Equatable {
       product: product ?? this.product,
       input: input ?? this.input,
       errors: errors ?? this.errors,
+      quantityError: quantityError == null
+          ? this.quantityError
+          : quantityError(),
       failure: failure == null ? this.failure : failure(),
     );
   }
 
   @override
-  List<Object?> get props => [status, product, input, errors, failure];
+  List<Object?> get props => [
+    status,
+    product,
+    input,
+    errors,
+    quantityError,
+    failure,
+  ];
 }

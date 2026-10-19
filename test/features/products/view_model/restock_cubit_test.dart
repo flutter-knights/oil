@@ -82,10 +82,7 @@ void main() {
     await cubit.submit();
 
     expect(cubit.state.status, RestockStatus.editing);
-    expect(
-      cubit.state.errors[RestockField.addedSealed],
-      FieldError.addedRequired,
-    );
+    expect(cubit.state.quantityError, FieldError.addedRequired);
     verifyNever(
       () => repository.restock(
         any(),
@@ -160,14 +157,11 @@ void main() {
     onGetById(7, sampleProduct(id: 7, saleMode: SaleMode.both));
     await cubit.load(7);
     await cubit.submit();
-    expect(
-      cubit.state.errors[RestockField.addedSealed],
-      FieldError.addedRequired,
-    );
+    expect(cubit.state.quantityError, FieldError.addedRequired);
 
     cubit.fieldChanged(RestockField.loose, '1.5');
 
-    expect(cubit.state.errors, isEmpty);
+    expect(cubit.state.quantityError, isNull);
   });
 
   test('loose litres count toward the added total when shown', () async {
