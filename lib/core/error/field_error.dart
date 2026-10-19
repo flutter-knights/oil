@@ -5,4 +5,5 @@ enum FieldError {
   aboveRemaining,
   barcodeTaken,
   unknownBarcode,
+  addedRequired,
 }

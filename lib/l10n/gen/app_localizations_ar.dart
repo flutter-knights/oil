@@ -1160,4 +1160,38 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fieldUnknownBarcode => 'مفيش منتج بالباركود ده';
+
+  @override
+  String get fieldAddedRequired => 'زوّد كمية أول';
+
+  @override
+  String get restock => 'توريد';
+
+  @override
+  String get restockConfirm => 'زوّد المخزون';
+
+  @override
+  String get restockSaved => 'المخزون اتزوّد';
+
+  @override
+  String get restockArrived => 'الكمية اللي جت';
+
+  @override
+  String get addedSealed => 'الكمية المضافة';
+
+  @override
+  String get restockCostField => 'سعر التوريد';
+
+  @override
+  String get restockCostHelper => 'ده بيبقى آخر سعر للتكلفة';
+
+  @override
+  String get afterRestock => 'بعد التوريد';
+
+  @override
+  String get restockNotFound => 'المنتج ده مش موجود';
+
+  @override
+  String get restockNotFoundHint =>
+      'يمكن يكون اتشال. ارجع للمنتجات وجرّب تاني.';
 }

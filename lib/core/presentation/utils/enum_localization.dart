@@ -10,6 +10,7 @@ extension FieldErrorLocalization on FieldError {
     FieldError.aboveRemaining => l10n.fieldAboveRemaining,
     FieldError.barcodeTaken => l10n.fieldBarcodeTaken,
     FieldError.unknownBarcode => l10n.fieldUnknownBarcode,
+    FieldError.addedRequired => l10n.fieldAddedRequired,
   };
 }
 

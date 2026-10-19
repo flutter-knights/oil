@@ -304,5 +304,16 @@
   "cameraUnavailable": "The camera isn't working",
   "scanTypeInstead": "Type it instead",
   "fieldBarcodeTaken": "This barcode is on another product",
-  "fieldUnknownBarcode": "No product has this barcode"
+  "fieldUnknownBarcode": "No product has this barcode",
+  "fieldAddedRequired": "Add a quantity first",
+  "restock": "Restock",
+  "restockConfirm": "Add to stock",
+  "restockSaved": "Stock updated",
+  "restockArrived": "What arrived",
+  "addedSealed": "Quantity added",
+  "restockCostField": "Supply price",
+  "restockCostHelper": "This becomes the latest cost",
+  "afterRestock": "After restock",
+  "restockNotFound": "This product isn't here",
+  "restockNotFoundHint": "It may have been removed. Go back to products and try again."
 }
