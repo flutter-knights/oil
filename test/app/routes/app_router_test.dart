@@ -843,14 +843,15 @@ void main() {
     await pumpRouter(tester);
     await tester.pumpAndSettle();
 
-    await tester.tap(
-      find
-          .descendant(
-            of: find.byType(LowStockCard),
-            matching: find.byType(AppListTile),
-          )
-          .first,
-    );
+    final item = find
+        .descendant(
+          of: find.byType(LowStockCard),
+          matching: find.byType(AppListTile),
+        )
+        .first;
+    await tester.ensureVisible(item);
+    await tester.pumpAndSettle();
+    await tester.tap(item);
     await tester.pumpAndSettle();
 
     expect(find.byType(RestockView), findsOneWidget);
