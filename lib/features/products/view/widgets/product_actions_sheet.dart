@@ -6,7 +6,7 @@ import '../../../../core/widgets/app_list_tile.dart';
 import '../../model/product.dart';
 import 'product_text.dart';
 
-enum ProductAction { edit, restock, stop }
+enum ProductAction { edit, restock, recount, stop }
 
 Future<ProductAction?> showProductActionsSheet(
   BuildContext context,
@@ -31,6 +31,13 @@ Future<ProductAction?> showProductActionsSheet(
               showChevron: false,
               onTap: () =>
                   Navigator.of(sheetContext).pop(ProductAction.restock),
+            ),
+          if (!product.usedOil)
+            AppListTile(
+              title: l10n.recountTitle,
+              showChevron: false,
+              onTap: () =>
+                  Navigator.of(sheetContext).pop(ProductAction.recount),
             ),
           AppListTile(
             title: l10n.stopProduct,

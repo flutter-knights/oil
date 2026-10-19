@@ -29,6 +29,7 @@ import 'package:oil/features/products/data/products_local_data_source.dart';
 import 'package:oil/features/products/view/new_product_view.dart';
 import 'package:oil/features/products/view/products_view.dart';
 import 'package:oil/features/products/view/edit_product_view.dart';
+import 'package:oil/features/products/view/recount_view.dart';
 import 'package:oil/features/products/view/restock_view.dart';
 import 'package:oil/features/products/view/widgets/product_tile.dart';
 import 'package:oil/features/profits/view/profits_view.dart';
@@ -883,6 +884,56 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(EditProductView), findsOneWidget);
+  });
+
+  testWidgets('the product-row menu reaches recount', (tester) async {
+    final products = sl<ProductsLocalDataSource>();
+    await products.add(sampleDraft());
+    final router = await pumpRouter(tester);
+    router.go(AppRoutes.productsPath);
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.byType(ProductTile).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('جرد المخزون'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RecountView), findsOneWidget);
+  });
+
+  testWidgets('/recount without an int id lands on the products tab', (
+    tester,
+  ) async {
+    final router = await pumpRouter(tester);
+
+    for (final extra in [null, '5']) {
+      router.go(AppRoutes.homePath);
+      await tester.pumpAndSettle();
+
+      router.go(AppRoutes.recountPath, extra: extra);
+      await tester.pumpAndSettle();
+
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        AppRoutes.productsPath,
+      );
+      expect(find.byType(RecountView), findsNothing);
+    }
+  });
+
+  testWidgets('/recount with a product id shows the recount screen', (
+    tester,
+  ) async {
+    final products = sl<ProductsLocalDataSource>();
+    await products.add(sampleDraft());
+    final product = (await products.getAll()).single;
+    final router = await pumpRouter(tester);
+
+    router.push(AppRoutes.recountPath, extra: product.id);
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RecountView), findsOneWidget);
   });
 
   testWidgets('a home low-stock item reaches restock', (tester) async {

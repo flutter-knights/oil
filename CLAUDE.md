@@ -376,12 +376,22 @@ are read-only (referenced by old sale lines; `CustomSegmentedControl` gained an 
 cost are never edited here (توريد/جرد). Used oil edits name + container + سعر الجركن only. Design/spec:
 `docs/superpowers/specs/2026-10-19-edit-product-design.md` and the plan.
 
-The product row's long-press menu (`showProductActionsSheet`) now offers **تعديل · توريد · إيقاف** (used oil:
-تعديل · إيقاف — no restock), routing into `/edit-product`, `/restock` and the stop sheet.
+جرد (recount) sets a product's counted stock, correcting drift (and clearing a negative):
+`lib/features/products/view/recount_view.dart` and `RecountCubit` over `ProductsRepository.getById`/`setStock`
+(writes only `sealedQty`/`looseMl` — cost untouched, since sale lines snapshot cost at sale time), on
+`/recount` (product id in `extra`). It seeds the current counts, shows a current→after preview, disables save
+when nothing changed, and guards a large drop (sealed decrease > `max(minSealed, 1)`, or a positive count to
+zero) with a warning `AppBottomSheet` over the form (`confirmLargeDelta`, the 03b→03c sheet-over-screen
+precedent). Used oil is excluded. No schema change. Design/spec:
+`docs/superpowers/specs/2026-10-19-recount-design.md` and the plan.
 
-No screen recounts a product yet, and used oil's list price stays as it was saved: the agreed price on 03b
-follows the market. That gap is with the design owner (recount + the corrections group have mockups on the
-`design-audit` branch, not built).
+The product row's long-press menu (`showProductActionsSheet`) now offers **تعديل · توريد · جرد · إيقاف** (used
+oil: تعديل · إيقاف — no restock or recount), routing into `/edit-product`, `/restock`, `/recount` and the stop
+sheet.
+
+Used oil's list price stays as it was saved: the agreed price on 03b follows the market. The corrections group
+(void a sale, void a collection, choose which invoice a collection pays) is the remaining designed phase, with
+mockups on the `design-audit` branch, not built.
 
 Every Cubit state extends `Equatable`, which arrived with Products. `LocaleCubit` is the exception:
 its state is a `Locale`, which already has value equality.

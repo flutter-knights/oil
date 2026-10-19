@@ -20,6 +20,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('تعديل المنتج'), findsOneWidget);
     expect(find.text('توريد'), findsOneWidget);
+    expect(find.text('جرد المخزون'), findsOneWidget);
     expect(find.text('إيقاف'), findsOneWidget);
 
     await tester.tap(find.text('توريد'));
@@ -27,7 +28,7 @@ void main() {
     expect(result, ProductAction.restock);
   });
 
-  testWidgets('used oil offers edit and stop only (no restock)', (
+  testWidgets('used oil offers edit and stop only (no restock or recount)', (
     tester,
   ) async {
     ProductAction? result;
@@ -42,6 +43,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('تعديل المنتج'), findsOneWidget);
     expect(find.text('توريد'), findsNothing);
+    expect(find.text('جرد المخزون'), findsNothing);
     expect(find.text('إيقاف'), findsOneWidget);
 
     await tester.tap(find.text('تعديل المنتج'));
