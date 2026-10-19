@@ -10,6 +10,7 @@ class CustomSegmentedControl<T> extends StatelessWidget {
   final List<(T, String)> segments;
   final ValueChanged<T> onSegmentChanged;
   final bool compact;
+  final bool enabled;
 
   const CustomSegmentedControl({
     super.key,
@@ -17,6 +18,7 @@ class CustomSegmentedControl<T> extends StatelessWidget {
     required this.segments,
     required this.onSegmentChanged,
     this.compact = false,
+    this.enabled = true,
   });
 
   @override
@@ -28,40 +30,45 @@ class CustomSegmentedControl<T> extends StatelessWidget {
           label: label,
           selected: value == selected,
           compact: compact,
-          onTap: value == selected ? null : () => onSegmentChanged(value),
+          onTap: !enabled || value == selected
+              ? null
+              : () => onSegmentChanged(value),
         ),
     ];
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48),
-      child: Stack(
-        children: [
-          PositionedDirectional(
-            top: AppSpacing.s4,
-            bottom: AppSpacing.s4,
-            start: 0,
-            end: 0,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: scheme.surface,
-                border: Border.all(color: scheme.outline),
-                borderRadius: BorderRadius.circular(AppRadii.field),
+    return Opacity(
+      opacity: enabled ? 1 : 0.6,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Stack(
+          children: [
+            PositionedDirectional(
+              top: AppSpacing.s4,
+              bottom: AppSpacing.s4,
+              start: 0,
+              end: 0,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: scheme.surface,
+                  border: Border.all(color: scheme.outline),
+                  borderRadius: BorderRadius.circular(AppRadii.field),
+                ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: AppSpacing.s4,
+            Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: AppSpacing.s4,
+              ),
+              child: Row(
+                mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
+                spacing: AppSpacing.s2,
+                children: [
+                  for (final item in items)
+                    compact ? item : Expanded(child: item),
+                ],
+              ),
             ),
-            child: Row(
-              mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
-              spacing: AppSpacing.s2,
-              children: [
-                for (final item in items)
-                  compact ? item : Expanded(child: item),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -28,6 +28,7 @@ import 'package:oil/features/home/view/widgets/low_stock_card.dart';
 import 'package:oil/features/products/data/products_local_data_source.dart';
 import 'package:oil/features/products/view/new_product_view.dart';
 import 'package:oil/features/products/view/products_view.dart';
+import 'package:oil/features/products/view/edit_product_view.dart';
 import 'package:oil/features/products/view/restock_view.dart';
 import 'package:oil/features/products/view/widgets/product_tile.dart';
 import 'package:oil/features/profits/view/profits_view.dart';
@@ -887,5 +888,40 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(RestockView), findsOneWidget);
+  });
+
+  testWidgets('/edit-product without an int id lands on the products tab', (
+    tester,
+  ) async {
+    final router = await pumpRouter(tester);
+
+    for (final extra in [null, '5']) {
+      router.go(AppRoutes.homePath);
+      await tester.pumpAndSettle();
+
+      router.go(AppRoutes.editProductPath, extra: extra);
+      await tester.pumpAndSettle();
+
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        AppRoutes.productsPath,
+      );
+      expect(find.byType(EditProductView), findsNothing);
+    }
+  });
+
+  testWidgets('/edit-product with a product id shows the edit screen', (
+    tester,
+  ) async {
+    final products = sl<ProductsLocalDataSource>();
+    await products.add(sampleDraft());
+    final product = (await products.getAll()).single;
+    final router = await pumpRouter(tester);
+
+    router.push(AppRoutes.editProductPath, extra: product.id);
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EditProductView), findsOneWidget);
   });
 }
