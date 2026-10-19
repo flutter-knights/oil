@@ -1246,4 +1246,40 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fieldDuplicateProduct => 'فيه منتج بنفس الماركة واللزوجة والحجم';
+
+  @override
+  String get recountTitle => 'جرد المخزون';
+
+  @override
+  String get recountActual => 'العدد الفعلي';
+
+  @override
+  String get recountHelp =>
+      'عُدّ اللي على الرف دلوقتي واكتب العدد الصح — ده هيصلّح المخزون المسجّل';
+
+  @override
+  String get recountCurrent => 'دلوقتي';
+
+  @override
+  String get afterRecount => 'بعد الجرد';
+
+  @override
+  String get recountNoChange => 'العدد زي المسجّل — مفيش حاجة هتتغير';
+
+  @override
+  String get recountSave => 'حفظ الجرد';
+
+  @override
+  String get recountSaved => 'اتظبط المخزون';
+
+  @override
+  String get recountConfirmTitle => 'الفرق كبير شوية';
+
+  @override
+  String recountConfirmBody(String from, String to) {
+    return 'المسجّل $from والفعلي $to — تأكد إنك عدّيت صح قبل ما تحفظ';
+  }
+
+  @override
+  String get recountConfirmReview => 'راجع تاني';
 }

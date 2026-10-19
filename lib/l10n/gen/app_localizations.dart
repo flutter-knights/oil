@@ -2089,6 +2089,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'فيه منتج بنفس الماركة واللزوجة والحجم'**
   String get fieldDuplicateProduct;
+
+  /// Title of the recount screen
+  ///
+  /// In ar, this message translates to:
+  /// **'جرد المخزون'**
+  String get recountTitle;
+
+  /// Section header over the counted-stock fields
+  ///
+  /// In ar, this message translates to:
+  /// **'العدد الفعلي'**
+  String get recountActual;
+
+  /// Helper explaining what to do on the recount screen
+  ///
+  /// In ar, this message translates to:
+  /// **'عُدّ اللي على الرف دلوقتي واكتب العدد الصح — ده هيصلّح المخزون المسجّل'**
+  String get recountHelp;
+
+  /// Label of the current-stock line in the recount preview
+  ///
+  /// In ar, this message translates to:
+  /// **'دلوقتي'**
+  String get recountCurrent;
+
+  /// Label of the after-recount line in the preview
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد الجرد'**
+  String get afterRecount;
+
+  /// Shown when the counted stock equals the recorded stock
+  ///
+  /// In ar, this message translates to:
+  /// **'العدد زي المسجّل — مفيش حاجة هتتغير'**
+  String get recountNoChange;
+
+  /// Primary button that saves a recount
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الجرد'**
+  String get recountSave;
+
+  /// Success message after a recount
+  ///
+  /// In ar, this message translates to:
+  /// **'اتظبط المخزون'**
+  String get recountSaved;
+
+  /// Title of the large-delta recount confirmation sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرق كبير شوية'**
+  String get recountConfirmTitle;
+
+  /// Body of the large-delta recount confirmation
+  ///
+  /// In ar, this message translates to:
+  /// **'المسجّل {from} والفعلي {to} — تأكد إنك عدّيت صح قبل ما تحفظ'**
+  String recountConfirmBody(String from, String to);
+
+  /// Secondary button on the large-delta recount sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع تاني'**
+  String get recountConfirmReview;
 }
 
 class _AppLocalizationsDelegate

@@ -330,5 +330,15 @@
   "editStoppedBody": "Hidden from sales and low-stock — reactivate it to bring it back.",
   "lockedByHistory": "Can't change — tied to old invoices",
   "stockEditHint": "Stock changes via restock or recount",
-  "fieldDuplicateProduct": "Another product has this brand, grade and size"
-}
+  "fieldDuplicateProduct": "Another product has this brand, grade and size",
+  "recountTitle": "Recount stock",
+  "recountActual": "Actual count",
+  "recountHelp": "Count what's on the shelf now and enter the right number — this corrects the recorded stock",
+  "recountCurrent": "Now",
+  "afterRecount": "After recount",
+  "recountNoChange": "Same as recorded — nothing will change",
+  "recountSave": "Save count",
+  "recountSaved": "Stock corrected",
+  "recountConfirmTitle": "That's a big difference",
+  "recountConfirmBody": "Recorded {from}, counted {to} — make sure you counted right before saving",
+  "recountConfirmReview": "Check again"}
