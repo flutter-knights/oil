@@ -314,6 +314,5 @@
   "restockCostField": "Supply price",
   "restockCostHelper": "This becomes the latest cost",
   "afterRestock": "After restock",
-  "restockNotFound": "This product isn't here",
-  "restockNotFoundHint": "It may have been removed. Go back to products and try again."
+  "restockNotFound": "This product isn't here"
 }

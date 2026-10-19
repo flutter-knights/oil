@@ -1190,8 +1190,4 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get restockNotFound => 'المنتج ده مش موجود';
-
-  @override
-  String get restockNotFoundHint =>
-      'يمكن يكون اتشال. ارجع للمنتجات وجرّب تاني.';
 }

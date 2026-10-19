@@ -37,14 +37,9 @@ class RestockCubit extends Cubit<RestockState> {
 
   void fieldChanged(RestockField field, String text) {
     if ((state.input[field] ?? '') == text) return;
-    emit(
-      state.copyWith(
-        input: {...state.input, field: text},
-        errors: state.errors.containsKey(field)
-            ? ({...state.errors}..remove(field))
-            : null,
-      ),
-    );
+    final errors = {...state.errors}..remove(field);
+    if (field == RestockField.loose) errors.remove(RestockField.addedSealed);
+    emit(state.copyWith(input: {...state.input, field: text}, errors: errors));
   }
 
   Future<void> submit() async {

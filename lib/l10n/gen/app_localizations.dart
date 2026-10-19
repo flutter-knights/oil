@@ -1993,12 +1993,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المنتج ده مش موجود'**
   String get restockNotFound;
-
-  /// Error body when the restock screen opens on a missing product
-  ///
-  /// In ar, this message translates to:
-  /// **'يمكن يكون اتشال. ارجع للمنتجات وجرّب تاني.'**
-  String get restockNotFoundHint;
 }
 
 class _AppLocalizationsDelegate

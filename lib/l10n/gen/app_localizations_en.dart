@@ -1160,8 +1160,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restockNotFound => 'This product isn\'t here';
-
-  @override
-  String get restockNotFoundHint =>
-      'It may have been removed. Go back to products and try again.';
 }

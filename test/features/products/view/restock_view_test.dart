@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/constants/app_locales.dart';
+import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/products/view/restock_view.dart';
 import 'package:oil/features/products/view/widgets/product_text.dart';
@@ -117,5 +118,59 @@ void main() {
 
     expect(find.text('home'), findsOneWidget);
     expect(find.text(l10n.restockSaved), findsOneWidget);
+  });
+
+  testWidgets('the quantity field rejects a decimal', (tester) async {
+    when(
+      () => repository.getById(7),
+    ).thenAnswer((_) async => Right(sampleProduct(id: 7)));
+    await pump(tester);
+
+    await tester.enterText(field(l10n.addedSealed), '2.5');
+    await tester.pump();
+
+    expect(
+      tester.widget<TextField>(field(l10n.addedSealed)).controller!.text,
+      isEmpty,
+    );
+  });
+
+  testWidgets('the cost field groups thousands', (tester) async {
+    when(
+      () => repository.getById(7),
+    ).thenAnswer((_) async => Right(sampleProduct(id: 7)));
+    await pump(tester);
+
+    await tester.enterText(field(l10n.restockCostField), '1500');
+    await tester.pump();
+
+    expect(
+      tester.widget<TextField>(field(l10n.restockCostField)).controller!.text,
+      '1,500',
+    );
+  });
+
+  testWidgets('a load failure shows the specific error, not the generic one', (
+    tester,
+  ) async {
+    when(
+      () => repository.getById(7),
+    ).thenAnswer((_) async => const Left(DatabaseFailure('x')));
+    await pump(tester);
+
+    expect(find.text(l10n.databaseError), findsWidgets);
+    expect(find.text(l10n.genericError), findsNothing);
+  });
+
+  testWidgets('the not-found retry reloads the product', (tester) async {
+    when(
+      () => repository.getById(7),
+    ).thenAnswer((_) async => const Right(null));
+    await pump(tester);
+
+    await tester.tap(find.text(l10n.retry));
+    await tester.pumpAndSettle();
+
+    verify(() => repository.getById(7)).called(2);
   });
 }

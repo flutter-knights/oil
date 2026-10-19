@@ -156,6 +156,20 @@ void main() {
     expect(cubit.state.failure, isA<DatabaseFailure>());
   });
 
+  test('typing a loose quantity clears a stale addedRequired error', () async {
+    onGetById(7, sampleProduct(id: 7, saleMode: SaleMode.both));
+    await cubit.load(7);
+    await cubit.submit();
+    expect(
+      cubit.state.errors[RestockField.addedSealed],
+      FieldError.addedRequired,
+    );
+
+    cubit.fieldChanged(RestockField.loose, '1.5');
+
+    expect(cubit.state.errors, isEmpty);
+  });
+
   test('loose litres count toward the added total when shown', () async {
     onGetById(7, sampleProduct(id: 7, saleMode: SaleMode.both));
     await cubit.load(7);

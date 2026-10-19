@@ -812,7 +812,5 @@
   "afterRestock": "بعد التوريد",
   "@afterRestock": { "description": "Section header over the after-restock stock preview" },
   "restockNotFound": "المنتج ده مش موجود",
-  "@restockNotFound": { "description": "Error title when the restock screen opens on a missing or used-oil product" },
-  "restockNotFoundHint": "يمكن يكون اتشال. ارجع للمنتجات وجرّب تاني.",
-  "@restockNotFoundHint": { "description": "Error body when the restock screen opens on a missing product" }
+  "@restockNotFound": { "description": "Error title when the restock screen opens on a missing or used-oil product" }
 }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/routes/app_routes.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/color_scheme.dart';
 import '../../../app/theme/typography_styles.dart';
@@ -14,6 +13,7 @@ import '../../../core/widgets/custom_error_view.dart';
 import '../../../core/widgets/custom_numeric_input.dart';
 import '../../../core/widgets/custom_snackbar.dart';
 import '../../../core/widgets/form_footer.dart';
+import '../../../core/widgets/scrollable_center.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -71,10 +71,13 @@ class _RestockViewState extends State<RestockView> {
                 CustomSnackBar.showSuccess(context, message: l10n.restockSaved);
                 context.pop();
               case RestockStatus.failed:
-                CustomSnackBar.showError(
-                  context,
-                  message: state.failure?.localized(l10n) ?? l10n.genericError,
-                );
+                if (state.product != null) {
+                  CustomSnackBar.showError(
+                    context,
+                    message:
+                        state.failure?.localized(l10n) ?? l10n.genericError,
+                  );
+                }
               default:
                 break;
             }
@@ -101,13 +104,17 @@ class _RestockViewState extends State<RestockView> {
               RestockStatus.loading => const Center(
                 child: CircularProgressIndicator(),
               ),
-              RestockStatus.notFound => CustomErrorView(
-                message: l10n.restockNotFound,
-                onRetry: () => context.go(AppRoutes.productsPath),
+              RestockStatus.notFound => ScrollableCenter(
+                child: CustomErrorView(
+                  message: l10n.restockNotFound,
+                  onRetry: () => cubit.load(widget.id),
+                ),
               ),
-              _ when product == null => CustomErrorView(
-                message: l10n.genericError,
-                onRetry: () => cubit.load(widget.id),
+              _ when product == null => ScrollableCenter(
+                child: CustomErrorView(
+                  message: state.failure?.localized(l10n) ?? l10n.genericError,
+                  onRetry: () => cubit.load(widget.id),
+                ),
               ),
               _ => _form(state, product, l10n),
             };
@@ -168,6 +175,7 @@ class _RestockViewState extends State<RestockView> {
                       child: CustomNumericInput(
                         label: l10n.addedSealed,
                         controller: _controllers[RestockField.addedSealed]!,
+                        allowDecimal: false,
                         errorText: _error(
                           state,
                           RestockField.addedSealed,
@@ -190,6 +198,7 @@ class _RestockViewState extends State<RestockView> {
                   label: l10n.restockCostField,
                   controller: _controllers[RestockField.cost]!,
                   isRequired: true,
+                  allowDecimal: false,
                   helper: l10n.restockCostHelper,
                   errorText: _error(state, RestockField.cost, l10n),
                 ),
