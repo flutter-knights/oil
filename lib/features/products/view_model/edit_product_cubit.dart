@@ -1,0 +1,226 @@
+import 'package:dartz/dartz.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../core/error/failures.dart';
+import '../../../core/error/field_error.dart';
+import '../../../core/utils/digits_input_formatter.dart';
+import '../../../core/utils/money.dart';
+import '../data/products_repository.dart';
+import '../model/product.dart';
+import '../model/product_draft.dart';
+import '../model/sale_mode.dart';
+import 'edit_product_state.dart';
+import 'new_product_state.dart' show ProductField;
+
+class EditProductCubit extends Cubit<EditProductState> {
+  final ProductsRepository repository;
+  Set<String> _barcodes = const {};
+
+  EditProductCubit({required this.repository})
+    : super(const EditProductState());
+
+  Future<void> load(int id) async {
+    final result = await repository.getAll();
+    if (isClosed) return;
+    result.fold(
+      (failure) => emit(
+        EditProductState(status: EditProductStatus.failed, failure: failure),
+      ),
+      (products) {
+        final product = products.where((p) => p.id == id).firstOrNull;
+        if (product == null) {
+          emit(const EditProductState(status: EditProductStatus.failed));
+          return;
+        }
+        _barcodes = {
+          for (final p in products)
+            if (p.id != id) ?p.barcode,
+        };
+        final input = _seed(product);
+        emit(
+          EditProductState(
+            status: EditProductStatus.editing,
+            product: product,
+            input: input,
+            initial: input,
+            brands: {
+              for (final p in products)
+                if (!p.usedOil) p.brand,
+            }.toList()..sort(),
+          ),
+        );
+      },
+    );
+  }
+
+  void fieldChanged(ProductField field, String text) {
+    if ((state.input[field] ?? '') == text) return;
+    emit(
+      state.copyWith(
+        input: {...state.input, field: text},
+        errors: state.errors.containsKey(field)
+            ? ({...state.errors}..remove(field))
+            : null,
+      ),
+    );
+  }
+
+  Future<void> submit() async {
+    if (state.isBusy) return;
+    final product = state.product;
+    if (product == null) return;
+    final errors = <ProductField, FieldError>{};
+    final draft = _validate(product, errors);
+    if (draft == null) {
+      emit(state.copyWith(errors: errors, status: EditProductStatus.editing));
+      return;
+    }
+    await _write(
+      () => repository.update(product.id, draft),
+      EditProductStatus.saved,
+    );
+  }
+
+  Future<void> reactivate() async {
+    final product = state.product;
+    if (product == null || state.isBusy) return;
+    await _write(
+      () => repository.reactivate(product.id),
+      EditProductStatus.reactivated,
+    );
+  }
+
+  Future<void> _write(
+    Future<Either<Failure, Object>> Function() call,
+    EditProductStatus done,
+  ) async {
+    emit(
+      state.copyWith(errors: const {}, status: EditProductStatus.inProgress),
+    );
+    final result = await call();
+    if (isClosed) return;
+    emit(
+      result.fold(
+        (failure) => state.copyWith(
+          status: EditProductStatus.failed,
+          failure: () => failure,
+        ),
+        (_) => state.copyWith(status: done),
+      ),
+    );
+  }
+
+  Map<ProductField, String> _seed(Product product) {
+    String pounds(Money? money) =>
+        money == null ? '' : '${money.piasters ~/ 100}';
+    final sizeMl = product.sizeMl;
+    final size = sizeMl % 1000 == 0 ? '${sizeMl ~/ 1000}' : '${sizeMl / 1000}';
+    if (product.usedOil) {
+      return {
+        ProductField.name: product.name ?? '',
+        ProductField.size: size,
+        ProductField.wholePrice: pounds(product.wholePrice),
+      };
+    }
+    return {
+      ProductField.name: product.name ?? '',
+      ProductField.barcode: product.barcode ?? '',
+      ProductField.brand: product.brand,
+      ProductField.grade: product.grade,
+      ProductField.size: size,
+      ProductField.wholePrice: pounds(product.wholePrice),
+      ProductField.literPrice: pounds(product.literPrice),
+      ProductField.minSealed: '${product.minSealed}',
+    };
+  }
+
+  ProductDraft? _validate(
+    Product product,
+    Map<ProductField, FieldError> errors,
+  ) {
+    String? word(ProductField field) {
+      final value = state.text(field);
+      if (value.isNotEmpty) return value;
+      errors[field] = FieldError.required;
+      return null;
+    }
+
+    int? whole(ProductField field, {bool needed = true}) {
+      final value = state.text(field);
+      if (value.isEmpty) {
+        if (needed) errors[field] = FieldError.required;
+        return null;
+      }
+      final number = DigitsInputFormatter.wholeNumber(value);
+      if (number == null || number < 0) {
+        errors[field] = FieldError.invalidNumber;
+        return null;
+      }
+      return number;
+    }
+
+    int? millilitres(ProductField field) {
+      final value = state.text(field);
+      if (value.isEmpty) {
+        errors[field] = FieldError.required;
+        return null;
+      }
+      final litres = double.tryParse(value);
+      if (litres == null || litres <= 0) {
+        errors[field] = FieldError.invalidNumber;
+        return null;
+      }
+      return (litres * 1000).round();
+    }
+
+    if (product.usedOil) {
+      final name = word(ProductField.name);
+      final sizeMl = millilitres(ProductField.size);
+      final wholePrice = whole(ProductField.wholePrice);
+      if (errors.isNotEmpty) return null;
+      return ProductDraft(
+        name: name,
+        brand: '',
+        grade: '',
+        sizeMl: sizeMl!,
+        saleMode: SaleMode.whole,
+        cost: product.cost,
+        wholePrice: Money.pounds(wholePrice!),
+        sealedQty: product.sealedQty,
+        looseMl: product.looseMl,
+        minSealed: product.minSealed,
+        usedOil: true,
+      );
+    }
+    final brand = word(ProductField.brand);
+    final grade = word(ProductField.grade);
+    final sizeMl = millilitres(ProductField.size);
+    final wholePrice = state.shows(ProductField.wholePrice)
+        ? whole(ProductField.wholePrice)
+        : null;
+    final literPrice = state.shows(ProductField.literPrice)
+        ? whole(ProductField.literPrice)
+        : null;
+    final minSealed = whole(ProductField.minSealed, needed: false) ?? 0;
+    final barcode = state.text(ProductField.barcode);
+    if (_barcodes.contains(barcode)) {
+      errors[ProductField.barcode] = FieldError.barcodeTaken;
+    }
+    if (errors.isNotEmpty) return null;
+    final name = state.text(ProductField.name);
+    return ProductDraft(
+      name: name.isEmpty ? null : name,
+      brand: brand!,
+      grade: grade!,
+      sizeMl: sizeMl!,
+      saleMode: product.saleMode,
+      cost: product.cost,
+      wholePrice: wholePrice == null ? null : Money.pounds(wholePrice),
+      literPrice: literPrice == null ? null : Money.pounds(literPrice),
+      sealedQty: product.sealedQty,
+      looseMl: product.looseMl,
+      minSealed: minSealed,
+      barcode: barcode.isEmpty ? null : barcode,
+    );
+  }
+}

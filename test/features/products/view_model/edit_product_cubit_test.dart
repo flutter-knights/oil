@@ -1,0 +1,168 @@
+import 'package:dartz/dartz.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:oil/core/error/failures.dart';
+import 'package:oil/core/error/field_error.dart';
+import 'package:oil/features/products/model/product.dart';
+import 'package:oil/features/products/model/product_draft.dart';
+import 'package:oil/features/products/view_model/edit_product_cubit.dart';
+import 'package:oil/features/products/view_model/edit_product_state.dart';
+import 'package:oil/features/products/view_model/new_product_state.dart'
+    show ProductField;
+
+import '../../../support/products.dart';
+
+final _seven = sampleProduct(id: 7, name: 'Mobil Super 5W-30');
+final _eight = sampleProduct(
+  id: 8,
+  brand: 'Castrol',
+  grade: '20W-50',
+  barcode: '6220000000024',
+);
+
+void main() {
+  late MockProductsRepository repository;
+  late EditProductCubit cubit;
+  late List<EditProductStatus> statuses;
+
+  setUpAll(() => registerFallbackValue(sampleDraft()));
+
+  void onGetAll(List<Product> products) {
+    when(() => repository.getAll()).thenAnswer((_) async => Right(products));
+  }
+
+  setUp(() {
+    repository = MockProductsRepository();
+    when(
+      () => repository.update(any(), any()),
+    ).thenAnswer((_) async => const Right(unit));
+    when(
+      () => repository.reactivate(any()),
+    ).thenAnswer((_) async => const Right(unit));
+    cubit = EditProductCubit(repository: repository);
+    statuses = [];
+    cubit.stream.listen((state) => statuses.add(state.status));
+  });
+
+  tearDown(() => cubit.close());
+
+  test('load seeds the form from the product', () async {
+    onGetAll([_seven]);
+
+    await cubit.load(7);
+
+    expect(cubit.state.status, EditProductStatus.editing);
+    expect(cubit.state.text(ProductField.name), 'Mobil Super 5W-30');
+    expect(cubit.state.text(ProductField.brand), 'Mobil');
+    expect(cubit.state.text(ProductField.wholePrice), '950');
+    expect(cubit.state.text(ProductField.minSealed), '3');
+    expect(cubit.state.isDirty, isFalse);
+  });
+
+  test('isDirty flips once a field changes', () async {
+    onGetAll([_seven]);
+    await cubit.load(7);
+
+    cubit.fieldChanged(ProductField.grade, '0W-40');
+
+    expect(cubit.state.isDirty, isTrue);
+  });
+
+  test('submit saves the edited draft and emits saved', () async {
+    onGetAll([_seven]);
+    await cubit.load(7);
+    cubit.fieldChanged(ProductField.grade, '0W-40');
+    statuses.clear();
+
+    await cubit.submit();
+    await Future<void>.delayed(Duration.zero);
+
+    final draft =
+        verify(() => repository.update(7, captureAny())).captured.single
+            as ProductDraft;
+    expect(draft.grade, '0W-40');
+    expect(
+      statuses,
+      containsAllInOrder([
+        EditProductStatus.inProgress,
+        EditProductStatus.saved,
+      ]),
+    );
+  });
+
+  test(
+    're-saving the product\'s own barcode does not raise barcodeTaken',
+    () async {
+      final seven = sampleProduct(id: 7, barcode: '6220000000017');
+      onGetAll([seven, _eight]);
+      await cubit.load(7);
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, isEmpty);
+      verify(() => repository.update(7, any())).called(1);
+    },
+  );
+
+  test('another product\'s barcode raises barcodeTaken', () async {
+    onGetAll([_seven, _eight]);
+    await cubit.load(7);
+    cubit.fieldChanged(ProductField.barcode, '6220000000024');
+
+    await cubit.submit();
+
+    expect(cubit.state.errors[ProductField.barcode], FieldError.barcodeTaken);
+    verifyNever(() => repository.update(any(), any()));
+  });
+
+  test('a used-oil product exposes only name, size and whole price', () async {
+    onGetAll([sampleUsedOil(id: 9)]);
+    await cubit.load(9);
+
+    expect(cubit.state.shows(ProductField.name), isTrue);
+    expect(cubit.state.shows(ProductField.size), isTrue);
+    expect(cubit.state.shows(ProductField.wholePrice), isTrue);
+    expect(cubit.state.shows(ProductField.barcode), isFalse);
+    expect(cubit.state.shows(ProductField.minSealed), isFalse);
+  });
+
+  test('reactivate calls the repository and emits reactivated', () async {
+    onGetAll([sampleProduct(id: 7, stoppedAt: DateTime(2026, 9, 1))]);
+    await cubit.load(7);
+    statuses.clear();
+
+    await cubit.reactivate();
+    await Future<void>.delayed(Duration.zero);
+
+    verify(() => repository.reactivate(7)).called(1);
+    expect(
+      statuses,
+      containsAllInOrder([
+        EditProductStatus.inProgress,
+        EditProductStatus.reactivated,
+      ]),
+    );
+  });
+
+  test('a failed update emits failed', () async {
+    onGetAll([_seven]);
+    when(
+      () => repository.update(any(), any()),
+    ).thenAnswer((_) async => Left(const DatabaseFailure('x')));
+    await cubit.load(7);
+    cubit.fieldChanged(ProductField.grade, '0W-40');
+    statuses.clear();
+
+    await cubit.submit();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(
+      statuses,
+      containsAllInOrder([
+        EditProductStatus.inProgress,
+        EditProductStatus.failed,
+      ]),
+    );
+    expect(cubit.state.failure, isA<DatabaseFailure>());
+  });
+}
