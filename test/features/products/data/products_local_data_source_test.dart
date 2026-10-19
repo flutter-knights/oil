@@ -200,4 +200,39 @@ void main() {
     expect(await lists.moveNext(), isTrue);
     expect(lists.current.single.sealedQty, 20);
   });
+
+  test(
+    'update changes identity/prices/threshold but keeps stock and cost',
+    () async {
+      final id = await source.add(_mobilSuper);
+
+      await source.update(
+        id,
+        sampleDraft(
+          name: 'Castrol Edge 5W-30',
+          brand: 'Castrol',
+          grade: '0W-40',
+          sealedQty: 999,
+          barcode: '6221111111111',
+        ),
+      );
+
+      final product = (await source.getById(id))!;
+      expect(product.name, 'Castrol Edge 5W-30');
+      expect(product.brand, 'Castrol');
+      expect(product.grade, '0W-40');
+      expect(product.barcode, '6221111111111');
+      expect(product.sealedQty, _mobilSuper.sealedQty);
+      expect(product.looseMl, _mobilSuper.looseMl);
+      expect(product.cost, _mobilSuper.cost);
+    },
+  );
+
+  test('update clears a barcode to null', () async {
+    final id = await source.add(sampleDraft(barcode: '6221234567890'));
+
+    await source.update(id, sampleDraft());
+
+    expect((await source.getById(id))!.barcode, isNull);
+  });
 }
