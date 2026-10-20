@@ -91,7 +91,7 @@ void main() {
     expect(find.text('إلغاء التحصيل'), findsOneWidget);
     expect(find.text('200 ج.م · 15 سبتمبر'), findsOneWidget);
     expect(find.text('فاتورة 1042'), findsOneWidget);
-    expect(find.text('يبقى عليها 500'), findsOneWidget);
+    expect(find.text('يبقى عليها 500 ج.م'), findsOneWidget);
     expect(find.byType(CustomBadge), findsNothing);
     expect(_after('1,500'), findsOneWidget);
     final footer = tester.widget<FormFooter>(find.byType(FormFooter));
@@ -140,7 +140,7 @@ void main() {
   testWidgets('cancelling voids nothing', (tester) async {
     await open(tester);
 
-    await tester.tap(find.text('إلغاء'));
+    await tester.tap(find.text('رجوع'));
     await tester.pumpAndSettle();
 
     expect(outcomes, [false]);

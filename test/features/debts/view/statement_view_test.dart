@@ -264,7 +264,9 @@ void main() {
       expect(find.text('آخر دفعة 15 سبتمبر'), findsOneWidget);
       expect(find.text('تسجيل دفعة'), findsOneWidget);
       expect(
-        find.text('الدفعة بتتوزع تلقائي على الفواتير من الأقدم للأحدث'),
+        find.text(
+          'الدفعة بتتوزع تلقائي من الأقدم للأحدث، أو على فاتورة تختارها',
+        ),
         findsOneWidget,
       );
       expect(find.text('الفواتير المفتوحة'), findsOneWidget);
@@ -802,6 +804,7 @@ void main() {
       expect(find.text('إلغاء التحصيل'), findsNothing);
 
       await tester.ensureVisible(find.text('على 1042'));
+      expect(find.text('المقدّم بيتلغي مع الفاتورة'), findsOneWidget);
       await tester.tap(find.text('على 1042'));
       await tester.pumpAndSettle();
       expect(find.text('إلغاء التحصيل'), findsNothing);

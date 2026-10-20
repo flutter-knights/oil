@@ -312,7 +312,12 @@ void main() {
       expect(confirm(tester).onPressed, isNull);
       expect(find.text('كل المتبقي · 1,300'), findsNothing);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'فاتورة 1057'));
+      await tester.tap(
+        find.widgetWithText(
+          ChoiceChip,
+          'فاتورة 1057 · 20 سبتمبر · متبقي 1,000',
+        ),
+      );
       await tester.pump();
 
       expect(find.text('على فاتورة 1057'), findsOneWidget);
@@ -339,7 +344,12 @@ void main() {
 
       await tester.tap(find.text('اختار فاتورة'));
       await tester.pump();
-      await tester.tap(find.widgetWithText(ChoiceChip, 'فاتورة 1057'));
+      await tester.tap(
+        find.widgetWithText(
+          ChoiceChip,
+          'فاتورة 1057 · 20 سبتمبر · متبقي 1,000',
+        ),
+      );
       await tester.pump();
       await tester.enterText(_field, '500');
       await tester.pump();
@@ -385,7 +395,12 @@ void main() {
 
       await tester.tap(find.text('اختار فاتورة'));
       await tester.pump();
-      await tester.tap(find.widgetWithText(ChoiceChip, 'فاتورة 1057'));
+      await tester.tap(
+        find.widgetWithText(
+          ChoiceChip,
+          'فاتورة 1057 · 20 سبتمبر · متبقي 1,000',
+        ),
+      );
       await tester.pump();
       await tester.tap(find.text('الأقدم الأول'));
       await tester.pump();

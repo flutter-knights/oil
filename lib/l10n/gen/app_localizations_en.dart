@@ -733,7 +733,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordPayment => 'Record payment';
 
   @override
-  String get allocationRule => 'A payment goes to the oldest invoices first';
+  String get allocationRule =>
+      'A payment goes to the oldest invoices first, or to one you choose';
 
   @override
   String get openInvoicesHeader => 'Open invoices';
@@ -1265,14 +1266,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voidSaleKeep => 'Keep it';
 
   @override
-  String get voidSaleBody =>
-      'The items return to stock and the invoice is marked voided.';
-
-  @override
-  String get voidSaleWithCollections =>
-      'The items return to stock and the collection paid on it is voided.';
-
-  @override
   String get saleVoided => 'Invoice voided';
 
   @override
@@ -1295,7 +1288,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String invoiceKeepsOwing(String amount) {
-    return 'Owes $amount';
+    return 'Owes $amount EGP';
   }
 
   @override
@@ -1317,7 +1310,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String voidSaleReopens(String invoices) {
-    return 'That collection also paid other invoices, which will be owed again: $invoices';
+    return 'Owed again: $invoices';
   }
 
   @override
@@ -1325,4 +1318,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldAboveInvoiceRemaining => 'More than this invoice still owes';
+
+  @override
+  String get voidSaleStock => 'The items go back into stock.';
+
+  @override
+  String get voidSaleNoStock => 'Stock is not affected.';
+
+  @override
+  String get voidSaleDownPayment =>
+      'The down-payment taken at the sale is voided.';
+
+  @override
+  String get voidSaleCollections => 'The collection paid on it is voided.';
+
+  @override
+  String get voidSaleMarked => 'The invoice stays in sales, marked voided.';
+
+  @override
+  String get goBack => 'Back';
+
+  @override
+  String get downPaymentNoVoidHint => 'Voided with its invoice';
 }

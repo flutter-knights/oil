@@ -114,7 +114,7 @@ class _CollectionSheetState extends State<_CollectionSheet> {
               spacing: AppSpacing.s12,
               children: [
                 if (canPick)
-                  CustomSegmentedControl<bool>(
+                  CustomSegmentedControl(
                     selected: state.choosing,
                     enabled: !state.isBusy,
                     segments: [
@@ -127,7 +127,11 @@ class _CollectionSheetState extends State<_CollectionSheet> {
                   ChoiceChips(
                     options: [
                       for (final invoice in statement.open)
-                        (invoice.id, l10n.invoiceTitle(invoice.id)),
+                        (
+                          invoice.id,
+                          '${l10n.invoiceTitle(invoice.id)} · '
+                              '${invoice.allocationSubtitle(l10n, context.locale, widget.today)}',
+                        ),
                     ],
                     selected: state.saleId,
                     onSelected: cubit.chooseInvoice,

@@ -320,8 +320,15 @@ class _PaymentRow extends StatelessWidget {
       badge: payment.isVoided
           ? CustomBadge(text: l10n.voidedBadge, tone: AppTone.danger)
           : null,
+      meta: payment.isCollection || payment.isVoided
+          ? null
+          : Text(
+              l10n.downPaymentNoVoidHint,
+              style: TS.regular12.copyWith(
+                color: context.colorScheme.onSurfaceVariant,
+              ),
+            ),
       onTap: onVoid,
-      showChevron: false,
     );
     return onVoid == null ? MergeSemantics(child: tile) : tile;
   }

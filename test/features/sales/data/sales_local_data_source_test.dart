@@ -1299,6 +1299,77 @@ void main() {
       expect(await stockOf(mobil), (sealedQty: 12, looseMl: 2500));
     });
 
+    test(
+      'voidSale voids every collection on the sale, whole, and no other',
+      () async {
+        final customer = await addCustomer('كريم');
+        final a = await addSaleAt(
+          DateTime(2026, 10, 1),
+          customer,
+          total: const Money.pounds(500),
+          isDebt: true,
+        );
+        final b = await addSaleAt(
+          DateTime(2026, 10, 2),
+          customer,
+          total: const Money.pounds(500),
+          isDebt: true,
+        );
+        final split = await insertPayment(db, customer, DateTime(2026, 10, 5), {
+          a: 300,
+          b: 200,
+        });
+        final bystander = await insertPayment(
+          db,
+          customer,
+          DateTime(2026, 10, 6),
+          {b: 100},
+        );
+
+        await source.voidSale(a);
+
+        final payments = {
+          for (final row in await db.select(db.payments).get())
+            row.id: row.voidedAt,
+        };
+        expect(payments[split], isNotNull);
+        expect(payments[bystander], isNull);
+        expect((await source.getInvoice(b)).paid, const Money.pounds(100));
+      },
+    );
+
+    test('voidPreview ignores a collection already voided', () async {
+      final customer = await addCustomer('كريم');
+      final a = await addSaleAt(DateTime(2026, 10, 1), customer, isDebt: true);
+      final b = await addSaleAt(DateTime(2026, 10, 2), customer, isDebt: true);
+      final collection = await insertPayment(
+        db,
+        customer,
+        DateTime(2026, 10, 5),
+        {a: 300, b: 200},
+      );
+      await markPaymentVoided(db, collection);
+
+      final preview = await source.voidPreview(a);
+      expect(preview.hasCollections, isFalse);
+      expect(preview.reopens, isEmpty);
+    });
+
+    test('voidPreview says a used-oil-only sale moves no stock', () async {
+      final id = await products.add(usedOilDraft());
+      final usedOil = (await products.getAll()).singleWhere(
+        (product) => product.id == id,
+      );
+      final mobil = await addProduct();
+      final usedOnly = await source.add(cash([sampleLine(product: usedOil)]));
+      final mixed = await source.add(
+        cash([sampleLine(product: usedOil), sampleLine(product: mobil)]),
+      );
+
+      expect((await source.voidPreview(usedOnly)).takesStock, isFalse);
+      expect((await source.voidPreview(mixed)).takesStock, isTrue);
+    });
+
     test('voiding an already-voided sale restores stock only once', () async {
       final mobil = await addProduct();
       final id = await source.add(cash([sampleLine(product: mobil)]));
@@ -1315,7 +1386,7 @@ void main() {
     });
 
     test(
-      'voidPreview reads the customer and whether a collection is attached',
+      'voidPreview reads the down-payment and whether a collection is attached',
       () async {
         final mobil = await addProduct();
         final id = await source.add(
@@ -1324,7 +1395,7 @@ void main() {
 
         expect(
           await source.voidPreview(id),
-          const VoidPreview(hasCollections: false),
+          const VoidPreview(hasDownPayment: true),
         );
 
         final customer = await db.select(db.customers).getSingle();
@@ -1332,7 +1403,7 @@ void main() {
 
         expect(
           await source.voidPreview(id),
-          const VoidPreview(hasCollections: true),
+          const VoidPreview(hasDownPayment: true, hasCollections: true),
         );
       },
     );

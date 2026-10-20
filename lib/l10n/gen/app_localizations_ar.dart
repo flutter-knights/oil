@@ -759,7 +759,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get allocationRule =>
-      'الدفعة بتتوزع تلقائي على الفواتير من الأقدم للأحدث';
+      'الدفعة بتتوزع تلقائي من الأقدم للأحدث، أو على فاتورة تختارها';
 
   @override
   String get openInvoicesHeader => 'الفواتير المفتوحة';
@@ -1293,13 +1293,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get voidSaleKeep => 'سيبها';
 
   @override
-  String get voidSaleBody => 'هتترجّع الكميات للمخزون، والفاتورة تتسجّل ملغاة.';
-
-  @override
-  String get voidSaleWithCollections =>
-      'هتترجّع الكميات للمخزون، والتحصيل اللي اتدفع عليها هيتلغي.';
-
-  @override
   String get saleVoided => 'اتلغت الفاتورة';
 
   @override
@@ -1322,7 +1315,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String invoiceKeepsOwing(String amount) {
-    return 'يبقى عليها $amount';
+    return 'يبقى عليها $amount ج.م';
   }
 
   @override
@@ -1344,7 +1337,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String voidSaleReopens(String invoices) {
-    return 'التحصيل ده كان دافع كمان في فواتير تانية، وهترجع عليها فلوسها: $invoices';
+    return 'وهترجع عليها فلوس تاني: $invoices';
   }
 
   @override
@@ -1352,4 +1345,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fieldAboveInvoiceRemaining => 'أكبر من المتبقي على الفاتورة دي';
+
+  @override
+  String get voidSaleStock => 'الكميات هترجع للمخزون.';
+
+  @override
+  String get voidSaleNoStock => 'المخزون مش هيتأثر.';
+
+  @override
+  String get voidSaleDownPayment => 'المقدّم اللي اتدفع وقت البيع هيتلغي.';
+
+  @override
+  String get voidSaleCollections => 'التحصيل اللي اتدفع عليها هيتلغي.';
+
+  @override
+  String get voidSaleMarked => 'الفاتورة هتفضل في المبيعات مكتوب عليها ملغاة.';
+
+  @override
+  String get goBack => 'رجوع';
+
+  @override
+  String get downPaymentNoVoidHint => 'المقدّم بيتلغي مع الفاتورة';
 }

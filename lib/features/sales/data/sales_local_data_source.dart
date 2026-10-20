@@ -230,9 +230,23 @@ class SalesLocalDataSource {
 
   Future<VoidPreview> voidPreview(int id) async {
     final sales = db.sales;
+    final lines = db.saleLines;
+    final products = db.products;
     final allocations = db.paymentAllocations;
     final payments = db.payments;
-    final collections =
+    final stockLines =
+        await (db.selectOnly(lines).join([
+                innerJoin(
+                  products,
+                  products.id.equalsExp(lines.productId),
+                  useColumns: false,
+                ),
+              ])
+              ..addColumns([lines.id])
+              ..where(lines.saleId.equals(id) & products.usedOil.equals(false))
+              ..limit(1))
+            .get();
+    final live =
         await (db.selectOnly(allocations).join([
                 innerJoin(
                   payments,
@@ -240,14 +254,21 @@ class SalesLocalDataSource {
                   useColumns: false,
                 ),
               ])
-              ..addColumns([allocations.paymentId])
+              ..addColumns([allocations.paymentId, payments.source])
               ..where(
-                allocations.saleId.equals(id) &
-                    payments.source.equals('collection') &
-                    payments.voidedAt.isNull(),
+                allocations.saleId.equals(id) & payments.voidedAt.isNull(),
               ))
-            .map((row) => row.read(allocations.paymentId)!)
+            .map(
+              (row) => (
+                id: row.read(allocations.paymentId)!,
+                source: row.read(payments.source)!,
+              ),
+            )
             .get();
+    final collections = [
+      for (final payment in live)
+        if (payment.source == 'collection') payment.id,
+    ];
     final reopens = collections.isEmpty
         ? <int>[]
         : await (db.selectOnly(allocations, distinct: true).join([
@@ -267,6 +288,8 @@ class SalesLocalDataSource {
               .map((row) => row.read(allocations.saleId)!)
               .get();
     return VoidPreview(
+      takesStock: stockLines.isNotEmpty,
+      hasDownPayment: live.any((payment) => payment.source == 'sale'),
       hasCollections: collections.isNotEmpty,
       reopens: reopens,
     );

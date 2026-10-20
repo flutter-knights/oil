@@ -7,6 +7,7 @@ import 'package:oil/app/theme/app_tone.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/error/failures.dart';
+import 'package:oil/core/widgets/app_bottom_sheet.dart';
 import 'package:oil/core/widgets/form_footer.dart';
 import 'package:oil/features/sales/model/void_preview.dart';
 import 'package:oil/features/sales/view/widgets/void_sale_sheet.dart';
@@ -15,9 +16,10 @@ import 'package:oil/features/sales/view_model/void_sale_cubit.dart';
 import '../../../../support/pump_app.dart';
 import '../../../../support/sales.dart';
 
-const _body = 'هتترجّع الكميات للمخزون، والفاتورة تتسجّل ملغاة.';
-const _withCollections =
-    'هتترجّع الكميات للمخزون، والتحصيل اللي اتدفع عليها هيتلغي.';
+const _stock = 'الكميات هترجع للمخزون.';
+const _marked = 'الفاتورة هتفضل في المبيعات مكتوب عليها ملغاة.';
+const _collections = 'التحصيل اللي اتدفع عليها هيتلغي.';
+const _downPayment = 'المقدّم اللي اتدفع وقت البيع هيتلغي.';
 
 void main() {
   late MockSalesRepository repository;
@@ -37,12 +39,21 @@ void main() {
 
   tearDown(() => sl.reset());
 
-  void preview({bool hasCollections = false, List<int> reopens = const []}) =>
-      when(() => repository.voidPreview(1065)).thenAnswer(
-        (_) async => Right(
-          VoidPreview(hasCollections: hasCollections, reopens: reopens),
-        ),
-      );
+  void preview({
+    bool takesStock = true,
+    bool hasDownPayment = false,
+    bool hasCollections = false,
+    List<int> reopens = const [],
+  }) => when(() => repository.voidPreview(1065)).thenAnswer(
+    (_) async => Right(
+      VoidPreview(
+        takesStock: takesStock,
+        hasDownPayment: hasDownPayment,
+        hasCollections: hasCollections,
+        reopens: reopens,
+      ),
+    ),
+  );
 
   Future<void> open(
     WidgetTester tester, {
@@ -79,7 +90,9 @@ void main() {
 
     expect(find.text('إلغاء الفاتورة'), findsOneWidget);
     expect(find.text('فاتورة 1065 · \u2068محمد فتحي\u2069'), findsOneWidget);
-    expect(find.text(_body), findsOneWidget);
+    expect(find.text(_stock), findsOneWidget);
+    expect(find.text(_marked), findsOneWidget);
+    expect(find.text(_downPayment), findsNothing);
     final footer = tester.widget<FormFooter>(find.byType(FormFooter));
     expect(footer.primaryLabel, 'ألغِ الفاتورة');
     expect(footer.primaryTone, AppTone.danger);
@@ -92,7 +105,7 @@ void main() {
     preview(hasCollections: true);
     await open(tester);
 
-    expect(find.text(_withCollections), findsOneWidget);
+    expect(find.text(_collections), findsOneWidget);
   });
 
   testWidgets('a collection that also paid other invoices names them', (
@@ -102,9 +115,7 @@ void main() {
     await open(tester);
 
     expect(
-      find.text(
-        'التحصيل ده كان دافع كمان في فواتير تانية، وهترجع عليها فلوسها: فاتورة 1057 · فاتورة 1060',
-      ),
+      find.text('وهترجع عليها فلوس تاني: فاتورة 1057 · فاتورة 1060'),
       findsOneWidget,
     );
   });
@@ -115,7 +126,25 @@ void main() {
     preview(hasCollections: true);
     await open(tester);
 
-    expect(find.textContaining('فواتير تانية'), findsNothing);
+    expect(find.textContaining('وهترجع عليها'), findsNothing);
+  });
+
+  testWidgets('a down-payment and a used-oil-only sale are said plainly', (
+    tester,
+  ) async {
+    preview(takesStock: false, hasDownPayment: true);
+    await open(tester);
+
+    expect(find.text('المخزون مش هيتأثر.'), findsOneWidget);
+    expect(find.text(_stock), findsNothing);
+    expect(find.text(_downPayment), findsOneWidget);
+  });
+
+  testWidgets('the sheet draws no drag handle', (tester) async {
+    preview();
+    await open(tester);
+
+    expect(find.byType(SheetDragHandle), findsNothing);
   });
 
   testWidgets('confirming voids the sale and closes with true', (tester) async {

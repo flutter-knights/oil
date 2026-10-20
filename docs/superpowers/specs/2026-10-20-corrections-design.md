@@ -69,7 +69,17 @@ struck in 07's history). A voided sale is **not** counted as a debtor and its li
   older build clears its app data once, and a Drive copy taken before this build fails restore's column check
   (as with barcodes).
 - **Known, accepted:** a voided sale is absent from the «المبيعات» export (not listed as «ملغاة»); on 02 the void
-  is long-press only (08's app-bar action is the visible path).
+  is long-press only (08's app-bar action is the visible path). A litre line comes back as loose oil, so a
+  container the sale opened stays counted as opened and can keep a product in «قرب يخلص» after the void
+  (sale lines store no opened count to reverse). The collection sheet (07b), like the other form sheets on
+  `main`, can still be closed mid-save; the write lands and only its snackbar is lost.
+- **Open, for the owner:** a void adds the sale's quantities back onto the product's current stock. If a
+  «جرد» ran between the sale and the void, the count already reflects the shelf, so the void counts those
+  goods twice. Options: keep it (re-count after a void), or record when each product was counted and skip
+  the restore for a product counted after the sale.
+- **Void-sale copy:** one sentence per fact (`voidSaleStock`/`voidSaleNoStock`, `voidSaleDownPayment`,
+  `voidSaleCollections`, `voidSaleReopens`, `voidSaleMarked`), from `VoidPreview(takesStock, hasDownPayment,
+  hasCollections, reopens)`; the void-collection sheet's escape is «رجوع» (`goBack`).
 - **D1 re-confirmed by the owner while building:** a collection that paid this sale **and** another invoice is
   voided whole, so the other invoice re-opens; re-recording the money is a new collection.
 - **Void-sale shell is the mockup's variant B, without its block.** B hard-blocked a collected آجل invoice;

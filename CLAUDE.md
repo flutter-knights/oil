@@ -348,8 +348,8 @@ use that the code has not defined. The export has no period picker, so a month e
 while it is current (export spec D5); «الأرباح» shows any past month, but the file does not.
 Backup runs only while the app is open, makes no scheduled daily copy, and never shows, switches
 or signs out of the Google account (backup spec D2): no frame draws them. 08 does not print: the
-shop has no printer. Editing a sale or a payment in place, splitting one collection by hand across
-invoices, and an archive of voided sales are out (corrections spec Out). More than one used-oil product, a cost or a
+shop has no printer. Editing a sale in place, splitting one collection by hand across invoices, and an
+archive of voided sales are out (corrections spec Out); editing a payment waits for a frame (debts spec D10). More than one used-oil product, a cost or a
 stock for used oil, and selling it by the litre are out (used-oil spec Out). A barcode is read
 only on 05 and 03b: no screen adds one to an existing product, 04, the invoice and the export show
 none, and nothing looks one up online (barcode spec Out). WhatsApp sends from 07 and 08 only:
@@ -410,19 +410,24 @@ would push text below AA.
   `stockRestored` returns each non-used-oil line through `_moveStock`, which `_takeStock` shares (a container
   to `sealedQty`, litres to `looseMl` — an opened container is never re-sealed, so the volume is exact); flags
   **every** payment allocated to the sale, its down-payment and any collection, whole (D1: a collection that
-  also paid another invoice re-opens it), in one UPDATE. `voidPreview` → `VoidPreview(hasCollections, reopens)`,
-  `reopens` being the other live invoices those collections paid, which the sheet names; the caller passes
-  the customer's name. Reached by long-press on a 02 row and the «إلغاء الفاتورة» app-bar action on 08
+  also paid another invoice re-opens it), in one UPDATE. `voidPreview` → `VoidPreview(takesStock,
+  hasDownPayment, hasCollections, reopens)`, and the sheet says each fact in its own sentence (stock back or
+  untouched, the down-payment voided, the collection voided, the other invoices owed again, the invoice kept
+  «ملغاة»); the caller passes the customer's name. Reached by long-press on a 02 row and the «إلغاء الفاتورة» app-bar action on 08
   (`showVoidSaleSheet`, `VoidSaleCubit.confirm(id)`); `SaleBadge.voided` draws the badge, and the caller
   leaves a voided row without a long-press. Both void sheets open with `showAppBottomSheet(enableDrag: false)`
-  and hold `PopScope(canPop: !isBusy)`, so nothing closes them mid-write.
+  and hold `PopScope(canPop: !isBusy)`, so nothing closes them mid-write; `AppBottomSheet(showHandle: false)`
+  draws no grab bar on them.
 - `DebtsLocalDataSource.voidCollection` flags a `source:'collection'` payment only (`Payment.isCollection`);
-  07's collection rows open `showVoidCollectionSheet` (`VoidCollectionCubit`), which renders
-  `Statement.reopenedBy(payment)` («هتتفتح تاني» or «يبقى عليها …») and `remainingWithout(payment)`.
+  07's collection rows carry a chevron and open `showVoidCollectionSheet` (`VoidCollectionCubit`), which
+  renders `Statement.reopenedBy(payment)` («هتتفتح تاني» or «يبقى عليها … ج.م») and
+  `remainingWithout(payment)`, its escape reading «رجوع»; a down-payment row reads «المقدّم بيتلغي مع
+  الفاتورة». 07's rule line reads «… من الأقدم للأحدث، أو على فاتورة تختارها».
 - `addCollection(customerId, amount, {int? saleId})`: a `saleId` puts the whole amount on that open invoice
   through `allocateTo` (beside `allocate()` in `allocation.dart`, which the sheet state also uses) or throws
   `InvoiceClosedFailure`; null keeps oldest-first. 07b shows «الأقدم الأول | اختار فاتورة» when two or more
-  invoices are open. The mode is `CollectionState.choosing`: until an invoice chip is picked (`needsPick`)
+  invoices are open; each invoice chip reads «فاتورة {id} · {day} · متبقي {amount}». The mode is
+  `CollectionState.choosing`: until an invoice chip is picked (`needsPick`)
   the preview is hidden and `submit` refuses; the amount is capped at the chosen invoice's remaining
   (`FieldError.aboveInvoiceRemaining` above it), and the preview reads «التوزيع · على الفاتورة المختارة»,
   each row matched to its invoice by id.

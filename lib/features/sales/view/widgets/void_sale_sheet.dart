@@ -64,6 +64,7 @@ class _VoidSaleSheet extends StatelessWidget {
           return PopScope(
             canPop: !state.isBusy,
             child: AppBottomSheet(
+              showHandle: false,
               title: l10n.voidSaleTitle,
               subtitle:
                   '${l10n.invoiceTitle(saleId)} · ${AppFormat.isolate(customerName)}',
@@ -113,16 +114,19 @@ class _VoidSaleBody extends StatelessWidget {
       spacing: AppSpacing.s8,
       children: [
         Text(
-          preview.hasCollections
-              ? l10n.voidSaleWithCollections
-              : l10n.voidSaleBody,
+          preview.takesStock ? l10n.voidSaleStock : l10n.voidSaleNoStock,
           style: style,
         ),
+        if (preview.hasDownPayment)
+          Text(l10n.voidSaleDownPayment, style: style),
+        if (preview.hasCollections)
+          Text(l10n.voidSaleCollections, style: style),
         if (reopens.isNotEmpty)
           Text(
             l10n.voidSaleReopens(reopens.map(l10n.invoiceTitle).join(' · ')),
             style: TS.medium12.copyWith(color: AppTone.warning.colors.color),
           ),
+        Text(l10n.voidSaleMarked, style: style),
       ],
     );
   }

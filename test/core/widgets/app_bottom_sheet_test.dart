@@ -122,6 +122,15 @@ void main() {
     }
   });
 
+  testWidgets('showHandle: false draws no drag handle', (tester) async {
+    await tester.pumpWidget(
+      testApp(const AppBottomSheet(showHandle: false, child: Text('ورقة'))),
+    );
+
+    expect(find.byType(SheetDragHandle), findsNothing);
+    expect(find.text('ورقة'), findsOneWidget);
+  });
+
   testWidgets('a tall sheet stays below the status bar', (tester) async {
     tester.view.padding = const FakeViewPadding(top: 141);
     tester.view.viewPadding = const FakeViewPadding(top: 141);

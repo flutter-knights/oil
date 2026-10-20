@@ -79,6 +79,7 @@ class _VoidCollectionSheet extends StatelessWidget {
         builder: (context, isBusy) => PopScope(
           canPop: !isBusy,
           child: AppBottomSheet(
+            showHandle: false,
             title: l10n.collectionVoidTitle,
             subtitle: payment.title(l10n, context.locale, today),
             icon: AppIcons.restore,
@@ -92,7 +93,7 @@ class _VoidCollectionSheet extends StatelessWidget {
               onSecondary: isBusy
                   ? null
                   : () => Navigator.of(context).pop(false),
-              secondaryLabel: l10n.cancel,
+              secondaryLabel: l10n.goBack,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
