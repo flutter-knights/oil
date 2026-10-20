@@ -125,4 +125,39 @@ void main() {
       _failed<List<int>, UnknownFailure>(),
     );
   });
+
+  test('a directed addCollection passes the saleId or a failure', () async {
+    const amount = Money.pounds(300);
+    final closed = [1042];
+    when(
+      () => source.addCollection(12, amount, saleId: 1042),
+    ).thenAnswer((_) async => closed);
+
+    expect(
+      await repository.addCollection(12, amount, saleId: 1042),
+      Right<Failure, List<int>>(closed),
+    );
+
+    when(
+      () => source.addCollection(12, amount, saleId: 1042),
+    ).thenThrow(const InvoiceClosedFailure('closed'));
+
+    expect(
+      await repository.addCollection(12, amount, saleId: 1042),
+      _failed<List<int>, InvoiceClosedFailure>(),
+    );
+  });
+
+  test('voidCollection returns unit or a failure', () async {
+    when(() => source.voidCollection(7)).thenAnswer((_) async {});
+
+    expect(await repository.voidCollection(7), Right<Failure, Unit>(unit));
+
+    when(() => source.voidCollection(7)).thenThrow(_sqlite);
+
+    expect(
+      await repository.voidCollection(7),
+      _failed<Unit, DatabaseFailure>(),
+    );
+  });
 }

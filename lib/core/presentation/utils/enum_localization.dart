@@ -22,6 +22,7 @@ extension FailureLocalization on Failure {
     UnauthorizedFailure() => l10n.googleAccountError,
     IncompatibleBackupFailure() => l10n.backupIncompatible,
     InvalidBackupFailure() => l10n.backupInvalid,
+    InvoiceClosedFailure() => l10n.invoiceClosed,
     _ => l10n.genericError,
   };
 }

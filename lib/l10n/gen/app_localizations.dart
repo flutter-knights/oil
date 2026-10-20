@@ -2155,6 +2155,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إجراءات المنتج'**
   String get productActions;
+
+  /// Title of the void-sale confirmation sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الفاتورة'**
+  String get voidSaleTitle;
+
+  /// Primary danger button that voids a sale
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغِ الفاتورة'**
+  String get voidSaleConfirm;
+
+  /// Secondary button that dismisses the void-sale sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'سيبها'**
+  String get voidSaleKeep;
+
+  /// Body of the void-sale sheet when no collection is attached
+  ///
+  /// In ar, this message translates to:
+  /// **'هتترجّع الكميات للمخزون، والفاتورة تتسجّل ملغاة.'**
+  String get voidSaleBody;
+
+  /// Body of the void-sale sheet when a collection paid this sale (D1: both are voided)
+  ///
+  /// In ar, this message translates to:
+  /// **'هتترجّع الكميات للمخزون، والتحصيل اللي اتدفع يتلغي والفواتير التانية هترجع عليها فلوسها.'**
+  String get voidSaleWithCollections;
+
+  /// Success message after a sale is voided
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلغت الفاتورة'**
+  String get saleVoided;
+
+  /// Badge on a voided sale row and invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغاة'**
+  String get voidedBadge;
+
+  /// Title of the void-collection confirmation sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التحصيل'**
+  String get collectionVoidTitle;
+
+  /// Primary danger button that voids a collection
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغِ التحصيل'**
+  String get collectionVoidConfirm;
+
+  /// Label of the balance after voiding a collection
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي عليه بعد الإلغاء'**
+  String get owesAfterVoid;
+
+  /// Header over the invoices a voided collection re-opens or grows
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواتير اللي كان عليها التحصيل ده'**
+  String get reopenHeader;
+
+  /// Badge on a paid-off invoice that re-opens when its collection is voided
+  ///
+  /// In ar, this message translates to:
+  /// **'هتتفتح تاني'**
+  String get invoiceReopens;
+
+  /// Label on a still-open invoice that grows when its collection is voided
+  ///
+  /// In ar, this message translates to:
+  /// **'يبقى عليها {amount}'**
+  String invoiceKeepsOwing(String amount);
+
+  /// Success message after a collection is voided
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلغى التحصيل'**
+  String get collectionVoided;
+
+  /// Collection sheet mode: allocate oldest invoice first (default)
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقدم الأول'**
+  String get oldestFirstMode;
+
+  /// Collection sheet mode: direct the whole amount to one chosen invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار فاتورة'**
+  String get chooseInvoiceMode;
+
+  /// Shows which invoice a directed collection targets
+  ///
+  /// In ar, this message translates to:
+  /// **'على فاتورة {number}'**
+  String onInvoice(int number);
+
+  /// Shown when the chosen invoice closed before the collection was saved
+  ///
+  /// In ar, this message translates to:
+  /// **'الفاتورة اللي اخترتها اتقفلت دلوقتي — راجع المبلغ'**
+  String get collectionStaleInvoice;
+
+  /// Failure when a directed collection targets a closed invoice or exceeds its remaining
+  ///
+  /// In ar, this message translates to:
+  /// **'الفاتورة دي مش مفتوحة للمبلغ ده'**
+  String get invoiceClosed;
 }
 
 class _AppLocalizationsDelegate

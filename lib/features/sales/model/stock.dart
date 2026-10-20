@@ -28,6 +28,18 @@ StockLevel stockAfter(
   }
 }
 
+StockLevel stockRestored(
+  StockLevel stock, {
+  required LineUnit unit,
+  required int qty,
+}) {
+  final (:sealedQty, :looseMl) = stock;
+  return switch (unit) {
+    LineUnit.whole => (sealedQty: sealedQty + qty, looseMl: looseMl),
+    LineUnit.liter => (sealedQty: sealedQty, looseMl: looseMl + qty),
+  };
+}
+
 class Shortage extends Equatable {
   final SaleLine line;
   final int requested;

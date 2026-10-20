@@ -1115,11 +1115,11 @@ void main() {
   });
 
   group('voided sales and payments', () {
-    Future<void> voidSale(int id) =>
+    Future<void> markSaleVoided(int id) =>
         (db.update(db.sales)..where((row) => row.id.equals(id))).write(
           SalesCompanion(voidedAt: Value(DateTime(2026, 10, 20))),
         );
-    Future<void> voidPayment(int id) =>
+    Future<void> markPaymentVoided(int id) =>
         (db.update(db.payments)..where((row) => row.id.equals(id))).write(
           PaymentsCompanion(voidedAt: Value(DateTime(2026, 10, 20))),
         );
@@ -1138,7 +1138,7 @@ void main() {
           customer,
           total: const Money.pounds(500),
         );
-        await voidSale(voided);
+        await markSaleVoided(voided);
 
         final sales = await source.watchDay(DateTime(2026, 10, 8)).first;
         expect(sales.map((sale) => sale.id), [voided, live]);
@@ -1151,7 +1151,7 @@ void main() {
       final customer = await addCustomer('كريم');
       final live = await addSaleAt(DateTime(2026, 9, 10), customer);
       final voided = await addSaleAt(DateTime(2026, 9, 11), customer);
-      await voidSale(voided);
+      await markSaleVoided(voided);
 
       final period = await source.getPeriodSales(
         DateTime(2026, 9),
@@ -1165,7 +1165,7 @@ void main() {
       final mona = await addCustomer('منى');
       await addSaleAt(DateTime(2026, 9, 3), karim);
       final voided = await addSaleAt(DateTime(2026, 9, 4), mona);
-      await voidSale(voided);
+      await markSaleVoided(voided);
 
       expect(await source.watchMonthCustomers(DateTime(2026, 9, 15)).first, 1);
     });
@@ -1182,7 +1182,7 @@ void main() {
       expect((await source.getInvoice(id)).paid, const Money.pounds(400));
 
       final payment = await db.select(db.payments).getSingle();
-      await voidPayment(payment.id);
+      await markPaymentVoided(payment.id);
 
       final invoice = await source.getInvoice(id);
       expect(invoice.paid, Money.zero);
@@ -1200,11 +1200,96 @@ void main() {
           total: const Money.pounds(1000),
           isDebt: true,
         );
-        await voidSale(id);
+        await markSaleVoided(id);
 
         final invoice = await source.getInvoice(id);
         expect(invoice.isVoided, isTrue);
         expect(invoice.remaining, Money.zero);
+      },
+    );
+
+    test('voidSale returns stock: whole to sealed, litres to loose', () async {
+      final mobil = await addProduct();
+      final shell = await addProduct(
+        brand: 'Shell',
+        saleMode: SaleMode.liter,
+        sealedQty: 6,
+        looseMl: 1000,
+      );
+      final id = await source.add(
+        cash([
+          sampleLine(product: mobil),
+          sampleLine(product: shell, unit: LineUnit.liter, qty: 3000),
+        ]),
+      );
+      final soldMobil = await stockOf(mobil);
+      final soldShell = await stockOf(shell);
+
+      await source.voidSale(id);
+
+      expect(await stockOf(mobil), (
+        sealedQty: soldMobil.sealedQty + 2,
+        looseMl: soldMobil.looseMl,
+      ));
+      expect(await stockOf(shell), (
+        sealedQty: soldShell.sealedQty,
+        looseMl: soldShell.looseMl + 3000,
+      ));
+    });
+
+    test(
+      'voidSale flags the sale and voids its down-payment and a collection',
+      () async {
+        final mobil = await addProduct();
+        final id = await source.add(
+          debt([sampleLine(product: mobil)], paidNow: const Money.pounds(1000)),
+        );
+        final customer = await db.select(db.customers).getSingle();
+        await allocate(customer.id, id, const Money.pounds(500));
+
+        await source.voidSale(id);
+
+        final sale = await (db.select(
+          db.sales,
+        )..where((row) => row.id.equals(id))).getSingle();
+        expect(sale.voidedAt, isNotNull);
+        final payments = await db.select(db.payments).get();
+        expect(payments.length, 2);
+        expect(payments.every((payment) => payment.voidedAt != null), isTrue);
+      },
+    );
+
+    test('voiding an already-voided sale restores stock only once', () async {
+      final mobil = await addProduct();
+      final id = await source.add(cash([sampleLine(product: mobil)]));
+
+      await source.voidSale(id);
+      final once = await stockOf(mobil);
+      await source.voidSale(id);
+
+      expect(await stockOf(mobil), once);
+    });
+
+    test('voiding an unknown sale throws', () async {
+      await expectLater(source.voidSale(9999), throwsStateError);
+    });
+
+    test(
+      'voidPreview reads the invoice and whether a collection is attached',
+      () async {
+        final mobil = await addProduct();
+        final id = await source.add(
+          debt([sampleLine(product: mobil)], paidNow: const Money.pounds(1000)),
+        );
+
+        final before = await source.voidPreview(id);
+        expect(before.invoice.id, id);
+        expect(before.hasCollections, isFalse);
+
+        final customer = await db.select(db.customers).getSingle();
+        await allocate(customer.id, id, const Money.pounds(500));
+
+        expect((await source.voidPreview(id)).hasCollections, isTrue);
       },
     );
   });

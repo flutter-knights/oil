@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/error/failures.dart';
 import '../../../core/utils/money.dart';
 import '../../sales/model/customer.dart';
 import '../model/allocation.dart';
@@ -29,10 +30,12 @@ class DebtsLocalDataSource {
     return _ledgerOf(customerId).watch().map((rows) => _fold(rows).single);
   }
 
-  Future<List<int>> addCollection(int customerId, Money amount) {
+  Future<List<int>> addCollection(int customerId, Money amount, {int? saleId}) {
     return db.transaction(() async {
       final open = _fold(await _ledgerOf(customerId).get()).single.open;
-      final allocations = allocate(amount, open);
+      final allocations = saleId == null
+          ? allocate(amount, open)
+          : _directed(amount, saleId, open);
       final paymentId = await db
           .into(db.payments)
           .insert(
@@ -54,11 +57,33 @@ class DebtsLocalDataSource {
               ),
             );
       }
+      final remaining = {
+        for (final invoice in open) invoice.id: invoice.remaining,
+      };
       return [
-        for (final (index, allocation) in allocations.indexed)
-          if (allocation.amount == open[index].remaining) allocation.saleId,
+        for (final allocation in allocations)
+          if (allocation.amount == remaining[allocation.saleId])
+            allocation.saleId,
       ];
     });
+  }
+
+  List<Allocation> _directed(Money amount, int saleId, List<DebtInvoice> open) {
+    final matches = open.where((invoice) => invoice.id == saleId);
+    if (matches.isEmpty || amount.compareTo(matches.first.remaining) > 0) {
+      throw const InvoiceClosedFailure('Invoice is not open for this amount.');
+    }
+    return [Allocation(saleId: saleId, amount: amount)];
+  }
+
+  Future<void> voidCollection(int paymentId) async {
+    await (db.update(db.payments)..where(
+          (row) =>
+              row.id.equals(paymentId) &
+              row.source.equals('collection') &
+              row.voidedAt.isNull(),
+        ))
+        .write(PaymentsCompanion(voidedAt: Value(DateTime.now())));
   }
 
   JoinedSelectStatement _ledger() {
@@ -151,6 +176,7 @@ class _Ledger {
             amount: Money(payment.amount),
             allocations: splits[payment.id]!,
             isVoided: payment.voidedAt != null,
+            isCollection: payment.source == 'collection',
           ),
       ],
     );

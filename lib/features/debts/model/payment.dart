@@ -9,6 +9,7 @@ class Payment extends Equatable {
   final Money amount;
   final List<Allocation> allocations;
   final bool isVoided;
+  final bool isCollection;
 
   const Payment({
     required this.id,
@@ -16,8 +17,16 @@ class Payment extends Equatable {
     required this.amount,
     required this.allocations,
     this.isVoided = false,
+    this.isCollection = true,
   });
 
   @override
-  List<Object?> get props => [id, createdAt, amount, allocations, isVoided];
+  List<Object?> get props => [
+    id,
+    createdAt,
+    amount,
+    allocations,
+    isVoided,
+    isCollection,
+  ];
 }

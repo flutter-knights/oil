@@ -314,6 +314,7 @@ void main() {
               allocations: [
                 Allocation(saleId: third, amount: const Money.pounds(100)),
               ],
+              isCollection: false,
             ),
             samplePayment(
               id: collection,
@@ -331,6 +332,7 @@ void main() {
               allocations: [
                 Allocation(saleId: first, amount: const Money.pounds(100)),
               ],
+              isCollection: false,
             ),
           ],
         ),
@@ -495,6 +497,7 @@ void main() {
               allocations: [
                 Allocation(saleId: second, amount: const Money.pounds(150)),
               ],
+              isCollection: false,
             ),
             samplePayment(
               id: atFirst,
@@ -503,6 +506,7 @@ void main() {
               allocations: [
                 Allocation(saleId: first, amount: const Money.pounds(100)),
               ],
+              isCollection: false,
             ),
           ],
         ),
@@ -840,5 +844,75 @@ void main() {
         ]);
       },
     );
+
+    test('voidCollection re-opens every invoice it had paid', () async {
+      final customer = await addCustomer('كريم');
+      final a = await addSale(customer, DateTime(2026, 9, 10), pounds: 300);
+      final b = await addSale(customer, DateTime(2026, 9, 11), pounds: 200);
+      final paymentId = await pay(customer, DateTime(2026, 9, 15), {
+        a: 300,
+        b: 200,
+      });
+      expect((await source.watchStatement(customer).first).open, isEmpty);
+
+      await source.voidCollection(paymentId);
+
+      final after = await source.watchStatement(customer).first;
+      expect(after.open.map((invoice) => invoice.id).toSet(), {a, b});
+    });
+
+    test('voidCollection leaves a down-payment alone', () async {
+      final customer = await addCustomer('كريم');
+      final sale = await addSale(customer, DateTime(2026, 9, 10), pounds: 500);
+      final downPayment = await pay(customer, DateTime(2026, 9, 10), {
+        sale: 200,
+      }, atSale: true);
+
+      await source.voidCollection(downPayment);
+
+      final payment = await (db.select(
+        db.payments,
+      )..where((row) => row.id.equals(downPayment))).getSingle();
+      expect(payment.voidedAt, isNull);
+    });
+
+    test('a directed collection lands wholly on the chosen invoice', () async {
+      final customer = await addCustomer('كريم');
+      final a = await addSale(customer, DateTime(2026, 9, 10), pounds: 300);
+      final b = await addSale(customer, DateTime(2026, 9, 11), pounds: 500);
+
+      await source.addCollection(customer, const Money.pounds(200), saleId: b);
+
+      final open = (await source.watchStatement(customer).first).open;
+      expect(open.firstWhere((invoice) => invoice.id == a).paid, Money.zero);
+      expect(
+        open.firstWhere((invoice) => invoice.id == b).paid,
+        const Money.pounds(200),
+      );
+    });
+
+    test(
+      'a directed collection over the invoice remaining is rejected',
+      () async {
+        final customer = await addCustomer('كريم');
+        final a = await addSale(customer, DateTime(2026, 9, 10), pounds: 300);
+
+        await expectLater(
+          source.addCollection(customer, const Money.pounds(400), saleId: a),
+          throwsA(isA<InvoiceClosedFailure>()),
+        );
+      },
+    );
+
+    test('a directed collection to a closed invoice is rejected', () async {
+      final customer = await addCustomer('كريم');
+      final a = await addSale(customer, DateTime(2026, 9, 10), pounds: 300);
+      await source.addCollection(customer, const Money.pounds(300), saleId: a);
+
+      await expectLater(
+        source.addCollection(customer, const Money.pounds(100), saleId: a),
+        throwsA(isA<InvoiceClosedFailure>()),
+      );
+    });
   });
 }

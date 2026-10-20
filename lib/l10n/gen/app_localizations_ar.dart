@@ -1282,4 +1282,67 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get productActions => 'إجراءات المنتج';
+
+  @override
+  String get voidSaleTitle => 'إلغاء الفاتورة';
+
+  @override
+  String get voidSaleConfirm => 'ألغِ الفاتورة';
+
+  @override
+  String get voidSaleKeep => 'سيبها';
+
+  @override
+  String get voidSaleBody => 'هتترجّع الكميات للمخزون، والفاتورة تتسجّل ملغاة.';
+
+  @override
+  String get voidSaleWithCollections =>
+      'هتترجّع الكميات للمخزون، والتحصيل اللي اتدفع يتلغي والفواتير التانية هترجع عليها فلوسها.';
+
+  @override
+  String get saleVoided => 'اتلغت الفاتورة';
+
+  @override
+  String get voidedBadge => 'ملغاة';
+
+  @override
+  String get collectionVoidTitle => 'إلغاء التحصيل';
+
+  @override
+  String get collectionVoidConfirm => 'ألغِ التحصيل';
+
+  @override
+  String get owesAfterVoid => 'المتبقي عليه بعد الإلغاء';
+
+  @override
+  String get reopenHeader => 'الفواتير اللي كان عليها التحصيل ده';
+
+  @override
+  String get invoiceReopens => 'هتتفتح تاني';
+
+  @override
+  String invoiceKeepsOwing(String amount) {
+    return 'يبقى عليها $amount';
+  }
+
+  @override
+  String get collectionVoided => 'اتلغى التحصيل';
+
+  @override
+  String get oldestFirstMode => 'الأقدم الأول';
+
+  @override
+  String get chooseInvoiceMode => 'اختار فاتورة';
+
+  @override
+  String onInvoice(int number) {
+    return 'على فاتورة $number';
+  }
+
+  @override
+  String get collectionStaleInvoice =>
+      'الفاتورة اللي اخترتها اتقفلت دلوقتي — راجع المبلغ';
+
+  @override
+  String get invoiceClosed => 'الفاتورة دي مش مفتوحة للمبلغ ده';
 }

@@ -1254,4 +1254,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productActions => 'Product actions';
+
+  @override
+  String get voidSaleTitle => 'Void invoice';
+
+  @override
+  String get voidSaleConfirm => 'Void the invoice';
+
+  @override
+  String get voidSaleKeep => 'Keep it';
+
+  @override
+  String get voidSaleBody =>
+      'The items return to stock and the invoice is marked voided.';
+
+  @override
+  String get voidSaleWithCollections =>
+      'The items return to stock, the collection paid is voided, and the other invoices it paid are owed again.';
+
+  @override
+  String get saleVoided => 'Invoice voided';
+
+  @override
+  String get voidedBadge => 'Voided';
+
+  @override
+  String get collectionVoidTitle => 'Void collection';
+
+  @override
+  String get collectionVoidConfirm => 'Void the collection';
+
+  @override
+  String get owesAfterVoid => 'Owed after voiding';
+
+  @override
+  String get reopenHeader => 'Invoices this collection had paid';
+
+  @override
+  String get invoiceReopens => 'Re-opens';
+
+  @override
+  String invoiceKeepsOwing(String amount) {
+    return 'Owes $amount';
+  }
+
+  @override
+  String get collectionVoided => 'Collection voided';
+
+  @override
+  String get oldestFirstMode => 'Oldest first';
+
+  @override
+  String get chooseInvoiceMode => 'Choose invoice';
+
+  @override
+  String onInvoice(int number) {
+    return 'On invoice $number';
+  }
+
+  @override
+  String get collectionStaleInvoice =>
+      'The invoice you chose just closed — check the amount';
+
+  @override
+  String get invoiceClosed => 'This invoice can\'t take that amount';
 }

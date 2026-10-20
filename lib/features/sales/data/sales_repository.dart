@@ -10,6 +10,7 @@ import '../model/invoice.dart';
 import '../model/profit.dart';
 import '../model/sale_draft.dart';
 import '../model/sale_summary.dart';
+import '../model/void_preview.dart';
 import 'sales_local_data_source.dart';
 
 class SalesRepository {
@@ -57,6 +58,12 @@ class SalesRepository {
 
   Future<Either<Failure, Invoice>> getInvoice(int id) =>
       guard(() => local.getInvoice(id));
+
+  Future<Either<Failure, VoidPreview>> voidPreview(int id) =>
+      guard(() => local.voidPreview(id));
+
+  Future<Either<Failure, Unit>> voidSale(int id) =>
+      guard(() => local.voidSale(id).then((_) => unit));
 
   Future<Either<Failure, int>> add(SaleDraft draft) =>
       guard(() => local.add(draft));

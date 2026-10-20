@@ -22,6 +22,10 @@ class DebtsRepository {
 
   Future<Either<Failure, List<int>>> addCollection(
     int customerId,
-    Money amount,
-  ) => guard(() => local.addCollection(customerId, amount));
+    Money amount, {
+    int? saleId,
+  }) => guard(() => local.addCollection(customerId, amount, saleId: saleId));
+
+  Future<Either<Failure, Unit>> voidCollection(int paymentId) =>
+      guard(() => local.voidCollection(paymentId).then((_) => unit));
 }

@@ -12,6 +12,7 @@ import '../model/sale_draft.dart';
 import '../model/sale_line.dart';
 import '../model/sale_summary.dart';
 import '../model/stock.dart';
+import '../model/void_preview.dart';
 
 class SalesLocalDataSource {
   final AppDatabase db;
@@ -224,6 +225,72 @@ class SalesLocalDataSource {
       }
       return saleId;
     });
+  }
+
+  Future<VoidPreview> voidPreview(int id) async {
+    final invoice = await getInvoice(id);
+    final payments = db.payments;
+    final allocations = db.paymentAllocations;
+    final collections =
+        db.select(payments).join([
+          innerJoin(allocations, allocations.paymentId.equalsExp(payments.id)),
+        ])..where(
+          allocations.saleId.equals(id) &
+              payments.source.equals('collection') &
+              payments.voidedAt.isNull(),
+        );
+    final hasCollections = (await collections.get()).isNotEmpty;
+    return VoidPreview(invoice: invoice, hasCollections: hasCollections);
+  }
+
+  Future<void> voidSale(int id) {
+    return db.transaction(() async {
+      final sale = await (db.select(
+        db.sales,
+      )..where((row) => row.id.equals(id))).getSingle();
+      if (sale.voidedAt != null) return;
+      final now = DateTime.now();
+      await (db.update(db.sales)..where((row) => row.id.equals(id))).write(
+        SalesCompanion(voidedAt: Value(now)),
+      );
+      final lines = await (db.select(
+        db.saleLines,
+      )..where((row) => row.saleId.equals(id))).get();
+      for (final line in lines) {
+        await _restoreStock(line);
+      }
+      final paymentIds =
+          await (db.selectOnly(db.paymentAllocations)
+                ..addColumns([db.paymentAllocations.paymentId])
+                ..where(db.paymentAllocations.saleId.equals(id)))
+              .map((row) => row.read(db.paymentAllocations.paymentId)!)
+              .get();
+      if (paymentIds.isNotEmpty) {
+        await (db.update(db.payments)
+              ..where((row) => row.id.isIn(paymentIds) & row.voidedAt.isNull()))
+            .write(PaymentsCompanion(voidedAt: Value(now)));
+      }
+    });
+  }
+
+  Future<void> _restoreStock(SaleLineRow line) async {
+    final product = await (db.select(
+      db.products,
+    )..where((row) => row.id.equals(line.productId))).getSingle();
+    if (product.usedOil) return;
+    final stock = stockRestored(
+      (sealedQty: product.sealedQty, looseMl: product.looseMl),
+      unit: LineUnit.values.byName(line.unit),
+      qty: line.qty,
+    );
+    await (db.update(
+      db.products,
+    )..where((row) => row.id.equals(product.id))).write(
+      ProductsCompanion(
+        sealedQty: Value(stock.sealedQty),
+        looseMl: Value(stock.looseMl),
+      ),
+    );
   }
 
   Future<int> addExpense(ExpenseDraft draft) {
