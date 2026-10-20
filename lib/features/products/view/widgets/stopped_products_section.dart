@@ -9,7 +9,7 @@ import '../../../../core/constants/locale_info.dart';
 import '../../../../core/utils/app_format.dart';
 import '../../../../core/widgets/app_list_tile.dart';
 import '../../../../core/widgets/custom_badge.dart';
-import '../../../../core/widgets/custom_elevated_button.dart';
+import '../../../../core/widgets/custom_icon_button.dart';
 import '../../../../core/widgets/divided_list.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../model/product.dart';
@@ -17,12 +17,12 @@ import 'product_text.dart';
 
 class StoppedProductsSection extends StatefulWidget {
   final List<Product> stopped;
-  final ValueChanged<Product> onReactivate;
+  final ValueChanged<Product> onMenu;
 
   const StoppedProductsSection({
     super.key,
     required this.stopped,
-    required this.onReactivate,
+    required this.onMenu,
   });
 
   @override
@@ -84,12 +84,13 @@ class _StoppedProductsSectionState extends State<StoppedProductsSection> {
                 subtitle: l10n.stoppedOn(
                   AppFormat.dayMonth(product.stoppedAt!, context.locale),
                 ),
-                trailing: CustomElevatedButton(
-                  variant: ButtonVariant.tonal,
-                  size: ButtonSize.compact,
-                  onPressed: () => widget.onReactivate(product),
-                  child: Text(l10n.reactivate),
+                trailing: CustomIconButton(
+                  icon: AppIcons.menu,
+                  tooltip: l10n.productActions,
+                  style: CustomIconButtonStyle.plain,
+                  onTap: () => widget.onMenu(product),
                 ),
+                onLongPress: () => widget.onMenu(product),
               ),
         ],
       ),

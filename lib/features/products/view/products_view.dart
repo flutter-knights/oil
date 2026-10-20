@@ -115,7 +115,6 @@ class _ProductsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final cubit = context.read<ProductsCubit>();
     if (state.active.isEmpty && state.stopped.isEmpty) {
       return ScrollableCenter(
         child: state.query.isEmpty
@@ -143,14 +142,14 @@ class _ProductsList extends StatelessWidget {
                 for (final product in state.active)
                   ProductTile(
                     product: product,
-                    onLongPress: () => _openActions(context, product),
+                    onMenu: () => _openActions(context, product),
                   ),
               ],
             ),
           if (state.stopped.isNotEmpty)
             StoppedProductsSection(
               stopped: state.stopped,
-              onReactivate: (product) => cubit.reactivate(product.id),
+              onMenu: (product) => _openActions(context, product),
             ),
         ],
       ),
@@ -165,8 +164,12 @@ class _ProductsList extends StatelessWidget {
         context.push(AppRoutes.editProductPath, extra: product.id);
       case ProductAction.restock:
         context.push(AppRoutes.restockPath, extra: product.id);
+      case ProductAction.recount:
+        context.push(AppRoutes.recountPath, extra: product.id);
       case ProductAction.stop:
         await _confirmStop(context, product);
+      case ProductAction.reactivate:
+        context.read<ProductsCubit>().reactivate(product.id);
     }
   }
 

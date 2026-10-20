@@ -189,9 +189,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get reactivate => 'Reactivate';
-
-  @override
   String get stopProductTitle => 'Stop this product?';
 
   @override
@@ -1218,4 +1215,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get fieldDuplicateProduct =>
       'Another product has this brand, grade and size';
+
+  @override
+  String get recountTitle => 'Recount stock';
+
+  @override
+  String get recountActual => 'Actual count';
+
+  @override
+  String get recountHelp =>
+      'Count what\'s on the shelf now and enter the right number — this corrects the recorded stock';
+
+  @override
+  String get recountCurrent => 'Now';
+
+  @override
+  String get afterRecount => 'After recount';
+
+  @override
+  String get recountNoChange => 'Same as recorded — nothing will change';
+
+  @override
+  String get recountSave => 'Save count';
+
+  @override
+  String get recountSaved => 'Stock corrected';
+
+  @override
+  String get recountConfirmTitle => 'That\'s a big difference';
+
+  @override
+  String recountConfirmBody(String from, String to) {
+    return 'Recorded $from, counted $to — make sure you counted right before saving';
+  }
+
+  @override
+  String get recountConfirmReview => 'Check again';
+
+  @override
+  String get productActions => 'Product actions';
 }

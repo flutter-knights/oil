@@ -32,6 +32,9 @@ class ProductsRepository {
   Future<Either<Failure, Unit>> update(int id, ProductDraft draft) =>
       guard(() => local.update(id, draft).then((_) => unit));
 
+  Future<Either<Failure, Unit>> setStock(int id, StockLevel stock) =>
+      guard(() => local.setStock(id, stock).then((_) => unit));
+
   Future<Either<Failure, Unit>> restock(
     int id, {
     required int addedSealed,

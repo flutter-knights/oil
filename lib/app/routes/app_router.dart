@@ -16,8 +16,10 @@ import '../../features/home/view_model/home_cubit.dart';
 import '../../features/products/view/new_product_view.dart';
 import '../../features/products/view/products_view.dart';
 import '../../features/products/view/edit_product_view.dart';
+import '../../features/products/view/recount_view.dart';
 import '../../features/products/view/restock_view.dart';
 import '../../features/products/view_model/edit_product_cubit.dart';
+import '../../features/products/view_model/recount_cubit.dart';
 import '../../features/products/view_model/new_product_cubit.dart';
 import '../../features/products/view_model/products_cubit.dart';
 import '../../features/products/view_model/restock_cubit.dart';
@@ -85,6 +87,21 @@ abstract final class AppRouter {
             BlocProvider(
               create: (_) => sl<EditProductCubit>()..load(id),
               child: EditProductView(id: id),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.recountPath,
+        redirect: (context, state) =>
+            state.extra is int ? null : AppRoutes.productsPath,
+        pageBuilder: (context, state) {
+          final id = state.extra as int;
+          return _page(
+            state,
+            BlocProvider(
+              create: (_) => sl<RecountCubit>()..load(id),
+              child: RecountView(id: id),
             ),
           );
         },
