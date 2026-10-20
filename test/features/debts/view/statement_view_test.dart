@@ -22,6 +22,7 @@ import 'package:oil/features/debts/view/widgets/deferred_invoice_card.dart';
 import 'package:oil/features/debts/view_model/collection_cubit.dart';
 import 'package:oil/features/debts/view_model/statement_cubit.dart';
 import 'package:oil/features/debts/view_model/statement_state.dart';
+import 'package:oil/features/debts/view_model/void_collection_cubit.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/sales/model/invoice.dart';
 import 'package:oil/features/settings/view_model/settings_cubit.dart';
@@ -154,6 +155,7 @@ void main() {
     repository = MockDebtsRepository();
     await sl.reset();
     sl.registerFactory(() => CollectionCubit(repository: repository));
+    sl.registerFactory(() => VoidCollectionCubit(repository: repository));
     launches = [];
     dialerAnswers = true;
     settings = FakeSettingsCubit(SettingsLoaded(settings: sampleSettings()));

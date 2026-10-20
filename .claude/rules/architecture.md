@@ -40,6 +40,10 @@ View  ←→  ViewModel (Cubit)  →  Repository  →  LocalDataSource   →  Ap
   `SalesLocalDataSource` reads a period's sales the same way: one join of sales, customers and
   their lines (`_periodSales`), folded in Dart into one `CostedSale` per sale, feeds both
   `getPeriodSales` (the export) and `watchPeriodSales` (profits and home).
+  A voided sale or payment (`voidedAt` set) is flagged, never deleted, so every aggregate read
+  filters it: `_paid()`, `_periodSales`, `watchMonthCustomers` and `_ledger()` (in the sales join's
+  ON clause, so the customer still folds). A new read of `sales` or `payments` that sums or counts
+  must filter it too; a list that shows rows (02's day, 07's history) keeps them and maps `isVoided`.
   `BackupLocalDataSource` also holds `File`s in `path_provider`'s temporary directory: a
   `VACUUM INTO` snapshot to upload, and a download to restore.
 - **RemoteDataSource** (`features/<f>/data/<f>_remote_data_source.dart`) — a concrete class

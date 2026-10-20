@@ -1340,9 +1340,5 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get collectionStaleInvoice =>
-      'الفاتورة اللي اخترتها اتقفلت دلوقتي — راجع المبلغ';
-
-  @override
   String get invoiceClosed => 'الفاتورة دي مش مفتوحة للمبلغ ده';
 }

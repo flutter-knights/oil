@@ -144,6 +144,30 @@ void main() {
     },
   );
 
+  test('a voided payment is left out of the full statement', () async {
+    int texts(String drawing) => RegExp(r'\bBT\b').allMatches(drawing).length;
+    final withPayment = await render(
+      openInvoices,
+      full: true,
+      shop: sampleSettings(),
+    );
+    final voidedOnly = await render(
+      openInvoices,
+      full: true,
+      statement: sampleStatement(payments: [samplePayment(isVoided: true)]),
+      shop: sampleSettings(),
+    );
+    final noPayments = await render(
+      openInvoices,
+      full: true,
+      statement: sampleStatement(payments: const []),
+      shop: sampleSettings(),
+    );
+
+    expect(texts(voidedOnly.drawing), texts(noPayments.drawing));
+    expect(texts(withPayment.drawing), greaterThan(texts(voidedOnly.drawing)));
+  });
+
   test('no shop falls back to the app title', () async {
     final fallback = await render(openInvoices, full: false, shop: null);
     final named = await render(

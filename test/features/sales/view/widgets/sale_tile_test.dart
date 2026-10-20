@@ -6,6 +6,7 @@ import 'package:oil/app/theme/app_icons.dart';
 import 'package:oil/app/theme/app_tone.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/core/widgets/app_list_tile.dart';
 import 'package:oil/core/widgets/custom_badge.dart';
 import 'package:oil/features/sales/model/sale_summary.dart';
 import 'package:oil/features/sales/view/widgets/sale_tile.dart';
@@ -28,12 +29,13 @@ void main() {
   Widget tile(
     SaleSummary sale, {
     VoidCallback? onTap,
+    VoidCallback? onLongPress,
     Locale locale = AppLocales.arabic,
     double textScale = 1,
   }) => testApp(
     SizedBox(
       width: 288,
-      child: SaleTile(sale: sale, onTap: onTap),
+      child: SaleTile(sale: sale, onTap: onTap, onLongPress: onLongPress),
     ),
     locale: locale,
     textScale: textScale,
@@ -145,4 +147,46 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets(
+    'a voided sale reads «ملغاة», dimmed, and long-press does nothing',
+    (tester) async {
+      var pressed = 0;
+      await tester.pumpWidget(
+        tile(
+          sampleSummary(isDebt: true, plate: 'ن ص ق 7310', isVoided: true),
+          onTap: () {},
+          onLongPress: () => pressed++,
+        ),
+      );
+
+      final badge = tester.widget<CustomBadge>(find.byType(CustomBadge));
+      expect(badge.text, 'ملغاة');
+      expect(badge.tone, AppTone.danger);
+      expect(
+        tester
+            .widget<Opacity>(
+              find.ancestor(
+                of: find.byType(AppListTile),
+                matching: find.byType(Opacity),
+              ),
+            )
+            .opacity,
+        0.6,
+      );
+
+      await tester.longPress(find.text('محمد فتحي'));
+      expect(pressed, 0);
+    },
+  );
+
+  testWidgets('a live sale opens the void sheet on long-press', (tester) async {
+    var pressed = 0;
+    await tester.pumpWidget(
+      tile(_partial, onTap: () {}, onLongPress: () => pressed++),
+    );
+
+    await tester.longPress(find.text('محمد فتحي'));
+    expect(pressed, 1);
+  });
 }

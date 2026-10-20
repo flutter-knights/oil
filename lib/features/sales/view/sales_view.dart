@@ -28,6 +28,7 @@ import 'widgets/day_navigator.dart';
 import 'widgets/expense_sheet.dart';
 import 'widgets/expense_tile.dart';
 import 'widgets/sale_tile.dart';
+import 'widgets/void_sale_sheet.dart';
 
 class SalesView extends StatefulWidget {
   const SalesView({super.key});
@@ -202,6 +203,7 @@ class _SalesDay extends StatelessWidget {
                     sale: sale,
                     onTap: () =>
                         context.push(AppRoutes.invoicePath, extra: sale.id),
+                    onLongPress: () => _openVoidSale(context, sale.id),
                   ),
               ],
             ),
@@ -248,6 +250,12 @@ class _SalesDay extends StatelessWidget {
       DividedList(children: rows),
     ],
   );
+}
+
+Future<void> _openVoidSale(BuildContext context, int saleId) async {
+  final voided = await showVoidSaleSheet(context, saleId: saleId);
+  if (!context.mounted || voided != true) return;
+  CustomSnackBar.showSuccess(context, message: context.l10n.saleVoided);
 }
 
 Future<void> _openExpense(BuildContext context, [Expense? expense]) async {

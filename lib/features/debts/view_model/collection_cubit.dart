@@ -29,6 +29,11 @@ class CollectionCubit extends Cubit<CollectionState> {
     emit(state.copyWith(amount: text, error: () => null));
   }
 
+  void chooseInvoice(int? saleId) {
+    if (state.saleId == saleId || state.isBusy) return;
+    emit(state.copyWith(saleId: () => saleId, error: () => null));
+  }
+
   Future<void> submit() async {
     if (state.isBusy) return;
     final error = _validate();
@@ -42,6 +47,7 @@ class CollectionCubit extends Cubit<CollectionState> {
     final result = await repository.addCollection(
       state.statement.customer.id,
       state.value!,
+      saleId: state.saleId,
     );
     if (isClosed) return;
     emit(

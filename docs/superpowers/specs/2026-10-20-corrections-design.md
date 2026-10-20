@@ -63,6 +63,26 @@ struck in 07's history). A voided sale is **not** counted as a debtor and its li
   `DebtInvoice`s (number · date · remaining); pick one → the amount targets it; default stays oldest-first.
   Extends `CollectionCubit`.
 
+## As built (2026-10-20)
+
+- **D1 re-confirmed by the owner while building:** a collection that paid this sale **and** another invoice is
+  voided whole, so the other invoice re-opens; re-recording the money is a new collection.
+- **Void-sale shell is the mockup's variant B, without its block.** B hard-blocked a collected آجل invoice;
+  D1 says void both, so the collected case shows `voidSaleWithCollections` and proceeds. Its per-line
+  before→after graft is not built (one sentence body).
+- **Entry points:** long-press on a 02 row and an app-bar «إلغاء الفاتورة» action on 08 (08's footer keeps
+  «واتساب»/«مشاركة»). A voided invoice shows a danger «ملغاة» `CalloutPanel` and **hides the send footer**, so
+  an unmarked PDF never reaches a customer; 07's statement PDF and `lastPaymentAt` skip voided payments.
+- **Stock restore rule (the design's open Q4):** a container line returns to `sealedQty`, a litre line to
+  `looseMl` (`stockRestored`). An opened container is never re-sealed; the total volume is exact.
+- **Void-payment:** offered only on `source:'collection'` rows (`Payment.isCollection`); a down-payment is
+  voided only with its sale. The sheet shows each touched invoice: «هتتفتح تاني» if it was paid off, else
+  «يبقى عليها …», and «المتبقي عليه بعد الإلغاء».
+- **Choose-invoice:** a «الأقدم الأول | اختار فاتورة» switch shows only with two or more open invoices; choose
+  mode disables «تأكيد الدفعة» until an invoice chip is picked and caps the amount at its remaining. The data
+  source re-checks inside the transaction (`InvoiceClosedFailure`). `collectionStaleInvoice` was dropped: the
+  failure's own copy covers the concurrent-close case.
+
 ## Out
 - Manual split of a collection across invoices (D4); an in-place sale-line editor (D3); a voided-sales archive
   screen (02 shows them inline, marked); voiding a cash sale's "payment" (a cash sale has none).

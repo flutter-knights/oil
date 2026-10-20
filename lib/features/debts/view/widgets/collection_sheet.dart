@@ -12,6 +12,7 @@ import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
 import '../../../../core/widgets/choice_chips.dart';
 import '../../../../core/widgets/custom_numeric_input.dart';
+import '../../../../core/widgets/custom_segmented_control.dart';
 import '../../../../core/widgets/custom_snackbar.dart';
 import '../../../../core/widgets/form_footer.dart';
 import '../../../../core/widgets/summary_row.dart';
@@ -50,6 +51,7 @@ class _CollectionSheet extends StatefulWidget {
 
 class _CollectionSheetState extends State<_CollectionSheet> {
   late final TextEditingController _amount;
+  bool _choosing = false;
 
   @override
   void initState() {
@@ -90,17 +92,20 @@ class _CollectionSheetState extends State<_CollectionSheet> {
         buildWhen: (previous, current) =>
             previous.statement != current.statement ||
             previous.typed != current.typed ||
+            previous.saleId != current.saleId ||
             previous.error != current.error ||
             previous.isBusy != current.isBusy,
         builder: (context, state) {
           final statement = state.statement;
-          final remaining = statement.remaining;
+          final ceiling = state.ceiling;
+          final canPick = statement.open.length > 1;
+          final needsPick = _choosing && state.saleId == null;
           return AppBottomSheet(
             title: l10n.recordPayment,
             subtitle: statement.recordSubtitle(l10n),
             footer: FormFooter(
               decorated: false,
-              onPrimary: cubit.submit,
+              onPrimary: needsPick ? null : cubit.submit,
               primaryLabel: l10n.confirmPayment,
               isLoading: state.isBusy,
             ),
@@ -108,30 +113,59 @@ class _CollectionSheetState extends State<_CollectionSheet> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.s12,
               children: [
+                if (canPick)
+                  CustomSegmentedControl<bool>(
+                    selected: _choosing,
+                    enabled: !state.isBusy,
+                    segments: [
+                      (false, l10n.oldestFirstMode),
+                      (true, l10n.chooseInvoiceMode),
+                    ],
+                    onSegmentChanged: (choosing) {
+                      setState(() => _choosing = choosing);
+                      if (!choosing) cubit.chooseInvoice(null);
+                    },
+                  ),
+                if (_choosing)
+                  ChoiceChips(
+                    options: [
+                      for (final invoice in statement.open)
+                        (invoice.id, l10n.invoiceTitle(invoice.id)),
+                    ],
+                    selected: state.saleId,
+                    onSelected: (id) {
+                      if (state.isBusy) return;
+                      cubit.chooseInvoice(id);
+                    },
+                  ),
                 CustomNumericInput(
                   label: l10n.amount,
                   controller: _amount,
                   isRequired: true,
-                  enabled: !state.isBusy,
+                  enabled: !state.isBusy && !needsPick,
                   allowDecimal: false,
                   suffix: l10n.currencySymbol,
+                  helper: state.target == null
+                      ? null
+                      : l10n.onInvoice(state.target!.id),
                   errorText: state.error?.localized(l10n),
                 ),
-                ChoiceChips(
-                  options: [
-                    (remaining, l10n.payAll(AppFormat.money(remaining))),
-                    for (final preset in _presets)
-                      if (preset.compareTo(remaining) < 0)
-                        (preset, AppFormat.money(preset)),
-                  ],
-                  selected: state.typed,
-                  onSelected: (amount) {
-                    if (state.isBusy) return;
-                    _amount.text = DigitsInputFormatter.grouped(
-                      '${amount.piasters ~/ 100}',
-                    );
-                  },
-                ),
+                if (!needsPick)
+                  ChoiceChips(
+                    options: [
+                      (ceiling, l10n.payAll(AppFormat.money(ceiling))),
+                      for (final preset in _presets)
+                        if (preset.compareTo(ceiling) < 0)
+                          (preset, AppFormat.money(preset)),
+                    ],
+                    selected: state.typed,
+                    onSelected: (amount) {
+                      if (state.isBusy) return;
+                      _amount.text = DigitsInputFormatter.grouped(
+                        '${amount.piasters ~/ 100}',
+                      );
+                    },
+                  ),
                 if (state.value != null) ...[
                   PaymentAllocationPreview(
                     open: statement.open,

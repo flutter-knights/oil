@@ -913,8 +913,6 @@
   "@chooseInvoiceMode": { "description": "Collection sheet mode: direct the whole amount to one chosen invoice" },
   "onInvoice": "على فاتورة {number}",
   "@onInvoice": { "description": "Shows which invoice a directed collection targets", "placeholders": { "number": { "type": "int" } } },
-  "collectionStaleInvoice": "الفاتورة اللي اخترتها اتقفلت دلوقتي — راجع المبلغ",
-  "@collectionStaleInvoice": { "description": "Shown when the chosen invoice closed before the collection was saved" },
   "invoiceClosed": "الفاتورة دي مش مفتوحة للمبلغ ده",
   "@invoiceClosed": { "description": "Failure when a directed collection targets a closed invoice or exceeds its remaining" }
 }

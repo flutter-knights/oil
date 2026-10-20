@@ -2258,12 +2258,6 @@ abstract class AppLocalizations {
   /// **'على فاتورة {number}'**
   String onInvoice(int number);
 
-  /// Shown when the chosen invoice closed before the collection was saved
-  ///
-  /// In ar, this message translates to:
-  /// **'الفاتورة اللي اخترتها اتقفلت دلوقتي — راجع المبلغ'**
-  String get collectionStaleInvoice;
-
   /// Failure when a directed collection targets a closed invoice or exceeds its remaining
   ///
   /// In ar, this message translates to:

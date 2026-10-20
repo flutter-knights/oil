@@ -93,6 +93,7 @@ both languages.
 | a backup that failed (09's status line) | `danger` |
 | a loss («خسارة» on the profits hero and home's row, a losing day's net) and the profits screen's expenses | `danger` |
 | the last backup made, and the backup card's icon | `success` |
+| a voided sale or collection («ملغاة»), and the void sheets' header and confirm | `danger` |
 
 ## Admission to `core/widgets/`
 

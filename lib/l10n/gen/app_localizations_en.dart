@@ -1313,9 +1313,5 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get collectionStaleInvoice =>
-      'The invoice you chose just closed — check the amount';
-
-  @override
   String get invoiceClosed => 'This invoice can\'t take that amount';
 }

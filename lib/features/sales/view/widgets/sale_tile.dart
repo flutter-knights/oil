@@ -14,24 +14,27 @@ import 'sale_text.dart';
 class SaleTile extends StatelessWidget {
   final SaleSummary sale;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
-  const SaleTile({super.key, required this.sale, this.onTap});
+  const SaleTile({super.key, required this.sale, this.onTap, this.onLongPress});
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scheme = context.colorScheme;
     final paid = sale.paidLine(l10n);
-    return AppListTile(
+    final tile = AppListTile(
       title: sale.customerName,
-      badge: CustomBadge(
-        text: sale.badgeLabel(l10n),
-        tone: switch (sale.badge) {
-          SaleBadge.cash => AppTone.info,
-          SaleBadge.debt || SaleBadge.partial => AppTone.warning,
-          SaleBadge.paidOff => AppTone.success,
-        },
-      ),
+      badge: sale.isVoided
+          ? CustomBadge(text: l10n.voidedBadge, tone: AppTone.danger)
+          : CustomBadge(
+              text: sale.badgeLabel(l10n),
+              tone: switch (sale.badge) {
+                SaleBadge.cash => AppTone.info,
+                SaleBadge.debt || SaleBadge.partial => AppTone.warning,
+                SaleBadge.paidOff => AppTone.success,
+              },
+            ),
       subtitle: sale.subtitle(l10n, context.locale),
       meta: Column(
         mainAxisSize: MainAxisSize.min,
@@ -62,7 +65,9 @@ class SaleTile extends StatelessWidget {
         ],
       ),
       onTap: onTap,
+      onLongPress: sale.isVoided ? null : onLongPress,
       showChevron: false,
     );
+    return sale.isVoided ? Opacity(opacity: 0.6, child: tile) : tile;
   }
 }

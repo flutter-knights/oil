@@ -348,8 +348,8 @@ use that the code has not defined. The export has no period picker, so a month e
 while it is current (export spec D5); «الأرباح» shows any past month, but the file does not.
 Backup runs only while the app is open, makes no scheduled daily copy, and never shows, switches
 or signs out of the Google account (backup spec D2): no frame draws them. 08 does not print: the
-shop has no printer. Picking which invoice a payment goes to («اختيار فاتورة معينة») and voiding or
-editing a payment wait for a frame (debts spec D10). More than one used-oil product, a cost or a
+shop has no printer. Editing a sale or a payment in place, splitting one collection by hand across
+invoices, and an archive of voided sales are out (corrections spec Out). More than one used-oil product, a cost or a
 stock for used oil, and selling it by the litre are out (used-oil spec Out). A barcode is read
 only on 05 and 03b: no screen adds one to an existing product, 04, the invoice and the export show
 none, and nothing looks one up online (barcode spec Out). WhatsApp sends from 07 and 08 only:
@@ -391,9 +391,33 @@ recount); a **stopped** row offers **تعديل · تفعيل** (so a stopped pr
 reactivating — the ⋮ replaces the old inline «تفعيل» button). Routes into `/edit-product`, `/restock`, `/recount`,
 the stop sheet, and `ProductsCubit.reactivate`.
 
-Used oil's list price stays as it was saved: the agreed price on 03b follows the market. The corrections group
-(void a sale, void a collection, choose which invoice a collection pays) is the remaining designed phase, with
-mockups on the `design-audit` branch, not built.
+Used oil's list price stays as it was saved: the agreed price on 03b follows the market.
+
+Corrections (إلغاء فاتورة · إلغاء تحصيل · اختيار فاتورة) undo a mistaken sale or collection and direct a
+collection to one invoice. `sales` and `payments` gain a nullable `voidedAt` (schema still 1, so a dev install
+clears its data once): a void **flags**, never deletes, and every aggregate read excludes a flagged row —
+`_paid()` (a voided payment's allocations), `_periodSales` (profits, home, the export), `watchMonthCustomers`,
+and debts' `_ledger()`, whose voided-sale filter sits in the sales join's ON clause so a customer whose only
+sale is voided still folds. 02's `watchDay` keeps a voided sale, flagged `SaleSummary.isVoided` («ملغاة»,
+dimmed, out of `SalesLoaded.total`/`debtCount`); `getInvoice` reads it with `Invoice.isVoided`, and 08 shows a
+danger «ملغاة» callout and hides «واتساب»/«مشاركة». 07 keeps a voided collection in its history, flagged and
+dimmed, but `paymentsOldestFirst` (the statement PDF) and `lastPaymentAt` skip it, and `remaining` is zero on a
+voided `SaleSummary`/`Invoice`.
+- `SalesLocalDataSource.voidSale` is one transaction: a no-op on an already-voided sale; flags the sale;
+  `stockRestored` returns each non-used-oil line (a container to `sealedQty`, litres to `looseMl` — an opened
+  container is never re-sealed, so the volume is exact); flags **every** payment allocated to the sale, its
+  down-payment and any collection, whole (D1: a collection that also paid another invoice re-opens it).
+  `voidPreview` → `VoidPreview(invoice, hasCollections)` for the sheet. Reached by long-press on a 02 row
+  and the «إلغاء الفاتورة» app-bar action on 08 (`showVoidSaleSheet`, `VoidSaleCubit`); a voided row has no
+  long-press and 08 no action.
+- `DebtsLocalDataSource.voidCollection` flags a `source:'collection'` payment only (`Payment.isCollection`);
+  07's collection rows open `showVoidCollectionSheet` (`VoidCollectionCubit`), which shows which invoices
+  re-open («هتتفتح تاني») or grow and the balance after.
+- `addCollection(customerId, amount, {int? saleId})`: a `saleId` puts the whole amount on that open invoice
+  or throws `InvoiceClosedFailure` (closed, or more than its remaining); null keeps oldest-first. 07b shows
+  «الأقدم الأول | اختار فاتورة» when two or more invoices are open; choosing waits for an invoice chip and
+  caps the amount at its remaining (`CollectionState.saleId`/`target`/`ceiling`).
+Spec and plan: `docs/superpowers/specs/2026-10-20-corrections-design.md` and the matching plan.
 
 Every Cubit state extends `Equatable`, which arrived with Products. `LocaleCubit` is the exception:
 its state is a `Locale`, which already has value equality.

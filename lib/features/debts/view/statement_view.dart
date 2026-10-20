@@ -27,6 +27,8 @@ import '../../../core/widgets/section_card.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../settings/view_model/settings_cubit.dart';
+import '../model/payment.dart';
+import '../model/statement.dart';
 import '../view_model/statement_cubit.dart';
 import '../view_model/statement_state.dart';
 import 'statement/statement_pdf.dart';
@@ -34,6 +36,7 @@ import 'widgets/collection_sheet.dart';
 import 'widgets/debt_text.dart';
 import 'widgets/deferred_invoice_card.dart';
 import 'widgets/statement_send_sheet.dart';
+import 'widgets/void_collection_sheet.dart';
 
 class StatementView extends StatelessWidget {
   final int id;
@@ -215,11 +218,13 @@ class _StatementBody extends StatelessWidget {
               DividedList(
                 children: [
                   for (final payment in statement.payments)
-                    MergeSemantics(
-                      child: AppListTile(
-                        title: payment.title(l10n, languageCode, today),
-                        subtitle: payment.allocationsLine(l10n),
-                      ),
+                    _PaymentRow(
+                      payment: payment,
+                      title: payment.title(l10n, languageCode, today),
+                      onVoid: payment.isCollection && !payment.isVoided
+                          ? () =>
+                                _openVoidCollection(context, payment, statement)
+                          : null,
                     ),
                 ],
               ),
@@ -237,6 +242,20 @@ class _StatementBody extends StatelessWidget {
 
   void _openInvoice(BuildContext context, int id) =>
       context.push(AppRoutes.invoicePath, extra: id);
+
+  Future<void> _openVoidCollection(
+    BuildContext context,
+    Payment payment,
+    Statement statement,
+  ) async {
+    final voided = await showVoidCollectionSheet(
+      context,
+      payment: payment,
+      statement: statement,
+    );
+    if (voided != true || !context.mounted) return;
+    CustomSnackBar.showSuccess(context, message: context.l10n.collectionVoided);
+  }
 }
 
 Future<void> _record(BuildContext context, StatementLoaded state) async {
@@ -282,4 +301,28 @@ Future<void> _sendPdf(BuildContext context, StatementLoaded state) async {
     phone: state.statement.customer.phone,
   );
   if (context.mounted) context.read<StatementCubit>().done();
+}
+
+class _PaymentRow extends StatelessWidget {
+  final Payment payment;
+  final String title;
+  final VoidCallback? onVoid;
+
+  const _PaymentRow({required this.payment, required this.title, this.onVoid});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tile = AppListTile(
+      title: title,
+      subtitle: payment.allocationsLine(l10n),
+      badge: payment.isVoided
+          ? CustomBadge(text: l10n.voidedBadge, tone: AppTone.danger)
+          : null,
+      onTap: onVoid,
+      showChevron: false,
+    );
+    final row = onVoid == null ? MergeSemantics(child: tile) : tile;
+    return payment.isVoided ? Opacity(opacity: 0.6, child: row) : row;
+  }
 }

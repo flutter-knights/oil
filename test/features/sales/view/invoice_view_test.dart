@@ -11,7 +11,9 @@ import 'package:oil/app/theme/color_scheme.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/core/widgets/callout_panel.dart';
 import 'package:oil/core/widgets/custom_elevated_button.dart';
+import 'package:oil/core/widgets/custom_icon_button.dart';
 import 'package:oil/core/widgets/form_footer.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/sales/view/invoice/invoice_pdf.dart';
@@ -201,7 +203,7 @@ void main() {
   });
 
   testWidgets(
-    'the invoice previews on A5 once, with «واتساب» then «مشاركة» and no app-bar action',
+    'the invoice previews on A5 once, with «واتساب» then «مشاركة» and only «إلغاء الفاتورة» in the app bar',
     (tester) async {
       final cubit = cubitWith(const InvoiceLoading());
       await pump(tester, cubit);
@@ -227,14 +229,34 @@ void main() {
       expect(footer.secondaryLabel, 'مشاركة');
       expect(find.text('طباعة'), findsNothing);
       expect(
-        find.descendant(
-          of: find.byType(AppBar),
-          matching: find.byType(IconButton),
-        ),
-        findsNothing,
+        [
+          for (final button in tester.widgetList<CustomIconButton>(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.byType(CustomIconButton),
+            ),
+          ))
+            button.tooltip,
+        ],
+        ['إلغاء الفاتورة'],
       );
     },
   );
+
+  testWidgets('a voided invoice is marked «ملغاة» and offers no void or send', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      cubitWith(InvoiceLoaded(invoice: sampleInvoice(isVoided: true))),
+    );
+    await _raster(tester);
+
+    expect(find.byType(CalloutPanel), findsOneWidget);
+    expect(find.text('ملغاة'), findsOneWidget);
+    expect(find.byTooltip('إلغاء الفاتورة'), findsNothing);
+    expect(find.byType(FormFooter), findsNothing);
+  });
 
   testWidgets('a screen reader hears the invoice, its customer and its total', (
     tester,

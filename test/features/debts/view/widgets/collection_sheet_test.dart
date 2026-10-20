@@ -9,6 +9,7 @@ import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/core/widgets/custom_elevated_button.dart';
 import 'package:oil/core/widgets/custom_numeric_input.dart';
 import 'package:oil/core/widgets/summary_row.dart';
 import 'package:oil/features/debts/model/statement.dart';
@@ -279,4 +280,72 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  group('choosing an invoice', () {
+    CustomElevatedButton confirm(WidgetTester tester) =>
+        tester.widget<CustomElevatedButton>(
+          find.widgetWithText(CustomElevatedButton, 'تأكيد الدفعة'),
+        );
+
+    testWidgets('a single open invoice offers no choice', (tester) async {
+      await open(
+        tester,
+        statement: sampleStatement(open: [sampleDebtInvoice()]),
+      );
+
+      expect(find.text('اختار فاتورة'), findsNothing);
+    });
+
+    testWidgets('choose mode waits for an invoice, then pays only it', (
+      tester,
+    ) async {
+      when(
+        () =>
+            repository.addCollection(12, const Money.pounds(500), saleId: 1057),
+      ).thenAnswer((_) async => const Right([]));
+      await open(tester);
+
+      expect(find.text('الأقدم الأول'), findsOneWidget);
+      await tester.tap(find.text('اختار فاتورة'));
+      await tester.pump();
+
+      expect(confirm(tester).onPressed, isNull);
+      expect(find.text('كل المتبقي · 1,300'), findsNothing);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'فاتورة 1057'));
+      await tester.pump();
+
+      expect(find.text('على فاتورة 1057'), findsOneWidget);
+      expect(find.text('كل المتبقي · 1,000'), findsOneWidget);
+
+      await tester.enterText(_field, '500');
+      await tester.pump();
+      expect(_after('800'), findsOneWidget);
+
+      await tester.tap(find.text('تأكيد الدفعة'));
+      await tester.pumpAndSettle();
+
+      verify(
+        () =>
+            repository.addCollection(12, const Money.pounds(500), saleId: 1057),
+      ).called(1);
+      expect(outcomes.single?.amount, const Money.pounds(500));
+    });
+
+    testWidgets('back to oldest first drops the chosen invoice', (
+      tester,
+    ) async {
+      await open(tester);
+
+      await tester.tap(find.text('اختار فاتورة'));
+      await tester.pump();
+      await tester.tap(find.widgetWithText(ChoiceChip, 'فاتورة 1057'));
+      await tester.pump();
+      await tester.tap(find.text('الأقدم الأول'));
+      await tester.pump();
+
+      expect(find.text('على فاتورة 1057'), findsNothing);
+      expect(find.text('كل المتبقي · 1,300'), findsOneWidget);
+    });
+  });
 }

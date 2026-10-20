@@ -58,6 +58,20 @@ void main() {
     );
   });
 
+  test('a voided payment is neither the last payment nor printed', () {
+    final voided = samplePayment(
+      id: 9,
+      createdAt: DateTime(2026, 9, 25, 9),
+      isVoided: true,
+    );
+    final statement = sampleStatement(payments: [voided, samplePayment()]);
+
+    expect(statement.lastPaymentAt, DateTime(2026, 9, 15, 11));
+    expect(statement.paymentsOldestFirst.map((payment) => payment.id), [7]);
+    expect(sampleStatement(payments: [voided]).paymentsOldestFirst, isEmpty);
+    expect(sampleStatement(payments: [voided]).lastPaymentAt, isNull);
+  });
+
   test('allInvoices merges open and paid-off, oldest first and by id '
       'within a second', () {
     final a = sampleDebtInvoice(id: 1, createdAt: DateTime(2026, 10, 1));

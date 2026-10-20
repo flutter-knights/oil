@@ -9,6 +9,7 @@ import 'package:oil/features/sales/view_model/invoice_cubit.dart';
 import 'package:oil/features/sales/view_model/new_sale_cubit.dart';
 import 'package:oil/features/sales/view_model/sale_line_cubit.dart';
 import 'package:oil/features/sales/view_model/sales_cubit.dart';
+import 'package:oil/features/sales/view_model/void_sale_cubit.dart';
 
 import '../../support/dependencies.dart';
 
@@ -78,4 +79,17 @@ void main() {
     expect(first, isNot(same(second)));
     expect(first.repository, same(sl<SalesRepository>()));
   });
+
+  test(
+    'every void sheet gets its own VoidSaleCubit on the shared repository',
+    () {
+      final first = sl<VoidSaleCubit>();
+      final second = sl<VoidSaleCubit>();
+      addTearDown(first.close);
+      addTearDown(second.close);
+
+      expect(first, isNot(same(second)));
+      expect(first.repository, same(sl<SalesRepository>()));
+    },
+  );
 }

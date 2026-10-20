@@ -75,7 +75,8 @@ Future<Uint8List> buildStatementPdf(
           pw.SizedBox(height: 8),
         ]),
       ],
-      if (full && statement.payments.isNotEmpty) ..._payments(ar, statement),
+      if (full && statement.paymentsOldestFirst.isNotEmpty)
+        ..._payments(ar, statement),
       pdfInseparable([
         pdfRule(),
         if (full) ...[

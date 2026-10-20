@@ -359,6 +359,5 @@
   "oldestFirstMode": "Oldest first",
   "chooseInvoiceMode": "Choose invoice",
   "onInvoice": "On invoice {number}",
-  "collectionStaleInvoice": "The invoice you chose just closed — check the amount",
   "invoiceClosed": "This invoice can't take that amount"
 }
