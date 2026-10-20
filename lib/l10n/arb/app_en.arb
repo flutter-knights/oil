@@ -47,7 +47,6 @@
   "stoppedProducts": "Stopped products",
   "stoppedProductsHint": "Hidden from sales and shortages · history kept",
   "stoppedOn": "Stopped {date}",
-  "reactivate": "Reactivate",
   "stopProductTitle": "Stop this product?",
   "stopProductBody": "It leaves sales and shortages; its history stays.",
   "stopProduct": "Stop",

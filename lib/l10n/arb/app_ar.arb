@@ -118,8 +118,6 @@
   "@stoppedProductsHint": { "description": "Line under the stopped-products title" },
   "stoppedOn": "اتوقف {date}",
   "@stoppedOn": { "description": "When a product was stopped", "placeholders": { "date": { "type": "String", "example": "10 سبتمبر" } } },
-  "reactivate": "تفعيل",
-  "@reactivate": { "description": "Button that brings a stopped product back" },
   "stopProductTitle": "إيقاف المنتج؟",
   "@stopProductTitle": { "description": "Title of the stop-product confirmation sheet" },
   "stopProductBody": "هيتخفى من البيع والنقص، وتاريخه محفوظ.",
