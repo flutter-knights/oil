@@ -6,7 +6,7 @@ import '../../../../core/widgets/app_list_tile.dart';
 import '../../model/product.dart';
 import 'product_text.dart';
 
-enum ProductAction { edit, restock, recount, stop }
+enum ProductAction { edit, restock, recount, stop, reactivate }
 
 Future<ProductAction?> showProductActionsSheet(
   BuildContext context,
@@ -15,37 +15,46 @@ Future<ProductAction?> showProductActionsSheet(
   final l10n = context.l10n;
   return showAppBottomSheet<ProductAction>(
     context: context,
-    builder: (sheetContext) => AppBottomSheet(
-      title: product.title(l10n),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AppListTile(
-            title: l10n.editProductTitle,
-            showChevron: false,
-            onTap: () => Navigator.of(sheetContext).pop(ProductAction.edit),
-          ),
-          if (!product.usedOil)
+    builder: (sheetContext) {
+      void pop(ProductAction action) => Navigator.of(sheetContext).pop(action);
+      final stocked = !product.usedOil && !product.isStopped;
+      return AppBottomSheet(
+        title: product.title(l10n),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
             AppListTile(
-              title: l10n.restock,
+              title: l10n.editProductTitle,
               showChevron: false,
-              onTap: () =>
-                  Navigator.of(sheetContext).pop(ProductAction.restock),
+              onTap: () => pop(ProductAction.edit),
             ),
-          if (!product.usedOil)
-            AppListTile(
-              title: l10n.recountTitle,
-              showChevron: false,
-              onTap: () =>
-                  Navigator.of(sheetContext).pop(ProductAction.recount),
-            ),
-          AppListTile(
-            title: l10n.stopProduct,
-            showChevron: false,
-            onTap: () => Navigator.of(sheetContext).pop(ProductAction.stop),
-          ),
-        ],
-      ),
-    ),
+            if (stocked)
+              AppListTile(
+                title: l10n.restock,
+                showChevron: false,
+                onTap: () => pop(ProductAction.restock),
+              ),
+            if (stocked)
+              AppListTile(
+                title: l10n.recountTitle,
+                showChevron: false,
+                onTap: () => pop(ProductAction.recount),
+              ),
+            if (product.isStopped)
+              AppListTile(
+                title: l10n.reactivateProduct,
+                showChevron: false,
+                onTap: () => pop(ProductAction.reactivate),
+              )
+            else
+              AppListTile(
+                title: l10n.stopProduct,
+                showChevron: false,
+                onTap: () => pop(ProductAction.stop),
+              ),
+          ],
+        ),
+      );
+    },
   );
 }

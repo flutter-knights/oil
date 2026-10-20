@@ -196,9 +196,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get reactivate => 'تفعيل';
-
-  @override
   String get stopProductTitle => 'إيقاف المنتج؟';
 
   @override
@@ -1282,4 +1279,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recountConfirmReview => 'راجع تاني';
+
+  @override
+  String get productActions => 'إجراءات المنتج';
 }

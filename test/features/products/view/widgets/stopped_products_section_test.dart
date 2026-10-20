@@ -20,14 +20,14 @@ void main() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
-    final reactivated = <Product>[];
+    final menued = <Product>[];
     await tester.pumpWidget(
       testApp(
         SizedBox(
           width: 328,
           child: StoppedProductsSection(
             stopped: [valvoline],
-            onReactivate: reactivated.add,
+            onMenu: menued.add,
           ),
         ),
       ),
@@ -44,8 +44,8 @@ void main() {
 
     expect(find.text('Valvoline 15W-40'), findsOneWidget);
     expect(find.text('اتوقف 2 أغسطس'), findsOneWidget);
-    await tester.tap(find.text('تفعيل'));
-    expect(reactivated, [valvoline]);
+    await tester.tap(find.byTooltip('إجراءات المنتج'));
+    expect(menued, [valvoline]);
     handle.dispose();
   });
 }

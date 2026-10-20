@@ -18,7 +18,7 @@ void main() {
               width: 288,
               child: ProductTile(
                 product: sampleProduct(name: 'Mobil Super 5W-30'),
-                onLongPress: () {},
+                onMenu: () {},
               ),
             ),
             locale: locale,
@@ -39,7 +39,7 @@ void main() {
           width: 328,
           child: ProductTile(
             product: sampleProduct(sealedQty: 0, looseMl: -2000),
-            onLongPress: () => presses++,
+            onMenu: () => presses++,
           ),
         ),
       ),
@@ -53,6 +53,24 @@ void main() {
     expect(presses, 1);
   });
 
+  testWidgets('the visible menu button fires onMenu', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      testApp(
+        SizedBox(
+          width: 328,
+          child: ProductTile(
+            product: sampleProduct(name: 'Mobil Super 5W-30'),
+            onMenu: () => taps++,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('إجراءات المنتج'));
+    expect(taps, 1);
+  });
+
   testWidgets('used oil shows its badge, size and price, and no stock line', (
     tester,
   ) async {
@@ -61,7 +79,7 @@ void main() {
       testApp(
         SizedBox(
           width: 328,
-          child: ProductTile(product: sampleUsedOil(), onLongPress: () {}),
+          child: ProductTile(product: sampleUsedOil(), onMenu: () {}),
         ),
       ),
     );

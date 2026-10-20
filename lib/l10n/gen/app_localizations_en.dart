@@ -189,9 +189,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get reactivate => 'Reactivate';
-
-  @override
   String get stopProductTitle => 'Stop this product?';
 
   @override
@@ -1254,4 +1251,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recountConfirmReview => 'Check again';
+
+  @override
+  String get productActions => 'Product actions';
 }

@@ -380,12 +380,6 @@ abstract class AppLocalizations {
   /// **'اتوقف {date}'**
   String stoppedOn(String date);
 
-  /// Button that brings a stopped product back
-  ///
-  /// In ar, this message translates to:
-  /// **'تفعيل'**
-  String get reactivate;
-
   /// Title of the stop-product confirmation sheet
   ///
   /// In ar, this message translates to:
@@ -2155,6 +2149,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'راجع تاني'**
   String get recountConfirmReview;
+
+  /// Tooltip of the actions (⋮) button on a product row
+  ///
+  /// In ar, this message translates to:
+  /// **'إجراءات المنتج'**
+  String get productActions;
 }
 
 class _AppLocalizationsDelegate

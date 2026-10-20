@@ -118,8 +118,6 @@
   "@stoppedProductsHint": { "description": "Line under the stopped-products title" },
   "stoppedOn": "اتوقف {date}",
   "@stoppedOn": { "description": "When a product was stopped", "placeholders": { "date": { "type": "String", "example": "10 سبتمبر" } } },
-  "reactivate": "تفعيل",
-  "@reactivate": { "description": "Button that brings a stopped product back" },
   "stopProductTitle": "إيقاف المنتج؟",
   "@stopProductTitle": { "description": "Title of the stop-product confirmation sheet" },
   "stopProductBody": "هيتخفى من البيع والنقص، وتاريخه محفوظ.",
@@ -878,4 +876,7 @@
   "recountConfirmBody": "المسجّل {from} والفعلي {to} — تأكد إنك عدّيت صح قبل ما تحفظ",
   "@recountConfirmBody": { "description": "Body of the large-delta recount confirmation", "placeholders": { "from": { "type": "String" }, "to": { "type": "String" } } },
   "recountConfirmReview": "راجع تاني",
-  "@recountConfirmReview": { "description": "Secondary button on the large-delta recount sheet" }}
+  "@recountConfirmReview": { "description": "Secondary button on the large-delta recount sheet" },
+  "productActions": "إجراءات المنتج",
+  "@productActions": { "description": "Tooltip of the actions (⋮) button on a product row" }
+}

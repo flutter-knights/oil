@@ -47,7 +47,6 @@
   "stoppedProducts": "Stopped products",
   "stoppedProductsHint": "Hidden from sales and shortages · history kept",
   "stoppedOn": "Stopped {date}",
-  "reactivate": "Reactivate",
   "stopProductTitle": "Stop this product?",
   "stopProductBody": "It leaves sales and shortages; its history stays.",
   "stopProduct": "Stop",
@@ -341,4 +340,6 @@
   "recountSaved": "Stock corrected",
   "recountConfirmTitle": "That's a big difference",
   "recountConfirmBody": "Recorded {from}, counted {to} — make sure you counted right before saving",
-  "recountConfirmReview": "Check again"}
+  "recountConfirmReview": "Check again",
+  "productActions": "Product actions"
+}
