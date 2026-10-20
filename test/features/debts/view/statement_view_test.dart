@@ -731,7 +731,7 @@ void main() {
   });
 
   testWidgets(
-    'a card and a paid-off row open their invoice; history does not',
+    'a card and a paid-off row open their invoice; a collection opens its void',
     (tester) async {
       final cubit = cubitWith(_loaded(_afterCollection));
       final router = GoRouter(
@@ -771,8 +771,40 @@ void main() {
       await tester.ensureVisible(find.text('300 على 1042 · 700 على 1057'));
       await tester.tap(find.text('300 على 1042 · 700 على 1057'));
       await tester.pumpAndSettle();
-      expect(find.byType(StatementView), findsOneWidget);
       expect(find.textContaining('invoice'), findsNothing);
+      expect(find.text('إلغاء التحصيل'), findsOneWidget);
+      expect(find.text('ألغِ التحصيل'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'a down-payment row is inert; a voided collection is «ملغاة» and inert',
+    (tester) async {
+      final voided = samplePayment(
+        id: 9,
+        createdAt: DateTime(2026, 9, 20, 9),
+        amount: const Money.pounds(150),
+        allocations: const [
+          Allocation(saleId: 1057, amount: Money.pounds(150)),
+        ],
+        isVoided: true,
+      );
+      final downPayment = samplePayment(isCollection: false);
+      await pump(
+        tester,
+        _loaded(sampleStatement(payments: [voided, downPayment])),
+      );
+
+      await tester.ensureVisible(find.text('على 1057'));
+      expect(find.text('ملغاة'), findsOneWidget);
+      await tester.tap(find.text('على 1057'));
+      await tester.pumpAndSettle();
+      expect(find.text('إلغاء التحصيل'), findsNothing);
+
+      await tester.ensureVisible(find.text('على 1042'));
+      await tester.tap(find.text('على 1042'));
+      await tester.pumpAndSettle();
+      expect(find.text('إلغاء التحصيل'), findsNothing);
     },
   );
 

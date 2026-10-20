@@ -50,7 +50,7 @@ class _VoidCollectionSheet extends StatelessWidget {
         invoice.id: invoice.remaining,
     };
     final afterBalance = statement.remaining + payment.amount;
-    return BlocConsumer<VoidCollectionCubit, VoidCollectionState>(
+    return BlocListener<VoidCollectionCubit, VoidCollectionState>(
       listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) {
         switch (state.status) {
@@ -65,8 +65,9 @@ class _VoidCollectionSheet extends StatelessWidget {
             break;
         }
       },
-      builder: (context, state) {
-        return AppBottomSheet(
+      child: BlocSelector<VoidCollectionCubit, VoidCollectionState, bool>(
+        selector: (state) => state.isBusy,
+        builder: (context, isBusy) => AppBottomSheet(
           title: l10n.collectionVoidTitle,
           subtitle: '${AppFormat.money(payment.amount)} ${l10n.currencySymbol}',
           icon: AppIcons.restore,
@@ -76,10 +77,8 @@ class _VoidCollectionSheet extends StatelessWidget {
             primaryTone: AppTone.danger,
             onPrimary: () => cubit.confirm(payment.id),
             primaryLabel: l10n.collectionVoidConfirm,
-            isLoading: state.isBusy,
-            onSecondary: state.isBusy
-                ? null
-                : () => Navigator.of(context).pop(false),
+            isLoading: isBusy,
+            onSecondary: isBusy ? null : () => Navigator.of(context).pop(false),
             secondaryLabel: l10n.cancel,
           ),
           child: Column(
@@ -105,8 +104,8 @@ class _VoidCollectionSheet extends StatelessWidget {
               ),
             ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

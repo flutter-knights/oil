@@ -1208,6 +1208,35 @@ void main() {
       },
     );
 
+    test('the day and the period follow a payment being voided', () async {
+      final customer = await addCustomer('كريم');
+      final id = await addSaleAt(
+        DateTime(2026, 10, 8, 9),
+        customer,
+        total: const Money.pounds(1000),
+        isDebt: true,
+      );
+      await allocate(customer, id, const Money.pounds(400));
+      final payment = await db.select(db.payments).getSingle();
+      final day = StreamIterator(source.watchDay(DateTime(2026, 10, 8)));
+      final period = StreamIterator(
+        source.watchPeriodSales(DateTime(2026, 10, 8), DateTime(2026, 10, 9)),
+      );
+      addTearDown(day.cancel);
+      addTearDown(period.cancel);
+      expect(await day.moveNext(), isTrue);
+      expect(await period.moveNext(), isTrue);
+      expect(day.current.single.paid, const Money.pounds(400));
+      expect(period.current.single.paid, const Money.pounds(400));
+
+      await markPaymentVoided(payment.id);
+
+      expect(await day.moveNext(), isTrue);
+      expect(await period.moveNext(), isTrue);
+      expect(day.current.single.paid, Money.zero);
+      expect(period.current.single.paid, Money.zero);
+    });
+
     test('voidSale returns stock: whole to sealed, litres to loose', () async {
       final mobil = await addProduct();
       final shell = await addProduct(
@@ -1258,6 +1287,25 @@ void main() {
         expect(payments.every((payment) => payment.voidedAt != null), isTrue);
       },
     );
+
+    test('voiding a used-oil line restores nothing', () async {
+      final mobil = await addProduct();
+      final id = await products.add(usedOilDraft());
+      final usedOil = (await products.getAll()).singleWhere(
+        (product) => product.id == id,
+      );
+      final sale = await source.add(
+        cash([
+          sampleLine(product: usedOil, unitPrice: const Money.pounds(350)),
+          sampleLine(product: mobil),
+        ]),
+      );
+
+      await source.voidSale(sale);
+
+      expect(await stockOf(usedOil), (sealedQty: 0, looseMl: 0));
+      expect(await stockOf(mobil), (sealedQty: 12, looseMl: 2500));
+    });
 
     test('voiding an already-voided sale restores stock only once', () async {
       final mobil = await addProduct();

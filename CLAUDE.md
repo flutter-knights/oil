@@ -394,8 +394,9 @@ the stop sheet, and `ProductsCubit.reactivate`.
 Used oil's list price stays as it was saved: the agreed price on 03b follows the market.
 
 Corrections (إلغاء فاتورة · إلغاء تحصيل · اختيار فاتورة) undo a mistaken sale or collection and direct a
-collection to one invoice. `sales` and `payments` gain a nullable `voidedAt` (schema still 1, so a dev install
-clears its data once): a void **flags**, never deletes, and every aggregate read excludes a flagged row —
+collection to one invoice. `sales` and `payments` gain a nullable `voidedAt`, declared last. The schema stays at
+version 1, so a phone that ran an older build clears its app data once, and a Drive copy made before it fails
+restore's column check. A void **flags**, never deletes, and every aggregate read excludes a flagged row —
 `_paid()` (a voided payment's allocations), `_periodSales` (profits, home, the export), `watchMonthCustomers`,
 and debts' `_ledger()`, whose voided-sale filter sits in the sales join's ON clause so a customer whose only
 sale is voided still folds. 02's `watchDay` keeps a voided sale, flagged `SaleSummary.isVoided` («ملغاة»,

@@ -65,6 +65,13 @@ struck in 07's history). A voided sale is **not** counted as a debtor and its li
 
 ## As built (2026-10-20)
 
+- **Schema:** `voidedAt` is declared last on `sales` and `payments`; the version stays 1. A phone that ran an
+  older build clears its app data once, and a Drive copy taken before this build fails restore's column check
+  (as with barcodes).
+- **Known, accepted:** a voided sale is absent from the «المبيعات» export (not listed as «ملغاة»); on 02 the void
+  is long-press only (08's app-bar action is the visible path); a voided collection whose other target was a
+  voided sale still shows its full amount, while its «على …» line lists only the live invoice.
+
 - **D1 re-confirmed by the owner while building:** a collection that paid this sale **and** another invoice is
   voided whole, so the other invoice re-opens; re-recording the money is a new collection.
 - **Void-sale shell is the mockup's variant B, without its block.** B hard-blocked a collected آجل invoice;

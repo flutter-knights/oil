@@ -34,7 +34,7 @@ class _VoidSaleSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final cubit = context.read<VoidSaleCubit>();
-    return BlocConsumer<VoidSaleCubit, VoidSaleState>(
+    return BlocListener<VoidSaleCubit, VoidSaleState>(
       listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) {
         switch (state.status) {
@@ -52,51 +52,45 @@ class _VoidSaleSheet extends StatelessWidget {
             break;
         }
       },
-      builder: (context, state) {
-        final preview = state.preview;
-        final subtitle = preview == null
-            ? l10n.invoiceTitle(saleId)
-            : '${l10n.invoiceTitle(preview.invoice.id)} · ${preview.invoice.customerName}';
-        return AppBottomSheet(
-          title: l10n.voidSaleTitle,
-          subtitle: subtitle,
-          icon: AppIcons.delete,
-          tone: AppTone.danger,
-          footer: preview == null
-              ? null
-              : FormFooter(
-                  decorated: false,
-                  primaryTone: AppTone.danger,
-                  onPrimary: cubit.confirm,
-                  primaryLabel: l10n.voidSaleConfirm,
-                  isLoading: state.isBusy,
-                  onSecondary: state.isBusy
-                      ? null
-                      : () => Navigator.of(context).pop(false),
-                  secondaryLabel: l10n.voidSaleKeep,
-                ),
-          child: switch (state.status) {
-            VoidSaleStatus.loading => const Padding(
-              padding: EdgeInsetsDirectional.all(AppSpacing.s20),
-              child: Center(child: CircularProgressIndicator()),
-            ),
-            _ when preview == null => Text(
-              state.failure?.localized(l10n) ?? l10n.genericError,
-              style: TS.regular13.copyWith(
-                color: context.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            _ => Text(
-              preview.hasCollections
-                  ? l10n.voidSaleWithCollections
-                  : l10n.voidSaleBody,
-              style: TS.regular13.copyWith(
-                color: context.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          },
-        );
-      },
+      child: BlocBuilder<VoidSaleCubit, VoidSaleState>(
+        builder: (context, state) {
+          final preview = state.preview;
+          return AppBottomSheet(
+            title: l10n.voidSaleTitle,
+            subtitle: preview == null
+                ? l10n.invoiceTitle(saleId)
+                : '${l10n.invoiceTitle(preview.invoice.id)} · ${preview.invoice.customerName}',
+            icon: AppIcons.delete,
+            tone: AppTone.danger,
+            footer: preview == null
+                ? null
+                : FormFooter(
+                    decorated: false,
+                    primaryTone: AppTone.danger,
+                    onPrimary: cubit.confirm,
+                    primaryLabel: l10n.voidSaleConfirm,
+                    isLoading: state.isBusy,
+                    onSecondary: state.isBusy
+                        ? null
+                        : () => Navigator.of(context).pop(false),
+                    secondaryLabel: l10n.voidSaleKeep,
+                  ),
+            child: preview == null
+                ? const Padding(
+                    padding: EdgeInsetsDirectional.all(AppSpacing.s20),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                : Text(
+                    preview.hasCollections
+                        ? l10n.voidSaleWithCollections
+                        : l10n.voidSaleBody,
+                    style: TS.regular13.copyWith(
+                      color: context.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+          );
+        },
+      ),
     );
   }
 }

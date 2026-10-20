@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 
@@ -64,7 +65,7 @@ class _InvoiceViewState extends State<InvoiceView> {
     final voided = await showVoidSaleSheet(context, saleId: widget.id);
     if (!mounted || voided != true) return;
     CustomSnackBar.showSuccess(context, message: context.l10n.saleVoided);
-    Navigator.of(context).pop();
+    context.pop();
   }
 
   Widget _loadedBody(BuildContext context, Invoice invoice) {
