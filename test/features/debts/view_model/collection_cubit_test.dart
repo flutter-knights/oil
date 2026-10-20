@@ -235,14 +235,14 @@ void main() {
       expect(cubit.state.after, const Money.pounds(800));
     });
 
-    test('above the chosen invoice is refused even within the debt', () async {
+    test('above the chosen invoice is refused with its own message', () async {
       cubit.chooseInvoice(1042);
       cubit.amountChanged('500');
 
       expect(cubit.state.value, isNull);
       await cubit.submit();
 
-      expect(cubit.state.error, FieldError.aboveRemaining);
+      expect(cubit.state.error, FieldError.aboveInvoiceRemaining);
       verifyNever(
         () => repository.addCollection(
           any(),

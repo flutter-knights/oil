@@ -35,6 +35,29 @@ class Statement extends Equatable {
   DateTime? get lastPaymentAt =>
       payments.where((payment) => !payment.isVoided).firstOrNull?.createdAt;
 
+  List<({int saleId, Money owed, bool reopens})> reopenedBy(Payment payment) {
+    final remainingById = {
+      for (final invoice in [...open, ...paidOff])
+        invoice.id: invoice.remaining,
+    };
+    return [
+      for (final allocation in payment.allocations)
+        (
+          saleId: allocation.saleId,
+          owed:
+              (remainingById[allocation.saleId] ?? Money.zero) +
+              allocation.amount,
+          reopens:
+              (remainingById[allocation.saleId] ?? Money.zero).piasters <= 0,
+        ),
+    ];
+  }
+
+  Money remainingWithout(Payment payment) => payment.allocations.fold(
+    remaining,
+    (sum, allocation) => sum + allocation.amount,
+  );
+
   @override
   List<Object?> get props => [customer, open, paidOff, payments];
 }

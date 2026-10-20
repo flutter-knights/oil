@@ -30,3 +30,14 @@ List<Allocation> allocate(Money amount, List<DebtInvoice> open) {
   }
   return allocations;
 }
+
+List<Allocation>? allocateTo(Money amount, int saleId, List<DebtInvoice> open) {
+  for (final invoice in open) {
+    if (invoice.id != saleId) continue;
+    if (amount.piasters <= 0 || amount.compareTo(invoice.remaining) > 0) {
+      return null;
+    }
+    return [Allocation(saleId: saleId, amount: amount)];
+  }
+  return null;
+}

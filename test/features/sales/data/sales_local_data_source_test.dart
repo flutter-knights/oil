@@ -16,6 +16,7 @@ import 'package:oil/features/sales/model/line_unit.dart';
 import 'package:oil/features/sales/model/profit.dart';
 import 'package:oil/features/sales/model/sale_draft.dart';
 import 'package:oil/features/sales/model/sale_line.dart';
+import 'package:oil/features/sales/model/void_preview.dart';
 
 import '../../../support/products.dart';
 import '../../../support/sales.dart';
@@ -1323,21 +1324,71 @@ void main() {
     });
 
     test(
-      'voidPreview reads the invoice and whether a collection is attached',
+      'voidPreview reads the customer and whether a collection is attached',
       () async {
         final mobil = await addProduct();
         final id = await source.add(
           debt([sampleLine(product: mobil)], paidNow: const Money.pounds(1000)),
         );
 
-        final before = await source.voidPreview(id);
-        expect(before.invoice.id, id);
-        expect(before.hasCollections, isFalse);
+        expect(
+          await source.voidPreview(id),
+          const VoidPreview(customerName: 'محمود حسن', hasCollections: false),
+        );
 
         final customer = await db.select(db.customers).getSingle();
         await allocate(customer.id, id, const Money.pounds(500));
 
-        expect((await source.voidPreview(id)).hasCollections, isTrue);
+        expect(
+          await source.voidPreview(id),
+          const VoidPreview(customerName: 'محمود حسن', hasCollections: true),
+        );
+      },
+    );
+
+    test(
+      'voidPreview names the other live invoices its collections also paid',
+      () async {
+        final customer = await addCustomer('كريم');
+        final target = await addSaleAt(
+          DateTime(2026, 10, 1),
+          customer,
+          isDebt: true,
+        );
+        final other = await addSaleAt(
+          DateTime(2026, 10, 2),
+          customer,
+          isDebt: true,
+        );
+        final voidedOther = await addSaleAt(
+          DateTime(2026, 10, 3),
+          customer,
+          isDebt: true,
+        );
+        final paymentId = await db
+            .into(db.payments)
+            .insert(
+              PaymentsCompanion.insert(
+                customerId: customer,
+                amount: 90000,
+                createdAt: DateTime(2026, 10, 9),
+                source: 'collection',
+              ),
+            );
+        for (final sale in [target, other, voidedOther]) {
+          await db
+              .into(db.paymentAllocations)
+              .insert(
+                PaymentAllocationsCompanion.insert(
+                  paymentId: paymentId,
+                  saleId: sale,
+                  amount: 30000,
+                ),
+              );
+        }
+        await markSaleVoided(voidedOther);
+
+        expect((await source.voidPreview(target)).reopens, [other]);
       },
     );
   });

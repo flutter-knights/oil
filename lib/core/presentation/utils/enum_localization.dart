@@ -8,6 +8,7 @@ extension FieldErrorLocalization on FieldError {
     FieldError.invalidNumber => l10n.fieldInvalidNumber,
     FieldError.tooLarge => l10n.fieldTooLarge,
     FieldError.aboveRemaining => l10n.fieldAboveRemaining,
+    FieldError.aboveInvoiceRemaining => l10n.fieldAboveInvoiceRemaining,
     FieldError.barcodeTaken => l10n.fieldBarcodeTaken,
     FieldError.unknownBarcode => l10n.fieldUnknownBarcode,
     FieldError.addedRequired => l10n.fieldAddedRequired,

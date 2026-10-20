@@ -9,9 +9,11 @@ import '../../../../app/theme/typography_styles.dart';
 import '../../../../core/constants/locale_info.dart';
 import '../../../../core/di/dependency_injection.dart';
 import '../../../../core/presentation/utils/enum_localization.dart';
+import '../../../../core/utils/app_format.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
 import '../../../../core/widgets/custom_snackbar.dart';
 import '../../../../core/widgets/form_footer.dart';
+import '../../model/void_preview.dart';
 import '../../view_model/void_sale_cubit.dart';
 import '../../view_model/void_sale_state.dart';
 
@@ -55,42 +57,70 @@ class _VoidSaleSheet extends StatelessWidget {
       child: BlocBuilder<VoidSaleCubit, VoidSaleState>(
         builder: (context, state) {
           final preview = state.preview;
-          return AppBottomSheet(
-            title: l10n.voidSaleTitle,
-            subtitle: preview == null
-                ? l10n.invoiceTitle(saleId)
-                : '${l10n.invoiceTitle(preview.invoice.id)} · ${preview.invoice.customerName}',
-            icon: AppIcons.delete,
-            tone: AppTone.danger,
-            footer: preview == null
-                ? null
-                : FormFooter(
-                    decorated: false,
-                    primaryTone: AppTone.danger,
-                    onPrimary: cubit.confirm,
-                    primaryLabel: l10n.voidSaleConfirm,
-                    isLoading: state.isBusy,
-                    onSecondary: state.isBusy
-                        ? null
-                        : () => Navigator.of(context).pop(false),
-                    secondaryLabel: l10n.voidSaleKeep,
-                  ),
-            child: preview == null
-                ? const Padding(
-                    padding: EdgeInsetsDirectional.all(AppSpacing.s20),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                : Text(
-                    preview.hasCollections
-                        ? l10n.voidSaleWithCollections
-                        : l10n.voidSaleBody,
-                    style: TS.regular13.copyWith(
-                      color: context.colorScheme.onSurfaceVariant,
+          return PopScope(
+            canPop: !state.isBusy,
+            child: AppBottomSheet(
+              title: l10n.voidSaleTitle,
+              subtitle: preview == null
+                  ? l10n.invoiceTitle(saleId)
+                  : '${l10n.invoiceTitle(saleId)} · ${AppFormat.isolate(preview.customerName)}',
+              icon: AppIcons.delete,
+              tone: AppTone.danger,
+              footer: preview == null
+                  ? null
+                  : FormFooter(
+                      decorated: false,
+                      primaryTone: AppTone.danger,
+                      onPrimary: cubit.confirm,
+                      primaryLabel: l10n.voidSaleConfirm,
+                      isLoading: state.isBusy,
+                      onSecondary: state.isBusy
+                          ? null
+                          : () => Navigator.of(context).pop(false),
+                      secondaryLabel: l10n.voidSaleKeep,
                     ),
-                  ),
+              child: preview == null
+                  ? const Padding(
+                      padding: EdgeInsetsDirectional.all(AppSpacing.s20),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  : _VoidSaleBody(preview: preview),
+            ),
           );
         },
       ),
+    );
+  }
+}
+
+class _VoidSaleBody extends StatelessWidget {
+  final VoidPreview preview;
+
+  const _VoidSaleBody({required this.preview});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final style = TS.regular13.copyWith(
+      color: context.colorScheme.onSurfaceVariant,
+    );
+    final reopens = preview.reopens;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.s8,
+      children: [
+        Text(
+          preview.hasCollections
+              ? l10n.voidSaleWithCollections
+              : l10n.voidSaleBody,
+          style: style,
+        ),
+        if (reopens.isNotEmpty)
+          Text(
+            l10n.voidSaleReopens(reopens.map(l10n.invoiceTitle).join(' · ')),
+            style: TS.medium12.copyWith(color: AppTone.warning.colors.color),
+          ),
+      ],
     );
   }
 }

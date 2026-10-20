@@ -419,10 +419,7 @@ void main() {
     (tester) async {
       when(() => repository.voidPreview(1064)).thenAnswer(
         (_) async => Right(
-          VoidPreview(
-            invoice: sampleInvoice(id: 1064, isDebt: false),
-            hasCollections: false,
-          ),
+          VoidPreview(customerName: 'محمد فتحي', hasCollections: false),
         ),
       );
       when(

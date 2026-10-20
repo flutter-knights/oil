@@ -35,7 +35,8 @@ class DebtsLocalDataSource {
       final open = _fold(await _ledgerOf(customerId).get()).single.open;
       final allocations = saleId == null
           ? allocate(amount, open)
-          : _directed(amount, saleId, open);
+          : allocateTo(amount, saleId, open) ??
+                (throw const InvoiceClosedFailure('Invoice cannot take this.'));
       final paymentId = await db
           .into(db.payments)
           .insert(
@@ -68,14 +69,6 @@ class DebtsLocalDataSource {
     });
   }
 
-  List<Allocation> _directed(Money amount, int saleId, List<DebtInvoice> open) {
-    final matches = open.where((invoice) => invoice.id == saleId);
-    if (matches.isEmpty || amount.compareTo(matches.first.remaining) > 0) {
-      throw const InvoiceClosedFailure('Invoice is not open for this amount.');
-    }
-    return [Allocation(saleId: saleId, amount: amount)];
-  }
-
   Future<void> voidCollection(int paymentId) async {
     await (db.update(db.payments)..where(
           (row) =>
@@ -94,9 +87,7 @@ class DebtsLocalDataSource {
     return db.select(customers).join([
       leftOuterJoin(
         sales,
-        sales.customerId.equalsExp(customers.id) &
-            sales.isDebt.equals(true) &
-            sales.voidedAt.isNull(),
+        sales.customerId.equalsExp(customers.id) & sales.isDebt.equals(true),
       ),
       leftOuterJoin(allocations, allocations.saleId.equalsExp(sales.id)),
       leftOuterJoin(payments, payments.id.equalsExp(allocations.paymentId)),
@@ -122,7 +113,7 @@ class DebtsLocalDataSource {
       );
       final sale = row.readTableOrNull(db.sales);
       if (sale == null) continue;
-      ledger.sales[sale.id] = sale;
+      if (sale.voidedAt == null) ledger.sales[sale.id] = sale;
       final allocation = row.readTableOrNull(db.paymentAllocations);
       final payment = row.readTableOrNull(db.payments);
       if (allocation == null || payment == null) continue;

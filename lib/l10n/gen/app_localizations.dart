@@ -2183,7 +2183,7 @@ abstract class AppLocalizations {
   /// Body of the void-sale sheet when a collection paid this sale (D1: both are voided)
   ///
   /// In ar, this message translates to:
-  /// **'هتترجّع الكميات للمخزون، والتحصيل اللي اتدفع يتلغي والفواتير التانية هترجع عليها فلوسها.'**
+  /// **'هتترجّع الكميات للمخزون، والتحصيل اللي اتدفع عليها هيتلغي.'**
   String get voidSaleWithCollections;
 
   /// Success message after a sale is voided
@@ -2263,6 +2263,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الفاتورة دي مش مفتوحة للمبلغ ده'**
   String get invoiceClosed;
+
+  /// On the void-sale sheet: the other invoices a voided collection had paid, which re-open (D1)
+  ///
+  /// In ar, this message translates to:
+  /// **'التحصيل ده كان دافع كمان في فواتير تانية، وهترجع عليها فلوسها: {invoices}'**
+  String voidSaleReopens(String invoices);
+
+  /// Header of the payment preview when the owner chose one invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'التوزيع · على الفاتورة المختارة'**
+  String get directedAllocationHeader;
+
+  /// Field error: a directed collection is more than the chosen invoice still owes
+  ///
+  /// In ar, this message translates to:
+  /// **'أكبر من المتبقي على الفاتورة دي'**
+  String get fieldAboveInvoiceRemaining;
 }
 
 class _AppLocalizationsDelegate

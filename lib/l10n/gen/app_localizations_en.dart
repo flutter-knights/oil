@@ -1270,7 +1270,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voidSaleWithCollections =>
-      'The items return to stock, the collection paid is voided, and the other invoices it paid are owed again.';
+      'The items return to stock and the collection paid on it is voided.';
 
   @override
   String get saleVoided => 'Invoice voided';
@@ -1314,4 +1314,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invoiceClosed => 'This invoice can\'t take that amount';
+
+  @override
+  String voidSaleReopens(String invoices) {
+    return 'That collection also paid other invoices, which will be owed again: $invoices';
+  }
+
+  @override
+  String get directedAllocationHeader => 'Split · on the chosen invoice';
+
+  @override
+  String get fieldAboveInvoiceRemaining => 'More than this invoice still owes';
 }

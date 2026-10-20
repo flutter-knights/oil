@@ -63,7 +63,12 @@ class _InvoiceViewState extends State<InvoiceView> {
 
   Future<void> _void() async {
     final voided = await showVoidSaleSheet(context, saleId: widget.id);
-    if (!mounted || voided != true) return;
+    if (!mounted || voided == false) return;
+    if (voided == null) {
+      _pdf = null;
+      context.read<InvoiceCubit>().load(widget.id);
+      return;
+    }
     CustomSnackBar.showSuccess(context, message: context.l10n.saleVoided);
     context.pop();
   }
@@ -144,7 +149,7 @@ class _InvoiceViewState extends State<InvoiceView> {
               CustomIconButton(
                 icon: AppIcons.delete,
                 tooltip: l10n.voidSaleTitle,
-                style: CustomIconButtonStyle.plain,
+                style: CustomIconButtonStyle.soft,
                 tone: AppTone.danger,
                 onTap: _void,
               ),

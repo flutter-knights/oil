@@ -54,11 +54,9 @@ final class CollectionState extends Equatable {
   List<Allocation> get allocations {
     final money = value;
     if (money == null) return const [];
-    final invoice = target;
-    if (invoice != null) {
-      return [Allocation(saleId: invoice.id, amount: money)];
-    }
-    return allocate(money, statement.open);
+    final id = saleId;
+    if (id == null) return allocate(money, statement.open);
+    return allocateTo(money, id, statement.open) ?? const [];
   }
 
   Money get after => statement.remaining - (value ?? Money.zero);

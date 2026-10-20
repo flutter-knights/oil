@@ -199,7 +199,10 @@ void main() {
   });
 
   test('voidPreview returns the preview or a failure', () async {
-    final preview = VoidPreview(invoice: sampleInvoice(), hasCollections: true);
+    final preview = VoidPreview(
+      customerName: 'محمد فتحي',
+      hasCollections: true,
+    );
     when(() => source.voidPreview(1065)).thenAnswer((_) async => preview);
 
     expect(

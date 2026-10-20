@@ -1297,7 +1297,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get voidSaleWithCollections =>
-      'هتترجّع الكميات للمخزون، والتحصيل اللي اتدفع يتلغي والفواتير التانية هترجع عليها فلوسها.';
+      'هتترجّع الكميات للمخزون، والتحصيل اللي اتدفع عليها هيتلغي.';
 
   @override
   String get saleVoided => 'اتلغت الفاتورة';
@@ -1341,4 +1341,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get invoiceClosed => 'الفاتورة دي مش مفتوحة للمبلغ ده';
+
+  @override
+  String voidSaleReopens(String invoices) {
+    return 'التحصيل ده كان دافع كمان في فواتير تانية، وهترجع عليها فلوسها: $invoices';
+  }
+
+  @override
+  String get directedAllocationHeader => 'التوزيع · على الفاتورة المختارة';
+
+  @override
+  String get fieldAboveInvoiceRemaining => 'أكبر من المتبقي على الفاتورة دي';
 }

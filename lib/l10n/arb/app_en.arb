@@ -346,7 +346,7 @@
   "voidSaleConfirm": "Void the invoice",
   "voidSaleKeep": "Keep it",
   "voidSaleBody": "The items return to stock and the invoice is marked voided.",
-  "voidSaleWithCollections": "The items return to stock, the collection paid is voided, and the other invoices it paid are owed again.",
+  "voidSaleWithCollections": "The items return to stock and the collection paid on it is voided.",
   "saleVoided": "Invoice voided",
   "voidedBadge": "Voided",
   "collectionVoidTitle": "Void collection",
@@ -359,5 +359,8 @@
   "oldestFirstMode": "Oldest first",
   "chooseInvoiceMode": "Choose invoice",
   "onInvoice": "On invoice {number}",
-  "invoiceClosed": "This invoice can't take that amount"
+  "invoiceClosed": "This invoice can't take that amount",
+  "voidSaleReopens": "That collection also paid other invoices, which will be owed again: {invoices}",
+  "directedAllocationHeader": "Split · on the chosen invoice",
+  "fieldAboveInvoiceRemaining": "More than this invoice still owes"
 }

@@ -166,11 +166,12 @@ class _CollectionSheetState extends State<_CollectionSheet> {
                       );
                     },
                   ),
-                if (state.value != null) ...[
+                if (state.value != null && !needsPick) ...[
                   PaymentAllocationPreview(
                     open: statement.open,
                     allocations: state.allocations,
                     today: widget.today,
+                    directed: state.saleId != null,
                   ),
                   SummaryRow(
                     label: l10n.owesAfterPayment,

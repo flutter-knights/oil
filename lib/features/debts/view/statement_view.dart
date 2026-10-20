@@ -322,7 +322,6 @@ class _PaymentRow extends StatelessWidget {
       onTap: onVoid,
       showChevron: false,
     );
-    final row = onVoid == null ? MergeSemantics(child: tile) : tile;
-    return payment.isVoided ? Opacity(opacity: 0.6, child: row) : row;
+    return onVoid == null ? MergeSemantics(child: tile) : tile;
   }
 }

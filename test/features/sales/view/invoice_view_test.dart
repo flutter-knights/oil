@@ -247,6 +247,14 @@ void main() {
         ],
         ['إلغاء الفاتورة'],
       );
+      final trash = tester.widget<CustomIconButton>(
+        find.ancestor(
+          of: find.byTooltip('إلغاء الفاتورة'),
+          matching: find.byType(CustomIconButton),
+        ),
+      );
+      expect(trash.style, CustomIconButtonStyle.soft);
+      expect(trash.tone, AppTone.danger);
     },
   );
 
@@ -255,8 +263,9 @@ void main() {
     (tester) async {
       final repository = MockSalesRepository();
       when(() => repository.voidPreview(1065)).thenAnswer(
-        (_) async =>
-            Right(VoidPreview(invoice: sampleInvoice(), hasCollections: false)),
+        (_) async => Right(
+          VoidPreview(customerName: 'محمد فتحي', hasCollections: false),
+        ),
       );
       when(
         () => repository.voidSale(1065),
@@ -304,6 +313,36 @@ void main() {
       expect(find.byType(InvoiceView), findsNothing);
       expect(find.text('المبيعات'), findsOneWidget);
       expect(find.text('اتلغت الفاتورة'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'closing the void sheet without an answer reloads; «سيبها» does not',
+    (tester) async {
+      final repository = MockSalesRepository();
+      when(() => repository.voidPreview(1065)).thenAnswer(
+        (_) async => const Right(
+          VoidPreview(customerName: 'محمد فتحي', hasCollections: false),
+        ),
+      );
+      await sl.reset();
+      sl.registerFactory(() => VoidSaleCubit(repository: repository));
+      addTearDown(sl.reset);
+      final cubit = cubitWith(_loaded);
+      await pump(tester, cubit);
+      await _raster(tester);
+
+      await tester.tap(find.byTooltip('إلغاء الفاتورة'));
+      await _raster(tester);
+      await tester.tap(find.text('سيبها'));
+      await _raster(tester);
+      expect(cubit.loads, isEmpty);
+
+      await tester.tap(find.byTooltip('إلغاء الفاتورة'));
+      await _raster(tester);
+      await tester.binding.handlePopRoute();
+      await _raster(tester);
+      expect(cubit.loads, [1065]);
     },
   );
 

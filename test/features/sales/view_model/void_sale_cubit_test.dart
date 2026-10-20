@@ -10,7 +10,7 @@ import 'package:oil/features/sales/view_model/void_sale_state.dart';
 
 import '../../../support/sales.dart';
 
-final _preview = VoidPreview(invoice: sampleInvoice(), hasCollections: false);
+final _preview = VoidPreview(customerName: 'محمد فتحي', hasCollections: false);
 
 void main() {
   late MockSalesRepository repository;

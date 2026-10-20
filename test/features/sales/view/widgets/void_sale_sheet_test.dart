@@ -17,7 +17,7 @@ import '../../../../support/sales.dart';
 
 const _body = 'هتترجّع الكميات للمخزون، والفاتورة تتسجّل ملغاة.';
 const _withCollections =
-    'هتترجّع الكميات للمخزون، والتحصيل اللي اتدفع يتلغي والفواتير التانية هترجع عليها فلوسها.';
+    'هتترجّع الكميات للمخزون، والتحصيل اللي اتدفع عليها هيتلغي.';
 
 void main() {
   late MockSalesRepository repository;
@@ -37,10 +37,14 @@ void main() {
 
   tearDown(() => sl.reset());
 
-  void preview({bool hasCollections = false}) =>
+  void preview({bool hasCollections = false, List<int> reopens = const []}) =>
       when(() => repository.voidPreview(1065)).thenAnswer(
         (_) async => Right(
-          VoidPreview(invoice: sampleInvoice(), hasCollections: hasCollections),
+          VoidPreview(
+            customerName: 'محمد فتحي',
+            hasCollections: hasCollections,
+            reopens: reopens,
+          ),
         ),
       );
 
@@ -73,7 +77,7 @@ void main() {
     await open(tester);
 
     expect(find.text('إلغاء الفاتورة'), findsOneWidget);
-    expect(find.text('فاتورة 1065 · محمد فتحي'), findsOneWidget);
+    expect(find.text('فاتورة 1065 · \u2068محمد فتحي\u2069'), findsOneWidget);
     expect(find.text(_body), findsOneWidget);
     final footer = tester.widget<FormFooter>(find.byType(FormFooter));
     expect(footer.primaryLabel, 'ألغِ الفاتورة');
@@ -88,6 +92,29 @@ void main() {
     await open(tester);
 
     expect(find.text(_withCollections), findsOneWidget);
+  });
+
+  testWidgets('a collection that also paid other invoices names them', (
+    tester,
+  ) async {
+    preview(hasCollections: true, reopens: [1057, 1060]);
+    await open(tester);
+
+    expect(
+      find.text(
+        'التحصيل ده كان دافع كمان في فواتير تانية، وهترجع عليها فلوسها: فاتورة 1057 · فاتورة 1060',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a collection on this invoice alone names no other', (
+    tester,
+  ) async {
+    preview(hasCollections: true);
+    await open(tester);
+
+    expect(find.textContaining('فواتير تانية'), findsNothing);
   });
 
   testWidgets('confirming voids the sale and closes with true', (tester) async {

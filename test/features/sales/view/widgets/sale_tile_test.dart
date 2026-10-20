@@ -6,7 +6,6 @@ import 'package:oil/app/theme/app_icons.dart';
 import 'package:oil/app/theme/app_tone.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/utils/money.dart';
-import 'package:oil/core/widgets/app_list_tile.dart';
 import 'package:oil/core/widgets/custom_badge.dart';
 import 'package:oil/features/sales/model/sale_summary.dart';
 import 'package:oil/features/sales/view/widgets/sale_tile.dart';
@@ -149,7 +148,7 @@ void main() {
   }
 
   testWidgets(
-    'a voided sale reads «ملغاة», dimmed, and long-press does nothing',
+    'a voided sale reads «ملغاة», its total struck, and long-press does nothing',
     (tester) async {
       var pressed = 0;
       await tester.pumpWidget(
@@ -163,17 +162,9 @@ void main() {
       final badge = tester.widget<CustomBadge>(find.byType(CustomBadge));
       expect(badge.text, 'ملغاة');
       expect(badge.tone, AppTone.danger);
-      expect(
-        tester
-            .widget<Opacity>(
-              find.ancestor(
-                of: find.byType(AppListTile),
-                matching: find.byType(Opacity),
-              ),
-            )
-            .opacity,
-        0.6,
-      );
+      final total = tester.widget<Text>(find.text('3,090 ج.م'));
+      expect(total.style!.decoration, TextDecoration.lineThrough);
+      expect(find.byType(Opacity), findsNothing);
 
       await tester.longPress(find.text('محمد فتحي'));
       expect(pressed, 0);

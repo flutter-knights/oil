@@ -845,6 +845,34 @@ void main() {
       },
     );
 
+    test(
+      'a collection voided with its only sale stays in history, flagged',
+      () async {
+        final customer = await addCustomer('كريم');
+        final sale = await addSale(
+          customer,
+          DateTime(2026, 9, 10),
+          pounds: 1000,
+        );
+        final paymentId = await pay(customer, DateTime(2026, 9, 15), {
+          sale: 500,
+        });
+        await voidSale(sale);
+        await voidPayment(paymentId);
+
+        final statement = await source.watchStatement(customer).first;
+        expect(statement.open, isEmpty);
+        expect(statement.paidOff, isEmpty);
+        expect(statement.payments.single.id, paymentId);
+        expect(statement.payments.single.isVoided, isTrue);
+        expect(statement.payments.single.allocations, [
+          Allocation(saleId: sale, amount: const Money.pounds(500)),
+        ]);
+        expect(statement.lastPaymentAt, isNull);
+        expect(await source.watchDebtors().first, isEmpty);
+      },
+    );
+
     test('voidCollection re-opens every invoice it had paid', () async {
       final customer = await addCustomer('كريم');
       final a = await addSale(customer, DateTime(2026, 9, 10), pounds: 300);

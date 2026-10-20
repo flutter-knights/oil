@@ -23,7 +23,7 @@ class SaleTile extends StatelessWidget {
     final l10n = context.l10n;
     final scheme = context.colorScheme;
     final paid = sale.paidLine(l10n);
-    final tile = AppListTile(
+    return AppListTile(
       title: sale.customerName,
       badge: sale.isVoided
           ? CustomBadge(text: l10n.voidedBadge, tone: AppTone.danger)
@@ -58,7 +58,14 @@ class SaleTile extends StatelessWidget {
                   sale.linesLabel(l10n),
                   style: TS.regular12.copyWith(color: scheme.onSurfaceVariant),
                 ),
-                MoneyText(sale.total, inlineStyle: TS.bold14),
+                MoneyText(
+                  sale.total,
+                  inlineStyle: sale.isVoided
+                      ? TS.bold14.copyWith(
+                          decoration: TextDecoration.lineThrough,
+                        )
+                      : TS.bold14,
+                ),
               ],
             ),
           ),
@@ -68,6 +75,5 @@ class SaleTile extends StatelessWidget {
       onLongPress: sale.isVoided ? null : onLongPress,
       showChevron: false,
     );
-    return sale.isVoided ? Opacity(opacity: 0.6, child: tile) : tile;
   }
 }

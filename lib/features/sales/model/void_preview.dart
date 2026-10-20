@@ -1,13 +1,16 @@
 import 'package:equatable/equatable.dart';
 
-import 'invoice.dart';
-
 class VoidPreview extends Equatable {
-  final Invoice invoice;
+  final String customerName;
   final bool hasCollections;
+  final List<int> reopens;
 
-  const VoidPreview({required this.invoice, required this.hasCollections});
+  const VoidPreview({
+    required this.customerName,
+    required this.hasCollections,
+    this.reopens = const [],
+  });
 
   @override
-  List<Object?> get props => [invoice, hasCollections];
+  List<Object?> get props => [customerName, hasCollections, reopens];
 }

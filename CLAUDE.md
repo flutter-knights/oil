@@ -397,27 +397,33 @@ Corrections (إلغاء فاتورة · إلغاء تحصيل · اختيار ف
 collection to one invoice. `sales` and `payments` gain a nullable `voidedAt`, declared last. The schema stays at
 version 1, so a phone that ran an older build clears its app data once, and a Drive copy made before it fails
 restore's column check. A void **flags**, never deletes, and every aggregate read excludes a flagged row —
-`_paid()` (a voided payment's allocations), `_periodSales` (profits, home, the export), `watchMonthCustomers`,
-and debts' `_ledger()`, whose voided-sale filter sits in the sales join's ON clause so a customer whose only
-sale is voided still folds. 02's `watchDay` keeps a voided sale, flagged `SaleSummary.isVoided` («ملغاة»,
-dimmed, out of `SalesLoaded.total`/`debtCount`); `getInvoice` reads it with `Invoice.isVoided`, and 08 shows a
-danger «ملغاة» callout and hides «واتساب»/«مشاركة». 07 keeps a voided collection in its history, flagged and
-dimmed, but `paymentsOldestFirst` (the statement PDF) and `lastPaymentAt` skip it, and `remaining` is zero on a
-voided `SaleSummary`/`Invoice`.
+`_paid()` (joins live payments only), `_periodSales` (profits, home, the export), `watchMonthCustomers`, and
+debts' `_fold`, which keeps a voided sale out of `open`/`paidOff` but still reads its allocations, so 07's
+history keeps every voided collection, even one whose only invoice was voided. 02's `watchDay` keeps a voided
+sale, flagged `SaleSummary.isVoided` (a danger «ملغاة» badge, its total struck through, out of
+`SalesLoaded.total`/`debtCount`); `getInvoice` reads it with `Invoice.isVoided`, and 08 shows a danger «ملغاة»
+callout, hides «واتساب»/«مشاركة», and its PDF prints «ملغاة» and only «الإجمالي». 07 keeps a voided collection
+in its history with a «ملغاة» badge, but `paymentsOldestFirst` (the statement PDF) and `lastPaymentAt` skip
+it, and `remaining` is zero on a voided `SaleSummary`/`Invoice`. No voided row is dimmed with `Opacity`: it
+would push text below AA.
 - `SalesLocalDataSource.voidSale` is one transaction: a no-op on an already-voided sale; flags the sale;
-  `stockRestored` returns each non-used-oil line (a container to `sealedQty`, litres to `looseMl` — an opened
-  container is never re-sealed, so the volume is exact); flags **every** payment allocated to the sale, its
-  down-payment and any collection, whole (D1: a collection that also paid another invoice re-opens it).
-  `voidPreview` → `VoidPreview(invoice, hasCollections)` for the sheet. Reached by long-press on a 02 row
-  and the «إلغاء الفاتورة» app-bar action on 08 (`showVoidSaleSheet`, `VoidSaleCubit`); a voided row has no
-  long-press and 08 no action.
+  `stockRestored` returns each non-used-oil line through `_moveStock`, which `_takeStock` shares (a container
+  to `sealedQty`, litres to `looseMl` — an opened container is never re-sealed, so the volume is exact); flags
+  **every** payment allocated to the sale, its down-payment and any collection, whole (D1: a collection that
+  also paid another invoice re-opens it). `voidPreview` → `VoidPreview(customerName, hasCollections, reopens)`,
+  `reopens` being the other live invoices those collections paid, which the sheet names. Reached by long-press
+  on a 02 row and the «إلغاء الفاتورة» app-bar action on 08 (`showVoidSaleSheet`, `VoidSaleCubit`); a voided
+  row has no long-press and 08 no action. Both void sheets hold `PopScope(canPop: !isBusy)`; a drag still
+  closes them, so 08 reloads its invoice whenever the sheet returns no answer.
 - `DebtsLocalDataSource.voidCollection` flags a `source:'collection'` payment only (`Payment.isCollection`);
-  07's collection rows open `showVoidCollectionSheet` (`VoidCollectionCubit`), which shows which invoices
-  re-open («هتتفتح تاني») or grow and the balance after.
+  07's collection rows open `showVoidCollectionSheet` (`VoidCollectionCubit`), which renders
+  `Statement.reopenedBy(payment)` («هتتفتح تاني» or «يبقى عليها …») and `remainingWithout(payment)`.
 - `addCollection(customerId, amount, {int? saleId})`: a `saleId` puts the whole amount on that open invoice
-  or throws `InvoiceClosedFailure` (closed, or more than its remaining); null keeps oldest-first. 07b shows
-  «الأقدم الأول | اختار فاتورة» when two or more invoices are open; choosing waits for an invoice chip and
-  caps the amount at its remaining (`CollectionState.saleId`/`target`/`ceiling`).
+  through `allocateTo` (beside `allocate()` in `allocation.dart`, which the sheet state also uses) or throws
+  `InvoiceClosedFailure`; null keeps oldest-first. 07b shows «الأقدم الأول | اختار فاتورة» when two or more
+  invoices are open; choosing hides the preview until an invoice chip is picked, caps the amount at its
+  remaining (`FieldError.aboveInvoiceRemaining` above it), and the preview reads «التوزيع · على الفاتورة
+  المختارة», each row matched to its invoice by id.
 Spec and plan: `docs/superpowers/specs/2026-10-20-corrections-design.md` and the matching plan.
 
 Every Cubit state extends `Equatable`, which arrived with Products. `LocaleCubit` is the exception:

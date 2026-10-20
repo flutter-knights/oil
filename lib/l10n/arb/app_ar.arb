@@ -887,7 +887,7 @@
   "@voidSaleKeep": { "description": "Secondary button that dismisses the void-sale sheet" },
   "voidSaleBody": "هتترجّع الكميات للمخزون، والفاتورة تتسجّل ملغاة.",
   "@voidSaleBody": { "description": "Body of the void-sale sheet when no collection is attached" },
-  "voidSaleWithCollections": "هتترجّع الكميات للمخزون، والتحصيل اللي اتدفع يتلغي والفواتير التانية هترجع عليها فلوسها.",
+  "voidSaleWithCollections": "هتترجّع الكميات للمخزون، والتحصيل اللي اتدفع عليها هيتلغي.",
   "@voidSaleWithCollections": { "description": "Body of the void-sale sheet when a collection paid this sale (D1: both are voided)" },
   "saleVoided": "اتلغت الفاتورة",
   "@saleVoided": { "description": "Success message after a sale is voided" },
@@ -914,5 +914,11 @@
   "onInvoice": "على فاتورة {number}",
   "@onInvoice": { "description": "Shows which invoice a directed collection targets", "placeholders": { "number": { "type": "int" } } },
   "invoiceClosed": "الفاتورة دي مش مفتوحة للمبلغ ده",
-  "@invoiceClosed": { "description": "Failure when a directed collection targets a closed invoice or exceeds its remaining" }
+  "@invoiceClosed": { "description": "Failure when a directed collection targets a closed invoice or exceeds its remaining" },
+  "voidSaleReopens": "التحصيل ده كان دافع كمان في فواتير تانية، وهترجع عليها فلوسها: {invoices}",
+  "@voidSaleReopens": { "description": "On the void-sale sheet: the other invoices a voided collection had paid, which re-open (D1)", "placeholders": { "invoices": { "type": "String" } } },
+  "directedAllocationHeader": "التوزيع · على الفاتورة المختارة",
+  "@directedAllocationHeader": { "description": "Header of the payment preview when the owner chose one invoice" },
+  "fieldAboveInvoiceRemaining": "أكبر من المتبقي على الفاتورة دي",
+  "@fieldAboveInvoiceRemaining": { "description": "Field error: a directed collection is more than the chosen invoice still owes" }
 }

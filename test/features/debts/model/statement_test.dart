@@ -72,6 +72,24 @@ void main() {
     expect(sampleStatement(payments: [voided]).lastPaymentAt, isNull);
   });
 
+  test('voiding a collection says which invoices re-open or grow', () {
+    final paidOff = sampleDebtInvoice(id: 1001, paid: const Money.pounds(500));
+    final statement = sampleStatement(paidOff: [paidOff]);
+    final payment = samplePayment(
+      amount: const Money.pounds(700),
+      allocations: const [
+        Allocation(saleId: 1001, amount: Money.pounds(500)),
+        Allocation(saleId: 1042, amount: Money.pounds(200)),
+      ],
+    );
+
+    expect(statement.reopenedBy(payment), [
+      (saleId: 1001, owed: const Money.pounds(500), reopens: true),
+      (saleId: 1042, owed: const Money.pounds(500), reopens: false),
+    ]);
+    expect(statement.remainingWithout(payment), const Money.pounds(2000));
+  });
+
   test('allInvoices merges open and paid-off, oldest first and by id '
       'within a second', () {
     final a = sampleDebtInvoice(id: 1, createdAt: DateTime(2026, 10, 1));

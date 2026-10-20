@@ -332,6 +332,52 @@ void main() {
       expect(outcomes.single?.amount, const Money.pounds(500));
     });
 
+    testWidgets('the preview shows the chosen invoice, not the oldest', (
+      tester,
+    ) async {
+      await open(tester);
+
+      await tester.tap(find.text('اختار فاتورة'));
+      await tester.pump();
+      await tester.tap(find.widgetWithText(ChoiceChip, 'فاتورة 1057'));
+      await tester.pump();
+      await tester.enterText(_field, '500');
+      await tester.pump();
+
+      final preview = find.byType(PaymentAllocationPreview);
+      expect(
+        find.descendant(
+          of: preview,
+          matching: find.text('التوزيع · على الفاتورة المختارة'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: preview, matching: find.text('فاتورة 1057')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: preview, matching: find.text('فاتورة 1042')),
+        findsNothing,
+      );
+    });
+
+    testWidgets(
+      'an amount typed before choosing shows no preview until a pick',
+      (tester) async {
+        await open(tester);
+        await tester.enterText(_field, '1,000');
+        await tester.pump();
+        expect(find.byType(PaymentAllocationPreview), findsOneWidget);
+
+        await tester.tap(find.text('اختار فاتورة'));
+        await tester.pump();
+
+        expect(find.byType(PaymentAllocationPreview), findsNothing);
+        expect(find.byType(SummaryRow), findsNothing);
+      },
+    );
+
     testWidgets('back to oldest first drops the chosen invoice', (
       tester,
     ) async {

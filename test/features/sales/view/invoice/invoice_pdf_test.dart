@@ -141,6 +141,21 @@ void main() {
     },
   );
 
+  test(
+    'a voided آجل invoice is marked «ملغاة» and draws only the total',
+    () async {
+      int texts(String drawing) => RegExp(r'\bBT\b').allMatches(drawing).length;
+      final voided = await render(sampleInvoice(isVoided: true));
+      final cash = await render(sampleInvoice(isDebt: false));
+
+      expect(voided.pages, [_a5]);
+      expect(voided.drawing, isNot(contains(_green700)));
+      expect(voided.drawing, contains(_red700));
+      expect(cash.drawing, isNot(contains(_red700)));
+      expect(texts(voided.drawing), texts(cash.drawing) + 1);
+    },
+  );
+
   test('a long invoice runs onto more A5 pages and draws its totals', () async {
     final pdf = await render(
       sampleInvoice(isDebt: true, lines: List.filled(30, sampleInvoiceLine())),

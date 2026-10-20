@@ -69,17 +69,17 @@ struck in 07's history). A voided sale is **not** counted as a debtor and its li
   older build clears its app data once, and a Drive copy taken before this build fails restore's column check
   (as with barcodes).
 - **Known, accepted:** a voided sale is absent from the «المبيعات» export (not listed as «ملغاة»); on 02 the void
-  is long-press only (08's app-bar action is the visible path); a voided collection whose other target was a
-  voided sale still shows its full amount, while its «على …» line lists only the live invoice.
-
+  is long-press only (08's app-bar action is the visible path).
 - **D1 re-confirmed by the owner while building:** a collection that paid this sale **and** another invoice is
   voided whole, so the other invoice re-opens; re-recording the money is a new collection.
 - **Void-sale shell is the mockup's variant B, without its block.** B hard-blocked a collected آجل invoice;
-  D1 says void both, so the collected case shows `voidSaleWithCollections` and proceeds. Its per-line
-  before→after graft is not built (one sentence body).
+  D1 says void both, so the collected case shows `voidSaleWithCollections` and proceeds, and names the other
+  invoices that collection paid (`VoidPreview.reopens`, `voidSaleReopens`). Its per-line before→after graft is
+  not built.
 - **Entry points:** long-press on a 02 row and an app-bar «إلغاء الفاتورة» action on 08 (08's footer keeps
-  «واتساب»/«مشاركة»). A voided invoice shows a danger «ملغاة» `CalloutPanel` and **hides the send footer**, so
-  an unmarked PDF never reaches a customer; 07's statement PDF and `lastPaymentAt` skip voided payments.
+  «واتساب»/«مشاركة»). A voided invoice shows a danger «ملغاة» `CalloutPanel`, **hides the send footer**, and its
+  PDF prints «ملغاة» with only «الإجمالي»; 07's statement PDF and `lastPaymentAt` skip voided payments, while
+  07's history keeps every voided collection with a «ملغاة» badge.
 - **Stock restore rule (the design's open Q4):** a container line returns to `sealedQty`, a litre line to
   `looseMl` (`stockRestored`). An opened container is never re-sealed; the total volume is exact.
 - **Void-payment:** offered only on `source:'collection'` rows (`Payment.isCollection`); a down-payment is
