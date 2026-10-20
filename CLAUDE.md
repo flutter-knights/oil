@@ -363,13 +363,24 @@ debtors and this month vs last).
 توريد (restock) adds stock and records the latest cost: `lib/features/products/view/restock_view.dart`
 and `RestockCubit` over `ProductsRepository.getById`/`restock` (a transactional increment that reads the
 row inside the transaction), on the `/restock` route (the product id in `extra`), reached from the
-product row's long-press menu (`showProductActionsSheet` — توريد · إيقاف; used oil shows إيقاف only) and
-home's «قرب يخلص». The cost typed replaces `Product.cost` (آخر سعر); restock never edits prices and used
-oil is excluded. No schema change — it UPDATEs existing columns. Design/spec:
-`docs/superpowers/specs/2026-10-19-restock-design.md` and the matching plan.
+product row's long-press menu (`showProductActionsSheet`) and home's «قرب يخلص». The cost typed replaces
+`Product.cost` (آخر سعر); restock never edits prices and used oil is excluded. No schema change — it
+UPDATEs existing columns. Design/spec: `docs/superpowers/specs/2026-10-19-restock-design.md` and the plan.
 
-No screen recounts or edits a product yet, and used oil's list price stays as it was saved: the agreed
-price on 03b follows the market. Those gaps are with the design owner (mockups exist on the
+تعديل (edit product) edits identity/prices/threshold/barcode and reactivates a stopped product:
+`lib/features/products/view/edit_product_view.dart` and `EditProductCubit` over
+`ProductsRepository.getAll`/`update` (`update` writes only the editable columns — never `cost`, stock,
+`usedOil` or `stoppedAt`) and the existing `reactivate`, on `/edit-product` (product id in `extra`).
+Seeded from a real `Product`, dirty-gated, own-barcode excluded from the taken set. `sizeMl` and `saleMode`
+are read-only (referenced by old sale lines; `CustomSegmentedControl` gained an `enabled` flag). Stock and
+cost are never edited here (توريد/جرد). Used oil edits name + container + سعر الجركن only. Design/spec:
+`docs/superpowers/specs/2026-10-19-edit-product-design.md` and the plan.
+
+The product row's long-press menu (`showProductActionsSheet`) now offers **تعديل · توريد · إيقاف** (used oil:
+تعديل · إيقاف — no restock), routing into `/edit-product`, `/restock` and the stop sheet.
+
+No screen recounts a product yet, and used oil's list price stays as it was saved: the agreed price on 03b
+follows the market. That gap is with the design owner (recount + the corrections group have mockups on the
 `design-audit` branch, not built).
 
 Every Cubit state extends `Equatable`, which arrived with Products. `LocaleCubit` is the exception:

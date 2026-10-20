@@ -64,6 +64,22 @@ class ProductsLocalDataSource {
     });
   }
 
+  Future<void> update(int id, ProductDraft draft) {
+    return (db.update(db.products)..where((row) => row.id.equals(id))).write(
+      ProductsCompanion(
+        name: Value(draft.name),
+        brand: Value(draft.brand),
+        grade: Value(draft.grade),
+        sizeMl: Value(draft.sizeMl),
+        saleMode: Value(draft.saleMode.name),
+        wholePrice: Value(draft.wholePrice?.piasters),
+        literPrice: Value(draft.literPrice?.piasters),
+        minSealed: Value(draft.minSealed),
+        barcode: Value(draft.barcode),
+      ),
+    );
+  }
+
   Future<void> stop(int id) => _setStoppedAt(id, DateTime.now());
 
   Future<void> reactivate(int id) => _setStoppedAt(id, null);

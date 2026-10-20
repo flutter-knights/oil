@@ -7,6 +7,7 @@ abstract final class AppRoutes {
   static const galleryPath = '/gallery';
   static const newProductPath = '/new-product';
   static const restockPath = '/restock';
+  static const editProductPath = '/edit-product';
   static const newSalePath = '/new-sale';
   static const invoicePath = '/invoice';
   static const customerStatementPath = '/customer-statement';

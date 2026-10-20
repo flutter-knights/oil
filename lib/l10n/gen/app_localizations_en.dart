@@ -1192,4 +1192,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restockNotFound => 'This product isn\'t here';
+
+  @override
+  String get editProductTitle => 'Edit product';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String get changesSaved => 'Changes saved';
+
+  @override
+  String get editStoppedTitle => 'This product is stopped';
+
+  @override
+  String get editStoppedBody =>
+      'Hidden from sales and low-stock — reactivate it to bring it back.';
+
+  @override
+  String get lockedByHistory => 'Can\'t change — tied to old invoices';
+
+  @override
+  String get stockEditHint => 'Stock changes via restock or recount';
+
+  @override
+  String get fieldDuplicateProduct =>
+      'Another product has this brand, grade and size';
 }

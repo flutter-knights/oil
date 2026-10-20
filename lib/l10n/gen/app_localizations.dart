@@ -2041,6 +2041,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المنتج ده مش موجود'**
   String get restockNotFound;
+
+  /// Title of the edit-product screen
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل المنتج'**
+  String get editProductTitle;
+
+  /// Primary button that saves product edits
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التعديلات'**
+  String get saveChanges;
+
+  /// Success message after saving product edits
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظت التعديلات'**
+  String get changesSaved;
+
+  /// Callout title on the edit screen for a stopped product
+  ///
+  /// In ar, this message translates to:
+  /// **'المنتج ده موقوف'**
+  String get editStoppedTitle;
+
+  /// Callout body on the edit screen for a stopped product
+  ///
+  /// In ar, this message translates to:
+  /// **'مخفي من البيع والنقص — فعّله تاني علشان يرجع.'**
+  String get editStoppedBody;
+
+  /// Caption under the locked size/sale-mode fields on the edit screen
+  ///
+  /// In ar, this message translates to:
+  /// **'مش بيتغير — مربوط بفواتير قديمة'**
+  String get lockedByHistory;
+
+  /// Hint on the read-only stock row of the edit screen
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزون بيتعدّل من توريد أو جرد'**
+  String get stockEditHint;
+
+  /// Field error when edited brand/grade/size match another product
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه منتج بنفس الماركة واللزوجة والحجم'**
+  String get fieldDuplicateProduct;
 }
 
 class _AppLocalizationsDelegate

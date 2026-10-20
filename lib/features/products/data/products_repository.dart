@@ -29,6 +29,9 @@ class ProductsRepository {
   Future<Either<Failure, Product?>> getById(int id) =>
       guard(() => local.getById(id));
 
+  Future<Either<Failure, Unit>> update(int id, ProductDraft draft) =>
+      guard(() => local.update(id, draft).then((_) => unit));
+
   Future<Either<Failure, Unit>> restock(
     int id, {
     required int addedSealed,

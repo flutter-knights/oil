@@ -1222,4 +1222,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get restockNotFound => 'المنتج ده مش موجود';
+
+  @override
+  String get editProductTitle => 'تعديل المنتج';
+
+  @override
+  String get saveChanges => 'حفظ التعديلات';
+
+  @override
+  String get changesSaved => 'اتحفظت التعديلات';
+
+  @override
+  String get editStoppedTitle => 'المنتج ده موقوف';
+
+  @override
+  String get editStoppedBody => 'مخفي من البيع والنقص — فعّله تاني علشان يرجع.';
+
+  @override
+  String get lockedByHistory => 'مش بيتغير — مربوط بفواتير قديمة';
+
+  @override
+  String get stockEditHint => 'المخزون بيتعدّل من توريد أو جرد';
+
+  @override
+  String get fieldDuplicateProduct => 'فيه منتج بنفس الماركة واللزوجة والحجم';
 }

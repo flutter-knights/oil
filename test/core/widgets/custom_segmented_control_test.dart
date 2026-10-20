@@ -10,7 +10,11 @@ const _segments = [('cash', 'كاش'), ('deferred', 'آجل')];
 void main() {
   for (final locale in testLocales) {
     group(locale.languageCode, () {
-      Widget control(ValueChanged<String> onChanged, {bool compact = false}) {
+      Widget control(
+        ValueChanged<String> onChanged, {
+        bool compact = false,
+        bool enabled = true,
+      }) {
         return testApp(
           SizedBox(
             width: 200,
@@ -19,11 +23,20 @@ void main() {
               segments: _segments,
               onSegmentChanged: onChanged,
               compact: compact,
+              enabled: enabled,
             ),
           ),
           locale: locale,
         );
       }
+
+      testWidgets('a disabled control ignores taps', (tester) async {
+        final picked = <String>[];
+        await tester.pumpWidget(control(picked.add, enabled: false));
+
+        await tester.tap(find.text('آجل'), warnIfMissed: false);
+        expect(picked, isEmpty);
+      });
 
       testWidgets('selecting another segment reports its value', (
         tester,

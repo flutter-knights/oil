@@ -137,4 +137,24 @@ void main() {
       isA<DatabaseFailure>(),
     );
   });
+
+  test('update forwards the draft and returns unit', () async {
+    when(() => source.update(5, _draft)).thenAnswer((_) async {});
+
+    expect(
+      await repository.update(5, _draft),
+      const Right<Failure, Unit>(unit),
+    );
+  });
+
+  test('a failed update is a DatabaseFailure', () async {
+    when(() => source.update(any(), any())).thenThrow(_sqlite);
+
+    final result = await repository.update(5, _draft);
+
+    expect(
+      result.fold((failure) => failure, (_) => null),
+      isA<DatabaseFailure>(),
+    );
+  });
 }

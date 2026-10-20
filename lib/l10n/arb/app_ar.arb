@@ -840,5 +840,21 @@
   "afterRestock": "بعد التوريد",
   "@afterRestock": { "description": "Section header over the after-restock stock preview" },
   "restockNotFound": "المنتج ده مش موجود",
-  "@restockNotFound": { "description": "Error title when the restock screen opens on a missing or used-oil product" }
+  "@restockNotFound": { "description": "Error title when the restock screen opens on a missing or used-oil product" },
+  "editProductTitle": "تعديل المنتج",
+  "@editProductTitle": { "description": "Title of the edit-product screen" },
+  "saveChanges": "حفظ التعديلات",
+  "@saveChanges": { "description": "Primary button that saves product edits" },
+  "changesSaved": "اتحفظت التعديلات",
+  "@changesSaved": { "description": "Success message after saving product edits" },
+  "editStoppedTitle": "المنتج ده موقوف",
+  "@editStoppedTitle": { "description": "Callout title on the edit screen for a stopped product" },
+  "editStoppedBody": "مخفي من البيع والنقص — فعّله تاني علشان يرجع.",
+  "@editStoppedBody": { "description": "Callout body on the edit screen for a stopped product" },
+  "lockedByHistory": "مش بيتغير — مربوط بفواتير قديمة",
+  "@lockedByHistory": { "description": "Caption under the locked size/sale-mode fields on the edit screen" },
+  "stockEditHint": "المخزون بيتعدّل من توريد أو جرد",
+  "@stockEditHint": { "description": "Hint on the read-only stock row of the edit screen" },
+  "fieldDuplicateProduct": "فيه منتج بنفس الماركة واللزوجة والحجم",
+  "@fieldDuplicateProduct": { "description": "Field error when edited brand/grade/size match another product" }
 }
