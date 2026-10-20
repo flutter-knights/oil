@@ -11,6 +11,7 @@ class SaleSummary extends Equatable {
   final String? plate;
   final Money paid;
   final int lineCount;
+  final bool isVoided;
 
   const SaleSummary({
     required this.id,
@@ -21,9 +22,10 @@ class SaleSummary extends Equatable {
     this.plate,
     required this.paid,
     required this.lineCount,
+    this.isVoided = false,
   });
 
-  Money get remaining => isDebt ? total - paid : Money.zero;
+  Money get remaining => isDebt && !isVoided ? total - paid : Money.zero;
 
   @override
   List<Object?> get props => [
@@ -35,5 +37,6 @@ class SaleSummary extends Equatable {
     plate,
     paid,
     lineCount,
+    isVoided,
   ];
 }

@@ -8,14 +8,16 @@ class Payment extends Equatable {
   final DateTime createdAt;
   final Money amount;
   final List<Allocation> allocations;
+  final bool isVoided;
 
   const Payment({
     required this.id,
     required this.createdAt,
     required this.amount,
     required this.allocations,
+    this.isVoided = false,
   });
 
   @override
-  List<Object?> get props => [id, createdAt, amount, allocations];
+  List<Object?> get props => [id, createdAt, amount, allocations, isVoided];
 }

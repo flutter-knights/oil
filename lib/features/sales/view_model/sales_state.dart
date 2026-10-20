@@ -34,12 +34,15 @@ final class SalesLoaded extends SalesState {
     this.query = '',
   });
 
-  Money get total => sales.fold(Money.zero, (sum, sale) => sum + sale.total);
+  Money get total => sales
+      .where((sale) => !sale.isVoided)
+      .fold(Money.zero, (sum, sale) => sum + sale.total);
 
   Money get expensesTotal =>
       expenses.fold(Money.zero, (sum, expense) => sum + expense.amount);
 
-  int get debtCount => sales.where((sale) => sale.isDebt).length;
+  int get debtCount =>
+      sales.where((sale) => sale.isDebt && !sale.isVoided).length;
 
   @override
   List<Object?> get props => [...super.props, sales, matches, expenses, query];

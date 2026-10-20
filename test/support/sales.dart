@@ -65,6 +65,7 @@ SaleSummary sampleSummary({
   String? plate,
   Money paid = Money.zero,
   int lineCount = 2,
+  bool isVoided = false,
 }) => SaleSummary(
   id: id,
   customerName: customerName,
@@ -74,6 +75,7 @@ SaleSummary sampleSummary({
   plate: plate,
   paid: paid,
   lineCount: lineCount,
+  isVoided: isVoided,
 );
 
 CostedSale sampleCostedSale({

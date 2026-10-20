@@ -300,6 +300,23 @@ void main() {
     expect(state.expensesTotal, const Money.pounds(150));
   });
 
+  test('a voided sale stays in the list but out of the metrics', () async {
+    final voided = sampleSummary(
+      id: 1066,
+      isDebt: true,
+      plate: 'ر ط س 9001',
+      total: const Money.pounds(777),
+      isVoided: true,
+    );
+    cubit.watch();
+    await deliver(_today, [_partial, _cash, _nile, voided], [_tea, _freight]);
+
+    final state = loaded();
+    expect(state.sales, contains(voided));
+    expect(state.total, const Money.pounds(5940));
+    expect(state.debtCount, 2);
+  });
+
   test('a search typed while loading holds across a day change', () async {
     cubit.watch();
     cubit.search('النيل');

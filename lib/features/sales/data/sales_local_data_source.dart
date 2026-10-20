@@ -49,6 +49,7 @@ class SalesLocalDataSource {
         plate: sale.plate,
         paid: Money(row.read(paid) ?? 0),
         lineCount: row.read(lineCount) ?? 0,
+        isVoided: sale.voidedAt != null,
       );
     }).watch();
   }
@@ -58,7 +59,7 @@ class SalesLocalDataSource {
     final customers = sales.customerId.count(distinct: true);
     final query = db.selectOnly(sales)
       ..addColumns([customers])
-      ..where(_inMonth(sales.createdAt, month));
+      ..where(_inMonth(sales.createdAt, month) & sales.voidedAt.isNull());
     return query.map((row) => row.read(customers) ?? 0).watchSingle();
   }
 
@@ -164,6 +165,7 @@ class SalesLocalDataSource {
       total: Money(sale.total),
       paid: Money(saleRow.read(paid) ?? 0),
       lines: invoiceLines,
+      isVoided: sale.voidedAt != null,
     );
   }
 
@@ -310,7 +312,9 @@ class SalesLocalDataSource {
             leftOuterJoin(lines, lines.saleId.equalsExp(sales.id)),
           ])
           ..addColumns([paid])
-          ..where(_between(sales.createdAt, start, end))
+          ..where(
+            _between(sales.createdAt, start, end) & sales.voidedAt.isNull(),
+          )
           ..orderBy([
             OrderingTerm.desc(sales.createdAt),
             OrderingTerm.desc(sales.id),
@@ -361,10 +365,17 @@ class SalesLocalDataSource {
 
   Expression<int> _paid() {
     final allocations = db.paymentAllocations;
+    final payments = db.payments;
+    final live = db.selectOnly(payments)
+      ..addColumns([payments.id])
+      ..where(payments.voidedAt.isNull());
     return subqueryExpression<int>(
       db.selectOnly(allocations)
         ..addColumns([allocations.amount.sum()])
-        ..where(allocations.saleId.equalsExp(db.sales.id)),
+        ..where(
+          allocations.saleId.equalsExp(db.sales.id) &
+              allocations.paymentId.isInQuery(live),
+        ),
     );
   }
 

@@ -69,7 +69,9 @@ class DebtsLocalDataSource {
     return db.select(customers).join([
       leftOuterJoin(
         sales,
-        sales.customerId.equalsExp(customers.id) & sales.isDebt.equals(true),
+        sales.customerId.equalsExp(customers.id) &
+            sales.isDebt.equals(true) &
+            sales.voidedAt.isNull(),
       ),
       leftOuterJoin(allocations, allocations.saleId.equalsExp(sales.id)),
       leftOuterJoin(payments, payments.id.equalsExp(allocations.paymentId)),
@@ -116,15 +118,16 @@ class _Ledger {
   _Ledger(this.customer);
 
   void add(int saleId, Money amount, PaymentRow payment) {
+    payments[payment.id] = payment;
+    splits
+        .putIfAbsent(payment.id, () => [])
+        .add(Allocation(saleId: saleId, amount: amount));
+    if (payment.voidedAt != null) return;
     paid.update(saleId, (sum) => sum + amount, ifAbsent: () => amount);
     final current = latest[saleId];
     if (current == null || _byTime(payment, current.payment) > 0) {
       latest[saleId] = (amount: amount, payment: payment);
     }
-    payments[payment.id] = payment;
-    splits
-        .putIfAbsent(payment.id, () => [])
-        .add(Allocation(saleId: saleId, amount: amount));
   }
 
   Statement statement() {
@@ -147,6 +150,7 @@ class _Ledger {
             createdAt: payment.createdAt,
             amount: Money(payment.amount),
             allocations: splits[payment.id]!,
+            isVoided: payment.voidedAt != null,
           ),
       ],
     );

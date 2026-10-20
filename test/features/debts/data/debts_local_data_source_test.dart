@@ -780,4 +780,65 @@ void main() {
     expect(await db.select(db.payments).get(), isEmpty);
     expect(await db.select(db.paymentAllocations).get(), isEmpty);
   });
+
+  group('voided sales and payments', () {
+    Future<void> voidSale(int id) =>
+        (db.update(db.sales)..where((row) => row.id.equals(id))).write(
+          SalesCompanion(voidedAt: Value(DateTime(2026, 10, 20))),
+        );
+    Future<void> voidPayment(int id) =>
+        (db.update(db.payments)..where((row) => row.id.equals(id))).write(
+          PaymentsCompanion(voidedAt: Value(DateTime(2026, 10, 20))),
+        );
+
+    test(
+      'a voided debt sale is no debtor and its only-sale customer is empty',
+      () async {
+        final customer = await addCustomer('كريم');
+        final saleId = await addSale(customer, DateTime(2026, 9, 10));
+        await voidSale(saleId);
+
+        expect(await source.watchDebtors().first, isEmpty);
+
+        final statement = await source.watchStatement(customer).first;
+        expect(statement.open, isEmpty);
+        expect(statement.paidOff, isEmpty);
+        expect(statement.remaining, Money.zero);
+      },
+    );
+
+    test(
+      'a voided collection re-opens its invoice but stays in history, flagged',
+      () async {
+        final customer = await addCustomer('كريم');
+        final saleId = await addSale(
+          customer,
+          DateTime(2026, 9, 10),
+          pounds: 500,
+        );
+        final paymentId = await pay(customer, DateTime(2026, 9, 15), {
+          saleId: 500,
+        });
+
+        final before = await source.watchStatement(customer).first;
+        expect(before.open, isEmpty);
+        expect(before.paidOff.single.remaining, Money.zero);
+
+        await voidPayment(paymentId);
+
+        expect(
+          (await source.watchDebtors().first).single.customer.id,
+          customer,
+        );
+        final after = await source.watchStatement(customer).first;
+        expect(after.open.single.id, saleId);
+        expect(after.open.single.remaining, const Money.pounds(500));
+        final payment = after.payments.single;
+        expect(payment.isVoided, isTrue);
+        expect(payment.allocations, [
+          Allocation(saleId: saleId, amount: const Money.pounds(500)),
+        ]);
+      },
+    );
+  });
 }

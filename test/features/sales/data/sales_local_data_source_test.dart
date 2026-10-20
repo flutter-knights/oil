@@ -1113,4 +1113,99 @@ void main() {
       ]);
     });
   });
+
+  group('voided sales and payments', () {
+    Future<void> voidSale(int id) =>
+        (db.update(db.sales)..where((row) => row.id.equals(id))).write(
+          SalesCompanion(voidedAt: Value(DateTime(2026, 10, 20))),
+        );
+    Future<void> voidPayment(int id) =>
+        (db.update(db.payments)..where((row) => row.id.equals(id))).write(
+          PaymentsCompanion(voidedAt: Value(DateTime(2026, 10, 20))),
+        );
+
+    test(
+      'the day keeps a voided sale, flagged, and out of the metrics',
+      () async {
+        final customer = await addCustomer('كريم');
+        final live = await addSaleAt(
+          DateTime(2026, 10, 8, 9),
+          customer,
+          total: const Money.pounds(300),
+        );
+        final voided = await addSaleAt(
+          DateTime(2026, 10, 8, 10),
+          customer,
+          total: const Money.pounds(500),
+        );
+        await voidSale(voided);
+
+        final sales = await source.watchDay(DateTime(2026, 10, 8)).first;
+        expect(sales.map((sale) => sale.id), [voided, live]);
+        expect(sales.singleWhere((sale) => sale.id == voided).isVoided, isTrue);
+        expect(sales.singleWhere((sale) => sale.id == live).isVoided, isFalse);
+      },
+    );
+
+    test('a voided sale drops out of the period total', () async {
+      final customer = await addCustomer('كريم');
+      final live = await addSaleAt(DateTime(2026, 9, 10), customer);
+      final voided = await addSaleAt(DateTime(2026, 9, 11), customer);
+      await voidSale(voided);
+
+      final period = await source.getPeriodSales(
+        DateTime(2026, 9),
+        DateTime(2026, 10),
+      );
+      expect(period.map((sale) => sale.id), [live]);
+    });
+
+    test('a voided sale is not counted among the month customers', () async {
+      final karim = await addCustomer('كريم');
+      final mona = await addCustomer('منى');
+      await addSaleAt(DateTime(2026, 9, 3), karim);
+      final voided = await addSaleAt(DateTime(2026, 9, 4), mona);
+      await voidSale(voided);
+
+      expect(await source.watchMonthCustomers(DateTime(2026, 9, 15)).first, 1);
+    });
+
+    test('a voided payment stops counting toward an invoice’s paid', () async {
+      final customer = await addCustomer('كريم');
+      final id = await addSaleAt(
+        DateTime(2026, 10, 8),
+        customer,
+        total: const Money.pounds(1000),
+        isDebt: true,
+      );
+      await allocate(customer, id, const Money.pounds(400));
+      expect((await source.getInvoice(id)).paid, const Money.pounds(400));
+
+      final payment = await db.select(db.payments).getSingle();
+      await voidPayment(payment.id);
+
+      final invoice = await source.getInvoice(id);
+      expect(invoice.paid, Money.zero);
+      expect(invoice.remaining, const Money.pounds(1000));
+      expect(invoice.isVoided, isFalse);
+    });
+
+    test(
+      'a voided sale’s invoice is readable, flagged, and owes nothing',
+      () async {
+        final customer = await addCustomer('كريم');
+        final id = await addSaleAt(
+          DateTime(2026, 10, 8),
+          customer,
+          total: const Money.pounds(1000),
+          isDebt: true,
+        );
+        await voidSale(id);
+
+        final invoice = await source.getInvoice(id);
+        expect(invoice.isVoided, isTrue);
+        expect(invoice.remaining, Money.zero);
+      },
+    );
+  });
 }
