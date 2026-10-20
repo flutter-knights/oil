@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/error/field_error.dart';
 import '../data/products_repository.dart';
 import '../model/product.dart';
+import '../model/sale_mode.dart';
 import 'recount_state.dart';
 
 class RecountCubit extends Cubit<RecountState> {
@@ -94,12 +95,14 @@ class RecountCubit extends Cubit<RecountState> {
   }
 
   Map<RecountField, String> _seed(Product product) {
-    final loose = product.looseMl % 1000 == 0
-        ? '${product.looseMl ~/ 1000}'
-        : '${product.looseMl / 1000}';
+    final sealed = product.sealedQty < 0 ? 0 : product.sealedQty;
+    final looseMl = product.looseMl < 0 ? 0 : product.looseMl;
+    final loose = looseMl % 1000 == 0
+        ? '${looseMl ~/ 1000}'
+        : '${looseMl / 1000}';
     return {
-      RecountField.sealed: '${product.sealedQty}',
-      if (product.saleMode.name != 'whole' || product.looseMl != 0)
+      RecountField.sealed: '$sealed',
+      if (product.saleMode != SaleMode.whole || product.looseMl != 0)
         RecountField.loose: loose,
     };
   }
