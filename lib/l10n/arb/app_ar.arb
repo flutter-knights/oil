@@ -876,5 +876,7 @@
   "recountConfirmBody": "المسجّل {from} والفعلي {to} — تأكد إنك عدّيت صح قبل ما تحفظ",
   "@recountConfirmBody": { "description": "Body of the large-delta recount confirmation", "placeholders": { "from": { "type": "String" }, "to": { "type": "String" } } },
   "recountConfirmReview": "راجع تاني",
-  "@recountConfirmReview": { "description": "Secondary button on the large-delta recount sheet" }
+  "@recountConfirmReview": { "description": "Secondary button on the large-delta recount sheet" },
+  "productActions": "إجراءات المنتج",
+  "@productActions": { "description": "Tooltip of the actions (⋮) button on a product row" }
 }

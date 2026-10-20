@@ -50,4 +50,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(result, ProductAction.edit);
   });
+
+  testWidgets('a stopped product offers edit and reactivate only', (
+    tester,
+  ) async {
+    ProductAction? result;
+    await tester.pumpWidget(
+      launcherApp(
+        (context) async => result = await showProductActionsSheet(
+          context,
+          sampleProduct(stoppedAt: DateTime(2026, 9, 1)),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('افتح'));
+    await tester.pumpAndSettle();
+    expect(find.text('تعديل المنتج'), findsOneWidget);
+    expect(find.text('تفعيل المنتج'), findsOneWidget);
+    expect(find.text('توريد'), findsNothing);
+    expect(find.text('جرد المخزون'), findsNothing);
+    expect(find.text('إيقاف'), findsNothing);
+
+    await tester.tap(find.text('تفعيل المنتج'));
+    await tester.pumpAndSettle();
+    expect(result, ProductAction.reactivate);
+  });
 }

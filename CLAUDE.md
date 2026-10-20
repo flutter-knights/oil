@@ -385,9 +385,11 @@ zero) with a warning `AppBottomSheet` over the form (`confirmLargeDelta`, the 03
 precedent). Used oil is excluded. No schema change. Design/spec:
 `docs/superpowers/specs/2026-10-19-recount-design.md` and the plan.
 
-The product row's long-press menu (`showProductActionsSheet`) now offers **تعديل · توريد · جرد · إيقاف** (used
-oil: تعديل · إيقاف — no restock or recount), routing into `/edit-product`, `/restock`, `/recount` and the stop
-sheet.
+Each product row carries a visible **⋮** button (`AppIcons.menu`) that opens `showProductActionsSheet` — long-press
+opens the same menu. An active row offers **تعديل · توريد · جرد · إيقاف** (used oil: تعديل · إيقاف — no restock or
+recount); a **stopped** row offers **تعديل · تفعيل** (so a stopped product's details are editable before
+reactivating — the ⋮ replaces the old inline «تفعيل» button). Routes into `/edit-product`, `/restock`, `/recount`,
+the stop sheet, and `ProductsCubit.reactivate`.
 
 Used oil's list price stays as it was saved: the agreed price on 03b follows the market. The corrections group
 (void a sale, void a collection, choose which invoice a collection pays) is the remaining designed phase, with

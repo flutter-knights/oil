@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme/app_icons.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_tone.dart';
 import '../../../../app/theme/color_scheme.dart';
@@ -7,18 +8,15 @@ import '../../../../app/theme/typography_styles.dart';
 import '../../../../core/constants/locale_info.dart';
 import '../../../../core/widgets/app_list_tile.dart';
 import '../../../../core/widgets/custom_badge.dart';
+import '../../../../core/widgets/custom_icon_button.dart';
 import '../../model/product.dart';
 import 'product_text.dart';
 
 class ProductTile extends StatelessWidget {
   final Product product;
-  final VoidCallback onLongPress;
+  final VoidCallback onMenu;
 
-  const ProductTile({
-    super.key,
-    required this.product,
-    required this.onLongPress,
-  });
+  const ProductTile({super.key, required this.product, required this.onMenu});
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +51,13 @@ class ProductTile extends StatelessWidget {
           ],
         ),
       ),
-      onLongPress: onLongPress,
+      trailing: CustomIconButton(
+        icon: AppIcons.menu,
+        tooltip: l10n.productActions,
+        style: CustomIconButtonStyle.plain,
+        onTap: onMenu,
+      ),
+      onLongPress: onMenu,
     );
   }
 }

@@ -1279,4 +1279,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recountConfirmReview => 'راجع تاني';
+
+  @override
+  String get productActions => 'إجراءات المنتج';
 }

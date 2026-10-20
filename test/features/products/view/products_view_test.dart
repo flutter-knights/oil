@@ -118,6 +118,16 @@ void main() {
     expect(find.text('إيقاف'), findsOneWidget);
   });
 
+  testWidgets('the ⋮ button opens the actions menu', (tester) async {
+    await pump(tester, ProductsLoaded(active: [_mobil], stopped: const []));
+
+    await tester.tap(find.byTooltip('إجراءات المنتج'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('تعديل المنتج'), findsOneWidget);
+    expect(find.text('توريد'), findsOneWidget);
+  });
+
   testWidgets('the menu\'s stop action confirms, then stops', (tester) async {
     final cubit = await pump(
       tester,
@@ -132,6 +142,22 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(cubit.stops, [1]);
+  });
+
+  testWidgets('a stopped product reactivates from its ⋮ menu', (tester) async {
+    final cubit = await pump(
+      tester,
+      ProductsLoaded(active: const [], stopped: [_valvoline]),
+    );
+
+    await tester.tap(find.text('منتجات موقوفة'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('إجراءات المنتج'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تفعيل المنتج'));
+    await tester.pumpAndSettle();
+
+    expect(cubit.reactivations, [2]);
   });
 
   testWidgets('a write that lands shows its snackbar', (tester) async {

@@ -25,6 +25,7 @@ const _codepoints = [
   (AppIcons.error, 0xe077),
   (AppIcons.empty, 0xe0f7),
   (AppIcons.edit, 0xe1f9),
+  (AppIcons.menu, 0xe0b7),
   (AppIcons.collapse, 0xe070),
   (AppIcons.expand, 0xe06d),
   (AppIcons.scanBarcode, 0xe535),

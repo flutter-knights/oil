@@ -2149,6 +2149,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'راجع تاني'**
   String get recountConfirmReview;
+
+  /// Tooltip of the actions (⋮) button on a product row
+  ///
+  /// In ar, this message translates to:
+  /// **'إجراءات المنتج'**
+  String get productActions;
 }
 
 class _AppLocalizationsDelegate

@@ -340,5 +340,6 @@
   "recountSaved": "Stock corrected",
   "recountConfirmTitle": "That's a big difference",
   "recountConfirmBody": "Recorded {from}, counted {to} — make sure you counted right before saving",
-  "recountConfirmReview": "Check again"
+  "recountConfirmReview": "Check again",
+  "productActions": "Product actions"
 }
