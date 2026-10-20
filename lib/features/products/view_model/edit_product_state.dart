@@ -42,12 +42,13 @@ final class EditProductState extends Equatable {
 
   String text(ProductField field) => (input[field] ?? '').trim();
 
-  int? get sizeMl {
-    final litres = double.tryParse(text(ProductField.size));
-    return litres == null || litres <= 0 ? null : (litres * 1000).round();
+  bool get isDirty {
+    if (input.length != initial.length) return true;
+    for (final entry in input.entries) {
+      if (initial[entry.key] != entry.value) return true;
+    }
+    return false;
   }
-
-  bool get isDirty => input != initial;
 
   bool get isBusy => switch (status) {
     EditProductStatus.inProgress ||

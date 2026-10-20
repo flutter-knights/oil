@@ -2083,6 +2083,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المخزون بيتعدّل من توريد أو جرد'**
   String get stockEditHint;
+
+  /// Field error when edited brand/grade/size match another product
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه منتج بنفس الماركة واللزوجة والحجم'**
+  String get fieldDuplicateProduct;
 }
 
 class _AppLocalizationsDelegate

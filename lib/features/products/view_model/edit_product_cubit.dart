@@ -5,6 +5,7 @@ import '../../../core/error/failures.dart';
 import '../../../core/error/field_error.dart';
 import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/utils/search_text.dart';
 import '../data/products_repository.dart';
 import '../model/product.dart';
 import '../model/product_draft.dart';
@@ -15,9 +16,13 @@ import 'new_product_state.dart' show ProductField;
 class EditProductCubit extends Cubit<EditProductState> {
   final ProductsRepository repository;
   Set<String> _barcodes = const {};
+  Set<String> _identities = const {};
 
   EditProductCubit({required this.repository})
     : super(const EditProductState());
+
+  String _identityKey(String brand, String grade, int sizeMl) =>
+      '${SearchText.fold(brand)}|${SearchText.fold(grade)}|$sizeMl';
 
   Future<void> load(int id) async {
     final result = await repository.getAll();
@@ -35,6 +40,11 @@ class EditProductCubit extends Cubit<EditProductState> {
         _barcodes = {
           for (final p in products)
             if (p.id != id) ?p.barcode,
+        };
+        _identities = {
+          for (final p in products)
+            if (p.id != id && !p.usedOil)
+              _identityKey(p.brand, p.grade, p.sizeMl),
         };
         final input = _seed(product);
         emit(
@@ -205,6 +215,12 @@ class EditProductCubit extends Cubit<EditProductState> {
     final barcode = state.text(ProductField.barcode);
     if (_barcodes.contains(barcode)) {
       errors[ProductField.barcode] = FieldError.barcodeTaken;
+    }
+    if (brand != null &&
+        grade != null &&
+        sizeMl != null &&
+        _identities.contains(_identityKey(brand, grade, sizeMl))) {
+      errors[ProductField.grade] = FieldError.duplicateProduct;
     }
     if (errors.isNotEmpty) return null;
     final name = state.text(ProductField.name);

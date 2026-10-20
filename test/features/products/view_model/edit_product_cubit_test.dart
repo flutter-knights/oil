@@ -68,6 +68,34 @@ void main() {
     expect(cubit.state.isDirty, isTrue);
   });
 
+  test('reverting a changed field clears isDirty', () async {
+    onGetAll([_seven]);
+    await cubit.load(7);
+
+    cubit.fieldChanged(ProductField.grade, '0W-40');
+    cubit.fieldChanged(ProductField.grade, '5W-30');
+
+    expect(cubit.state.isDirty, isFalse);
+  });
+
+  test(
+    'editing to another product\'s identity raises duplicateProduct',
+    () async {
+      onGetAll([_seven, _eight]);
+      await cubit.load(8);
+      cubit.fieldChanged(ProductField.brand, 'Mobil');
+      cubit.fieldChanged(ProductField.grade, '5W-30');
+
+      await cubit.submit();
+
+      expect(
+        cubit.state.errors[ProductField.grade],
+        FieldError.duplicateProduct,
+      );
+      verifyNever(() => repository.update(any(), any()));
+    },
+  );
+
   test('submit saves the edited draft and emits saved', () async {
     onGetAll([_seven]);
     await cubit.load(7);

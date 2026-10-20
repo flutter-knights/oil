@@ -1214,4 +1214,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stockEditHint => 'Stock changes via restock or recount';
+
+  @override
+  String get fieldDuplicateProduct =>
+      'Another product has this brand, grade and size';
 }

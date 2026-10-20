@@ -1243,4 +1243,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stockEditHint => 'المخزون بيتعدّل من توريد أو جرد';
+
+  @override
+  String get fieldDuplicateProduct => 'فيه منتج بنفس الماركة واللزوجة والحجم';
 }

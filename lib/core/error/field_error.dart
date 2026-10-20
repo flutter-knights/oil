@@ -6,4 +6,5 @@ enum FieldError {
   barcodeTaken,
   unknownBarcode,
   addedRequired,
+  duplicateProduct,
 }

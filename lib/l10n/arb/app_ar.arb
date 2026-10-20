@@ -854,5 +854,7 @@
   "lockedByHistory": "مش بيتغير — مربوط بفواتير قديمة",
   "@lockedByHistory": { "description": "Caption under the locked size/sale-mode fields on the edit screen" },
   "stockEditHint": "المخزون بيتعدّل من توريد أو جرد",
-  "@stockEditHint": { "description": "Hint on the read-only stock row of the edit screen" }
+  "@stockEditHint": { "description": "Hint on the read-only stock row of the edit screen" },
+  "fieldDuplicateProduct": "فيه منتج بنفس الماركة واللزوجة والحجم",
+  "@fieldDuplicateProduct": { "description": "Field error when edited brand/grade/size match another product" }
 }

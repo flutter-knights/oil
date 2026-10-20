@@ -329,5 +329,6 @@
   "editStoppedTitle": "This product is stopped",
   "editStoppedBody": "Hidden from sales and low-stock — reactivate it to bring it back.",
   "lockedByHistory": "Can't change — tied to old invoices",
-  "stockEditHint": "Stock changes via restock or recount"
+  "stockEditHint": "Stock changes via restock or recount",
+  "fieldDuplicateProduct": "Another product has this brand, grade and size"
 }
