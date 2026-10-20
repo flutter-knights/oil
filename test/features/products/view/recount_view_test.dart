@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/constants/app_locales.dart';
+import 'package:oil/core/error/failures.dart';
 import 'package:oil/features/products/model/product.dart';
 import 'package:oil/features/products/model/sale_mode.dart';
 import 'package:oil/features/products/view/recount_view.dart';
@@ -110,6 +111,31 @@ void main() {
 
     expect(find.text(l10n.recountConfirmTitle), findsOneWidget);
     verifyNever(() => repository.setStock(any(), any()));
+  });
+
+  testWidgets('a load failure shows the specific error, not not-found', (
+    tester,
+  ) async {
+    when(
+      () => repository.getById(7),
+    ).thenAnswer((_) async => const Left(DatabaseFailure('x')));
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => BlocProvider(
+            create: (_) => RecountCubit(repository: repository)..load(7),
+            child: const RecountView(id: 7),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(testRouterApp(router, locale: AppLocales.arabic));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.databaseError), findsWidgets);
+    expect(find.text(l10n.restockNotFound), findsNothing);
   });
 
   testWidgets('a missing product shows the not-found view', (tester) async {

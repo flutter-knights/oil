@@ -41,8 +41,10 @@ final class RecountState extends Equatable {
         (product.saleMode != SaleMode.whole || product.looseMl != 0);
   }
 
-  int? get countedSealed =>
-      DigitsInputFormatter.wholeNumber(text(RecountField.sealed));
+  int? get countedSealed {
+    final number = DigitsInputFormatter.wholeNumber(text(RecountField.sealed));
+    return number == null || number < 0 ? null : number;
+  }
 
   int? get countedLooseMl {
     final product = this.product;

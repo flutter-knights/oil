@@ -112,6 +112,32 @@ void main() {
     expect(cubit.state.status, RecountStatus.confirmLargeDelta);
   });
 
+  test(
+    'a negative product seeds a clearable count and saves non-negative',
+    () async {
+      onGetById(
+        7,
+        sampleProduct(
+          id: 7,
+          sealedQty: -2,
+          looseMl: 0,
+          saleMode: SaleMode.whole,
+        ),
+      );
+      await cubit.load(7);
+
+      expect(cubit.state.text(RecountField.sealed), '0');
+      expect(cubit.state.hasChange, isTrue);
+
+      await cubit.submit();
+      await Future<void>.delayed(Duration.zero);
+
+      verify(
+        () => repository.setStock(7, (sealedQty: 0, looseMl: 0)),
+      ).called(1);
+    },
+  );
+
   test('empty count raises required', () async {
     onGetById(7, sampleProduct(id: 7, saleMode: SaleMode.whole));
     await cubit.load(7);

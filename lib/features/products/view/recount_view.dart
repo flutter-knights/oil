@@ -9,6 +9,7 @@ import '../../../app/theme/color_scheme.dart';
 import '../../../app/theme/typography_styles.dart';
 import '../../../core/constants/locale_info.dart';
 import '../../../core/presentation/utils/enum_localization.dart';
+import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/custom_error_view.dart';
@@ -99,7 +100,6 @@ class _RecountViewState extends State<RecountView> {
           buildWhen: (previous, current) =>
               previous.status != current.status ||
               previous.product != current.product ||
-              previous.input != current.input ||
               previous.errors != current.errors,
           builder: (context, state) {
             final product = state.product;
@@ -109,7 +109,9 @@ class _RecountViewState extends State<RecountView> {
               ),
               _ when product == null => ScrollableCenter(
                 child: CustomErrorView(
-                  message: l10n.restockNotFound,
+                  message: state.status == RecountStatus.notFound
+                      ? l10n.restockNotFound
+                      : (state.failure?.localized(l10n) ?? l10n.genericError),
                   onRetry: () => cubit.load(widget.id),
                 ),
               ),
@@ -137,10 +139,13 @@ class _RecountViewState extends State<RecountView> {
   void _seed(RecountState state) {
     state.input.forEach((field, value) {
       final controller = _controllers[field]!;
-      if (controller.text == value) return;
+      final text = field == RecountField.sealed
+          ? DigitsInputFormatter.grouped(value)
+          : value;
+      if (controller.text == text) return;
       controller.value = TextEditingValue(
-        text: value,
-        selection: TextSelection.collapsed(offset: value.length),
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
       );
     });
   }
@@ -230,30 +235,39 @@ class _RecountViewState extends State<RecountView> {
               ],
             ),
           ),
-          SectionCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.s8,
-              children: [
-                _line(l10n.recountCurrent, product.stockLine(l10n), scheme),
-                _line(
-                  l10n.afterRecount,
-                  product.stockLine(l10n, state.after),
-                  scheme,
-                  strong: true,
-                ),
-                if (!state.hasChange)
-                  Text(
-                    l10n.recountNoChange,
-                    style: TS.regular11.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-              ],
-            ),
-          ),
+          _preview(product, l10n),
         ],
       ),
+    );
+  }
+
+  Widget _preview(Product product, AppLocalizations l10n) {
+    final scheme = context.colorScheme;
+    return BlocSelector<RecountCubit, RecountState, (StockLevel, bool)>(
+      selector: (state) => (state.after, state.hasChange),
+      builder: (context, selected) {
+        final (after, hasChange) = selected;
+        return SectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.s8,
+            children: [
+              _line(l10n.recountCurrent, product.stockLine(l10n), scheme),
+              _line(
+                l10n.afterRecount,
+                product.stockLine(l10n, after),
+                scheme,
+                strong: true,
+              ),
+              if (!hasChange)
+                Text(
+                  l10n.recountNoChange,
+                  style: TS.regular11.copyWith(color: scheme.onSurfaceVariant),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 
