@@ -252,6 +252,7 @@ class _StatementBody extends StatelessWidget {
       context,
       payment: payment,
       statement: statement,
+      today: state.today,
     );
     if (voided != true || !context.mounted) return;
     CustomSnackBar.showSuccess(context, message: context.l10n.collectionVoided);

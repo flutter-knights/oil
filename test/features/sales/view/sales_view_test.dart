@@ -417,11 +417,9 @@ void main() {
   testWidgets(
     'long-press voids a sale and says «اتلغت الفاتورة»; a voided row stays, marked',
     (tester) async {
-      when(() => repository.voidPreview(1064)).thenAnswer(
-        (_) async => Right(
-          VoidPreview(customerName: 'محمد فتحي', hasCollections: false),
-        ),
-      );
+      when(
+        () => repository.voidPreview(1064),
+      ).thenAnswer((_) async => Right(VoidPreview(hasCollections: false)));
       when(
         () => repository.voidSale(1064),
       ).thenAnswer((_) async => const Right(unit));
@@ -435,6 +433,12 @@ void main() {
 
       await tester.ensureVisible(find.text('سيد'));
       expect(find.text('ملغاة'), findsOneWidget);
+      expect(
+        tester
+            .widget<SaleTile>(find.widgetWithText(SaleTile, 'سيد'))
+            .onLongPress,
+        isNull,
+      );
 
       await tester.ensureVisible(find.text('محمود عبد الله'));
       await tester.longPress(find.text('محمود عبد الله'));

@@ -115,9 +115,11 @@ void main() {
       statement: statement,
       shop: sampleSettings(),
     );
-    int texts(String drawing) => RegExp(r'\bBT\b').allMatches(drawing).length;
 
-    expect(texts(whole.drawing), greaterThan(texts(open.drawing)));
+    expect(
+      pdfTextCount(whole.drawing),
+      greaterThan(pdfTextCount(open.drawing)),
+    );
     expect(whole.drawing, contains(_green700));
   });
 
@@ -145,7 +147,6 @@ void main() {
   );
 
   test('a voided payment is left out of the full statement', () async {
-    int texts(String drawing) => RegExp(r'\bBT\b').allMatches(drawing).length;
     final withPayment = await render(
       openInvoices,
       full: true,
@@ -164,8 +165,11 @@ void main() {
       shop: sampleSettings(),
     );
 
-    expect(texts(voidedOnly.drawing), texts(noPayments.drawing));
-    expect(texts(withPayment.drawing), greaterThan(texts(voidedOnly.drawing)));
+    expect(pdfTextCount(voidedOnly.drawing), pdfTextCount(noPayments.drawing));
+    expect(
+      pdfTextCount(withPayment.drawing),
+      greaterThan(pdfTextCount(voidedOnly.drawing)),
+    );
   });
 
   test('no shop falls back to the app title', () async {
@@ -247,10 +251,9 @@ void main() {
       statement: sampleStatement(payments: const []),
       shop: sampleSettings(),
     );
-    int texts(String drawing) => RegExp(r'\bBT\b').allMatches(drawing).length;
     int greens(String drawing) => drawing.split(_green700).length - 1;
 
-    expect(texts(paidOff.drawing), texts(owing.drawing) + 1);
+    expect(pdfTextCount(paidOff.drawing), pdfTextCount(owing.drawing) + 1);
     expect(greens(paidOff.drawing), greens(owing.drawing) + 1);
   });
 }

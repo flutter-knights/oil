@@ -51,7 +51,7 @@ stop. A kit switch joins on a second feature's switch.
 - **CalloutPanel** (`tone, title, icon, body, child, actions`)
 
 ### Feedback
-- **showAppBottomSheet · AppBottomSheet · SheetHeader · SheetDragHandle** — root navigator, below the status bar (`title, subtitle, icon, tone, headerAction, showClose, footer, child`)
+- **showAppBottomSheet · AppBottomSheet · SheetHeader · SheetDragHandle** — root navigator, below the status bar; `enableDrag: false` for a sheet that must not close mid-write (the void sheets), with `PopScope` for back and the barrier (`title, subtitle, icon, tone, headerAction, showClose, footer, child`)
 - **CustomSnackBar.showSuccess · showError** — its own live-region node (`message, duration`)
 - **CustomErrorView** (`message, onRetry, icon`) · **CustomEmptyView** (`title, message, icon, action`) · **ScrollableCenter** (`child, padding`)
 

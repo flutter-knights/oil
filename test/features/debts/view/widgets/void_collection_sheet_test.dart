@@ -69,6 +69,7 @@ void main() {
                 context,
                 payment: payment ?? samplePayment(),
                 statement: statement ?? sampleStatement(),
+                today: sampleToday,
               ),
             ),
             child: const Text('افتح'),
@@ -88,7 +89,7 @@ void main() {
     await open(tester);
 
     expect(find.text('إلغاء التحصيل'), findsOneWidget);
-    expect(find.text('200 ج.م'), findsOneWidget);
+    expect(find.text('200 ج.م · 15 سبتمبر'), findsOneWidget);
     expect(find.text('فاتورة 1042'), findsOneWidget);
     expect(find.text('يبقى عليها 500'), findsOneWidget);
     expect(find.byType(CustomBadge), findsNothing);

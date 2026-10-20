@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../../core/error/failures.dart';
 import '../model/void_preview.dart';
 
-enum VoidSaleStatus { loading, ready, inProgress, voided, failed }
+enum VoidSaleStatus { idle, inProgress, voided, failed }
 
 final class VoidSaleState extends Equatable {
   final VoidSaleStatus status;
@@ -11,7 +11,7 @@ final class VoidSaleState extends Equatable {
   final Failure? failure;
 
   const VoidSaleState({
-    this.status = VoidSaleStatus.loading,
+    this.status = VoidSaleStatus.idle,
     this.preview,
     this.failure,
   });
@@ -21,12 +21,11 @@ final class VoidSaleState extends Equatable {
 
   VoidSaleState copyWith({
     VoidSaleStatus? status,
-    VoidPreview? preview,
     Failure? Function()? failure,
   }) {
     return VoidSaleState(
       status: status ?? this.status,
-      preview: preview ?? this.preview,
+      preview: preview,
       failure: failure == null ? this.failure : failure(),
     );
   }

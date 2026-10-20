@@ -51,7 +51,6 @@ class _CollectionSheet extends StatefulWidget {
 
 class _CollectionSheetState extends State<_CollectionSheet> {
   late final TextEditingController _amount;
-  bool _choosing = false;
 
   @override
   void initState() {
@@ -92,6 +91,7 @@ class _CollectionSheetState extends State<_CollectionSheet> {
         buildWhen: (previous, current) =>
             previous.statement != current.statement ||
             previous.typed != current.typed ||
+            previous.choosing != current.choosing ||
             previous.saleId != current.saleId ||
             previous.error != current.error ||
             previous.isBusy != current.isBusy,
@@ -99,7 +99,7 @@ class _CollectionSheetState extends State<_CollectionSheet> {
           final statement = state.statement;
           final ceiling = state.ceiling;
           final canPick = statement.open.length > 1;
-          final needsPick = _choosing && state.saleId == null;
+          final needsPick = state.needsPick;
           return AppBottomSheet(
             title: l10n.recordPayment,
             subtitle: statement.recordSubtitle(l10n),
@@ -115,28 +115,22 @@ class _CollectionSheetState extends State<_CollectionSheet> {
               children: [
                 if (canPick)
                   CustomSegmentedControl<bool>(
-                    selected: _choosing,
+                    selected: state.choosing,
                     enabled: !state.isBusy,
                     segments: [
                       (false, l10n.oldestFirstMode),
                       (true, l10n.chooseInvoiceMode),
                     ],
-                    onSegmentChanged: (choosing) {
-                      setState(() => _choosing = choosing);
-                      if (!choosing) cubit.chooseInvoice(null);
-                    },
+                    onSegmentChanged: cubit.choose,
                   ),
-                if (_choosing)
+                if (state.choosing)
                   ChoiceChips(
                     options: [
                       for (final invoice in statement.open)
                         (invoice.id, l10n.invoiceTitle(invoice.id)),
                     ],
                     selected: state.saleId,
-                    onSelected: (id) {
-                      if (state.isBusy) return;
-                      cubit.chooseInvoice(id);
-                    },
+                    onSelected: cubit.chooseInvoice,
                   ),
                 CustomNumericInput(
                   label: l10n.amount,
@@ -145,9 +139,10 @@ class _CollectionSheetState extends State<_CollectionSheet> {
                   enabled: !state.isBusy && !needsPick,
                   allowDecimal: false,
                   suffix: l10n.currencySymbol,
-                  helper: state.target == null
-                      ? null
-                      : l10n.onInvoice(state.target!.id),
+                  helper: switch (state.saleId) {
+                    final id? => l10n.onInvoice(id),
+                    null => null,
+                  },
                   errorText: state.error?.localized(l10n),
                 ),
                 if (!needsPick)

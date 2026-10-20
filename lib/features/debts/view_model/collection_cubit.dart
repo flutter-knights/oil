@@ -29,13 +29,20 @@ class CollectionCubit extends Cubit<CollectionState> {
     emit(state.copyWith(amount: text, error: () => null));
   }
 
-  void chooseInvoice(int? saleId) {
+  void choose(bool choosing) {
+    if (state.choosing == choosing || state.isBusy) return;
+    emit(
+      state.copyWith(choosing: choosing, saleId: () => null, error: () => null),
+    );
+  }
+
+  void chooseInvoice(int saleId) {
     if (state.saleId == saleId || state.isBusy) return;
     emit(state.copyWith(saleId: () => saleId, error: () => null));
   }
 
   Future<void> submit() async {
-    if (state.isBusy) return;
+    if (state.isBusy || state.needsPick) return;
     final error = _validate();
     if (error != null) {
       emit(
@@ -67,7 +74,7 @@ class CollectionCubit extends Cubit<CollectionState> {
     final typed = state.typed;
     if (typed == null || typed.piasters <= 0) return FieldError.invalidNumber;
     if (state.value != null) return null;
-    return state.target == null
+    return state.saleId == null
         ? FieldError.aboveRemaining
         : FieldError.aboveInvoiceRemaining;
   }

@@ -147,29 +147,20 @@ void main() {
     });
   }
 
-  testWidgets(
-    'a voided sale reads «ملغاة», its total struck, and long-press does nothing',
-    (tester) async {
-      var pressed = 0;
-      await tester.pumpWidget(
-        tile(
-          sampleSummary(isDebt: true, plate: 'ن ص ق 7310', isVoided: true),
-          onTap: () {},
-          onLongPress: () => pressed++,
-        ),
-      );
+  testWidgets('a voided sale reads «ملغاة» with its total struck', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      tile(sampleSummary(isDebt: true, plate: 'ن ص ق 7310', isVoided: true)),
+    );
 
-      final badge = tester.widget<CustomBadge>(find.byType(CustomBadge));
-      expect(badge.text, 'ملغاة');
-      expect(badge.tone, AppTone.danger);
-      final total = tester.widget<Text>(find.text('3,090 ج.م'));
-      expect(total.style!.decoration, TextDecoration.lineThrough);
-      expect(find.byType(Opacity), findsNothing);
-
-      await tester.longPress(find.text('محمد فتحي'));
-      expect(pressed, 0);
-    },
-  );
+    final badge = tester.widget<CustomBadge>(find.byType(CustomBadge));
+    expect(badge.text, 'ملغاة');
+    expect(badge.tone, AppTone.danger);
+    final total = tester.widget<Text>(find.text('3,090 ج.م'));
+    expect(total.style!.decoration, TextDecoration.lineThrough);
+    expect(find.byType(Opacity), findsNothing);
+  });
 
   testWidgets('a live sale opens the void sheet on long-press', (tester) async {
     var pressed = 0;

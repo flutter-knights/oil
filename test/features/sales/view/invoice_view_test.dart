@@ -262,11 +262,9 @@ void main() {
     '«إلغاء الفاتورة» confirms, voids, says «اتلغت الفاتورة» and goes back',
     (tester) async {
       final repository = MockSalesRepository();
-      when(() => repository.voidPreview(1065)).thenAnswer(
-        (_) async => Right(
-          VoidPreview(customerName: 'محمد فتحي', hasCollections: false),
-        ),
-      );
+      when(
+        () => repository.voidPreview(1065),
+      ).thenAnswer((_) async => Right(VoidPreview(hasCollections: false)));
       when(
         () => repository.voidSale(1065),
       ).thenAnswer((_) async => const Right(unit));
@@ -317,13 +315,11 @@ void main() {
   );
 
   testWidgets(
-    'closing the void sheet without an answer reloads; «سيبها» does not',
+    'the void sheet cannot be dragged closed; closing it leaves 08 as is',
     (tester) async {
       final repository = MockSalesRepository();
       when(() => repository.voidPreview(1065)).thenAnswer(
-        (_) async => const Right(
-          VoidPreview(customerName: 'محمد فتحي', hasCollections: false),
-        ),
+        (_) async => const Right(VoidPreview(hasCollections: false)),
       );
       await sl.reset();
       sl.registerFactory(() => VoidSaleCubit(repository: repository));
@@ -334,15 +330,16 @@ void main() {
 
       await tester.tap(find.byTooltip('إلغاء الفاتورة'));
       await _raster(tester);
-      await tester.tap(find.text('سيبها'));
-      await _raster(tester);
-      expect(cubit.loads, isEmpty);
+      expect(
+        tester.widget<BottomSheet>(find.byType(BottomSheet)).enableDrag,
+        isFalse,
+      );
 
-      await tester.tap(find.byTooltip('إلغاء الفاتورة'));
-      await _raster(tester);
       await tester.binding.handlePopRoute();
       await _raster(tester);
-      expect(cubit.loads, [1065]);
+      expect(find.text('ألغِ الفاتورة'), findsNothing);
+      expect(cubit.loads, isEmpty);
+      expect(find.byType(FormFooter), findsOneWidget);
     },
   );
 

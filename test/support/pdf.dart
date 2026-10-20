@@ -15,3 +15,6 @@ List<String> pdfStreams(Uint8List pdf) {
       ),
   ];
 }
+
+int pdfTextCount(String drawing) =>
+    RegExp(r'\bBT\b').allMatches(drawing).length;

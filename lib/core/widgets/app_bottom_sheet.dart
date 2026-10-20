@@ -176,12 +176,14 @@ class AppBottomSheet extends StatelessWidget {
 Future<T?> showAppBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
+  bool enableDrag = true,
 }) {
   return showModalBottomSheet<T>(
     context: context,
     useRootNavigator: true,
     useSafeArea: true,
     isScrollControlled: true,
+    enableDrag: enableDrag,
     builder: builder,
   );
 }

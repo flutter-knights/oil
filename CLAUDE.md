@@ -410,20 +410,22 @@ would push text below AA.
   `stockRestored` returns each non-used-oil line through `_moveStock`, which `_takeStock` shares (a container
   to `sealedQty`, litres to `looseMl` — an opened container is never re-sealed, so the volume is exact); flags
   **every** payment allocated to the sale, its down-payment and any collection, whole (D1: a collection that
-  also paid another invoice re-opens it). `voidPreview` → `VoidPreview(customerName, hasCollections, reopens)`,
-  `reopens` being the other live invoices those collections paid, which the sheet names. Reached by long-press
-  on a 02 row and the «إلغاء الفاتورة» app-bar action on 08 (`showVoidSaleSheet`, `VoidSaleCubit`); a voided
-  row has no long-press and 08 no action. Both void sheets hold `PopScope(canPop: !isBusy)`; a drag still
-  closes them, so 08 reloads its invoice whenever the sheet returns no answer.
+  also paid another invoice re-opens it), in one UPDATE. `voidPreview` → `VoidPreview(hasCollections, reopens)`,
+  `reopens` being the other live invoices those collections paid, which the sheet names; the caller passes
+  the customer's name. Reached by long-press on a 02 row and the «إلغاء الفاتورة» app-bar action on 08
+  (`showVoidSaleSheet`, `VoidSaleCubit.confirm(id)`); `SaleBadge.voided` draws the badge, and the caller
+  leaves a voided row without a long-press. Both void sheets open with `showAppBottomSheet(enableDrag: false)`
+  and hold `PopScope(canPop: !isBusy)`, so nothing closes them mid-write.
 - `DebtsLocalDataSource.voidCollection` flags a `source:'collection'` payment only (`Payment.isCollection`);
   07's collection rows open `showVoidCollectionSheet` (`VoidCollectionCubit`), which renders
   `Statement.reopenedBy(payment)` («هتتفتح تاني» or «يبقى عليها …») and `remainingWithout(payment)`.
 - `addCollection(customerId, amount, {int? saleId})`: a `saleId` puts the whole amount on that open invoice
   through `allocateTo` (beside `allocate()` in `allocation.dart`, which the sheet state also uses) or throws
   `InvoiceClosedFailure`; null keeps oldest-first. 07b shows «الأقدم الأول | اختار فاتورة» when two or more
-  invoices are open; choosing hides the preview until an invoice chip is picked, caps the amount at its
-  remaining (`FieldError.aboveInvoiceRemaining` above it), and the preview reads «التوزيع · على الفاتورة
-  المختارة», each row matched to its invoice by id.
+  invoices are open. The mode is `CollectionState.choosing`: until an invoice chip is picked (`needsPick`)
+  the preview is hidden and `submit` refuses; the amount is capped at the chosen invoice's remaining
+  (`FieldError.aboveInvoiceRemaining` above it), and the preview reads «التوزيع · على الفاتورة المختارة»,
+  each row matched to its invoice by id.
 Spec and plan: `docs/superpowers/specs/2026-10-20-corrections-design.md` and the matching plan.
 
 Every Cubit state extends `Equatable`, which arrived with Products. `LocaleCubit` is the exception:

@@ -61,14 +61,13 @@ class _InvoiceViewState extends State<InvoiceView> {
     }
   }
 
-  Future<void> _void() async {
-    final voided = await showVoidSaleSheet(context, saleId: widget.id);
-    if (!mounted || voided == false) return;
-    if (voided == null) {
-      _pdf = null;
-      context.read<InvoiceCubit>().load(widget.id);
-      return;
-    }
+  Future<void> _void(Invoice invoice) async {
+    final voided = await showVoidSaleSheet(
+      context,
+      saleId: widget.id,
+      customerName: invoice.customerName,
+    );
+    if (!mounted || voided != true) return;
     CustomSnackBar.showSuccess(context, message: context.l10n.saleVoided);
     context.pop();
   }
@@ -140,18 +139,20 @@ class _InvoiceViewState extends State<InvoiceView> {
             shop: context.read<SettingsCubit>().state.settings,
           )..ignore();
         }
-        final invoice = state is InvoiceLoaded ? state.invoice : null;
+        final live = state is InvoiceLoaded && !state.invoice.isVoided
+            ? state.invoice
+            : null;
         return AppScaffold(
           title: l10n.invoiceTitle(widget.id),
           subtitle: l10n.invoicePreview,
           actions: [
-            if (invoice != null && !invoice.isVoided)
+            if (live != null)
               CustomIconButton(
                 icon: AppIcons.delete,
                 tooltip: l10n.voidSaleTitle,
                 style: CustomIconButtonStyle.soft,
                 tone: AppTone.danger,
-                onTap: _void,
+                onTap: () => _void(live),
               ),
           ],
           body: switch (state) {
@@ -166,9 +167,9 @@ class _InvoiceViewState extends State<InvoiceView> {
             ),
             InvoiceLoaded(:final invoice) => _loadedBody(context, invoice),
           },
-          bottomBar: state is InvoiceLoaded && !state.invoice.isVoided
+          bottomBar: live != null
               ? FormFooter(
-                  onPrimary: () => _send(state.invoice),
+                  onPrimary: () => _send(live),
                   primaryLabel: l10n.whatsapp,
                   primaryIcon: AppIcons.whatsapp,
                   primaryTone: AppTone.success,

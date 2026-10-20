@@ -230,12 +230,8 @@ class SalesLocalDataSource {
 
   Future<VoidPreview> voidPreview(int id) async {
     final sales = db.sales;
-    final customers = db.customers;
     final allocations = db.paymentAllocations;
     final payments = db.payments;
-    final sale = await (db.select(sales).join([
-      innerJoin(customers, customers.id.equalsExp(sales.customerId)),
-    ])..where(sales.id.equals(id))).getSingle();
     final collections =
         await (db.selectOnly(allocations).join([
                 innerJoin(
@@ -271,7 +267,6 @@ class SalesLocalDataSource {
               .map((row) => row.read(allocations.saleId)!)
               .get();
     return VoidPreview(
-      customerName: sale.readTable(customers).name,
       hasCollections: collections.isNotEmpty,
       reopens: reopens,
     );
@@ -293,17 +288,17 @@ class SalesLocalDataSource {
       for (final line in lines) {
         await _restoreStock(line);
       }
-      final paymentIds =
-          await (db.selectOnly(db.paymentAllocations)
-                ..addColumns([db.paymentAllocations.paymentId])
-                ..where(db.paymentAllocations.saleId.equals(id)))
-              .map((row) => row.read(db.paymentAllocations.paymentId)!)
-              .get();
-      if (paymentIds.isNotEmpty) {
-        await (db.update(db.payments)
-              ..where((row) => row.id.isIn(paymentIds) & row.voidedAt.isNull()))
-            .write(PaymentsCompanion(voidedAt: Value(now)));
-      }
+      final allocations = db.paymentAllocations;
+      await (db.update(db.payments)..where(
+            (row) =>
+                row.voidedAt.isNull() &
+                row.id.isInQuery(
+                  db.selectOnly(allocations)
+                    ..addColumns([allocations.paymentId])
+                    ..where(allocations.saleId.equals(id)),
+                ),
+          ))
+          .write(PaymentsCompanion(voidedAt: Value(now)));
     });
   }
 

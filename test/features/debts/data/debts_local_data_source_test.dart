@@ -65,34 +65,14 @@ void main() {
     Map<int, int> poundsBySale, {
     int? id,
     bool atSale = false,
-  }) {
-    final pounds = poundsBySale.values.fold(0, (sum, each) => sum + each);
-    return db.transaction(() async {
-      final paymentId = await db
-          .into(db.payments)
-          .insert(
-            PaymentsCompanion.insert(
-              id: Value.absentIfNull(id),
-              customerId: customerId,
-              amount: pounds * 100,
-              createdAt: createdAt,
-              source: atSale ? 'sale' : 'collection',
-            ),
-          );
-      for (final MapEntry(key: saleId, value: share) in poundsBySale.entries) {
-        await db
-            .into(db.paymentAllocations)
-            .insert(
-              PaymentAllocationsCompanion.insert(
-                paymentId: paymentId,
-                saleId: saleId,
-                amount: share * 100,
-              ),
-            );
-      }
-      return paymentId;
-    });
-  }
+  }) => insertPayment(
+    db,
+    customerId,
+    createdAt,
+    poundsBySale,
+    id: id,
+    atSale: atSale,
+  );
 
   Future<void> addAhmed() async {
     await addCustomer('أحمد سعيد', id: 12, phone: '01012345678');
@@ -786,21 +766,12 @@ void main() {
   });
 
   group('voided sales and payments', () {
-    Future<void> voidSale(int id) =>
-        (db.update(db.sales)..where((row) => row.id.equals(id))).write(
-          SalesCompanion(voidedAt: Value(DateTime(2026, 10, 20))),
-        );
-    Future<void> voidPayment(int id) =>
-        (db.update(db.payments)..where((row) => row.id.equals(id))).write(
-          PaymentsCompanion(voidedAt: Value(DateTime(2026, 10, 20))),
-        );
-
     test(
       'a voided debt sale is no debtor and its only-sale customer is empty',
       () async {
         final customer = await addCustomer('كريم');
         final saleId = await addSale(customer, DateTime(2026, 9, 10));
-        await voidSale(saleId);
+        await markSaleVoided(db, saleId);
 
         expect(await source.watchDebtors().first, isEmpty);
 
@@ -828,7 +799,7 @@ void main() {
         expect(before.open, isEmpty);
         expect(before.paidOff.single.remaining, Money.zero);
 
-        await voidPayment(paymentId);
+        await markPaymentVoided(db, paymentId);
 
         expect(
           (await source.watchDebtors().first).single.customer.id,
@@ -857,8 +828,8 @@ void main() {
         final paymentId = await pay(customer, DateTime(2026, 9, 15), {
           sale: 500,
         });
-        await voidSale(sale);
-        await voidPayment(paymentId);
+        await markSaleVoided(db, sale);
+        await markPaymentVoided(db, paymentId);
 
         final statement = await source.watchStatement(customer).first;
         expect(statement.open, isEmpty);

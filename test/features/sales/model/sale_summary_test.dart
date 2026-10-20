@@ -19,7 +19,6 @@ void main() {
     final voided = sampleSummary(
       isDebt: true,
       plate: 'ن ص ق 7310',
-      paid: const Money.pounds(1000),
       isVoided: true,
     );
 

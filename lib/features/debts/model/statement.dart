@@ -37,20 +37,16 @@ class Statement extends Equatable {
 
   List<({int saleId, Money owed, bool reopens})> reopenedBy(Payment payment) {
     final remainingById = {
-      for (final invoice in [...open, ...paidOff])
-        invoice.id: invoice.remaining,
+      for (final invoice in open) invoice.id: invoice.remaining,
     };
-    return [
-      for (final allocation in payment.allocations)
-        (
-          saleId: allocation.saleId,
-          owed:
-              (remainingById[allocation.saleId] ?? Money.zero) +
-              allocation.amount,
-          reopens:
-              (remainingById[allocation.saleId] ?? Money.zero).piasters <= 0,
-        ),
-    ];
+    return payment.allocations.map((allocation) {
+      final left = remainingById[allocation.saleId];
+      return (
+        saleId: allocation.saleId,
+        owed: (left ?? Money.zero) + allocation.amount,
+        reopens: left == null,
+      );
+    }).toList();
   }
 
   Money remainingWithout(Payment payment) => payment.allocations.fold(

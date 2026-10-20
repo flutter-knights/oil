@@ -97,6 +97,31 @@ void main() {
     );
   });
 
+  testWidgets('a sheet drags closed unless enableDrag is false', (
+    tester,
+  ) async {
+    for (final enableDrag in [true, false]) {
+      await tester.pumpWidget(
+        launcherApp(
+          (context) => showAppBottomSheet<void>(
+            context: context,
+            enableDrag: enableDrag,
+            builder: (_) => const AppBottomSheet(child: Text('ورقة')),
+          ),
+        ),
+      );
+      await tester.tap(find.text('افتح'));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<BottomSheet>(find.byType(BottomSheet)).enableDrag,
+        enableDrag,
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('a tall sheet stays below the status bar', (tester) async {
     tester.view.padding = const FakeViewPadding(top: 141);
     tester.view.viewPadding = const FakeViewPadding(top: 141);

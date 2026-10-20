@@ -269,9 +269,27 @@ void main() {
       ).called(1);
     });
 
+    test('choose mode with no invoice picked refuses to submit', () async {
+      cubit.amountChanged('500');
+      cubit.choose(true);
+
+      expect(cubit.state.needsPick, isTrue);
+      await cubit.submit();
+
+      expect(cubit.state.status, CollectionStatus.editing);
+      verifyNever(
+        () => repository.addCollection(
+          any(),
+          any(),
+          saleId: any(named: 'saleId'),
+        ),
+      );
+    });
+
     test('choosing none goes back to oldest first', () {
+      cubit.choose(true);
       cubit.chooseInvoice(1057);
-      cubit.chooseInvoice(null);
+      cubit.choose(false);
       cubit.amountChanged('1,000');
 
       expect(cubit.state.saleId, isNull);

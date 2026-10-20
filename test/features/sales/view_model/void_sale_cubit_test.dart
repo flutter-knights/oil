@@ -10,7 +10,7 @@ import 'package:oil/features/sales/view_model/void_sale_state.dart';
 
 import '../../../support/sales.dart';
 
-final _preview = VoidPreview(customerName: 'محمد فتحي', hasCollections: false);
+final _preview = VoidPreview(hasCollections: false);
 
 void main() {
   late MockSalesRepository repository;
@@ -35,10 +35,7 @@ void main() {
 
     await cubit.load(1065);
 
-    expect(
-      cubit.state,
-      VoidSaleState(status: VoidSaleStatus.ready, preview: _preview),
-    );
+    expect(cubit.state, VoidSaleState(preview: _preview));
   });
 
   test('a failed load has no preview', () async {
@@ -62,7 +59,7 @@ void main() {
     ).thenAnswer((_) async => const Right(unit));
     await cubit.load(1065);
 
-    await cubit.confirm();
+    await cubit.confirm(1065);
     await settle();
 
     expect(
@@ -81,7 +78,7 @@ void main() {
     ).thenAnswer((_) async => const Left(DatabaseFailure('x')));
     await cubit.load(1065);
 
-    await cubit.confirm();
+    await cubit.confirm(1065);
 
     expect(cubit.state.status, VoidSaleStatus.failed);
     expect(cubit.state.preview, _preview);
@@ -96,8 +93,8 @@ void main() {
     when(() => repository.voidSale(1065)).thenAnswer((_) => voiding.future);
     await cubit.load(1065);
 
-    final first = cubit.confirm();
-    await cubit.confirm();
+    final first = cubit.confirm(1065);
+    await cubit.confirm(1065);
     voiding.complete(const Right(unit));
     await first;
 
@@ -105,7 +102,7 @@ void main() {
   });
 
   test('confirm before a preview does nothing', () async {
-    await cubit.confirm();
+    await cubit.confirm(1065);
 
     verifyNever(() => repository.voidSale(any()));
   });

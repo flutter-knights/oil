@@ -40,11 +40,7 @@ void main() {
   void preview({bool hasCollections = false, List<int> reopens = const []}) =>
       when(() => repository.voidPreview(1065)).thenAnswer(
         (_) async => Right(
-          VoidPreview(
-            customerName: 'محمد فتحي',
-            hasCollections: hasCollections,
-            reopens: reopens,
-          ),
+          VoidPreview(hasCollections: hasCollections, reopens: reopens),
         ),
       );
 
@@ -57,8 +53,13 @@ void main() {
       testApp(
         Builder(
           builder: (context) => TextButton(
-            onPressed: () async =>
-                outcomes.add(await showVoidSaleSheet(context, saleId: 1065)),
+            onPressed: () async => outcomes.add(
+              await showVoidSaleSheet(
+                context,
+                saleId: 1065,
+                customerName: 'محمد فتحي',
+              ),
+            ),
             child: const Text('افتح'),
           ),
         ),

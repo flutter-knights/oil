@@ -25,16 +25,15 @@ class SaleTile extends StatelessWidget {
     final paid = sale.paidLine(l10n);
     return AppListTile(
       title: sale.customerName,
-      badge: sale.isVoided
-          ? CustomBadge(text: l10n.voidedBadge, tone: AppTone.danger)
-          : CustomBadge(
-              text: sale.badgeLabel(l10n),
-              tone: switch (sale.badge) {
-                SaleBadge.cash => AppTone.info,
-                SaleBadge.debt || SaleBadge.partial => AppTone.warning,
-                SaleBadge.paidOff => AppTone.success,
-              },
-            ),
+      badge: CustomBadge(
+        text: sale.badgeLabel(l10n),
+        tone: switch (sale.badge) {
+          SaleBadge.cash => AppTone.info,
+          SaleBadge.debt || SaleBadge.partial => AppTone.warning,
+          SaleBadge.paidOff => AppTone.success,
+          SaleBadge.voided => AppTone.danger,
+        },
+      ),
       subtitle: sale.subtitle(l10n, context.locale),
       meta: Column(
         mainAxisSize: MainAxisSize.min,
@@ -60,11 +59,11 @@ class SaleTile extends StatelessWidget {
                 ),
                 MoneyText(
                   sale.total,
-                  inlineStyle: sale.isVoided
-                      ? TS.bold14.copyWith(
-                          decoration: TextDecoration.lineThrough,
-                        )
-                      : TS.bold14,
+                  inlineStyle: TS.bold14.copyWith(
+                    decoration: sale.isVoided
+                        ? TextDecoration.lineThrough
+                        : null,
+                  ),
                 ),
               ],
             ),
@@ -72,7 +71,7 @@ class SaleTile extends StatelessWidget {
         ],
       ),
       onTap: onTap,
-      onLongPress: sale.isVoided ? null : onLongPress,
+      onLongPress: onLongPress,
       showChevron: false,
     );
   }

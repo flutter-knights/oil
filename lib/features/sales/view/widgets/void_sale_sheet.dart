@@ -17,20 +17,26 @@ import '../../model/void_preview.dart';
 import '../../view_model/void_sale_cubit.dart';
 import '../../view_model/void_sale_state.dart';
 
-Future<bool?> showVoidSaleSheet(BuildContext context, {required int saleId}) {
+Future<bool?> showVoidSaleSheet(
+  BuildContext context, {
+  required int saleId,
+  required String customerName,
+}) {
   return showAppBottomSheet<bool>(
     context: context,
+    enableDrag: false,
     builder: (_) => BlocProvider(
       create: (_) => sl<VoidSaleCubit>()..load(saleId),
-      child: _VoidSaleSheet(saleId: saleId),
+      child: _VoidSaleSheet(saleId: saleId, customerName: customerName),
     ),
   );
 }
 
 class _VoidSaleSheet extends StatelessWidget {
   final int saleId;
+  final String customerName;
 
-  const _VoidSaleSheet({required this.saleId});
+  const _VoidSaleSheet({required this.saleId, required this.customerName});
 
   @override
   Widget build(BuildContext context) {
@@ -48,9 +54,7 @@ class _VoidSaleSheet extends StatelessWidget {
               message: state.failure?.localized(l10n) ?? l10n.genericError,
             );
             if (state.preview == null) Navigator.of(context).pop(false);
-          case VoidSaleStatus.loading ||
-              VoidSaleStatus.ready ||
-              VoidSaleStatus.inProgress:
+          case VoidSaleStatus.idle || VoidSaleStatus.inProgress:
             break;
         }
       },
@@ -61,9 +65,8 @@ class _VoidSaleSheet extends StatelessWidget {
             canPop: !state.isBusy,
             child: AppBottomSheet(
               title: l10n.voidSaleTitle,
-              subtitle: preview == null
-                  ? l10n.invoiceTitle(saleId)
-                  : '${l10n.invoiceTitle(saleId)} · ${AppFormat.isolate(preview.customerName)}',
+              subtitle:
+                  '${l10n.invoiceTitle(saleId)} · ${AppFormat.isolate(customerName)}',
               icon: AppIcons.delete,
               tone: AppTone.danger,
               footer: preview == null
@@ -71,7 +74,7 @@ class _VoidSaleSheet extends StatelessWidget {
                   : FormFooter(
                       decorated: false,
                       primaryTone: AppTone.danger,
-                      onPrimary: cubit.confirm,
+                      onPrimary: () => cubit.confirm(saleId),
                       primaryLabel: l10n.voidSaleConfirm,
                       isLoading: state.isBusy,
                       onSecondary: state.isBusy

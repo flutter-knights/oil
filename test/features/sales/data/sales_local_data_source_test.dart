@@ -1116,15 +1116,6 @@ void main() {
   });
 
   group('voided sales and payments', () {
-    Future<void> markSaleVoided(int id) =>
-        (db.update(db.sales)..where((row) => row.id.equals(id))).write(
-          SalesCompanion(voidedAt: Value(DateTime(2026, 10, 20))),
-        );
-    Future<void> markPaymentVoided(int id) =>
-        (db.update(db.payments)..where((row) => row.id.equals(id))).write(
-          PaymentsCompanion(voidedAt: Value(DateTime(2026, 10, 20))),
-        );
-
     test(
       'the day keeps a voided sale, flagged, and out of the metrics',
       () async {
@@ -1139,7 +1130,7 @@ void main() {
           customer,
           total: const Money.pounds(500),
         );
-        await markSaleVoided(voided);
+        await markSaleVoided(db, voided);
 
         final sales = await source.watchDay(DateTime(2026, 10, 8)).first;
         expect(sales.map((sale) => sale.id), [voided, live]);
@@ -1152,7 +1143,7 @@ void main() {
       final customer = await addCustomer('كريم');
       final live = await addSaleAt(DateTime(2026, 9, 10), customer);
       final voided = await addSaleAt(DateTime(2026, 9, 11), customer);
-      await markSaleVoided(voided);
+      await markSaleVoided(db, voided);
 
       final period = await source.getPeriodSales(
         DateTime(2026, 9),
@@ -1166,7 +1157,7 @@ void main() {
       final mona = await addCustomer('منى');
       await addSaleAt(DateTime(2026, 9, 3), karim);
       final voided = await addSaleAt(DateTime(2026, 9, 4), mona);
-      await markSaleVoided(voided);
+      await markSaleVoided(db, voided);
 
       expect(await source.watchMonthCustomers(DateTime(2026, 9, 15)).first, 1);
     });
@@ -1183,7 +1174,7 @@ void main() {
       expect((await source.getInvoice(id)).paid, const Money.pounds(400));
 
       final payment = await db.select(db.payments).getSingle();
-      await markPaymentVoided(payment.id);
+      await markPaymentVoided(db, payment.id);
 
       final invoice = await source.getInvoice(id);
       expect(invoice.paid, Money.zero);
@@ -1201,7 +1192,7 @@ void main() {
           total: const Money.pounds(1000),
           isDebt: true,
         );
-        await markSaleVoided(id);
+        await markSaleVoided(db, id);
 
         final invoice = await source.getInvoice(id);
         expect(invoice.isVoided, isTrue);
@@ -1230,7 +1221,7 @@ void main() {
       expect(day.current.single.paid, const Money.pounds(400));
       expect(period.current.single.paid, const Money.pounds(400));
 
-      await markPaymentVoided(payment.id);
+      await markPaymentVoided(db, payment.id);
 
       expect(await day.moveNext(), isTrue);
       expect(await period.moveNext(), isTrue);
@@ -1333,7 +1324,7 @@ void main() {
 
         expect(
           await source.voidPreview(id),
-          const VoidPreview(customerName: 'محمود حسن', hasCollections: false),
+          const VoidPreview(hasCollections: false),
         );
 
         final customer = await db.select(db.customers).getSingle();
@@ -1341,7 +1332,7 @@ void main() {
 
         expect(
           await source.voidPreview(id),
-          const VoidPreview(customerName: 'محمود حسن', hasCollections: true),
+          const VoidPreview(hasCollections: true),
         );
       },
     );
@@ -1365,28 +1356,12 @@ void main() {
           customer,
           isDebt: true,
         );
-        final paymentId = await db
-            .into(db.payments)
-            .insert(
-              PaymentsCompanion.insert(
-                customerId: customer,
-                amount: 90000,
-                createdAt: DateTime(2026, 10, 9),
-                source: 'collection',
-              ),
-            );
-        for (final sale in [target, other, voidedOther]) {
-          await db
-              .into(db.paymentAllocations)
-              .insert(
-                PaymentAllocationsCompanion.insert(
-                  paymentId: paymentId,
-                  saleId: sale,
-                  amount: 30000,
-                ),
-              );
-        }
-        await markSaleVoided(voidedOther);
+        await insertPayment(db, customer, DateTime(2026, 10, 9), {
+          target: 300,
+          other: 300,
+          voidedOther: 300,
+        });
+        await markSaleVoided(db, voidedOther);
 
         expect((await source.voidPreview(target)).reopens, [other]);
       },

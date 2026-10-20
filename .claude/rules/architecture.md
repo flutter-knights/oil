@@ -43,8 +43,9 @@ View  ←→  ViewModel (Cubit)  →  Repository  →  LocalDataSource   →  Ap
   A voided sale or payment (`voidedAt` set) is flagged, never deleted, so every aggregate read
   filters it: `_paid()`, `_periodSales`, `watchMonthCustomers` and debts' `_fold` (which keeps a voided
   sale out of the invoices but still reads its allocations for 07's history). A new read of `sales` or
-  `payments` that sums or counts must filter it too; a list that shows rows (02's day, 07's history)
-  keeps them and maps `isVoided`.
+  `payments` that sums or counts must filter it too, as must a Dart-side total over a list that keeps
+  voided rows (`SalesLoaded.total`/`debtCount`); a list that shows rows (02's day, 07's history) keeps
+  them and maps `isVoided`.
   `BackupLocalDataSource` also holds `File`s in `path_provider`'s temporary directory: a
   `VACUUM INTO` snapshot to upload, and a download to restore.
 - **RemoteDataSource** (`features/<f>/data/<f>_remote_data_source.dart`) — a concrete class

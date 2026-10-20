@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/theme/app_icons.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_tone.dart';
-import '../../../../app/theme/color_scheme.dart';
 import '../../../../app/theme/typography_styles.dart';
 import '../../../../core/constants/locale_info.dart';
 import '../../../../core/di/dependency_injection.dart';
@@ -12,25 +11,35 @@ import '../../../../core/presentation/utils/enum_localization.dart';
 import '../../../../core/utils/app_format.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
+import '../../../../core/widgets/app_list_tile.dart';
 import '../../../../core/widgets/custom_badge.dart';
 import '../../../../core/widgets/custom_snackbar.dart';
+import '../../../../core/widgets/divided_list.dart';
 import '../../../../core/widgets/form_footer.dart';
+import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/summary_row.dart';
 import '../../model/payment.dart';
 import '../../model/statement.dart';
 import '../../view_model/void_collection_cubit.dart';
 import '../../view_model/void_collection_state.dart';
+import 'debt_text.dart';
 
 Future<bool?> showVoidCollectionSheet(
   BuildContext context, {
   required Payment payment,
   required Statement statement,
+  required DateTime today,
 }) {
   return showAppBottomSheet<bool>(
     context: context,
+    enableDrag: false,
     builder: (_) => BlocProvider(
       create: (_) => sl<VoidCollectionCubit>(),
-      child: _VoidCollectionSheet(payment: payment, statement: statement),
+      child: _VoidCollectionSheet(
+        payment: payment,
+        statement: statement,
+        today: today,
+      ),
     ),
   );
 }
@@ -38,8 +47,13 @@ Future<bool?> showVoidCollectionSheet(
 class _VoidCollectionSheet extends StatelessWidget {
   final Payment payment;
   final Statement statement;
+  final DateTime today;
 
-  const _VoidCollectionSheet({required this.payment, required this.statement});
+  const _VoidCollectionSheet({
+    required this.payment,
+    required this.statement,
+    required this.today,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -66,8 +80,7 @@ class _VoidCollectionSheet extends StatelessWidget {
           canPop: !isBusy,
           child: AppBottomSheet(
             title: l10n.collectionVoidTitle,
-            subtitle:
-                '${AppFormat.money(payment.amount)} ${l10n.currencySymbol}',
+            subtitle: payment.title(l10n, context.locale, today),
             icon: AppIcons.restore,
             tone: AppTone.danger,
             footer: FormFooter(
@@ -85,18 +98,17 @@ class _VoidCollectionSheet extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.s12,
               children: [
-                Text(
-                  l10n.reopenHeader,
-                  style: TS.medium12.copyWith(
-                    color: context.colorScheme.onSurfaceVariant,
-                  ),
+                DividedList(
+                  header: SectionHeader(title: l10n.reopenHeader),
+                  children: [
+                    for (final row in statement.reopenedBy(payment))
+                      _ReopenRow(
+                        saleId: row.saleId,
+                        owed: row.owed,
+                        reopens: row.reopens,
+                      ),
+                  ],
                 ),
-                for (final row in statement.reopenedBy(payment))
-                  _ReopenRow(
-                    saleId: row.saleId,
-                    owed: row.owed,
-                    reopens: row.reopens,
-                  ),
                 SummaryRow(
                   label: l10n.owesAfterVoid,
                   amount: statement.remainingWithout(payment),
@@ -125,20 +137,18 @@ class _ReopenRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          l10n.invoiceTitle(saleId),
-          style: TS.regular13.copyWith(color: context.colorScheme.onSurface),
-        ),
-        reopens
+    return MergeSemantics(
+      child: AppListTile(
+        title: l10n.invoiceTitle(saleId),
+        trailing: reopens
             ? CustomBadge(text: l10n.invoiceReopens, tone: AppTone.warning)
             : Text(
                 l10n.invoiceKeepsOwing(AppFormat.money(owed)),
-                style: TS.medium12.copyWith(color: AppTone.danger.colors.color),
+                style: TS.regular12.copyWith(
+                  color: AppTone.danger.colors.color,
+                ),
               ),
-      ],
+      ),
     );
   }
 }

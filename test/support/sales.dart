@@ -1,4 +1,6 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:mocktail/mocktail.dart';
+import 'package:oil/core/database/app_database.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/products/model/product.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
@@ -163,3 +165,49 @@ Invoice sampleInvoice({
 );
 
 class MockSalesRepository extends Mock implements SalesRepository {}
+
+Future<void> markSaleVoided(AppDatabase db, int id) =>
+    (db.update(db.sales)..where((row) => row.id.equals(id))).write(
+      SalesCompanion(voidedAt: Value(DateTime(2026, 10, 20))),
+    );
+
+Future<void> markPaymentVoided(AppDatabase db, int id) =>
+    (db.update(db.payments)..where((row) => row.id.equals(id))).write(
+      PaymentsCompanion(voidedAt: Value(DateTime(2026, 10, 20))),
+    );
+
+Future<int> insertPayment(
+  AppDatabase db,
+  int customerId,
+  DateTime createdAt,
+  Map<int, int> poundsBySale, {
+  int? id,
+  bool atSale = false,
+}) {
+  final pounds = poundsBySale.values.fold(0, (sum, each) => sum + each);
+  return db.transaction(() async {
+    final paymentId = await db
+        .into(db.payments)
+        .insert(
+          PaymentsCompanion.insert(
+            id: Value.absentIfNull(id),
+            customerId: customerId,
+            amount: pounds * 100,
+            createdAt: createdAt,
+            source: atSale ? 'sale' : 'collection',
+          ),
+        );
+    for (final MapEntry(key: saleId, value: share) in poundsBySale.entries) {
+      await db
+          .into(db.paymentAllocations)
+          .insert(
+            PaymentAllocationsCompanion.insert(
+              paymentId: paymentId,
+              saleId: saleId,
+              amount: share * 100,
+            ),
+          );
+    }
+    return paymentId;
+  });
+}
