@@ -12,4 +12,5 @@ class Payments extends Table {
   TextColumn get source => text().customConstraint(
     "NOT NULL CHECK (source IN ('sale', 'collection'))",
   )();
+  DateTimeColumn get voidedAt => dateTime().nullable()();
 }
