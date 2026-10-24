@@ -1,9 +1,9 @@
 # Filters (sold by the piece) — Design
 
 **Date:** 2026-10-24
-**Status:** Approved 2026-10-24. The user skipped the questions («فكك») after settling the two that shape it: one
-general name per filter type, and an **average price and an average cost**. Every other choice below is mine and is
-flagged at the end.
+**Status:** Built 2026-10-24 on the user's go-ahead, without a design review. The user settled the two choices that
+shape it, one general name per filter type and an **average price and an average cost**, then skipped the rest of the
+questions («فكك»). Every other choice below is mine, is flagged at the end, and waits for the user.
 **Branch:** `filters`, off `main` (`c13ceae`), in the sibling worktree `../oil-filters` · PR → `main`
 **Source design:** none. No frame draws it; every screen change below goes to the design owner.
 **Builds on:** `2026-10-17-used-oil-design.md` (the same shape: a product kind with a cut-down 05 form),
