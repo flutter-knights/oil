@@ -19,6 +19,8 @@ enum ProductField {
   minSealed,
 }
 
+enum ProductKind { oil, usedOil, piece }
+
 enum NewProductStatus { editing, inProgress, saved, reactivated, failed }
 
 final class NewProductState extends Equatable {
@@ -29,7 +31,7 @@ final class NewProductState extends Equatable {
   final Product? match;
   final NewProductStatus status;
   final Failure? failure;
-  final bool usedOil;
+  final ProductKind kind;
   final bool offersUsedOil;
 
   const NewProductState({
@@ -40,9 +42,13 @@ final class NewProductState extends Equatable {
     this.match,
     this.status = NewProductStatus.editing,
     this.failure,
-    this.usedOil = false,
+    this.kind = ProductKind.oil,
     this.offersUsedOil = false,
   });
+
+  bool get usedOil => kind == ProductKind.usedOil;
+
+  bool get byPiece => kind == ProductKind.piece;
 
   String text(ProductField field) => (input[field] ?? '').trim();
 
@@ -51,19 +57,26 @@ final class NewProductState extends Equatable {
     return litres == null || litres <= 0 ? null : (litres * 1000).round();
   }
 
-  bool shows(ProductField field) => usedOil
-      ? switch (field) {
-          ProductField.name ||
-          ProductField.size ||
-          ProductField.wholePrice => true,
-          _ => false,
-        }
-      : switch (field) {
-          ProductField.wholePrice => saleMode != SaleMode.liter,
-          ProductField.literPrice ||
-          ProductField.loose => saleMode != SaleMode.whole,
-          _ => true,
-        };
+  bool shows(ProductField field) => switch (kind) {
+    ProductKind.usedOil => switch (field) {
+      ProductField.name || ProductField.size || ProductField.wholePrice => true,
+      _ => false,
+    },
+    ProductKind.piece => switch (field) {
+      ProductField.name ||
+      ProductField.cost ||
+      ProductField.wholePrice ||
+      ProductField.sealed ||
+      ProductField.minSealed => true,
+      _ => false,
+    },
+    ProductKind.oil => switch (field) {
+      ProductField.wholePrice => saleMode != SaleMode.liter,
+      ProductField.literPrice ||
+      ProductField.loose => saleMode != SaleMode.whole,
+      _ => true,
+    },
+  };
 
   bool get isBusy => switch (status) {
     NewProductStatus.inProgress ||
@@ -80,7 +93,7 @@ final class NewProductState extends Equatable {
     Product? Function()? match,
     NewProductStatus? status,
     Failure? Function()? failure,
-    bool? usedOil,
+    ProductKind? kind,
     bool? offersUsedOil,
   }) {
     return NewProductState(
@@ -91,7 +104,7 @@ final class NewProductState extends Equatable {
       match: match == null ? this.match : match(),
       status: status ?? this.status,
       failure: failure == null ? this.failure : failure(),
-      usedOil: usedOil ?? this.usedOil,
+      kind: kind ?? this.kind,
       offersUsedOil: offersUsedOil ?? this.offersUsedOil,
     );
   }
@@ -105,7 +118,7 @@ final class NewProductState extends Equatable {
     match,
     status,
     failure,
-    usedOil,
+    kind,
     offersUsedOil,
   ];
 }

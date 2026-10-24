@@ -52,7 +52,7 @@ class NewProductCubit extends Cubit<NewProductState> {
           state.copyWith(
             brands: {
               for (final product in products)
-                if (!product.usedOil) product.brand,
+                if (!product.usedOil && !product.byPiece) product.brand,
             }.toList()..sort(),
             offersUsedOil: !products.any((product) => product.usedOil),
           ),
@@ -87,8 +87,8 @@ class NewProductCubit extends Cubit<NewProductState> {
     );
   }
 
-  void usedOilChanged(bool usedOil) {
-    emit(_withMatch(state.copyWith(usedOil: usedOil, errors: const {})));
+  void kindChanged(ProductKind kind) {
+    emit(_withMatch(state.copyWith(kind: kind, errors: const {})));
   }
 
   void dismissMatch() {
@@ -139,7 +139,10 @@ class NewProductCubit extends Cubit<NewProductState> {
     final brand = next.text(ProductField.brand);
     final grade = next.text(ProductField.grade);
     final sizeMl = next.sizeMl;
-    if (next.usedOil || brand.isEmpty || grade.isEmpty || sizeMl == null) {
+    if (next.kind != ProductKind.oil ||
+        brand.isEmpty ||
+        grade.isEmpty ||
+        sizeMl == null) {
       return next.copyWith(match: () => null);
     }
     final key = _key(brand, grade, sizeMl);
@@ -209,6 +212,26 @@ class NewProductCubit extends Cubit<NewProductState> {
         looseMl: 0,
         minSealed: 0,
         usedOil: true,
+      );
+    }
+    if (state.byPiece) {
+      final name = word(ProductField.name);
+      final cost = whole(ProductField.cost);
+      final wholePrice = whole(ProductField.wholePrice);
+      final sealed = whole(ProductField.sealed);
+      final minSealed = whole(ProductField.minSealed, needed: false) ?? 0;
+      if (errors.isNotEmpty) return null;
+      return ProductDraft(
+        name: name,
+        brand: '',
+        grade: '',
+        sizeMl: pieceSizeMl,
+        saleMode: SaleMode.whole,
+        cost: Money.pounds(cost!),
+        wholePrice: Money.pounds(wholePrice!),
+        sealedQty: sealed!,
+        looseMl: 0,
+        minSealed: minSealed,
       );
     }
     final brand = word(ProductField.brand);
