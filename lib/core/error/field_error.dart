@@ -3,6 +3,7 @@ enum FieldError {
   invalidNumber,
   tooLarge,
   aboveRemaining,
+  aboveInvoiceRemaining,
   barcodeTaken,
   unknownBarcode,
   addedRequired,

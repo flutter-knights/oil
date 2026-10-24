@@ -62,18 +62,23 @@ void main() {
       shop: sampleSettings(shopPhone: null, shopAddress: null),
     );
     final fallback = await render(sampleInvoice());
-    int texts(String drawing) => RegExp(r'\bBT\b').allMatches(drawing).length;
 
     for (final pdf in [both, phone, address, neither, fallback]) {
       expect(pdf.pages, [_a5]);
     }
-    expect(texts(phone.drawing), greaterThan(texts(neither.drawing)));
-    expect(texts(address.drawing), greaterThan(texts(neither.drawing)));
     expect(
-      texts(both.drawing),
-      texts(phone.drawing) +
-          texts(address.drawing) -
-          texts(neither.drawing) +
+      pdfTextCount(phone.drawing),
+      greaterThan(pdfTextCount(neither.drawing)),
+    );
+    expect(
+      pdfTextCount(address.drawing),
+      greaterThan(pdfTextCount(neither.drawing)),
+    );
+    expect(
+      pdfTextCount(both.drawing),
+      pdfTextCount(phone.drawing) +
+          pdfTextCount(address.drawing) -
+          pdfTextCount(neither.drawing) +
           1,
     );
     expect(neither.drawing, isNot(fallback.drawing));
@@ -138,6 +143,20 @@ void main() {
       expect(pdf.drawing, contains(_totalSize));
       expect(pdf.drawing, contains(_green700));
       expect(pdf.drawing, contains(_red700));
+    },
+  );
+
+  test(
+    'a voided آجل invoice is marked «ملغاة» and draws only the total',
+    () async {
+      final voided = await render(sampleInvoice(isVoided: true));
+      final cash = await render(sampleInvoice(isDebt: false));
+
+      expect(voided.pages, [_a5]);
+      expect(voided.drawing, isNot(contains(_green700)));
+      expect(voided.drawing, contains(_red700));
+      expect(cash.drawing, isNot(contains(_red700)));
+      expect(pdfTextCount(voided.drawing), pdfTextCount(cash.drawing) + 1);
     },
   );
 

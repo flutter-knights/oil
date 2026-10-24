@@ -27,9 +27,32 @@ class Statement extends Equatable {
       return byDate != 0 ? byDate : a.id.compareTo(b.id);
     });
 
-  List<Payment> get paymentsOldestFirst => payments.reversed.toList();
+  List<Payment> get paymentsOldestFirst => [
+    for (final payment in payments.reversed)
+      if (!payment.isVoided) payment,
+  ];
 
-  DateTime? get lastPaymentAt => payments.firstOrNull?.createdAt;
+  DateTime? get lastPaymentAt =>
+      payments.where((payment) => !payment.isVoided).firstOrNull?.createdAt;
+
+  List<({int saleId, Money owed, bool reopens})> reopenedBy(Payment payment) {
+    final remainingById = {
+      for (final invoice in open) invoice.id: invoice.remaining,
+    };
+    return payment.allocations.map((allocation) {
+      final left = remainingById[allocation.saleId];
+      return (
+        saleId: allocation.saleId,
+        owed: (left ?? Money.zero) + allocation.amount,
+        reopens: left == null,
+      );
+    }).toList();
+  }
+
+  Money remainingWithout(Payment payment) => payment.allocations.fold(
+    remaining,
+    (sum, allocation) => sum + allocation.amount,
+  );
 
   @override
   List<Object?> get props => [customer, open, paidOff, payments];

@@ -40,6 +40,7 @@ class Invoice extends Equatable {
   final Money total;
   final Money paid;
   final List<InvoiceLine> lines;
+  final bool isVoided;
 
   const Invoice({
     required this.id,
@@ -51,9 +52,10 @@ class Invoice extends Equatable {
     required this.total,
     required this.paid,
     required this.lines,
+    this.isVoided = false,
   });
 
-  Money get remaining => isDebt ? total - paid : Money.zero;
+  Money get remaining => isDebt && !isVoided ? total - paid : Money.zero;
 
   @override
   List<Object?> get props => [
@@ -66,5 +68,6 @@ class Invoice extends Equatable {
     total,
     paid,
     lines,
+    isVoided,
   ];
 }

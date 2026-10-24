@@ -222,4 +222,81 @@ void main() {
 
     expect(cubit.state.status, CollectionStatus.inProgress);
   });
+
+  group('choosing an invoice', () {
+    test('the whole amount goes to the chosen invoice', () {
+      cubit.chooseInvoice(1057);
+      cubit.amountChanged('500');
+
+      expect(cubit.state.ceiling, const Money.pounds(1000));
+      expect(cubit.state.allocations, const [
+        Allocation(saleId: 1057, amount: Money.pounds(500)),
+      ]);
+      expect(cubit.state.after, const Money.pounds(800));
+    });
+
+    test('above the chosen invoice is refused with its own message', () async {
+      cubit.chooseInvoice(1042);
+      cubit.amountChanged('500');
+
+      expect(cubit.state.value, isNull);
+      await cubit.submit();
+
+      expect(cubit.state.error, FieldError.aboveInvoiceRemaining);
+      verifyNever(
+        () => repository.addCollection(
+          any(),
+          any(),
+          saleId: any(named: 'saleId'),
+        ),
+      );
+    });
+
+    test('submit sends the chosen invoice', () async {
+      when(
+        () =>
+            repository.addCollection(12, const Money.pounds(500), saleId: 1057),
+      ).thenAnswer((_) async => const Right([]));
+      cubit.chooseInvoice(1057);
+      cubit.amountChanged('500');
+
+      await cubit.submit();
+
+      expect(cubit.state.status, CollectionStatus.saved);
+      verify(
+        () =>
+            repository.addCollection(12, const Money.pounds(500), saleId: 1057),
+      ).called(1);
+    });
+
+    test('choose mode with no invoice picked refuses to submit', () async {
+      cubit.amountChanged('500');
+      cubit.choose(true);
+
+      expect(cubit.state.needsPick, isTrue);
+      await cubit.submit();
+
+      expect(cubit.state.status, CollectionStatus.editing);
+      verifyNever(
+        () => repository.addCollection(
+          any(),
+          any(),
+          saleId: any(named: 'saleId'),
+        ),
+      );
+    });
+
+    test('choosing none goes back to oldest first', () {
+      cubit.choose(true);
+      cubit.chooseInvoice(1057);
+      cubit.choose(false);
+      cubit.amountChanged('1,000');
+
+      expect(cubit.state.saleId, isNull);
+      expect(cubit.state.allocations, const [
+        Allocation(saleId: 1042, amount: Money.pounds(300)),
+        Allocation(saleId: 1057, amount: Money.pounds(700)),
+      ]);
+    });
+  });
 }

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/money.dart';
+import '../../products/model/product.dart';
 import '../model/costed_sale.dart';
 import '../model/customer.dart';
 import '../model/expense.dart';
@@ -12,6 +13,7 @@ import '../model/sale_draft.dart';
 import '../model/sale_line.dart';
 import '../model/sale_summary.dart';
 import '../model/stock.dart';
+import '../model/void_preview.dart';
 
 class SalesLocalDataSource {
   final AppDatabase db;
@@ -49,6 +51,7 @@ class SalesLocalDataSource {
         plate: sale.plate,
         paid: Money(row.read(paid) ?? 0),
         lineCount: row.read(lineCount) ?? 0,
+        isVoided: sale.voidedAt != null,
       );
     }).watch();
   }
@@ -58,7 +61,7 @@ class SalesLocalDataSource {
     final customers = sales.customerId.count(distinct: true);
     final query = db.selectOnly(sales)
       ..addColumns([customers])
-      ..where(_inMonth(sales.createdAt, month));
+      ..where(_inMonth(sales.createdAt, month) & sales.voidedAt.isNull());
     return query.map((row) => row.read(customers) ?? 0).watchSingle();
   }
 
@@ -164,6 +167,7 @@ class SalesLocalDataSource {
       total: Money(sale.total),
       paid: Money(saleRow.read(paid) ?? 0),
       lines: invoiceLines,
+      isVoided: sale.voidedAt != null,
     );
   }
 
@@ -224,6 +228,112 @@ class SalesLocalDataSource {
     });
   }
 
+  Future<VoidPreview> voidPreview(int id) async {
+    final sales = db.sales;
+    final lines = db.saleLines;
+    final products = db.products;
+    final allocations = db.paymentAllocations;
+    final payments = db.payments;
+    final stockLines =
+        await (db.selectOnly(lines).join([
+                innerJoin(
+                  products,
+                  products.id.equalsExp(lines.productId),
+                  useColumns: false,
+                ),
+              ])
+              ..addColumns([lines.id])
+              ..where(lines.saleId.equals(id) & products.usedOil.equals(false))
+              ..limit(1))
+            .get();
+    final live =
+        await (db.selectOnly(allocations).join([
+                innerJoin(
+                  payments,
+                  payments.id.equalsExp(allocations.paymentId),
+                  useColumns: false,
+                ),
+              ])
+              ..addColumns([allocations.paymentId, payments.source])
+              ..where(
+                allocations.saleId.equals(id) & payments.voidedAt.isNull(),
+              ))
+            .map(
+              (row) => (
+                id: row.read(allocations.paymentId)!,
+                source: row.read(payments.source)!,
+              ),
+            )
+            .get();
+    final collections = [
+      for (final payment in live)
+        if (payment.source == 'collection') payment.id,
+    ];
+    final reopens = collections.isEmpty
+        ? <int>[]
+        : await (db.selectOnly(allocations, distinct: true).join([
+                  innerJoin(
+                    sales,
+                    sales.id.equalsExp(allocations.saleId),
+                    useColumns: false,
+                  ),
+                ])
+                ..addColumns([allocations.saleId])
+                ..where(
+                  allocations.paymentId.isIn(collections) &
+                      allocations.saleId.isNotValue(id) &
+                      sales.voidedAt.isNull(),
+                )
+                ..orderBy([OrderingTerm.asc(allocations.saleId)]))
+              .map((row) => row.read(allocations.saleId)!)
+              .get();
+    return VoidPreview(
+      takesStock: stockLines.isNotEmpty,
+      hasDownPayment: live.any((payment) => payment.source == 'sale'),
+      hasCollections: collections.isNotEmpty,
+      reopens: reopens,
+    );
+  }
+
+  Future<void> voidSale(int id) {
+    return db.transaction(() async {
+      final sale = await (db.select(
+        db.sales,
+      )..where((row) => row.id.equals(id))).getSingle();
+      if (sale.voidedAt != null) return;
+      final now = DateTime.now();
+      await (db.update(db.sales)..where((row) => row.id.equals(id))).write(
+        SalesCompanion(voidedAt: Value(now)),
+      );
+      final lines = await (db.select(
+        db.saleLines,
+      )..where((row) => row.saleId.equals(id))).get();
+      for (final line in lines) {
+        await _restoreStock(line);
+      }
+      final allocations = db.paymentAllocations;
+      await (db.update(db.payments)..where(
+            (row) =>
+                row.voidedAt.isNull() &
+                row.id.isInQuery(
+                  db.selectOnly(allocations)
+                    ..addColumns([allocations.paymentId])
+                    ..where(allocations.saleId.equals(id)),
+                ),
+          ))
+          .write(PaymentsCompanion(voidedAt: Value(now)));
+    });
+  }
+
+  Future<void> _restoreStock(SaleLineRow line) => _moveStock(
+    line.productId,
+    (stock, _) => stockRestored(
+      stock,
+      unit: LineUnit.values.byName(line.unit),
+      qty: line.qty,
+    ),
+  );
+
   Future<int> addExpense(ExpenseDraft draft) {
     return db
         .into(db.expenses)
@@ -274,19 +384,27 @@ class SalesLocalDataSource {
     return id;
   }
 
-  Future<void> _takeStock(SaleLine line) async {
-    final id = line.product.id;
+  Future<void> _takeStock(SaleLine line) => _moveStock(
+    line.product.id,
+    (stock, sizeMl) =>
+        stockAfter(stock, sizeMl: sizeMl, unit: line.unit, qty: line.qty),
+  );
+
+  Future<void> _moveStock(
+    int productId,
+    StockLevel Function(StockLevel stock, int sizeMl) next,
+  ) async {
     final product = await (db.select(
       db.products,
-    )..where((row) => row.id.equals(id))).getSingle();
+    )..where((row) => row.id.equals(productId))).getSingle();
     if (product.usedOil) return;
-    final stock = stockAfter(
-      (sealedQty: product.sealedQty, looseMl: product.looseMl),
-      sizeMl: product.sizeMl,
-      unit: line.unit,
-      qty: line.qty,
-    );
-    await (db.update(db.products)..where((row) => row.id.equals(id))).write(
+    final stock = next((
+      sealedQty: product.sealedQty,
+      looseMl: product.looseMl,
+    ), product.sizeMl);
+    await (db.update(
+      db.products,
+    )..where((row) => row.id.equals(productId))).write(
       ProductsCompanion(
         sealedQty: Value(stock.sealedQty),
         looseMl: Value(stock.looseMl),
@@ -310,7 +428,9 @@ class SalesLocalDataSource {
             leftOuterJoin(lines, lines.saleId.equalsExp(sales.id)),
           ])
           ..addColumns([paid])
-          ..where(_between(sales.createdAt, start, end))
+          ..where(
+            _between(sales.createdAt, start, end) & sales.voidedAt.isNull(),
+          )
           ..orderBy([
             OrderingTerm.desc(sales.createdAt),
             OrderingTerm.desc(sales.id),
@@ -361,8 +481,16 @@ class SalesLocalDataSource {
 
   Expression<int> _paid() {
     final allocations = db.paymentAllocations;
+    final payments = db.payments;
     return subqueryExpression<int>(
-      db.selectOnly(allocations)
+      db.selectOnly(allocations).join([
+          innerJoin(
+            payments,
+            payments.id.equalsExp(allocations.paymentId) &
+                payments.voidedAt.isNull(),
+            useColumns: false,
+          ),
+        ])
         ..addColumns([allocations.amount.sum()])
         ..where(allocations.saleId.equalsExp(db.sales.id)),
     );

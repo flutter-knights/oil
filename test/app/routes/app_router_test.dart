@@ -642,7 +642,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('الدفعة بتتوزع تلقائي على الفواتير من الأقدم للأحدث'),
+        find.text(
+          'الدفعة بتتوزع تلقائي من الأقدم للأحدث، أو على فاتورة تختارها',
+        ),
         findsOneWidget,
       );
 

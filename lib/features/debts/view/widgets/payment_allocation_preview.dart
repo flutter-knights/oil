@@ -20,16 +20,20 @@ class PaymentAllocationPreview extends StatelessWidget {
   final List<DebtInvoice> open;
   final List<Allocation> allocations;
   final DateTime today;
+  final bool directed;
 
   const PaymentAllocationPreview({
     super.key,
     required this.open,
     required this.allocations,
     required this.today,
+    this.directed = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final byId = {for (final invoice in open) invoice.id: invoice};
     return Container(
       padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
       decoration: BoxDecoration(
@@ -40,11 +44,15 @@ class PaymentAllocationPreview extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SectionHeader(title: context.l10n.allocationHeader),
+          SectionHeader(
+            title: directed
+                ? l10n.directedAllocationHeader
+                : l10n.allocationHeader,
+          ),
           for (final (index, allocation) in allocations.indexed) ...[
             if (index > 0) const Divider(),
             _AllocationRow(
-              invoice: open[index],
+              invoice: byId[allocation.saleId]!,
               amount: allocation.amount,
               today: today,
             ),

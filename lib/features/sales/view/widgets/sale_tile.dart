@@ -14,8 +14,9 @@ import 'sale_text.dart';
 class SaleTile extends StatelessWidget {
   final SaleSummary sale;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
-  const SaleTile({super.key, required this.sale, this.onTap});
+  const SaleTile({super.key, required this.sale, this.onTap, this.onLongPress});
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +31,7 @@ class SaleTile extends StatelessWidget {
           SaleBadge.cash => AppTone.info,
           SaleBadge.debt || SaleBadge.partial => AppTone.warning,
           SaleBadge.paidOff => AppTone.success,
+          SaleBadge.voided => AppTone.danger,
         },
       ),
       subtitle: sale.subtitle(l10n, context.locale),
@@ -55,13 +57,21 @@ class SaleTile extends StatelessWidget {
                   sale.linesLabel(l10n),
                   style: TS.regular12.copyWith(color: scheme.onSurfaceVariant),
                 ),
-                MoneyText(sale.total, inlineStyle: TS.bold14),
+                MoneyText(
+                  sale.total,
+                  inlineStyle: TS.bold14.copyWith(
+                    decoration: sale.isVoided
+                        ? TextDecoration.lineThrough
+                        : null,
+                  ),
+                ),
               ],
             ),
           ),
         ],
       ),
       onTap: onTap,
+      onLongPress: onLongPress,
       showChevron: false,
     );
   }

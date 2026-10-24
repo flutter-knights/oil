@@ -759,7 +759,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get allocationRule =>
-      'الدفعة بتتوزع تلقائي على الفواتير من الأقدم للأحدث';
+      'الدفعة بتتوزع تلقائي من الأقدم للأحدث، أو على فاتورة تختارها';
 
   @override
   String get openInvoicesHeader => 'الفواتير المفتوحة';
@@ -1282,4 +1282,88 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get productActions => 'إجراءات المنتج';
+
+  @override
+  String get voidSaleTitle => 'إلغاء الفاتورة';
+
+  @override
+  String get voidSaleConfirm => 'ألغِ الفاتورة';
+
+  @override
+  String get voidSaleKeep => 'سيبها';
+
+  @override
+  String get saleVoided => 'اتلغت الفاتورة';
+
+  @override
+  String get voidedBadge => 'ملغاة';
+
+  @override
+  String get collectionVoidTitle => 'إلغاء التحصيل';
+
+  @override
+  String get collectionVoidConfirm => 'ألغِ التحصيل';
+
+  @override
+  String get owesAfterVoid => 'المتبقي عليه بعد الإلغاء';
+
+  @override
+  String get reopenHeader => 'الفواتير اللي كان عليها التحصيل ده';
+
+  @override
+  String get invoiceReopens => 'هتتفتح تاني';
+
+  @override
+  String invoiceKeepsOwing(String amount) {
+    return 'يبقى عليها $amount ج.م';
+  }
+
+  @override
+  String get collectionVoided => 'اتلغى التحصيل';
+
+  @override
+  String get oldestFirstMode => 'الأقدم الأول';
+
+  @override
+  String get chooseInvoiceMode => 'اختار فاتورة';
+
+  @override
+  String onInvoice(int number) {
+    return 'على فاتورة $number';
+  }
+
+  @override
+  String get invoiceClosed => 'الفاتورة دي مش مفتوحة للمبلغ ده';
+
+  @override
+  String voidSaleReopens(String invoices) {
+    return 'وهترجع عليها فلوس تاني: $invoices';
+  }
+
+  @override
+  String get directedAllocationHeader => 'التوزيع · على الفاتورة المختارة';
+
+  @override
+  String get fieldAboveInvoiceRemaining => 'أكبر من المتبقي على الفاتورة دي';
+
+  @override
+  String get voidSaleStock => 'الكميات هترجع للمخزون.';
+
+  @override
+  String get voidSaleNoStock => 'المخزون مش هيتأثر.';
+
+  @override
+  String get voidSaleDownPayment => 'المقدّم اللي اتدفع وقت البيع هيتلغي.';
+
+  @override
+  String get voidSaleCollections => 'التحصيل اللي اتدفع عليها هيتلغي.';
+
+  @override
+  String get voidSaleMarked => 'الفاتورة هتفضل في المبيعات مكتوب عليها ملغاة.';
+
+  @override
+  String get goBack => 'رجوع';
+
+  @override
+  String get downPaymentNoVoidHint => 'المقدّم بيتلغي مع الفاتورة';
 }

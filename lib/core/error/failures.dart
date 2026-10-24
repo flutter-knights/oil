@@ -109,3 +109,7 @@ class IncompatibleBackupFailure extends Failure {
 class InvalidBackupFailure extends Failure {
   const InvalidBackupFailure(super.message);
 }
+
+class InvoiceClosedFailure extends Failure {
+  const InvoiceClosedFailure(super.message);
+}

@@ -733,7 +733,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordPayment => 'Record payment';
 
   @override
-  String get allocationRule => 'A payment goes to the oldest invoices first';
+  String get allocationRule =>
+      'A payment goes to the oldest invoices first, or to one you choose';
 
   @override
   String get openInvoicesHeader => 'Open invoices';
@@ -1254,4 +1255,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productActions => 'Product actions';
+
+  @override
+  String get voidSaleTitle => 'Void invoice';
+
+  @override
+  String get voidSaleConfirm => 'Void the invoice';
+
+  @override
+  String get voidSaleKeep => 'Keep it';
+
+  @override
+  String get saleVoided => 'Invoice voided';
+
+  @override
+  String get voidedBadge => 'Voided';
+
+  @override
+  String get collectionVoidTitle => 'Void collection';
+
+  @override
+  String get collectionVoidConfirm => 'Void the collection';
+
+  @override
+  String get owesAfterVoid => 'Owed after voiding';
+
+  @override
+  String get reopenHeader => 'Invoices this collection had paid';
+
+  @override
+  String get invoiceReopens => 'Re-opens';
+
+  @override
+  String invoiceKeepsOwing(String amount) {
+    return 'Owes $amount EGP';
+  }
+
+  @override
+  String get collectionVoided => 'Collection voided';
+
+  @override
+  String get oldestFirstMode => 'Oldest first';
+
+  @override
+  String get chooseInvoiceMode => 'Choose invoice';
+
+  @override
+  String onInvoice(int number) {
+    return 'On invoice $number';
+  }
+
+  @override
+  String get invoiceClosed => 'This invoice can\'t take that amount';
+
+  @override
+  String voidSaleReopens(String invoices) {
+    return 'Owed again: $invoices';
+  }
+
+  @override
+  String get directedAllocationHeader => 'Split · on the chosen invoice';
+
+  @override
+  String get fieldAboveInvoiceRemaining => 'More than this invoice still owes';
+
+  @override
+  String get voidSaleStock => 'The items go back into stock.';
+
+  @override
+  String get voidSaleNoStock => 'Stock is not affected.';
+
+  @override
+  String get voidSaleDownPayment =>
+      'The down-payment taken at the sale is voided.';
+
+  @override
+  String get voidSaleCollections => 'The collection paid on it is voided.';
+
+  @override
+  String get voidSaleMarked => 'The invoice stays in sales, marked voided.';
+
+  @override
+  String get goBack => 'Back';
+
+  @override
+  String get downPaymentNoVoidHint => 'Voided with its invoice';
 }

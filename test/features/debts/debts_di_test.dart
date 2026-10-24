@@ -6,6 +6,7 @@ import 'package:oil/features/debts/data/debts_repository.dart';
 import 'package:oil/features/debts/view_model/collection_cubit.dart';
 import 'package:oil/features/debts/view_model/debts_cubit.dart';
 import 'package:oil/features/debts/view_model/statement_cubit.dart';
+import 'package:oil/features/debts/view_model/void_collection_cubit.dart';
 
 import '../../support/dependencies.dart';
 
@@ -48,6 +49,19 @@ void main() {
     () {
       final first = sl<CollectionCubit>();
       final second = sl<CollectionCubit>();
+      addTearDown(first.close);
+      addTearDown(second.close);
+
+      expect(first, isNot(same(second)));
+      expect(first.repository, same(sl<DebtsRepository>()));
+    },
+  );
+
+  test(
+    'every void sheet gets its own VoidCollectionCubit on the shared repository',
+    () {
+      final first = sl<VoidCollectionCubit>();
+      final second = sl<VoidCollectionCubit>();
       addTearDown(first.close);
       addTearDown(second.close);
 

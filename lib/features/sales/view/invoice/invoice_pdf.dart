@@ -38,6 +38,10 @@ Future<Uint8List> buildInvoicePdf(
         pdfField(ar.invoiceCustomer, invoice.customerName),
         plate == null ? null : pdfField(ar.newSalePlate, plate, end: true),
       ),
+      if (invoice.isVoided) ...[
+        pw.SizedBox(height: 10),
+        pdfPiece(ar.voidedBadge, bold: true, size: 12, color: pdfOwed),
+      ],
       pw.SizedBox(height: 16),
       pdfBand(ar),
       for (final (index, line) in invoice.lines.indexed)
@@ -49,7 +53,7 @@ Future<Uint8List> buildInvoicePdf(
       pdfInseparable([
         pdfRule(),
         pdfTotalRow(ar, ar.total, invoice.total, color: pdfInk, bold: true),
-        if (invoice.isDebt) ...[
+        if (invoice.isDebt && !invoice.isVoided) ...[
           pdfTotalRow(ar, ar.invoicePaid, invoice.paid, color: pdfPaid),
           pdfTotalRow(
             ar,

@@ -98,4 +98,22 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  group('allocateTo', () {
+    test('puts the whole amount on the chosen invoice', () {
+      expect(allocateTo(const Money.pounds(500), 1057, _open), const [
+        Allocation(saleId: 1057, amount: Money.pounds(500)),
+      ]);
+      expect(allocateTo(const Money.pounds(300), 1042, _open), const [
+        Allocation(saleId: 1042, amount: Money.pounds(300)),
+      ]);
+    });
+
+    test('is null for a closed invoice, a zero amount or too much', () {
+      expect(allocateTo(const Money.pounds(100), 9999, _open), isNull);
+      expect(allocateTo(Money.zero, 1057, _open), isNull);
+      expect(allocateTo(const Money.pounds(-1), 1057, _open), isNull);
+      expect(allocateTo(const Money.pounds(301), 1042, _open), isNull);
+    });
+  });
 }

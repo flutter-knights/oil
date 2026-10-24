@@ -14,4 +14,14 @@ void main() {
     expect(partial.remaining, const Money.pounds(2090));
     expect(sampleSummary().remaining, Money.zero);
   });
+
+  test('a voided debt sale owes nothing', () {
+    final voided = sampleSummary(
+      isDebt: true,
+      plate: 'ن ص ق 7310',
+      isVoided: true,
+    );
+
+    expect(voided.remaining, Money.zero);
+  });
 }

@@ -17,12 +17,14 @@ import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/sales/model/expense.dart';
 import 'package:oil/features/sales/model/expense_draft.dart';
 import 'package:oil/features/sales/model/sale_summary.dart';
+import 'package:oil/features/sales/model/void_preview.dart';
 import 'package:oil/features/sales/view/sales_view.dart';
 import 'package:oil/features/sales/view/widgets/expense_tile.dart';
 import 'package:oil/features/sales/view/widgets/sale_tile.dart';
 import 'package:oil/features/sales/view_model/expense_cubit.dart';
 import 'package:oil/features/sales/view_model/sales_cubit.dart';
 import 'package:oil/features/sales/view_model/sales_state.dart';
+import 'package:oil/features/sales/view_model/void_sale_cubit.dart';
 
 import '../../../support/pump_app.dart';
 import '../../../support/sales.dart';
@@ -139,6 +141,7 @@ void main() {
         now: () => DateTime(2026, 9, 25, 15, 40),
       ),
     );
+    sl.registerFactory(() => VoidSaleCubit(repository: repository));
   });
 
   tearDown(() => sl.reset());
@@ -410,4 +413,43 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets(
+    'long-press voids a sale and says «اتلغت الفاتورة»; a voided row stays, marked',
+    (tester) async {
+      when(
+        () => repository.voidPreview(1064),
+      ).thenAnswer((_) async => Right(VoidPreview(hasCollections: false)));
+      when(
+        () => repository.voidSale(1064),
+      ).thenAnswer((_) async => const Right(unit));
+      final voided = sampleSummary(
+        id: 1061,
+        customerName: 'سيد',
+        createdAt: DateTime(2026, 9, 25, 9),
+        isVoided: true,
+      );
+      await pump(tester, _loaded(sales: [_partial, _cash, _nile, voided]));
+
+      await tester.ensureVisible(find.text('سيد'));
+      expect(find.text('ملغاة'), findsOneWidget);
+      expect(
+        tester
+            .widget<SaleTile>(find.widgetWithText(SaleTile, 'سيد'))
+            .onLongPress,
+        isNull,
+      );
+
+      await tester.ensureVisible(find.text('محمود عبد الله'));
+      await tester.longPress(find.text('محمود عبد الله'));
+      await tester.pumpAndSettle();
+      expect(find.text('إلغاء الفاتورة'), findsOneWidget);
+
+      await tester.tap(find.text('ألغِ الفاتورة'));
+      await tester.pumpAndSettle();
+
+      verify(() => repository.voidSale(1064)).called(1);
+      expect(find.text('اتلغت الفاتورة'), findsOneWidget);
+    },
+  );
 }

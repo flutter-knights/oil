@@ -12,6 +12,8 @@ enum CollectionStatus { editing, inProgress, saved, failed }
 final class CollectionState extends Equatable {
   final Statement statement;
   final String amount;
+  final bool choosing;
+  final int? saleId;
   final FieldError? error;
   final CollectionStatus status;
   final Failure? failure;
@@ -20,11 +22,22 @@ final class CollectionState extends Equatable {
   const CollectionState({
     required this.statement,
     this.amount = '',
+    this.choosing = false,
+    this.saleId,
     this.error,
     this.status = CollectionStatus.editing,
     this.failure,
     this.closed = const [],
   });
+
+  bool get needsPick => choosing && saleId == null;
+
+  Money get ceiling =>
+      statement.open
+          .where((invoice) => invoice.id == saleId)
+          .firstOrNull
+          ?.remaining ??
+      statement.remaining;
 
   Money? get typed {
     final pounds = DigitsInputFormatter.wholeNumber(amount);
@@ -34,12 +47,15 @@ final class CollectionState extends Equatable {
   Money? get value {
     final money = typed;
     if (money == null || money.piasters <= 0) return null;
-    return money.compareTo(statement.remaining) > 0 ? null : money;
+    return money.compareTo(ceiling) > 0 ? null : money;
   }
 
   List<Allocation> get allocations {
     final money = value;
-    return money == null ? const [] : allocate(money, statement.open);
+    if (money == null) return const [];
+    final id = saleId;
+    if (id == null) return allocate(money, statement.open);
+    return allocateTo(money, id, statement.open) ?? const [];
   }
 
   Money get after => statement.remaining - (value ?? Money.zero);
@@ -51,6 +67,8 @@ final class CollectionState extends Equatable {
 
   CollectionState copyWith({
     String? amount,
+    bool? choosing,
+    int? Function()? saleId,
     FieldError? Function()? error,
     CollectionStatus? status,
     Failure? Function()? failure,
@@ -59,6 +77,8 @@ final class CollectionState extends Equatable {
     return CollectionState(
       statement: statement,
       amount: amount ?? this.amount,
+      choosing: choosing ?? this.choosing,
+      saleId: saleId == null ? this.saleId : saleId(),
       error: error == null ? this.error : error(),
       status: status ?? this.status,
       failure: failure == null ? this.failure : failure(),
@@ -70,6 +90,8 @@ final class CollectionState extends Equatable {
   List<Object?> get props => [
     statement,
     amount,
+    choosing,
+    saleId,
     error,
     status,
     failure,

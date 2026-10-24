@@ -22,6 +22,7 @@ import 'package:oil/features/debts/view/widgets/deferred_invoice_card.dart';
 import 'package:oil/features/debts/view_model/collection_cubit.dart';
 import 'package:oil/features/debts/view_model/statement_cubit.dart';
 import 'package:oil/features/debts/view_model/statement_state.dart';
+import 'package:oil/features/debts/view_model/void_collection_cubit.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/sales/model/invoice.dart';
 import 'package:oil/features/settings/view_model/settings_cubit.dart';
@@ -154,6 +155,7 @@ void main() {
     repository = MockDebtsRepository();
     await sl.reset();
     sl.registerFactory(() => CollectionCubit(repository: repository));
+    sl.registerFactory(() => VoidCollectionCubit(repository: repository));
     launches = [];
     dialerAnswers = true;
     settings = FakeSettingsCubit(SettingsLoaded(settings: sampleSettings()));
@@ -262,7 +264,9 @@ void main() {
       expect(find.text('آخر دفعة 15 سبتمبر'), findsOneWidget);
       expect(find.text('تسجيل دفعة'), findsOneWidget);
       expect(
-        find.text('الدفعة بتتوزع تلقائي على الفواتير من الأقدم للأحدث'),
+        find.text(
+          'الدفعة بتتوزع تلقائي من الأقدم للأحدث، أو على فاتورة تختارها',
+        ),
         findsOneWidget,
       );
       expect(find.text('الفواتير المفتوحة'), findsOneWidget);
@@ -729,7 +733,7 @@ void main() {
   });
 
   testWidgets(
-    'a card and a paid-off row open their invoice; history does not',
+    'a card and a paid-off row open their invoice; a collection opens its void',
     (tester) async {
       final cubit = cubitWith(_loaded(_afterCollection));
       final router = GoRouter(
@@ -769,8 +773,41 @@ void main() {
       await tester.ensureVisible(find.text('300 على 1042 · 700 على 1057'));
       await tester.tap(find.text('300 على 1042 · 700 على 1057'));
       await tester.pumpAndSettle();
-      expect(find.byType(StatementView), findsOneWidget);
       expect(find.textContaining('invoice'), findsNothing);
+      expect(find.text('إلغاء التحصيل'), findsOneWidget);
+      expect(find.text('ألغِ التحصيل'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'a down-payment row is inert; a voided collection is «ملغاة» and inert',
+    (tester) async {
+      final voided = samplePayment(
+        id: 9,
+        createdAt: DateTime(2026, 9, 20, 9),
+        amount: const Money.pounds(150),
+        allocations: const [
+          Allocation(saleId: 1057, amount: Money.pounds(150)),
+        ],
+        isVoided: true,
+      );
+      final downPayment = samplePayment(isCollection: false);
+      await pump(
+        tester,
+        _loaded(sampleStatement(payments: [voided, downPayment])),
+      );
+
+      await tester.ensureVisible(find.text('على 1057'));
+      expect(find.text('ملغاة'), findsOneWidget);
+      await tester.tap(find.text('على 1057'));
+      await tester.pumpAndSettle();
+      expect(find.text('إلغاء التحصيل'), findsNothing);
+
+      await tester.ensureVisible(find.text('على 1042'));
+      expect(find.text('المقدّم بيتلغي مع الفاتورة'), findsOneWidget);
+      await tester.tap(find.text('على 1042'));
+      await tester.pumpAndSettle();
+      expect(find.text('إلغاء التحصيل'), findsNothing);
     },
   );
 

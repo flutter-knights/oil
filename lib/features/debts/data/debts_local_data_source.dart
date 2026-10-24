@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/error/failures.dart';
 import '../../../core/utils/money.dart';
 import '../../sales/model/customer.dart';
 import '../model/allocation.dart';
@@ -29,10 +30,13 @@ class DebtsLocalDataSource {
     return _ledgerOf(customerId).watch().map((rows) => _fold(rows).single);
   }
 
-  Future<List<int>> addCollection(int customerId, Money amount) {
+  Future<List<int>> addCollection(int customerId, Money amount, {int? saleId}) {
     return db.transaction(() async {
       final open = _fold(await _ledgerOf(customerId).get()).single.open;
-      final allocations = allocate(amount, open);
+      final allocations = saleId == null
+          ? allocate(amount, open)
+          : allocateTo(amount, saleId, open) ??
+                (throw const InvoiceClosedFailure('Invoice cannot take this.'));
       final paymentId = await db
           .into(db.payments)
           .insert(
@@ -54,11 +58,25 @@ class DebtsLocalDataSource {
               ),
             );
       }
+      final remaining = {
+        for (final invoice in open) invoice.id: invoice.remaining,
+      };
       return [
-        for (final (index, allocation) in allocations.indexed)
-          if (allocation.amount == open[index].remaining) allocation.saleId,
+        for (final allocation in allocations)
+          if (allocation.amount == remaining[allocation.saleId])
+            allocation.saleId,
       ];
     });
+  }
+
+  Future<void> voidCollection(int paymentId) async {
+    await (db.update(db.payments)..where(
+          (row) =>
+              row.id.equals(paymentId) &
+              row.source.equals('collection') &
+              row.voidedAt.isNull(),
+        ))
+        .write(PaymentsCompanion(voidedAt: Value(DateTime.now())));
   }
 
   JoinedSelectStatement _ledger() {
@@ -95,7 +113,7 @@ class DebtsLocalDataSource {
       );
       final sale = row.readTableOrNull(db.sales);
       if (sale == null) continue;
-      ledger.sales[sale.id] = sale;
+      if (sale.voidedAt == null) ledger.sales[sale.id] = sale;
       final allocation = row.readTableOrNull(db.paymentAllocations);
       final payment = row.readTableOrNull(db.payments);
       if (allocation == null || payment == null) continue;
@@ -116,15 +134,16 @@ class _Ledger {
   _Ledger(this.customer);
 
   void add(int saleId, Money amount, PaymentRow payment) {
+    payments[payment.id] = payment;
+    splits
+        .putIfAbsent(payment.id, () => [])
+        .add(Allocation(saleId: saleId, amount: amount));
+    if (payment.voidedAt != null) return;
     paid.update(saleId, (sum) => sum + amount, ifAbsent: () => amount);
     final current = latest[saleId];
     if (current == null || _byTime(payment, current.payment) > 0) {
       latest[saleId] = (amount: amount, payment: payment);
     }
-    payments[payment.id] = payment;
-    splits
-        .putIfAbsent(payment.id, () => [])
-        .add(Allocation(saleId: saleId, amount: amount));
   }
 
   Statement statement() {
@@ -147,6 +166,8 @@ class _Ledger {
             createdAt: payment.createdAt,
             amount: Money(payment.amount),
             allocations: splits[payment.id]!,
+            isVoided: payment.voidedAt != null,
+            isCollection: payment.source == 'collection',
           ),
       ],
     );

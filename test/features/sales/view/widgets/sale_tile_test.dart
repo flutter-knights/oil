@@ -28,12 +28,13 @@ void main() {
   Widget tile(
     SaleSummary sale, {
     VoidCallback? onTap,
+    VoidCallback? onLongPress,
     Locale locale = AppLocales.arabic,
     double textScale = 1,
   }) => testApp(
     SizedBox(
       width: 288,
-      child: SaleTile(sale: sale, onTap: onTap),
+      child: SaleTile(sale: sale, onTap: onTap, onLongPress: onLongPress),
     ),
     locale: locale,
     textScale: textScale,
@@ -145,4 +146,29 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('a voided sale reads «ملغاة» with its total struck', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      tile(sampleSummary(isDebt: true, plate: 'ن ص ق 7310', isVoided: true)),
+    );
+
+    final badge = tester.widget<CustomBadge>(find.byType(CustomBadge));
+    expect(badge.text, 'ملغاة');
+    expect(badge.tone, AppTone.danger);
+    final total = tester.widget<Text>(find.text('3,090 ج.م'));
+    expect(total.style!.decoration, TextDecoration.lineThrough);
+    expect(find.byType(Opacity), findsNothing);
+  });
+
+  testWidgets('a live sale opens the void sheet on long-press', (tester) async {
+    var pressed = 0;
+    await tester.pumpWidget(
+      tile(_partial, onTap: () {}, onLongPress: () => pressed++),
+    );
+
+    await tester.longPress(find.text('محمد فتحي'));
+    expect(pressed, 1);
+  });
 }

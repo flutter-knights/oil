@@ -34,6 +34,8 @@ Payment samplePayment({
   DateTime? createdAt,
   Money amount = const Money.pounds(200),
   List<Allocation>? allocations,
+  bool isCollection = true,
+  bool isVoided = false,
 }) => Payment(
   id: id,
   createdAt: createdAt ?? DateTime(2026, 9, 15, 11),
@@ -41,6 +43,8 @@ Payment samplePayment({
   allocations:
       allocations ??
       const [Allocation(saleId: 1042, amount: Money.pounds(200))],
+  isCollection: isCollection,
+  isVoided: isVoided,
 );
 
 Statement sampleStatement({

@@ -113,6 +113,7 @@ class AppBottomSheet extends StatelessWidget {
   final AppTone tone;
   final Widget? headerAction;
   final bool showClose;
+  final bool showHandle;
   final Widget? footer;
 
   const AppBottomSheet({
@@ -124,6 +125,7 @@ class AppBottomSheet extends StatelessWidget {
     this.tone = AppTone.neutral,
     this.headerAction,
     this.showClose = false,
+    this.showHandle = true,
     this.footer,
   });
 
@@ -140,7 +142,7 @@ class AppBottomSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SheetDragHandle(),
+            if (showHandle) const SheetDragHandle(),
             if (heading != null)
               SheetHeader(
                 title: heading,
@@ -176,12 +178,14 @@ class AppBottomSheet extends StatelessWidget {
 Future<T?> showAppBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
+  bool enableDrag = true,
 }) {
   return showModalBottomSheet<T>(
     context: context,
     useRootNavigator: true,
     useSafeArea: true,
     isScrollControlled: true,
+    enableDrag: enableDrag,
     builder: builder,
   );
 }

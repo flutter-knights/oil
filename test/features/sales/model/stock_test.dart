@@ -85,6 +85,45 @@ void main() {
     });
   });
 
+  group('stockRestored', () {
+    test('a container line returns sealed containers', () {
+      expect(
+        stockRestored(
+          (sealedQty: 10, looseMl: 2500),
+          unit: LineUnit.whole,
+          qty: 2,
+        ),
+        (sealedQty: 12, looseMl: 2500),
+      );
+    });
+
+    test('a litre line returns loose oil, never re-sealing a container', () {
+      expect(
+        stockRestored(
+          (sealedQty: 11, looseMl: 3500),
+          unit: LineUnit.liter,
+          qty: 3000,
+        ),
+        (sealedQty: 11, looseMl: 6500),
+      );
+    });
+
+    test('restoring the amount a sale took conserves the total volume', () {
+      const start = (sealedQty: 6, looseMl: 1000);
+      final sold = stockAfter(
+        start,
+        sizeMl: 20000,
+        unit: LineUnit.liter,
+        qty: 3000,
+      );
+      final back = stockRestored(sold, unit: LineUnit.liter, qty: 3000);
+      final startTotal = start.sealedQty * 20000 + start.looseMl;
+      final backTotal = back.sealedQty * 20000 + back.looseMl;
+
+      expect(backTotal, startTotal);
+    });
+  });
+
   group('shortageFor', () {
     test('a line the stock covers has none', () {
       expect(shortageFor(sampleLine(qty: 12), []), isNull);

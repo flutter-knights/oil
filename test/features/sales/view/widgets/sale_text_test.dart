@@ -36,20 +36,31 @@ void main() {
     plate: 'ن ص ق 7310',
     paid: const Money.pounds(3090),
   );
-  final sales = [cash, debt, partial, paidOff];
+  final voided = sampleSummary(
+    isDebt: true,
+    plate: 'ن ص ق 7310',
+    isVoided: true,
+  );
+  final sales = [cash, debt, partial, paidOff, voided];
 
   test('the badge follows how the invoice was paid', () {
     expect(
       [for (final sale in sales) sale.badge],
-      [SaleBadge.cash, SaleBadge.debt, SaleBadge.partial, SaleBadge.paidOff],
+      [
+        SaleBadge.cash,
+        SaleBadge.debt,
+        SaleBadge.partial,
+        SaleBadge.paidOff,
+        SaleBadge.voided,
+      ],
     );
     expect(
       [for (final sale in sales) sale.badgeLabel(ar)],
-      ['كاش', 'آجل', 'آجل جزئي', 'خالصة'],
+      ['كاش', 'آجل', 'آجل جزئي', 'خالصة', 'ملغاة'],
     );
     expect(
       [for (final sale in sales) sale.badgeLabel(en)],
-      ['Cash', 'Deferred', 'Part paid', 'Paid off'],
+      ['Cash', 'Deferred', 'Part paid', 'Paid off', 'Voided'],
     );
   });
 

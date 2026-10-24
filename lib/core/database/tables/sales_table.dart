@@ -10,6 +10,7 @@ class Sales extends Table {
   IntColumn get total => integer()();
   BoolColumn get isDebt => boolean()();
   TextColumn get plate => text().nullable()();
+  DateTimeColumn get voidedAt => dateTime().nullable()();
 
   @override
   List<String> get customConstraints => [

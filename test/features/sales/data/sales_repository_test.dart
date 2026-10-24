@@ -14,6 +14,7 @@ import 'package:oil/features/sales/model/expense_draft.dart';
 import 'package:oil/features/sales/model/invoice.dart';
 import 'package:oil/features/sales/model/profit.dart';
 import 'package:oil/features/sales/model/sale_summary.dart';
+import 'package:oil/features/sales/model/void_preview.dart';
 import 'package:sqlite3/common.dart' show SqliteException;
 
 import '../../../support/sales.dart';
@@ -195,6 +196,30 @@ void main() {
     when(() => source.getInvoice(1065)).thenThrow(_sqlite);
 
     expect(await repository.getInvoice(1065), _failed<Invoice>());
+  });
+
+  test('voidPreview returns the preview or a failure', () async {
+    final preview = VoidPreview(hasCollections: true);
+    when(() => source.voidPreview(1065)).thenAnswer((_) async => preview);
+
+    expect(
+      await repository.voidPreview(1065),
+      Right<Failure, VoidPreview>(preview),
+    );
+
+    when(() => source.voidPreview(1065)).thenThrow(_sqlite);
+
+    expect(await repository.voidPreview(1065), _failed<VoidPreview>());
+  });
+
+  test('voidSale returns unit or a failure', () async {
+    when(() => source.voidSale(1065)).thenAnswer((_) async {});
+
+    expect(await repository.voidSale(1065), Right<Failure, Unit>(unit));
+
+    when(() => source.voidSale(1065)).thenThrow(_sqlite);
+
+    expect(await repository.voidSale(1065), _failed<Unit>());
   });
 
   test(

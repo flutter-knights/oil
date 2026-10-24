@@ -16,6 +16,7 @@ import 'package:oil/features/sales/model/line_unit.dart';
 import 'package:oil/features/sales/model/profit.dart';
 import 'package:oil/features/sales/model/sale_draft.dart';
 import 'package:oil/features/sales/model/sale_line.dart';
+import 'package:oil/features/sales/model/void_preview.dart';
 
 import '../../../support/products.dart';
 import '../../../support/sales.dart';
@@ -1112,5 +1113,329 @@ void main() {
         ),
       ]);
     });
+  });
+
+  group('voided sales and payments', () {
+    test(
+      'the day keeps a voided sale, flagged, and out of the metrics',
+      () async {
+        final customer = await addCustomer('كريم');
+        final live = await addSaleAt(
+          DateTime(2026, 10, 8, 9),
+          customer,
+          total: const Money.pounds(300),
+        );
+        final voided = await addSaleAt(
+          DateTime(2026, 10, 8, 10),
+          customer,
+          total: const Money.pounds(500),
+        );
+        await markSaleVoided(db, voided);
+
+        final sales = await source.watchDay(DateTime(2026, 10, 8)).first;
+        expect(sales.map((sale) => sale.id), [voided, live]);
+        expect(sales.singleWhere((sale) => sale.id == voided).isVoided, isTrue);
+        expect(sales.singleWhere((sale) => sale.id == live).isVoided, isFalse);
+      },
+    );
+
+    test('a voided sale drops out of the period total', () async {
+      final customer = await addCustomer('كريم');
+      final live = await addSaleAt(DateTime(2026, 9, 10), customer);
+      final voided = await addSaleAt(DateTime(2026, 9, 11), customer);
+      await markSaleVoided(db, voided);
+
+      final period = await source.getPeriodSales(
+        DateTime(2026, 9),
+        DateTime(2026, 10),
+      );
+      expect(period.map((sale) => sale.id), [live]);
+    });
+
+    test('a voided sale is not counted among the month customers', () async {
+      final karim = await addCustomer('كريم');
+      final mona = await addCustomer('منى');
+      await addSaleAt(DateTime(2026, 9, 3), karim);
+      final voided = await addSaleAt(DateTime(2026, 9, 4), mona);
+      await markSaleVoided(db, voided);
+
+      expect(await source.watchMonthCustomers(DateTime(2026, 9, 15)).first, 1);
+    });
+
+    test('a voided payment stops counting toward an invoice’s paid', () async {
+      final customer = await addCustomer('كريم');
+      final id = await addSaleAt(
+        DateTime(2026, 10, 8),
+        customer,
+        total: const Money.pounds(1000),
+        isDebt: true,
+      );
+      await allocate(customer, id, const Money.pounds(400));
+      expect((await source.getInvoice(id)).paid, const Money.pounds(400));
+
+      final payment = await db.select(db.payments).getSingle();
+      await markPaymentVoided(db, payment.id);
+
+      final invoice = await source.getInvoice(id);
+      expect(invoice.paid, Money.zero);
+      expect(invoice.remaining, const Money.pounds(1000));
+      expect(invoice.isVoided, isFalse);
+    });
+
+    test(
+      'a voided sale’s invoice is readable, flagged, and owes nothing',
+      () async {
+        final customer = await addCustomer('كريم');
+        final id = await addSaleAt(
+          DateTime(2026, 10, 8),
+          customer,
+          total: const Money.pounds(1000),
+          isDebt: true,
+        );
+        await markSaleVoided(db, id);
+
+        final invoice = await source.getInvoice(id);
+        expect(invoice.isVoided, isTrue);
+        expect(invoice.remaining, Money.zero);
+      },
+    );
+
+    test('the day and the period follow a payment being voided', () async {
+      final customer = await addCustomer('كريم');
+      final id = await addSaleAt(
+        DateTime(2026, 10, 8, 9),
+        customer,
+        total: const Money.pounds(1000),
+        isDebt: true,
+      );
+      await allocate(customer, id, const Money.pounds(400));
+      final payment = await db.select(db.payments).getSingle();
+      final day = StreamIterator(source.watchDay(DateTime(2026, 10, 8)));
+      final period = StreamIterator(
+        source.watchPeriodSales(DateTime(2026, 10, 8), DateTime(2026, 10, 9)),
+      );
+      addTearDown(day.cancel);
+      addTearDown(period.cancel);
+      expect(await day.moveNext(), isTrue);
+      expect(await period.moveNext(), isTrue);
+      expect(day.current.single.paid, const Money.pounds(400));
+      expect(period.current.single.paid, const Money.pounds(400));
+
+      await markPaymentVoided(db, payment.id);
+
+      expect(await day.moveNext(), isTrue);
+      expect(await period.moveNext(), isTrue);
+      expect(day.current.single.paid, Money.zero);
+      expect(period.current.single.paid, Money.zero);
+    });
+
+    test('voidSale returns stock: whole to sealed, litres to loose', () async {
+      final mobil = await addProduct();
+      final shell = await addProduct(
+        brand: 'Shell',
+        saleMode: SaleMode.liter,
+        sealedQty: 6,
+        looseMl: 1000,
+      );
+      final id = await source.add(
+        cash([
+          sampleLine(product: mobil),
+          sampleLine(product: shell, unit: LineUnit.liter, qty: 3000),
+        ]),
+      );
+      final soldMobil = await stockOf(mobil);
+      final soldShell = await stockOf(shell);
+
+      await source.voidSale(id);
+
+      expect(await stockOf(mobil), (
+        sealedQty: soldMobil.sealedQty + 2,
+        looseMl: soldMobil.looseMl,
+      ));
+      expect(await stockOf(shell), (
+        sealedQty: soldShell.sealedQty,
+        looseMl: soldShell.looseMl + 3000,
+      ));
+    });
+
+    test(
+      'voidSale flags the sale and voids its down-payment and a collection',
+      () async {
+        final mobil = await addProduct();
+        final id = await source.add(
+          debt([sampleLine(product: mobil)], paidNow: const Money.pounds(1000)),
+        );
+        final customer = await db.select(db.customers).getSingle();
+        await allocate(customer.id, id, const Money.pounds(500));
+
+        await source.voidSale(id);
+
+        final sale = await (db.select(
+          db.sales,
+        )..where((row) => row.id.equals(id))).getSingle();
+        expect(sale.voidedAt, isNotNull);
+        final payments = await db.select(db.payments).get();
+        expect(payments.length, 2);
+        expect(payments.every((payment) => payment.voidedAt != null), isTrue);
+      },
+    );
+
+    test('voiding a used-oil line restores nothing', () async {
+      final mobil = await addProduct();
+      final id = await products.add(usedOilDraft());
+      final usedOil = (await products.getAll()).singleWhere(
+        (product) => product.id == id,
+      );
+      final sale = await source.add(
+        cash([
+          sampleLine(product: usedOil, unitPrice: const Money.pounds(350)),
+          sampleLine(product: mobil),
+        ]),
+      );
+
+      await source.voidSale(sale);
+
+      expect(await stockOf(usedOil), (sealedQty: 0, looseMl: 0));
+      expect(await stockOf(mobil), (sealedQty: 12, looseMl: 2500));
+    });
+
+    test(
+      'voidSale voids every collection on the sale, whole, and no other',
+      () async {
+        final customer = await addCustomer('كريم');
+        final a = await addSaleAt(
+          DateTime(2026, 10, 1),
+          customer,
+          total: const Money.pounds(500),
+          isDebt: true,
+        );
+        final b = await addSaleAt(
+          DateTime(2026, 10, 2),
+          customer,
+          total: const Money.pounds(500),
+          isDebt: true,
+        );
+        final split = await insertPayment(db, customer, DateTime(2026, 10, 5), {
+          a: 300,
+          b: 200,
+        });
+        final bystander = await insertPayment(
+          db,
+          customer,
+          DateTime(2026, 10, 6),
+          {b: 100},
+        );
+
+        await source.voidSale(a);
+
+        final payments = {
+          for (final row in await db.select(db.payments).get())
+            row.id: row.voidedAt,
+        };
+        expect(payments[split], isNotNull);
+        expect(payments[bystander], isNull);
+        expect((await source.getInvoice(b)).paid, const Money.pounds(100));
+      },
+    );
+
+    test('voidPreview ignores a collection already voided', () async {
+      final customer = await addCustomer('كريم');
+      final a = await addSaleAt(DateTime(2026, 10, 1), customer, isDebt: true);
+      final b = await addSaleAt(DateTime(2026, 10, 2), customer, isDebt: true);
+      final collection = await insertPayment(
+        db,
+        customer,
+        DateTime(2026, 10, 5),
+        {a: 300, b: 200},
+      );
+      await markPaymentVoided(db, collection);
+
+      final preview = await source.voidPreview(a);
+      expect(preview.hasCollections, isFalse);
+      expect(preview.reopens, isEmpty);
+    });
+
+    test('voidPreview says a used-oil-only sale moves no stock', () async {
+      final id = await products.add(usedOilDraft());
+      final usedOil = (await products.getAll()).singleWhere(
+        (product) => product.id == id,
+      );
+      final mobil = await addProduct();
+      final usedOnly = await source.add(cash([sampleLine(product: usedOil)]));
+      final mixed = await source.add(
+        cash([sampleLine(product: usedOil), sampleLine(product: mobil)]),
+      );
+
+      expect((await source.voidPreview(usedOnly)).takesStock, isFalse);
+      expect((await source.voidPreview(mixed)).takesStock, isTrue);
+    });
+
+    test('voiding an already-voided sale restores stock only once', () async {
+      final mobil = await addProduct();
+      final id = await source.add(cash([sampleLine(product: mobil)]));
+
+      await source.voidSale(id);
+      final once = await stockOf(mobil);
+      await source.voidSale(id);
+
+      expect(await stockOf(mobil), once);
+    });
+
+    test('voiding an unknown sale throws', () async {
+      await expectLater(source.voidSale(9999), throwsStateError);
+    });
+
+    test(
+      'voidPreview reads the down-payment and whether a collection is attached',
+      () async {
+        final mobil = await addProduct();
+        final id = await source.add(
+          debt([sampleLine(product: mobil)], paidNow: const Money.pounds(1000)),
+        );
+
+        expect(
+          await source.voidPreview(id),
+          const VoidPreview(hasDownPayment: true),
+        );
+
+        final customer = await db.select(db.customers).getSingle();
+        await allocate(customer.id, id, const Money.pounds(500));
+
+        expect(
+          await source.voidPreview(id),
+          const VoidPreview(hasDownPayment: true, hasCollections: true),
+        );
+      },
+    );
+
+    test(
+      'voidPreview names the other live invoices its collections also paid',
+      () async {
+        final customer = await addCustomer('كريم');
+        final target = await addSaleAt(
+          DateTime(2026, 10, 1),
+          customer,
+          isDebt: true,
+        );
+        final other = await addSaleAt(
+          DateTime(2026, 10, 2),
+          customer,
+          isDebt: true,
+        );
+        final voidedOther = await addSaleAt(
+          DateTime(2026, 10, 3),
+          customer,
+          isDebt: true,
+        );
+        await insertPayment(db, customer, DateTime(2026, 10, 9), {
+          target: 300,
+          other: 300,
+          voidedOther: 300,
+        });
+        await markSaleVoided(db, voidedOther);
+
+        expect((await source.voidPreview(target)).reopens, [other]);
+      },
+    );
   });
 }

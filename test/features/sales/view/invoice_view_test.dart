@@ -1,23 +1,32 @@
 import 'dart:io';
 
+import 'package:dartz/dartz.dart' show Right, unit;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:oil/app/routes/app_routes.dart';
 import 'package:oil/app/theme/app_icons.dart';
 import 'package:oil/app/theme/app_tone.dart';
 import 'package:oil/app/theme/color_scheme.dart';
 import 'package:oil/core/constants/app_locales.dart';
+import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/core/widgets/callout_panel.dart';
 import 'package:oil/core/widgets/custom_elevated_button.dart';
+import 'package:oil/core/widgets/custom_icon_button.dart';
 import 'package:oil/core/widgets/form_footer.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
+import 'package:oil/features/sales/model/void_preview.dart';
 import 'package:oil/features/sales/view/invoice/invoice_pdf.dart';
 import 'package:oil/features/sales/view/invoice_view.dart';
 import 'package:oil/features/sales/view_model/invoice_cubit.dart';
 import 'package:oil/features/sales/view_model/invoice_state.dart';
+import 'package:oil/features/sales/view_model/void_sale_cubit.dart';
 import 'package:oil/features/settings/model/shop_settings.dart';
 import 'package:oil/features/settings/view_model/settings_cubit.dart';
 import 'package:oil/features/settings/view_model/settings_state.dart';
@@ -201,7 +210,7 @@ void main() {
   });
 
   testWidgets(
-    'the invoice previews on A5 once, with «واتساب» then «مشاركة» and no app-bar action',
+    'the invoice previews on A5 once, with «واتساب» then «مشاركة» and only «إلغاء الفاتورة» in the app bar',
     (tester) async {
       final cubit = cubitWith(const InvoiceLoading());
       await pump(tester, cubit);
@@ -227,14 +236,127 @@ void main() {
       expect(footer.secondaryLabel, 'مشاركة');
       expect(find.text('طباعة'), findsNothing);
       expect(
-        find.descendant(
-          of: find.byType(AppBar),
-          matching: find.byType(IconButton),
-        ),
-        findsNothing,
+        [
+          for (final button in tester.widgetList<CustomIconButton>(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.byType(CustomIconButton),
+            ),
+          ))
+            button.tooltip,
+        ],
+        ['إلغاء الفاتورة'],
       );
+      final trash = tester.widget<CustomIconButton>(
+        find.ancestor(
+          of: find.byTooltip('إلغاء الفاتورة'),
+          matching: find.byType(CustomIconButton),
+        ),
+      );
+      expect(trash.style, CustomIconButtonStyle.soft);
+      expect(trash.tone, AppTone.danger);
     },
   );
+
+  testWidgets(
+    '«إلغاء الفاتورة» confirms, voids, says «اتلغت الفاتورة» and goes back',
+    (tester) async {
+      final repository = MockSalesRepository();
+      when(
+        () => repository.voidPreview(1065),
+      ).thenAnswer((_) async => Right(VoidPreview(hasCollections: false)));
+      when(
+        () => repository.voidSale(1065),
+      ).thenAnswer((_) async => const Right(unit));
+      await sl.reset();
+      sl.registerFactory(() => VoidSaleCubit(repository: repository));
+      addTearDown(sl.reset);
+      final cubit = cubitWith(_loaded);
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => const Text('المبيعات'),
+          ),
+          GoRoute(
+            path: AppRoutes.invoicePath,
+            builder: (context, state) => MultiBlocProvider(
+              providers: [
+                BlocProvider<SettingsCubit>.value(value: settings),
+                BlocProvider<InvoiceCubit>.value(value: cubit),
+              ],
+              child: const InvoiceView(id: 1065),
+            ),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(testRouterApp(router));
+      Future<void> frames() async {
+        for (var i = 0; i < 8; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      router.push(AppRoutes.invoicePath, extra: 1065);
+      await tester.pump();
+      await frames();
+
+      await tester.tap(find.byTooltip('إلغاء الفاتورة'));
+      await frames();
+      await tester.tap(find.text('ألغِ الفاتورة'));
+      await frames();
+
+      verify(() => repository.voidSale(1065)).called(1);
+      expect(find.byType(InvoiceView), findsNothing);
+      expect(find.text('المبيعات'), findsOneWidget);
+      expect(find.text('اتلغت الفاتورة'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'the void sheet cannot be dragged closed; closing it leaves 08 as is',
+    (tester) async {
+      final repository = MockSalesRepository();
+      when(() => repository.voidPreview(1065)).thenAnswer(
+        (_) async => const Right(VoidPreview(hasCollections: false)),
+      );
+      await sl.reset();
+      sl.registerFactory(() => VoidSaleCubit(repository: repository));
+      addTearDown(sl.reset);
+      final cubit = cubitWith(_loaded);
+      await pump(tester, cubit);
+      await _raster(tester);
+
+      await tester.tap(find.byTooltip('إلغاء الفاتورة'));
+      await _raster(tester);
+      expect(
+        tester.widget<BottomSheet>(find.byType(BottomSheet)).enableDrag,
+        isFalse,
+      );
+
+      await tester.binding.handlePopRoute();
+      await _raster(tester);
+      expect(find.text('ألغِ الفاتورة'), findsNothing);
+      expect(cubit.loads, isEmpty);
+      expect(find.byType(FormFooter), findsOneWidget);
+    },
+  );
+
+  testWidgets('a voided invoice is marked «ملغاة» and offers no void or send', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      cubitWith(InvoiceLoaded(invoice: sampleInvoice(isVoided: true))),
+    );
+    await _raster(tester);
+
+    expect(find.byType(CalloutPanel), findsOneWidget);
+    expect(find.text('ملغاة'), findsOneWidget);
+    expect(find.byTooltip('إلغاء الفاتورة'), findsNothing);
+    expect(find.byType(FormFooter), findsNothing);
+  });
 
   testWidgets('a screen reader hears the invoice, its customer and its total', (
     tester,

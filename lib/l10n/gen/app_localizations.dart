@@ -1271,7 +1271,7 @@ abstract class AppLocalizations {
   /// Caption under the record-payment button: a payment goes to the oldest open invoice first
   ///
   /// In ar, this message translates to:
-  /// **'الدفعة بتتوزع تلقائي على الفواتير من الأقدم للأحدث'**
+  /// **'الدفعة بتتوزع تلقائي من الأقدم للأحدث، أو على فاتورة تختارها'**
   String get allocationRule;
 
   /// Statement section header over the invoices still owed
@@ -2155,6 +2155,162 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إجراءات المنتج'**
   String get productActions;
+
+  /// Title of the void-sale confirmation sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الفاتورة'**
+  String get voidSaleTitle;
+
+  /// Primary danger button that voids a sale
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغِ الفاتورة'**
+  String get voidSaleConfirm;
+
+  /// Secondary button that dismisses the void-sale sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'سيبها'**
+  String get voidSaleKeep;
+
+  /// Success message after a sale is voided
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلغت الفاتورة'**
+  String get saleVoided;
+
+  /// Badge on a voided sale row and invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغاة'**
+  String get voidedBadge;
+
+  /// Title of the void-collection confirmation sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التحصيل'**
+  String get collectionVoidTitle;
+
+  /// Primary danger button that voids a collection
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغِ التحصيل'**
+  String get collectionVoidConfirm;
+
+  /// Label of the balance after voiding a collection
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي عليه بعد الإلغاء'**
+  String get owesAfterVoid;
+
+  /// Header over the invoices a voided collection re-opens or grows
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواتير اللي كان عليها التحصيل ده'**
+  String get reopenHeader;
+
+  /// Badge on a paid-off invoice that re-opens when its collection is voided
+  ///
+  /// In ar, this message translates to:
+  /// **'هتتفتح تاني'**
+  String get invoiceReopens;
+
+  /// Label on a still-open invoice that grows when its collection is voided
+  ///
+  /// In ar, this message translates to:
+  /// **'يبقى عليها {amount} ج.م'**
+  String invoiceKeepsOwing(String amount);
+
+  /// Success message after a collection is voided
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلغى التحصيل'**
+  String get collectionVoided;
+
+  /// Collection sheet mode: allocate oldest invoice first (default)
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقدم الأول'**
+  String get oldestFirstMode;
+
+  /// Collection sheet mode: direct the whole amount to one chosen invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار فاتورة'**
+  String get chooseInvoiceMode;
+
+  /// Shows which invoice a directed collection targets
+  ///
+  /// In ar, this message translates to:
+  /// **'على فاتورة {number}'**
+  String onInvoice(int number);
+
+  /// Failure when a directed collection targets a closed invoice or exceeds its remaining
+  ///
+  /// In ar, this message translates to:
+  /// **'الفاتورة دي مش مفتوحة للمبلغ ده'**
+  String get invoiceClosed;
+
+  /// On the void-sale sheet: the other invoices a voided collection had paid, which re-open (D1)
+  ///
+  /// In ar, this message translates to:
+  /// **'وهترجع عليها فلوس تاني: {invoices}'**
+  String voidSaleReopens(String invoices);
+
+  /// Header of the payment preview when the owner chose one invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'التوزيع · على الفاتورة المختارة'**
+  String get directedAllocationHeader;
+
+  /// Field error: a directed collection is more than the chosen invoice still owes
+  ///
+  /// In ar, this message translates to:
+  /// **'أكبر من المتبقي على الفاتورة دي'**
+  String get fieldAboveInvoiceRemaining;
+
+  /// Void-sale sheet: the sale's stock lines go back into stock
+  ///
+  /// In ar, this message translates to:
+  /// **'الكميات هترجع للمخزون.'**
+  String get voidSaleStock;
+
+  /// Void-sale sheet: the sale has only used-oil lines, so no stock moves
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزون مش هيتأثر.'**
+  String get voidSaleNoStock;
+
+  /// Void-sale sheet: the down-payment taken at the sale is voided with it
+  ///
+  /// In ar, this message translates to:
+  /// **'المقدّم اللي اتدفع وقت البيع هيتلغي.'**
+  String get voidSaleDownPayment;
+
+  /// Void-sale sheet: a collection that paid this invoice is voided with it (D1)
+  ///
+  /// In ar, this message translates to:
+  /// **'التحصيل اللي اتدفع عليها هيتلغي.'**
+  String get voidSaleCollections;
+
+  /// Void-sale sheet: the voided invoice stays listed, marked
+  ///
+  /// In ar, this message translates to:
+  /// **'الفاتورة هتفضل في المبيعات مكتوب عليها ملغاة.'**
+  String get voidSaleMarked;
+
+  /// Escape button on a destructive confirm whose action is itself «إلغاء…»
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get goBack;
+
+  /// Hint on a down-payment row in 07's history: it can only be voided with its sale
+  ///
+  /// In ar, this message translates to:
+  /// **'المقدّم بيتلغي مع الفاتورة'**
+  String get downPaymentNoVoidHint;
 }
 
 class _AppLocalizationsDelegate
