@@ -13,6 +13,7 @@ extension FieldErrorLocalization on FieldError {
     FieldError.unknownBarcode => l10n.fieldUnknownBarcode,
     FieldError.addedRequired => l10n.fieldAddedRequired,
     FieldError.duplicateProduct => l10n.fieldDuplicateProduct,
+    FieldError.duplicateName => l10n.fieldDuplicateName,
   };
 }
 

@@ -32,6 +32,11 @@ void main() {
     expect(ar.saleLinePieces(11), '11 قطعة');
   });
 
+  test('a taken piece name reads as a field error', () {
+    expect(ar.fieldDuplicateName, 'فيه صنف بنفس الاسم');
+    expect(en.fieldDuplicateName, 'Another product has this name');
+  });
+
   test('every piece string has English', () {
     expect(en.byPiece, 'Sold by the piece');
     expect(

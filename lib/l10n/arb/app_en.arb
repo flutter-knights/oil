@@ -380,5 +380,6 @@
   "pricePiece": "piece {price}",
   "saleLineDiscountPiece": "{amount} off each piece",
   "stockPieces": "{count, plural, =1{1 piece} other{{count} pieces}}",
-  "saleLinePieces": "{count, plural, =1{1 piece} other{{count} pieces}}"
+  "saleLinePieces": "{count, plural, =1{1 piece} other{{count} pieces}}",
+  "fieldDuplicateName": "Another product has this name"
 }

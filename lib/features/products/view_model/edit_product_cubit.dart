@@ -17,6 +17,7 @@ class EditProductCubit extends Cubit<EditProductState> {
   final ProductsRepository repository;
   Set<String> _barcodes = const {};
   Set<String> _identities = const {};
+  Set<String> _pieceNames = const {};
 
   EditProductCubit({required this.repository})
     : super(const EditProductState());
@@ -43,8 +44,12 @@ class EditProductCubit extends Cubit<EditProductState> {
         };
         _identities = {
           for (final p in products)
-            if (p.id != id && !p.usedOil)
+            if (p.id != id && !p.usedOil && !p.byPiece)
               _identityKey(p.brand, p.grade, p.sizeMl),
+        };
+        _pieceNames = {
+          for (final p in products)
+            if (p.id != id && p.byPiece) SearchText.fold(p.name ?? ''),
         };
         final input = _seed(product);
         emit(
@@ -213,6 +218,9 @@ class EditProductCubit extends Cubit<EditProductState> {
       final name = word(ProductField.name);
       final wholePrice = whole(ProductField.wholePrice);
       final minSealed = whole(ProductField.minSealed, needed: false) ?? 0;
+      if (name != null && _pieceNames.contains(SearchText.fold(name))) {
+        errors[ProductField.name] = FieldError.duplicateName;
+      }
       if (errors.isNotEmpty) return null;
       return ProductDraft(
         name: name,

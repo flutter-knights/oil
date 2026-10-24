@@ -545,6 +545,30 @@ void main() {
       expect(cubit.state.match?.id, 7);
     });
 
+    test(
+      'a piece named like another, even a stopped one, is refused',
+      () async {
+        when(() => repository.getAll()).thenAnswer(
+          (_) async => Right([samplePiece(stoppedAt: DateTime(2026, 9, 10))]),
+        );
+        await cubit.start();
+        cubit.kindChanged(ProductKind.piece);
+        fill({
+          ProductField.name: ' فلتر  زيت ',
+          ProductField.cost: '100',
+          ProductField.wholePrice: '150',
+          ProductField.sealed: '12',
+        });
+
+        await cubit.submit();
+
+        expect(cubit.state.errors, {
+          ProductField.name: FieldError.duplicateName,
+        });
+        verifyNever(() => repository.add(any()));
+      },
+    );
+
     test('brands leave out pieces', () async {
       when(() => repository.getAll()).thenAnswer(
         (_) async => Right([

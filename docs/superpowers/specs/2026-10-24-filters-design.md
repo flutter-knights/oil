@@ -32,7 +32,7 @@ real price of each sale on 03b, as for any product.
 `countsBottles`; the wording on 04, 03, 03b, 03c, the invoice, restock, recount and the export; the sort order; strings;
 docs; tests.
 
-**Out:** a schema change; a barcode on a piece; a duplicate-name check; piece-specific reports; selling part of a piece;
+**Out:** a schema change; a barcode on a piece; piece-specific reports; selling part of a piece;
 variants under one type (models per car); a computed average (the owner types it).
 
 ## Decisions
@@ -125,11 +125,16 @@ get a piece branch: name required, «متوسط السعر» required, threshold
 stock, `pieceSizeMl` and `SaleMode.whole`. The view hides barcode, brand, grade, size and sale mode and uses D2's
 labels.
 
-### D5 — Pieces are kept out of oil's identity (my call)
+### D5 — Pieces are kept out of oil's identity, and their names are unique
 
 Every piece keys as `''|''|0`, so they would collide. `NewProductCubit.start()` leaves pieces out of `brands` and
-`_stopped`, and `EditProductCubit.load()` leaves them out of `brands` and `_identities`, as used oil is left out. So
-there is no reactivate banner and no duplicate check for a piece; two «فلتر زيت» can exist (flagged).
+`_stopped`, and `EditProductCubit.load()` leaves them out of `brands` and `_identities`, as used oil is left out, so
+there is no reactivate banner for a piece.
+
+A piece is named by its name alone (`sizedTitle`), so two «فلتر زيت» could not be told apart on 03b. Both cubits hold
+`_pieceNames`, every piece's `SearchText.fold`ed name, stopped ones included and the edited one excluded. A piece whose
+name is in it is refused with `FieldError.duplicateName`, «فيه صنف بنفس الاسم» / "Another product has this name"
+(added in review).
 
 ### D6 — Sort ties break on the name
 
@@ -203,7 +208,7 @@ stoppedAt})` and `pieceDraft()`: «فلتر زيت», cost 100, price 150.
 2. **One kind, two switches** (D2). A segmented «زيت | قطعة» at the top of 05 was the alternative. Switches reuse
    used oil's row and leave the oil form untouched.
 3. **No barcode on a piece**: one general type stands for many models, each with its own barcode.
-4. **No duplicate-name guard** and no reactivate banner for pieces (D5).
+4. **No reactivate banner** for a stopped piece: a taken name is refused instead (D5).
 5. **Pieces sort first** with used oil on 04 and 03b (D6).
 6. **«وفّرت» on 03** nets each line against its list price, and a piece's list price is an average. So a sale above
    it lowers the caption, and a sale below raises it.

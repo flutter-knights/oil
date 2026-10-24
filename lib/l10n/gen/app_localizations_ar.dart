@@ -1433,4 +1433,7 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fieldDuplicateName => 'فيه صنف بنفس الاسم';
 }

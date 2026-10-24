@@ -178,26 +178,31 @@ pw.Widget _columns(pw.Widget item, List<pw.Widget> numbers) => pw.Row(
   ],
 );
 
-pw.Widget pdfLineRow(AppLocalizations ar, InvoiceLine line) => pw.Padding(
-  padding: _cellPadding,
-  child: _columns(
-    pw.Row(
-      children: [
-        pw.Flexible(child: pdfPiece(invoiceLineName(line))),
-        pw.Padding(
-          padding: const pw.EdgeInsets.symmetric(horizontal: 4),
-          child: pdfPiece('—'),
-        ),
-        pdfPiece(invoiceLineSize(ar, line)),
+pw.Widget pdfLineRow(AppLocalizations ar, InvoiceLine line) {
+  final size = invoiceLineSize(ar, line);
+  return pw.Padding(
+    padding: _cellPadding,
+    child: _columns(
+      pw.Row(
+        children: [
+          pw.Flexible(child: pdfPiece(invoiceLineName(line))),
+          if (size.isNotEmpty) ...[
+            pw.Padding(
+              padding: const pw.EdgeInsets.symmetric(horizontal: 4),
+              child: pdfPiece('—'),
+            ),
+            pdfPiece(size),
+          ],
+        ],
+      ),
+      [
+        pdfPiece(invoiceLineQuantity(ar, line)),
+        pdfPiece(invoiceAmount(line.unitPrice)),
+        pdfPiece(invoiceAmount(line.total)),
       ],
     ),
-    [
-      pdfPiece(invoiceLineQuantity(ar, line)),
-      pdfPiece(invoiceAmount(line.unitPrice)),
-      pdfPiece(invoiceAmount(line.total)),
-    ],
-  ),
-);
+  );
+}
 
 pw.Widget pdfTotalRow(
   AppLocalizations ar,

@@ -2389,6 +2389,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =0{0 قطعة} =1{1 قطعة} =2{2 قطعة} few{{count} قطع} many{{count} قطعة} other{{count} قطعة}}'**
   String saleLinePieces(int count);
+
+  /// Field error when a by-the-piece product's name matches another by-the-piece product, active or stopped
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه صنف بنفس الاسم'**
+  String get fieldDuplicateName;
 }
 
 class _AppLocalizationsDelegate

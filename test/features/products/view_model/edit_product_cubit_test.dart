@@ -202,6 +202,20 @@ void main() {
       );
     });
 
+    test('refuses another piece\'s name but keeps its own', () async {
+      onGetAll([samplePiece(), samplePiece(id: 12, name: 'فلتر هوا')]);
+      await cubit.load(11);
+
+      cubit.fieldChanged(ProductField.name, 'فلتر هوا');
+      await cubit.submit();
+      expect(cubit.state.errors, {ProductField.name: FieldError.duplicateName});
+
+      cubit.fieldChanged(ProductField.name, 'فلتر زيت');
+      await cubit.submit();
+      expect(cubit.state.errors, isEmpty);
+      verify(() => repository.update(11, any())).called(1);
+    });
+
     test('needs a name', () async {
       onGetAll([samplePiece()]);
       await cubit.load(11);
