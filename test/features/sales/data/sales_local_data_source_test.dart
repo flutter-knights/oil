@@ -293,6 +293,27 @@ void main() {
     },
   );
 
+  test(
+    'a piece sale takes its pieces and snapshots the average cost',
+    () async {
+      final id = await products.add(pieceDraft());
+      final piece = (await products.getAll()).singleWhere(
+        (product) => product.id == id,
+      );
+
+      await source.add(cash([sampleLine(product: piece)]));
+
+      expect(await stockOf(piece), (sealedQty: 10, looseMl: 0));
+      expect(
+        [
+          for (final line in await db.select(db.saleLines).get())
+            (line.unit, line.qty, line.unitPrice, line.costSnapshot),
+        ],
+        [('whole', 2, 15000, 10000)],
+      );
+    },
+  );
+
   test('a sale without a customer id adds the customer', () async {
     final mobil = await addProduct();
 
@@ -1256,6 +1277,18 @@ void main() {
         sealedQty: soldShell.sealedQty,
         looseMl: soldShell.looseMl + 3000,
       ));
+    });
+
+    test('voidSale returns a piece sale\'s pieces', () async {
+      final id = await products.add(pieceDraft());
+      final piece = (await products.getAll()).singleWhere(
+        (product) => product.id == id,
+      );
+      final sale = await source.add(cash([sampleLine(product: piece)]));
+
+      await source.voidSale(sale);
+
+      expect(await stockOf(piece), (sealedQty: 12, looseMl: 0));
     });
 
     test(

@@ -17,6 +17,7 @@ class EditProductCubit extends Cubit<EditProductState> {
   final ProductsRepository repository;
   Set<String> _barcodes = const {};
   Set<String> _identities = const {};
+  Set<String> _pieceNames = const {};
 
   EditProductCubit({required this.repository})
     : super(const EditProductState());
@@ -43,8 +44,12 @@ class EditProductCubit extends Cubit<EditProductState> {
         };
         _identities = {
           for (final p in products)
-            if (p.id != id && !p.usedOil)
+            if (p.id != id && !p.usedOil && !p.byPiece)
               _identityKey(p.brand, p.grade, p.sizeMl),
+        };
+        _pieceNames = {
+          for (final p in products)
+            if (p.id != id && p.byPiece) SearchText.fold(p.name ?? ''),
         };
         final input = _seed(product);
         emit(
@@ -55,7 +60,7 @@ class EditProductCubit extends Cubit<EditProductState> {
             initial: input,
             brands: {
               for (final p in products)
-                if (!p.usedOil) p.brand,
+                if (p.brand.isNotEmpty) p.brand,
             }.toList()..sort(),
           ),
         );
@@ -132,6 +137,13 @@ class EditProductCubit extends Cubit<EditProductState> {
         ProductField.wholePrice: pounds(product.wholePrice),
       };
     }
+    if (product.byPiece) {
+      return {
+        ProductField.name: product.name ?? '',
+        ProductField.wholePrice: pounds(product.wholePrice),
+        ProductField.minSealed: '${product.minSealed}',
+      };
+    }
     return {
       ProductField.name: product.name ?? '',
       ProductField.barcode: product.barcode ?? '',
@@ -200,6 +212,27 @@ class EditProductCubit extends Cubit<EditProductState> {
         looseMl: product.looseMl,
         minSealed: product.minSealed,
         usedOil: true,
+      );
+    }
+    if (product.byPiece) {
+      final name = word(ProductField.name);
+      final wholePrice = whole(ProductField.wholePrice);
+      final minSealed = whole(ProductField.minSealed, needed: false) ?? 0;
+      if (name != null && _pieceNames.contains(SearchText.fold(name))) {
+        errors[ProductField.name] = FieldError.duplicateName;
+      }
+      if (errors.isNotEmpty) return null;
+      return ProductDraft(
+        name: name,
+        brand: '',
+        grade: '',
+        sizeMl: pieceSizeMl,
+        saleMode: SaleMode.whole,
+        cost: product.cost,
+        wholePrice: Money.pounds(wholePrice!),
+        sealedQty: product.sealedQty,
+        looseMl: product.looseMl,
+        minSealed: minSealed,
       );
     }
     final brand = word(ProductField.brand);

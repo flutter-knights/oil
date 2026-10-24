@@ -94,6 +94,21 @@ void main() {
     );
   });
 
+  testWidgets('a piece restocks in pieces, with no loose litres', (
+    tester,
+  ) async {
+    when(
+      () => repository.getById(11),
+    ).thenAnswer((_) async => Right(samplePiece()));
+    await pump(tester, id: 11);
+
+    await tester.enterText(field(l10n.addedSealed), '2');
+    await tester.pump();
+
+    expect(find.text('14 قطعة'), findsOneWidget);
+    expect(find.text(l10n.looseLitres), findsNothing);
+  });
+
   testWidgets('a missing product shows the not-found view', (tester) async {
     when(
       () => repository.getById(7),

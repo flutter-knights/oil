@@ -360,7 +360,7 @@ void main() {
     test(
       'an empty used-oil submit flags only the name, the size and the price',
       () async {
-        cubit.usedOilChanged(true);
+        cubit.kindChanged(ProductKind.usedOil);
         await cubit.submit();
 
         expect(cubit.state.errors, {
@@ -385,7 +385,7 @@ void main() {
           ProductField.cost: '820',
           ProductField.sealed: '10',
         });
-        cubit.usedOilChanged(true);
+        cubit.kindChanged(ProductKind.usedOil);
         fill({
           ProductField.name: 'زيت مستعمل',
           ProductField.size: '20',
@@ -405,7 +405,7 @@ void main() {
         ).thenAnswer((_) async => const Right(1));
         await cubit.start();
         cubit.fieldChanged(ProductField.barcode, '6220000000024');
-        cubit.usedOilChanged(true);
+        cubit.kindChanged(ProductKind.usedOil);
         fill({
           ProductField.name: 'زيت مستعمل',
           ProductField.size: '20',
@@ -426,10 +426,10 @@ void main() {
       });
       expect(cubit.state.match?.id, 7);
 
-      cubit.usedOilChanged(true);
+      cubit.kindChanged(ProductKind.usedOil);
       expect(cubit.state.match, isNull);
 
-      cubit.usedOilChanged(false);
+      cubit.kindChanged(ProductKind.oil);
       expect(cubit.state.match?.id, 7);
     });
 
@@ -445,7 +445,7 @@ void main() {
     });
 
     test('a used oil of no size is refused', () async {
-      cubit.usedOilChanged(true);
+      cubit.kindChanged(ProductKind.usedOil);
       cubit.fieldChanged(ProductField.size, '0');
       await cubit.submit();
 
@@ -456,17 +456,133 @@ void main() {
     test(
       'switching clears every error, so the optional name is clean again',
       () async {
-        cubit.usedOilChanged(true);
+        cubit.kindChanged(ProductKind.usedOil);
         await cubit.submit();
-        cubit.usedOilChanged(false);
+        cubit.kindChanged(ProductKind.oil);
         expect(cubit.state.errors, isEmpty);
 
         await cubit.submit();
-        cubit.usedOilChanged(true);
+        cubit.kindChanged(ProductKind.usedOil);
         expect(cubit.state.errors, isEmpty);
       },
     );
   });
+  group('by the piece', () {
+    test(
+      'an empty piece submit flags the name, cost, price and count',
+      () async {
+        cubit.kindChanged(ProductKind.piece);
+        await cubit.submit();
+
+        expect(cubit.state.errors, {
+          ProductField.name: FieldError.required,
+          ProductField.cost: FieldError.required,
+          ProductField.wholePrice: FieldError.required,
+          ProductField.sealed: FieldError.required,
+        });
+        verifyNever(() => repository.add(any()));
+      },
+    );
+
+    test(
+      'a piece saves with no size, by the piece, ignoring oil fields',
+      () async {
+        when(
+          () => repository.add(any()),
+        ).thenAnswer((_) async => const Right(1));
+        await cubit.start();
+        cubit.saleModeChanged(SaleMode.liter);
+        fill({
+          ProductField.brand: 'Mobil',
+          ProductField.grade: '5W-30',
+          ProductField.size: '4',
+          ProductField.loose: '2.5',
+          ProductField.barcode: '6220000000099',
+        });
+        cubit.kindChanged(ProductKind.piece);
+        fill({
+          ProductField.name: 'فلتر زيت',
+          ProductField.cost: '100',
+          ProductField.wholePrice: '150',
+          ProductField.sealed: '12',
+          ProductField.minSealed: '3',
+        });
+
+        expect(cubit.state.shows(ProductField.barcode), isFalse);
+        expect(await saved(), pieceDraft());
+      },
+    );
+
+    test('a piece takes the seeded threshold when it is left alone', () async {
+      when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
+      await cubit.start();
+      cubit.kindChanged(ProductKind.piece);
+      fill({
+        ProductField.name: 'فلتر زيت',
+        ProductField.cost: '100',
+        ProductField.wholePrice: '150',
+        ProductField.sealed: '12',
+      });
+
+      expect((await saved()).minSealed, 5);
+    });
+
+    test('switching to a piece clears the errors and the match', () async {
+      await cubit.start();
+      fill({
+        ProductField.brand: 'Mobil',
+        ProductField.grade: '5W-30',
+        ProductField.size: '4',
+      });
+      await cubit.submit();
+      expect(cubit.state.match?.id, 7);
+
+      cubit.kindChanged(ProductKind.piece);
+      expect(cubit.state.match, isNull);
+      expect(cubit.state.errors, isEmpty);
+
+      cubit.kindChanged(ProductKind.oil);
+      expect(cubit.state.match?.id, 7);
+    });
+
+    test(
+      'a piece named like another, even a stopped one, is refused',
+      () async {
+        when(() => repository.getAll()).thenAnswer(
+          (_) async => Right([samplePiece(stoppedAt: DateTime(2026, 9, 10))]),
+        );
+        await cubit.start();
+        cubit.kindChanged(ProductKind.piece);
+        fill({
+          ProductField.name: ' فلتر  زيت ',
+          ProductField.cost: '100',
+          ProductField.wholePrice: '150',
+          ProductField.sealed: '12',
+        });
+
+        await cubit.submit();
+
+        expect(cubit.state.errors, {
+          ProductField.name: FieldError.duplicateName,
+        });
+        verifyNever(() => repository.add(any()));
+      },
+    );
+
+    test('brands leave out pieces', () async {
+      when(() => repository.getAll()).thenAnswer(
+        (_) async => Right([
+          samplePiece(),
+          samplePiece(id: 12, stoppedAt: DateTime(2026, 9, 10)),
+          sampleProduct(brand: 'Castrol'),
+        ]),
+      );
+      await cubit.start();
+
+      expect(cubit.state.brands, ['Castrol']);
+    });
+  });
+
   test('a padded barcode saves trimmed', () async {
     when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
     await cubit.start();

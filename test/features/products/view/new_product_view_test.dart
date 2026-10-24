@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/constants/app_locales.dart';
+import 'package:oil/core/widgets/app_list_tile.dart';
 import 'package:oil/features/products/model/product_draft.dart';
 import 'package:oil/features/products/view/new_product_view.dart';
 import 'package:oil/features/products/view_model/new_product_cubit.dart';
@@ -83,6 +84,11 @@ void main() {
   String textOf(WidgetTester tester, String label) =>
       tester.widget<TextField>(field(label)).controller!.text;
 
+  Finder toggle(String title) => find.descendant(
+    of: find.ancestor(of: find.text(title), matching: find.byType(AppListTile)),
+    matching: find.byType(Switch),
+  );
+
   testWidgets('an empty save marks the required fields', (tester) async {
     await pump(tester);
 
@@ -118,6 +124,7 @@ void main() {
   ) async {
     await pump(tester);
 
+    await tester.ensureVisible(find.text('جركن بس'));
     await tester.tap(find.text('جركن بس'));
     await tester.pump();
 
@@ -173,8 +180,8 @@ void main() {
     );
     await pump(tester);
 
-    expect(find.byType(Switch), findsNothing);
     expect(find.text('زيت مستعمل'), findsNothing);
+    expect(find.text('بيتباع بالقطعة'), findsOneWidget);
   });
 
   testWidgets('used oil asks for a name, a size and a price, then saves', (
@@ -186,7 +193,7 @@ void main() {
     expect(find.text('اختياري'), findsNWidgets(2));
     expect(find.text('تلقائي من الماركة واللزوجة والحجم'), findsOneWidget);
 
-    await tester.tap(find.byType(Switch));
+    await tester.tap(toggle('زيت مستعمل'));
     await tester.pump();
 
     expect(find.text('اختياري'), findsNothing);
@@ -216,15 +223,79 @@ void main() {
     await settleSnackBar(tester);
   });
 
+  testWidgets('a piece asks for a name, averages and a count, then saves', (
+    tester,
+  ) async {
+    when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
+    await pump(tester);
+    expect(
+      find.text('زي الفلاتر: اسم عام بسعر وتكلفة متوسطين'),
+      findsOneWidget,
+    );
+
+    await tester.tap(toggle('بيتباع بالقطعة'));
+    await tester.pump();
+
+    expect(find.text('زيت مستعمل'), findsNothing);
+    for (final label in [
+      'اسم المنتج',
+      'متوسط التكلفة',
+      'متوسط السعر',
+      'العدد',
+      'حد النقص',
+    ]) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+    for (final label in [
+      'الباركود',
+      'الماركة',
+      'اللزوجة',
+      'الحجم',
+      'طريقة البيع',
+      'التكلفة',
+      'سعر الجركن',
+      'سعر اللتر',
+      'جراكن مقفولة',
+      'لتر سايب',
+    ]) {
+      expect(find.text(label), findsNothing, reason: label);
+    }
+    await type(tester, 'اسم المنتج', 'فلتر زيت');
+    await type(tester, 'متوسط التكلفة', '100');
+    await type(tester, 'متوسط السعر', '150');
+    await type(tester, 'العدد', '12');
+    await type(tester, 'حد النقص', '3');
+    await tester.tap(find.text('حفظ المنتج'));
+    await tester.pumpAndSettle();
+
+    verify(() => repository.add(pieceDraft())).called(1);
+    expect(find.text('home'), findsOneWidget);
+    await settleSnackBar(tester);
+  });
+
+  testWidgets('used oil on hides the piece switch until it is off', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    await tester.tap(toggle('زيت مستعمل'));
+    await tester.pump();
+    expect(find.text('بيتباع بالقطعة'), findsNothing);
+
+    await tester.tap(toggle('زيت مستعمل'));
+    await tester.pump();
+    expect(find.text('بيتباع بالقطعة'), findsOneWidget);
+  });
+
   testWidgets('switching back brings the ordinary fields with their text', (
     tester,
   ) async {
     await pump(tester);
     await type(tester, 'اللزوجة', '5W-30');
 
-    await tester.tap(find.byType(Switch));
+    await tester.tap(toggle('زيت مستعمل'));
     await tester.pump();
-    await tester.tap(find.byType(Switch));
+    await tester.tap(toggle('زيت مستعمل'));
     await tester.pump();
 
     expect(
@@ -375,6 +446,28 @@ void main() {
     });
 
     testWidgets(
+      'a piece holds at 320 wide and 1.3x text and meets the guidelines, ${locale.languageCode}',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        final arabic = locale.languageCode == 'ar';
+        await pump(tester, locale: locale, textScale: 1.3);
+        await tester.tap(
+          toggle(arabic ? 'بيتباع بالقطعة' : 'Sold by the piece'),
+        );
+        await tester.pump();
+        await tester.tap(find.text(arabic ? 'حفظ المنتج' : 'Save product'));
+        await tester.pump();
+
+        expect(find.text(arabic ? 'مطلوب' : 'Required'), findsNWidgets(4));
+        expect(tester.takeException(), isNull);
+        await expectMeetsGuidelines(tester);
+      },
+    );
+
+    testWidgets(
       'used oil holds at 320 wide and 1.3x text and meets the guidelines, ${locale.languageCode}',
       (tester) async {
         tester.view.physicalSize = const Size(320, 640);
@@ -383,7 +476,7 @@ void main() {
 
         final arabic = locale.languageCode == 'ar';
         await pump(tester, locale: locale, textScale: 1.3);
-        await tester.tap(find.byType(Switch));
+        await tester.tap(toggle(arabic ? 'زيت مستعمل' : 'Used oil'));
         await tester.pump();
         await tester.tap(find.text(arabic ? 'حفظ المنتج' : 'Save product'));
         await tester.pump();

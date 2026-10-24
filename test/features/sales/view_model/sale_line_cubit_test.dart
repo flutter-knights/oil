@@ -52,6 +52,15 @@ void main() {
     expect((cubit.state.unit, cubit.state.price), (LineUnit.liter, '260'));
   });
 
+  test('a piece sells only whole, at its average cost', () {
+    final piece = samplePiece();
+    cubit.productSelected(piece);
+
+    expect(cubit.state.units, [LineUnit.whole]);
+    expect((cubit.state.unit, cubit.state.price), (LineUnit.whole, '150'));
+    expect(cubit.state.line?.unitCost, const Money.pounds(100));
+  });
+
   test('a lower price is a discount on each unit', () {
     cubit
       ..productSelected(mobil)

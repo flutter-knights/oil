@@ -2311,6 +2311,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المقدّم بيتلغي مع الفاتورة'**
   String get downPaymentNoVoidHint;
+
+  /// Switch on the new-product screen that makes the product one general type, such as a filter, counted and sold by the piece
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتباع بالقطعة'**
+  String get byPiece;
+
+  /// Hint beside the by-the-piece switch on the new-product screen
+  ///
+  /// In ar, this message translates to:
+  /// **'زي الفلاتر: اسم عام بسعر وتكلفة متوسطين'**
+  String get byPieceHint;
+
+  /// Line under a by-the-piece product's name on the products tab, in place of brand, grade and size
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر وتكلفة متوسطين'**
+  String get pieceIdentity;
+
+  /// Badge on a by-the-piece product's row on the products tab
+  ///
+  /// In ar, this message translates to:
+  /// **'بالقطعة'**
+  String get saleModePiece;
+
+  /// Cost field of a by-the-piece product: the average cost of one piece
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط التكلفة'**
+  String get averageCost;
+
+  /// Price field of a by-the-piece product: the average price of one piece
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط السعر'**
+  String get averagePrice;
+
+  /// Stock field of a by-the-piece product: how many pieces there are
+  ///
+  /// In ar, this message translates to:
+  /// **'العدد'**
+  String get pieceCount;
+
+  /// Price field label on the add-item sheet for a by-the-piece product
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر القطعة'**
+  String get piecePrice;
+
+  /// Segment: sell a by-the-piece product by the piece
+  ///
+  /// In ar, this message translates to:
+  /// **'قطعة'**
+  String get saleLinePiece;
+
+  /// Price of one piece on the products tab
+  ///
+  /// In ar, this message translates to:
+  /// **'القطعة {price}'**
+  String pricePiece(String price);
+
+  /// Discount per piece on the add-item sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم {amount} على القطعة'**
+  String saleLineDiscountPiece(String amount);
+
+  /// Stock of a by-the-piece product
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{0 قطعة} =1{قطعة واحدة} =2{قطعتين} few{{count} قطع} many{{count} قطعة} other{{count} قطعة}}'**
+  String stockPieces(int count);
+
+  /// Pieces on a sale line, before «× price»; the digit always stays
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{0 قطعة} =1{1 قطعة} =2{2 قطعة} few{{count} قطع} many{{count} قطعة} other{{count} قطعة}}'**
+  String saleLinePieces(int count);
+
+  /// Field error when a by-the-piece product's name matches another by-the-piece product, active or stopped
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه صنف بنفس الاسم'**
+  String get fieldDuplicateName;
 }
 
 class _AppLocalizationsDelegate

@@ -37,6 +37,28 @@ void main() {
   });
   tearDown(() => db.close());
 
+  test('a piece reads back sold by the piece at its averages', () async {
+    await source.add(pieceDraft());
+    final piece = (await source.getAll()).single;
+
+    expect(piece.byPiece, isTrue);
+    expect(piece.saleMode, SaleMode.whole);
+    expect(
+      (piece.name, piece.cost, piece.wholePrice, piece.sealedQty),
+      ('فلتر زيت', const Money.pounds(100), const Money.pounds(150), 12),
+    );
+  });
+
+  test('pieces, which share brand, grade and size, sort by name', () async {
+    await source.add(pieceDraft(name: 'فلتر هوا'));
+    await source.add(pieceDraft(name: 'فلتر بنزين'));
+
+    expect(
+      [for (final p in await source.getAll()) p.name],
+      ['فلتر بنزين', 'فلتر هوا'],
+    );
+  });
+
   test('a product reads back as it was added', () async {
     final id = await source.add(_mobilSuper);
     final product = (await source.getAll()).single;

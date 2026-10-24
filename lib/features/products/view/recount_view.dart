@@ -208,7 +208,9 @@ class _RecountViewState extends State<RecountView> {
                   children: [
                     Expanded(
                       child: CustomNumericInput(
-                        label: l10n.sealedQty,
+                        label: product.byPiece
+                            ? l10n.pieceCount
+                            : l10n.sealedQty,
                         controller: _controllers[RecountField.sealed]!,
                         allowDecimal: false,
                         errorText: state.errors[RecountField.sealed]?.localized(

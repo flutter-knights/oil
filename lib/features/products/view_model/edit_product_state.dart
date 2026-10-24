@@ -36,6 +36,8 @@ final class EditProductState extends Equatable {
 
   bool get usedOil => product?.usedOil ?? false;
 
+  bool get byPiece => product?.byPiece ?? false;
+
   SaleMode get saleMode => product?.saleMode ?? SaleMode.both;
 
   bool get isStopped => product?.isStopped ?? false;
@@ -62,6 +64,13 @@ final class EditProductState extends Equatable {
           ProductField.name ||
           ProductField.size ||
           ProductField.wholePrice => true,
+          _ => false,
+        }
+      : byPiece
+      ? switch (field) {
+          ProductField.name ||
+          ProductField.wholePrice ||
+          ProductField.minSealed => true,
           _ => false,
         }
       : switch (field) {

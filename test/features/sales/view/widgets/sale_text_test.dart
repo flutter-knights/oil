@@ -117,6 +117,13 @@ void main() {
       expect(line.quantityText(en), '2 bottles × 120');
     });
 
+    test('a piece line counts pieces', () {
+      final line = sampleLine(product: samplePiece());
+
+      expect(line.quantityText(ar), '2 قطعة × 150');
+      expect(line.quantityText(en), '2 pieces × 150');
+    });
+
     test('a litre line reads in loose litres', () {
       final line = sampleLine(
         unit: LineUnit.liter,
@@ -132,6 +139,19 @@ void main() {
   group('shortage texts', () {
     final ar = lookupAppLocalizations(AppLocales.arabic);
     final en = lookupAppLocalizations(AppLocales.english);
+
+    test('a piece shortage counts pieces', () {
+      final shortage = Shortage(
+        line: sampleLine(product: samplePiece(sealedQty: 1)),
+        requested: 2,
+        available: 1,
+        after: -1,
+      );
+
+      expect(shortageAmount(ar, shortage, 1), 'قطعة واحدة');
+      expect(shortageAmount(ar, shortage, -1), 'سالب قطعة واحدة');
+      expect(shortageAmount(en, shortage, 2), '2 pieces');
+    });
 
     test('6 L of Castrol against 4 L loose reads as frame 03 draws it', () {
       final castrol = sampleProduct(

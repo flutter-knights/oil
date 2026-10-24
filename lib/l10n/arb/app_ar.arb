@@ -930,5 +930,39 @@
   "goBack": "رجوع",
   "@goBack": { "description": "Escape button on a destructive confirm whose action is itself «إلغاء…»" },
   "downPaymentNoVoidHint": "المقدّم بيتلغي مع الفاتورة",
-  "@downPaymentNoVoidHint": { "description": "Hint on a down-payment row in 07's history: it can only be voided with its sale" }
+  "@downPaymentNoVoidHint": { "description": "Hint on a down-payment row in 07's history: it can only be voided with its sale" },
+  "byPiece": "بيتباع بالقطعة",
+  "@byPiece": { "description": "Switch on the new-product screen that makes the product one general type, such as a filter, counted and sold by the piece" },
+  "byPieceHint": "زي الفلاتر: اسم عام بسعر وتكلفة متوسطين",
+  "@byPieceHint": { "description": "Hint beside the by-the-piece switch on the new-product screen" },
+  "pieceIdentity": "سعر وتكلفة متوسطين",
+  "@pieceIdentity": { "description": "Line under a by-the-piece product's name on the products tab, in place of brand, grade and size" },
+  "saleModePiece": "بالقطعة",
+  "@saleModePiece": { "description": "Badge on a by-the-piece product's row on the products tab" },
+  "averageCost": "متوسط التكلفة",
+  "@averageCost": { "description": "Cost field of a by-the-piece product: the average cost of one piece" },
+  "averagePrice": "متوسط السعر",
+  "@averagePrice": { "description": "Price field of a by-the-piece product: the average price of one piece" },
+  "pieceCount": "العدد",
+  "@pieceCount": { "description": "Stock field of a by-the-piece product: how many pieces there are" },
+  "piecePrice": "سعر القطعة",
+  "@piecePrice": { "description": "Price field label on the add-item sheet for a by-the-piece product" },
+  "saleLinePiece": "قطعة",
+  "@saleLinePiece": { "description": "Segment: sell a by-the-piece product by the piece" },
+  "pricePiece": "القطعة {price}",
+  "@pricePiece": { "description": "Price of one piece on the products tab", "placeholders": { "price": { "type": "String", "example": "150" } } },
+  "saleLineDiscountPiece": "خصم {amount} على القطعة",
+  "@saleLineDiscountPiece": { "description": "Discount per piece on the add-item sheet", "placeholders": { "amount": { "type": "String", "example": "10" } } },
+  "stockPieces": "{count, plural, =0{0 قطعة} =1{قطعة واحدة} =2{قطعتين} few{{count} قطع} many{{count} قطعة} other{{count} قطعة}}",
+  "@stockPieces": {
+    "description": "Stock of a by-the-piece product",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "saleLinePieces": "{count, plural, =0{0 قطعة} =1{1 قطعة} =2{2 قطعة} few{{count} قطع} many{{count} قطعة} other{{count} قطعة}}",
+  "@saleLinePieces": {
+    "description": "Pieces on a sale line, before «× price»; the digit always stays",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "fieldDuplicateName": "فيه صنف بنفس الاسم",
+  "@fieldDuplicateName": { "description": "Field error when a by-the-piece product's name matches another by-the-piece product, active or stopped" }
 }

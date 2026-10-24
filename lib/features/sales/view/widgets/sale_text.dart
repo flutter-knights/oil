@@ -38,10 +38,11 @@ extension SaleSummaryText on SaleSummary {
 extension SaleLineText on SaleLine {
   String quantityText(AppLocalizations l10n) {
     final quantity = switch (unit) {
-      LineUnit.whole =>
-        product.countsBottles
-            ? l10n.saleLineBottles(count)
-            : l10n.saleLineJerrycans(count),
+      LineUnit.whole => switch (product.noun) {
+        UnitNoun.bottle => l10n.saleLineBottles(count),
+        UnitNoun.jerrycan => l10n.saleLineJerrycans(count),
+        UnitNoun.piece => l10n.saleLinePieces(count),
+      },
       LineUnit.liter => l10n.stockLoose(AppFormat.decimal(qty / 1000)),
     };
     return l10n.saleLineTimesPrice(quantity, AppFormat.money(unitPrice));
@@ -68,10 +69,11 @@ String shortageAmount(AppLocalizations l10n, Shortage shortage, int value) {
   final line = shortage.line;
   final size = value.abs();
   final amount = switch (line.unit) {
-    LineUnit.whole =>
-      line.product.countsBottles
-          ? l10n.stockBottles(size)
-          : l10n.stockJerrycans(size),
+    LineUnit.whole => switch (line.product.noun) {
+      UnitNoun.bottle => l10n.stockBottles(size),
+      UnitNoun.jerrycan => l10n.stockJerrycans(size),
+      UnitNoun.piece => l10n.stockPieces(size),
+    },
     LineUnit.liter => l10n.shortageLitres(AppFormat.decimal(size / 1000)),
   };
   return value < 0 ? l10n.stockNegative(amount) : amount;

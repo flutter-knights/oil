@@ -100,6 +100,27 @@ void main() {
     verify(() => repository.update(7, any())).called(1);
   });
 
+  testWidgets('a piece shows its name, average price, threshold and pieces', (
+    tester,
+  ) async {
+    await pump(tester, [samplePiece()]);
+
+    for (final label in ['اسم المنتج', 'متوسط السعر', 'حد النقص', '12 قطعة']) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+    for (final label in [
+      'الباركود',
+      'الماركة',
+      'اللزوجة',
+      'الحجم',
+      'طريقة البيع',
+      'سعر الجركن',
+      'سعر اللتر',
+    ]) {
+      expect(find.text(label), findsNothing, reason: label);
+    }
+  });
+
   testWidgets('used oil shows the reduced form (no barcode)', (tester) async {
     await pump(tester, [sampleUsedOil(id: 9)]);
 

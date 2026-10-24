@@ -8,4 +8,5 @@ enum FieldError {
   unknownBarcode,
   addedRequired,
   duplicateProduct,
+  duplicateName,
 }
