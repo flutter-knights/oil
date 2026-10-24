@@ -60,7 +60,7 @@ class EditProductCubit extends Cubit<EditProductState> {
             initial: input,
             brands: {
               for (final p in products)
-                if (!p.usedOil && !p.byPiece) p.brand,
+                if (p.brand.isNotEmpty) p.brand,
             }.toList()..sort(),
           ),
         );

@@ -57,7 +57,7 @@ class NewProductCubit extends Cubit<NewProductState> {
           state.copyWith(
             brands: {
               for (final product in products)
-                if (!product.usedOil && !product.byPiece) product.brand,
+                if (product.brand.isNotEmpty) product.brand,
             }.toList()..sort(),
             offersUsedOil: !products.any((product) => product.usedOil),
           ),

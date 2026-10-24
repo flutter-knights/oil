@@ -183,6 +183,7 @@ class _NewProductViewState extends State<NewProductView> {
     final brand = state.text(ProductField.brand);
     final grade = state.text(ProductField.grade);
     final sizeMl = state.sizeMl;
+    final oil = state.kind == ProductKind.oil;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.s12,
@@ -206,9 +207,9 @@ class _NewProductViewState extends State<NewProductView> {
         CustomTextInput(
           label: l10n.productName,
           controller: _controllers[ProductField.name]!,
-          isRequired: state.kind != ProductKind.oil,
-          isOptional: state.kind == ProductKind.oil,
-          hint: state.kind != ProductKind.oil
+          isRequired: !oil,
+          isOptional: oil,
+          hint: !oil
               ? null
               : brand.isEmpty || grade.isEmpty || sizeMl == null
               ? l10n.autoNameEmpty
@@ -274,7 +275,7 @@ class _NewProductViewState extends State<NewProductView> {
               ),
             ],
           ),
-        if (state.kind == ProductKind.oil)
+        if (oil)
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSpacing.s4,

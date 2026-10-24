@@ -164,6 +164,7 @@ class _EditProductViewState extends State<EditProductView> {
   ) {
     final product = state.product!;
     final scheme = context.colorScheme;
+    final named = state.usedOil || state.byPiece;
     return SingleChildScrollView(
       padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
       child: Column(
@@ -192,8 +193,8 @@ class _EditProductViewState extends State<EditProductView> {
                 CustomTextInput(
                   label: l10n.productName,
                   controller: _controllers[ProductField.name]!,
-                  isOptional: !state.usedOil && !state.byPiece,
-                  isRequired: state.usedOil || state.byPiece,
+                  isOptional: !named,
+                  isRequired: named,
                   errorText: _error(state, ProductField.name, l10n),
                 ),
                 if (state.shows(ProductField.barcode))
@@ -321,7 +322,7 @@ class _EditProductViewState extends State<EditProductView> {
                       ),
                   ],
                 ),
-                if (!state.usedOil)
+                if (state.shows(ProductField.minSealed))
                   CustomNumericInput(
                     label: l10n.minSealed,
                     controller: _controllers[ProductField.minSealed]!,
