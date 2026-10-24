@@ -73,10 +73,12 @@ struck in 07's history). A voided sale is **not** counted as a debtor and its li
   container the sale opened stays counted as opened and can keep a product in «قرب يخلص» after the void
   (sale lines store no opened count to reverse). The collection sheet (07b), like the other form sheets on
   `main`, can still be closed mid-save; the write lands and only its snackbar is lost.
-- **Open, for the owner:** a void adds the sale's quantities back onto the product's current stock. If a
-  «جرد» ran between the sale and the void, the count already reflects the shelf, so the void counts those
-  goods twice. Options: keep it (re-count after a void), or record when each product was counted and skip
-  the restore for a product counted after the sale.
+- **Known, accepted (owner, 2026-10-24):** a void adds the sale's quantities back onto the product's current
+  stock. If a «جرد» ran between the sale and the void, the count already reflects the shelf, so the void
+  counts those goods twice; the owner re-counts that product after such a void. It is rare (a void usually
+  follows its sale within the day) and touches stock only, never profit or debts. Recording when each
+  product was counted and skipping the restore for a product counted after the sale waits until it happens
+  in the shop.
 - **Void-sale copy:** one sentence per fact (`voidSaleStock`/`voidSaleNoStock`, `voidSaleDownPayment`,
   `voidSaleCollections`, `voidSaleReopens`, `voidSaleMarked`), from `VoidPreview(takesStock, hasDownPayment,
   hasCollections, reopens)`; the void-collection sheet's escape is «رجوع» (`goBack`).

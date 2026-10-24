@@ -2,12 +2,12 @@
 
 Target: `main...corrections` after `/simplify` · Reviewer: `/code-review` (max effort) · Date: 2026-10-21
 
-15 findings. 11 fixed, 3 recorded as known or pre-existing, 1 left to the owner.
+15 findings. 11 fixed, 4 recorded as known or pre-existing (one of them accepted by the owner).
 
 | # | severity | file | finding | status |
 |---|---|---|---|---|
 | 1 | important | `void_sale_sheet.dart` | The sheet never said a آجل sale's down-payment is voided too, and promised a stock return for a used-oil-only sale. | **fixed** — `VoidPreview(takesStock, hasDownPayment, hasCollections, reopens)`; one sentence per fact |
-| 2 | important | `sales_local_data_source.dart` | A void after a «جرد» adds the sale's quantities onto a count that already reflects the shelf, so the goods are counted twice. | **open — owner decision** (spec "Open, for the owner") |
+| 2 | important | `sales_local_data_source.dart` | A void after a «جرد» adds the sale's quantities onto a count that already reflects the shelf, so the goods are counted twice. | **known, accepted by the owner** (2026-10-24) — re-count the product after such a void (spec "Known, accepted") |
 | 3 | important | `collection_sheet.dart` | Choose-mode chips read only «فاتورة {id}»; the spec's picker shows number · date · remaining. | **fixed** — «فاتورة {id} · {day} · متبقي {amount}» from `allocationSubtitle` |
 | 4 | important | tests | No test ran the real `voidSale` with a split collection and a bystander payment, so D1's scope was unpinned. | **fixed** — split collection voided whole, bystander live, the other invoice keeps only the bystander's 100 |
 | 5 | minor | `stock.dart` | A litre void comes back loose, so a container the sale opened stays opened and can keep the product «قرب يخلص». | **known, accepted** — the locked restore rule; sale lines store no opened count (spec "Known, accepted") |
