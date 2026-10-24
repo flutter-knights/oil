@@ -177,6 +177,18 @@ the steps).
   on «الأرباح», home and the file with no profit code. Only the UI keeps it to one product. It adds no import: sales and export
   read `usedOil` through Products' model, which they already import. Spec and plan:
   `docs/superpowers/specs/2026-10-17-used-oil-design.md` and the matching plan.
+- Filters, sold by the piece, inside `lib/features/products/`: one product per type («فلتر زيت») with an
+  average price and an average cost, counted and sold by the piece. A piece is an ordinary product with
+  `size_ml = 0` (`pieceSizeMl`, `Product.byPiece`), `SaleMode.whole`, empty brand and grade and a required
+  name, so there is no schema change and old Drive copies still restore. 05 has a second switch row,
+  «بيتباع بالقطعة», beside used oil's, both driven by one `ProductKind` (`kindChanged`). The piece form asks
+  for the name, «متوسط التكلفة», «متوسط السعر», «العدد» and «حد النقص», with no barcode. Edit keeps the name,
+  the price and the threshold. `UnitNoun` (`bottle`, `jerrycan`, `piece`, from `unitNoun(sizeMl)` in
+  `product_text.dart`) replaced `countsBottles`, so every count, price and discount says «قطعة», and
+  `sizedTitle`, the invoice's size cell and 04's badge and subtitle never print a size for a piece. Sales,
+  stock, profit, restock, recount and the export need no piece code: a piece line is `LineUnit.whole` at
+  the average cost. Products sort by name after brand, grade and size. Spec and plan:
+  `docs/superpowers/specs/2026-10-24-filters-design.md` and the matching plan.
 - `lib/features/sales/` — the Sales tab (02), the expense sheet (02b), new sale (03), the add-item
   sheet (03b) and the shortage sheet (03c) end to end: models with `stockAfter` and `shortageFor`,
   one local data source whose `add()` is one transaction, one repository, `SalesCubit`,
@@ -350,7 +362,9 @@ Backup runs only while the app is open, makes no scheduled daily copy, and never
 or signs out of the Google account (backup spec D2): no frame draws them. 08 does not print: the
 shop has no printer. Editing a sale in place, splitting one collection by hand across invoices, and an
 archive of voided sales are out (corrections spec Out); editing a payment waits for a frame (debts spec D10). More than one used-oil product, a cost or a
-stock for used oil, and selling it by the litre are out (used-oil spec Out). A barcode is read
+stock for used oil, and selling it by the litre are out (used-oil spec Out). A barcode on a piece, a
+duplicate-name check for pieces, models under one filter type, and a computed average are out (filters spec
+Out). A barcode is read
 only on 05 and 03b: no screen adds one to an existing product, 04, the invoice and the export show
 none, and nothing looks one up online (barcode spec Out). WhatsApp sends from 07 and 08 only:
 nothing from 06, in bulk, on a schedule or without the seller's tap (WhatsApp spec, Revision Out).

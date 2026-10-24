@@ -77,6 +77,19 @@ void main() {
     expect(find.text(l10n.recountNoChange), findsOneWidget);
   });
 
+  testWidgets('a piece is counted by «العدد», with no loose litres', (
+    tester,
+  ) async {
+    await pump(tester, samplePiece());
+
+    expect(
+      tester.widget<TextField>(field(l10n.pieceCount)).controller!.text,
+      '12',
+    );
+    expect(find.text(l10n.sealedQty), findsNothing);
+    expect(find.text(l10n.looseLitres), findsNothing);
+  });
+
   testWidgets('a small count saves and pops', (tester) async {
     await pump(
       tester,
