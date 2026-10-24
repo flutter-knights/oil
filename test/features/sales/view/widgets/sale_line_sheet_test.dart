@@ -226,6 +226,22 @@ void main() {
     );
   });
 
+  testWidgets('a piece reads by the piece, with its discount per piece', (
+    tester,
+  ) async {
+    await open(tester, products: [mobil, samplePiece()]);
+    await pick(tester, 'فلتر', 'فلتر زيت');
+
+    expect(find.text('متاح: 12 قطعة'), findsOneWidget);
+    expect(textOf(tester, 'سعر القطعة'), '150');
+    expect(find.text('جركن'), findsNothing);
+
+    await tester.enterText(field('سعر القطعة'), '140');
+    await tester.pump();
+
+    expect(find.text('خصم 10 على القطعة'), findsOneWidget);
+  });
+
   testWidgets('clearing the item empties the field and its price', (
     tester,
   ) async {

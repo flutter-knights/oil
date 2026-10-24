@@ -10,6 +10,30 @@ void main() {
   final ar = lookupAppLocalizations(const Locale('ar'));
   final en = lookupAppLocalizations(const Locale('en'));
 
+  test('a size of 0 is a piece, 1 L or less a bottle, more a jerrycan', () {
+    expect(unitNoun(0), UnitNoun.piece);
+    expect(unitNoun(1000), UnitNoun.bottle);
+    expect(unitNoun(4000), UnitNoun.jerrycan);
+    expect(samplePiece().noun, UnitNoun.piece);
+  });
+
+  test('a piece reads by its name and by the piece, never by a size', () {
+    final piece = samplePiece();
+
+    expect(piece.title(ar), 'فلتر زيت');
+    expect(piece.sizedTitle(ar), 'فلتر زيت');
+    expect(piece.identity(ar), 'سعر وتكلفة متوسطين');
+    expect(piece.identity(en), 'Average price and cost');
+    expect(piece.saleModeBadge(ar), 'بالقطعة');
+    expect(piece.stockLine(ar), '12 قطعة');
+    expect(piece.stockLine(en), '12 pieces');
+    expect(piece.priceLine(ar), 'القطعة 150');
+    expect(
+      samplePiece(sealedQty: -2).stockLine(ar),
+      'سالب قطعتين · راجع العدّ',
+    );
+  });
+
   test('a product sold both ways shows sealed and loose stock', () {
     expect(sampleProduct().stockLine(ar), '12 جركن · 2.5 لتر سايب');
     expect(sampleProduct().stockLine(en), '12 jerrycans · 2.5 L loose');
@@ -72,8 +96,8 @@ void main() {
   });
 
   test('a product of 1 L or less counts bottles', () {
-    expect(sampleProduct(sizeMl: 1000).countsBottles, isTrue);
-    expect(sampleProduct(sizeMl: 4000).countsBottles, isFalse);
+    expect(sampleProduct(sizeMl: 1000).noun, UnitNoun.bottle);
+    expect(sampleProduct(sizeMl: 4000).noun, UnitNoun.jerrycan);
   });
 
   test('the stock line can show a given stock', () {

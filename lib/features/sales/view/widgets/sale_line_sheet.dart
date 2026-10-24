@@ -283,9 +283,11 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
               segments: [
                 (
                   LineUnit.whole,
-                  picked.countsBottles
-                      ? l10n.saleLineBottle
-                      : l10n.saleLineJerrycan,
+                  switch (picked.noun) {
+                    UnitNoun.bottle => l10n.saleLineBottle,
+                    UnitNoun.jerrycan => l10n.saleLineJerrycan,
+                    UnitNoun.piece => l10n.saleLinePiece,
+                  },
                 ),
                 (LineUnit.liter, l10n.saleLineLitre),
               ],
@@ -312,10 +314,11 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
   Widget _priceField(SaleLineState state, AppLocalizations l10n) {
     return CustomNumericInput(
       label: switch (state.unit) {
-        LineUnit.whole =>
-          state.product?.countsBottles == true
-              ? l10n.saleLineBottlePrice
-              : l10n.wholePrice,
+        LineUnit.whole => switch (state.product?.noun) {
+          UnitNoun.bottle => l10n.saleLineBottlePrice,
+          UnitNoun.piece => l10n.piecePrice,
+          UnitNoun.jerrycan || null => l10n.wholePrice,
+        },
         LineUnit.liter => l10n.literPrice,
       },
       controller: _price,
@@ -383,10 +386,11 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
 String _discount(SaleLine line, AppLocalizations l10n) {
   final amount = AppFormat.money(line.discount);
   return switch (line.unit) {
-    LineUnit.whole =>
-      line.product.countsBottles
-          ? l10n.saleLineDiscountBottle(amount)
-          : l10n.saleLineDiscountJerrycan(amount),
+    LineUnit.whole => switch (line.product.noun) {
+      UnitNoun.bottle => l10n.saleLineDiscountBottle(amount),
+      UnitNoun.jerrycan => l10n.saleLineDiscountJerrycan(amount),
+      UnitNoun.piece => l10n.saleLineDiscountPiece(amount),
+    },
     LineUnit.liter => l10n.saleLineDiscountLitre(amount),
   };
 }

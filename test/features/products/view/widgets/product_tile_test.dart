@@ -31,6 +31,25 @@ void main() {
     });
   }
 
+  testWidgets('a piece shows its badge, identity, pieces and piece price', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        SizedBox(
+          width: 328,
+          child: ProductTile(product: samplePiece(), onMenu: () {}),
+        ),
+      ),
+    );
+
+    expect(find.text('فلتر زيت'), findsOneWidget);
+    expect(find.text('بالقطعة'), findsOneWidget);
+    expect(find.text('سعر وتكلفة متوسطين'), findsOneWidget);
+    expect(find.text('12 قطعة'), findsOneWidget);
+    expect(find.text('القطعة 150'), findsOneWidget);
+  });
+
   testWidgets('negative stock is red and a long-press fires', (tester) async {
     var presses = 0;
     await tester.pumpWidget(

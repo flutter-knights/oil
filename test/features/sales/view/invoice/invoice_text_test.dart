@@ -36,6 +36,15 @@ void main() {
     expect(invoiceLineQuantity(ar, _line(qty: 3)), '3 جراكن');
   });
 
+  test('a piece line has no size and counts pieces', () {
+    final line = _line(name: 'فلتر زيت', brand: '', grade: '', sizeMl: 0);
+
+    expect(invoiceLineName(line), 'فلتر زيت');
+    expect(invoiceLineSize(ar, line), '');
+    expect(invoiceLineQuantity(ar, line), '2 قطعة');
+    expect(invoiceLineQuantity(ar, _line(sizeMl: 0, qty: 3)), '3 قطع');
+  });
+
   test('a litre line reads «سايب» and its litres', () {
     final line = _line(
       brand: 'Castrol',
