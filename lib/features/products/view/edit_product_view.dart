@@ -192,8 +192,8 @@ class _EditProductViewState extends State<EditProductView> {
                 CustomTextInput(
                   label: l10n.productName,
                   controller: _controllers[ProductField.name]!,
-                  isOptional: !state.usedOil,
-                  isRequired: state.usedOil,
+                  isOptional: !state.usedOil && !state.byPiece,
+                  isRequired: state.usedOil || state.byPiece,
                   errorText: _error(state, ProductField.name, l10n),
                 ),
                 if (state.shows(ProductField.barcode))
@@ -212,7 +212,7 @@ class _EditProductViewState extends State<EditProductView> {
                       onTap: _scanBarcode,
                     ),
                   ),
-                if (!state.usedOil)
+                if (state.shows(ProductField.brand))
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: AppSpacing.s10,
@@ -243,16 +243,17 @@ class _EditProductViewState extends State<EditProductView> {
                       ),
                     ],
                   ),
-                CustomNumericInput(
-                  label: l10n.size,
-                  controller: _controllers[ProductField.size]!,
-                  enabled: state.usedOil,
-                  allowDecimal: true,
-                  suffix: l10n.litreUnit,
-                  helper: state.usedOil ? null : l10n.lockedByHistory,
-                  errorText: _error(state, ProductField.size, l10n),
-                ),
-                if (!state.usedOil)
+                if (state.shows(ProductField.size))
+                  CustomNumericInput(
+                    label: l10n.size,
+                    controller: _controllers[ProductField.size]!,
+                    enabled: state.usedOil,
+                    allowDecimal: true,
+                    suffix: l10n.litreUnit,
+                    helper: state.usedOil ? null : l10n.lockedByHistory,
+                    errorText: _error(state, ProductField.size, l10n),
+                  ),
+                if (state.shows(ProductField.brand))
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: AppSpacing.s4,
@@ -291,7 +292,9 @@ class _EditProductViewState extends State<EditProductView> {
                     if (state.shows(ProductField.wholePrice))
                       Expanded(
                         child: CustomNumericInput(
-                          label: l10n.wholePrice,
+                          label: state.byPiece
+                              ? l10n.averagePrice
+                              : l10n.wholePrice,
                           controller: _controllers[ProductField.wholePrice]!,
                           isRequired: true,
                           allowDecimal: false,

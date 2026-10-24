@@ -4,7 +4,9 @@ import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/error/field_error.dart';
 import 'package:oil/features/products/model/product.dart';
+import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/products/model/product_draft.dart';
+import 'package:oil/features/products/model/sale_mode.dart';
 import 'package:oil/features/products/view_model/edit_product_cubit.dart';
 import 'package:oil/features/products/view_model/edit_product_state.dart';
 import 'package:oil/features/products/view_model/new_product_state.dart'
@@ -152,6 +154,71 @@ void main() {
     expect(cubit.state.shows(ProductField.wholePrice), isTrue);
     expect(cubit.state.shows(ProductField.barcode), isFalse);
     expect(cubit.state.shows(ProductField.minSealed), isFalse);
+  });
+
+  group('a piece', () {
+    test('seeds and shows only its name, price and threshold', () async {
+      onGetAll([samplePiece()]);
+      await cubit.load(11);
+
+      expect(cubit.state.input, {
+        ProductField.name: 'فلتر زيت',
+        ProductField.wholePrice: '150',
+        ProductField.minSealed: '3',
+      });
+      expect(
+        [
+          for (final field in ProductField.values)
+            if (cubit.state.shows(field)) field,
+        ],
+        [ProductField.name, ProductField.wholePrice, ProductField.minSealed],
+      );
+    });
+
+    test('saves by the piece, keeping its cost and stock', () async {
+      onGetAll([samplePiece(), samplePiece(id: 12, name: 'فلتر هوا')]);
+      await cubit.load(11);
+      cubit
+        ..fieldChanged(ProductField.name, 'فلتر زيت 2')
+        ..fieldChanged(ProductField.wholePrice, '160');
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, isEmpty);
+      expect(
+        verify(() => repository.update(11, captureAny())).captured.single,
+        const ProductDraft(
+          name: 'فلتر زيت 2',
+          brand: '',
+          grade: '',
+          sizeMl: pieceSizeMl,
+          saleMode: SaleMode.whole,
+          cost: Money.pounds(100),
+          wholePrice: Money.pounds(160),
+          sealedQty: 12,
+          looseMl: 0,
+          minSealed: 3,
+        ),
+      );
+    });
+
+    test('needs a name', () async {
+      onGetAll([samplePiece()]);
+      await cubit.load(11);
+      cubit.fieldChanged(ProductField.name, '');
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, {ProductField.name: FieldError.required});
+      verifyNever(() => repository.update(any(), any()));
+    });
+
+    test('is left out of the brands', () async {
+      onGetAll([_seven, samplePiece()]);
+      await cubit.load(7);
+
+      expect(cubit.state.brands, ['Mobil']);
+    });
   });
 
   test('reactivate calls the repository and emits reactivated', () async {
