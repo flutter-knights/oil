@@ -2,7 +2,7 @@
 
 Target: `c13ceae..745d420` on `filters` · Reviewer: `/code-review` (high effort) · Date: 2026-10-24
 
-10 findings: 3 fixed, 4 rulings, 3 deferred minors.
+10 findings: 5 fixed, 2 rulings, 3 deferred minors.
 
 | # | severity | file | finding | status |
 |---|---|---|---|---|
