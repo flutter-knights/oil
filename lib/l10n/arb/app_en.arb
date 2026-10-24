@@ -367,5 +367,18 @@
   "voidSaleCollections": "The collection paid on it is voided.",
   "voidSaleMarked": "The invoice stays in sales, marked voided.",
   "goBack": "Back",
-  "downPaymentNoVoidHint": "Voided with its invoice"
+  "downPaymentNoVoidHint": "Voided with its invoice",
+  "byPiece": "Sold by the piece",
+  "byPieceHint": "Like filters: one general name at an average price and cost",
+  "pieceIdentity": "Average price and cost",
+  "saleModePiece": "By the piece",
+  "averageCost": "Average cost",
+  "averagePrice": "Average price",
+  "pieceCount": "Count",
+  "piecePrice": "Piece price",
+  "saleLinePiece": "Piece",
+  "pricePiece": "piece {price}",
+  "saleLineDiscountPiece": "{amount} off each piece",
+  "stockPieces": "{count, plural, =1{1 piece} other{{count} pieces}}",
+  "saleLinePieces": "{count, plural, =1{1 piece} other{{count} pieces}}"
 }

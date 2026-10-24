@@ -5,6 +5,8 @@ import 'sale_mode.dart';
 
 typedef StockLevel = ({int sealedQty, int looseMl});
 
+const pieceSizeMl = 0;
+
 class Product extends Equatable {
   final int id;
   final String? name;
@@ -41,6 +43,8 @@ class Product extends Equatable {
   });
 
   bool get isStopped => stoppedAt != null;
+
+  bool get byPiece => sizeMl == pieceSizeMl;
 
   bool get isNegative => sealedQty < 0 || looseMl < 0;
 

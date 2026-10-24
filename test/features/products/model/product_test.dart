@@ -4,6 +4,19 @@ import 'package:oil/features/products/model/product.dart';
 import '../../../support/products.dart';
 
 void main() {
+  group('byPiece', () {
+    test('only a product with no size is sold by the piece', () {
+      expect(samplePiece().byPiece, isTrue);
+      expect(sampleProduct().byPiece, isFalse);
+      expect(sampleUsedOil().byPiece, isFalse);
+    });
+
+    test('a piece at its threshold is running low', () {
+      expect(samplePiece(sealedQty: 3).isRunningLow, isTrue);
+      expect(samplePiece(sealedQty: 4).isRunningLow, isFalse);
+    });
+  });
+
   group('isRunningLow', () {
     test('a negative product is low, sealed or loose, at any threshold', () {
       expect(sampleProduct(sealedQty: -2, looseMl: 0).isRunningLow, isTrue);

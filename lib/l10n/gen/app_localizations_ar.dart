@@ -1366,4 +1366,71 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get downPaymentNoVoidHint => 'المقدّم بيتلغي مع الفاتورة';
+
+  @override
+  String get byPiece => 'بيتباع بالقطعة';
+
+  @override
+  String get byPieceHint => 'زي الفلاتر: اسم عام بسعر وتكلفة متوسطين';
+
+  @override
+  String get pieceIdentity => 'سعر وتكلفة متوسطين';
+
+  @override
+  String get saleModePiece => 'بالقطعة';
+
+  @override
+  String get averageCost => 'متوسط التكلفة';
+
+  @override
+  String get averagePrice => 'متوسط السعر';
+
+  @override
+  String get pieceCount => 'العدد';
+
+  @override
+  String get piecePrice => 'سعر القطعة';
+
+  @override
+  String get saleLinePiece => 'قطعة';
+
+  @override
+  String pricePiece(String price) {
+    return 'القطعة $price';
+  }
+
+  @override
+  String saleLineDiscountPiece(String amount) {
+    return 'خصم $amount على القطعة';
+  }
+
+  @override
+  String stockPieces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قطعة',
+      many: '$count قطعة',
+      few: '$count قطع',
+      two: 'قطعتين',
+      one: 'قطعة واحدة',
+      zero: '0 قطعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String saleLinePieces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قطعة',
+      many: '$count قطعة',
+      few: '$count قطع',
+      two: '2 قطعة',
+      one: '1 قطعة',
+      zero: '0 قطعة',
+    );
+    return '$_temp0';
+  }
 }

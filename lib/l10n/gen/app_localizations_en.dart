@@ -1340,4 +1340,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get downPaymentNoVoidHint => 'Voided with its invoice';
+
+  @override
+  String get byPiece => 'Sold by the piece';
+
+  @override
+  String get byPieceHint =>
+      'Like filters: one general name at an average price and cost';
+
+  @override
+  String get pieceIdentity => 'Average price and cost';
+
+  @override
+  String get saleModePiece => 'By the piece';
+
+  @override
+  String get averageCost => 'Average cost';
+
+  @override
+  String get averagePrice => 'Average price';
+
+  @override
+  String get pieceCount => 'Count';
+
+  @override
+  String get piecePrice => 'Piece price';
+
+  @override
+  String get saleLinePiece => 'Piece';
+
+  @override
+  String pricePiece(String price) {
+    return 'piece $price';
+  }
+
+  @override
+  String saleLineDiscountPiece(String amount) {
+    return '$amount off each piece';
+  }
+
+  @override
+  String stockPieces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pieces',
+      one: '1 piece',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String saleLinePieces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pieces',
+      one: '1 piece',
+    );
+    return '$_temp0';
+  }
 }
