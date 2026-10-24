@@ -104,6 +104,7 @@ class ProductsLocalDataSource {
       (row) => OrderingTerm.asc(row.brand),
       (row) => OrderingTerm.asc(row.grade),
       (row) => OrderingTerm.asc(row.sizeMl),
+      (row) => OrderingTerm.asc(row.name),
     ]);
   }
 
