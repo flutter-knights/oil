@@ -1279,6 +1279,18 @@ void main() {
       ));
     });
 
+    test('voidSale returns a piece sale\'s pieces', () async {
+      final id = await products.add(pieceDraft());
+      final piece = (await products.getAll()).singleWhere(
+        (product) => product.id == id,
+      );
+      final sale = await source.add(cash([sampleLine(product: piece)]));
+
+      await source.voidSale(sale);
+
+      expect(await stockOf(piece), (sealedQty: 12, looseMl: 0));
+    });
+
     test(
       'voidSale flags the sale and voids its down-payment and a collection',
       () async {
