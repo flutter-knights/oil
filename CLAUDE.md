@@ -120,8 +120,10 @@ The app shell, theme, localization, the Drift database, Products, Sales, Debts, 
 Settings, the Excel export, the Google Drive backup and barcodes are built. `flutter analyze` is
 clean and the suite
 passes. The app is Android only: the id is `com.flutterknights.oil`, the launcher label
-«الجنزوري», and release builds sign with `android/key.properties` when it exists (the README has
-the steps).
+"El Ganzory", and release builds sign with `android/key.properties` when it exists (the README has
+the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` over
+`drawable/ic_launcher_*`) with PNGs for API 24–25; the recents title stays `appTitle`. Spec:
+`docs/superpowers/specs/2026-10-25-app-icon-design.md`.
 
 **Built:**
 - `lib/app/theme/` — `app_colors.dart` (the only file with hex literals, named on a numeric
