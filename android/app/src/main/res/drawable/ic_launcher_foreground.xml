@@ -10,7 +10,6 @@
         android:strokeWidth="12">
         <aapt:attr name="android:strokeColor">
             <gradient
-                android:type="linear"
                 android:startX="50"
                 android:startY="28"
                 android:endX="58"
