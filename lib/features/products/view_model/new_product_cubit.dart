@@ -171,7 +171,8 @@ class NewProductCubit extends Cubit<NewProductState> {
       return next.copyWith(match: () => null);
     }
     final key = _key(brand, grade, sizeMl);
-    return next.copyWith(match: () => key == _dismissed ? null : _stopped[key]);
+    final offered = key != _dismissed && !_active.contains(key);
+    return next.copyWith(match: () => offered ? _stopped[key] : null);
   }
 
   String _identity(Product product) =>

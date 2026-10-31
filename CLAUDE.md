@@ -172,7 +172,10 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   `product.dart`, `FieldError.costAbovePrice`): equal is allowed, a litre price is compared per
   container (`cost × 1000 > literPrice × sizeMl`), and used oil is never checked. Edit and restock
   go through `Product.costAboveWith`, which checks only a cost or price that differs from the stored
-  one, so a product already priced below its cost stays editable.
+  one, so a product already priced below its cost stays editable. 05 refuses an active oil's brand,
+  grade and size, folded with `SearchText` (`FieldError.duplicateProduct` on «اللزوجة»), as edit does;
+  a stopped match is offered for reactivation and never blocks saving, unless an active twin holds
+  that identity, when nothing is offered.
 - Used oil, inside `lib/features/products/`: one product with no stock and no cost (`used_oil`,
   `Product.usedOil`), made on 05 through a «زيت مستعمل» switch that shows only while no used-oil
   product exists, stopped or not. Its form asks for a name, the container size and «سعر الجركن»;

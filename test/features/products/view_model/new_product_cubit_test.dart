@@ -254,6 +254,24 @@ void main() {
     },
   );
 
+  test('a stopped twin of an active product is not offered', () async {
+    when(() => repository.getAll()).thenAnswer(
+      (_) async => Right([
+        sampleProduct(id: 7, stoppedAt: DateTime(2026, 9, 10)),
+        sampleProduct(id: 9),
+      ]),
+    );
+    await cubit.start();
+    fillMobil();
+
+    expect(cubit.state.match, isNull);
+    await cubit.submit();
+    expect(cubit.state.errors, {
+      ProductField.grade: FieldError.duplicateProduct,
+    });
+    verifyNever(() => repository.add(any()));
+  });
+
   test('dismissing hides that match for good', () async {
     await cubit.start();
     fill({
