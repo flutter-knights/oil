@@ -40,7 +40,7 @@ untouched. Your own uncommitted `analysis_options.yaml` and `pubspec.lock` are s
 | the last commit | The twin fix's e2e flow and evidence, and both reports brought up to date |
 
 Full suite 1857 green and `flutter analyze` clean at `217f4b5`, on your local Flutter 3.47.8. The installed debug APK
-is `217f4b5`.
+is `217f4b5`, and on it 00-smoke, 04's five تعديل flows and the new twin flow pass, with logcat streamed and clean.
 
 ## Cost validation: how it behaves
 
