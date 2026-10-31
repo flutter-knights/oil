@@ -1,0 +1,61 @@
+appId: com.flutterknights.oil
+name: Products maintenance - a large recount drop warns first, and reviewing again saves nothing
+tags:
+  - products-maintenance
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '10'
+      LOOSE: '2.5'
+      MIN: '2'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/product_action.yaml
+    env:
+      PRODUCT: Mobil 5W-30
+      ACTION: جرد المخزون
+- extendedWaitUntil:
+    visible: 'حفظ الجرد'
+    timeout: 5000
+- tapOn:
+    text: 'جراكن مقفولة[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '5'
+- assertVisible: '5 جراكن · 2.5 لتر سايب'
+- tapOn: 'جرد المخزون'
+- tapOn: 'حفظ الجرد'
+- extendedWaitUntil:
+    visible: 'الفرق كبير شوية'
+    timeout: 5000
+- assertVisible: 'المسجّل 10 جراكن · 2.5 لتر سايب والفعلي 5 جراكن · 2.5 لتر سايب — تأكد إنك عدّيت صح قبل ما تحفظ'
+- assertVisible: 'راجع تاني'
+- tapOn: 'راجع تاني'
+- extendedWaitUntil:
+    notVisible: 'الفرق كبير شوية'
+    timeout: 5000
+- assertNotVisible: 'اتظبط المخزون'
+- assertVisible: 'بعد الجرد'
+- assertVisible: '5'
+- assertVisible: '5 جراكن · 2.5 لتر سايب'
+- tapOn: 'حفظ الجرد'
+- extendedWaitUntil:
+    visible: 'الفرق كبير شوية'
+    timeout: 5000
+- back
+- extendedWaitUntil:
+    notVisible: 'الفرق كبير شوية'
+    timeout: 5000
+- assertNotVisible: 'اتظبط المخزون'
+- back
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*\n10 جراكن · 2.5 لتر سايب\nجركن 950 · لتر 260'

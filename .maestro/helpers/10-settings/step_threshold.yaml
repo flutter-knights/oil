@@ -1,0 +1,6 @@
+appId: com.flutterknights.oil
+---
+- tapOn: "${DIR == 'down' ? 'قلّل' : 'زوّد'}"
+- extendedWaitUntil:
+    visible: '${EXPECT}, حد النقص الافتراضي[\s\S]*'
+    timeout: 5000

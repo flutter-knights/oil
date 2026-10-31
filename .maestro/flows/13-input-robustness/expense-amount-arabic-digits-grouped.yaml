@@ -1,0 +1,24 @@
+appId: com.flutterknights.oil
+name: Input robustness - a 02b amount typed as «٢٬٥٠٠» reads 2,500 and is recorded as 2,500
+tags:
+  - input-robustness
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/13-input-robustness/open_expense.yaml
+- runFlow:
+    file: ../../helpers/13-input-robustness/set_number.yaml
+    env:
+      FIELD: المبلغ
+      VALUE: '٢٬٥٠٠'
+      UNFOCUS: مصروف جديد
+- assertVisible: '2,500'
+- tapOn: 'حفظ المصروف'
+- extendedWaitUntil:
+    visible: 'اتسجل المصروف'
+    timeout: 5000
+- assertVisible: 'مصروف\n[\s\S]*\n2,500 جنيه'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- assertVisible: 'خسارة النهارده\n2,500 جنيه'

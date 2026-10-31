@@ -1,0 +1,27 @@
+appId: com.flutterknights.oil
+name: Input robustness - a shop name with an emoji is shown on 09 and home, and the invoice PDF still renders
+tags:
+  - input-robustness
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/13-input-robustness/rename_shop.yaml
+    env:
+      NAME: 'محل الجنزوري 🔧'
+- extendedWaitUntil:
+    visible: 'بيانات المحل\n[\s\S]*محل الجنزوري 🔧[\s\S]*\nعلى الفاتورة'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- extendedWaitUntil:
+    visible: '[\s\S]*محل الجنزوري 🔧[\s\S]*'
+    timeout: 5000
+- runFlow: ../../helpers/13-input-robustness/seed_shell.yaml
+- runFlow:
+    file: ../../helpers/13-input-robustness/cash_sale.yaml
+    env:
+      CUSTOMER: كريم عادل
+      QUERY: Shell
+      SHOT: invoice-emoji-shop-name

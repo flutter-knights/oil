@@ -1,0 +1,21 @@
+appId: com.flutterknights.oil
+name: Settings - a shop name of spaces only is trimmed to empty and refused with «مطلوب»
+tags:
+  - settings
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/10-settings/open_shop_sheet.yaml
+- runFlow:
+    file: ../../helpers/10-settings/set_shop_field.yaml
+    env:
+      FIELD: اسم المحل
+      VALUE: '   '
+- assertVisible: ' +'
+- tapOn: 'حفظ'
+- extendedWaitUntil:
+    visible: '(مطلوب|اسم المحل, مطلوب[\s\S]+مطلوب[\s\S]*)'
+    timeout: 5000
+- assertVisible: 'حفظ'
+- assertNotVisible: 'اتحفظت بيانات المحل'
+- runFlow: ../../helpers/10-settings/close_shop_sheet.yaml
+- assertVisible: 'بيانات المحل\nمحل الجنزوري للزيوت\nعلى الفاتورة'

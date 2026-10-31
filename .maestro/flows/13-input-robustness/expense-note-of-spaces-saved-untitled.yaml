@@ -1,0 +1,23 @@
+appId: com.flutterknights.oil
+name: Input robustness - a 02b description of spaces is saved as «مصروف» and never offered as a used-before chip
+tags:
+  - input-robustness
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/13-input-robustness/open_expense.yaml
+- runFlow:
+    file: ../../helpers/13-input-robustness/set_number.yaml
+    env:
+      FIELD: المبلغ
+      VALUE: '150'
+- tapOn: 'الوصف[\s\S]*'
+- inputText: '   '
+- tapOn: 'مصروف جديد'
+- tapOn: 'حفظ المصروف'
+- extendedWaitUntil:
+    visible: 'اتسجل المصروف'
+    timeout: 5000
+- assertVisible: 'مصروف\n[\s\S]*\n150 جنيه'
+- assertNotVisible: ' +\n[\s\S]*\n150 جنيه'
+- runFlow: ../../helpers/13-input-robustness/open_expense.yaml
+- assertNotVisible: 'اتكتب قبل كده'

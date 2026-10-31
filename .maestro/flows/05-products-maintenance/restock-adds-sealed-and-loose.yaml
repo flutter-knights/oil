@@ -1,0 +1,43 @@
+appId: com.flutterknights.oil
+name: Products maintenance - restock adds sealed jerrycans and loose litres and 04 shows the new stock
+tags:
+  - products-maintenance
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '10'
+      LOOSE: '2.5'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/product_action.yaml
+    env:
+      PRODUCT: Mobil 5W-30
+      ACTION: توريد
+- extendedWaitUntil:
+    visible: 'زوّد المخزون'
+    timeout: 5000
+- assertVisible: "⁨Mobil 5W-30⁩ — 4 لتر"
+- assertVisible: '10 جراكن · 2.5 لتر سايب'
+- assertVisible: 'الكمية اللي جت'
+- assertVisible: 'بعد التوريد'
+- assertVisible: '200'
+- assertVisible: '[\s\S]*ده بيبقى آخر سعر للتكلفة[\s\S]*'
+- tapOn: 'الكمية المضافة[\s\S]*'
+- inputText: '3'
+- assertVisible: '13 جركن · 2.5 لتر سايب'
+- tapOn: 'لتر سايب[\s\S]*'
+- inputText: '1.5'
+- assertVisible: '13 جركن · 4 لتر سايب'
+- tapOn: 'توريد'
+- tapOn: 'زوّد المخزون'
+- extendedWaitUntil:
+    visible: 'المخزون اتزوّد'
+    timeout: 5000
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*\n13 جركن · 4 لتر سايب\nجركن 950 · لتر 260'

@@ -1,0 +1,33 @@
+appId: com.flutterknights.oil
+name: Invoice - «واتساب» without WhatsApp opens the share sheet with the PDF, then 08 is ready again
+tags:
+  - export-share
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/11-export-share/sell_shell.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+      PAY: cash
+- assertVisible:
+    text: 'واتساب'
+    enabled: true
+- assertVisible:
+    text: 'مشاركة'
+    enabled: true
+- tapOn: 'واتساب'
+- runFlow:
+    file: ../../helpers/11-export-share/share_sheet_back.yaml
+    env:
+      MATCH: '(فاتورة 1[.]pdf|أهلًا يا.*فاتورتك رقم 1.*الإجمالي 900 ج.م)'
+      SHOT: invoice-whatsapp
+- extendedWaitUntil:
+    visible:
+      text: 'واتساب'
+      enabled: true
+    timeout: 10000
+- assertVisible:
+    text: 'مشاركة'
+    enabled: true
+- assertVisible: 'فاتورة 1\nمعاينة PDF · A5'
+- assertNotVisible: 'حصلت مشكلة، حاول تاني'

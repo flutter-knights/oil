@@ -1,0 +1,81 @@
+appId: com.flutterknights.oil
+name: Products oil - search on 04 finds part of a grade, and a name spelled with ى for ي
+tags:
+  - products-oil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '950'
+      SEALED: '5'
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 10W-40
+      SIZE: '4'
+      MODE: whole
+      COST: '650'
+      WHOLE_PRICE: '900'
+      SEALED: '4'
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      NAME: زيت الجنزوري
+      BRAND: Total
+      GRADE: 20W-50
+      SIZE: '4'
+      MODE: whole
+      COST: '500'
+      WHOLE_PRICE: '750'
+      SEALED: '2'
+- assertVisible: 'زيت الجنزوري\nجركن بس\n.?Total.? · .?20W-50.? · 4 لتر\nجركنين\nجركن 750'
+- tapOn: 'ابحث بالاسم أو الماركة أو اللزوجة'
+- inputText: 5w
+- extendedWaitUntil:
+    notVisible: '[\s\S]*Mobil 10W-40[\s\S]*'
+    timeout: 5000
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*'
+- assertNotVisible: 'زيت الجنزوري\n[\s\S]*'
+- tapOn: 'المنتجات'
+- tapOn: 'مسح'
+- extendedWaitUntil:
+    visible: '[\s\S]*Mobil 10W-40[\s\S]*'
+    timeout: 5000
+- tapOn: 'ابحث بالاسم أو الماركة أو اللزوجة'
+- inputText: w-40
+- extendedWaitUntil:
+    notVisible: '[\s\S]*Mobil 5W-30[\s\S]*'
+    timeout: 5000
+- assertVisible: '[\s\S]*Mobil 10W-40[\s\S]*'
+- assertNotVisible: 'زيت الجنزوري\n[\s\S]*'
+- tapOn: 'المنتجات'
+- tapOn: 'مسح'
+- extendedWaitUntil:
+    visible: '[\s\S]*Mobil 5W-30[\s\S]*'
+    timeout: 5000
+- tapOn: 'ابحث بالاسم أو الماركة أو اللزوجة'
+- inputText: 20W
+- extendedWaitUntil:
+    notVisible: '[\s\S]*Mobil 5W-30[\s\S]*'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*Mobil 10W-40[\s\S]*'
+- assertVisible: 'زيت الجنزوري\n[\s\S]*'
+- tapOn: 'المنتجات'
+- tapOn: 'مسح'
+- extendedWaitUntil:
+    visible: '[\s\S]*Mobil 5W-30[\s\S]*'
+    timeout: 5000
+- tapOn: 'ابحث بالاسم أو الماركة أو اللزوجة'
+- inputText: الجنزورى
+- extendedWaitUntil:
+    notVisible: '[\s\S]*Mobil 5W-30[\s\S]*'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*Mobil 10W-40[\s\S]*'
+- assertVisible: 'زيت الجنزوري\n[\s\S]*'

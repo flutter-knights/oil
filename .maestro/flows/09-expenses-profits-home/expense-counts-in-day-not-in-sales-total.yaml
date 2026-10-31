@@ -1,0 +1,42 @@
+appId: com.flutterknights.oil
+name: Expenses - an expense is listed and totalled on 02, leaves the sales total and the كاش/آجل split alone, and comes off home's net
+tags:
+  - expenses-profits-home
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/09-expenses-profits-home/add_shell.yaml
+- runFlow:
+    file: ../../helpers/09-expenses-profits-home/sell.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+      QTY: '2'
+- assertVisible: 'صافي ربح النهارده\n400 جنيه'
+- runFlow:
+    file: ../../helpers/add_expense.yaml
+    env:
+      AMOUNT: '150'
+      NOTE: شاي
+- assertVisible: 'مصروفات اليوم · 1'
+- assertVisible: 'شاي\n[\s\S]*\n150 جنيه'
+- runFlow:
+    file: ../../helpers/add_expense.yaml
+    env:
+      AMOUNT: '1250'
+- assertVisible: 'مصروفات اليوم · 2'
+- assertVisible: 'مصروف\n[\s\S]*\n1,250 جنيه'
+- assertVisible: 'الفواتير · 1'
+- assertVisible: 'إجمالي اليوم'
+- assertVisible: '1,800 جنيه'
+- assertVisible: 'مصروفات'
+- assertVisible: 'الإجمالي'
+- assertVisible: '1,400 جنيه'
+- assertNotVisible: '3,200 جنيه'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- assertVisible: 'فاتورة واحدة'
+- assertVisible: 'كاش 1,800 · آجل 0'
+- assertVisible: '1,800 جنيه'
+- assertVisible: 'خسارة النهارده\n1,000 جنيه'
+- assertNotVisible: 'صافي ربح النهارده[\s\S]*'

@@ -1,0 +1,47 @@
+appId: com.flutterknights.oil
+name: Products oil - a stopped product keeps its barcode, so a new product cannot take it
+tags:
+  - products-oil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '3'
+      BARCODE: '6221111111111'
+- runFlow:
+    file: ../../helpers/02-products-oil/stop_product.yaml
+    env:
+      TITLE: Shell HX7
+- assertVisible: 'منتجات موقوفة\n1\n[\s\S]*'
+- runFlow: ../../helpers/02-products-oil/open_new_product.yaml
+- runFlow:
+    file: ../../helpers/02-products-oil/fill_oil_form.yaml
+    env:
+      MODE: whole
+      BARCODE: '6221111111111'
+      BRAND: Castrol
+      GRADE: GTX
+      SIZE: '4'
+      COST: '600'
+      WHOLE_PRICE: '800'
+      SEALED: '3'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: '[\s\S]*الباركود ده على منتج تاني[\s\S]*'
+    timeout: 5000
+- assertVisible: 'حفظ المنتج'
+- assertNotVisible: 'اتحفظ المنتج'
+- tapOn: 'منتج جديد'
+- back
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*Castrol GTX[\s\S]*'
+- assertVisible: 'منتجات موقوفة\n1\n[\s\S]*'

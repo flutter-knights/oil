@@ -1,0 +1,15 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    file: ../sale_start.yaml
+    env:
+      CUSTOMER: ${CUSTOMER}
+- runFlow:
+    file: ../sale_add_line.yaml
+    env:
+      QUERY: ${QUERY}
+- runFlow: ../sale_finish_cash.yaml
+- runFlow:
+    file: invoice_renders.yaml
+    env:
+      SHOT: ${SHOT}

@@ -1,0 +1,14 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    file: ../go_tab.yaml
+    env:
+      TAB: home
+- tapOn: '(صافي ربح النهارده|خسارة النهارده)\n[\s\S]*'
+- extendedWaitUntil:
+    visible: '(الصافي|خسارة)\n[\s\S]*'
+    timeout: 10000
+- assertVisible:
+    text: 'يوم'
+    selected: true
+- assertVisible: 'النهارده\n[^\n]+'

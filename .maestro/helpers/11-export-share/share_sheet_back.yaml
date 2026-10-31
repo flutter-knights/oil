@@ -1,0 +1,15 @@
+appId: com.flutterknights.oil
+---
+- extendedWaitUntil:
+    visible:
+      id: '.*(resolver|chooser).*'
+    timeout: 15000
+- extendedWaitUntil:
+    visible: '[\s\S]*${MATCH}[\s\S]*'
+    timeout: 5000
+- takeScreenshot: ${SHOT}
+- back
+- extendedWaitUntil:
+    notVisible:
+      id: '.*(resolver|chooser).*'
+    timeout: 5000

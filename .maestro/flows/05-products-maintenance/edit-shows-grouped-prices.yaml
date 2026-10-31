@@ -1,0 +1,30 @@
+appId: com.flutterknights.oil
+name: Products maintenance - edit shows a stored price of a thousand or more grouped, as the field types it
+tags:
+  - products-maintenance
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Castrol
+      GRADE: EDGE
+      SIZE: '4'
+      MODE: whole
+      COST: '1500'
+      WHOLE_PRICE: '1800'
+      SEALED: '4'
+- assertVisible: '[\s\S]*Castrol EDGE[\s\S]*\nجركن 1,800'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/product_action.yaml
+    env:
+      PRODUCT: Castrol EDGE
+      ACTION: تعديل المنتج
+- extendedWaitUntil:
+    visible: 'حفظ التعديلات'
+    timeout: 5000
+- assertVisible: '1,800'
+- assertNotVisible: '1800'
+- assertVisible:
+    text: 'حفظ التعديلات'
+    enabled: false

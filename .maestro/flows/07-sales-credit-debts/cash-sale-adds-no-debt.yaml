@@ -1,0 +1,31 @@
+appId: com.flutterknights.oil
+name: Credit sale - a cash sale leaves home and the debts tab without debt
+tags:
+  - sales-credit-debts
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/07-sales-credit-debts/seed_product.yaml
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: سارة محمود
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Shell
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- back
+- extendedWaitUntil:
+    visible: 'تسجيل دفعة'
+    timeout: 5000
+- assertVisible: 'مفيش ديون'
+- assertNotVisible: 'أكتر ناس عليهم فلوس'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: debts
+- extendedWaitUntil:
+    visible: 'مفيش ديون'
+    timeout: 5000
+- assertNotVisible: 'سارة محمود\n[\s\S]*'
+- assertNotVisible: 'إجمالي الديون'

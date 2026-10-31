@@ -1,0 +1,32 @@
+appId: com.flutterknights.oil
+name: Settings - in English the settings row, the stepper and the home hero keep the stored shop name and threshold, never the English app title
+tags:
+  - settings
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: settings
+- runFlow:
+    file: ../../helpers/10-settings/step_threshold.yaml
+    env:
+      DIR: up
+      EXPECT: '4'
+- runFlow: ../../helpers/10-settings/to_english.yaml
+- assertVisible: 'Shop details\nمحل الجنزوري للزيوت\nOn invoices'
+- assertVisible: '4, Default low-stock threshold[\s\S]*'
+- tapOn: 'Increase'
+- extendedWaitUntil:
+    visible: '5, Default low-stock threshold[\s\S]*'
+    timeout: 5000
+- tapOn: 'Home\n[\s\S]*'
+- extendedWaitUntil:
+    visible: 'Record payment'
+    timeout: 5000
+- assertVisible: 'محل الجنزوري للزيوت'
+- assertNotVisible: 'El Ganzory Oil Shop'
+- tapOn: 'Settings\n[\s\S]*'
+- extendedWaitUntil:
+    visible: '5, Default low-stock threshold[\s\S]*'
+    timeout: 5000

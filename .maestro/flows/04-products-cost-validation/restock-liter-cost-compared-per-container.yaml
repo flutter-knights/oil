@@ -1,0 +1,49 @@
+appId: com.flutterknights.oil
+name: Cost rule - restock compares a litre-only cost per container (401 refused, 400 accepted)
+tags:
+  - products-cost-validation
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      MODE: liter
+      BRAND: Total
+      GRADE: 10W-40
+      SIZE: '4'
+      COST: '300'
+      LITER_PRICE: '100'
+      SEALED: '4'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/open_product_action.yaml
+    env:
+      PRODUCT: Total 10W-40
+      ACTION: توريد
+      READY: زوّد المخزون
+- tapOn: 'الكمية المضافة[\s\S]*'
+- inputText: '1'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/set_number.yaml
+    env:
+      FIELD: سعر التوريد
+      VALUE: '401'
+- tapOn: 'زوّد المخزون'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/expect_cost_error.yaml
+    env:
+      FIELD: سعر التوريد
+- assertNotVisible: 'المخزون اتزوّد'
+- tapOn: 'توريد'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/set_number.yaml
+    env:
+      FIELD: سعر التوريد
+      VALUE: '400'
+- extendedWaitUntil:
+    notVisible: '[\s\S]*التكلفة أعلى من سعر البيع[\s\S]*'
+    timeout: 5000
+- tapOn: 'زوّد المخزون'
+- extendedWaitUntil:
+    visible: 'المخزون اتزوّد'
+    timeout: 5000
+- assertVisible: '[\s\S]*Total 10W-40[\s\S]*لتر بس[\s\S]*5 جراكن · 0 لتر سايب[\s\S]*لتر 100'

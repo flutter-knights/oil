@@ -1,0 +1,45 @@
+appId: com.flutterknights.oil
+name: Corrections - a down-payment row in 07's history says it is voided with its invoice and opens no sheet
+tags:
+  - corrections-void
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Shell
+      QTY: '1'
+- runFlow:
+    file: ../../helpers/sale_finish_debt.yaml
+    env:
+      DOWN: '300'
+- back
+- runFlow:
+    file: ../../helpers/08-corrections-void/open_statement.yaml
+    env:
+      CUSTOMER: محمود علي
+- assertVisible: '600 جنيه'
+- scrollUntilVisible:
+    element: '300 ج.م · النهارده\nعلى 1\nالمقدّم بيتلغي مع الفاتورة'
+- assertNotVisible: '300 ج.م · النهارده\nملغاة\n[\s\S]*'
+- tapOn: '300 ج.م · النهارده\nعلى 1\nالمقدّم بيتلغي مع الفاتورة'
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertNotVisible: 'ألغِ التحصيل'
+- assertNotVisible: 'إلغاء التحصيل'
+- assertVisible: 'سجل الدفعات'
+- assertVisible: '300 ج.م · النهارده\nعلى 1\nالمقدّم بيتلغي مع الفاتورة'

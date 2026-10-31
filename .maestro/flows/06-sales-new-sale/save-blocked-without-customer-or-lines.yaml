@@ -1,0 +1,36 @@
+appId: com.flutterknights.oil
+name: New sale - saving with no customer and no lines shows both errors and saves nothing
+tags:
+  - sales-new-sale
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- tapOn: 'بيع جديد'
+- extendedWaitUntil:
+    visible: 'حفظ وإصدار الفاتورة'
+    timeout: 5000
+- tapOn: 'حفظ وإصدار الفاتورة'
+- extendedWaitUntil:
+    visible: '[\s\S]*ضيف صنف واحد على الأقل[\s\S]*'
+    timeout: 5000
+- assertVisible: 'مطلوب'
+- assertNotVisible: 'فاتورة [0-9]+\nمعاينة PDF · A5'
+- assertVisible: 'حفظ وإصدار الفاتورة'
+- tapOn: 'اسم العميل[\s\S]*'
+- inputText: أحمد سعيد
+- tapOn: 'بيع جديد'
+- assertNotVisible: 'مطلوب'
+- assertVisible: '[\s\S]*ضيف صنف واحد على الأقل[\s\S]*'
+- tapOn: 'حفظ وإصدار الفاتورة'
+- assertNotVisible: 'فاتورة [0-9]+\nمعاينة PDF · A5'
+- tapOn: 'إلغاء'
+- extendedWaitUntil:
+    visible: 'تسجيل دفعة'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- extendedWaitUntil:
+    visible: '[\s\S]*مفيش فواتير في اليوم ده[\s\S]*'
+    timeout: 5000
+- assertNotVisible: 'الفواتير · [0-9]+'

@@ -1,0 +1,53 @@
+appId: com.flutterknights.oil
+name: Input robustness - 07b's amount keeps no letters, no pasted currency word, no decimal separator and no minus sign
+tags:
+  - input-robustness
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/13-input-robustness/seed_shell.yaml
+- runFlow:
+    file: ../../helpers/13-input-robustness/debt_sale.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../../helpers/13-input-robustness/open_collection.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../../helpers/13-input-robustness/set_number.yaml
+    env:
+      FIELD: المبلغ
+      VALUE: abc
+      UNFOCUS: '[\s\S]* · عليه [0-9,]+ ج.م'
+- assertNotVisible: '[\s\S]*abc[\s\S]*'
+- tapOn: 'تأكيد الدفعة'
+- runFlow:
+    file: ../../helpers/13-input-robustness/expect_error.yaml
+    env:
+      FIELD: المبلغ
+      ERROR: مطلوب
+- tapOn:
+    text: 'المبلغ[\s\S]*'
+    point: '95%,50%'
+- setClipboard: '٥٠٠ EGP'
+- pasteText
+- tapOn: '[\s\S]* · عليه [0-9,]+ ج.م'
+- assertNotVisible: '[\s\S]*EGP[\s\S]*'
+- runFlow:
+    file: ../../helpers/13-input-robustness/set_number.yaml
+    env:
+      FIELD: المبلغ
+      VALUE: '5'
+- inputText: '.'
+- inputText: '٫'
+- inputText: '-'
+- inputText: '00'
+- tapOn: '[\s\S]* · عليه [0-9,]+ ج.م'
+- assertVisible: 'المتبقي عليه بعد الدفعة\n400 جنيه'
+- tapOn: 'تأكيد الدفعة'
+- extendedWaitUntil:
+    visible: '[\s\S]*اتسجلت دفعة 500 ج.م[\s\S]*'
+    timeout: 5000
+- extendedWaitUntil:
+    visible: '400 جنيه'
+    timeout: 5000

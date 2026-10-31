@@ -1,0 +1,22 @@
+appId: com.flutterknights.oil
+name: Home - on a quiet day every block reads zero and the debtors and running-low cards stay hidden
+tags:
+  - expenses-profits-home
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- assertVisible: 'الديون المستحقة'
+- assertVisible: '0 جنيه'
+- assertVisible: 'مفيش ديون'
+- assertVisible: 'العملاء'
+- assertVisible: '0'
+- assertVisible: 'الشهر ده'
+- assertNotVisible: 'أكتر ناس عليهم فلوس'
+- assertVisible: 'النهارده لحد دلوقتي'
+- assertVisible: '0 فاتورة'
+- assertVisible: 'كاش 0 · آجل 0'
+- assertVisible: 'صافي ربح النهارده\n0 جنيه'
+- assertNotVisible: 'خسارة النهارده[\s\S]*'
+- assertVisible: 'الشهر ده مقابل اللي فات'
+- assertVisible: 'زي اللي فات'
+- assertVisible: 'الشهر اللي فات 0'
+- assertNotVisible: 'قرب يخلص[\s\S]*'

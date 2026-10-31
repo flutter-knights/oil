@@ -1,0 +1,34 @@
+appId: com.flutterknights.oil
+name: Pieces - 05 refuses an average cost above the average price and takes an equal one
+tags:
+  - products-piece-usedoil
+  - needs-4d9d28a
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/03-products-piece-usedoil/open_new_product.yaml
+    env:
+      KIND: piece
+- runFlow:
+    file: ../../helpers/03-products-piece-usedoil/fill_piece_form.yaml
+    env:
+      NAME: فلتر زيت
+      COST: '200'
+      PRICE: '150'
+      COUNT: '10'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: '[\s\S]*التكلفة أعلى من سعر البيع[\s\S]*'
+    timeout: 5000
+- assertVisible: 'حفظ المنتج'
+- tapOn:
+    text: 'متوسط التكلفة[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '150'
+- assertNotVisible: '[\s\S]*التكلفة أعلى من سعر البيع[\s\S]*'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: 'فلتر زيت\nبالقطعة\nسعر وتكلفة متوسطين\n10 قطع\nالقطعة 150'

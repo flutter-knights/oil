@@ -1,0 +1,24 @@
+appId: com.flutterknights.oil
+name: Settings - spaces around a shop name are trimmed on save
+tags:
+  - settings
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/10-settings/open_shop_sheet.yaml
+- runFlow:
+    file: ../../helpers/10-settings/set_shop_field.yaml
+    env:
+      FIELD: اسم المحل
+      VALUE: '  محل تجربة  '
+- assertVisible: '\s+محل تجربة\s+'
+- runFlow: ../../helpers/10-settings/save_shop.yaml
+- extendedWaitUntil:
+    visible: 'بيانات المحل\nمحل تجربة\nعلى الفاتورة'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- extendedWaitUntil:
+    visible: 'محل تجربة'
+    timeout: 5000

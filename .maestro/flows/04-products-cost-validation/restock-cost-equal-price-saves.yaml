@@ -1,0 +1,41 @@
+appId: com.flutterknights.oil
+name: Cost rule - restock accepts a new cost equal to the jerrycan price and keeps it as the latest cost
+tags:
+  - products-cost-validation
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      MODE: whole
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      COST: '400'
+      WHOLE_PRICE: '500'
+      SEALED: '5'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/open_product_action.yaml
+    env:
+      PRODUCT: Shell HX7
+      ACTION: توريد
+      READY: زوّد المخزون
+- tapOn: 'الكمية المضافة[\s\S]*'
+- inputText: '2'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/set_number.yaml
+    env:
+      FIELD: سعر التوريد
+      VALUE: '500'
+- tapOn: 'زوّد المخزون'
+- extendedWaitUntil:
+    visible: 'المخزون اتزوّد'
+    timeout: 5000
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*جركن بس[\s\S]*7 جراكن[\s\S]*جركن 500'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/open_product_action.yaml
+    env:
+      PRODUCT: Shell HX7
+      ACTION: توريد
+      READY: زوّد المخزون
+- assertVisible: '500'

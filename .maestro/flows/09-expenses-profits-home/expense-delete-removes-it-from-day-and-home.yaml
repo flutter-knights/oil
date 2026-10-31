@@ -1,0 +1,55 @@
+appId: com.flutterknights.oil
+name: Expenses - deleting an expense removes its row and gives its amount back to home's net
+tags:
+  - expenses-profits-home
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_expense.yaml
+    env:
+      AMOUNT: '300'
+      NOTE: إيجار
+- runFlow:
+    file: ../../helpers/add_expense.yaml
+    env:
+      AMOUNT: '40'
+      NOTE: شاي
+- assertVisible: 'مصروفات اليوم · 2'
+- tapOn: 'إيجار\n[\s\S]*\n300 جنيه'
+- extendedWaitUntil:
+    visible: 'حذف'
+    timeout: 5000
+- tapOn: 'حذف'
+- extendedWaitUntil:
+    visible: 'اتمسح المصروف'
+    timeout: 5000
+- assertNotVisible: 'تعديل المصروف'
+- assertVisible: 'مصروفات اليوم · 1'
+- assertNotVisible: '[\s\S]*إيجار[\s\S]*'
+- assertVisible: 'شاي\n[\s\S]*\n40 جنيه'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- assertVisible: 'خسارة النهارده\n40 جنيه'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- tapOn: 'المبيعات'
+- tapOn: 'شاي\n[\s\S]*\n40 جنيه'
+- extendedWaitUntil:
+    visible: 'حذف'
+    timeout: 5000
+- tapOn: 'حذف'
+- extendedWaitUntil:
+    visible: 'اتمسح المصروف'
+    timeout: 5000
+- assertNotVisible: 'مصروفات اليوم · [0-9]+'
+- assertNotVisible: '[\s\S]*شاي[\s\S]*'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- assertVisible: 'صافي ربح النهارده\n0 جنيه'
+- assertNotVisible: 'خسارة النهارده[\s\S]*'

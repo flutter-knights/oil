@@ -1,0 +1,77 @@
+appId: com.flutterknights.oil
+name: New sale - 03b offers a unit choice only to a product sold both ways
+tags:
+  - sales-new-sale
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Castrol
+      GRADE: GTX
+      SIZE: '1'
+      MODE: whole
+      COST: '150'
+      WHOLE_PRICE: '240'
+      SEALED: '20'
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Total
+      GRADE: 10W-40
+      SIZE: '5'
+      MODE: liter
+      COST: '100'
+      LITER_PRICE: '150'
+      SEALED: '4'
+- runFlow:
+    file: ../../helpers/add_piece_product.yaml
+    env:
+      NAME: فلتر زيت
+      COST: '80'
+      PRICE: '150'
+      COUNT: '12'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: علي سمير
+- tapOn: 'إضافة صنف'
+- extendedWaitUntil:
+    visible: 'إضافة للفاتورة'
+    timeout: 5000
+- assertVisible: 'امسح الباركود'
+- assertNotVisible: 'مسح'
+- runFlow:
+    file: ../../helpers/06-sales-new-sale/pick_product.yaml
+    env:
+      QUERY: Castrol
+- assertVisible: '[\s\S]*متاح: 20 عبوة[\s\S]*'
+- assertNotVisible: 'نوع البيع'
+- assertVisible: 'سعر العبوة'
+- assertVisible: '1, [\s\S]*Castrol GTX[\s\S]*'
+- assertVisible: '[\s\S]*إجمالي الصنف[\s\S]*240 جنيه[\s\S]*'
+- tapOn: 'مسح'
+- extendedWaitUntil:
+    visible: 'امسح الباركود'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*متاح: [\s\S]*'
+- runFlow:
+    file: ../../helpers/06-sales-new-sale/pick_product.yaml
+    env:
+      QUERY: Total
+- assertVisible: '[\s\S]*متاح: 4 جراكن · 0 لتر سايب[\s\S]*'
+- assertNotVisible: 'نوع البيع'
+- assertVisible: 'سعر اللتر'
+- assertVisible: '[\s\S]*إجمالي الصنف[\s\S]*150 جنيه[\s\S]*'
+- tapOn: 'مسح'
+- extendedWaitUntil:
+    visible: 'امسح الباركود'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/06-sales-new-sale/pick_product.yaml
+    env:
+      QUERY: فلتر
+- assertVisible: '[\s\S]*متاح: 12 قطعة[\s\S]*'
+- assertNotVisible: 'نوع البيع'
+- assertVisible: 'سعر القطعة'
+- assertVisible: '[\s\S]*إجمالي الصنف[\s\S]*150 جنيه[\s\S]*'

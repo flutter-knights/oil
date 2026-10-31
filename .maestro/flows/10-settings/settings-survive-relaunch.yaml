@@ -1,0 +1,54 @@
+appId: com.flutterknights.oil
+name: Settings - the shop name, phone, address and default threshold survive a relaunch
+tags:
+  - settings
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/10-settings/open_shop_sheet.yaml
+- runFlow:
+    file: ../../helpers/10-settings/set_shop_field.yaml
+    env:
+      FIELD: اسم المحل
+      VALUE: 'محل تجربة 12'
+- runFlow:
+    file: ../../helpers/10-settings/set_shop_field.yaml
+    env:
+      FIELD: التليفون
+      VALUE: '01098765432'
+- runFlow:
+    file: ../../helpers/10-settings/set_shop_field.yaml
+    env:
+      FIELD: العنوان
+      VALUE: 'شارع التحرير'
+- runFlow: ../../helpers/10-settings/save_shop.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: settings
+- runFlow:
+    file: ../../helpers/10-settings/step_threshold.yaml
+    env:
+      DIR: up
+      EXPECT: '4'
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'بيع جديد'
+    timeout: 60000
+- extendedWaitUntil:
+    visible: 'محل تجربة 12'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: settings
+- extendedWaitUntil:
+    visible: 'بيانات المحل\n[\s\S]*محل تجربة 12[\s\S]* · [\s\S]*01098765432[\s\S]*\nعلى الفاتورة'
+    timeout: 5000
+- assertVisible: '4, حد النقص الافتراضي[\s\S]*'
+- tapOn: 'بيانات المحل\n[\s\S]*'
+- extendedWaitUntil:
+    visible: 'اسم المحل[\s\S]*'
+    timeout: 5000
+- assertVisible: '[\s\S]*شارع التحرير[\s\S]*'
+- runFlow: ../../helpers/10-settings/close_shop_sheet.yaml

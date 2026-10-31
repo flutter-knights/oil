@@ -1,0 +1,36 @@
+appId: com.flutterknights.oil
+name: Backup card - after an offline «نسخ دلوقتي» on an unlinked install, the network coming back starts no backup
+tags:
+  - backup-card
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- setAirplaneMode: enabled
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '5'
+- runFlow: ../../helpers/12-backup-card/open_card.yaml
+- tapOn: 'نسخ دلوقتي'
+- extendedWaitUntil:
+    visible: '[\s\S]*مفيش نت، اتأكد من الاتصال وحاول تاني[\s\S]*'
+    timeout: 5000
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    notVisible: '[\s\S]*مفيش نت، اتأكد من الاتصال وحاول تاني[\s\S]*'
+    timeout: 10000
+- extendedWaitUntil:
+    visible: '[\s\S]*بيتنسخ دلوقتي…[\s\S]*'
+    timeout: 8000
+    optional: true
+- runFlow: ../../helpers/12-backup-card/expect_never.yaml
+- assertNotVisible: '[\s\S]*ما قدرناش نوصل لحساب جوجل، حاول تاني[\s\S]*'
+- assertNotVisible: '[\s\S]*اتعملت نسخة احتياطية[\s\S]*'
+- takeScreenshot: back-online-card

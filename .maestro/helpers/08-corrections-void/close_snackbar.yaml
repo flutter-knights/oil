@@ -1,0 +1,12 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    when:
+      visible: 'إغلاق'
+    commands:
+      - tapOn:
+          text: 'إغلاق'
+          optional: true
+- extendedWaitUntil:
+    notVisible: 'إغلاق'
+    timeout: 5000

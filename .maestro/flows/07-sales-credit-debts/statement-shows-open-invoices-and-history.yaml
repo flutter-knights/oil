@@ -1,0 +1,31 @@
+appId: com.flutterknights.oil
+name: Statement - 07 shows the balance, each open invoice's paid and remaining, and the down payment in the history
+tags:
+  - sales-credit-debts
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/seed_two_invoices.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/open_statement.yaml
+    env:
+      CUSTOMER: محمود علي
+- assertVisible: '[\s\S]*محمود علي[\s\S]*'
+- assertVisible: '[\s\S]*01012345678[\s\S]*'
+- assertVisible: 'اتصال'
+- assertVisible: 'واتساب'
+- assertVisible: '2,400 جنيه'
+- assertVisible: 'فاتورتين مفتوحتين'
+- assertVisible: 'آخر دفعة [\s\S]*'
+- assertVisible: 'تسجيل دفعة'
+- assertVisible: 'الدفعة بتتوزع تلقائي[\s\S]*'
+- assertVisible: 'الفواتير المفتوحة'
+- assertVisible: 'فاتورة 1\n[\s\S]*\nالإجمالي\n900\nالمدفوع\n300\nالمتبقي\n600\nدفعة 300 ج.م · [\s\S]*'
+- scrollUntilVisible:
+    element: 'فاتورة 2\n[\s\S]*\nالإجمالي\n1,800\nالمدفوع\n0\nالمتبقي\n1,800\nلسه مفيش دفعات'
+- scrollUntilVisible:
+    element: '300 ج.م · [\s\S]*\nعلى 1\n[\s\S]*بيتلغي مع الفاتورة'
+- assertVisible: 'سجل الدفعات'
+- assertNotVisible: 'فواتير خالصة'

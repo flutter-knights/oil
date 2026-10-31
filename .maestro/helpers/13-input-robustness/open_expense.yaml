@@ -1,0 +1,10 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    file: ../go_tab.yaml
+    env:
+      TAB: sales
+- tapOn: 'مصروف'
+- extendedWaitUntil:
+    visible: 'حفظ المصروف'
+    timeout: 5000

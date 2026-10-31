@@ -1,0 +1,88 @@
+appId: com.flutterknights.oil
+name: Home - «قرب يخلص» lists products at or below their threshold, pieces too, never one above it, one with threshold 0 or used oil, and picks up a sale live
+tags:
+  - expenses-profits-home
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Castrol
+      GRADE: GTX
+      SIZE: '4'
+      MODE: whole
+      COST: '600'
+      WHOLE_PRICE: '800'
+      SEALED: '3'
+      MIN: '3'
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '950'
+      SEALED: '4'
+      MIN: '3'
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Total
+      GRADE: 10W-40
+      SIZE: '4'
+      MODE: whole
+      COST: '500'
+      WHOLE_PRICE: '650'
+      SEALED: '0'
+      MIN: '0'
+- runFlow:
+    file: ../../helpers/add_piece_product.yaml
+    env:
+      NAME: فلتر زيت
+      COST: '80'
+      PRICE: '150'
+      COUNT: '2'
+      MIN: '2'
+- runFlow:
+    file: ../../helpers/add_used_oil.yaml
+    env:
+      NAME: زيت مستعمل
+      SIZE: '20'
+      PRICE: '300'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- scrollUntilVisible:
+    element: 'النقص بالجراكن المقفولة · «بالسالب» = راجع العدّ'
+- assertVisible: 'قرب يخلص[\s\S]*'
+- assertVisible: '2'
+- assertVisible: '[\s\S]*Castrol GTX[\s\S]*\n3 جراكن\nالحد 3'
+- assertVisible: 'فلتر زيت\nقطعتين\nالحد 2'
+- assertNotVisible: '[\s\S]*Mobil 5W-30[\s\S]*'
+- assertNotVisible: '[\s\S]*Total 10W-40[\s\S]*'
+- assertNotVisible: '[\s\S]*زيت مستعمل[\s\S]*'
+- scrollUntilVisible:
+    element: 'بيع جديد'
+    direction: UP
+- runFlow:
+    file: ../../helpers/09-expenses-profits-home/sell.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+      QUERY: Mobil
+- scrollUntilVisible:
+    element: '[\s\S]*Mobil 5W-30[\s\S]*\n3 جراكن\nالحد 3'
+- assertVisible: '3'
+- assertVisible: '[\s\S]*Castrol GTX[\s\S]*\n3 جراكن\nالحد 3'
+- assertVisible: 'فلتر زيت\nقطعتين\nالحد 2'
+- assertNotVisible: '[\s\S]*Total 10W-40[\s\S]*'
+- assertNotVisible: '[\s\S]*زيت مستعمل[\s\S]*'
+- tapOn: 'عرض الكل'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible:
+    text: 'المنتجات\nعلامة التبويب 3 من 5'
+    selected: true

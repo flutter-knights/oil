@@ -1,0 +1,27 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    file: ../sale_start.yaml
+    env:
+      CUSTOMER: ${CUSTOMER}
+- runFlow:
+    file: ../sale_add_line.yaml
+    env:
+      QUERY: ${QUERY || 'Shell'}
+      QTY: ${QTY || '1'}
+      PRICE: ${PRICE || ''}
+      SHORTAGE: ${SHORTAGE || ''}
+- runFlow:
+    when:
+      true: ${PAY == 'debt'}
+    file: ../sale_finish_debt.yaml
+    env:
+      DOWN: ${DOWN || ''}
+- runFlow:
+    when:
+      true: ${PAY != 'debt'}
+    file: ../sale_finish_cash.yaml
+- back
+- extendedWaitUntil:
+    visible: 'النهارده لحد دلوقتي'
+    timeout: 10000

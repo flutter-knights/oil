@@ -1,0 +1,13 @@
+appId: com.flutterknights.oil
+name: Backup card - a fresh install reads «لسه ما اتعملتش نسخة» with both buttons ready, above the export card
+tags:
+  - backup-card
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/12-backup-card/open_card.yaml
+- assertVisible: '[\s\S]*بيحتفظ بآخر 3 نسخ · بيكمل لوحده أول ما النت يرجع[\s\S]*'
+- runFlow: ../../helpers/12-backup-card/expect_never.yaml
+- assertVisible:
+    text: '[\s\S]*تصدير Excel[\s\S]*'
+    below: 'استرجاع نسخة'
+- takeScreenshot: backup-card-never

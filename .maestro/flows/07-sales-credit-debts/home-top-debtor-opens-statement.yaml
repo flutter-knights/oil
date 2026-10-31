@@ -1,0 +1,37 @@
+appId: com.flutterknights.oil
+name: Home - «أكتر ناس عليهم فلوس» lists the bigger debt first and a row opens that customer's 07
+tags:
+  - sales-credit-debts
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/07-sales-credit-debts/seed_product.yaml
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/debt_sale.yaml
+    env:
+      CUSTOMER: سيد حسن
+      PHONE: '01012345678'
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/debt_sale.yaml
+    env:
+      CUSTOMER: كريم فؤاد
+      PHONE: '01198765432'
+      QTY: '2'
+- assertVisible: 'على عميلين'
+- scrollUntilVisible:
+    element: 'سيد حسن\n[\s\S]*900 جنيه'
+- assertVisible: 'أكتر ناس عليهم فلوس'
+- assertVisible:
+    text: 'سيد حسن\n[\s\S]*900 جنيه'
+    below: 'كريم فؤاد\n[\s\S]*1,800 جنيه'
+- tapOn: 'سيد حسن\n[\s\S]*900 جنيه'
+- extendedWaitUntil:
+    visible: 'المتبقي عليه'
+    timeout: 5000
+- assertVisible: '[\s\S]*سيد حسن[\s\S]*'
+- assertVisible: '900 جنيه'
+- assertVisible: 'فاتورة واحدة مفتوحة'
+- assertNotVisible: '[\s\S]*كريم فؤاد[\s\S]*'
+- back
+- extendedWaitUntil:
+    visible: 'أكتر ناس عليهم فلوس'
+    timeout: 5000

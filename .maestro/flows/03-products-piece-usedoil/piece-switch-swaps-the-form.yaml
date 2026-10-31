@@ -1,0 +1,55 @@
+appId: com.flutterknights.oil
+name: Pieces - «بيتباع بالقطعة» swaps 05 to the piece form and back
+tags:
+  - products-piece-usedoil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/03-products-piece-usedoil/open_new_product.yaml
+- extendedWaitUntil:
+    visible: 'زيت مستعمل\nمن غير مخزون[\s\S]*'
+    timeout: 5000
+- assertVisible:
+    text: 'بيتباع بالقطعة\nزي الفلاتر[\s\S]*'
+    checked: false
+- assertVisible: 'اسم المنتج, اختياري[\s\S]*تلقائي[\s\S]*'
+- assertVisible: 'الباركود[\s\S]*'
+- assertVisible: 'الماركة[\s\S]*'
+- assertVisible: 'التكلفة[\s\S]*'
+- assertVisible: 'سعر الجركن[\s\S]*'
+- tapOn:
+    text: 'بيتباع بالقطعة[\s\S]*'
+    point: '9%,50%'
+- assertVisible:
+    text: 'بيتباع بالقطعة[\s\S]*'
+    checked: true
+- assertVisible: 'اسم المنتج, مطلوب[\s\S]*'
+- assertVisible: 'متوسط التكلفة, مطلوب[\s\S]*'
+- assertVisible: 'متوسط السعر, مطلوب[\s\S]*'
+- assertVisible: 'العدد, مطلوب[\s\S]*'
+- assertVisible: 'حد النقص[\s\S]*'
+- assertNotVisible: 'زيت مستعمل[\s\S]*'
+- assertNotVisible: '[\s\S]*تلقائي[\s\S]*'
+- assertNotVisible: 'الباركود[\s\S]*'
+- assertNotVisible: 'الماركة[\s\S]*'
+- assertNotVisible: 'اللزوجة[\s\S]*'
+- assertNotVisible: 'الحجم[\s\S]*'
+- assertNotVisible: 'طريقة البيع[\s\S]*'
+- assertNotVisible: 'الاتنين'
+- assertNotVisible: 'التكلفة[\s\S]*'
+- assertNotVisible: 'سعر الجركن[\s\S]*'
+- assertNotVisible: 'سعر اللتر[\s\S]*'
+- assertNotVisible: 'جراكن مقفولة[\s\S]*'
+- assertNotVisible: 'لتر سايب[\s\S]*'
+- tapOn:
+    text: 'بيتباع بالقطعة[\s\S]*'
+    point: '9%,50%'
+- assertVisible:
+    text: 'بيتباع بالقطعة[\s\S]*'
+    checked: false
+- assertVisible:
+    text: 'زيت مستعمل\nمن غير مخزون[\s\S]*'
+    checked: false
+- assertVisible: 'اسم المنتج, اختياري[\s\S]*'
+- assertVisible: 'الماركة[\s\S]*'
+- assertVisible: 'الاتنين'
+- assertNotVisible: 'متوسط التكلفة[\s\S]*'

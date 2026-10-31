@@ -1,0 +1,37 @@
+appId: com.flutterknights.oil
+name: Cost rule - 05 both mode refuses a jerrycan price below cost even when the litre price covers it
+tags:
+  - products-cost-validation
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/fill_oil_form.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '500'
+      WHOLE_PRICE: '450'
+      LITER_PRICE: '200'
+      SEALED: '5'
+- tapOn: 'حفظ المنتج'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/expect_cost_error.yaml
+    env:
+      FIELD: التكلفة
+- assertVisible: 'حفظ المنتج'
+- assertNotVisible: 'اتحفظ المنتج'
+- tapOn: 'منتج جديد'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/set_number.yaml
+    env:
+      FIELD: سعر الجركن
+      VALUE: '500'
+- extendedWaitUntil:
+    notVisible: '[\s\S]*التكلفة أعلى من سعر البيع[\s\S]*'
+    timeout: 5000
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'اتحفظ المنتج'
+    timeout: 5000
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*جركن \+ لتر[\s\S]*جركن 500 · لتر 200'

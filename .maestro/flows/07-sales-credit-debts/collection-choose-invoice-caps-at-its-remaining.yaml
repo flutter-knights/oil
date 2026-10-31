@@ -1,0 +1,52 @@
+appId: com.flutterknights.oil
+name: Collection - a picked invoice caps the amount at its own remaining; oldest first takes the same amount
+tags:
+  - sales-credit-debts
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/seed_two_invoices.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/open_statement.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow: ../../helpers/07-sales-credit-debts/open_collection.yaml
+- tapOn: 'اختار فاتورة'
+- extendedWaitUntil:
+    visible: 'فاتورة 1 · [\s\S]*متبقي 600'
+    timeout: 5000
+- tapOn: 'فاتورة 1 · [\s\S]*'
+- extendedWaitUntil:
+    visible: 'كل المتبقي · 600'
+    timeout: 5000
+- assertVisible: '500'
+- assertNotVisible: '1,000'
+- assertVisible: 'على فاتورة 1'
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/type_amount.yaml
+    env:
+      AMOUNT: '700'
+- assertNotVisible: 'التوزيع · على الفاتورة المختارة'
+- assertNotVisible: 'المتبقي عليه بعد الدفعة[\s\S]*'
+- assertNotVisible: 'أكبر من المتبقي على الفاتورة دي'
+- tapOn: 'تأكيد الدفعة'
+- extendedWaitUntil:
+    visible: 'أكبر من المتبقي على الفاتورة دي'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*اتسجلت دفعة[\s\S]*'
+- tapOn: 'الأقدم الأول'
+- extendedWaitUntil:
+    visible: 'التوزيع · الأقدم الأول'
+    timeout: 5000
+- assertNotVisible: 'أكبر من المتبقي على الفاتورة دي'
+- assertVisible: 'فاتورة 1\n[\s\S]*متبقي 600\n600 جنيه\nهتتقفل'
+- assertVisible: 'فاتورة 2\n[\s\S]*متبقي 1,800\n100 جنيه\nيفضل 1,700 ج.م'
+- assertVisible: 'المتبقي عليه بعد الدفعة\n1,700 جنيه'
+- back
+- extendedWaitUntil:
+    visible: 'المتبقي عليه'
+    timeout: 5000
+- assertVisible: '2,400 جنيه'
+- assertNotVisible: '700 ج.م · [\s\S]*'

@@ -1,0 +1,50 @@
+appId: com.flutterknights.oil
+name: Products maintenance - used oil edits only its name, container and jerrycan price
+tags:
+  - products-maintenance
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_used_oil.yaml
+    env:
+      NAME: زيت مستعمل
+      SIZE: '20'
+      PRICE: '300'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/product_action.yaml
+    env:
+      PRODUCT: زيت مستعمل
+      ACTION: تعديل المنتج
+- extendedWaitUntil:
+    visible:
+      text: 'حفظ التعديلات'
+      enabled: false
+    timeout: 5000
+- assertVisible: 'اسم المنتج, مطلوب[\s\S]*'
+- assertVisible:
+    text: 'الحجم[\s\S]*'
+    enabled: true
+- assertVisible: 'سعر الجركن[\s\S]*'
+- assertNotVisible: 'الباركود[\s\S]*'
+- assertNotVisible: 'الماركة[\s\S]*'
+- assertNotVisible: 'اللزوجة[\s\S]*'
+- assertNotVisible: 'طريقة البيع'
+- assertNotVisible: 'سعر اللتر[\s\S]*'
+- assertNotVisible: 'حد النقص[\s\S]*'
+- assertNotVisible: 'المخزون بيتعدّل من توريد أو جرد'
+- tapOn:
+    text: 'الحجم[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '25'
+- tapOn:
+    text: 'سعر الجركن[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '350'
+- tapOn: 'تعديل المنتج'
+- tapOn: 'حفظ التعديلات'
+- extendedWaitUntil:
+    visible: 'اتحفظت التعديلات'
+    timeout: 5000
+- assertVisible: 'زيت مستعمل\nجركن بس\n25 لتر · من غير مخزون\nجركن 350'

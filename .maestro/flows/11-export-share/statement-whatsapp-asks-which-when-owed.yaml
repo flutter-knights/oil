@@ -1,0 +1,19 @@
+appId: com.flutterknights.oil
+name: Statement - «واتساب» on an owing customer asks which statement to send
+tags:
+  - export-share
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/11-export-share/open_statement.yaml
+    env:
+      CUSTOMER: محمود علي
+      PHONE: '01012345678'
+- assertVisible: 'فاتورة واحدة مفتوحة'
+- runFlow: ../../helpers/11-export-share/tap_statement_whatsapp.yaml
+- extendedWaitUntil:
+    visible: 'تبعت إيه على واتساب؟'
+    timeout: 5000
+- assertVisible: 'الفواتير اللي عليه'
+- assertVisible: 'كشف حساب كامل'
+- takeScreenshot: statement-send-sheet

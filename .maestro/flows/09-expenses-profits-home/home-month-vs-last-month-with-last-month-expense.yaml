@@ -1,0 +1,44 @@
+appId: com.flutterknights.oil
+name: Home - an expense recorded on a day of last month reads as last month's loss on home, «أكتر بـ» this month, and on last month in «الأرباح»
+tags:
+  - expenses-profits-home
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- repeat:
+    times: ${new Date().getDate() + 1}
+    commands:
+      - tapOn: 'اليوم اللي قبله'
+- assertNotVisible: '(النهارده|امبارح)\n[^\n]+'
+- runFlow:
+    file: ../../helpers/09-expenses-profits-home/expense_on_shown_day.yaml
+    env:
+      AMOUNT: '300'
+      NOTE: إيجار
+- assertVisible: 'مصروفات اليوم · 1'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- assertVisible: 'الشهر اللي فات خسارة 300'
+- assertVisible: 'أكتر بـ 300'
+- assertVisible: 'صافي ربح النهارده\n0 جنيه'
+- runFlow: ../../helpers/09-expenses-profits-home/open_profits.yaml
+- assertVisible: 'الصافي\n0 جنيه'
+- tapOn: 'شهر'
+- extendedWaitUntil:
+    visible: 'الشهر ده\n[^\n]+'
+    timeout: 5000
+- assertVisible: 'الصافي\n0 جنيه'
+- assertNotVisible: 'ملخص يومي'
+- tapOn: 'الشهر اللي قبله'
+- extendedWaitUntil:
+    notVisible: 'الشهر ده\n[^\n]+'
+    timeout: 5000
+- assertVisible: 'خسارة\n300 جنيه'
+- assertVisible: 'المصروفات\n300 جنيه'
+- assertVisible: 'ملخص يومي'
+- assertVisible: '[^\n]+\nربح المبيعات 0 · المصروفات 300\n[\s\S]*-300 جنيه'

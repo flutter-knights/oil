@@ -1,0 +1,23 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    file: ../go_tab.yaml
+    env:
+      TAB: settings
+- scrollUntilVisible:
+    element:
+      text: 'الأرباح'
+- runFlow: export_buttons_enabled.yaml
+- tapOn: ${LABEL}
+- runFlow:
+    file: share_sheet_back.yaml
+    env:
+      MATCH: ${FILE}
+      SHOT: ${SHOT}
+- extendedWaitUntil:
+    visible:
+      text: ${LABEL}
+      enabled: true
+    timeout: 10000
+- runFlow: export_buttons_enabled.yaml
+- assertNotVisible: 'حصلت مشكلة، حاول تاني'

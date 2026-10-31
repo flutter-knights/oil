@@ -1,0 +1,31 @@
+appId: com.flutterknights.oil
+name: Statement - at a zero balance «واتساب» shares the full statement without asking
+tags:
+  - export-share
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/11-export-share/open_statement.yaml
+    env:
+      CUSTOMER: محمود علي
+      PHONE: '01012345678'
+- tapOn: 'تسجيل دفعة'
+- tapOn: 'المبلغ[\s\S]*'
+- inputText: '900'
+- tapOn: 'تأكيد الدفعة'
+- extendedWaitUntil:
+    visible: '[\s\S]*اتسجلت دفعة 900 ج.م[\s\S]*'
+    timeout: 5000
+- assertVisible: 'مفيش فواتير مفتوحة'
+- assertNotVisible: 'تسجيل دفعة'
+- runFlow: ../../helpers/11-export-share/tap_statement_whatsapp.yaml
+- runFlow:
+    file: ../../helpers/11-export-share/share_sheet_back.yaml
+    env:
+      MATCH: '(كشف حساب [0-9]{2}-[0-9]{2}-[0-9]{4}[.]pdf|أهلًا يا.*حسابك خالص)'
+      SHOT: statement-settled
+- extendedWaitUntil:
+    visible: 'المتبقي عليه'
+    timeout: 5000
+- assertNotVisible: 'تبعت إيه على واتساب؟'
+- assertNotVisible: 'حصلت مشكلة، حاول تاني'

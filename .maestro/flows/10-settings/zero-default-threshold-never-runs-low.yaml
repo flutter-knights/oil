@@ -1,0 +1,53 @@
+appId: com.flutterknights.oil
+name: Settings - a default threshold of 0 seeds 05 with 0, and a product saved with it never shows in «قرب يخلص»
+tags:
+  - settings
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: settings
+- runFlow:
+    file: ../../helpers/10-settings/step_threshold.yaml
+    env:
+      DIR: down
+      EXPECT: '2'
+- runFlow:
+    file: ../../helpers/10-settings/step_threshold.yaml
+    env:
+      DIR: down
+      EXPECT: '1'
+- runFlow:
+    file: ../../helpers/10-settings/step_threshold.yaml
+    env:
+      DIR: down
+      EXPECT: '0'
+- runFlow: ../../helpers/10-settings/open_new_product.yaml
+- extendedWaitUntil:
+    visible: '(0|حد النقص[\s\S]*0)'
+    timeout: 5000
+- back
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '1'
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- scrollUntilVisible:
+    element: 'الشهر ده مقابل اللي فات'
+- scroll
+- assertNotVisible: 'قرب يخلص[\s\S]*'
+- assertNotVisible: '[\s\S]*Shell HX7[\s\S]*'

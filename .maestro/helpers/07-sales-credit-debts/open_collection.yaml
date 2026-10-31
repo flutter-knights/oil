@@ -1,0 +1,6 @@
+appId: com.flutterknights.oil
+---
+- tapOn: 'تسجيل دفعة'
+- extendedWaitUntil:
+    visible: 'تأكيد الدفعة'
+    timeout: 5000

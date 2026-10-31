@@ -1,0 +1,42 @@
+appId: com.flutterknights.oil
+name: Collection - a 500 payment on a 900 invoice previews what is left, closes nothing and lowers the balance everywhere
+tags:
+  - sales-credit-debts
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/07-sales-credit-debts/seed_product.yaml
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/debt_sale.yaml
+    env:
+      CUSTOMER: محمود علي
+      PHONE: '01012345678'
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/open_statement.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow: ../../helpers/07-sales-credit-debts/open_collection.yaml
+- tapOn: '500'
+- extendedWaitUntil:
+    visible: 'التوزيع · الأقدم الأول'
+    timeout: 5000
+- assertVisible: 'فاتورة 1\n[\s\S]*متبقي 900\n500 جنيه\nيفضل 400 ج.م'
+- assertVisible: 'المتبقي عليه بعد الدفعة\n400 جنيه'
+- tapOn: 'تأكيد الدفعة'
+- extendedWaitUntil:
+    visible: '[\s\S]*اتسجلت دفعة 500 ج.م[\s\S]*'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*اتقفلت[\s\S]*'
+- extendedWaitUntil:
+    visible: '400 جنيه'
+    timeout: 5000
+- assertVisible: 'فاتورة واحدة مفتوحة'
+- assertVisible: 'آخر دفعة [\s\S]*'
+- assertVisible: 'تسجيل دفعة'
+- assertVisible: 'فاتورة 1\n[\s\S]*\nالإجمالي\n900\nالمدفوع\n500\nالمتبقي\n400\nدفعة 500 ج.م · [\s\S]*'
+- assertNotVisible: 'فواتير خالصة'
+- scrollUntilVisible:
+    element: '500 ج.م · [\s\S]*\nعلى 1'
+- back
+- extendedWaitUntil:
+    visible: 'محمود علي\n[\s\S]*\n400 جنيه'
+    timeout: 5000

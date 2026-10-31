@@ -1,0 +1,39 @@
+appId: com.flutterknights.oil
+name: Input robustness - a piece name of spaces is required on 05 and nothing is saved until a real name is typed
+tags:
+  - input-robustness
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/13-input-robustness/open_new_product.yaml
+- tapOn:
+    text: 'بيتباع بالقطعة[\s\S]*'
+    point: '9%,50%'
+- assertVisible:
+    text: 'بيتباع بالقطعة[\s\S]*'
+    checked: true
+- tapOn: 'اسم المنتج[\s\S]*'
+- inputText: '   '
+- tapOn: 'متوسط التكلفة[\s\S]*'
+- inputText: '50'
+- tapOn: 'متوسط السعر[\s\S]*'
+- inputText: '150'
+- tapOn: 'العدد[\s\S]*'
+- inputText: '12'
+- tapOn: 'منتج جديد'
+- tapOn: 'حفظ المنتج'
+- runFlow:
+    file: ../../helpers/13-input-robustness/expect_error.yaml
+    env:
+      FIELD: اسم المنتج
+      ERROR: مطلوب
+- assertVisible: 'حفظ المنتج'
+- assertNotVisible: 'اتحفظ المنتج'
+- tapOn: 'اسم المنتج[\s\S]*'
+- eraseText
+- inputText: فلتر زيت
+- tapOn: 'منتج جديد'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: 'فلتر زيت\nبالقطعة\nسعر وتكلفة متوسطين\n12 قطعة\nالقطعة 150'

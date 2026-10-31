@@ -1,0 +1,26 @@
+appId: com.flutterknights.oil
+---
+- runFlow: open_new_product.yaml
+- tapOn: "${MODE == 'whole' ? 'جركن بس' : MODE == 'liter' ? 'لتر بس' : 'الاتنين'}"
+- tapOn: 'الماركة[\s\S]*'
+- inputText: ${BRAND}
+- tapOn: 'اللزوجة[\s\S]*'
+- inputText: ${GRADE}
+- tapOn: 'الحجم[\s\S]*'
+- inputText: ${SIZE}
+- tapOn: 'التكلفة[\s\S]*'
+- inputText: ${COST}
+- runFlow:
+    when:
+      true: ${MODE != 'liter'}
+    commands:
+      - tapOn: 'سعر الجركن[\s\S]*'
+      - inputText: ${WHOLE_PRICE}
+- runFlow:
+    when:
+      true: ${MODE != 'whole'}
+    commands:
+      - tapOn: 'سعر اللتر[\s\S]*'
+      - inputText: ${LITER_PRICE}
+- tapOn: 'جراكن مقفولة[\s\S]*'
+- inputText: ${SEALED}

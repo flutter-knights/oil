@@ -1,0 +1,60 @@
+appId: com.flutterknights.oil
+name: Products maintenance - restock refuses no quantity, an empty cost and a cost above the price, then accepts an equal cost once
+tags:
+  - products-maintenance
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '5'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/product_action.yaml
+    env:
+      PRODUCT: Shell HX7
+      ACTION: توريد
+- extendedWaitUntil:
+    visible: 'زوّد المخزون'
+    timeout: 5000
+- assertVisible: '5 جراكن'
+- assertNotVisible: 'لتر سايب[\s\S]*'
+- tapOn: 'زوّد المخزون'
+- assertVisible: 'زوّد كمية أول'
+- assertNotVisible: 'المخزون اتزوّد'
+- tapOn: 'الكمية المضافة[\s\S]*'
+- inputText: '2'
+- assertNotVisible: 'زوّد كمية أول'
+- assertVisible: '7 جراكن'
+- tapOn:
+    text: 'سعر التوريد[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- tapOn: 'توريد'
+- tapOn: 'زوّد المخزون'
+- assertVisible: 'مطلوب'
+- assertNotVisible: 'المخزون اتزوّد'
+- tapOn:
+    text: 'سعر التوريد[\s\S]*'
+    point: '95%,50%'
+- inputText: '1000'
+- tapOn: 'توريد'
+- tapOn: 'زوّد المخزون'
+- assertVisible: '[\s\S]*التكلفة أعلى من سعر البيع[\s\S]*'
+- assertNotVisible: 'المخزون اتزوّد'
+- tapOn:
+    text: 'سعر التوريد[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '900'
+- tapOn: 'توريد'
+- tapOn: 'زوّد المخزون'
+- extendedWaitUntil:
+    visible: 'المخزون اتزوّد'
+    timeout: 5000
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*\n7 جراكن\nجركن 900'

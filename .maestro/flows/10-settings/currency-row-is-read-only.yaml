@@ -1,0 +1,22 @@
+appId: com.flutterknights.oil
+name: Settings - the currency row reads «جنيه مصري · ج.م» and a tap or long press opens nothing
+tags:
+  - settings
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: settings
+- assertVisible: 'العملة\nجنيه مصري · ج.م'
+- tapOn: 'العملة\nجنيه مصري · ج.م'
+- assertVisible: 'الإعدادات'
+- assertVisible: 'العملة\nجنيه مصري · ج.م'
+- assertVisible: 'بيانات المحل\nمحل الجنزوري للزيوت\nعلى الفاتورة'
+- assertNotVisible: 'اسم المحل[\s\S]*'
+- assertNotVisible: 'حفظ'
+- longPressOn: 'العملة\nجنيه مصري · ج.م'
+- assertVisible: 'الإعدادات'
+- assertVisible: 'العملة\nجنيه مصري · ج.م'
+- assertVisible: 'الإعدادات\nعلامة التبويب 5 من 5'
+- assertNotVisible: 'حفظ'

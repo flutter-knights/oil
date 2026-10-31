@@ -1,0 +1,28 @@
+appId: com.flutterknights.oil
+name: Shell - back from 05 returns to the products tab and saves nothing
+tags:
+  - shell-language
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- tapOn:
+    text: 'منتج جديد'
+    index: 0
+- extendedWaitUntil:
+    visible: 'حفظ المنتج'
+    timeout: 5000
+- tapOn: 'الماركة[\s\S]*'
+- inputText: 'Mobil'
+- tapOn: 'منتج جديد'
+- waitForAnimationToEnd
+- back
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: 'المنتجات'
+- assertNotVisible: 'حفظ المنتج'
+- assertVisible: 'لسه مفيش منتجات'
+- assertNotVisible: '[\s\S]*Mobil[\s\S]*'

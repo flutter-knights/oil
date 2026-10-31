@@ -1,0 +1,47 @@
+appId: com.flutterknights.oil
+name: Settings - an oil product and a piece saved with «حد النقص» untouched take the default threshold, shown on home's «قرب يخلص»
+tags:
+  - settings
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: settings
+- runFlow:
+    file: ../../helpers/10-settings/step_threshold.yaml
+    env:
+      DIR: up
+      EXPECT: '4'
+- runFlow:
+    file: ../../helpers/10-settings/step_threshold.yaml
+    env:
+      DIR: up
+      EXPECT: '5'
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '4'
+- runFlow:
+    file: ../../helpers/add_piece_product.yaml
+    env:
+      NAME: فلتر زيت
+      COST: '100'
+      PRICE: '150'
+      COUNT: '5'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- scrollUntilVisible:
+    element: '[\s\S]*Shell HX7[\s\S]*الحد 5'
+- assertVisible: 'قرب يخلص[\s\S]*'
+- scrollUntilVisible:
+    element: '[\s\S]*فلتر زيت[\s\S]*الحد 5'
+- assertNotVisible: '[\s\S]*الحد 3'

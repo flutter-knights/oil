@@ -1,0 +1,48 @@
+appId: com.flutterknights.oil
+name: Pieces - a stopped piece still holds its name, and 05 offers no reactivate banner for it
+tags:
+  - products-piece-usedoil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_piece_product.yaml
+    env:
+      NAME: فلتر زيت
+      COST: '80'
+      PRICE: '150'
+      COUNT: '12'
+- tapOn: 'المنتجات'
+- longPressOn: 'فلتر زيت\nبالقطعة[\s\S]*'
+- extendedWaitUntil:
+    visible: 'إيقاف'
+    timeout: 5000
+- assertVisible: 'تعديل المنتج'
+- assertVisible: 'توريد'
+- assertVisible: 'جرد المخزون'
+- runFlow: ../../helpers/03-products-piece-usedoil/stop_from_menu.yaml
+- assertNotVisible: 'فلتر زيت\nبالقطعة[\s\S]*'
+- runFlow:
+    file: ../../helpers/03-products-piece-usedoil/open_new_product.yaml
+    env:
+      KIND: piece
+- runFlow:
+    file: ../../helpers/03-products-piece-usedoil/fill_piece_form.yaml
+    env:
+      NAME: فلتر زيت
+      COST: '70'
+      PRICE: '140'
+      COUNT: '6'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: '[\s\S]*فيه صنف بنفس الاسم[\s\S]*'
+    timeout: 5000
+- assertVisible: 'حفظ المنتج'
+- assertNotVisible: '[\s\S]*في منتج موقوف بنفس البيانات[\s\S]*'
+- tapOn: 'منتج جديد'
+- waitForAnimationToEnd
+- back
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: 'منتجات موقوفة\n1[\s\S]*'
+- assertNotVisible: 'فلتر زيت\nبالقطعة[\s\S]*'

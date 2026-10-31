@@ -1,0 +1,21 @@
+appId: com.flutterknights.oil
+name: Settings - a shop phone typed in Arabic-Indic digits is kept and shown in Latin digits
+tags:
+  - settings
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/10-settings/open_shop_sheet.yaml
+- runFlow:
+    file: ../../helpers/10-settings/set_shop_field.yaml
+    env:
+      FIELD: التليفون
+      VALUE: '٠١٠٩٨٧٦٥٤٣٢'
+- extendedWaitUntil:
+    visible: '01098765432'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*٠١٠٩٨٧٦٥٤٣٢[\s\S]*'
+- runFlow: ../../helpers/10-settings/save_shop.yaml
+- extendedWaitUntil:
+    visible: 'بيانات المحل\n[\s\S]*محل الجنزوري للزيوت[\s\S]* · [\s\S]*01098765432[\s\S]*\nعلى الفاتورة'
+    timeout: 5000
+- assertNotVisible: 'بيانات المحل\n[\s\S]*[٠-٩][\s\S]*'

@@ -1,0 +1,27 @@
+appId: com.flutterknights.oil
+name: Statement - «كشف حساب كامل» without WhatsApp opens the share sheet, then 07 can send again
+tags:
+  - export-share
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/11-export-share/open_statement.yaml
+    env:
+      CUSTOMER: محمود علي
+      PHONE: '01012345678'
+- runFlow: ../../helpers/11-export-share/tap_statement_whatsapp.yaml
+- tapOn: 'كشف حساب كامل'
+- runFlow:
+    file: ../../helpers/11-export-share/share_sheet_back.yaml
+    env:
+      MATCH: '(كشف حساب [0-9]{2}-[0-9]{2}-[0-9]{4}[.]pdf|أهلًا يا.*المتبقي عليك 900 ج.م)'
+      SHOT: statement-full
+- extendedWaitUntil:
+    visible: 'المتبقي عليه'
+    timeout: 5000
+- assertNotVisible: 'تبعت إيه على واتساب؟'
+- assertNotVisible: 'حصلت مشكلة، حاول تاني'
+- runFlow: ../../helpers/11-export-share/tap_statement_whatsapp.yaml
+- extendedWaitUntil:
+    visible: 'تبعت إيه على واتساب؟'
+    timeout: 5000

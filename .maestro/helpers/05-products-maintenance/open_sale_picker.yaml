@@ -1,0 +1,16 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    file: ../go_tab.yaml
+    env:
+      TAB: home
+- tapOn: 'بيع جديد'
+- extendedWaitUntil:
+    visible: 'حفظ وإصدار الفاتورة'
+    timeout: 5000
+- tapOn: 'إضافة صنف'
+- extendedWaitUntil:
+    visible: 'إضافة للفاتورة'
+    timeout: 5000
+- tapOn: 'الصنف[\s\S]*'
+- inputText: ${QUERY}

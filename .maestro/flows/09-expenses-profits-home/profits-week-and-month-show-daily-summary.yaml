@@ -1,0 +1,51 @@
+appId: com.flutterknights.oil
+name: Profits - «ملخص يومي» shows today's row for a week and a month, never for a day
+tags:
+  - expenses-profits-home
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/09-expenses-profits-home/add_shell.yaml
+- runFlow:
+    file: ../../helpers/09-expenses-profits-home/sell.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+      QTY: '2'
+- runFlow:
+    file: ../../helpers/add_expense.yaml
+    env:
+      AMOUNT: '150'
+      NOTE: شاي
+- runFlow: ../../helpers/09-expenses-profits-home/open_profits.yaml
+- assertVisible: 'الصافي\n250 جنيه'
+- assertNotVisible: 'ملخص يومي'
+- tapOn: 'أسبوع'
+- extendedWaitUntil:
+    visible: 'الأسبوع ده\n[^\n]+'
+    timeout: 5000
+- assertVisible:
+    text: 'أسبوع'
+    selected: true
+- assertVisible: 'الصافي\n250 جنيه'
+- assertVisible: 'ملخص يومي'
+- assertVisible: 'النهارده\nربح المبيعات 400 · المصروفات 150\n250 جنيه'
+- tapOn: 'شهر'
+- extendedWaitUntil:
+    visible: 'الشهر ده\n[^\n]+'
+    timeout: 5000
+- assertVisible:
+    text: 'شهر'
+    selected: true
+- assertVisible: 'الصافي\n250 جنيه'
+- assertVisible: 'المبيعات\n1,800 جنيه'
+- assertVisible: 'ملخص يومي'
+- assertVisible: 'النهارده\nربح المبيعات 400 · المصروفات 150\n250 جنيه'
+- tapOn: 'يوم'
+- extendedWaitUntil:
+    notVisible: 'ملخص يومي'
+    timeout: 5000
+- assertVisible:
+    text: 'يوم'
+    selected: true
+- assertVisible: 'النهارده\n[^\n]+'
+- assertNotVisible: 'النهارده\nربح المبيعات[\s\S]*'
+- assertVisible: 'الصافي\n250 جنيه'

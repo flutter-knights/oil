@@ -1,0 +1,80 @@
+appId: com.flutterknights.oil
+name: Language - 05, 03 and «الأرباح» read English and back still returns
+tags:
+  - shell-language
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/01-shell-language/to_english.yaml
+- runFlow:
+    file: ../../helpers/01-shell-language/tab.yaml
+    env:
+      TAB: products
+- tapOn:
+    text: 'New product'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Save product'
+    timeout: 5000
+- assertVisible: 'New product'
+- assertVisible: 'Sealed only'
+- assertVisible: 'By the litre'
+- assertVisible: 'Both'
+- assertVisible: 'Used oil[\s\S]*'
+- assertVisible: 'Sold by the piece[\s\S]*'
+- assertVisible: 'Product name, Optional[\s\S]*'
+- assertVisible: 'Brand, Required[\s\S]*'
+- assertVisible: 'Grade, Required[\s\S]*'
+- assertNotVisible: 'حفظ المنتج'
+- back
+- extendedWaitUntil:
+    visible: 'Search by name, brand or grade'
+    timeout: 5000
+- assertNotVisible: 'Save product'
+- runFlow:
+    file: ../../helpers/01-shell-language/tab.yaml
+    env:
+      TAB: home
+- tapOn: 'New sale'
+- extendedWaitUntil:
+    visible: 'Save and issue invoice'
+    timeout: 5000
+- assertVisible: 'Cancel'
+- assertVisible: 'Customer name, Required[\s\S]*'
+- assertVisible: 'Items · 0'
+- assertVisible: 'Add item'
+- assertVisible: 'Payment'
+- assertVisible: 'Cash'
+- assertVisible: 'Deferred'
+- tapOn: 'Save and issue invoice'
+- extendedWaitUntil:
+    visible: 'Add at least one item'
+    timeout: 5000
+- assertVisible: 'Save and issue invoice'
+- tapOn: 'Cancel'
+- extendedWaitUntil:
+    visible: 'Record payment'
+    timeout: 5000
+- assertNotVisible: 'Save and issue invoice'
+- tapOn: 'Today''s net profit[\s\S]*'
+- extendedWaitUntil:
+    visible: 'Profits'
+    timeout: 5000
+- assertVisible: 'Day'
+- assertVisible: 'Week'
+- assertVisible: 'Month'
+- assertVisible: 'Today\n[\s\S]*'
+- assertVisible: 'Net\n0 pounds'
+- assertVisible: 'Sales\n0 pounds'
+- assertVisible: 'Cost\n0 pounds'
+- assertVisible: 'Sales profit\n0 pounds'
+- assertVisible: 'Expenses\n0 pounds'
+- assertNotVisible: 'الأرباح'
+- tapOn: 'Month'
+- extendedWaitUntil:
+    visible: 'This month\n[\s\S]*'
+    timeout: 5000
+- back
+- extendedWaitUntil:
+    visible: 'Record payment'
+    timeout: 5000
+- assertNotVisible: 'Profits'

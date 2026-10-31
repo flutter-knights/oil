@@ -1,0 +1,27 @@
+appId: com.flutterknights.oil
+name: Invoice - «مشاركة» opens the share sheet with «فاتورة 1.pdf», then back returns to 08
+tags:
+  - export-share
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/11-export-share/sell_shell.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+      PAY: cash
+- tapOn: 'مشاركة'
+- runFlow:
+    file: ../../helpers/11-export-share/share_sheet_back.yaml
+    env:
+      MATCH: 'فاتورة 1[.]pdf'
+      SHOT: invoice-share
+- extendedWaitUntil:
+    visible: 'فاتورة 1\nمعاينة PDF · A5'
+    timeout: 5000
+- assertVisible:
+    text: 'واتساب'
+    enabled: true
+- assertVisible:
+    text: 'مشاركة'
+    enabled: true
+- assertNotVisible: 'حصلت مشكلة، حاول تاني'

@@ -1,0 +1,78 @@
+appId: com.flutterknights.oil
+name: Corrections - a voided آجل sale leaves home's today split, today's profit and the debts tile
+tags:
+  - corrections-void
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/08-corrections-void/cash_sale.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+      QUERY: Shell
+      QTY: '2'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: سارة محمود
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Shell
+      QTY: '1'
+- runFlow: ../../helpers/sale_finish_debt.yaml
+- back
+- extendedWaitUntil:
+    visible: 'على عميل واحد'
+    timeout: 5000
+- scrollUntilVisible:
+    element: 'كاش 1,800 · آجل 900'
+- assertVisible: 'فاتورتين'
+- scrollUntilVisible:
+    element: 'صافي ربح النهارده\n600 جنيه'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- extendedWaitUntil:
+    visible: 'الفواتير · 2'
+    timeout: 5000
+- assertVisible: 'فاتورة واحدة'
+- runFlow:
+    file: ../../helpers/08-corrections-void/open_void_sheet.yaml
+    env:
+      CUSTOMER: سارة محمود
+      INVOICE: '2'
+- assertVisible: 'الكميات هترجع للمخزون.'
+- assertNotVisible: 'المقدّم اللي اتدفع وقت البيع هيتلغي.'
+- assertNotVisible: 'التحصيل اللي اتدفع عليها هيتلغي.'
+- tapOn: 'ألغِ الفاتورة'
+- extendedWaitUntil:
+    visible: 'اتلغت الفاتورة'
+    timeout: 10000
+- assertVisible: '[\s\S]*سارة محمود[\s\S]*\nملغاة\nفاتورة 2 · [\s\S]*'
+- assertVisible: '0 فاتورة'
+- assertVisible: '1,800 جنيه'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- scrollUntilVisible:
+    element: 'مفيش ديون'
+    direction: UP
+- assertNotVisible: 'على عميل واحد'
+- scrollUntilVisible:
+    element: 'كاش 1,800 · آجل 0'
+- assertVisible: 'فاتورة واحدة'
+- assertNotVisible: 'كاش 1,800 · آجل 900'
+- scrollUntilVisible:
+    element: 'صافي ربح النهارده\n400 جنيه'

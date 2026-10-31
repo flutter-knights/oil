@@ -1,0 +1,39 @@
+appId: com.flutterknights.oil
+name: Products maintenance - used oil's menu offers only edit and stop
+tags:
+  - products-maintenance
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_used_oil.yaml
+    env:
+      NAME: زيت مستعمل
+      SIZE: '20'
+      PRICE: '300'
+- tapOn:
+    text: 'زيت مستعمل\n[\s\S]*'
+    point: '7%,50%'
+- extendedWaitUntil:
+    visible: 'تعديل المنتج'
+    timeout: 5000
+- assertVisible: 'زيت مستعمل'
+- assertVisible: 'إيقاف'
+- assertNotVisible: 'توريد'
+- assertNotVisible: 'جرد المخزون'
+- assertNotVisible: 'تفعيل المنتج'
+- back
+- extendedWaitUntil:
+    notVisible: 'تعديل المنتج'
+    timeout: 5000
+- longPressOn: 'زيت مستعمل\n[\s\S]*'
+- extendedWaitUntil:
+    visible: 'تعديل المنتج'
+    timeout: 5000
+- assertVisible: 'إيقاف'
+- assertNotVisible: 'توريد'
+- assertNotVisible: 'جرد المخزون'
+- assertNotVisible: 'تفعيل المنتج'
+- back
+- extendedWaitUntil:
+    notVisible: 'تعديل المنتج'
+    timeout: 5000

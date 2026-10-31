@@ -1,0 +1,11 @@
+appId: com.flutterknights.oil
+---
+- extendedWaitUntil:
+    visible: 'التكلفة أعلى من سعر البيع'
+    timeout: 5000
+- assertVisible: '${FIELD}, مطلوب[\s\S]*التكلفة أعلى من سعر البيع'
+- runFlow:
+    when:
+      true: ${!!NOT_ON}
+    commands:
+      - assertNotVisible: '${NOT_ON}, مطلوب[\s\S]*التكلفة أعلى من سعر البيع'

@@ -1,0 +1,36 @@
+appId: com.flutterknights.oil
+name: Backup card - offline, «استرجاع نسخة» says there is no internet, opens no copies sheet and keeps the shop's data
+tags:
+  - backup-card
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- setAirplaneMode: enabled
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '5'
+- runFlow: ../../helpers/12-backup-card/open_card.yaml
+- tapOn: 'استرجاع نسخة'
+- extendedWaitUntil:
+    visible: '[\s\S]*مفيش نت، اتأكد من الاتصال وحاول تاني[\s\S]*'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*اختار نسخة[\s\S]*'
+- assertNotVisible: '[\s\S]*ترجّع النسخة دي؟[\s\S]*'
+- assertNotVisible: '[\s\S]*اترجعت النسخة[\s\S]*'
+- takeScreenshot: offline-restore-snackbar
+- runFlow: ../../helpers/12-backup-card/expect_never.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- extendedWaitUntil:
+    visible: '[\s\S]*Shell HX7[\s\S]*'
+    timeout: 5000

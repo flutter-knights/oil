@@ -1,0 +1,37 @@
+appId: com.flutterknights.oil
+name: Cost rule - edit refuses a piece price lowered below its average cost and saves nothing
+tags:
+  - products-cost-validation
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_piece_product.yaml
+    env:
+      NAME: فلتر زيت
+      COST: '100'
+      PRICE: '150'
+      COUNT: '10'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/open_product_action.yaml
+    env:
+      PRODUCT: فلتر زيت
+      ACTION: تعديل المنتج
+      READY: حفظ التعديلات
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/set_number.yaml
+    env:
+      FIELD: متوسط السعر
+      VALUE: '90'
+- tapOn: 'حفظ التعديلات'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/expect_cost_error.yaml
+    env:
+      FIELD: متوسط السعر
+- assertVisible: 'حفظ التعديلات'
+- assertNotVisible: 'اتحفظت التعديلات'
+- tapOn: 'تعديل المنتج'
+- back
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: 'فلتر زيت\nبالقطعة\nسعر وتكلفة متوسطين\n10 قطع\nالقطعة 150'

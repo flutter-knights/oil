@@ -1,0 +1,30 @@
+appId: com.flutterknights.oil
+name: Used oil - a stopped used-oil product still keeps «زيت مستعمل» off 05
+tags:
+  - products-piece-usedoil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_used_oil.yaml
+    env:
+      NAME: زيت محروق
+      SIZE: '20'
+      PRICE: '300'
+- tapOn: 'المنتجات'
+- longPressOn: 'زيت محروق\nجركن بس[\s\S]*'
+- extendedWaitUntil:
+    visible: 'إيقاف'
+    timeout: 5000
+- assertVisible: 'تعديل المنتج'
+- assertNotVisible: 'توريد'
+- assertNotVisible: 'جرد المخزون'
+- runFlow: ../../helpers/03-products-piece-usedoil/stop_from_menu.yaml
+- assertNotVisible: 'زيت محروق\nجركن بس[\s\S]*'
+- runFlow: ../../helpers/03-products-piece-usedoil/open_new_product.yaml
+- extendedWaitUntil:
+    visible: '3'
+    timeout: 5000
+- assertVisible:
+    text: 'بيتباع بالقطعة\nزي الفلاتر[\s\S]*'
+    checked: false
+- assertNotVisible: 'زيت مستعمل[\s\S]*'

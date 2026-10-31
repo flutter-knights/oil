@@ -1,0 +1,14 @@
+appId: com.flutterknights.oil
+name: Used oil - 04 shows its price and «… · من غير مخزون» with no stock line
+tags:
+  - products-piece-usedoil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_used_oil.yaml
+    env:
+      NAME: زيت محروق
+      SIZE: '20'
+      PRICE: '1250'
+- assertVisible: 'زيت محروق\nجركن بس\n20 لتر · من غير مخزون\nجركن 1,250'
+- assertNotVisible: 'زيت محروق[\s\S]*(0 جركن|جراكن|لتر سايب|سالب)[\s\S]*'

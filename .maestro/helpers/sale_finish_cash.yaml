@@ -1,0 +1,6 @@
+appId: com.flutterknights.oil
+---
+- tapOn: 'حفظ وإصدار الفاتورة'
+- extendedWaitUntil:
+    visible: 'فاتورة [0-9]+\nمعاينة PDF · A5'
+    timeout: 10000

@@ -1,0 +1,42 @@
+appId: com.flutterknights.oil
+name: Input robustness - 05 refuses a selling price of 0, as 03b, 02b and 07b refuse a zero amount
+tags:
+  - input-robustness
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/13-input-robustness/open_new_product.yaml
+- runFlow:
+    file: ../../helpers/13-input-robustness/fill_oil.yaml
+    env:
+      MODE: whole
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      COST: '0'
+      WHOLE_PRICE: '0'
+      SEALED: '5'
+- tapOn: 'حفظ المنتج'
+- runFlow:
+    file: ../../helpers/13-input-robustness/expect_error.yaml
+    env:
+      FIELD: سعر الجركن
+      ERROR: رقم مش صحيح
+- assertVisible: 'حفظ المنتج'
+- assertNotVisible: 'اتحفظ المنتج'
+- runFlow:
+    file: ../../helpers/13-input-robustness/set_number.yaml
+    env:
+      FIELD: سعر الجركن
+      VALUE: '900'
+      UNFOCUS: منتج جديد
+- runFlow:
+    file: ../../helpers/13-input-robustness/set_number.yaml
+    env:
+      FIELD: التكلفة
+      VALUE: '700'
+      UNFOCUS: منتج جديد
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: '.?Shell HX7.? — 4 لتر\nجركن بس\n.?Shell.? · .?HX7.? · 4 لتر\n5 جراكن\nجركن 900'

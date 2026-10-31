@@ -1,0 +1,53 @@
+appId: com.flutterknights.oil
+name: Settings - the language segment marks the chosen language, a tap on it changes nothing, and a tap on the other switches the UI
+tags:
+  - settings
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: settings
+- assertVisible:
+    text: 'العربية'
+    selected: true
+- assertVisible:
+    text: 'English'
+    selected: false
+- tapOn: 'العربية'
+- assertVisible: 'اللغة'
+- assertVisible: 'الإعدادات'
+- assertNotVisible: 'Language'
+- tapOn: 'English'
+- extendedWaitUntil:
+    visible: 'Language'
+    timeout: 5000
+- tapOn: 'Settings'
+- assertVisible:
+    text: 'English'
+    selected: true
+- assertVisible:
+    text: 'العربية'
+    selected: false
+- assertVisible: 'Shop details\nمحل الجنزوري للزيوت\nOn invoices'
+- assertVisible: 'Currency\nEgyptian pound · EGP'
+- assertVisible: 'Default low-stock threshold\nFor new products · sealed containers'
+- assertVisible: '3, Default low-stock threshold[\s\S]*'
+- assertVisible: 'Increase'
+- assertVisible: 'Decrease'
+- assertNotVisible: 'اللغة'
+- assertNotVisible: 'زوّد'
+- tapOn: 'English'
+- assertVisible: 'Language'
+- assertNotVisible: 'اللغة'
+- tapOn: 'العربية'
+- extendedWaitUntil:
+    visible: 'اللغة'
+    timeout: 5000
+- tapOn: 'الإعدادات'
+- assertVisible:
+    text: 'العربية'
+    selected: true
+- assertVisible: 'بيانات المحل\nمحل الجنزوري للزيوت\nعلى الفاتورة'
+- assertVisible: '3, حد النقص الافتراضي[\s\S]*'
+- assertNotVisible: 'Language'

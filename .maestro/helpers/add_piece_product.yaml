@@ -1,0 +1,39 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    file: go_tab.yaml
+    env:
+      TAB: products
+- tapOn:
+    text: 'منتج جديد'
+    index: 0
+- extendedWaitUntil:
+    visible: 'حفظ المنتج'
+    timeout: 5000
+- tapOn:
+    text: 'بيتباع بالقطعة[\s\S]*'
+    point: '9%,50%'
+- assertVisible:
+    text: 'بيتباع بالقطعة[\s\S]*'
+    checked: true
+- tapOn: 'اسم المنتج[\s\S]*'
+- inputText: ${NAME}
+- tapOn: 'متوسط التكلفة[\s\S]*'
+- inputText: ${COST}
+- tapOn: 'متوسط السعر[\s\S]*'
+- inputText: ${PRICE}
+- tapOn: 'العدد[\s\S]*'
+- inputText: ${COUNT}
+- runFlow:
+    when:
+      true: ${!!MIN}
+    commands:
+      - tapOn:
+          text: 'حد النقص[\s\S]*'
+          point: '95%,50%'
+      - eraseText
+      - inputText: ${MIN}
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000

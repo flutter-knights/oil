@@ -1,0 +1,58 @@
+appId: com.flutterknights.oil
+name: Expenses - editing an expense refuses an emptied amount, then updates its row, home's net and «الأرباح» without adding a row
+tags:
+  - expenses-profits-home
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_expense.yaml
+    env:
+      AMOUNT: '200'
+      NOTE: غدا
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- assertVisible: 'خسارة النهارده\n200 جنيه'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- tapOn: 'غدا\n[\s\S]*\n200 جنيه'
+- extendedWaitUntil:
+    visible: 'حفظ التعديل'
+    timeout: 5000
+- assertVisible: 'تعديل المصروف'
+- assertVisible: 'حذف'
+- assertVisible: '200'
+- assertVisible: 'غدا'
+- tapOn:
+    text: 'المبلغ[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- tapOn: 'حفظ التعديل'
+- extendedWaitUntil:
+    visible: '(مطلوب|المبلغ, مطلوب[\s\S]*\nمطلوب[\s\S]*)'
+    timeout: 5000
+- assertVisible: 'حفظ التعديل'
+- assertNotVisible: 'اتسجل المصروف'
+- tapOn:
+    text: 'المبلغ[\s\S]*'
+    point: '95%,50%'
+- inputText: '50'
+- tapOn: 'حفظ التعديل'
+- extendedWaitUntil:
+    visible: 'اتسجل المصروف'
+    timeout: 5000
+- assertNotVisible: 'حفظ التعديل'
+- assertVisible: 'مصروفات اليوم · 1'
+- assertVisible: 'غدا\n[\s\S]*\n50 جنيه'
+- assertNotVisible: '[\s\S]*200 جنيه'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- assertVisible: 'خسارة النهارده\n50 جنيه'
+- runFlow: ../../helpers/09-expenses-profits-home/open_profits.yaml
+- assertVisible: 'خسارة\n50 جنيه'
+- assertVisible: 'المصروفات\n50 جنيه'

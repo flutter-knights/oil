@@ -1,0 +1,31 @@
+appId: com.flutterknights.oil
+name: Cost rule - 05 used oil has no cost field and saves at any price
+tags:
+  - products-cost-validation
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/04-products-cost-validation/open_new_product.yaml
+- assertVisible: 'التكلفة, مطلوب[\s\S]*'
+- extendedWaitUntil:
+    visible: 'زيت مستعمل[\s\S]*'
+    timeout: 5000
+- tapOn:
+    text: 'زيت مستعمل[\s\S]*'
+    point: '9%,50%'
+- assertVisible:
+    text: 'زيت مستعمل[\s\S]*'
+    checked: true
+- assertNotVisible: 'التكلفة, مطلوب[\s\S]*'
+- assertNotVisible: 'متوسط التكلفة[\s\S]*'
+- assertVisible: 'سعر الجركن, مطلوب[\s\S]*'
+- tapOn: 'اسم المنتج[\s\S]*'
+- inputText: زيت مستعمل
+- tapOn: 'الحجم[\s\S]*'
+- inputText: '20'
+- tapOn: 'سعر الجركن[\s\S]*'
+- inputText: '1'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'اتحفظ المنتج'
+    timeout: 5000
+- assertVisible: '[\s\S]*زيت مستعمل[\s\S]*20 لتر · من غير مخزون[\s\S]*جركن 1'

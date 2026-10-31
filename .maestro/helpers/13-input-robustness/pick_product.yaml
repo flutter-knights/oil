@@ -1,0 +1,15 @@
+appId: com.flutterknights.oil
+---
+- tapOn: 'إضافة صنف'
+- extendedWaitUntil:
+    visible: 'إضافة للفاتورة'
+    timeout: 5000
+- tapOn: 'الصنف[\s\S]*'
+- inputText: ${QUERY}
+- tapOn:
+    text: '[\s\S]*${QUERY}[\s\S]*'
+    below: 'الصنف, مطلوب'
+- extendedWaitUntil:
+    visible: 'مسح'
+    timeout: 5000
+- tapOn: 'الكمية'

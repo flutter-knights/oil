@@ -1,0 +1,28 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    file: go_tab.yaml
+    env:
+      TAB: products
+- tapOn:
+    text: 'منتج جديد'
+    index: 0
+- extendedWaitUntil:
+    visible: 'حفظ المنتج'
+    timeout: 5000
+- tapOn:
+    text: 'زيت مستعمل[\s\S]*'
+    point: '9%,50%'
+- assertVisible:
+    text: 'زيت مستعمل[\s\S]*'
+    checked: true
+- tapOn: 'اسم المنتج[\s\S]*'
+- inputText: ${NAME}
+- tapOn: 'الحجم[\s\S]*'
+- inputText: ${SIZE}
+- tapOn: 'سعر الجركن[\s\S]*'
+- inputText: ${PRICE}
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000

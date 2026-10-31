@@ -1,0 +1,62 @@
+appId: com.flutterknights.oil
+name: Smoke - cash sale with three lines
+tags:
+  - smoke
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '10'
+      LOOSE: '2.5'
+      BARCODE: '6221234567890'
+- runFlow:
+    file: ../../helpers/add_piece_product.yaml
+    env:
+      NAME: فلتر زيت
+      COST: '80'
+      PRICE: '150'
+      COUNT: '12'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      BARCODE: '6221234567890'
+      QTY: '2'
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Mobil
+      UNIT: liter
+      QTY: '3'
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: فلتر
+      QTY: '2'
+      PRICE: '140'
+- assertVisible: 'الأصناف · 3'
+- assertVisible: '2,960 جنيه'
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- assertVisible: 'فاتورة 1\nمعاينة PDF · A5'
+- assertVisible: 'فاتورة 1 · [\s\S]*أحمد سعيد[\s\S]* · 2,960 جنيه'
+- back
+- extendedWaitUntil:
+    visible: 'كاش 2,960 · آجل 0'
+    timeout: 5000
+- assertVisible: 'صافي ربح النهارده\n2,250 جنيه'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*7 جراكن · 3.5 لتر سايب[\s\S]*'
+- assertVisible: 'فلتر زيت[\s\S]*10 قطع[\s\S]*'

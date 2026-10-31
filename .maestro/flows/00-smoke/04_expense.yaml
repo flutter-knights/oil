@@ -1,0 +1,23 @@
+appId: com.flutterknights.oil
+name: Smoke - two expenses and today's loss
+tags:
+  - smoke
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_expense.yaml
+    env:
+      AMOUNT: '150'
+      NOTE: شاي
+- assertVisible: 'شاي\n[\s\S]*150 جنيه'
+- runFlow:
+    file: ../../helpers/add_expense.yaml
+    env:
+      AMOUNT: '1000'
+- assertVisible: 'مصروف\n[\s\S]*1,000 جنيه'
+- assertVisible: 'مصروفات اليوم · 2'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- assertVisible: 'خسارة النهارده\n1,150 جنيه'

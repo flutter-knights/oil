@@ -1,0 +1,67 @@
+appId: com.flutterknights.oil
+name: Products maintenance - recount previews current and after, keeps save disabled while unchanged, and saves a small change directly
+tags:
+  - products-maintenance
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '10'
+      LOOSE: '2.5'
+      MIN: '2'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/product_action.yaml
+    env:
+      PRODUCT: Mobil 5W-30
+      ACTION: جرد المخزون
+- extendedWaitUntil:
+    visible:
+      text: 'حفظ الجرد'
+      enabled: false
+    timeout: 5000
+- assertVisible: "⁨Mobil 5W-30⁩ — 4 لتر"
+- assertVisible: 'العدد الفعلي'
+- assertVisible: '10'
+- assertVisible: '2.5'
+- assertVisible: 'دلوقتي'
+- assertVisible: 'بعد الجرد'
+- assertVisible: '10 جراكن · 2.5 لتر سايب'
+- assertVisible: 'العدد زي المسجّل — مفيش حاجة هتتغير'
+- tapOn:
+    text: 'جراكن مقفولة[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '9'
+- assertVisible: '9 جراكن · 2.5 لتر سايب'
+- assertNotVisible: 'العدد زي المسجّل — مفيش حاجة هتتغير'
+- assertVisible:
+    text: 'حفظ الجرد'
+    enabled: true
+- eraseText
+- inputText: '10'
+- assertVisible: 'العدد زي المسجّل — مفيش حاجة هتتغير'
+- assertVisible:
+    text: 'حفظ الجرد'
+    enabled: false
+- eraseText
+- inputText: '9'
+- tapOn:
+    text: 'لتر سايب[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '3'
+- assertVisible: '9 جراكن · 3 لتر سايب'
+- tapOn: 'جرد المخزون'
+- tapOn: 'حفظ الجرد'
+- extendedWaitUntil:
+    visible: 'اتظبط المخزون'
+    timeout: 5000
+- assertNotVisible: 'الفرق كبير شوية'
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*\n9 جراكن · 3 لتر سايب\nجركن 950 · لتر 260'

@@ -1,0 +1,48 @@
+appId: com.flutterknights.oil
+name: Products maintenance - a running-low row on home opens restock, and restocking clears it from home
+tags:
+  - products-maintenance
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '2'
+      MIN: '3'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- scrollUntilVisible:
+    element: '[\s\S]*Shell HX7[\s\S]*جركنين[\s\S]*الحد 3'
+- assertVisible: 'قرب يخلص[\s\S]*'
+- tapOn: '[\s\S]*Shell HX7[\s\S]*جركنين[\s\S]*الحد 3'
+- extendedWaitUntil:
+    visible: 'زوّد المخزون'
+    timeout: 5000
+- assertVisible: "⁨Shell HX7⁩ — 4 لتر"
+- tapOn: 'الكمية المضافة[\s\S]*'
+- inputText: '4'
+- assertVisible: '6 جراكن'
+- tapOn: 'توريد'
+- tapOn: 'زوّد المخزون'
+- extendedWaitUntil:
+    visible: 'المخزون اتزوّد'
+    timeout: 5000
+- assertVisible: 'الرئيسية\nعلامة التبويب 1 من 5'
+- scrollUntilVisible:
+    element: 'الشهر ده مقابل اللي فات'
+- scroll
+- assertNotVisible: 'قرب يخلص[\s\S]*'
+- assertNotVisible: '[\s\S]*Shell HX7[\s\S]*'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*\n6 جراكن\nجركن 900'

@@ -1,0 +1,39 @@
+appId: com.flutterknights.oil
+name: Pieces - 04 counts and prices pieces in «قطعة» and never shows a size
+tags:
+  - products-piece-usedoil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_piece_product.yaml
+    env:
+      NAME: فلتر بنزين
+      COST: '50'
+      PRICE: '120'
+      COUNT: '1'
+- runFlow:
+    file: ../../helpers/add_piece_product.yaml
+    env:
+      NAME: فلتر تكييف
+      COST: '90'
+      PRICE: '200'
+      COUNT: '2'
+- runFlow:
+    file: ../../helpers/add_piece_product.yaml
+    env:
+      NAME: فلتر زيت
+      COST: '80'
+      PRICE: '150'
+      COUNT: '5'
+- runFlow:
+    file: ../../helpers/add_piece_product.yaml
+    env:
+      NAME: فلتر هوا
+      COST: '900'
+      PRICE: '1250'
+      COUNT: '11'
+- assertVisible: 'فلتر بنزين\nبالقطعة\nسعر وتكلفة متوسطين\nقطعة واحدة\nالقطعة 120'
+- assertVisible: 'فلتر تكييف\nبالقطعة\nسعر وتكلفة متوسطين\nقطعتين\nالقطعة 200'
+- assertVisible: 'فلتر زيت\nبالقطعة\nسعر وتكلفة متوسطين\n5 قطع\nالقطعة 150'
+- assertVisible: 'فلتر هوا\nبالقطعة\nسعر وتكلفة متوسطين\n11 قطعة\nالقطعة 1,250'
+- assertNotVisible: 'فلتر[\s\S]*([0-9] لتر|جركن|جراكن|عبوة)[\s\S]*'

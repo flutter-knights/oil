@@ -1,0 +1,48 @@
+appId: com.flutterknights.oil
+name: Input robustness - 05 treats a brand and a grade of spaces as empty, marks both «مطلوب» and saves nothing
+tags:
+  - input-robustness
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/13-input-robustness/open_new_product.yaml
+- runFlow:
+    file: ../../helpers/13-input-robustness/fill_oil.yaml
+    env:
+      MODE: whole
+      BRAND: '   '
+      GRADE: '   '
+      SIZE: '4'
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '5'
+- tapOn: 'حفظ المنتج'
+- scrollUntilVisible:
+    element: 'الماركة[\s\S]*'
+    direction: UP
+- runFlow:
+    file: ../../helpers/13-input-robustness/expect_error.yaml
+    env:
+      FIELD: الماركة
+      ERROR: مطلوب
+- runFlow:
+    file: ../../helpers/13-input-robustness/expect_error.yaml
+    env:
+      FIELD: اللزوجة
+      ERROR: مطلوب
+- assertNotVisible: '[\s\S]*رقم مش صحيح[\s\S]*'
+- assertVisible: 'حفظ المنتج'
+- assertNotVisible: 'اتحفظ المنتج'
+- tapOn: 'الماركة[\s\S]*'
+- eraseText
+- inputText: Shell
+- tapOn:
+    text: 'اللزوجة[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: HX7
+- tapOn: 'منتج جديد'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: '.?Shell HX7.? — 4 لتر\nجركن بس\n.?Shell.? · .?HX7.? · 4 لتر\n5 جراكن\nجركن 900'

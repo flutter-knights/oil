@@ -1,0 +1,21 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    file: ../sale_start.yaml
+    env:
+      CUSTOMER: ${CUSTOMER}
+- runFlow:
+    file: ../sale_add_line.yaml
+    env:
+      QUERY: Shell
+      QTY: ${QTY || '1'}
+- runFlow:
+    file: ../sale_finish_debt.yaml
+    env:
+      PLATE: ${PLATE || ''}
+      PHONE: ${PHONE || ''}
+      DOWN: ${DOWN || ''}
+- back
+- extendedWaitUntil:
+    visible: 'تسجيل دفعة'
+    timeout: 5000

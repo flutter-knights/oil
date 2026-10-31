@@ -1,0 +1,45 @@
+appId: com.flutterknights.oil
+name: Collection - an amount above what the customer owes hides the preview, is refused on confirm and saves nothing
+tags:
+  - sales-credit-debts
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/07-sales-credit-debts/seed_product.yaml
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/debt_sale.yaml
+    env:
+      CUSTOMER: محمود علي
+      PHONE: '01012345678'
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/open_statement.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow: ../../helpers/07-sales-credit-debts/open_collection.yaml
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/type_amount.yaml
+    env:
+      AMOUNT: '1000'
+- assertNotVisible: 'التوزيع · الأقدم الأول'
+- assertNotVisible: 'المتبقي عليه بعد الدفعة[\s\S]*'
+- assertNotVisible: 'أكبر من المتبقي عليه'
+- tapOn: 'تأكيد الدفعة'
+- extendedWaitUntil:
+    visible: 'أكبر من المتبقي عليه'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*اتسجلت دفعة[\s\S]*'
+- assertVisible: 'تأكيد الدفعة'
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/type_amount.yaml
+    env:
+      AMOUNT: '900'
+- assertNotVisible: 'أكبر من المتبقي عليه'
+- assertVisible: 'التوزيع · الأقدم الأول'
+- assertVisible: 'فاتورة 1\n[\s\S]*متبقي 900\n900 جنيه\nهتتقفل'
+- assertVisible: 'المتبقي عليه بعد الدفعة\n0 جنيه'
+- back
+- extendedWaitUntil:
+    visible: 'المتبقي عليه'
+    timeout: 5000
+- assertVisible: '900 جنيه'
+- assertVisible: 'تسجيل دفعة'
+- assertNotVisible: 'سجل الدفعات'

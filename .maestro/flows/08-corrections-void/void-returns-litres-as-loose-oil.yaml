@@ -1,0 +1,68 @@
+appId: com.flutterknights.oil
+name: Corrections - a void returns containers sealed and litres as loose oil, never re-sealing the opened container
+tags:
+  - corrections-void
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '10'
+      LOOSE: '2.5'
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*10 جراكن · 2.5 لتر سايب[\s\S]*'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Mobil
+      QTY: '2'
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Mobil
+      UNIT: liter
+      QTY: '3'
+- assertVisible: '2,680 جنيه'
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- back
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- extendedWaitUntil:
+    visible: '[\s\S]*Mobil 5W-30[\s\S]*7 جراكن · 3.5 لتر سايب[\s\S]*'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- extendedWaitUntil:
+    visible: 'الفواتير · 1'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/08-corrections-void/open_void_sheet.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+      INVOICE: '1'
+- assertVisible: 'الكميات هترجع للمخزون.'
+- tapOn: 'ألغِ الفاتورة'
+- extendedWaitUntil:
+    visible: 'اتلغت الفاتورة'
+    timeout: 10000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- extendedWaitUntil:
+    visible: '[\s\S]*Mobil 5W-30[\s\S]*9 جراكن · 6.5 لتر سايب[\s\S]*'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*Mobil 5W-30[\s\S]*10 جراكن · 2.5 لتر سايب[\s\S]*'

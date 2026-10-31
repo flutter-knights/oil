@@ -1,0 +1,70 @@
+appId: com.flutterknights.oil
+name: Corrections - voiding an آجل sale with a down-payment voids the down-payment and clears the customer's debt
+tags:
+  - corrections-void
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Shell
+      QTY: '1'
+- runFlow:
+    file: ../../helpers/sale_finish_debt.yaml
+    env:
+      DOWN: '300'
+- back
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: debts
+- extendedWaitUntil:
+    visible: '[\s\S]*محمود علي[\s\S]*فاتورة واحدة[\s\S]*600 جنيه[\s\S]*'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- extendedWaitUntil:
+    visible: '[\s\S]*محمود علي[\s\S]*\nآجل جزئي\nفاتورة 1 · [\s\S]*مدفوع 300 · باقي 600[\s\S]*'
+    timeout: 5000
+- assertVisible: 'فاتورة واحدة'
+- runFlow:
+    file: ../../helpers/08-corrections-void/open_void_sheet.yaml
+    env:
+      CUSTOMER: محمود علي
+      INVOICE: '1'
+- assertVisible: 'الكميات هترجع للمخزون.'
+- assertVisible: 'المقدّم اللي اتدفع وقت البيع هيتلغي.'
+- assertVisible: 'الفاتورة هتفضل في المبيعات مكتوب عليها ملغاة.'
+- assertNotVisible: 'التحصيل اللي اتدفع عليها هيتلغي.'
+- assertNotVisible: 'وهترجع عليها فلوس تاني: [\s\S]*'
+- tapOn: 'ألغِ الفاتورة'
+- extendedWaitUntil:
+    visible: 'اتلغت الفاتورة'
+    timeout: 10000
+- assertVisible: '[\s\S]*محمود علي[\s\S]*\nملغاة\nفاتورة 1 · [\s\S]*900 جنيه[\s\S]*'
+- assertNotVisible: '[\s\S]*مدفوع 300 · باقي 600[\s\S]*'
+- assertVisible: '0 فاتورة'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: debts
+- extendedWaitUntil:
+    visible: 'مفيش ديون'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*محمود علي[\s\S]*'

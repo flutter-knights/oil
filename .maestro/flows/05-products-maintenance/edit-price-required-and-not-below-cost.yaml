@@ -1,0 +1,55 @@
+appId: com.flutterknights.oil
+name: Products maintenance - edit refuses an empty price and a jerrycan price below the cost, and accepts an equal one
+tags:
+  - products-maintenance
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '5'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/product_action.yaml
+    env:
+      PRODUCT: Shell HX7
+      ACTION: تعديل المنتج
+- extendedWaitUntil:
+    visible: 'حفظ التعديلات'
+    timeout: 5000
+- assertNotVisible: 'سعر اللتر[\s\S]*'
+- tapOn:
+    text: 'سعر الجركن[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- tapOn: 'تعديل المنتج'
+- tapOn: 'حفظ التعديلات'
+- assertVisible: 'مطلوب'
+- assertNotVisible: 'اتحفظت التعديلات'
+- tapOn:
+    text: 'سعر الجركن[\s\S]*'
+    point: '95%,50%'
+- inputText: '600'
+- assertNotVisible: 'مطلوب'
+- tapOn: 'تعديل المنتج'
+- tapOn: 'حفظ التعديلات'
+- assertVisible: '[\s\S]*التكلفة أعلى من سعر البيع[\s\S]*'
+- assertNotVisible: 'اتحفظت التعديلات'
+- assertVisible: 'حفظ التعديلات'
+- tapOn:
+    text: 'سعر الجركن[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '700'
+- assertNotVisible: '[\s\S]*التكلفة أعلى من سعر البيع[\s\S]*'
+- tapOn: 'تعديل المنتج'
+- tapOn: 'حفظ التعديلات'
+- extendedWaitUntil:
+    visible: 'اتحفظت التعديلات'
+    timeout: 5000
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*\n5 جراكن\nجركن 700'

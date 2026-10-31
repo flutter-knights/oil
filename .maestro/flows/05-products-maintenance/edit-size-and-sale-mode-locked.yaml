@@ -1,0 +1,55 @@
+appId: com.flutterknights.oil
+name: Products maintenance - edit shows the size and sale mode but never changes them
+tags:
+  - products-maintenance
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/product_action.yaml
+    env:
+      PRODUCT: Mobil 5W-30
+      ACTION: تعديل المنتج
+- extendedWaitUntil:
+    visible: 'حفظ التعديلات'
+    timeout: 5000
+- assertVisible:
+    text: 'الحجم[\s\S]*'
+    enabled: false
+- assertVisible: '4'
+- assertVisible: '[\s\S]*مش بيتغير — مربوط بفواتير قديمة[\s\S]*'
+- assertVisible: 'طريقة البيع'
+- assertVisible:
+    text: 'الاتنين'
+    selected: true
+- tapOn: 'جركن بس'
+- assertVisible:
+    text: 'الاتنين'
+    selected: true
+- assertVisible:
+    text: 'جركن بس'
+    selected: false
+- tapOn: 'لتر بس'
+- assertVisible:
+    text: 'الاتنين'
+    selected: true
+- tapOn: 'الحجم[\s\S]*'
+- assertVisible: '4'
+- assertVisible:
+    text: 'حفظ التعديلات'
+    enabled: false
+- assertVisible: 'المخزون بيتعدّل من توريد أو جرد'
+- back
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*\nجركن \+ لتر\n[\s\S]*4 لتر\n10 جراكن · 0 لتر سايب\nجركن 950 · لتر 260'

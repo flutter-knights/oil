@@ -1,0 +1,39 @@
+appId: com.flutterknights.oil
+name: Input robustness - a 200-character piece name is saved whole, found by 03b's search, sold and printed
+tags:
+  - input-robustness
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_piece_product.yaml
+    env:
+      NAME: فلتر بداية زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت زيت نهاية
+      COST: '50'
+      PRICE: '150'
+      COUNT: '12'
+- extendedWaitUntil:
+    visible: 'فلتر بداية( زيت){46} نهاية\nبالقطعة\nسعر وتكلفة متوسطين\n12 قطعة\nالقطعة 150'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: كريم عادل
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: بداية
+- assertVisible: '[\s\S]*فلتر بداية( زيت){46} نهاية[\s\S]*'
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- runFlow:
+    file: ../../helpers/13-input-robustness/invoice_renders.yaml
+    env:
+      SHOT: invoice-long-piece-name
+- assertVisible: 'فاتورة 1 · [\s\S]*كريم عادل[\s\S]* · 150 جنيه'
+- back
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- extendedWaitUntil:
+    visible: 'فلتر بداية( زيت){46} نهاية\nبالقطعة\nسعر وتكلفة متوسطين\n11 قطعة\nالقطعة 150'
+    timeout: 5000

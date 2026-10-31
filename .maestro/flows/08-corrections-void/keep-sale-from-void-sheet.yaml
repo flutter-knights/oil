@@ -1,0 +1,58 @@
+appId: com.flutterknights.oil
+name: Corrections - «سيبها» on the void sheet keeps the sale, its total and its stock
+tags:
+  - corrections-void
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/08-corrections-void/cash_sale.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+      QUERY: Shell
+      QTY: '2'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- extendedWaitUntil:
+    visible: 'الفواتير · 1'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/08-corrections-void/open_void_sheet.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+      INVOICE: '1'
+- tapOn: 'سيبها'
+- extendedWaitUntil:
+    notVisible: 'ألغِ الفاتورة'
+    timeout: 5000
+- assertNotVisible: 'اتلغت الفاتورة'
+- assertVisible: '[\s\S]*أحمد سعيد[\s\S]*\nكاش\nفاتورة 1 · [\s\S]*1,800 جنيه[\s\S]*'
+- assertNotVisible: '[\s\S]*أحمد سعيد[\s\S]*ملغاة[\s\S]*'
+- assertVisible: '1,800 جنيه'
+- runFlow:
+    file: ../../helpers/08-corrections-void/open_void_sheet.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+      INVOICE: '1'
+- tapOn: 'سيبها'
+- extendedWaitUntil:
+    notVisible: 'ألغِ الفاتورة'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- extendedWaitUntil:
+    visible: '[\s\S]*Shell HX7[\s\S]*\n8 جراكن\n[\s\S]*'
+    timeout: 5000

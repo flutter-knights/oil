@@ -1,0 +1,18 @@
+appId: com.flutterknights.oil
+---
+- tapOn: 'مصروف'
+- extendedWaitUntil:
+    visible: 'حفظ المصروف'
+    timeout: 5000
+- tapOn: 'المبلغ[\s\S]*'
+- inputText: ${AMOUNT}
+- runFlow:
+    when:
+      true: ${!!NOTE}
+    commands:
+      - tapOn: 'الوصف[\s\S]*'
+      - inputText: ${NOTE}
+- tapOn: 'حفظ المصروف'
+- extendedWaitUntil:
+    visible: 'اتسجل المصروف'
+    timeout: 5000

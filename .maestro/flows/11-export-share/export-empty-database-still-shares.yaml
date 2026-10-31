@@ -1,0 +1,12 @@
+appId: com.flutterknights.oil
+name: Export - an empty month still shares «الأرباح» with no error
+tags:
+  - export-share
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/11-export-share/export_file.yaml
+    env:
+      LABEL: الأرباح
+      FILE: 'الأرباح_[^_]+_[0-9]{4}[.]xlsx'
+      SHOT: export-empty-profits

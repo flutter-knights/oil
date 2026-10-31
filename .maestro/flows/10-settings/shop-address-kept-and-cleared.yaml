@@ -1,0 +1,29 @@
+appId: com.flutterknights.oil
+name: Settings - a saved shop address stays off the row, refills the sheet, and clears back to empty
+tags:
+  - settings
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/10-settings/open_shop_sheet.yaml
+- runFlow:
+    file: ../../helpers/10-settings/set_shop_field.yaml
+    env:
+      FIELD: العنوان
+      VALUE: 'شارع التحرير'
+- runFlow: ../../helpers/10-settings/save_shop.yaml
+- extendedWaitUntil:
+    visible: 'بيانات المحل\nمحل الجنزوري للزيوت\nعلى الفاتورة'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*شارع التحرير[\s\S]*'
+- runFlow: ../../helpers/10-settings/open_shop_sheet.yaml
+- assertVisible: '[\s\S]*شارع التحرير[\s\S]*'
+- runFlow:
+    file: ../../helpers/10-settings/set_shop_field.yaml
+    env:
+      FIELD: العنوان
+- runFlow: ../../helpers/10-settings/save_shop.yaml
+- runFlow: ../../helpers/10-settings/open_shop_sheet.yaml
+- assertVisible: 'العنوان, اختياري[\s\S]*'
+- assertNotVisible: '[\s\S]*شارع التحرير[\s\S]*'
+- assertVisible: 'محل الجنزوري للزيوت'
+- runFlow: ../../helpers/10-settings/close_shop_sheet.yaml

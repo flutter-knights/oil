@@ -1,0 +1,36 @@
+appId: com.flutterknights.oil
+name: Shell - back and the app-bar back from «الأرباح» return home
+tags:
+  - shell-language
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- tapOn: 'صافي ربح النهارده[\s\S]*'
+- extendedWaitUntil:
+    visible: 'الأرباح'
+    timeout: 5000
+- assertVisible: 'الصافي\n0 جنيه'
+- assertVisible: 'يوم'
+- assertVisible: 'أسبوع'
+- assertVisible: 'شهر'
+- assertNotVisible: 'تسجيل دفعة'
+- tapOn: 'شهر'
+- extendedWaitUntil:
+    visible: 'الشهر ده\n[\s\S]*'
+    timeout: 5000
+- back
+- extendedWaitUntil:
+    visible: 'تسجيل دفعة'
+    timeout: 5000
+- assertNotVisible: 'الأرباح'
+- assertVisible: 'صافي ربح النهارده\n0 جنيه'
+- tapOn: 'صافي ربح النهارده[\s\S]*'
+- extendedWaitUntil:
+    visible: 'الأرباح'
+    timeout: 5000
+- assertVisible: 'النهارده\n[\s\S]*'
+- assertNotVisible: 'الشهر ده\n[\s\S]*'
+- tapOn: 'رجوع'
+- extendedWaitUntil:
+    visible: 'تسجيل دفعة'
+    timeout: 5000
+- assertNotVisible: 'الأرباح'

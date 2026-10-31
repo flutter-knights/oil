@@ -1,0 +1,32 @@
+appId: com.flutterknights.oil
+name: Input robustness - a 03b price typed in Persian digits shows grouped Latin digits and sells at that price
+tags:
+  - input-robustness
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/13-input-robustness/seed_shell.yaml
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: كريم عادل
+- runFlow:
+    file: ../../helpers/13-input-robustness/pick_product.yaml
+    env:
+      QUERY: Shell
+- runFlow:
+    file: ../../helpers/13-input-robustness/set_number.yaml
+    env:
+      FIELD: سعر الجركن
+      VALUE: '۱۲۰۰'
+      UNFOCUS: الكمية
+- assertVisible: '1,200'
+- assertNotVisible: '[\s\S]*[۰-۹][\s\S]*'
+- assertVisible: 'إجمالي الصنف\n1,200 جنيه'
+- tapOn: 'إضافة للفاتورة'
+- extendedWaitUntil:
+    visible: 'الأصناف · 1'
+    timeout: 5000
+- tapOn: 'بيع جديد'
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*1 جركن × 1,200[\s\S]*'
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- assertVisible: 'فاتورة 1 · [\s\S]*كريم عادل[\s\S]* · 1,200 جنيه'

@@ -1,0 +1,28 @@
+appId: com.flutterknights.oil
+name: Input robustness - «٫» with Arabic-Indic digits becomes a decimal point in الحجم and لتر سايب
+tags:
+  - input-robustness
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/13-input-robustness/open_new_product.yaml
+- runFlow:
+    file: ../../helpers/13-input-robustness/fill_oil.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '٤٫٥'
+      COST: '700'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '3'
+      LOOSE: '١٫٢٥'
+- assertVisible: '1.25'
+- scrollUntilVisible:
+    element: 'الحجم[\s\S]*'
+    direction: UP
+- assertVisible: '4.5'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: '.?Mobil 5W-30.? — 4\.5 لتر\nجركن \+ لتر\n.?Mobil.? · .?5W-30.? · 4\.5 لتر\n3 جراكن · 1\.25 لتر سايب\nجركن 950 · لتر 260'

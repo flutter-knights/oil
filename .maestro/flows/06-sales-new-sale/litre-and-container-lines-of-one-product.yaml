@@ -1,0 +1,66 @@
+appId: com.flutterknights.oil
+name: New sale - one product sold by the container and by the litre
+tags:
+  - sales-new-sale
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '10'
+      LOOSE: '2.5'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: محمد حسن
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Mobil
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*1 جركن × 950[\s\S]*'
+- tapOn: 'إضافة صنف'
+- extendedWaitUntil:
+    visible: 'إضافة للفاتورة'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/06-sales-new-sale/pick_product.yaml
+    env:
+      QUERY: Mobil
+- assertVisible: '[\s\S]*متاح: 9 جراكن · 2.5 لتر سايب[\s\S]*'
+- assertVisible: 'نوع البيع'
+- assertVisible: 'جركن'
+- assertVisible: 'سعر الجركن'
+- assertVisible: '[\s\S]*إجمالي الصنف[\s\S]*950 جنيه[\s\S]*'
+- tapOn: 'لتر'
+- extendedWaitUntil:
+    visible: 'سعر اللتر'
+    timeout: 5000
+- assertVisible: '[\s\S]*إجمالي الصنف[\s\S]*260 جنيه[\s\S]*'
+- tapOn: 'زوّد'
+- tapOn: 'زوّد'
+- assertVisible: '3, [\s\S]*Mobil 5W-30[\s\S]*'
+- assertVisible: '[\s\S]*إجمالي الصنف[\s\S]*780 جنيه[\s\S]*'
+- tapOn: 'إضافة للفاتورة'
+- extendedWaitUntil:
+    visible: 'الأصناف · 2'
+    timeout: 5000
+- tapOn: 'بيع جديد'
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*3 لتر سايب × 260[\s\S]*780[\s\S]*'
+- assertVisible: '1,730 جنيه'
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- assertVisible: 'فاتورة 1 · [\s\S]*محمد حسن[\s\S]* · 1,730 جنيه'
+- back
+- extendedWaitUntil:
+    visible: 'تسجيل دفعة'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*8 جراكن · 3.5 لتر سايب[\s\S]*'

@@ -1,0 +1,47 @@
+appId: com.flutterknights.oil
+name: Pieces - edit refuses an average price below the stored cost and takes an equal one
+tags:
+  - products-piece-usedoil
+  - needs-4d9d28a
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_piece_product.yaml
+    env:
+      NAME: فلتر زيت
+      COST: '100'
+      PRICE: '150'
+      COUNT: '6'
+- tapOn: 'المنتجات'
+- longPressOn: 'فلتر زيت\nبالقطعة[\s\S]*'
+- extendedWaitUntil:
+    visible: 'تعديل المنتج'
+    timeout: 5000
+- tapOn: 'تعديل المنتج'
+- extendedWaitUntil:
+    visible: 'حفظ التعديلات'
+    timeout: 5000
+- extendedWaitUntil:
+    visible: 'فلتر زيت'
+    timeout: 5000
+- tapOn:
+    text: 'متوسط السعر[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '90'
+- tapOn: 'حفظ التعديلات'
+- extendedWaitUntil:
+    visible: '[\s\S]*التكلفة أعلى من سعر البيع[\s\S]*'
+    timeout: 5000
+- assertVisible: 'حفظ التعديلات'
+- tapOn:
+    text: 'متوسط السعر[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '100'
+- assertNotVisible: '[\s\S]*التكلفة أعلى من سعر البيع[\s\S]*'
+- tapOn: 'حفظ التعديلات'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: 'فلتر زيت\nبالقطعة\nسعر وتكلفة متوسطين\n6 قطع\nالقطعة 100'

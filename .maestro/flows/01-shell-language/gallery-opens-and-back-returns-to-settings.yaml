@@ -1,0 +1,39 @@
+appId: com.flutterknights.oil
+name: Shell - «معرض المكونات» opens from settings, its En switch stays inside it, back returns
+tags:
+  - shell-language
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: settings
+- scrollUntilVisible:
+    element: 'معرض المكونات[\s\S]*'
+- tapOn: 'معرض المكونات[\s\S]*'
+- extendedWaitUntil:
+    visible: 'Buttons'
+    timeout: 5000
+- assertVisible: 'معرض المكونات'
+- assertVisible: 'ع'
+- assertVisible: 'En'
+- scrollUntilVisible:
+    element: '12,400 جنيه'
+- tapOn: 'En'
+- extendedWaitUntil:
+    visible: '12,400 pounds'
+    timeout: 5000
+- assertNotVisible: '12,400 جنيه'
+- back
+- extendedWaitUntil:
+    notVisible: 'Buttons'
+    timeout: 5000
+- assertVisible: 'الإعدادات'
+- assertVisible: 'معرض المكونات[\s\S]*'
+- scrollUntilVisible:
+    element: 'بيانات المحل[\s\S]*'
+    direction: UP
+- assertVisible: 'بيانات المحل\nمحل الجنزوري للزيوت\nعلى الفاتورة'
+- assertVisible: 'اللغة'
+- assertNotVisible: 'Language'
+- assertNotVisible: 'Settings'

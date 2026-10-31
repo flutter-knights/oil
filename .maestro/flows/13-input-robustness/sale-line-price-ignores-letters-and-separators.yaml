@@ -1,0 +1,52 @@
+appId: com.flutterknights.oil
+name: Input robustness - 03b's price keeps no letters, no pasted currency word and no decimal separator
+tags:
+  - input-robustness
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/13-input-robustness/seed_shell.yaml
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: كريم عادل
+- runFlow:
+    file: ../../helpers/13-input-robustness/pick_product.yaml
+    env:
+      QUERY: Shell
+- runFlow:
+    file: ../../helpers/13-input-robustness/set_number.yaml
+    env:
+      FIELD: سعر الجركن
+      VALUE: abc
+      UNFOCUS: الكمية
+- assertNotVisible: '[\s\S]*abc[\s\S]*'
+- tapOn: 'إضافة للفاتورة'
+- runFlow:
+    file: ../../helpers/13-input-robustness/expect_error.yaml
+    env:
+      FIELD: سعر الجركن
+      ERROR: مطلوب
+- tapOn:
+    text: 'سعر الجركن[\s\S]*'
+    point: '95%,50%'
+- setClipboard: '٩٥٠ EGP'
+- pasteText
+- tapOn: 'الكمية'
+- assertNotVisible: '[\s\S]*EGP[\s\S]*'
+- runFlow:
+    file: ../../helpers/13-input-robustness/set_number.yaml
+    env:
+      FIELD: سعر الجركن
+      VALUE: '95'
+- inputText: '.'
+- inputText: '٫'
+- inputText: '0'
+- tapOn: 'الكمية'
+- assertVisible: '950'
+- assertVisible: 'إجمالي الصنف\n950 جنيه'
+- tapOn: 'إضافة للفاتورة'
+- extendedWaitUntil:
+    visible: 'الأصناف · 1'
+    timeout: 5000
+- tapOn: 'بيع جديد'
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*1 جركن × 950[\s\S]*'

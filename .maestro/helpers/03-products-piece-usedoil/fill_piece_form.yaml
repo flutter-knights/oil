@@ -1,0 +1,26 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    when:
+      true: ${!!NAME}
+    commands:
+      - tapOn: 'اسم المنتج[\s\S]*'
+      - inputText: ${NAME}
+- runFlow:
+    when:
+      true: ${!!COST}
+    commands:
+      - tapOn: 'متوسط التكلفة[\s\S]*'
+      - inputText: ${COST}
+- runFlow:
+    when:
+      true: ${!!PRICE}
+    commands:
+      - tapOn: 'متوسط السعر[\s\S]*'
+      - inputText: ${PRICE}
+- runFlow:
+    when:
+      true: ${!!COUNT}
+    commands:
+      - tapOn: 'العدد[\s\S]*'
+      - inputText: ${COUNT}

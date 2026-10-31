@@ -1,0 +1,13 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    when:
+      visible: 'إغلاق'
+    commands:
+      - tapOn:
+          text: 'إغلاق'
+          optional: true
+- extendedWaitUntil:
+    notVisible: 'إغلاق'
+    timeout: 5000
+- tapOn: '[\s\S]*علامة التبويب ${["home","sales","products","debts","settings"].indexOf(TAB) + 1} من 5'

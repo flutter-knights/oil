@@ -1,0 +1,6 @@
+appId: com.flutterknights.oil
+---
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    point: '19%,9%'

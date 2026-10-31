@@ -1,0 +1,13 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    when:
+      visible: '(إغلاق|Close)'
+    commands:
+      - tapOn:
+          text: '(إغلاق|Close)'
+          optional: true
+- extendedWaitUntil:
+    notVisible: '(إغلاق|Close)'
+    timeout: 5000
+- tapOn: '${["(الرئيسية|Home)","(المبيعات|Sales)","(المنتجات|Products)","(المديونيات|Debts)","(الإعدادات|Settings)"][["home","sales","products","debts","settings"].indexOf(TAB)]}\n[\s\S]*'

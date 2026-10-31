@@ -1,0 +1,35 @@
+appId: com.flutterknights.oil
+name: Export - a second tap after the share sheet closes shares again
+tags:
+  - export-share
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '950'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/11-export-share/export_file.yaml
+    env:
+      LABEL: المخزون
+      FILE: 'المخزون_[0-9]{2}-[0-9]{2}-[0-9]{4}[.]xlsx'
+      SHOT: export-again-first
+- tapOn: 'المخزون'
+- runFlow:
+    file: ../../helpers/11-export-share/share_sheet_back.yaml
+    env:
+      MATCH: 'المخزون_[0-9]{2}-[0-9]{2}-[0-9]{4}[.]xlsx'
+      SHOT: export-again-second
+- extendedWaitUntil:
+    visible:
+      text: 'المخزون'
+      enabled: true
+    timeout: 10000
+- runFlow: ../../helpers/11-export-share/export_buttons_enabled.yaml
+- assertNotVisible: 'حصلت مشكلة، حاول تاني'

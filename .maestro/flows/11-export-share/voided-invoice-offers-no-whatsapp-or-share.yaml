@@ -1,0 +1,31 @@
+appId: com.flutterknights.oil
+name: Invoice - a voided invoice shows «ملغاة» and offers neither «واتساب» nor «مشاركة»
+tags:
+  - export-share
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/11-export-share/sell_shell.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+      PAY: cash
+- back
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- longPressOn: '[\s\S]*أحمد سعيد[\s\S]*'
+- extendedWaitUntil:
+    visible: 'ألغِ الفاتورة'
+    timeout: 5000
+- tapOn: 'ألغِ الفاتورة'
+- extendedWaitUntil:
+    visible: '[\s\S]*اتلغت الفاتورة[\s\S]*'
+    timeout: 5000
+- tapOn: '[\s\S]*أحمد سعيد[\s\S]*ملغاة[\s\S]*'
+- extendedWaitUntil:
+    visible: 'فاتورة 1\nمعاينة PDF · A5'
+    timeout: 5000
+- assertVisible: '[\s\S]*ملغاة[\s\S]*'
+- assertNotVisible: 'واتساب'
+- assertNotVisible: 'مشاركة'

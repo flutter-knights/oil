@@ -1,0 +1,25 @@
+appId: com.flutterknights.oil
+name: Products oil - Arabic-Indic digits become Latin and whole numbers group while typed
+tags:
+  - products-oil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/02-products-oil/open_new_product.yaml
+- runFlow:
+    file: ../../helpers/02-products-oil/fill_oil_form.yaml
+    env:
+      MODE: whole
+      BRAND: Castrol
+      GRADE: GTX
+      SIZE: '٤'
+      COST: '٧٠٠'
+      WHOLE_PRICE: '٩٥٠'
+      SEALED: '١٠٠٠'
+- assertVisible: '700'
+- assertVisible: '950'
+- assertVisible: '1,000'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: '.?Castrol GTX.? — 4 لتر\nجركن بس\n.?Castrol.? · .?GTX.? · 4 لتر\n1000 جركن\nجركن 950'

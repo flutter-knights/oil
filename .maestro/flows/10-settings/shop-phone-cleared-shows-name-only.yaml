@@ -1,0 +1,33 @@
+appId: com.flutterknights.oil
+name: Settings - clearing the shop phone saves it as empty, and the row goes back to the name alone
+tags:
+  - settings
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/10-settings/open_shop_sheet.yaml
+- runFlow:
+    file: ../../helpers/10-settings/set_shop_field.yaml
+    env:
+      FIELD: التليفون
+      VALUE: '01012345678'
+- runFlow: ../../helpers/10-settings/save_shop.yaml
+- extendedWaitUntil:
+    visible: 'بيانات المحل\n[\s\S]*01012345678[\s\S]*'
+    timeout: 5000
+- runFlow: ../../helpers/10-settings/open_shop_sheet.yaml
+- runFlow:
+    file: ../../helpers/10-settings/set_shop_field.yaml
+    env:
+      FIELD: التليفون
+- assertNotVisible: '[\s\S]*01012345678[\s\S]*'
+- runFlow: ../../helpers/10-settings/save_shop.yaml
+- extendedWaitUntil:
+    visible: 'بيانات المحل\nمحل الجنزوري للزيوت\nعلى الفاتورة'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*01012345678[\s\S]*'
+- tapOn: 'بيانات المحل\n[\s\S]*'
+- extendedWaitUntil:
+    visible: 'التليفون, اختياري[\s\S]*'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*01012345678[\s\S]*'
+- runFlow: ../../helpers/10-settings/close_shop_sheet.yaml

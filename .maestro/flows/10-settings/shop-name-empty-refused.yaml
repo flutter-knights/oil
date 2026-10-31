@@ -1,0 +1,30 @@
+appId: com.flutterknights.oil
+name: Settings - an empty shop name is refused with «مطلوب», the sheet stays open and nothing is saved
+tags:
+  - settings
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/10-settings/open_shop_sheet.yaml
+- assertNotVisible: '(مطلوب|اسم المحل, مطلوب[\s\S]+مطلوب[\s\S]*)'
+- runFlow:
+    file: ../../helpers/10-settings/set_shop_field.yaml
+    env:
+      FIELD: اسم المحل
+- tapOn: 'حفظ'
+- extendedWaitUntil:
+    visible: '(مطلوب|اسم المحل, مطلوب[\s\S]+مطلوب[\s\S]*)'
+    timeout: 5000
+- assertVisible: 'بيانات المحل'
+- assertVisible: 'حفظ'
+- assertNotVisible: 'اتحفظت بيانات المحل'
+- runFlow: ../../helpers/10-settings/close_shop_sheet.yaml
+- assertNotVisible: 'اتحفظت بيانات المحل'
+- assertVisible: 'بيانات المحل\nمحل الجنزوري للزيوت\nعلى الفاتورة'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- extendedWaitUntil:
+    visible: 'بيع جديد'
+    timeout: 5000
+- assertVisible: 'محل الجنزوري للزيوت'

@@ -1,0 +1,50 @@
+appId: com.flutterknights.oil
+name: Smoke - two deferred sales for one customer
+tags:
+  - smoke
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '3'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Shell
+- runFlow:
+    file: ../../helpers/sale_finish_debt.yaml
+    env:
+      PLATE: س ب ع 2190
+      PHONE: '01012345678'
+      DOWN: '300'
+- assertVisible: 'فاتورة 1 · [\s\S]*محمود علي[\s\S]* · 900 جنيه'
+- back
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Shell
+      QTY: '3'
+      SHORTAGE: add
+- runFlow: ../../helpers/sale_finish_debt.yaml
+- assertVisible: 'فاتورة 2 · [\s\S]*محمود علي[\s\S]* · 2,700 جنيه'
+- back
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: debts
+- assertVisible: '[\s\S]*محمود علي[\s\S]*01012345678[\s\S]*فاتورتين[\s\S]*3,300 جنيه'

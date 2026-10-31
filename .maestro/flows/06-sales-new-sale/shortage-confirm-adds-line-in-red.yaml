@@ -1,0 +1,54 @@
+appId: com.flutterknights.oil
+name: New sale - above stock opens 03c and «أضِف برضه» adds the line in red
+tags:
+  - sales-new-sale
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '2'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Shell
+      QTY: '3'
+      SHORTAGE: stop
+- assertVisible: '[\s\S]*المخزون مش كفاية[\s\S]*'
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*'
+- assertVisible: 'المطلوب'
+- assertVisible: '3 جراكن'
+- assertVisible: 'المتاح'
+- assertVisible: 'جركنين'
+- assertVisible: 'بعد البيع'
+- assertVisible: 'سالب جركن واحد'
+- assertVisible: 'عدّل الكمية'
+- tapOn: 'أضِف برضه'
+- extendedWaitUntil:
+    visible: 'الأصناف · 1'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*المخزون مش كفاية[\s\S]*'
+- tapOn: 'بيع جديد'
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*3 جراكن × 900[\s\S]*المتاح جركنين بس · بعد البيع هيبقى سالب جركن واحد[\s\S]*2,700[\s\S]*'
+- assertVisible: '2,700 جنيه'
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- assertVisible: 'فاتورة 1 · [\s\S]*محمود علي[\s\S]* · 2,700 جنيه'
+- back
+- extendedWaitUntil:
+    visible: 'تسجيل دفعة'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*سالب جركن واحد · راجع العدّ[\s\S]*'

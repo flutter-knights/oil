@@ -1,0 +1,34 @@
+appId: com.flutterknights.oil
+name: Home - «الشهر ده مقابل اللي فات» words the difference against an empty last month, up after a sale and down after a larger expense
+tags:
+  - expenses-profits-home
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- assertVisible: 'الشهر ده مقابل اللي فات'
+- assertVisible: 'زي اللي فات'
+- assertVisible: 'الشهر اللي فات 0'
+- runFlow: ../../helpers/09-expenses-profits-home/add_shell.yaml
+- runFlow:
+    file: ../../helpers/09-expenses-profits-home/sell.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+      QTY: '2'
+- assertVisible: 'أكتر بـ 400'
+- assertVisible: 'الشهر اللي فات 0'
+- assertVisible: '400 جنيه'
+- assertNotVisible: 'زي اللي فات'
+- runFlow:
+    file: ../../helpers/add_expense.yaml
+    env:
+      AMOUNT: '1000'
+      NOTE: إيجار
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- assertVisible: 'أقل بـ 600'
+- assertVisible: 'الشهر اللي فات 0'
+- assertVisible: '600 جنيه'
+- assertNotVisible: '[\s\S]*-600 جنيه'
+- assertNotVisible: 'أكتر بـ [\s\S]*'
+- assertVisible: 'خسارة النهارده\n600 جنيه'

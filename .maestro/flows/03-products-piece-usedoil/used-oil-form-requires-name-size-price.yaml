@@ -1,0 +1,41 @@
+appId: com.flutterknights.oil
+name: Used oil - 05 needs a name, a size above zero and a price
+tags:
+  - products-piece-usedoil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/03-products-piece-usedoil/open_new_product.yaml
+    env:
+      KIND: used
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'مطلوب'
+    timeout: 5000
+- assertVisible: 'حفظ المنتج'
+- assertVisible:
+    text: 'زيت مستعمل[\s\S]*'
+    checked: true
+- tapOn: 'اسم المنتج[\s\S]*'
+- inputText: زيت محروق
+- tapOn: 'الحجم[\s\S]*'
+- inputText: '0'
+- tapOn: 'سعر الجركن[\s\S]*'
+- inputText: '300'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: '[\s\S]*رقم مش صحيح[\s\S]*'
+    timeout: 5000
+- assertNotVisible: 'مطلوب'
+- assertVisible: 'حفظ المنتج'
+- tapOn:
+    text: 'الحجم[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '20'
+- assertNotVisible: '[\s\S]*رقم مش صحيح[\s\S]*'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: 'زيت محروق\nجركن بس\n20 لتر · من غير مخزون\nجركن 300'

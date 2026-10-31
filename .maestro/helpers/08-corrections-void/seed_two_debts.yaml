@@ -1,0 +1,42 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    file: ../add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '10'
+- runFlow:
+    file: ../sale_start.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../sale_add_line.yaml
+    env:
+      QUERY: Shell
+      QTY: '1'
+- runFlow:
+    file: ../sale_finish_debt.yaml
+    env:
+      DOWN: '300'
+- assertVisible: 'فاتورة 1\nمعاينة PDF · A5'
+- back
+- runFlow:
+    file: ../sale_start.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../sale_add_line.yaml
+    env:
+      QUERY: Shell
+      QTY: '1'
+- runFlow: ../sale_finish_debt.yaml
+- assertVisible: 'فاتورة 2\nمعاينة PDF · A5'
+- back
+- extendedWaitUntil:
+    visible: 'الرئيسية\nعلامة التبويب 1 من 5'
+    timeout: 5000

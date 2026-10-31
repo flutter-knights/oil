@@ -1,0 +1,12 @@
+appId: com.flutterknights.oil
+---
+- tapOn: 'إيقاف'
+- extendedWaitUntil:
+    visible: '[\s\S]*إيقاف المنتج؟[\s\S]*'
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn: 'إيقاف'
+- extendedWaitUntil:
+    visible: 'اتوقف المنتج'
+    timeout: 5000
+- assertVisible: 'منتجات موقوفة\n1[\s\S]*'

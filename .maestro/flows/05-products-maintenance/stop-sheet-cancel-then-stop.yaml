@@ -1,0 +1,56 @@
+appId: com.flutterknights.oil
+name: Products maintenance - cancelling the stop sheet keeps the product, stopping moves it to the stopped section
+tags:
+  - products-maintenance
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '5'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/product_action.yaml
+    env:
+      PRODUCT: Mobil 5W-30
+      ACTION: إيقاف
+- extendedWaitUntil:
+    visible: 'إيقاف المنتج؟'
+    timeout: 5000
+- assertVisible: "⁨Mobil 5W-30⁩ — 4 لتر"
+- assertVisible: 'هيتخفى من البيع والنقص، وتاريخه محفوظ.'
+- assertVisible: 'إيقاف'
+- tapOn: 'إلغاء'
+- extendedWaitUntil:
+    notVisible: 'إيقاف المنتج؟'
+    timeout: 5000
+- assertNotVisible: 'اتوقف المنتج'
+- assertNotVisible: 'منتجات موقوفة[\s\S]*'
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*\n10 جراكن · 0 لتر سايب\nجركن 950 · لتر 260'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/stop_product.yaml
+    env:
+      PRODUCT: Mobil 5W-30
+- assertVisible: 'منتجات موقوفة\n1[\s\S]*'
+- assertNotVisible: '[\s\S]*Mobil 5W-30[\s\S]*'
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*\n5 جراكن\nجركن 900'
+- tapOn: 'منتجات موقوفة[\s\S]*'
+- extendedWaitUntil:
+    visible: "⁨Mobil 5W-30⁩ — 4 لتر\nاتوقف [\\s\\S]*"
+    timeout: 5000
+- assertNotVisible: '[\s\S]*Mobil 5W-30[\s\S]*جركن 950[\s\S]*'

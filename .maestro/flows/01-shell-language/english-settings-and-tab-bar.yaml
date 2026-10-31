@@ -1,0 +1,51 @@
+appId: com.flutterknights.oil
+name: Language - English turns settings and the tab bar left to right, Arabic turns them back
+tags:
+  - shell-language
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- assertVisible:
+    text: 'الرئيسية\nعلامة التبويب 1 من 5'
+    rightOf: 'الإعدادات\nعلامة التبويب 5 من 5'
+- runFlow: ../../helpers/01-shell-language/to_english.yaml
+- assertVisible: 'Settings'
+- assertVisible: 'Language'
+- assertVisible: 'Shop details\n[\s\S]*On invoices'
+- assertVisible: 'Currency\nEgyptian pound · EGP'
+- assertVisible: 'Default low-stock threshold\nFor new products · sealed containers'
+- assertVisible: 'Home\n[\s\S]*'
+- assertVisible: 'Sales\n[\s\S]*'
+- assertVisible: 'Products\n[\s\S]*'
+- assertVisible: 'Debts\n[\s\S]*'
+- assertVisible: 'Settings\n[\s\S]*'
+- assertVisible:
+    text: 'Home\n[\s\S]*'
+    leftOf: 'Settings\n[\s\S]*'
+- assertVisible:
+    text: 'Language'
+    leftOf: 'English'
+- assertNotVisible: 'الإعدادات'
+- assertNotVisible: 'اللغة'
+- assertNotVisible: '[\s\S]*علامة التبويب[\s\S]*'
+- takeScreenshot: settings-english
+- scrollUntilVisible:
+    element: 'Back up now'
+- assertVisible: '[\s\S]*Backup · Google Drive[\s\S]*'
+- scrollUntilVisible:
+    element: '[\s\S]*Export to Excel[\s\S]*'
+- scrollUntilVisible:
+    element: 'Widget gallery[\s\S]*'
+- runFlow: ../../helpers/01-shell-language/to_arabic.yaml
+- assertVisible: 'الإعدادات'
+- assertVisible: 'بيانات المحل\nمحل الجنزوري للزيوت\nعلى الفاتورة'
+- assertVisible: 'العملة\nجنيه مصري · ج.م'
+- assertVisible:
+    text: 'الرئيسية\nعلامة التبويب 1 من 5'
+    rightOf: 'الإعدادات\nعلامة التبويب 5 من 5'
+- assertVisible:
+    text: 'اللغة'
+    rightOf: 'English'
+- assertNotVisible: 'Settings'
+- assertNotVisible: 'Language'
+- assertNotVisible: 'Home\n[\s\S]*'
+- takeScreenshot: settings-arabic

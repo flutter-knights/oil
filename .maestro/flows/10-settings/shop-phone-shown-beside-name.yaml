@@ -1,0 +1,25 @@
+appId: com.flutterknights.oil
+name: Settings - a saved shop phone shows beside the name on the settings row and refills the sheet
+tags:
+  - settings
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/10-settings/open_shop_sheet.yaml
+- runFlow:
+    file: ../../helpers/10-settings/set_shop_field.yaml
+    env:
+      FIELD: التليفون
+      VALUE: '01012345678'
+- assertVisible: '01012345678'
+- runFlow: ../../helpers/10-settings/save_shop.yaml
+- extendedWaitUntil:
+    visible: 'بيانات المحل\n[\s\S]*محل الجنزوري للزيوت[\s\S]* · [\s\S]*01012345678[\s\S]*\nعلى الفاتورة'
+    timeout: 5000
+- assertNotVisible: 'بيانات المحل\nمحل الجنزوري للزيوت\nعلى الفاتورة'
+- tapOn: 'بيانات المحل\n[\s\S]*'
+- extendedWaitUntil:
+    visible: 'اسم المحل[\s\S]*'
+    timeout: 5000
+- assertVisible: '01012345678'
+- assertVisible: 'محل الجنزوري للزيوت'
+- runFlow: ../../helpers/10-settings/close_shop_sheet.yaml

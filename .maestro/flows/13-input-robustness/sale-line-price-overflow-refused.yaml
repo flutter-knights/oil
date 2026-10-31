@@ -1,0 +1,47 @@
+appId: com.flutterknights.oil
+name: Input robustness - 03b refuses a 20-digit price and an 18-digit price that wraps to piasters, and adds no line
+tags:
+  - input-robustness
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/13-input-robustness/seed_shell.yaml
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: كريم عادل
+- runFlow:
+    file: ../../helpers/13-input-robustness/pick_product.yaml
+    env:
+      QUERY: Shell
+- runFlow:
+    file: ../../helpers/13-input-robustness/set_number.yaml
+    env:
+      FIELD: سعر الجركن
+      VALUE: '12345678901234567890'
+      UNFOCUS: الكمية
+- assertVisible: '12,345,678,901,234,567,890'
+- tapOn: 'إضافة للفاتورة'
+- runFlow:
+    file: ../../helpers/13-input-robustness/expect_error.yaml
+    env:
+      FIELD: سعر الجركن
+      ERROR: رقم مش صحيح
+- runFlow:
+    file: ../../helpers/13-input-robustness/set_number.yaml
+    env:
+      FIELD: سعر الجركن
+      VALUE: '184467440737095517'
+      UNFOCUS: الكمية
+- assertVisible: '184,467,440,737,095,517'
+- tapOn: 'إضافة للفاتورة'
+- runFlow:
+    file: ../../helpers/13-input-robustness/expect_error.yaml
+    env:
+      FIELD: سعر الجركن
+      ERROR: رقم مش صحيح
+- assertVisible: 'إضافة للفاتورة'
+- back
+- extendedWaitUntil:
+    visible: 'الأصناف · 0'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*Shell HX7[\s\S]*×[\s\S]*'

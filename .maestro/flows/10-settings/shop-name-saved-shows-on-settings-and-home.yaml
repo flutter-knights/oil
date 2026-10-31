@@ -1,0 +1,34 @@
+appId: com.flutterknights.oil
+name: Settings - a saved shop name, with phone and address left empty, shows on the settings row and the home hero
+tags:
+  - settings
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- assertVisible: 'محل الجنزوري للزيوت'
+- runFlow: ../../helpers/10-settings/open_shop_sheet.yaml
+- assertVisible: 'بيانات المحل'
+- assertVisible: 'اسم المحل, مطلوب[\s\S]*'
+- assertVisible: 'التليفون, اختياري[\s\S]*'
+- assertVisible: 'العنوان, اختياري[\s\S]*'
+- assertVisible: 'محل الجنزوري للزيوت'
+- assertVisible: 'حفظ'
+- runFlow:
+    file: ../../helpers/10-settings/set_shop_field.yaml
+    env:
+      FIELD: اسم المحل
+      VALUE: 'محل تجربة 12'
+- assertVisible: 'محل تجربة 12'
+- runFlow: ../../helpers/10-settings/save_shop.yaml
+- extendedWaitUntil:
+    visible: 'بيانات المحل\nمحل تجربة 12\nعلى الفاتورة'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*محل الجنزوري للزيوت[\s\S]*'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- extendedWaitUntil:
+    visible: 'محل تجربة 12'
+    timeout: 5000
+- assertVisible: 'بيع جديد'
+- assertNotVisible: '[\s\S]*محل الجنزوري للزيوت[\s\S]*'

@@ -1,0 +1,62 @@
+appId: com.flutterknights.oil
+name: Collection - oldest first, 1,000 closes فاتورة 1 (600) and puts 400 on فاتورة 2, seen on 07b, 07, 06 and 02
+tags:
+  - sales-credit-debts
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/seed_two_invoices.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/open_statement.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow: ../../helpers/07-sales-credit-debts/open_collection.yaml
+- assertVisible: '[\s\S]*محمود علي[\s\S]* · عليه 2,400 ج.م'
+- assertVisible: 'الأقدم الأول'
+- assertVisible: 'اختار فاتورة'
+- assertVisible: 'كل المتبقي · 2,400'
+- assertVisible: '500'
+- assertVisible: '1,000'
+- assertNotVisible: 'التوزيع · الأقدم الأول'
+- tapOn: '1,000'
+- extendedWaitUntil:
+    visible: 'التوزيع · الأقدم الأول'
+    timeout: 5000
+- assertVisible: 'فاتورة 1\n[\s\S]*متبقي 600\n600 جنيه\nهتتقفل'
+- assertVisible: 'فاتورة 2\n[\s\S]*متبقي 1,800\n400 جنيه\nيفضل 1,400 ج.م'
+- assertVisible:
+    text: 'فاتورة 2\n[\s\S]*'
+    below: 'فاتورة 1\n[\s\S]*'
+- assertVisible: 'المتبقي عليه بعد الدفعة\n1,400 جنيه'
+- tapOn: 'تأكيد الدفعة'
+- extendedWaitUntil:
+    visible: '[\s\S]*اتسجلت دفعة 1,000 ج.م · فاتورة 1 اتقفلت[\s\S]*'
+    timeout: 5000
+- extendedWaitUntil:
+    visible: '1,400 جنيه'
+    timeout: 5000
+- assertVisible: 'فاتورة واحدة مفتوحة'
+- assertNotVisible: 'الدفعة بتتوزع تلقائي[\s\S]*'
+- assertVisible: 'فاتورة 2\n[\s\S]*\nالإجمالي\n1,800\nالمدفوع\n400\nالمتبقي\n1,400\nدفعة 400 ج.م · [\s\S]*'
+- assertNotVisible: 'فاتورة 1\n[\s\S]*\nالإجمالي\n[\s\S]*'
+- scrollUntilVisible:
+    element: 'فاتورة 1\n[\s\S]*\nخالصة'
+- scrollUntilVisible:
+    element: '1,000 ج.م · [\s\S]*\n600 على 1 · 400 على 2'
+- scrollUntilVisible:
+    element: '300 ج.م · [\s\S]*\nعلى 1\n[\s\S]*بيتلغي مع الفاتورة'
+- back
+- extendedWaitUntil:
+    visible: 'محمود علي\n[\s\S]*\n1,400 جنيه'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- extendedWaitUntil:
+    visible: '[\s\S]*محمود علي\nخالصة\nفاتورة 1 · [\s\S]*'
+    timeout: 5000
+- assertVisible: '[\s\S]*محمود علي\nآجل جزئي\nفاتورة 2 · [\s\S]*\nمدفوع 400 · باقي 1,400\n[\s\S]*'
+- assertNotVisible: '[\s\S]*\nخالصة\nفاتورة 1 · [\s\S]*مدفوع[\s\S]*'

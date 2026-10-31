@@ -1,0 +1,83 @@
+appId: com.flutterknights.oil
+name: Products oil - home «قرب يخلص» lists products at or below their threshold, never a zero threshold
+tags:
+  - products-oil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '2'
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '3'
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Castrol
+      GRADE: GTX
+      SIZE: '4'
+      MODE: whole
+      COST: '600'
+      WHOLE_PRICE: '800'
+      SEALED: '4'
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Valvoline
+      GRADE: 15W-40
+      SIZE: '1'
+      MODE: whole
+      COST: '150'
+      WHOLE_PRICE: '240'
+      SEALED: '0'
+      MIN: '0'
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      NAME: زيت الجنزوري
+      BRAND: Total
+      GRADE: 20W-50
+      SIZE: '4'
+      MODE: whole
+      COST: '500'
+      WHOLE_PRICE: '750'
+      SEALED: '6'
+      MIN: '8'
+- scrollUntilVisible:
+    element: 'زيت الجنزوري\nجركن بس\n.?Total.? · .?20W-50.? · 4 لتر\n6 جراكن\nجركن 750'
+    timeout: 10000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- scrollUntilVisible:
+    element: 'قرب يخلص[\s\S]*'
+    timeout: 20000
+- scrollUntilVisible:
+    element: '.?Mobil 5W-30.? — 4 لتر\n3 جراكن · 0 لتر سايب\nالحد 3'
+    timeout: 20000
+- scrollUntilVisible:
+    element: '.?Shell HX7.? — 4 لتر\nجركنين\nالحد 3'
+    timeout: 20000
+- scrollUntilVisible:
+    element: '.?زيت الجنزوري.? — 4 لتر\n6 جراكن\nالحد 8'
+    timeout: 20000
+- scrollUntilVisible:
+    element: 'النقص بالجراكن المقفولة[\s\S]*'
+    timeout: 20000
+- assertNotVisible: '[\s\S]*Castrol GTX[\s\S]*'
+- assertNotVisible: '[\s\S]*Valvoline 15W-40[\s\S]*'

@@ -1,0 +1,40 @@
+appId: com.flutterknights.oil
+name: Collection - confirming with no amount or with 0 is refused and saves nothing
+tags:
+  - sales-credit-debts
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/07-sales-credit-debts/seed_product.yaml
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/debt_sale.yaml
+    env:
+      CUSTOMER: محمود علي
+      PHONE: '01012345678'
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/open_statement.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow: ../../helpers/07-sales-credit-debts/open_collection.yaml
+- tapOn: 'تأكيد الدفعة'
+- extendedWaitUntil:
+    visible: 'مطلوب'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*اتسجلت دفعة[\s\S]*'
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/type_amount.yaml
+    env:
+      AMOUNT: '0'
+- assertNotVisible: 'مطلوب'
+- assertNotVisible: 'التوزيع · الأقدم الأول'
+- tapOn: 'تأكيد الدفعة'
+- extendedWaitUntil:
+    visible: 'رقم مش صحيح'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*اتسجلت دفعة[\s\S]*'
+- assertNotVisible: 'التوزيع · الأقدم الأول'
+- back
+- extendedWaitUntil:
+    visible: 'المتبقي عليه'
+    timeout: 5000
+- assertVisible: '900 جنيه'
+- assertNotVisible: 'سجل الدفعات'

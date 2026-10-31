@@ -1,0 +1,75 @@
+appId: com.flutterknights.oil
+name: Products oil - search on 04 finds a Latin brand in any case and across brand and grade
+tags:
+  - products-oil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '950'
+      SEALED: '5'
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Castrol
+      GRADE: GTX
+      SIZE: '4'
+      MODE: whole
+      COST: '600'
+      WHOLE_PRICE: '800'
+      SEALED: '3'
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*'
+- assertVisible: '[\s\S]*Castrol GTX[\s\S]*'
+- tapOn: 'ابحث بالاسم أو الماركة أو اللزوجة'
+- inputText: mobil
+- extendedWaitUntil:
+    notVisible: '[\s\S]*Castrol GTX[\s\S]*'
+    timeout: 5000
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*'
+- tapOn: 'المنتجات'
+- tapOn: 'مسح'
+- extendedWaitUntil:
+    visible: '[\s\S]*Castrol GTX[\s\S]*'
+    timeout: 5000
+- tapOn: 'ابحث بالاسم أو الماركة أو اللزوجة'
+- inputText: CASTROL
+- extendedWaitUntil:
+    notVisible: '[\s\S]*Mobil 5W-30[\s\S]*'
+    timeout: 5000
+- assertVisible: '[\s\S]*Castrol GTX[\s\S]*'
+- tapOn: 'المنتجات'
+- tapOn: 'مسح'
+- extendedWaitUntil:
+    visible: '[\s\S]*Mobil 5W-30[\s\S]*'
+    timeout: 5000
+- tapOn: 'ابحث بالاسم أو الماركة أو اللزوجة'
+- inputText: mobil5w
+- extendedWaitUntil:
+    notVisible: '[\s\S]*Castrol GTX[\s\S]*'
+    timeout: 5000
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*'
+- tapOn: 'المنتجات'
+- tapOn: 'مسح'
+- extendedWaitUntil:
+    visible: '[\s\S]*Castrol GTX[\s\S]*'
+    timeout: 5000
+- tapOn: 'ابحث بالاسم أو الماركة أو اللزوجة'
+- inputText: shell
+- extendedWaitUntil:
+    visible: '[\s\S]*مفيش نتايج[\s\S]*'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*Mobil 5W-30[\s\S]*'
+- assertNotVisible: '[\s\S]*Castrol GTX[\s\S]*'
+- tapOn: 'المنتجات'
+- tapOn: 'مسح'
+- extendedWaitUntil:
+    visible: '[\s\S]*Mobil 5W-30[\s\S]*'
+    timeout: 5000
+- assertVisible: '[\s\S]*Castrol GTX[\s\S]*'
+- assertNotVisible: '[\s\S]*مفيش نتايج[\s\S]*'

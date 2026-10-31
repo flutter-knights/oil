@@ -1,0 +1,35 @@
+appId: com.flutterknights.oil
+name: Input robustness - a 200-character customer name saves a آجل sale whose PDF renders, and leads to the statement
+tags:
+  - input-robustness
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/13-input-robustness/seed_shell.yaml
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: عميل بداية محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد محمد علي نهاية
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Shell
+- runFlow: ../../helpers/sale_finish_debt.yaml
+- runFlow:
+    file: ../../helpers/13-input-robustness/invoice_renders.yaml
+    env:
+      SHOT: invoice-long-customer-name
+- assertVisible: 'فاتورة 1 · [\s\S]*عميل بداية( محمد){36} علي نهاية[\s\S]* · 900 جنيه'
+- back
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: debts
+- extendedWaitUntil:
+    visible: '.?عميل بداية( محمد){36} علي نهاية.?\n[\s\S]*900 جنيه'
+    timeout: 5000
+- tapOn: '.?عميل بداية( محمد){36} علي نهاية.?\n[\s\S]*900 جنيه'
+- extendedWaitUntil:
+    visible: 'المتبقي عليه'
+    timeout: 5000
+- assertVisible: '900 جنيه'
+- assertVisible: '[\s\S]*عميل بداية( محمد){36} علي نهاية[\s\S]*'

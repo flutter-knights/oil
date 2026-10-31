@@ -1,0 +1,43 @@
+appId: com.flutterknights.oil
+name: Statement - an open invoice card and a paid-off row both open 08, and back returns to 07
+tags:
+  - sales-credit-debts
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/07-sales-credit-debts/seed_product.yaml
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/debt_sale.yaml
+    env:
+      CUSTOMER: محمود علي
+      PHONE: '01012345678'
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/open_statement.yaml
+    env:
+      CUSTOMER: محمود علي
+- tapOn: 'فاتورة 1\n[\s\S]*'
+- extendedWaitUntil:
+    visible: 'فاتورة 1\nمعاينة PDF · A5'
+    timeout: 10000
+- assertVisible: 'فاتورة 1 · [\s\S]*محمود علي[\s\S]* · 900 جنيه'
+- back
+- extendedWaitUntil:
+    visible: 'المتبقي عليه'
+    timeout: 5000
+- runFlow: ../../helpers/07-sales-credit-debts/open_collection.yaml
+- tapOn: 'كل المتبقي · 900'
+- tapOn: 'تأكيد الدفعة'
+- extendedWaitUntil:
+    visible: '[\s\S]*اتسجلت دفعة 900 ج.م · فاتورة 1 اتقفلت[\s\S]*'
+    timeout: 5000
+- extendedWaitUntil:
+    visible: 'فاتورة 1\n[\s\S]*\nخالصة'
+    timeout: 5000
+- tapOn: 'فاتورة 1\n[\s\S]*\nخالصة'
+- extendedWaitUntil:
+    visible: 'فاتورة 1\nمعاينة PDF · A5'
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible: 'المتبقي عليه'
+    timeout: 5000
+- assertVisible: 'فواتير خالصة'

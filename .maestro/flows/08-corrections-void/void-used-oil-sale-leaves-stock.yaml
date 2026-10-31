@@ -1,0 +1,45 @@
+appId: com.flutterknights.oil
+name: Corrections - voiding a used-oil-only sale says the stock is untouched
+tags:
+  - corrections-void
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_used_oil.yaml
+    env:
+      NAME: زيت محروق
+      SIZE: '20'
+      PRICE: '300'
+- runFlow:
+    file: ../../helpers/08-corrections-void/cash_sale.yaml
+    env:
+      CUSTOMER: كريم سامي
+      QUERY: محروق
+      QTY: '2'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- extendedWaitUntil:
+    visible: 'الفواتير · 1'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/08-corrections-void/open_void_sheet.yaml
+    env:
+      CUSTOMER: كريم سامي
+      INVOICE: '1'
+- assertVisible: 'المخزون مش هيتأثر.'
+- assertNotVisible: 'الكميات هترجع للمخزون.'
+- assertVisible: 'الفاتورة هتفضل في المبيعات مكتوب عليها ملغاة.'
+- tapOn: 'ألغِ الفاتورة'
+- extendedWaitUntil:
+    visible: 'اتلغت الفاتورة'
+    timeout: 10000
+- assertVisible: '[\s\S]*كريم سامي[\s\S]*\nملغاة\nفاتورة 1 · [\s\S]*600 جنيه[\s\S]*'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- extendedWaitUntil:
+    visible: 'زيت محروق\nجركن بس\n20 لتر · من غير مخزون\nجركن 300'
+    timeout: 5000

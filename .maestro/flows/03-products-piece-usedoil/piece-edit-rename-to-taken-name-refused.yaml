@@ -1,0 +1,60 @@
+appId: com.flutterknights.oil
+name: Pieces - edit refuses another piece's name and keeps the piece's own
+tags:
+  - products-piece-usedoil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_piece_product.yaml
+    env:
+      NAME: فلتر زيت
+      COST: '80'
+      PRICE: '150'
+      COUNT: '12'
+- runFlow:
+    file: ../../helpers/add_piece_product.yaml
+    env:
+      NAME: فلتر هوا
+      COST: '100'
+      PRICE: '150'
+      COUNT: '4'
+- tapOn: 'المنتجات'
+- longPressOn: 'فلتر هوا\nبالقطعة[\s\S]*'
+- extendedWaitUntil:
+    visible: 'تعديل المنتج'
+    timeout: 5000
+- tapOn: 'تعديل المنتج'
+- extendedWaitUntil:
+    visible: 'حفظ التعديلات'
+    timeout: 5000
+- extendedWaitUntil:
+    visible: 'فلتر هوا'
+    timeout: 5000
+- assertVisible: 'اسم المنتج, مطلوب[\s\S]*'
+- assertVisible: 'متوسط السعر, مطلوب[\s\S]*'
+- assertVisible: '[\s\S]*4 قطع[\s\S]*'
+- assertNotVisible: 'متوسط التكلفة[\s\S]*'
+- assertNotVisible: 'الباركود[\s\S]*'
+- assertNotVisible: 'الحجم[\s\S]*'
+- tapOn: 'اسم المنتج[\s\S]*'
+- eraseText
+- inputText: فلتر زيت
+- tapOn: 'حفظ التعديلات'
+- extendedWaitUntil:
+    visible: '[\s\S]*فيه صنف بنفس الاسم[\s\S]*'
+    timeout: 5000
+- assertVisible: 'حفظ التعديلات'
+- tapOn: 'اسم المنتج[\s\S]*'
+- eraseText
+- inputText: فلتر هوا
+- tapOn:
+    text: 'متوسط السعر[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '170'
+- tapOn: 'حفظ التعديلات'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: 'فلتر هوا\nبالقطعة\nسعر وتكلفة متوسطين\n4 قطع\nالقطعة 170'
+- assertVisible: 'فلتر زيت\nبالقطعة\nسعر وتكلفة متوسطين\n12 قطعة\nالقطعة 150'

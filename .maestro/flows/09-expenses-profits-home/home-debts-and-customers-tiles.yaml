@@ -1,0 +1,61 @@
+appId: com.flutterknights.oil
+name: Home - the debts tile sums what is owed and who owes, the customers tile counts this month's customers once, and a collection lowers debts but not today's split or net
+tags:
+  - expenses-profits-home
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/09-expenses-profits-home/add_shell.yaml
+- runFlow:
+    file: ../../helpers/09-expenses-profits-home/sell.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+- assertVisible: 'مفيش ديون'
+- assertVisible: '0 جنيه'
+- assertVisible: '1'
+- assertNotVisible: 'أكتر ناس عليهم فلوس'
+- runFlow:
+    file: ../../helpers/09-expenses-profits-home/sell.yaml
+    env:
+      CUSTOMER: محمود علي
+      QTY: '2'
+      PAY: debt
+      DOWN: '300'
+- assertVisible: '1,500 جنيه'
+- assertVisible: 'على عميل واحد'
+- assertVisible: '2'
+- assertVisible: 'أكتر ناس عليهم فلوس'
+- assertVisible: 'محمود علي\n1,500 جنيه'
+- runFlow:
+    file: ../../helpers/09-expenses-profits-home/sell.yaml
+    env:
+      CUSTOMER: محمود علي
+      PAY: debt
+- assertVisible: '2,400 جنيه'
+- assertVisible: 'على عميل واحد'
+- assertVisible: '2'
+- assertNotVisible: '3'
+- assertVisible: 'محمود علي\n2,400 جنيه'
+- assertVisible: '3 فواتير'
+- assertVisible: 'كاش 900 · آجل 2,700'
+- assertVisible: 'صافي ربح النهارده\n800 جنيه'
+- runFlow:
+    file: ../../helpers/09-expenses-profits-home/pay_from_home.yaml
+    env:
+      CUSTOMER: محمود علي
+      AMOUNT: '1000'
+- extendedWaitUntil:
+    visible: '[\s\S]*اتسجلت دفعة 1,000 ج.م[\s\S]*'
+    timeout: 5000
+- assertVisible: '1,400 جنيه'
+- back
+- extendedWaitUntil:
+    visible: 'أكتر ناس عليهم فلوس'
+    timeout: 5000
+- assertVisible: '1,400 جنيه'
+- assertVisible: 'على عميل واحد'
+- assertVisible: 'محمود علي\n1,400 جنيه'
+- assertVisible: '2'
+- assertVisible: '3 فواتير'
+- assertVisible: 'كاش 900 · آجل 2,700'
+- assertVisible: '3,600 جنيه'
+- assertVisible: 'صافي ربح النهارده\n800 جنيه'
