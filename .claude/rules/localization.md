@@ -105,8 +105,9 @@ Arabic-Indic, so every `AppFormat` date builds its `DateFormat` with `useNativeD
 - On input a comma groups thousands, exactly as `AppFormat` displays it; only `٫` and `.` mark
   a decimal. Mapping `,` to a decimal point turns a typed `1,300` into `1.30`.
 - A whole-number field groups thousands while it is typed («1,000»); a decimal field does not. A
-  Cubit reads the text with `DigitsInputFormatter.wholeNumber`, never `int.tryParse`; it is null
-  past nine digits, so a typed amount never overflows `Money`'s piasters. An input
+  Cubit reads the text with `DigitsInputFormatter.wholeNumber`, never `int.tryParse`, and a litre
+  field with `decimalNumber`, never `double.tryParse`; both are null past nine whole digits, so a
+  typed amount never overflows `Money`'s piasters and a typed litre count never overflows millilitres. An input
   formatter only sees typing, so a value a Cubit writes into a controller goes in through
   `DigitsInputFormatter.grouped`. A phone number is text and is never grouped.
 - A barcode is text too: ASCII digits through `DigitsInputFormatter.asciiDigits`, laid out left to

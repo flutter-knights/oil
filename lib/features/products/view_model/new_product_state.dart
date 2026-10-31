@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../core/error/failures.dart';
 import '../../../core/error/field_error.dart';
+import '../../../core/utils/digits_input_formatter.dart';
 import '../model/product.dart';
 import '../model/sale_mode.dart';
 
@@ -53,7 +54,7 @@ final class NewProductState extends Equatable {
   String text(ProductField field) => (input[field] ?? '').trim();
 
   int? get sizeMl {
-    final litres = double.tryParse(text(ProductField.size));
+    final litres = DigitsInputFormatter.decimalNumber(text(ProductField.size));
     return litres == null || litres <= 0 ? null : (litres * 1000).round();
   }
 

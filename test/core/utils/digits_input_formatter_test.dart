@@ -91,6 +91,21 @@ void main() {
     });
   });
 
+  group('decimalNumber', () {
+    test('reads a typed litre count', () {
+      expect(DigitsInputFormatter.decimalNumber('4'), 4);
+      expect(DigitsInputFormatter.decimalNumber('2.5'), 2.5);
+      expect(DigitsInputFormatter.decimalNumber('0'), 0);
+      expect(DigitsInputFormatter.decimalNumber(''), isNull);
+    });
+
+    test('is null past nine digits, before millilitres can overflow', () {
+      expect(DigitsInputFormatter.decimalNumber('999999999.99'), 999999999.99);
+      expect(DigitsInputFormatter.decimalNumber('1000000000'), isNull);
+      expect(DigitsInputFormatter.decimalNumber('99999999999999999'), isNull);
+    });
+  });
+
   group('grouping', () {
     const grouping = DigitsInputFormatter(group: true);
 

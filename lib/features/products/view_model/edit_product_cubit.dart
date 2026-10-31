@@ -195,7 +195,7 @@ class EditProductCubit extends Cubit<EditProductState> {
         errors[field] = FieldError.required;
         return null;
       }
-      final litres = double.tryParse(value);
+      final litres = DigitsInputFormatter.decimalNumber(value);
       if (litres == null || litres <= 0) {
         errors[field] = FieldError.invalidNumber;
         return null;
@@ -270,11 +270,12 @@ class EditProductCubit extends Cubit<EditProductState> {
     if (_barcodes.contains(barcode)) {
       errors[ProductField.barcode] = FieldError.barcodeTaken;
     }
-    if (brand != null &&
-        grade != null &&
-        sizeMl != null &&
-        _identities.contains(identityKey(brand, grade, sizeMl))) {
-      errors[ProductField.grade] = FieldError.duplicateProduct;
+    if (brand != null && grade != null && sizeMl != null) {
+      final identity = identityKey(brand, grade, sizeMl);
+      if (identity != product.foldedIdentity &&
+          _identities.contains(identity)) {
+        errors[ProductField.grade] = FieldError.duplicateProduct;
+      }
     }
     if (errors.isNotEmpty) return null;
     final name = state.text(ProductField.name);

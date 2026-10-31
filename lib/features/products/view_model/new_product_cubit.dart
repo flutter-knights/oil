@@ -226,7 +226,7 @@ class NewProductCubit extends Cubit<NewProductState> {
         if (needed) errors[field] = FieldError.required;
         return null;
       }
-      final litres = double.tryParse(value);
+      final litres = DigitsInputFormatter.decimalNumber(value);
       if (litres == null || litres < 0 || (positive && litres == 0)) {
         errors[field] = FieldError.invalidNumber;
         return null;

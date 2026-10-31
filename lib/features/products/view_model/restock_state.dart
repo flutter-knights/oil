@@ -42,7 +42,7 @@ final class RestockState extends Equatable {
     if (!showsLoose) return 0;
     final value = text(RestockField.loose);
     if (value.isEmpty) return 0;
-    final litres = double.tryParse(value);
+    final litres = DigitsInputFormatter.decimalNumber(value);
     return litres == null || litres < 0 ? null : (litres * 1000).round();
   }
 

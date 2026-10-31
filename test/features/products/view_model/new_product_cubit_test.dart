@@ -178,6 +178,16 @@ void main() {
     },
   );
 
+  test('a size too long to hold is not a number', () async {
+    cubit.saleModeChanged(SaleMode.whole);
+    fill({..._mobilFields, ProductField.size: '99999999999999999'});
+
+    await cubit.submit();
+
+    expect(cubit.state.errors, {ProductField.size: FieldError.invalidNumber});
+    verifyNever(() => repository.add(any()));
+  });
+
   test('typing clears that field\'s error', () async {
     await cubit.submit();
     cubit.fieldChanged(ProductField.brand, 'M');

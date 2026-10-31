@@ -43,6 +43,11 @@ class DigitsInputFormatter extends TextInputFormatter {
     return number == null || number > _maxWhole ? null : number;
   }
 
+  static double? decimalNumber(String text) {
+    final number = double.tryParse(text);
+    return number == null || number >= _maxWhole + 1 ? null : number;
+  }
+
   static String grouped(String text) {
     final digits = normalizeDigits(text).replaceAll(_separators, '');
     return _integer.hasMatch(digits)

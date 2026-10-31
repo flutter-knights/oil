@@ -175,7 +175,8 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   one, so a product already priced below its cost stays editable. 05 refuses an active oil's brand,
   grade and size, folded with `SearchText` (`FieldError.duplicateProduct` on «اللزوجة»), as edit does;
   a stopped match is offered for reactivation and never blocks saving, unless an active twin holds
-  that identity, when nothing is offered. 05 and edit refuse a selling price of 0 for every kind
+  that identity, when nothing is offered. Edit checks the identity only when the brand, grade or size
+  changed, so a product already sharing its identity stays editable. 05 and edit refuse a selling price of 0 for every kind
   (`FieldError.invalidNumber`), as 03b refuses a line at 0; a cost of 0 still saves.
 - Used oil, inside `lib/features/products/`: one product with no stock and no cost (`used_oil`,
   `Product.usedOil`), made on 05 through a «زيت مستعمل» switch that shows only while no used-oil
