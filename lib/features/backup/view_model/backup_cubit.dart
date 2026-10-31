@@ -107,6 +107,9 @@ class BackupCubit extends HydratedCubit<BackupState> {
         ),
       ),
     );
+    if (state.status == BackupStatus.restored && state.pending) {
+      _backUpOnceSettled();
+    }
   }
 
   void cancelRestore() {

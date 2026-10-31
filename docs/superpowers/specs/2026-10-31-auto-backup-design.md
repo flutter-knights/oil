@@ -120,7 +120,8 @@ to copy soon after a save.
 - **A copy starts 30 seconds after the last change** (`BackupCubit.quiet`, injectable as `debounce` for tests). Each
   change on a linked install restarts the timer. When it fires during an upload or a restore it waits another 30
   seconds, so a change made mid-upload is copied once that upload ends. `close()` cancels it. Leaving the app,
-  coming back and starting it still back up at once.
+  coming back and starting it still back up at once. A restore that ends with changes waiting starts the timer
+  itself: on an install it links, the restore's own changes arrive while it is still unlinked.
 
 | Key | ar | en |
 |---|---|---|

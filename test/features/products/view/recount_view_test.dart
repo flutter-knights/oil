@@ -102,6 +102,7 @@ void main() {
     await tester.pump();
 
     expect(find.text(l10n.recountNoChange), findsNothing);
+    expect(find.text(l10n.afterRecount), findsNothing);
 
     await tester.tap(find.text(l10n.recountSave));
     await tester.pumpAndSettle();

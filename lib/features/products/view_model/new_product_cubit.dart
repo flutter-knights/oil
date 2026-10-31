@@ -23,16 +23,6 @@ const _costCompared = {
 extension on Map<ProductField, FieldError> {
   Map<ProductField, FieldError> get withoutCostAbove =>
       {...this}..removeWhere((_, error) => error == FieldError.costAbovePrice);
-
-  Map<ProductField, FieldError> clearedBy(ProductField field) => {...this}
-    ..removeWhere(
-      (key, error) =>
-          key == field ||
-          (_costCompared.contains(field) &&
-              error == FieldError.costAbovePrice) ||
-          (identityFields.contains(field) &&
-              error == FieldError.duplicateProduct),
-    );
 }
 
 class NewProductCubit extends Cubit<NewProductState> {
@@ -94,11 +84,14 @@ class NewProductCubit extends Cubit<NewProductState> {
 
   void fieldChanged(ProductField field, String text) {
     if ((state.input[field] ?? '') == text) return;
+    final cleared = state.errors.clearedBy(field);
     emit(
       _withMatch(
         state.copyWith(
           input: {...state.input, field: text},
-          errors: state.errors.clearedBy(field),
+          errors: _costCompared.contains(field)
+              ? cleared.withoutCostAbove
+              : cleared,
         ),
       ),
     );

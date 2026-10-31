@@ -11,7 +11,7 @@ import '../model/product.dart';
 import '../model/product_draft.dart';
 import '../model/sale_mode.dart';
 import 'edit_product_state.dart';
-import 'new_product_state.dart' show ProductField, identityFields;
+import 'new_product_state.dart' show ProductField, ProductFieldErrors;
 
 class EditProductCubit extends Cubit<EditProductState> {
   final ProductsRepository repository;
@@ -67,13 +67,7 @@ class EditProductCubit extends Cubit<EditProductState> {
     emit(
       state.copyWith(
         input: {...state.input, field: text},
-        errors: {...state.errors}
-          ..removeWhere(
-            (key, error) =>
-                key == field ||
-                (identityFields.contains(field) &&
-                    error == FieldError.duplicateProduct),
-          ),
+        errors: state.errors.clearedBy(field),
       ),
     );
   }

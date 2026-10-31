@@ -375,6 +375,23 @@ void main() {
       );
     });
 
+    test('each change restarts the wait', () async {
+      const wait = Duration(milliseconds: 400);
+      uploads(interactive: false, result: Right(_copy));
+      build(_linked, wait);
+
+      changes.add(const Right(unit));
+      await Future<void>.delayed(const Duration(milliseconds: 240));
+      changes.add(const Right(unit));
+      await Future<void>.delayed(const Duration(milliseconds: 280));
+
+      verifyNoUpload();
+
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+
+      verify(() => repository.backUp(interactive: false)).called(1);
+    });
+
     test('changes on an unlinked install never back up', () async {
       build(null, _debounce);
 
@@ -886,6 +903,27 @@ void main() {
 
       expect(cubit.state, BackupState(today: _today));
     });
+
+    test(
+      'a restore that links the install copies its tables once they settle',
+      () async {
+        lists(Right([_copy, _older]));
+        when(() => repository.restore(_older)).thenAnswer((_) async {
+          changes.add(const Right(unit));
+          await settle();
+          return const Right(unit);
+        });
+        uploads(interactive: false, result: Right(_copy));
+        final cubit = build(null, _debounce);
+
+        await cubit.chooseCopy();
+        await cubit.restore(_older);
+        await _pastDebounce();
+
+        verify(() => repository.backUp(interactive: false)).called(1);
+        expect(cubit.state.pending, isFalse);
+      },
+    );
 
     test('restores the chosen copy and links the install', () async {
       lists(Right([_copy, _older]));

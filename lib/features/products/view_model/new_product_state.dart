@@ -20,11 +20,21 @@ enum ProductField {
   minSealed,
 }
 
-const identityFields = {
+const _identityFields = {
   ProductField.brand,
   ProductField.grade,
   ProductField.size,
 };
+
+extension ProductFieldErrors on Map<ProductField, FieldError> {
+  Map<ProductField, FieldError> clearedBy(ProductField field) =>
+      {...this}..removeWhere(
+        (key, error) =>
+            key == field ||
+            (_identityFields.contains(field) &&
+                error == FieldError.duplicateProduct),
+      );
+}
 
 enum ProductKind { oil, usedOil, piece }
 
