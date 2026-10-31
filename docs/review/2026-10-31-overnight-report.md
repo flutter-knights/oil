@@ -27,8 +27,9 @@ untouched. Your own uncommitted `analysis_options.yaml` and `pubspec.lock` are s
 | `5bcb774` | Fix found by Maestro: 05 saved a second active product with the same brand, grade and size |
 | `f98c4d8` | E2E batch 2 results: flow fixes, progress log, evidence |
 | `37f7ab1` | 05's banner offers no stopped twin of an active product, which «تفعيل المنتج» would have duplicated |
+| `d3ba604` | E2E batch 3 results: stress on the device |
 
-Full suite 1842 green, `flutter analyze` clean, on your local Flutter 3.47.8.
+Full suite 1843 green, `flutter analyze` clean, on your local Flutter 3.47.8.
 
 ## Cost validation: how it behaves
 
@@ -73,6 +74,13 @@ Full suite 1842 green, `flutter analyze` clean, on your local Flutter 3.47.8.
    تعديل, you get two active twins. This was already the case before this branch. Should «تفعيل» refuse it, warn,
    or let it through?
 
+## Question (from the stress run)
+
+6. Should the app be locked to portrait? Nothing breaks sideways, but every screen was designed portrait, and the
+   pinned headers and footers leave little room in landscape. One line in the manifest
+   (`android:screenOrientation="portrait"`) locks it. Two earlier reviews fixed landscape layout bugs (home's hero, the
+   export grid), so I left the choice to you.
+
 ## E2E with Maestro
 
 The suite is in `.maestro/`; its README says how to run it. It drives a debug APK of this branch on one emulator (a
@@ -114,9 +122,20 @@ Two bugs found, both fixed with a unit test and passing again on a rebuilt APK:
   rolled over, so most of their flows have no logcat coverage.
 - **Home's backup pill on the device:** a clean install reads «فعّل النسخ», and a tap opens Settings at the backup card.
 
-**Batch 3** (running): stress only: large text, landscape, process death, offline backup, dark mode, then monkey.
-**Batch 4** (next): the blocked reruns and 07's unrun flows, input robustness, the backup card, then 06 and 08's
-leftovers, export, and shell and language. The full e2e report lands in `docs/review/2026-10-31-e2e-report.md`.
+**Batch 3** (stress, 09:20–10:15): no crash, ANR, Flutter exception or overflow anywhere.
+
+| check | result |
+|---|---|
+| Large text 1.3× and 1.5× | Every screen wraps, nothing is clipped. At 1.5× «جراكن مقفولة» wraps on 05 and drops its field one line below its neighbours (cosmetic, beyond the 1.3× target) |
+| Landscape | Works but is cramped: 02's list gets about 60 dp under the pinned search, 07b's chips start half under «تأكيد الدفعة» until scrolled (see Q6) |
+| Process death | Language, data and the backup state survive a kill; a sale killed mid-way saves nothing |
+| Offline «نسخ دلوقتي» | «مفيش نت…» within a second, no hang |
+| Dark mode | The app keeps its light theme and stays readable |
+| Monkey, 5 seeds × 3,000 events | No crash or ANR. It voided sales and switched the language on its own, and nothing broke |
+
+**Batch 4** (running): 02's regression checks for the duplicate fix and the 17-digit price, the blocked rerun and 07's
+unrun flows, input robustness, the backup card. **Batch 5** (next): 06 and 08's leftovers, export, shell and language.
+The full e2e report lands in `docs/review/2026-10-31-e2e-report.md`.
 
 Seen once, not reproduced: the first launch right after reinstalling the debug APK stayed white for over a minute, and
 every launch after it was normal.
