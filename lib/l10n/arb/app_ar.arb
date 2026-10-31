@@ -964,5 +964,7 @@
     "placeholders": { "count": { "type": "int" } }
   },
   "fieldDuplicateName": "فيه صنف بنفس الاسم",
-  "@fieldDuplicateName": { "description": "Field error when a by-the-piece product's name matches another by-the-piece product, active or stopped" }
+  "@fieldDuplicateName": { "description": "Field error when a by-the-piece product's name matches another by-the-piece product, active or stopped" },
+  "fieldCostAbovePrice": "التكلفة أعلى من سعر البيع",
+  "@fieldCostAbovePrice": { "description": "Field error when a container's cost is above its jerrycan price or the same container sold by the litre: under the cost on new product and restock, under the price on edit product" }
 }

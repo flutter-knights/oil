@@ -9,4 +9,5 @@ enum FieldError {
   addedRequired,
   duplicateProduct,
   duplicateName,
+  costAbovePrice,
 }

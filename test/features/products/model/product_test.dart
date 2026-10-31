@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/products/model/product.dart';
 
 import '../../../support/products.dart';
@@ -105,4 +106,102 @@ void main() {
       expect(runningLow([healthy, stopped]), isEmpty);
     },
   );
+
+  group('costAbove', () {
+    test('a 4 L container at 100 a litre covers 400, not 401', () {
+      expect(
+        costAbove(
+          const Money.pounds(400),
+          sizeMl: 4000,
+          literPrice: const Money.pounds(100),
+        ),
+        (whole: false, liter: false),
+      );
+      expect(
+        costAbove(
+          const Money.pounds(401),
+          sizeMl: 4000,
+          literPrice: const Money.pounds(100),
+        ),
+        (whole: false, liter: true),
+      );
+    });
+
+    test(
+      'a whole price equal to the cost is allowed, a piaster less is not',
+      () {
+        expect(
+          costAbove(
+            const Money.pounds(950),
+            sizeMl: 4000,
+            wholePrice: const Money.pounds(950),
+          ),
+          (whole: false, liter: false),
+        );
+        expect(
+          costAbove(
+            const Money.pounds(950),
+            sizeMl: 4000,
+            wholePrice: const Money(94999),
+          ),
+          (whole: true, liter: false),
+        );
+      },
+    );
+
+    test('each price is checked on its own', () {
+      expect(
+        costAbove(
+          const Money.pounds(1000),
+          sizeMl: 4000,
+          wholePrice: const Money.pounds(950),
+          literPrice: const Money.pounds(260),
+        ),
+        (whole: true, liter: false),
+      );
+      expect(
+        costAbove(
+          const Money.pounds(1000),
+          sizeMl: 4000,
+          wholePrice: const Money.pounds(1100),
+          literPrice: const Money.pounds(240),
+        ),
+        (whole: false, liter: true),
+      );
+    });
+
+    test('a litre price counts piasters for a part-litre container', () {
+      expect(
+        costAbove(
+          const Money(5050),
+          sizeMl: 500,
+          literPrice: const Money(10100),
+        ),
+        (whole: false, liter: false),
+      );
+      expect(
+        costAbove(
+          const Money(5051),
+          sizeMl: 500,
+          literPrice: const Money(10100),
+        ),
+        (whole: false, liter: true),
+      );
+    });
+
+    test('a piece has only a whole price, and no price never fails', () {
+      expect(
+        costAbove(
+          const Money.pounds(151),
+          sizeMl: pieceSizeMl,
+          wholePrice: const Money.pounds(150),
+        ),
+        (whole: true, liter: false),
+      );
+      expect(costAbove(const Money.pounds(9999), sizeMl: 4000), (
+        whole: false,
+        liter: false,
+      ));
+    });
+  });
 }

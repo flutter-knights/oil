@@ -174,6 +174,33 @@ void main() {
     await settleSnackBar(tester);
   });
 
+  testWidgets('a cost above the jerrycan price is refused under the cost', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    await type(tester, 'الماركة', 'Shell');
+    await type(tester, 'اللزوجة', '5W-40');
+    await type(tester, 'الحجم', '4');
+    await type(tester, 'التكلفة', '1000');
+    await type(tester, 'سعر الجركن', '900');
+    await type(tester, 'سعر اللتر', '260');
+    await type(tester, 'جراكن مقفولة', '6');
+    await tester.tap(find.text('حفظ المنتج'));
+    await tester.pump();
+
+    expect(
+      find.descendant(
+        of: find
+            .ancestor(of: find.text('التكلفة'), matching: find.byType(Column))
+            .first,
+        matching: find.text('التكلفة أعلى من سعر البيع'),
+      ),
+      findsOneWidget,
+    );
+    verifyNever(() => repository.add(any()));
+  });
+
   testWidgets('a stopped used oil still hides the switch', (tester) async {
     when(() => repository.getAll()).thenAnswer(
       (_) async => Right([sampleUsedOil(stoppedAt: DateTime(2026, 9, 10))]),

@@ -19,6 +19,24 @@ enum ProductField {
   minSealed,
 }
 
+const _costCompared = {
+  ProductField.size,
+  ProductField.cost,
+  ProductField.wholePrice,
+  ProductField.literPrice,
+};
+
+extension ProductFieldErrors on Map<ProductField, FieldError> {
+  Map<ProductField, FieldError> get withoutCostAbove =>
+      {...this}..removeWhere((_, error) => error == FieldError.costAbovePrice);
+
+  Map<ProductField, FieldError>? clearedBy(ProductField field) {
+    final rest = (_costCompared.contains(field) ? withoutCostAbove : {...this})
+      ..remove(field);
+    return rest.length == length ? null : rest;
+  }
+}
+
 enum ProductKind { oil, usedOil, piece }
 
 enum NewProductStatus { editing, inProgress, saved, reactivated, failed }

@@ -181,6 +181,14 @@ class EditProductCubit extends Cubit<EditProductState> {
       return number;
     }
 
+    Money? money(ProductField field) {
+      final number = whole(field);
+      return number == null ? null : Money.pounds(number);
+    }
+
+    Money? changed(Money? price, Money? stored) =>
+        price == stored ? null : price;
+
     int? millilitres(ProductField field) {
       final value = state.text(field);
       if (value.isEmpty) {
@@ -198,7 +206,7 @@ class EditProductCubit extends Cubit<EditProductState> {
     if (product.usedOil) {
       final name = word(ProductField.name);
       final sizeMl = millilitres(ProductField.size);
-      final wholePrice = whole(ProductField.wholePrice);
+      final wholePrice = money(ProductField.wholePrice);
       if (errors.isNotEmpty) return null;
       return ProductDraft(
         name: name,
@@ -207,7 +215,7 @@ class EditProductCubit extends Cubit<EditProductState> {
         sizeMl: sizeMl!,
         saleMode: SaleMode.whole,
         cost: product.cost,
-        wholePrice: Money.pounds(wholePrice!),
+        wholePrice: wholePrice,
         sealedQty: product.sealedQty,
         looseMl: product.looseMl,
         minSealed: product.minSealed,
@@ -216,10 +224,17 @@ class EditProductCubit extends Cubit<EditProductState> {
     }
     if (product.byPiece) {
       final name = word(ProductField.name);
-      final wholePrice = whole(ProductField.wholePrice);
+      final wholePrice = money(ProductField.wholePrice);
       final minSealed = whole(ProductField.minSealed, needed: false) ?? 0;
       if (name != null && _pieceNames.contains(SearchText.fold(name))) {
         errors[ProductField.name] = FieldError.duplicateName;
+      }
+      if (costAbove(
+        product.cost,
+        sizeMl: pieceSizeMl,
+        wholePrice: changed(wholePrice, product.wholePrice),
+      ).whole) {
+        errors[ProductField.wholePrice] = FieldError.costAbovePrice;
       }
       if (errors.isNotEmpty) return null;
       return ProductDraft(
@@ -229,7 +244,7 @@ class EditProductCubit extends Cubit<EditProductState> {
         sizeMl: pieceSizeMl,
         saleMode: SaleMode.whole,
         cost: product.cost,
-        wholePrice: Money.pounds(wholePrice!),
+        wholePrice: wholePrice,
         sealedQty: product.sealedQty,
         looseMl: product.looseMl,
         minSealed: minSealed,
@@ -239,11 +254,23 @@ class EditProductCubit extends Cubit<EditProductState> {
     final grade = word(ProductField.grade);
     final sizeMl = millilitres(ProductField.size);
     final wholePrice = state.shows(ProductField.wholePrice)
-        ? whole(ProductField.wholePrice)
+        ? money(ProductField.wholePrice)
         : null;
     final literPrice = state.shows(ProductField.literPrice)
-        ? whole(ProductField.literPrice)
+        ? money(ProductField.literPrice)
         : null;
+    final above = costAbove(
+      product.cost,
+      sizeMl: product.sizeMl,
+      wholePrice: changed(wholePrice, product.wholePrice),
+      literPrice: changed(literPrice, product.literPrice),
+    );
+    if (above.whole) {
+      errors[ProductField.wholePrice] = FieldError.costAbovePrice;
+    }
+    if (above.liter) {
+      errors[ProductField.literPrice] = FieldError.costAbovePrice;
+    }
     final minSealed = whole(ProductField.minSealed, needed: false) ?? 0;
     final barcode = state.text(ProductField.barcode);
     if (_barcodes.contains(barcode)) {
@@ -264,8 +291,8 @@ class EditProductCubit extends Cubit<EditProductState> {
       sizeMl: sizeMl!,
       saleMode: product.saleMode,
       cost: product.cost,
-      wholePrice: wholePrice == null ? null : Money.pounds(wholePrice),
-      literPrice: literPrice == null ? null : Money.pounds(literPrice),
+      wholePrice: wholePrice,
+      literPrice: literPrice,
       sealedQty: product.sealedQty,
       looseMl: product.looseMl,
       minSealed: minSealed,

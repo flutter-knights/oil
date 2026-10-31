@@ -2395,6 +2395,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'فيه صنف بنفس الاسم'**
   String get fieldDuplicateName;
+
+  /// Field error when a container's cost is above its jerrycan price or the same container sold by the litre: under the cost on new product and restock, under the price on edit product
+  ///
+  /// In ar, this message translates to:
+  /// **'التكلفة أعلى من سعر البيع'**
+  String get fieldCostAbovePrice;
 }
 
 class _AppLocalizationsDelegate

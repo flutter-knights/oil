@@ -235,6 +235,100 @@ void main() {
     });
   });
 
+  group('a price below the cost', () {
+    for (final (field, price, below) in [
+      (ProductField.wholePrice, '820', '819'),
+      (ProductField.literPrice, '205', '204'),
+    ]) {
+      test('is refused on $field, and an equal one saves', () async {
+        onGetAll([_seven]);
+        await cubit.load(7);
+
+        cubit.fieldChanged(field, below);
+        await cubit.submit();
+        expect(cubit.state.errors, {field: FieldError.costAbovePrice});
+        verifyNever(() => repository.update(any(), any()));
+
+        cubit.fieldChanged(field, price);
+        expect(cubit.state.errors, isEmpty);
+        await cubit.submit();
+        verify(() => repository.update(7, any())).called(1);
+      });
+    }
+
+    test('puts each error on its own price', () async {
+      onGetAll([_seven]);
+      await cubit.load(7);
+      cubit
+        ..fieldChanged(ProductField.wholePrice, '800')
+        ..fieldChanged(ProductField.literPrice, '200');
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, {
+        ProductField.wholePrice: FieldError.costAbovePrice,
+        ProductField.literPrice: FieldError.costAbovePrice,
+      });
+    });
+
+    test('fixing one price keeps the other price\'s error', () async {
+      onGetAll([_seven]);
+      await cubit.load(7);
+      cubit
+        ..fieldChanged(ProductField.wholePrice, '800')
+        ..fieldChanged(ProductField.literPrice, '200');
+      await cubit.submit();
+
+      cubit.fieldChanged(ProductField.wholePrice, '900');
+
+      expect(cubit.state.errors, {
+        ProductField.literPrice: FieldError.costAbovePrice,
+      });
+    });
+
+    test('lets an untouched price below the cost save', () async {
+      onGetAll([
+        sampleProduct(
+          id: 7,
+          wholePrice: const Money.pounds(800),
+          literPrice: const Money.pounds(200),
+        ),
+      ]);
+      await cubit.load(7);
+      cubit.fieldChanged(ProductField.minSealed, '5');
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, isEmpty);
+      verify(() => repository.update(7, any())).called(1);
+    });
+
+    test('holds a sealed-only product to its jerrycan price', () async {
+      onGetAll([sampleProduct(id: 7, saleMode: SaleMode.whole)]);
+      await cubit.load(7);
+      cubit.fieldChanged(ProductField.wholePrice, '819');
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, {
+        ProductField.wholePrice: FieldError.costAbovePrice,
+      });
+    });
+
+    test('holds a piece to its average cost', () async {
+      onGetAll([samplePiece()]);
+      await cubit.load(11);
+      cubit.fieldChanged(ProductField.wholePrice, '99');
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, {
+        ProductField.wholePrice: FieldError.costAbovePrice,
+      });
+      verifyNever(() => repository.update(any(), any()));
+    });
+  });
+
   test('reactivate calls the repository and emits reactivated', () async {
     onGetAll([sampleProduct(id: 7, stoppedAt: DateTime(2026, 9, 1))]);
     await cubit.load(7);

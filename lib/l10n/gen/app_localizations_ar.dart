@@ -1436,4 +1436,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fieldDuplicateName => 'فيه صنف بنفس الاسم';
+
+  @override
+  String get fieldCostAbovePrice => 'التكلفة أعلى من سعر البيع';
 }

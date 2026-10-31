@@ -75,6 +75,17 @@ class Product extends Equatable {
   ];
 }
 
+({bool whole, bool liter}) costAbove(
+  Money cost, {
+  required int sizeMl,
+  Money? wholePrice,
+  Money? literPrice,
+}) => (
+  whole: wholePrice != null && cost.piasters > wholePrice.piasters,
+  liter:
+      literPrice != null && cost.piasters * 1000 > literPrice.piasters * sizeMl,
+);
+
 List<Product> runningLow(List<Product> products) => [
   for (final product in products)
     if (product.isRunningLow && product.isNegative) product,

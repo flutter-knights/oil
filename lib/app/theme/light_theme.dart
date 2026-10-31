@@ -120,6 +120,7 @@ final ThemeData lightTheme = ThemeData(
       color: lightColorScheme.onSurfaceVariant,
     ),
     errorStyle: TS.regular11.copyWith(color: AppTone.danger.colors.color),
+    errorMaxLines: 3,
     prefixIconColor: lightColorScheme.onSurfaceVariant,
     suffixIconColor: lightColorScheme.onSurfaceVariant,
     border: _inputBorder(lightColorScheme.outline),

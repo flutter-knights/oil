@@ -4,6 +4,7 @@ import '../../../core/error/field_error.dart';
 import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/utils/money.dart';
 import '../data/products_repository.dart';
+import '../model/product.dart';
 import 'restock_state.dart';
 
 class RestockCubit extends Cubit<RestockState> {
@@ -61,7 +62,7 @@ class RestockCubit extends Cubit<RestockState> {
     if (addedLooseMl == null) {
       errors[RestockField.loose] = FieldError.invalidNumber;
     }
-    final cost = _cost(errors);
+    final cost = _cost(product, errors);
 
     final quantityError =
         addedSealed != null &&
@@ -92,7 +93,7 @@ class RestockCubit extends Cubit<RestockState> {
       product.id,
       addedSealed: addedSealed!,
       addedLooseMl: addedLooseMl!,
-      cost: Money.pounds(cost!),
+      cost: cost!,
     );
     if (isClosed) return;
     emit(
@@ -106,7 +107,7 @@ class RestockCubit extends Cubit<RestockState> {
     );
   }
 
-  int? _cost(Map<RestockField, FieldError> errors) {
+  Money? _cost(Product product, Map<RestockField, FieldError> errors) {
     final value = state.text(RestockField.cost);
     if (value.isEmpty) {
       errors[RestockField.cost] = FieldError.required;
@@ -117,6 +118,17 @@ class RestockCubit extends Cubit<RestockState> {
       errors[RestockField.cost] = FieldError.invalidNumber;
       return null;
     }
-    return number;
+    final cost = Money.pounds(number);
+    if (cost == product.cost) return cost;
+    final above = costAbove(
+      cost,
+      sizeMl: product.sizeMl,
+      wholePrice: product.wholePrice,
+      literPrice: product.literPrice,
+    );
+    if (above.whole || above.liter) {
+      errors[RestockField.cost] = FieldError.costAbovePrice;
+    }
+    return cost;
   }
 }

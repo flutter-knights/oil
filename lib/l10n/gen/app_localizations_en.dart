@@ -1403,4 +1403,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldDuplicateName => 'Another product has this name';
+
+  @override
+  String get fieldCostAbovePrice => 'Cost is higher than the selling price';
 }
