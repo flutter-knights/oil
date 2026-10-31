@@ -351,14 +351,14 @@ void main() {
       backupCubit.push(unsaved);
       await tester.pumpAndSettle();
 
-      expect(find.text('مستني النسخ'), findsOneWidget);
+      expect(find.text('في انتظار النسخ'), findsOneWidget);
 
       final failing = unsaved.copyWith(health: BackupHealth.failed);
       backupCubit.push(failing);
       await tester.pumpAndSettle();
 
       expect(find.text('النسخ واقف'), findsOneWidget);
-      expect(find.text('مستني النسخ'), findsNothing);
+      expect(find.text('في انتظار النسخ'), findsNothing);
       expect(tester.widget(find.byType(MetricTile).first), same(tile));
 
       final retrying = failing.copyWith(status: BackupStatus.autoBackingUp);

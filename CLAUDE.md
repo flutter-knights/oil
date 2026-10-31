@@ -266,7 +266,7 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   and reads the app-scoped `SettingsCubit` for the hero's
   name and `BackupCubit` for the backup pill opposite it (`BackupStatusChip`), which always
   shows: «فعّل النسخ» while unlinked, «بيتنسخ…» while an upload runs, «النسخ واقف» with no copy
-  after a failed or offline run, or after a failed run while changes wait, «مستني النسخ» while
+  after a failed or offline run, or after a failed run while changes wait, «في انتظار النسخ» while
   other changes wait, «فعّل النسخ» while linked with no copy and nothing waiting, else «آخر نسخة
   …»; the backup card adds «في تغييرات لسه ما اتنسختش» while changes wait. `health` is hydrated, so a failing install keeps «النسخ واقف» across a relaunch, and a good
   restore resets it. A tap goes to the

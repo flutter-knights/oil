@@ -6,10 +6,11 @@ passed on it.
 
 **After the PR opened:**
 - Review round 4 covered the whole PR, and round 5 covered what followed. Both are in the code-review report.
-- You asked for backup feedback. Home's pill now says «مستني النسخ» while saved changes wait and «بيتنسخ…» while
+- You asked for backup feedback. Home's pill now says «في انتظار النسخ» while saved changes wait and «بيتنسخ…» while
   uploading. The card adds «في تغييرات لسه ما اتنسختش». A linked install backs up 30 seconds after its last change.
-- The full suite is 1890 green. The installed APK is `6522d2c`, the final code. On it, the new جرد flow and two
-  product flows pass.
+  The waiting label first read «مستني النسخ»; you asked for more generic wording and chose «في انتظار النسخ».
+- The full suite is 1890 green. The installed APK is `6522d2c`. On it, the new جرد flow and two product flows pass.
+  The only change after it is that label.
 
 ## What you asked for
 

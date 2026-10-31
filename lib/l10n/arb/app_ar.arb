@@ -793,7 +793,7 @@
   "@backupPillOff": { "description": "Pill on the home hero while no Google account is linked for backups; a tap opens the settings tab's backup card" },
   "backupPillFailed": "النسخ واقف",
   "@backupPillFailed": { "description": "Pill on the home hero when the last backup attempt failed; a tap opens the settings tab's backup card" },
-  "backupPillWaiting": "مستني النسخ",
+  "backupPillWaiting": "في انتظار النسخ",
   "@backupPillWaiting": { "description": "Pill on the home hero while saved changes wait for the next automatic backup" },
   "backupPillRunning": "بيتنسخ…",
   "@backupPillRunning": { "description": "Pill on the home hero while a backup uploads" },

@@ -1901,7 +1901,7 @@ abstract class AppLocalizations {
   /// Pill on the home hero while saved changes wait for the next automatic backup
   ///
   /// In ar, this message translates to:
-  /// **'مستني النسخ'**
+  /// **'في انتظار النسخ'**
   String get backupPillWaiting;
 
   /// Pill on the home hero while a backup uploads

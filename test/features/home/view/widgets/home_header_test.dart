@@ -159,7 +159,7 @@ void main() {
 
   const off = 'فعّل النسخ';
   const failed = 'النسخ واقف';
-  const waiting = 'مستني النسخ';
+  const waiting = 'في انتظار النسخ';
   const running = 'بيتنسخ…';
   const last = 'آخر نسخة 2:14 م';
   for (final (why, backup, label) in [

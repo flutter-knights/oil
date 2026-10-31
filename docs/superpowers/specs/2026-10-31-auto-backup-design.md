@@ -99,7 +99,7 @@ write set `pending`. But no screen drew it, and a copy waited until the app was 
 to copy soon after a save.
 
 - **The pill gains two states.** «بيتنسخ…» while an upload runs (`BackupState.isUploading`: `backingUp` or
-  `autoBackingUp`). «مستني النسخ» while changes wait and nothing failed, offline included, since the Cubit retries
+  `autoBackingUp`). «في انتظار النسخ» while changes wait and nothing failed, offline included, since the Cubit retries
   on its own. The first matching row now reads:
 
   | State | Pill |
@@ -108,11 +108,11 @@ to copy soon after a save.
   | an upload runs | «بيتنسخ…» |
   | no backup yet, `health` offline or failed | «النسخ واقف» |
   | `health` failed, `pending` | «النسخ واقف» |
-  | `pending` | «مستني النسخ» |
+  | `pending` | «في انتظار النسخ» |
   | no backup yet | «فعّل النسخ» |
   | `lastBackupAt` set | «آخر نسخة {when}» |
 
-  A restore on an install with no copy of its own now reads «مستني النسخ», not «فعّل النسخ»: the restore links it,
+  A restore on an install with no copy of its own now reads «في انتظار النسخ», not «فعّل النسخ»: the restore links it,
   and its tables changed. Home's hero redraws when `isUploading` flips; any other status change leaves it alone.
 - **The card adds «في تغييرات لسه ما اتنسختش»** under its status line, in `onSurfaceVariant`. It shows while a linked
   install has changes waiting, nothing runs, and it is not offline: the offline line already says
@@ -125,9 +125,11 @@ to copy soon after a save.
 
 | Key | ar | en |
 |---|---|---|
-| `backupPillWaiting` | مستني النسخ | Backup waiting |
+| `backupPillWaiting` | في انتظار النسخ | Backup waiting |
 | `backupPillRunning` | بيتنسخ… | Backing up… |
 | `backupUnsaved` | في تغييرات لسه ما اتنسختش | Some changes aren't backed up yet |
+
+The waiting label first read «مستني النسخ». The owner asked for more generic wording and chose «في انتظار النسخ».
 
 ## Questions for the user
 
