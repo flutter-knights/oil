@@ -54,8 +54,8 @@ final class NewProductState extends Equatable {
   String text(ProductField field) => (input[field] ?? '').trim();
 
   int? get sizeMl {
-    final litres = DigitsInputFormatter.decimalNumber(text(ProductField.size));
-    return litres == null || litres <= 0 ? null : (litres * 1000).round();
+    final ml = DigitsInputFormatter.millilitres(text(ProductField.size));
+    return ml == null || ml <= 0 ? null : ml;
   }
 
   bool shows(ProductField field) => switch (kind) {

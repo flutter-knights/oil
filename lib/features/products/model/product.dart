@@ -99,6 +99,12 @@ class Product extends Equatable {
 String identityKey(String brand, String grade, int sizeMl) =>
     '${SearchText.fold(brand)}|${SearchText.fold(grade)}|$sizeMl';
 
+Set<String> activeOilIdentities(Iterable<Product> products) => {
+  for (final product in products)
+    if (!product.isStopped && !product.usedOil && !product.byPiece)
+      product.foldedIdentity,
+};
+
 ({bool whole, bool liter}) costAbove(
   Money cost, {
   int? sizeMl,
@@ -109,7 +115,7 @@ String identityKey(String brand, String grade, int sizeMl) =>
   liter:
       literPrice != null &&
       sizeMl != null &&
-      cost.piasters * 1000 > literPrice.piasters * sizeMl,
+      cost.piasters * 1000.0 > literPrice.piasters * sizeMl.toDouble(),
 );
 
 List<Product> runningLow(List<Product> products) => [

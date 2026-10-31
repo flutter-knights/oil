@@ -163,7 +163,6 @@ void main() {
   test(
     'a price too long to hold is not a number, and the cost is left alone',
     () async {
-      cubit.saleModeChanged(SaleMode.whole);
       fill({
         ..._mobilFields,
         ProductField.wholePrice: '99,999,999,999,999,999',
@@ -179,7 +178,6 @@ void main() {
   );
 
   test('a size too long to hold is not a number', () async {
-    cubit.saleModeChanged(SaleMode.whole);
     fill({..._mobilFields, ProductField.size: '99999999999999999'});
 
     await cubit.submit();

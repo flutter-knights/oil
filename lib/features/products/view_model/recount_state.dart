@@ -50,8 +50,8 @@ final class RecountState extends Equatable {
     final product = this.product;
     if (product == null) return null;
     if (!showsLoose) return product.looseMl;
-    final litres = DigitsInputFormatter.decimalNumber(text(RecountField.loose));
-    return litres == null || litres < 0 ? null : (litres * 1000).round();
+    final ml = DigitsInputFormatter.millilitres(text(RecountField.loose));
+    return ml == null || ml < 0 ? null : ml;
   }
 
   StockLevel get after => (

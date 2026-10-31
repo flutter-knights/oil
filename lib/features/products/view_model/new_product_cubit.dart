@@ -73,10 +73,7 @@ class NewProductCubit extends Cubit<NewProductState> {
         for (final oil in oils)
           if (oil.isStopped) oil.foldedIdentity: oil,
       };
-      _active = {
-        for (final oil in oils)
-          if (!oil.isStopped) oil.foldedIdentity,
-      };
+      _active = activeOilIdentities(products);
       _pieceNames = {
         for (final product in products)
           if (product.byPiece) SearchText.fold(product.name ?? ''),
@@ -226,12 +223,12 @@ class NewProductCubit extends Cubit<NewProductState> {
         if (needed) errors[field] = FieldError.required;
         return null;
       }
-      final litres = DigitsInputFormatter.decimalNumber(value);
-      if (litres == null || litres < 0 || (positive && litres == 0)) {
+      final ml = DigitsInputFormatter.millilitres(value);
+      if (ml == null || ml < 0 || (positive && ml == 0)) {
         errors[field] = FieldError.invalidNumber;
         return null;
       }
-      return (litres * 1000).round();
+      return ml;
     }
 
     if (state.usedOil) {

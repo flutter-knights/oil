@@ -197,6 +197,14 @@ void main() {
         null,
         (whole: false, liter: false),
       ),
+      (
+        'a nine-digit litre price over 100,000 L never wraps below the cost',
+        const Money.pounds(1),
+        100000000,
+        null,
+        const Money.pounds(999999999),
+        (whole: false, liter: false),
+      ),
     ]) {
       test(why, () {
         expect(

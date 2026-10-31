@@ -42,8 +42,8 @@ final class RestockState extends Equatable {
     if (!showsLoose) return 0;
     final value = text(RestockField.loose);
     if (value.isEmpty) return 0;
-    final litres = DigitsInputFormatter.decimalNumber(value);
-    return litres == null || litres < 0 ? null : (litres * 1000).round();
+    final ml = DigitsInputFormatter.millilitres(value);
+    return ml == null || ml < 0 ? null : ml;
   }
 
   bool get isBusy => switch (status) {

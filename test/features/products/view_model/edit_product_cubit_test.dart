@@ -116,33 +116,33 @@ void main() {
     },
   );
 
-  test('a stopped twin never blocks saving the active product', () async {
-    onGetAll([
-      sampleProduct(id: 7, stoppedAt: DateTime(2026, 9, 1)),
-      sampleProduct(id: 9),
-    ]);
-    await cubit.load(9);
-    cubit.fieldChanged(ProductField.wholePrice, '990');
+  test('an active product may take a stopped product\'s identity', () async {
+    onGetAll([sampleProduct(id: 7, stoppedAt: DateTime(2026, 9, 1)), _eight]);
+    await cubit.load(8);
+    cubit.fieldChanged(ProductField.brand, 'Mobil');
+    cubit.fieldChanged(ProductField.grade, '5W-30');
 
     await cubit.submit();
 
     expect(cubit.state.errors, isEmpty);
-    verify(() => repository.update(9, any())).called(1);
+    verify(() => repository.update(8, any())).called(1);
   });
 
-  test('a stopped product keeps saving beside its active twin', () async {
-    onGetAll([
-      sampleProduct(id: 7, stoppedAt: DateTime(2026, 9, 1)),
-      sampleProduct(id: 9),
-    ]);
-    await cubit.load(7);
-    cubit.fieldChanged(ProductField.wholePrice, '990');
+  for (final (id, role) in [(7, 'stopped'), (9, 'active')]) {
+    test('the $role twin keeps saving a price change', () async {
+      onGetAll([
+        sampleProduct(id: 7, stoppedAt: DateTime(2026, 9, 1)),
+        sampleProduct(id: 9),
+      ]);
+      await cubit.load(id);
+      cubit.fieldChanged(ProductField.wholePrice, '990');
 
-    await cubit.submit();
+      await cubit.submit();
 
-    expect(cubit.state.errors, isEmpty);
-    verify(() => repository.update(7, any())).called(1);
-  });
+      expect(cubit.state.errors, isEmpty);
+      verify(() => repository.update(id, any())).called(1);
+    });
+  }
 
   test('submit saves the edited draft and emits saved', () async {
     onGetAll([_seven]);
