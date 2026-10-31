@@ -341,6 +341,24 @@ void main() {
     });
   });
 
+  for (final (label, product, price) in [
+    ('a jerrycan', _seven, ProductField.wholePrice),
+    ('a litre', _seven, ProductField.literPrice),
+    ('a piece', samplePiece(), ProductField.wholePrice),
+    ('used oil', sampleUsedOil(), ProductField.wholePrice),
+  ]) {
+    test('$label sold at 0 is not a price the form accepts', () async {
+      onGetAll([product]);
+      await cubit.load(product.id);
+      cubit.fieldChanged(price, '0');
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, {price: FieldError.invalidNumber});
+      verifyNever(() => repository.update(any(), any()));
+    });
+  }
+
   test('reactivate calls the repository and emits reactivated', () async {
     onGetAll([sampleProduct(id: 7, stoppedAt: DateTime(2026, 9, 1))]);
     await cubit.load(7);

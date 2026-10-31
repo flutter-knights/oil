@@ -191,24 +191,30 @@ class NewProductCubit extends Cubit<NewProductState> {
       return null;
     }
 
-    int? whole(ProductField field, {bool needed = true}) {
+    int? whole(
+      ProductField field, {
+      bool needed = true,
+      bool positive = false,
+    }) {
       final value = state.text(field);
       if (value.isEmpty) {
         if (needed) errors[field] = FieldError.required;
         return null;
       }
       final number = DigitsInputFormatter.wholeNumber(value);
-      if (number == null || number < 0) {
+      if (number == null || number < 0 || (positive && number == 0)) {
         errors[field] = FieldError.invalidNumber;
         return null;
       }
       return number;
     }
 
-    Money? money(ProductField field) {
-      final number = whole(field);
+    Money? money(ProductField field, {bool positive = false}) {
+      final number = whole(field, positive: positive);
       return number == null ? null : Money.pounds(number);
     }
+
+    Money? price(ProductField field) => money(field, positive: true);
 
     int? millilitres(
       ProductField field, {
@@ -231,7 +237,7 @@ class NewProductCubit extends Cubit<NewProductState> {
     if (state.usedOil) {
       final name = word(ProductField.name);
       final sizeMl = millilitres(ProductField.size, positive: true);
-      final wholePrice = money(ProductField.wholePrice);
+      final wholePrice = price(ProductField.wholePrice);
       if (errors.isNotEmpty) return null;
       return ProductDraft(
         name: name,
@@ -250,7 +256,7 @@ class NewProductCubit extends Cubit<NewProductState> {
     if (state.byPiece) {
       final name = word(ProductField.name);
       final cost = money(ProductField.cost);
-      final wholePrice = money(ProductField.wholePrice);
+      final wholePrice = price(ProductField.wholePrice);
       final sealed = whole(ProductField.sealed);
       final minSealed = whole(ProductField.minSealed, needed: false) ?? 0;
       if (name != null && _pieceNames.contains(SearchText.fold(name))) {
@@ -278,10 +284,10 @@ class NewProductCubit extends Cubit<NewProductState> {
     final sizeMl = millilitres(ProductField.size, positive: true);
     final cost = money(ProductField.cost);
     final wholePrice = state.shows(ProductField.wholePrice)
-        ? money(ProductField.wholePrice)
+        ? price(ProductField.wholePrice)
         : null;
     final literPrice = state.shows(ProductField.literPrice)
-        ? money(ProductField.literPrice)
+        ? price(ProductField.literPrice)
         : null;
     final sealed = whole(ProductField.sealed);
     final looseMl = state.shows(ProductField.loose)

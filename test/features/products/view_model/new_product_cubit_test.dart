@@ -107,6 +107,77 @@ void main() {
     expect(cubit.state.errors[ProductField.size], FieldError.invalidNumber);
   });
 
+  for (final (label, kind, fields, price) in [
+    (
+      'a jerrycan',
+      ProductKind.oil,
+      {..._mobilFields, ProductField.cost: '0', ProductField.wholePrice: '0'},
+      ProductField.wholePrice,
+    ),
+    (
+      'a litre',
+      ProductKind.oil,
+      {..._mobilFields, ProductField.cost: '0', ProductField.literPrice: '0'},
+      ProductField.literPrice,
+    ),
+    (
+      'a piece',
+      ProductKind.piece,
+      {
+        ProductField.name: 'فلتر زيت',
+        ProductField.cost: '0',
+        ProductField.wholePrice: '0',
+        ProductField.sealed: '12',
+      },
+      ProductField.wholePrice,
+    ),
+    (
+      'used oil',
+      ProductKind.usedOil,
+      {
+        ProductField.name: 'زيت مستعمل',
+        ProductField.size: '20',
+        ProductField.wholePrice: '0',
+      },
+      ProductField.wholePrice,
+    ),
+  ]) {
+    test('$label sold at 0 is not a price the form accepts', () async {
+      cubit.kindChanged(kind);
+      fill(fields);
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, {price: FieldError.invalidNumber});
+      verifyNever(() => repository.add(any()));
+    });
+  }
+
+  test('a cost of 0 still saves', () async {
+    when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
+    fill({..._mobilFields, ProductField.cost: '0'});
+
+    expect((await saved()).cost, Money.zero);
+  });
+
+  test(
+    'a price too long to hold is not a number, and the cost is left alone',
+    () async {
+      cubit.saleModeChanged(SaleMode.whole);
+      fill({
+        ..._mobilFields,
+        ProductField.wholePrice: '99,999,999,999,999,999',
+      });
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, {
+        ProductField.wholePrice: FieldError.invalidNumber,
+      });
+      verifyNever(() => repository.add(any()));
+    },
+  );
+
   test('typing clears that field\'s error', () async {
     await cubit.submit();
     cubit.fieldChanged(ProductField.brand, 'M');

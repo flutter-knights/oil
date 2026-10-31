@@ -82,6 +82,13 @@ void main() {
       expect(DigitsInputFormatter.wholeNumber('12a'), isNull);
       expect(DigitsInputFormatter.wholeNumber('0x10'), isNull);
     });
+
+    test('is null past nine digits, before piasters can overflow', () {
+      expect(DigitsInputFormatter.wholeNumber('999,999,999'), 999999999);
+      expect(DigitsInputFormatter.wholeNumber('1,000,000,000'), isNull);
+      expect(DigitsInputFormatter.wholeNumber('99999999999999999'), isNull);
+      expect(DigitsInputFormatter.wholeNumber('184467440737095517'), isNull);
+    });
   });
 
   group('grouping', () {

@@ -33,10 +33,15 @@ class DigitsInputFormatter extends TextInputFormatter {
     return buffer.toString();
   }
 
-  static int? wholeNumber(String text) => int.tryParse(
-    normalizeDigits(text).replaceAll(_separators, '').trim(),
-    radix: 10,
-  );
+  static const _maxWhole = 999999999;
+
+  static int? wholeNumber(String text) {
+    final number = int.tryParse(
+      normalizeDigits(text).replaceAll(_separators, '').trim(),
+      radix: 10,
+    );
+    return number == null || number > _maxWhole ? null : number;
+  }
 
   static String grouped(String text) {
     final digits = normalizeDigits(text).replaceAll(_separators, '');

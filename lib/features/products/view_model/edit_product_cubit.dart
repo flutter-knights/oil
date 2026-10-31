@@ -165,22 +165,26 @@ class EditProductCubit extends Cubit<EditProductState> {
       return null;
     }
 
-    int? whole(ProductField field, {bool needed = true}) {
+    int? whole(
+      ProductField field, {
+      bool needed = true,
+      bool positive = false,
+    }) {
       final value = state.text(field);
       if (value.isEmpty) {
         if (needed) errors[field] = FieldError.required;
         return null;
       }
       final number = DigitsInputFormatter.wholeNumber(value);
-      if (number == null || number < 0) {
+      if (number == null || number < 0 || (positive && number == 0)) {
         errors[field] = FieldError.invalidNumber;
         return null;
       }
       return number;
     }
 
-    Money? money(ProductField field) {
-      final number = whole(field);
+    Money? price(ProductField field) {
+      final number = whole(field, positive: true);
       return number == null ? null : Money.pounds(number);
     }
 
@@ -201,7 +205,7 @@ class EditProductCubit extends Cubit<EditProductState> {
     if (product.usedOil) {
       final name = word(ProductField.name);
       final sizeMl = millilitres(ProductField.size);
-      final wholePrice = money(ProductField.wholePrice);
+      final wholePrice = price(ProductField.wholePrice);
       if (errors.isNotEmpty) return null;
       return ProductDraft(
         name: name,
@@ -219,7 +223,7 @@ class EditProductCubit extends Cubit<EditProductState> {
     }
     if (product.byPiece) {
       final name = word(ProductField.name);
-      final wholePrice = money(ProductField.wholePrice);
+      final wholePrice = price(ProductField.wholePrice);
       final minSealed = whole(ProductField.minSealed, needed: false) ?? 0;
       if (name != null && _pieceNames.contains(SearchText.fold(name))) {
         errors[ProductField.name] = FieldError.duplicateName;
@@ -245,10 +249,10 @@ class EditProductCubit extends Cubit<EditProductState> {
     final grade = word(ProductField.grade);
     final sizeMl = millilitres(ProductField.size);
     final wholePrice = state.shows(ProductField.wholePrice)
-        ? money(ProductField.wholePrice)
+        ? price(ProductField.wholePrice)
         : null;
     final literPrice = state.shows(ProductField.literPrice)
-        ? money(ProductField.literPrice)
+        ? price(ProductField.literPrice)
         : null;
     final above = product.costAboveWith(
       wholePrice: wholePrice,
