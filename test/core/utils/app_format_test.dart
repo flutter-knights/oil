@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:oil/core/utils/app_format.dart';
@@ -139,5 +141,21 @@ void main() {
 
     expect(AppFormat.fileStamp(moment), '2026-10-10_09-14-00');
     expect(AppFormat.fileStamp(moment.toLocal()), '2026-10-10_09-14-00');
+  });
+
+  test('Arabic dates keep Latin digits once Flutter loads its own', () async {
+    await GlobalMaterialLocalizations.delegate.load(const Locale('ar'));
+    final moment = DateTime(2026, 9, 25, 14, 5);
+
+    for (final text in [
+      AppFormat.date(moment, 'ar'),
+      AppFormat.dayMonth(moment, 'ar'),
+      AppFormat.dayMonthYear(moment, 'ar'),
+      AppFormat.monthYear(moment, 'ar'),
+      AppFormat.time(moment, 'ar'),
+      AppFormat.fileMonth(moment),
+    ]) {
+      expect(RegExp(r'[٠-٩]').hasMatch(text), isFalse, reason: text);
+    }
   });
 }
