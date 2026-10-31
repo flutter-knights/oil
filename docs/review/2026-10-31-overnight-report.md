@@ -23,7 +23,7 @@ untouched. Your own uncommitted `analysis_options.yaml` and `pubspec.lock` are s
 | `7bad9d7` | The code-review report |
 | `8a98428` | Fix found by Maestro: تعديل showed a saved 1,200 as «1200» |
 | `fed7238` | E2E batch 1 results: flow fixes, progress log, evidence |
-| `13208c2`, `c0f66c3`, `3546db1`, `2a8b253`, `d1fa993`, `f779a1e` | This report |
+| `13208c2`, `c0f66c3`, `3546db1`, `2a8b253`, `d1fa993`, `f779a1e`, `87d2668` and the last commit | This report (the last commit also adds the e2e report) |
 | `5bcb774` | Fix found by Maestro: 05 saved a second active product with the same brand, grade and size |
 | `f98c4d8` | E2E batch 2 results: flow fixes, progress log, evidence |
 | `37f7ab1` | 05's banner offers no stopped twin of an active product, which «تفعيل المنتج» would have duplicated |
@@ -33,6 +33,8 @@ untouched. Your own uncommitted `analysis_options.yaml` and `pubspec.lock` are s
 | `edcbbca` | Fixes found by Maestro: 05 and تعديل refuse a selling price of 0, and no number field takes more than nine digits (an 18-digit amount had saved as 0.84 ج.م) |
 | `7d99b2e` | E2E batch 4 results: flow fixes for the docked keyboard, progress log, evidence |
 | `84d9daf` | The shared e2e helpers survive a docked keyboard (00-smoke passes again on the new APK) |
+| `a47c041` | E2E batch 5 results: the input fixes hold on the device, 07's sale-line helper uses the shared one |
+| `ee576fb` | Five reruns after batch 5, all pass |
 
 Full suite 1856 green and `flutter analyze` clean at `84d9daf`, on your local Flutter 3.47.8.
 
@@ -96,9 +98,36 @@ Full suite 1856 green and `flutter analyze` clean at `84d9daf`, on your local Fl
 The suite is in `.maestro/`; its README says how to run it. It drives a debug APK of this branch on one emulator (a
 Pixel, Android 17), one flow at a time, each starting with the app data cleared.
 
-A flow takes 2 to 5 minutes, mostly creating products and sales through the screens, so all 240 would need about 12
+A flow takes 2 to 5 minutes, mostly creating products and sales through the screens, so all 241 would need about 12
 hours. Each area runs its most valuable flows first, inside a time box. Every flow that didn't run is listed, never
 dropped silently.
+
+**Where it stands:** of 241 flows, 120 pass at their latest run and 121 were not run for time. None fails, none is
+blocked, and no bug is open. The full results, every flow not run, and how to run the rest are in
+`docs/review/2026-10-31-e2e-report.md`.
+
+| area | flows | pass | not run |
+|---|---|---|---|
+| 00 smoke | 4 | 4 | |
+| 01 shell and language | 13 | 13 | |
+| 02 products (oil) | 19 | 9 | 10 |
+| 03 pieces and used oil | 15 | 4 | 11 |
+| 04 cost validation | 18 | 18 | |
+| 05 توريد, تعديل, جرد, إيقاف | 26 | 6 | 20 |
+| 06 new sale | 18 | 14 | 4 |
+| 07 آجل and debts | 22 | 12 | 10 |
+| 08 void | 10 | 10 | |
+| 09 expenses, profits, home | 21 | 7 | 14 |
+| 10 settings | 22 | 5 | 17 |
+| 11 export and share | 18 | 5 | 13 |
+| 12 backup card | 8 | 6 | 2 |
+| 13 input robustness | 27 | 7 | 20 |
+
+A pass counts on the APK of the batch where the flow last ran. Flows that passed in batches 1 and 2 were not rerun on
+the last APK (`edcbbca`), whose changes since are the 0-price and nine-digit refusals, each covered by unit tests and
+by the flows that caught them.
+
+The table below is per batch, so a flow rerun later appears in more than one row.
 
 | batch | area | flows | pass | bug | blocked | not run |
 |---|---|---|---|---|---|---|
@@ -116,8 +145,16 @@ dropped silently.
 | 4 | 07 آجل and debts, the rest | 15 | 4 | | 1 | 10 |
 | 4 | 13 input robustness | 27 | 2 | 4 flows, 2 bugs, fixed | | 21 |
 | 4 | 12 backup card | 8 | 3 | | | 5 |
+| 5 (12:10–13:45) | 02 products (oil), reruns and the rest | 13 | 3 | | | 10 |
+| 5 | 13 input robustness, reruns and the rest | 25 | 4 | | | 21 |
+| 5 | 08 void, the leftovers | 3 | 3 | | | |
+| 5 | 12 backup card, offline | 5 | 3 | | | 2 |
+| 5 | 06 new sale, the rest | 9 | 5 | | | 4 |
+| 5 | 07 آجل and debts, the rest | 11 | | | 1 | 10 |
+| 5 | 11 export and share | 18 | 5 | | | 13 |
+| 5 | 01 shell and language | 13 | 11 | | | 2 |
 
-Four bugs found, all fixed with unit tests. The first two pass again on a rebuilt APK; the last two are rerun in batch 5:
+Four bugs found, all fixed with unit tests, and every flow that caught one passes on a rebuilt APK:
 
 - **تعديل showed a saved 1,200 as «1200»**, ungrouped, unlike 05 and توريد (`8a98428`). Every other screen that writes
   a number into a field (05's threshold, توريد, جرد, 03b's price, 07b's amount) already grouped it.
@@ -129,8 +166,9 @@ Four bugs found, all fixed with unit tests. The first two pass again on a rebuil
 - **An 18-digit amount saved as 0.84 ج.م** (low, older than this branch, `edcbbca`): an expense of
   184,467,440,737,095,517, a sale line at that price and a collection all wrapped around to 84 piasters, and a 17-digit
   price on 05 went negative so the error blamed the cost. Every number field now refuses more than nine digits.
-- **Blocked:** none is an app bug. Two had wrong selectors (fixed, not rerun yet), one seed left the keyboard over the
-  save button, and one hit the time box in its last step.
+- **Blocked:** none was an app bug, and every blocked flow passes on rerun. Two had wrong selectors, one hit the time
+  box in its last step, and 07's debt search failed three times while seeding (the keyboard over the save button, then
+  a blind tap that closed the sale sheet). That last one passes since 07's sale-line helper calls the shared one.
 - **Flows that checked nothing:** on 05 a field's error is its own node, so the per-field «مطلوب» checks written for a
   second line matched nothing and passed anyway. Batch 2 caught it, rewrote the shared check and reran the flow. The
   other 02 flows check field errors through that same helper, so they get the fix.
@@ -158,13 +196,41 @@ full number pad, which hid 05's lower fields from the shared seeding helpers; th
 drop the keyboard before saving. The blocked flows failed while seeding, not in the app. The emulator has real Google
 accounts signed in, so «نسخ دلوقتي» opens Play's account picker; the flows close it and never link an account.
 
-**Batch 5** (next): the four flows for tonight's input fixes, 08's and 06's leftovers, the backup card's offline
-flows, export, shell and language. The full e2e report lands in `docs/review/2026-10-31-e2e-report.md`.
+**Batch 5** (12:10–13:45, on `edcbbca`) found no bug:
+
+- **The input fixes hold on the device.** A 0 selling price on 05, an 18- or 20-digit expense, sale line, collection or
+  down payment, and a 17-digit price on 05 each get «رقم مش صحيح» and save nothing. 1,250,000 still saves exactly.
+- **All 10 void flows pass.**
+- **The backup card offline:** «نسخ دلوقتي» and «استرجاع نسخة» say «مفيش نت…» every tap. An unlinked install with a
+  change waiting makes no backup on resume or on a cold restart.
+- **Export and share:** each opens Android's chooser with the right file name, and the buttons come back afterwards.
+  WhatsApp isn't installed, so «واتساب» falls back to the chooser with the PDF and the caption.
+- **Shell and language:** all 13 pass: tabs keep their state, English flips the layout and survives a relaunch, and
+  back from every pushed screen lands where it should (from the invoice, it skips 03).
+
+After batch 5 I reran five leftovers by hand, and all passed: 07's debt search (blocked three times), the down-payment
+rule after the helper change, 03's down payment refusing 18 and 20 digits, and the last two shell flows.
+
+**Not testable on this emulator:**
+- **Linking Google Drive.** Real accounts are signed in, and linking one would upload to that Drive. The flows close
+  Play's account picker and never pick an account.
+- **WhatsApp.** It isn't installed; only the fallback to the chooser is checked.
+- **The camera barcode scanner.** The emulator can't scan; the flows type the barcode instead.
+- **Where a shared file lands.** The flows check that the chooser opens with the right file, never past it.
+- **The phone dialer from 07.** Its flow is among those not run.
+
+**Device quirks:**
+- Gboard docks a full number pad over the lower half of the screen; the shared helpers scroll past it.
+- Gboard sometimes collapses into a floating voice toolbar that swallows typing. Force-stopping Gboard clears it, and
+  the reruns did that before each flow.
+
+12's flows seed through `.maestro/helpers/13-input-robustness/seed_shell.yaml`, so keep that helper if you prune 13.
 
 Seen once, not reproduced: the first launch right after reinstalling the debug APK stayed white for over a minute, and
 every launch after it was normal.
 
 ## Review reports
 
+- `docs/review/2026-10-31-e2e-report.md` (the full e2e results, with the progress log as an appendix)
 - `docs/review/2026-10-31-overnight-code-review.md`
 - `docs/review/2026-10-31-overnight-simplify.md`
