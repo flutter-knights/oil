@@ -26,6 +26,7 @@ untouched. Your own uncommitted `analysis_options.yaml` and `pubspec.lock` are s
 | `13208c2`, `c0f66c3` | This report |
 | `5bcb774` | Fix found by Maestro: 05 saved a second active product with the same brand, grade and size |
 | `f98c4d8` | E2E batch 2 results: flow fixes, progress log, evidence |
+| `37f7ab1` | 05's banner offers no stopped twin of an active product, which «تفعيل المنتج» would have duplicated |
 
 Full suite 1842 green, `flutter analyze` clean, on your local Flutter 3.47.8.
 
@@ -64,6 +65,13 @@ Full suite 1842 green, `flutter analyze` clean, on your local Flutter 3.47.8.
 3. Is a daily copy while the app is closed (Option B, WorkManager) worth a new native package? It needs testing on the
    shop's phone.
 4. Should `linked` turn true only after the first successful upload? Today it turns true before; the pill covers it.
+
+## Question (from the duplicate-product fix)
+
+5. 05 and تعديل now refuse two active products with the same brand, grade and size, but «تفعيل» still doesn't check.
+   If you stop Mobil 5W-30 4 L, add it again as a new product, then reactivate the old one from 04's ⋮ or from
+   تعديل, you get two active twins. This was already the case before this branch. Should «تفعيل» refuse it, warn,
+   or let it through?
 
 ## E2E with Maestro
 
