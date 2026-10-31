@@ -23,13 +23,17 @@ untouched. Your own uncommitted `analysis_options.yaml` and `pubspec.lock` are s
 | `7bad9d7` | The code-review report |
 | `8a98428` | Fix found by Maestro: تعديل showed a saved 1,200 as «1200» |
 | `fed7238` | E2E batch 1 results: flow fixes, progress log, evidence |
-| `13208c2`, `c0f66c3` | This report |
+| `13208c2`, `c0f66c3`, `3546db1`, `2a8b253`, `d1fa993` | This report |
 | `5bcb774` | Fix found by Maestro: 05 saved a second active product with the same brand, grade and size |
 | `f98c4d8` | E2E batch 2 results: flow fixes, progress log, evidence |
 | `37f7ab1` | 05's banner offers no stopped twin of an active product, which «تفعيل المنتج» would have duplicated |
 | `d3ba604` | E2E batch 3 results: stress on the device |
+| `deeacaf` | Second code review: 05's duplicate error clears when the brand, grade or size changes; one shared identity key; 05 seeds its threshold grouped |
+| `021023d` | The second code-review round, appended to the code-review report |
+| `edcbbca` | Fixes found by Maestro: 05 and تعديل refuse a selling price of 0, and no number field takes more than nine digits (an 18-digit amount had saved as 0.84 ج.م) |
 
-Full suite 1843 green, `flutter analyze` clean, on your local Flutter 3.47.8.
+`flutter analyze` clean, on your local Flutter 3.47.8. The last full suite (1843 green) ran at `37f7ab1`; the
+products, sales, debts and core tests (472) are green at `edcbbca`.
 
 ## Cost validation: how it behaves
 
@@ -49,6 +53,11 @@ Full suite 1843 green, `flutter analyze` clean, on your local Flutter 3.47.8.
 - **The backup pill always shows**, so the blue hero on home is 18 dp taller (86 → 104 dp) for its 48 dp tap target.
 - **Pill copy is short**, «فعّل النسخ» and «النسخ واقف», because the longer copy wrapped under «محل الجنزوري للزيوت» on a
   360 dp phone.
+- **A selling price of 0 is refused everywhere a price is typed**, used oil included, since 03b already refuses to
+  sell a line at 0. A cost of 0 still saves. On تعديل this also holds an older product saved at 0 before tonight: it
+  must get a real price before anything else on it can be saved.
+- **No number field takes more than nine digits** (999,999,999). Every field reads through one parser, so the cap is
+  in one place. Typing is not blocked; save shows «رقم مش صحيح», as 20 digits already did.
 - **The Settings card and the home pill disagree on purpose** after a failed run with nothing unsaved: the card says the
   last try failed, the pill keeps «آخر نسخة …» because that copy still holds everything.
 
