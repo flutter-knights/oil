@@ -19,3 +19,23 @@ pill) · Reviewer: `/code-review` (high effort) · Fixes: `a920030` · Date: 202
 | 10 | altitude | `home_header.dart:41` | Offline with no copy reads «النسخ واقف» while `watchOnline()` already has a retry queued; the branch exists only because `linked` turns true before the first upload succeeds. | **ruling: stands for now**. A first copy that never landed is the case the owner must see. Moving `linked` to "after the first success or a restore" is the root fix and is the spec's question Q4 for the owner |
 
 Full suite 1834 green after the fixes (1840 after the simplify pass), `flutter analyze` clean.
+
+## Second round: the e2e fixes
+
+Target: `8681e1d..37f7ab1`, `lib/` and `test/` only (`8a98428` edit's grouped seed, `5bcb774` 05 refuses an active
+twin, `37f7ab1` 05's banner offers no stopped twin of an active product) · Reviewer: `/code-review` (medium) · Fixes:
+`deeacaf`
+
+7 findings: 4 fixed, 2 rulings, 1 for the owner.
+
+| # | kind | file | finding | status |
+|---|---|---|---|---|
+| 1 | bug | `products_cubit.dart`, `edit_product_cubit.dart` | Neither «تفعيل» path checks identity, so a stopped product can be reactivated next to an active twin made while it was stopped. | **for the owner**: Q5 in the overnight report. It predates the branch; refuse, warn or allow is a product call |
+| 2 | altitude | `new_product_cubit.dart:67` | Uniqueness is checked against the list read once in `start()`; a failed read or a restore after it lets a twin through. No database constraint or repository check backs it. | **ruling: stands**. Edit has the same shape. The identity is folded in Dart (`SearchText.fold`), which a SQL unique index cannot express, and a repository check would need a typed failure and copy on two screens. A failed read already shows nothing else on 05 |
+| 3 | bug | `new_product_cubit.dart:297` | The duplicate error sits on «اللزوجة», but changing the brand or size clears only that field's own error, so a now-unique product still shows it until the next save. | **fixed**: `clearedBy` drops `duplicateProduct` when the brand, grade or size changes, as a price or the size drops the cost error (`new_product_cubit_test.dart`) |
+| 4 | consistency | `new_product_cubit.dart:174` | 05 counts only active products as twins; edit counts stopped ones too. | **ruling: stands**. The products spec makes a stopped match an offer to reactivate that "does not block saving"; edit has no such offer, so it refuses |
+| 5 | simplification | `new_product_cubit.dart:62` | `_stopped` and `_active` each repeat the oil filter (`!usedOil && !byPiece`). | **fixed**: one `oils` filter feeds both |
+| 6 | reuse | `new_product_cubit.dart:181` | 05's `_key` and edit's `_identityKey` are the same folded string in two places. | **fixed**: `identityKey` and `Product.foldedIdentity` in `product.dart`, beside `costAbove` |
+| 7 | consistency | `new_product_cubit.dart:56` | 05 seeds the default threshold ungrouped while edit now seeds grouped, against `localization.md`. | **fixed**: `DigitsInputFormatter.grouped` (`new_product_cubit_test.dart`) |
+
+Products tests 257 green after the fixes, `flutter analyze` clean; the full suite runs once the emulator batch ends.
