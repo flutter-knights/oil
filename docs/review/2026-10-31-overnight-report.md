@@ -41,8 +41,9 @@ untouched. Your own uncommitted `analysis_options.yaml` and `pubspec.lock` are s
 | `ff7bcad` | Third code review: litre fields cap at nine digits too; تعديل checks the identity only when it changed |
 | `3b8ec7f` | Third simplify pass: one millilitres reader, one active-identity set, `costAbove` compared in doubles |
 
-Full suite 1863 green and `flutter analyze` clean at `3b8ec7f`, on your local Flutter 3.47.8. Every app commit on the
-branch went through `/code-review` and `/simplify`; round 3 covers `edcbbca`, `217f4b5` and its own fixes.
+Full suite 1863 green and `flutter analyze` clean at `3b8ec7f`, on your local Flutter 3.47.8. Every app commit up to
+`217f4b5` went through `/code-review` and `/simplify`. Round 3's own fixes (`ff7bcad`) went through the simplify pass;
+the simplify pass itself (`3b8ec7f`) has tests and device runs but no further review.
 The installed debug APK is `3b8ec7f`. On it, the product flows that touch the late fixes pass: 00-smoke's products, the
 twin flows, a litre-size cost check, توريد with loose litres, جرد and a litre-price تعديل (logcat streamed, clean).
 On `217f4b5` before it, 00-smoke and 04's five تعديل flows passed.
