@@ -23,7 +23,7 @@ untouched. Your own uncommitted `analysis_options.yaml` and `pubspec.lock` are s
 | `7bad9d7` | The code-review report |
 | `8a98428` | Fix found by Maestro: تعديل showed a saved 1,200 as «1200» |
 | `fed7238` | E2E batch 1 results: flow fixes, progress log, evidence |
-| `13208c2`, `c0f66c3`, `3546db1`, `2a8b253`, `d1fa993`, `f779a1e`, `87d2668` and the last commit | This report (the last commit also adds the e2e report) |
+| `13208c2`, `c0f66c3`, `3546db1`, `2a8b253`, `d1fa993`, `f779a1e`, `87d2668`, `4976ae6` and the last commit | This report |
 | `5bcb774` | Fix found by Maestro: 05 saved a second active product with the same brand, grade and size |
 | `f98c4d8` | E2E batch 2 results: flow fixes, progress log, evidence |
 | `37f7ab1` | 05's banner offers no stopped twin of an active product, which «تفعيل المنتج» would have duplicated |
@@ -35,8 +35,12 @@ untouched. Your own uncommitted `analysis_options.yaml` and `pubspec.lock` are s
 | `84d9daf` | The shared e2e helpers survive a docked keyboard (00-smoke passes again on the new APK) |
 | `a47c041` | E2E batch 5 results: the input fixes hold on the device, 07's sale-line helper uses the shared one |
 | `ee576fb` | Five reruns after batch 5, all pass |
+| `6fa7662` | The e2e report, with the progress log folded in |
+| `217f4b5` | Fix found by reading the code: تعديل refused every save of a product whose stopped twin exists |
+| the last commit | The twin fix's e2e flow and evidence, and both reports brought up to date |
 
-Full suite 1856 green and `flutter analyze` clean at `84d9daf`, on your local Flutter 3.47.8.
+Full suite 1857 green and `flutter analyze` clean at `217f4b5`, on your local Flutter 3.47.8. The installed debug APK
+is `217f4b5`.
 
 ## Cost validation: how it behaves
 
@@ -84,7 +88,9 @@ Full suite 1856 green and `flutter analyze` clean at `84d9daf`, on your local Fl
 5. 05 and تعديل now refuse two active products with the same brand, grade and size, but «تفعيل» still doesn't check.
    If you stop Mobil 5W-30 4 L, add it again as a new product, then reactivate the old one from 04's ⋮ or from
    تعديل, you get two active twins. This was already the case before this branch. Should «تفعيل» refuse it, warn,
-   or let it through?
+   or let it through? A related fix is in (`217f4b5`): تعديل no longer refuses every save of the new product because of
+   its stopped twin. تعديل on the stopped twin itself is still refused while the active one exists, which is the
+   lockout to revisit if you choose "let it through".
 
 ## Question (from the stress run)
 
@@ -93,16 +99,24 @@ Full suite 1856 green and `flutter analyze` clean at `84d9daf`, on your local Fl
    (`android:screenOrientation="portrait"`) locks it. Two earlier reviews fixed landscape layout bugs (home's hero, the
    export grid), so I left the choice to you.
 
+## Question (from the e2e report)
+
+7. Should a litre field (الحجم, لتر سايب) refuse a typed comma? Today «4,5» saves as 45 L, because every number field
+   treats a comma as a thousands separator and drops it (`.claude/rules/localization.md`, "only `٫` and `.` mark a
+   decimal"). That rule is deliberate: reading a comma as a decimal point turned a typed 1,300 into 1.30. But a litre
+   field never groups thousands, so a comma there can only be a mistake. The older design-system spec still says a
+   comma is a decimal point; one of the two should change. I changed nothing.
+
 ## E2E with Maestro
 
 The suite is in `.maestro/`; its README says how to run it. It drives a debug APK of this branch on one emulator (a
 Pixel, Android 17), one flow at a time, each starting with the app data cleared.
 
-A flow takes 2 to 5 minutes, mostly creating products and sales through the screens, so all 241 would need about 12
+A flow takes 2 to 5 minutes, mostly creating products and sales through the screens, so all 242 would need about 12
 hours. Each area runs its most valuable flows first, inside a time box. Every flow that didn't run is listed, never
 dropped silently.
 
-**Where it stands:** of 241 flows, 120 pass at their latest run and 121 were not run for time. None fails, none is
+**Where it stands:** of 242 flows, 121 pass at their latest run and 121 were not run for time. None fails, none is
 blocked, and no bug is open. The full results, every flow not run, and how to run the rest are in
 `docs/review/2026-10-31-e2e-report.md`.
 
@@ -110,7 +124,7 @@ blocked, and no bug is open. The full results, every flow not run, and how to ru
 |---|---|---|---|
 | 00 smoke | 4 | 4 | |
 | 01 shell and language | 13 | 13 | |
-| 02 products (oil) | 19 | 9 | 10 |
+| 02 products (oil) | 20 | 10 | 10 |
 | 03 pieces and used oil | 15 | 4 | 11 |
 | 04 cost validation | 18 | 18 | |
 | 05 توريد, تعديل, جرد, إيقاف | 26 | 6 | 20 |
@@ -124,8 +138,9 @@ blocked, and no bug is open. The full results, every flow not run, and how to ru
 | 13 input robustness | 27 | 7 | 20 |
 
 A pass counts on the APK of the batch where the flow last ran. Flows that passed in batches 1 and 2 were not rerun on
-the last APK (`edcbbca`), whose changes since are the 0-price and nine-digit refusals, each covered by unit tests and
-by the flows that caught them.
+the later APKs. What changed since is the 0-price and nine-digit refusals (`edcbbca`) and the تعديل twin fix
+(`217f4b5`), each covered by unit tests and by the flows that caught them. The e2e report checks that no earlier pass
+depends on any of them.
 
 The table below is per batch, so a flow rerun later appears in more than one row.
 
@@ -166,6 +181,17 @@ Four bugs found, all fixed with unit tests, and every flow that caught one passe
 - **An 18-digit amount saved as 0.84 ج.م** (low, older than this branch, `edcbbca`): an expense of
   184,467,440,737,095,517, a sale line at that price and a collection all wrapped around to 84 piasters, and a 17-digit
   price on 05 went negative so the error blamed the cost. Every number field now refuses more than nine digits.
+
+One more bug, found by reading the code after the run and then reproduced on the device:
+
+- **تعديل refused every save of a product whose stopped twin exists** (medium, older than this branch, `217f4b5`).
+  Stop Shell HX7 4 L, add it again through «لا، منتج جديد», and the new product could never be saved on تعديل, not even
+  for a price change: «فيه منتج بنفس الماركة واللزوجة والحجم» under «اللزوجة». تعديل now refuses only an active twin,
+  as 05 does. The new flow `02/edit-beside-stopped-twin-saves` fails on `edcbbca` and passes on `217f4b5`
+  (`docs/review/2026-10-31-e2e/02-products-oil-edit-locked-by-stopped-twin.png`).
+
+Other findings:
+
 - **Blocked:** none was an app bug, and every blocked flow passes on rerun. Two had wrong selectors, one hit the time
   box in its last step, and 07's debt search failed three times while seeding (the keyboard over the save button, then
   a blind tap that closed the sale sheet). That last one passes since 07's sale-line helper calls the shared one.
