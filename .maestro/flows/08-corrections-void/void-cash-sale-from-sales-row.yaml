@@ -66,10 +66,15 @@ tags:
 - assertVisible: '900 جنيه'
 - assertNotVisible: '2,700 جنيه'
 - longPressOn: '[\s\S]*أحمد سعيد[\s\S]*\nملغاة\n[\s\S]*'
-- waitForAnimationToEnd:
-    timeout: 3000
+- extendedWaitUntil:
+    visible: 'فاتورة 1\nمعاينة PDF · A5'
+    timeout: 5000
 - assertNotVisible: 'ألغِ الفاتورة'
-- assertVisible: 'إجمالي اليوم'
+- assertNotVisible: 'إلغاء الفاتورة'
+- back
+- extendedWaitUntil:
+    visible: 'إجمالي اليوم'
+    timeout: 5000
 - runFlow:
     file: ../../helpers/go_tab.yaml
     env:

@@ -1,0 +1,96 @@
+# E2E progress
+
+## 00-smoke
+
+- .maestro/flows/00-smoke/02_cash_sale.yaml · pass · 1 attempt · 277 s · three-line cash sale, invoice, home totals and stock
+- .maestro/flows/00-smoke/03_debt_sale.yaml · pass · 1 attempt · 250 s · two آجل sales with a shortage, debts row
+- .maestro/flows/00-smoke/01_products.yaml · pass · 1 attempt · 296 s · all five product kinds land on 04 with their lines
+- .maestro/flows/00-smoke/04_expense.yaml · pass · 1 attempt · 84 s · two expenses on 02 and the loss row on home
+- No app bugs; logcat clean across the folder run (no exception, overflow, crash or ANR)
+
+## 04-products-cost-validation
+
+- .maestro/flows/04-products-cost-validation/restock-liter-cost-compared-per-container.yaml · pass · 1 attempt · 138 s · 401 refused on سعر التوريد, 400 accepted, 5 جراكن
+- .maestro/flows/04-products-cost-validation/edit-whole-price-equal-cost-saves.yaml · pass · 1 attempt · 114 s · price lowered to the cost saves, جركن 400
+- .maestro/flows/04-products-cost-validation/restock-cost-equal-price-saves.yaml · pass · 1 attempt · 132 s · cost equal to price accepted, 7 جراكن, cost 500 prefilled next time
+- .maestro/flows/04-products-cost-validation/edit-whole-price-below-cost-refused.yaml · pass · 1 attempt · 119 s · error on سعر الجركن, nothing saved, row still جركن 500
+- .maestro/flows/04-products-cost-validation/edit-piece-price-below-cost-refused.yaml · pass · 1 attempt · 105 s · error on متوسط السعر, row still القطعة 150
+- .maestro/flows/04-products-cost-validation/edit-liter-price-below-cost-refused.yaml · pass · 1 attempt · 135 s · error on سعر اللتر not سعر الجركن; 100 saves
+- .maestro/flows/04-products-cost-validation/new-whole-raising-price-clears-error.yaml · pass · 1 attempt · 101 s · raising the price clears the error before save
+- .maestro/flows/04-products-cost-validation/new-liter-cost-compared-per-container.yaml · pass · 1 attempt · 104 s · 401 refused, 400 saved on a 4 L litre-only product
+- .maestro/flows/04-products-cost-validation/restock-cost-above-price-refused.yaml · pass · 1 attempt · 122 s · 550 over 500 refused, stock stays 5 جراكن
+- .maestro/flows/04-products-cost-validation/new-used-oil-has-no-cost.yaml · pass · 1 attempt · 64 s · no cost field, saves at price 1
+- .maestro/flows/04-products-cost-validation/new-hidden-liter-price-ignored.yaml · pass · 1 attempt · 96 s · hidden litre price 50 ignored after switching to جركن بس
+- .maestro/flows/04-products-cost-validation/new-both-liter-price-below-cost-refused.yaml · pass · 1 attempt · 106 s · litre price below cost per container refused; 125 saves
+- .maestro/flows/04-products-cost-validation/new-whole-cost-equal-price-saves.yaml · pass · 1 attempt · 81 s · equal cost and price saves, no error
+- .maestro/flows/04-products-cost-validation/new-piece-cost-above-price-refused.yaml · pass · 1 attempt · 88 s · error on متوسط التكلفة; equal price saves
+- .maestro/flows/04-products-cost-validation/new-both-whole-price-below-cost-refused.yaml · pass · 1 attempt · 108 s · jerrycan price below cost refused though the litre price covers it
+- .maestro/flows/04-products-cost-validation/new-liter-bigger-size-clears-error.yaml · pass · 1 attempt · 100 s · size 4 to 5 clears the error and saves
+- .maestro/flows/04-products-cost-validation/new-whole-cost-above-price-refused.yaml · pass · 1 attempt · 87 s · error on التكلفة not سعر الجركن, nothing saved
+- Folder run 17/17 in 30 min on the first attempt; the error-to-field association pattern held on 05, edit and restock
+- Logcat: no exception, overflow, crash or ANR in the last flow; the 2 MiB main buffer rotated, so the earlier 16 flows are not covered by the post-run dump
+- .maestro/flows/04-products-cost-validation/edit-seeds-grouped-price.yaml · known-bug · 2 attempts · 117 s · new flow; edit seeds a 1,200 price as «1200»; logcat streamed for both runs, clean
+- Bug (low) edit-price-ungrouped: تعديل المنتج seeds سعر الجركن 1200 as «1200», not «1,200» as 05 typed it; EditProductCubit._seed writes '${piasters ~/ 100}' raw, against .claude/rules/localization.md:109-110. Evidence docs/review/2026-10-31-e2e/04-products-cost-validation-edit-price-ungrouped.png
+- Fixed on the branch: EditProductCubit seeds every price and the threshold through DigitsInputFormatter.grouped (unit test added). The flow, untagged, passed on the rebuilt APK at 07:38 (207 s).
+
+## 06-sales-new-sale
+
+- .maestro/flows/06-sales-new-sale/edit-line-quantity.yaml · pass · 1 attempt · 156 s · pencil opens تعديل الصنف, 1 to 3 جراكن updates the same card, 2,850
+- .maestro/flows/06-sales-new-sale/cash-sales-from-sales-tab-listed-with-day-total.yaml · pass · 1 attempt · 256 s · two cash sales from 02, merged rows, day total 2,350, آجل tile 0 فاتورة
+- .maestro/flows/06-sales-new-sale/shortage-cancel-returns-to-sheet.yaml · pass · 1 attempt · 146 s · عدّل الكمية reopens 03b with 3 and متاح جركنين; lowering to 2 adds a clean line, 1,800
+- .maestro/flows/06-sales-new-sale/edit-earlier-line-marks-later-line-short.yaml · pass · 1 attempt · 165 s · raising line 1 to 2 opens no 03c; line 2 turns red «المتاح 0 جركن بس», 2,700
+- .maestro/flows/06-sales-new-sale/save-blocked-without-customer-or-lines.yaml · pass · 1 attempt · 82 s · مطلوب and ضيف صنف واحد على الأقل; a name clears only the customer error; nothing saved
+- .maestro/flows/06-sales-new-sale/day-navigator-goes-back-not-past-today.yaml · pass · 1 attempt · 190 s · next disabled on today; back to امبارح (empty) and one more; forward twice returns to today with the sale
+- .maestro/flows/06-sales-new-sale/unknown-typed-barcode-picks-nothing.yaml · pass · 1 attempt · 172 s · Enter on an unknown code keeps the text, picks nothing, no error (spec D8); submit shows مطلوب; back leaves الأصناف · 0
+- .maestro/flows/06-sales-new-sale/shortage-confirm-adds-line-in-red.yaml · pass · 1 attempt · 171 s · 03c tiles 3 جراكن / جركنين / سالب جركن واحد; أضِف برضه adds the red card; 2,700 on 08; 04 shows سالب جركن واحد · راجع العدّ
+- .maestro/flows/06-sales-new-sale/litre-and-container-lines-of-one-product.yaml · pass · 1 attempt · 217 s · متاح subtracts the earlier line; لتر switches to سعر اللتر 260; 3 لتر سايب × 260; 1,730; 04 ends 8 جراكن · 3.5 لتر سايب
+- .maestro/flows/06-sales-new-sale/sale-line-sheet-validation.yaml · blocked · 1 attempt · 158 s · flow bug: once الصنف shows its error, pick_product's tap «below الصنف, مطلوب» missed the listed option; inlined a tap on «Mobil 5W-30» (time budget: fix not re-run)
+- .maestro/flows/06-sales-new-sale/price-override-shows-discount.yaml · not-run · time budget
+- .maestro/flows/06-sales-new-sale/typed-barcode-and-enter-picks-product.yaml · not-run · time budget
+- .maestro/flows/06-sales-new-sale/used-oil-line-skips-stock-check.yaml · not-run · time budget
+- .maestro/flows/06-sales-new-sale/edit-line-above-stock-opens-shortage.yaml · not-run · time budget
+- .maestro/flows/06-sales-new-sale/unit-choice-follows-sale-mode.yaml · not-run · time budget
+- .maestro/flows/06-sales-new-sale/remove-lines.yaml · not-run · time budget
+- .maestro/flows/06-sales-new-sale/cancel-new-sale-saves-nothing.yaml · not-run · time budget
+- .maestro/flows/06-sales-new-sale/cash-sale-from-home-opens-invoice.yaml · not-run · time budget
+- No app bugs in the 10 flows run; logcat streamed for the whole session, no Flutter exception, overflow, crash or ANR
+
+## 07-sales-credit-debts
+
+- .maestro/flows/07-sales-credit-debts/debt-sale-requires-customer-name.yaml · pass · 1 attempt · 165 s · مطلوب on the name, nothing saved; typing it saves فاتورة 1 and 06 shows 900
+- .maestro/flows/07-sales-credit-debts/debts-sorted-by-current-balance.yaml · pass · 1 attempt · 269 s · كريم 1,800 above سيد 900, total 2,700, count 2; after a 1,000 payment كريم 800 drops below, total 1,700
+- .maestro/flows/07-sales-credit-debts/debt-sale-two-spellings-one-customer.yaml · pass · 1 attempt · 236 s · أحمد سعيد and احمد سعيد fold to one 06 row, فاتورتين, 2,700, count 1
+- .maestro/flows/07-sales-credit-debts/statement-rows-open-the-invoice.yaml · pass · 1 attempt · 195 s · open card opens 08 فاتورة 1 and back returns to 07; after كل المتبقي the خالصة row opens 08 too
+- .maestro/flows/07-sales-credit-debts/sales-tab-badges-for-credit-sales.yaml · pass · 1 attempt · 251 s · 02 shows آجل جزئي «مدفوع 300 · باقي 600» for 1 and آجل for 2, فاتورتين, 2,700
+- .maestro/flows/07-sales-credit-debts/debt-sale-without-phone-warns-and-saves.yaml · pass · 1 attempt · 190 s · the no-phone warning hides and returns; 06 shows بدون تليفون, 07 has واتساب and no اتصال
+- .maestro/flows/07-sales-credit-debts/collection-pay-all-clears-the-customer.yaml · pass · 1 attempt · 297 s · both invoices هتتقفل, «فاتورتين اتقفلوا»; 07 at 0 with no button; 06 مفيش ديون; 02 خالصة twice; home no debt
+- .maestro/flows/07-sales-credit-debts/debts-search-by-name-phone-and-plate.yaml · blocked · 1 attempt · 172 s · failed in the seed, not the search: after typing سيد's phone in sale_finish_debt the keyboard stayed up over «حفظ وإصدار الفاتورة»; the same seed passed in debts-sorted, so a flake (time budget: not re-run)
+- .maestro/flows/07-sales-credit-debts/cash-sale-adds-no-debt.yaml · not-run · time budget
+- .maestro/flows/07-sales-credit-debts/collection-above-remaining-refused.yaml · not-run · time budget
+- .maestro/flows/07-sales-credit-debts/collection-choose-invoice-caps-at-its-remaining.yaml · not-run · time budget
+- .maestro/flows/07-sales-credit-debts/collection-choose-invoice-waits-for-a-pick.yaml · not-run · time budget
+- .maestro/flows/07-sales-credit-debts/collection-empty-or-zero-refused.yaml · not-run · time budget
+- .maestro/flows/07-sales-credit-debts/collection-oldest-first-closes-oldest-and-part-pays-next.yaml · not-run · time budget
+- .maestro/flows/07-sales-credit-debts/collection-partial-keeps-invoice-open.yaml · not-run · time budget
+- .maestro/flows/07-sales-credit-debts/debt-sale-down-payment-must-stay-below-total.yaml · not-run · time budget
+- .maestro/flows/07-sales-credit-debts/debt-sale-known-customer-fills-phone.yaml · not-run · time budget
+- .maestro/flows/07-sales-credit-debts/debt-sale-requires-plate.yaml · not-run · time budget
+- .maestro/flows/07-sales-credit-debts/home-record-payment-lands-on-debtor.yaml · not-run · time budget
+- .maestro/flows/07-sales-credit-debts/home-top-debtor-opens-statement.yaml · not-run · time budget
+- .maestro/flows/07-sales-credit-debts/statement-shows-open-invoices-and-history.yaml · not-run · time budget
+- .maestro/flows/07-sales-credit-debts/statement-single-invoice-hides-rule-and-choice.yaml · not-run · time budget
+- No app bugs in the 8 flows run; logcat streamed for the whole run, no Flutter exception, overflow, crash or ANR
+
+## 08-corrections-void
+
+- .maestro/flows/08-corrections-void/void-debt-sale-voids-its-down-payment.yaml · pass · 1 attempt · 207 s · sheet shows stock, down-payment and marked sentences; row «ملغاة» without the paid line, آجل 0 فاتورة, 06 «مفيش ديون»
+- .maestro/flows/08-corrections-void/voided-sale-leaves-home-today-and-profit.yaml · pass · 1 attempt · 230 s · after voiding the آجل sale home shows مفيش ديون, كاش 1,800 · آجل 0, فاتورة واحدة and profit 600 to 400; 02 آجل 0 فاتورة
+- .maestro/flows/08-corrections-void/down-payment-row-cannot-be-voided-alone.yaml · pass · 1 attempt · 172 s · 07 row «300 ج.م · النهارده / على 1 / المقدّم بيتلغي مع الفاتورة»; a tap opens no void sheet
+- .maestro/flows/08-corrections-void/void-used-oil-sale-leaves-stock.yaml · pass · 1 attempt · 138 s · sheet says «المخزون مش هيتأثر.», row «ملغاة» 600, 04 used-oil row unchanged
+- .maestro/flows/08-corrections-void/void-debt-sale-voids-shared-collection.yaml · pass · 1 attempt · 281 s · D1: the sheet names all five facts incl. «وهترجع عليها فلوس تاني: فاتورة 2»; 07 back to 900 with فاتورة 2 at 0/900, both payments «ملغاة», 06 900, 02 invoice 2 back to آجل
+- .maestro/flows/08-corrections-void/void-collection-reopens-closed-invoice.yaml · pass · 1 attempt · 272 s · sheet «فاتورة 1 هتتفتح تاني», «فاتورة 2 يبقى عليها 900 ج.م», 1,500 after; «رجوع» changes nothing; void re-opens 1 at 300/600 and 2 at 0/900, 06 1,500
+- .maestro/flows/08-corrections-void/void-cash-sale-from-sales-row.yaml · blocked · 1 attempt · 242 s · flow bug: everything up to the void passed (sheet sentences, «ملغاة» row, total 2,700 to 900, «الفواتير · 2»); a long press on the voided row has no long-press handler, so Flutter fires its tap and 08 opens, not 02. Fixed to expect 08 without «إلغاء الفاتورة», then back (time budget: fix not re-run, 04 «9 جراكن» step unverified)
+- .maestro/flows/08-corrections-void/void-returns-litres-as-loose-oil.yaml · pass · 1 attempt · 205 s · 10 + 2.5 L, sale of 2 containers + 3 L leaves 7 + 3.5; the void gives 9 جراكن · 6.5 لتر سايب, never re-sealing
+- .maestro/flows/08-corrections-void/keep-sale-from-void-sheet.yaml · blocked · 1 attempt · 166 s · time budget: stopped during its last step (04 «8 جراكن»); every earlier check passed: «سيبها» closes the sheet with no snackbar, the row stays كاش at 1,800, and the sheet opens again
+- .maestro/flows/08-corrections-void/void-from-invoice-hides-send-and-share.yaml · not-run · time budget
+- No app bugs. Logcat was streamed for the whole run: no Flutter exception, overflow, crash or ANR

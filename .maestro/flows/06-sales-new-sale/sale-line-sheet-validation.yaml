@@ -27,10 +27,13 @@ tags:
     visible: 'مطلوب'
     timeout: 5000
 - assertVisible: 'إضافة للفاتورة'
-- runFlow:
-    file: ../../helpers/06-sales-new-sale/pick_product.yaml
-    env:
-      QUERY: Mobil
+- tapOn: 'الصنف[\s\S]*'
+- inputText: Mobil
+- tapOn: '[\s\S]*Mobil 5W-30[\s\S]*'
+- extendedWaitUntil:
+    visible: 'مسح'
+    timeout: 5000
+- tapOn: 'الكمية'
 - assertNotVisible: 'مطلوب'
 - tapOn:
     text: 'سعر الجركن[\s\S]*'
