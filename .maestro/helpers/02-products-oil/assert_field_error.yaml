@@ -1,10 +1,6 @@
 appId: com.flutterknights.oil
 ---
 - extendedWaitUntil:
-    visible: '(${ERROR}|[\s\S]+\n${ERROR}[\s\S]*)'
+    visible: '${ERROR}'
     timeout: 5000
-- runFlow:
-    when:
-      visible: '[\s\S]+\n${ERROR}[\s\S]*'
-    commands:
-      - assertVisible: '${FIELD}[\s\S]*\n${ERROR}[\s\S]*'
+- assertVisible: '${FIELD}, (مطلوب, |اختياري, |(?!مطلوب))${ERROR}[\s\S]*'

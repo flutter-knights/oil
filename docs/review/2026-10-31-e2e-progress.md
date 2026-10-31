@@ -94,3 +94,112 @@
 - .maestro/flows/08-corrections-void/keep-sale-from-void-sheet.yaml · blocked · 1 attempt · 166 s · time budget: stopped during its last step (04 «8 جراكن»); every earlier check passed: «سيبها» closes the sheet with no snackbar, the row stays كاش at 1,800, and the sheet opens again
 - .maestro/flows/08-corrections-void/void-from-invoice-hides-send-and-share.yaml · not-run · time budget
 - No app bugs. Logcat was streamed for the whole run: no Flutter exception, overflow, crash or ANR
+
+## 02-products-oil
+
+- .maestro/flows/02-products-oil/sale-modes-render-on-products.yaml · pass · 1 attempt · 353 s · whole, liter and both rows exact on 04 (badge, stock, grouped prices); logcat clean
+- .maestro/flows/02-products-oil/duplicate-active-identity-refused.yaml · known-bug · 1 attempt · 208 s · the 1 L control saves; a second active Mobil 5W-30 4 L saves with no «فيه منتج بنفس الماركة واللزوجة والحجم»; reproduced again by hand with the folded mobil/5w30/4; logcat clean
+- Bug (medium) duplicate-active-identity: 05 saves a second active product with the same brand, grade and size (exact or case/dash-folded), which تعديل refuses with FieldError.duplicateProduct; NewProductCubit builds no active-identity set. Evidence docs/review/2026-10-31-e2e/02-products-oil-duplicate-active-identity.png, 02-products-oil-duplicate-active-identity-folded.png
+- **Fixed:** `NewProductCubit` now refuses an active product's folded identity with `FieldError.duplicateProduct` on «اللزوجة», as تعديل does; a stopped match still only offers reactivation. Unit test added; full suite 1842 green. Rebuilt APK installed 09:08; duplicate-active-identity-refused (known-bug tag removed) · pass · 1 attempt · 257 s · both the exact and the folded spelling refused, nothing saved; logcat clean
+- .maestro/flows/02-products-oil/empty-save-both-mode-marks-seven-fields.yaml · pass · 2 attempts · 79 s · seven fields marked; attempt 1 passed vacuously (error is a standalone node, field hint reads «<label>, مطلوب, <error>»), so assert_field_error and the negatives now match that shape; logcat clean
+- Every other 02-products-oil flow · not-run · time budget (assert_field_error now matches the verified shape; overflowing-price-refused still expects the Money.pounds wrap bug, unverified on device)
+
+## 05-products-maintenance
+
+- .maestro/flows/05-products-maintenance/restock-adds-sealed-and-loose.yaml · pass · 1 attempt · 124 s · header, prefilled cost 200 and its helper, live preview 13 جركن · 2.5 → 4 لتر سايب, snackbar, 04 stock line; logcat clean
+- .maestro/flows/05-products-maintenance/edit-prices-and-threshold-take-effect.yaml · pass · 2 attempts · 197 s · 1,000 grouped while typing, 04 «جركن 1,000 · لتر 280», home «قرب يخلص» with «الحد 12»; attempt 1 was a flow bug: product_action tapped a snackbar «إغلاق» as it slid away and hit the settings tab, so the helper now waits for the snackbar to go; logcat clean
+- .maestro/flows/05-products-maintenance/restock-refuses-no-quantity-and-cost-above-price.yaml · pass · 1 attempt · 164 s · whole-only has no loose field; «زوّد كمية أول», «مطلوب», cost 1000 over 900 refused with «التكلفة أعلى من سعر البيع», 900 (equal) saves once, 04 «7 جراكن»; logcat clean
+- .maestro/flows/05-products-maintenance/edit-price-required-and-not-below-cost.yaml · pass · 1 attempt · 159 s · empty price «مطلوب»; 600 under cost 700 refused with «التكلفة أعلى من سعر البيع» and nothing saved; 700 (equal) saves, 04 «جركن 700»; logcat clean
+- .maestro/flows/05-products-maintenance/recount-small-change-saves.yaml · pass · 1 attempt · 188 s · seeded counts, «دلوقتي»/«بعد الجرد» preview, save disabled while unchanged (and after retyping the same count), 10→9 and 2.5→3 saves with no warning, 04 updated; logcat clean
+- .maestro/flows/05-products-maintenance/edit-litre-price-not-below-cost-per-litre.yaml · pass · 1 attempt · 153 s · 4 L at cost 700: litre 170 (680 a container) refused with «التكلفة أعلى من سعر البيع», 175 (exactly 700) saves, 04 «لتر 175»; logcat clean
+- .maestro/flows/05-products-maintenance/edit-save-disabled-until-change.yaml · not-run · time budget
+- .maestro/flows/05-products-maintenance/edit-shows-grouped-prices.yaml · not-run · time budget
+- .maestro/flows/05-products-maintenance/edit-rename-shows-on-products.yaml · not-run · time budget
+- .maestro/flows/05-products-maintenance/edit-size-and-sale-mode-locked.yaml · not-run · time budget
+- .maestro/flows/05-products-maintenance/edit-barcode-taken-but-own-kept.yaml · not-run · time budget
+- .maestro/flows/05-products-maintenance/edit-used-oil.yaml · not-run · time budget
+- .maestro/flows/05-products-maintenance/restock-cost-becomes-latest-cost.yaml · not-run · time budget
+- .maestro/flows/05-products-maintenance/restock-from-home-low-stock.yaml · not-run · time budget
+- .maestro/flows/05-products-maintenance/recount-large-drop-review-keeps-stock.yaml · not-run · time budget
+- .maestro/flows/05-products-maintenance/recount-large-drop-confirmed-saves.yaml · not-run · time budget
+- .maestro/flows/05-products-maintenance/recount-to-zero-asks-first.yaml · not-run · time budget
+- .maestro/flows/05-products-maintenance/recount-clears-negative-stock.yaml · not-run · time budget
+- .maestro/flows/05-products-maintenance/stop-sheet-cancel-then-stop.yaml · not-run · time budget
+- .maestro/flows/05-products-maintenance/stop-hides-from-sale-picker.yaml · not-run · time budget
+- .maestro/flows/05-products-maintenance/stop-hides-from-low-stock.yaml · not-run · time budget
+- .maestro/flows/05-products-maintenance/reactivate-from-menu.yaml · not-run · time budget
+- .maestro/flows/05-products-maintenance/reactivate-from-edit.yaml · not-run · time budget
+- .maestro/flows/05-products-maintenance/actions-menu-active-row.yaml · not-run · time budget
+- .maestro/flows/05-products-maintenance/actions-menu-used-oil-row.yaml · not-run · time budget
+- .maestro/flows/05-products-maintenance/actions-menu-stopped-row.yaml · not-run · time budget
+- No app bugs in the 6 flows run; logcat checked after each run: no Flutter exception, overflow, crash or ANR. Helper change: helpers/05-products-maintenance/product_action.yaml now waits for a snackbar to leave instead of tapping its «إغلاق» (stop_product is its only other caller)
+
+## 09-expenses-profits-home
+
+- .maestro/flows/09-expenses-profits-home/expense-counts-in-day-not-in-sales-total.yaml · pass · 1 attempt · 211 s · two expenses listed and totalled on 02 (1,400), «إجمالي اليوم» stays 1,800, home «كاش 1,800 · آجل 0» and «خسارة النهارده 1,000»; logcat clean
+- .maestro/flows/09-expenses-profits-home/profits-day-figures-match-home.yaml · pass · 1 attempt · 261 s · home 600 → 450 after a 150 expense; «الأرباح» day: الصافي 450, المبيعات 2,700, التكلفة 2,100, ربح المبيعات 600, المصروفات 150, next disabled, back keeps 450; logcat clean
+- .maestro/flows/09-expenses-profits-home/home-quiet-day-reads-zero.yaml · pass · 1 attempt · 50 s · every block reads zero, no debtors or «قرب يخلص»; now also asserts the always-shown «فعّل النسخ» pill on a clean install and that its tap opens Settings at «النسخ الاحتياطي · Google Drive» (passed on the edit run); logcat clean
+- .maestro/flows/09-expenses-profits-home/expense-edit-updates-row-home-and-profits.yaml · pass · 1 attempt · 136 s · edit sheet prefilled 200, an emptied amount refused with «مطلوب», 50 saved in place (still one row), home «خسارة النهارده 50», «الأرباح» «خسارة 50» and المصروفات 50; logcat clean
+- .maestro/flows/09-expenses-profits-home/expense-amount-required-and-positive.yaml · pass · 1 attempt · 114 s · 02b: empty «مطلوب», 0 «رقم مش صحيح», both clear on typing; closing with 500 typed saves nothing (no row, home net 0); logcat clean
+- .maestro/flows/09-expenses-profits-home/home-today-so-far-splits-cash-and-deferred.yaml · pass · 1 attempt · 230 s · «فاتورة واحدة» «كاش 900 · آجل 0», then «فاتورتين» «كاش 900 · آجل 1,800» with the 300 down payment kept under آجل, total 2,700, net 200 → 600; logcat clean
+- .maestro/flows/09-expenses-profits-home/profits-navigator-never-steps-past-current.yaml · pass · 1 attempt · 203 s · day, week and month: next disabled on the current period, back gives an empty period with next enabled, forward restores it, a kind switch from a past period lands on the current one; logcat clean
+- .maestro/flows/09-expenses-profits-home/expense-recent-descriptions-fill-the-field.yaml · not-run · time budget
+- .maestro/flows/09-expenses-profits-home/expense-delete-removes-it-from-day-and-home.yaml · not-run · time budget
+- .maestro/flows/09-expenses-profits-home/expense-on-earlier-day-stays-off-today.yaml · not-run · time budget
+- .maestro/flows/09-expenses-profits-home/home-debts-and-customers-tiles.yaml · not-run · time budget
+- .maestro/flows/09-expenses-profits-home/home-top-debtors-three-largest-live.yaml · not-run · time budget
+- .maestro/flows/09-expenses-profits-home/home-net-zero-is-profit-below-zero-is-loss.yaml · not-run · time budget
+- .maestro/flows/09-expenses-profits-home/home-sale-below-cost-is-a-loss.yaml · not-run · time budget
+- .maestro/flows/09-expenses-profits-home/home-month-vs-last-month.yaml · not-run · time budget
+- .maestro/flows/09-expenses-profits-home/home-month-vs-last-month-with-last-month-expense.yaml · not-run · time budget
+- .maestro/flows/09-expenses-profits-home/home-low-stock-lists-at-or-below-threshold.yaml · not-run · time budget
+- .maestro/flows/09-expenses-profits-home/home-low-stock-negative-first-opens-restock.yaml · not-run · time budget
+- .maestro/flows/09-expenses-profits-home/home-low-stock-skips-stopped-product.yaml · not-run · time budget
+- .maestro/flows/09-expenses-profits-home/profits-week-and-month-show-daily-summary.yaml · not-run · time budget
+- .maestro/flows/09-expenses-profits-home/profits-loss-hero-unsigned-day-row-signed.yaml · not-run · time budget
+- No app bugs in the 7 flows run (all passed first time); logcat checked after each run: no Flutter exception, overflow, crash or ANR. Flow change: home-quiet-day-reads-zero now asserts the always-shown «فعّل النسخ» pill and its tap to Settings. No helper changed
+
+## 03-products-piece-usedoil
+
+- .maestro/flows/03-products-piece-usedoil/piece-sale-counts-down-in-pieces.yaml · pass · 1 attempt · 216 s · «2 قطعة × 150» on 03, 04 «قطعة واحدة», then 03c and «سالب قطعة واحدة · راجع العدّ»; logcat clean
+- .maestro/flows/03-products-piece-usedoil/used-oil-sale-takes-no-stock.yaml · pass · 1 attempt · 146 s · 3 at 350 opens no 03c, «3 جراكن × 350», 04 keeps «جركن 300» with no stock line; logcat clean
+- .maestro/flows/03-products-piece-usedoil/piece-duplicate-name-refused.yaml · pass · 1 attempt · 150 s · «فلتر زيت» and folded «فلترزيت» refused with «فيه صنف بنفس الاسم», «فلتر زيت ديزل» saves beside it; logcat clean
+- .maestro/flows/03-products-piece-usedoil/piece-rows-read-pieces-without-size.yaml · not-run · time budget
+- .maestro/flows/03-products-piece-usedoil/piece-form-requires-its-fields.yaml · not-run · time budget
+- .maestro/flows/03-products-piece-usedoil/piece-name-of-stopped-piece-refused.yaml · not-run · time budget
+- .maestro/flows/03-products-piece-usedoil/piece-edit-rename-to-taken-name-refused.yaml · not-run · time budget
+- .maestro/flows/03-products-piece-usedoil/used-oil-switch-swaps-the-form.yaml · not-run · time budget
+- .maestro/flows/03-products-piece-usedoil/used-oil-form-requires-name-size-price.yaml · not-run · time budget
+- .maestro/flows/03-products-piece-usedoil/used-oil-row-shows-price-without-stock.yaml · not-run · time budget
+- .maestro/flows/03-products-piece-usedoil/used-oil-switch-stays-gone-when-stopped.yaml · not-run · time budget
+- .maestro/flows/03-products-piece-usedoil/piece-switch-swaps-the-form.yaml · not-run · time budget (the switch turning on and checked is exercised by add_piece_product in every piece flow that passed)
+- .maestro/flows/03-products-piece-usedoil/piece-cost-above-average-price-refused.yaml · not-run · time budget; stale needs-4d9d28a tag removed (the APK has 4d9d28a); same rule already passes in 04-products-cost-validation
+- .maestro/flows/03-products-piece-usedoil/piece-edit-price-below-cost-refused.yaml · not-run · time budget; stale needs-4d9d28a tag removed (the APK has 4d9d28a); same rule already passes in 04-products-cost-validation
+- .maestro/flows/03-products-piece-usedoil/used-oil-switch-gone-once-one-exists.yaml · pass · 1 attempt · 96 s · «زيت مستعمل» on an empty database, gone from 05 once «زيت محروق» exists, the piece switch still unchecked; the «3» load gate held; logcat clean
+- No app bugs in the 4 flows run (all passed first time); logcat checked after each: no Flutter exception, overflow, crash or ANR. Flow change: the stale needs-4d9d28a tag dropped from piece-cost-above-average-price-refused and piece-edit-price-below-cost-refused. No helper changed
+
+## 10-settings
+
+- .maestro/flows/10-settings/shop-name-saved-shows-on-settings-and-home.yaml · pass · 1 attempt · 89 s · rename saved, snackbar, row and home hero show the new name; logcat clean
+- .maestro/flows/10-settings/threshold-steps-up-and-down.yaml · pass · 1 attempt · 85 s · 3→4→5→4 each step awaited, value kept across tabs; logcat clean
+- .maestro/flows/10-settings/new-products-take-default-threshold.yaml · pass · 1 attempt · 171 s · default 5 seeded into an oil product and a piece saved with «حد النقص» untouched, both on home «قرب يخلص» with «الحد 5»; logcat clean
+- .maestro/flows/10-settings/shop-name-empty-refused.yaml · pass · 1 attempt · 89 s · empty name refused with «مطلوب», sheet stays, no snackbar, row and hero unchanged; logcat clean
+- .maestro/flows/10-settings/settings-survive-relaunch.yaml · pass · 1 attempt · 149 s · name, phone, address and threshold 4 all back after stopApp and launchApp without clearState; logcat clean
+- .maestro/flows/10-settings/shop-name-spaces-only-refused.yaml · not-run · time budget
+- .maestro/flows/10-settings/shop-name-error-clears-on-typing.yaml · not-run · time budget
+- .maestro/flows/10-settings/shop-name-trimmed-on-save.yaml · not-run · time budget
+- .maestro/flows/10-settings/shop-sheet-dismissed-saves-nothing.yaml · not-run · time budget
+- .maestro/flows/10-settings/shop-phone-shown-beside-name.yaml · not-run · time budget
+- .maestro/flows/10-settings/shop-phone-cleared-shows-name-only.yaml · not-run · time budget
+- .maestro/flows/10-settings/shop-phone-arabic-digits-saved-latin.yaml · not-run · time budget
+- .maestro/flows/10-settings/shop-address-kept-and-cleared.yaml · not-run · time budget
+- .maestro/flows/10-settings/threshold-stops-at-zero.yaml · not-run · time budget
+- .maestro/flows/10-settings/new-product-form-seeds-default-threshold.yaml · not-run · time budget
+- .maestro/flows/10-settings/typed-threshold-beats-default.yaml · not-run · time budget
+- .maestro/flows/10-settings/default-threshold-leaves-existing-products.yaml · not-run · time budget
+- .maestro/flows/10-settings/zero-default-threshold-never-runs-low.yaml · not-run · time budget
+- .maestro/flows/10-settings/currency-row-is-read-only.yaml · not-run · time budget
+- .maestro/flows/10-settings/language-segment-marks-the-chosen-language.yaml · not-run · time budget
+- .maestro/flows/10-settings/english-keeps-stored-shop-name-and-threshold.yaml · not-run · time budget
+- .maestro/flows/10-settings/english-shop-sheet-validates-and-saves.yaml · not-run · time budget
+- No app bugs in the 5 flows run (all passed first time); logcat checked after each: no Flutter exception, overflow, crash or ANR. No flow or helper changed

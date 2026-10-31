@@ -8,7 +8,7 @@ tags:
 - assertVisible: 'سعر الجركن, مطلوب[\s\S]*'
 - assertVisible: 'سعر اللتر, مطلوب[\s\S]*'
 - assertVisible: 'لتر سايب[\s\S]*'
-- assertNotVisible: '(مطلوب|[\s\S]*\nمطلوب[\s\S]*)'
+- assertNotVisible: 'مطلوب'
 - tapOn: 'حفظ المنتج'
 - runFlow:
     file: ../../helpers/02-products-oil/assert_field_error.yaml
@@ -27,13 +27,13 @@ tags:
       ERROR: مطلوب
 - assertVisible: 'حفظ المنتج'
 - assertNotVisible: 'اتحفظ المنتج'
-- assertNotVisible: 'اسم المنتج[\s\S]*\nمطلوب[\s\S]*'
-- assertNotVisible: 'الباركود[\s\S]*\nمطلوب[\s\S]*'
+- assertNotVisible: 'اسم المنتج(, اختياري)?, مطلوب[\s\S]*'
+- assertNotVisible: 'الباركود(, اختياري)?, مطلوب[\s\S]*'
 - tapOn: 'الماركة, مطلوب[\s\S]*'
 - inputText: Mobil
 - tapOn: 'منتج جديد'
 - extendedWaitUntil:
-    notVisible: 'الماركة[\s\S]*\nمطلوب[\s\S]*'
+    notVisible: 'الماركة, مطلوب, مطلوب[\s\S]*'
     timeout: 5000
 - runFlow:
     file: ../../helpers/02-products-oil/assert_field_error.yaml
@@ -61,8 +61,8 @@ tags:
     env:
       FIELD: جراكن مقفولة
       ERROR: مطلوب
-- assertNotVisible: 'لتر سايب[\s\S]*\nمطلوب[\s\S]*'
-- assertNotVisible: 'حد النقص[\s\S]*\nمطلوب[\s\S]*'
+- assertNotVisible: 'لتر سايب(, اختياري)?, مطلوب[\s\S]*'
+- assertNotVisible: 'حد النقص(, اختياري)?, مطلوب[\s\S]*'
 - back
 - extendedWaitUntil:
     visible: '[\s\S]*لسه مفيش منتجات[\s\S]*'

@@ -1,15 +1,8 @@
 appId: com.flutterknights.oil
 ---
-- runFlow:
-    when:
-      visible: 'إغلاق'
-    commands:
-      - tapOn:
-          text: 'إغلاق'
-          optional: true
 - extendedWaitUntil:
     notVisible: 'إغلاق'
-    timeout: 5000
+    timeout: 6000
 - tapOn:
     text: '[\s\S]*${PRODUCT}[\s\S]*'
     point: '7%,50%'

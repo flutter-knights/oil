@@ -4,6 +4,7 @@ tags:
   - expenses-profits-home
 ---
 - runFlow: ../../helpers/launch_clean.yaml
+- assertVisible: 'فعّل النسخ[\s\S]*'
 - assertVisible: 'الديون المستحقة'
 - assertVisible: '0 جنيه'
 - assertVisible: 'مفيش ديون'
@@ -20,3 +21,10 @@ tags:
 - assertVisible: 'زي اللي فات'
 - assertVisible: 'الشهر اللي فات 0'
 - assertNotVisible: 'قرب يخلص[\s\S]*'
+- scrollUntilVisible:
+    element: 'فعّل النسخ[\s\S]*'
+    direction: UP
+- tapOn: 'فعّل النسخ[\s\S]*'
+- extendedWaitUntil:
+    visible: 'النسخ الاحتياطي · Google Drive'
+    timeout: 5000

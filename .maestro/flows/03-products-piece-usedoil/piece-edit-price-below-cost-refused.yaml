@@ -2,7 +2,6 @@ appId: com.flutterknights.oil
 name: Pieces - edit refuses an average price below the stored cost and takes an equal one
 tags:
   - products-piece-usedoil
-  - needs-4d9d28a
 ---
 - runFlow: ../../helpers/launch_clean.yaml
 - runFlow:
