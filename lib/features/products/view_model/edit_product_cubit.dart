@@ -186,9 +186,6 @@ class EditProductCubit extends Cubit<EditProductState> {
       return number == null ? null : Money.pounds(number);
     }
 
-    Money? changed(Money? price, Money? stored) =>
-        price == stored ? null : price;
-
     int? millilitres(ProductField field) {
       final value = state.text(field);
       if (value.isEmpty) {
@@ -229,11 +226,7 @@ class EditProductCubit extends Cubit<EditProductState> {
       if (name != null && _pieceNames.contains(SearchText.fold(name))) {
         errors[ProductField.name] = FieldError.duplicateName;
       }
-      if (costAbove(
-        product.cost,
-        sizeMl: pieceSizeMl,
-        wholePrice: changed(wholePrice, product.wholePrice),
-      ).whole) {
+      if (product.costAboveWith(wholePrice: wholePrice).whole) {
         errors[ProductField.wholePrice] = FieldError.costAbovePrice;
       }
       if (errors.isNotEmpty) return null;
@@ -259,11 +252,9 @@ class EditProductCubit extends Cubit<EditProductState> {
     final literPrice = state.shows(ProductField.literPrice)
         ? money(ProductField.literPrice)
         : null;
-    final above = costAbove(
-      product.cost,
-      sizeMl: product.sizeMl,
-      wholePrice: changed(wholePrice, product.wholePrice),
-      literPrice: changed(literPrice, product.literPrice),
+    final above = product.costAboveWith(
+      wholePrice: wholePrice,
+      literPrice: literPrice,
     );
     if (above.whole) {
       errors[ProductField.wholePrice] = FieldError.costAbovePrice;

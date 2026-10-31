@@ -64,6 +64,9 @@ with nothing on Drive, and hiding the pill there would hide the never-backed-up 
 unknown value, reads `ok`), so that install keeps «النسخ واقف» across a relaunch until a backup succeeds. A good
 restore sets `health` back to `ok`, so a failure from before the restore no longer shows.
 
+The backup card on Settings still reads «آخر محاولة نسخ ما نجحتش» whenever `health` is failed: the card reports the
+last run, the pill only whether anything is at risk. The two switches stay separate on purpose (simplify review).
+
 ### D2 — A tap opens the backup card
 
 The pill is a button that goes to the Settings tab (`AppRoutes.settingsPath`), where the backup card is. The

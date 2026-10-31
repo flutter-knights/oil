@@ -55,6 +55,24 @@ class Product extends Equatable {
 
   StockLevel get stock => (sealedQty: sealedQty, looseMl: looseMl);
 
+  ({bool whole, bool liter}) costAboveWith({
+    Money? cost,
+    Money? wholePrice,
+    Money? literPrice,
+  }) {
+    final next = cost ?? this.cost;
+    Money? checked(Money? price, Money? stored) =>
+        next == this.cost && (price == null || price == stored)
+        ? null
+        : price ?? stored;
+    return costAbove(
+      next,
+      sizeMl: sizeMl,
+      wholePrice: checked(wholePrice, this.wholePrice),
+      literPrice: checked(literPrice, this.literPrice),
+    );
+  }
+
   @override
   List<Object?> get props => [
     id,
@@ -77,13 +95,15 @@ class Product extends Equatable {
 
 ({bool whole, bool liter}) costAbove(
   Money cost, {
-  required int sizeMl,
+  int? sizeMl,
   Money? wholePrice,
   Money? literPrice,
 }) => (
   whole: wholePrice != null && cost.piasters > wholePrice.piasters,
   liter:
-      literPrice != null && cost.piasters * 1000 > literPrice.piasters * sizeMl,
+      literPrice != null &&
+      sizeMl != null &&
+      cost.piasters * 1000 > literPrice.piasters * sizeMl,
 );
 
 List<Product> runningLow(List<Product> products) => [

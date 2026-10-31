@@ -30,19 +30,19 @@ abstract final class AppFormat {
   static String decimal(num value) => _decimal.format(value);
 
   static String date(DateTime value, String languageCode) =>
-      _latin(_datePattern, _resolve(languageCode)).format(value);
+      _latin(_datePattern, languageCode).format(value);
 
   static String dayMonth(DateTime value, String languageCode) =>
-      _latin(_dayMonthPattern, _resolve(languageCode)).format(value);
+      _latin(_dayMonthPattern, languageCode).format(value);
 
   static String dayMonthYear(DateTime value, String languageCode) =>
-      _latin(_dayMonthYearPattern, _resolve(languageCode)).format(value);
+      _latin(_dayMonthYearPattern, languageCode).format(value);
 
   static String monthYear(DateTime value, String languageCode) =>
-      _latin(_monthYearPattern, _resolve(languageCode)).format(value);
+      _latin(_monthYearPattern, languageCode).format(value);
 
   static String time(DateTime value, String languageCode) =>
-      _latin(_timePattern, _resolve(languageCode)).format(value);
+      _latin(_timePattern, languageCode).format(value);
 
   static String numericDate(DateTime value) =>
       DateFormat(_numericDatePattern, 'en').format(value);
@@ -56,8 +56,8 @@ abstract final class AppFormat {
   static String fileStamp(DateTime value) =>
       DateFormat(_fileStampPattern, 'en').format(value.toUtc());
 
-  static DateFormat _latin(String pattern, String locale) =>
-      DateFormat(pattern, locale)..useNativeDigits = false;
+  static DateFormat _latin(String pattern, String languageCode) =>
+      DateFormat(pattern, _resolve(languageCode))..useNativeDigits = false;
 
   static String _resolve(String languageCode) =>
       AppLocales.isSupported(languageCode)

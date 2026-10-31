@@ -108,97 +108,148 @@ void main() {
   );
 
   group('costAbove', () {
-    test('a 4 L container at 100 a litre covers 400, not 401', () {
-      expect(
-        costAbove(
-          const Money.pounds(400),
-          sizeMl: 4000,
-          literPrice: const Money.pounds(100),
-        ),
+    for (final (why, cost, sizeMl, wholePrice, literPrice, expected) in [
+      (
+        'a 4 L container at 100 a litre covers 400',
+        const Money.pounds(400),
+        4000,
+        null,
+        const Money.pounds(100),
         (whole: false, liter: false),
-      );
-      expect(
-        costAbove(
-          const Money.pounds(401),
-          sizeMl: 4000,
-          literPrice: const Money.pounds(100),
-        ),
+      ),
+      (
+        'but not 401',
+        const Money.pounds(401),
+        4000,
+        null,
+        const Money.pounds(100),
         (whole: false, liter: true),
-      );
-    });
+      ),
+      (
+        'a whole price equal to the cost is allowed',
+        const Money.pounds(950),
+        4000,
+        const Money.pounds(950),
+        null,
+        (whole: false, liter: false),
+      ),
+      (
+        'a piaster less is not',
+        const Money.pounds(950),
+        4000,
+        const Money(94999),
+        null,
+        (whole: true, liter: false),
+      ),
+      (
+        'the whole price is checked on its own',
+        const Money.pounds(1000),
+        4000,
+        const Money.pounds(950),
+        const Money.pounds(260),
+        (whole: true, liter: false),
+      ),
+      (
+        'the litre price is checked on its own',
+        const Money.pounds(1000),
+        4000,
+        const Money.pounds(1100),
+        const Money.pounds(240),
+        (whole: false, liter: true),
+      ),
+      (
+        'a part-litre container counts piasters',
+        const Money(5050),
+        500,
+        null,
+        const Money(10100),
+        (whole: false, liter: false),
+      ),
+      (
+        'a piaster over fails',
+        const Money(5051),
+        500,
+        null,
+        const Money(10100),
+        (whole: false, liter: true),
+      ),
+      (
+        'a piece has only a whole price',
+        const Money.pounds(151),
+        null,
+        const Money.pounds(150),
+        null,
+        (whole: true, liter: false),
+      ),
+      (
+        'no size skips the litre price',
+        const Money.pounds(9999),
+        null,
+        const Money.pounds(10000),
+        const Money.pounds(1),
+        (whole: false, liter: false),
+      ),
+      (
+        'no price never fails',
+        const Money.pounds(9999),
+        4000,
+        null,
+        null,
+        (whole: false, liter: false),
+      ),
+    ]) {
+      test(why, () {
+        expect(
+          costAbove(
+            cost,
+            sizeMl: sizeMl,
+            wholePrice: wholePrice,
+            literPrice: literPrice,
+          ),
+          expected,
+        );
+      });
+    }
+  });
 
-    test(
-      'a whole price equal to the cost is allowed, a piaster less is not',
-      () {
-        expect(
-          costAbove(
-            const Money.pounds(950),
-            sizeMl: 4000,
-            wholePrice: const Money.pounds(950),
-          ),
-          (whole: false, liter: false),
-        );
-        expect(
-          costAbove(
-            const Money.pounds(950),
-            sizeMl: 4000,
-            wholePrice: const Money(94999),
-          ),
-          (whole: true, liter: false),
-        );
-      },
+  group('costAboveWith', () {
+    final above = sampleProduct(
+      wholePrice: const Money.pounds(800),
+      literPrice: const Money.pounds(200),
     );
 
-    test('each price is checked on its own', () {
+    test('nothing changed is never checked, even a cost already above', () {
+      expect(above.costAboveWith(), (whole: false, liter: false));
       expect(
-        costAbove(
-          const Money.pounds(1000),
-          sizeMl: 4000,
-          wholePrice: const Money.pounds(950),
-          literPrice: const Money.pounds(260),
-        ),
-        (whole: true, liter: false),
-      );
-      expect(
-        costAbove(
-          const Money.pounds(1000),
-          sizeMl: 4000,
-          wholePrice: const Money.pounds(1100),
-          literPrice: const Money.pounds(240),
-        ),
-        (whole: false, liter: true),
-      );
-    });
-
-    test('a litre price counts piasters for a part-litre container', () {
-      expect(
-        costAbove(
-          const Money(5050),
-          sizeMl: 500,
-          literPrice: const Money(10100),
+        above.costAboveWith(
+          cost: const Money.pounds(820),
+          wholePrice: const Money.pounds(800),
+          literPrice: const Money.pounds(200),
         ),
         (whole: false, liter: false),
       );
-      expect(
-        costAbove(
-          const Money(5051),
-          sizeMl: 500,
-          literPrice: const Money(10100),
-        ),
-        (whole: false, liter: true),
-      );
     });
 
-    test('a piece has only a whole price, and no price never fails', () {
+    test('a new cost is checked against both stored prices', () {
+      expect(sampleProduct().costAboveWith(cost: const Money.pounds(951)), (
+        whole: true,
+        liter: false,
+      ));
+      expect(sampleProduct().costAboveWith(cost: const Money.pounds(1041)), (
+        whole: true,
+        liter: true,
+      ));
+    });
+
+    test('a changed price is checked against the stored cost, alone', () {
       expect(
-        costAbove(
-          const Money.pounds(151),
-          sizeMl: pieceSizeMl,
-          wholePrice: const Money.pounds(150),
+        above.costAboveWith(
+          wholePrice: const Money.pounds(810),
+          literPrice: const Money.pounds(200),
         ),
         (whole: true, liter: false),
       );
-      expect(costAbove(const Money.pounds(9999), sizeMl: 4000), (
+      expect(above.costAboveWith(literPrice: const Money.pounds(210)), (
         whole: false,
         liter: false,
       ));

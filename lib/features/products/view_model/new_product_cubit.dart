@@ -13,6 +13,22 @@ import '../model/product_draft.dart';
 import '../model/sale_mode.dart';
 import 'new_product_state.dart';
 
+const _costCompared = {
+  ProductField.size,
+  ProductField.cost,
+  ProductField.wholePrice,
+  ProductField.literPrice,
+};
+
+extension on Map<ProductField, FieldError> {
+  Map<ProductField, FieldError> get withoutCostAbove =>
+      {...this}..removeWhere((_, error) => error == FieldError.costAbovePrice);
+
+  Map<ProductField, FieldError> clearedBy(ProductField field) =>
+      (_costCompared.contains(field) ? withoutCostAbove : {...this})
+        ..remove(field);
+}
+
 class NewProductCubit extends Cubit<NewProductState> {
   final ProductsRepository repository;
   final SettingsRepository settingsRepository;
@@ -231,8 +247,7 @@ class NewProductCubit extends Cubit<NewProductState> {
       if (name != null && _pieceNames.contains(SearchText.fold(name))) {
         errors[ProductField.name] = FieldError.duplicateName;
       }
-      if (cost != null &&
-          costAbove(cost, sizeMl: pieceSizeMl, wholePrice: wholePrice).whole) {
+      if (cost != null && costAbove(cost, wholePrice: wholePrice).whole) {
         errors[ProductField.cost] = FieldError.costAbovePrice;
       }
       if (errors.isNotEmpty) return null;
@@ -271,9 +286,9 @@ class NewProductCubit extends Cubit<NewProductState> {
     if (cost != null) {
       final above = costAbove(
         cost,
-        sizeMl: sizeMl ?? 0,
+        sizeMl: sizeMl,
         wholePrice: wholePrice,
-        literPrice: sizeMl == null ? null : literPrice,
+        literPrice: literPrice,
       );
       if (above.whole || above.liter) {
         errors[ProductField.cost] = FieldError.costAbovePrice;

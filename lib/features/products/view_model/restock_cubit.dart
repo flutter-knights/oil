@@ -119,13 +119,7 @@ class RestockCubit extends Cubit<RestockState> {
       return null;
     }
     final cost = Money.pounds(number);
-    if (cost == product.cost) return cost;
-    final above = costAbove(
-      cost,
-      sizeMl: product.sizeMl,
-      wholePrice: product.wholePrice,
-      literPrice: product.literPrice,
-    );
+    final above = product.costAboveWith(cost: cost);
     if (above.whole || above.liter) {
       errors[RestockField.cost] = FieldError.costAbovePrice;
     }

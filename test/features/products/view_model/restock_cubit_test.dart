@@ -18,20 +18,20 @@ void main() {
 
   setUpAll(() => registerFallbackValue(Money.zero));
 
+  Future<Either<Failure, Unit>> restocked() => repository.restock(
+    any(),
+    addedSealed: any(named: 'addedSealed'),
+    addedLooseMl: any(named: 'addedLooseMl'),
+    cost: any(named: 'cost'),
+  );
+
   void onGetById(int id, Product? product) {
     when(() => repository.getById(id)).thenAnswer((_) async => Right(product));
   }
 
   setUp(() {
     repository = MockProductsRepository();
-    when(
-      () => repository.restock(
-        any(),
-        addedSealed: any(named: 'addedSealed'),
-        addedLooseMl: any(named: 'addedLooseMl'),
-        cost: any(named: 'cost'),
-      ),
-    ).thenAnswer((_) async => const Right(unit));
+    when(restocked).thenAnswer((_) async => const Right(unit));
     cubit = RestockCubit(repository: repository);
     statuses = [];
     cubit.stream.listen((state) => statuses.add(state.status));
@@ -83,14 +83,7 @@ void main() {
 
     expect(cubit.state.status, RestockStatus.editing);
     expect(cubit.state.quantityError, FieldError.addedRequired);
-    verifyNever(
-      () => repository.restock(
-        any(),
-        addedSealed: any(named: 'addedSealed'),
-        addedLooseMl: any(named: 'addedLooseMl'),
-        cost: any(named: 'cost'),
-      ),
-    );
+    verifyNever(restocked);
   });
 
   test('submit with a cleared cost emits required', () async {
@@ -188,14 +181,7 @@ void main() {
         expect(cubit.state.errors, {
           RestockField.cost: FieldError.costAbovePrice,
         });
-        verifyNever(
-          () => repository.restock(
-            any(),
-            addedSealed: any(named: 'addedSealed'),
-            addedLooseMl: any(named: 'addedLooseMl'),
-            cost: any(named: 'cost'),
-          ),
-        );
+        verifyNever(restocked);
 
         cubit.fieldChanged(RestockField.cost, '$price');
         expect(cubit.state.errors, isEmpty);

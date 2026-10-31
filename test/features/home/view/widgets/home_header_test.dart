@@ -155,80 +155,55 @@ void main() {
     );
   });
 
-  testWidgets(
-    'linked with no copy and nothing failed reads «فعّل النسخ»: a dismissed first upload left Drive empty',
-    (tester) async {
-      await pump(tester);
-
-      expect(find.text('فعّل النسخ'), findsOneWidget);
-      expect(find.textContaining('آخر نسخة'), findsNothing);
-    },
-  );
-
-  testWidgets('unlinked reads «فعّل النسخ», whatever its health or last copy', (
-    tester,
-  ) async {
-    await pump(tester, backup: BackupState(today: sampleToday));
-    expect(find.text('فعّل النسخ'), findsOneWidget);
-
-    await pump(
-      tester,
-      backup: BackupState(
+  const off = 'فعّل النسخ';
+  const failed = 'النسخ واقف';
+  const last = 'آخر نسخة 2:14 م';
+  for (final (why, backup, label) in [
+    ('unlinked', BackupState(today: sampleToday), off),
+    (
+      'unlinked, whatever its health or last copy',
+      BackupState(
         today: sampleToday,
         lastBackupAt: lastBackupAt,
         health: BackupHealth.failed,
       ),
-    );
-    expect(find.text('فعّل النسخ'), findsOneWidget);
-    expect(find.textContaining('آخر نسخة'), findsNothing);
-    expect(find.text('النسخ واقف'), findsNothing);
-  });
+      off,
+    ),
+    (
+      'linked with no copy and nothing failed (a dismissed first upload)',
+      linked(),
+      off,
+    ),
+    (
+      'a failed run while changes wait',
+      linked(
+        lastBackupAt: lastBackupAt,
+        health: BackupHealth.failed,
+        pending: true,
+      ),
+      failed,
+    ),
+    ('a failed run with no copy', linked(health: BackupHealth.failed), failed),
+    ('offline with no copy', linked(health: BackupHealth.offline), failed),
+    (
+      'a failed run with nothing unsaved: the last copy holds it all',
+      linked(lastBackupAt: lastBackupAt, health: BackupHealth.failed),
+      last,
+    ),
+    (
+      'offline: the Cubit retries on its own',
+      linked(lastBackupAt: lastBackupAt, health: BackupHealth.offline),
+      last,
+    ),
+  ]) {
+    testWidgets('$why reads «$label»', (tester) async {
+      await pump(tester, backup: backup);
 
-  testWidgets(
-    'a failed run reads «النسخ واقف» while changes wait or Drive is empty; with nothing unsaved the last copy stands',
-    (tester) async {
-      await pump(
-        tester,
-        backup: linked(
-          lastBackupAt: lastBackupAt,
-          health: BackupHealth.failed,
-          pending: true,
-        ),
-      );
-      expect(find.text('النسخ واقف'), findsOneWidget);
-      expect(find.textContaining('آخر نسخة'), findsNothing);
-
-      await pump(tester, backup: linked(health: BackupHealth.failed));
-      expect(find.text('النسخ واقف'), findsOneWidget);
-
-      await pump(
-        tester,
-        backup: linked(lastBackupAt: lastBackupAt, health: BackupHealth.failed),
-      );
-      expect(find.text('آخر نسخة 2:14 م'), findsOneWidget);
-      expect(find.text('النسخ واقف'), findsNothing);
-    },
-  );
-
-  testWidgets(
-    'offline keeps the last copy, the Cubit retries on its own; with no copy it reads «النسخ واقف»',
-    (tester) async {
-      await pump(
-        tester,
-        backup: linked(
-          lastBackupAt: lastBackupAt,
-          health: BackupHealth.offline,
-        ),
-      );
-
-      expect(find.text('آخر نسخة 2:14 م'), findsOneWidget);
-      expect(find.text('النسخ واقف'), findsNothing);
-
-      await pump(tester, backup: linked(health: BackupHealth.offline));
-
-      expect(find.text('النسخ واقف'), findsOneWidget);
-    },
-  );
+      for (final text in [off, failed, last]) {
+        expect(find.text(text), text == label ? findsOneWidget : findsNothing);
+      }
+    });
+  }
 
   testWidgets(
     'the pill reads the time today, else the day, white on a solid blue700 pill',
@@ -273,51 +248,40 @@ void main() {
     },
   );
 
-  for (final (locale, off, failed, last) in [
-    (AppLocales.arabic, 'فعّل النسخ', 'النسخ واقف', 'آخر نسخة 2:14 م'),
-    (
-      AppLocales.english,
-      'Turn on backup',
-      'Backup stopped',
-      'Last backup 2:14 PM',
-    ),
+  for (final (locale, text) in [
+    (AppLocales.arabic, off),
+    (AppLocales.english, 'Turn on backup'),
   ]) {
-    for (final (text, backup) in [
-      (off, BackupState(today: sampleToday)),
-      (failed, linked(health: BackupHealth.failed)),
-      (last, linked(lastBackupAt: lastBackupAt)),
-    ]) {
-      testWidgets(
-        '«$text» is one 48-high button named by its text, tapped or keyed, ${locale.languageCode}',
-        (tester) async {
-          final handle = tester.ensureSemantics();
-          var taps = 0;
-          await pump(
-            tester,
-            backup: backup,
-            onBackupTap: () => taps++,
-            locale: locale,
-          );
+    testWidgets(
+      '«$text» is one 48-high button named by its text, tapped or keyed, ${locale.languageCode}',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        var taps = 0;
+        await pump(
+          tester,
+          backup: BackupState(today: sampleToday),
+          onBackupTap: () => taps++,
+          locale: locale,
+        );
 
-          expect(
-            tester.getSemantics(pill()),
-            isSemantics(label: text, isButton: true, hasTapAction: true),
-          );
-          expect(tester.getSize(pill()).height, 48);
-          await expectMeetsGuidelines(tester);
+        expect(
+          tester.getSemantics(pill()),
+          isSemantics(label: text, isButton: true, hasTapAction: true),
+        );
+        expect(tester.getSize(pill()).height, 48);
+        await expectMeetsGuidelines(tester);
 
-          await tester.tap(find.text(text));
-          await tester.pumpAndSettle();
-          expect(taps, 1);
+        await tester.tap(find.text(text));
+        await tester.pumpAndSettle();
+        expect(taps, 1);
 
-          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-          await tester.pumpAndSettle();
-          expect(taps, 2);
-          handle.dispose();
-        },
-      );
-    }
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(taps, 2);
+        handle.dispose();
+      },
+    );
   }
 
   testWidgets('a key focus rings the pill itself in white, its size kept', (

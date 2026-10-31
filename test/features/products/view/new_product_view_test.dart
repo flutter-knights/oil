@@ -71,12 +71,11 @@ void main() {
     return router;
   }
 
-  Finder field(String label) => find.descendant(
-    of: find
-        .ancestor(of: find.text(label), matching: find.byType(Column))
-        .first,
-    matching: find.byType(TextField),
-  );
+  Finder column(String label) =>
+      find.ancestor(of: find.text(label), matching: find.byType(Column)).first;
+
+  Finder field(String label) =>
+      find.descendant(of: column(label), matching: find.byType(TextField));
 
   Future<void> type(WidgetTester tester, String label, String text) =>
       tester.enterText(field(label), text);
@@ -191,9 +190,7 @@ void main() {
 
     expect(
       find.descendant(
-        of: find
-            .ancestor(of: find.text('التكلفة'), matching: find.byType(Column))
-            .first,
+        of: column('التكلفة'),
         matching: find.text('التكلفة أعلى من سعر البيع'),
       ),
       findsOneWidget,
@@ -357,9 +354,7 @@ void main() {
       expect(input.keyboardType, TextInputType.number);
       expect(
         find.descendant(
-          of: find
-              .ancestor(of: find.text(label), matching: find.byType(Column))
-              .first,
+          of: column(label),
           matching: find.text(arabic ? 'اختياري' : 'Optional'),
         ),
         findsOneWidget,

@@ -256,35 +256,29 @@ void main() {
       });
     }
 
-    test('puts each error on its own price', () async {
-      onGetAll([_seven]);
-      await cubit.load(7);
-      cubit
-        ..fieldChanged(ProductField.wholePrice, '800')
-        ..fieldChanged(ProductField.literPrice, '200');
+    test(
+      'puts each error on its own price, and fixing one keeps the other',
+      () async {
+        onGetAll([_seven]);
+        await cubit.load(7);
+        cubit
+          ..fieldChanged(ProductField.wholePrice, '800')
+          ..fieldChanged(ProductField.literPrice, '200');
 
-      await cubit.submit();
+        await cubit.submit();
 
-      expect(cubit.state.errors, {
-        ProductField.wholePrice: FieldError.costAbovePrice,
-        ProductField.literPrice: FieldError.costAbovePrice,
-      });
-    });
+        expect(cubit.state.errors, {
+          ProductField.wholePrice: FieldError.costAbovePrice,
+          ProductField.literPrice: FieldError.costAbovePrice,
+        });
 
-    test('fixing one price keeps the other price\'s error', () async {
-      onGetAll([_seven]);
-      await cubit.load(7);
-      cubit
-        ..fieldChanged(ProductField.wholePrice, '800')
-        ..fieldChanged(ProductField.literPrice, '200');
-      await cubit.submit();
+        cubit.fieldChanged(ProductField.wholePrice, '900');
 
-      cubit.fieldChanged(ProductField.wholePrice, '900');
-
-      expect(cubit.state.errors, {
-        ProductField.literPrice: FieldError.costAbovePrice,
-      });
-    });
+        expect(cubit.state.errors, {
+          ProductField.literPrice: FieldError.costAbovePrice,
+        });
+      },
+    );
 
     test('lets an untouched price below the cost save', () async {
       onGetAll([

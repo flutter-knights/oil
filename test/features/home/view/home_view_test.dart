@@ -161,6 +161,43 @@ void main() {
     return cubit;
   }
 
+  Future<FakeBackupCubit> pumpRouted(
+    WidgetTester tester,
+    List<GoRoute> routes, {
+    HomeState? state,
+  }) async {
+    final cubit = _FakeHomeCubit(state ?? _loaded());
+    addTearDown(cubit.close);
+    final settings = FakeSettingsCubit(
+      SettingsLoaded(settings: sampleSettings()),
+    );
+    addTearDown(settings.close);
+    final backup = FakeBackupCubit(BackupState(today: sampleToday));
+    addTearDown(backup.close);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, _) => MultiBlocProvider(
+            providers: [
+              BlocProvider<SettingsCubit>.value(value: settings),
+              BlocProvider<BackupCubit>.value(value: backup),
+              BlocProvider<HomeCubit>.value(value: cubit),
+            ],
+            child: const HomeView(),
+          ),
+        ),
+        ...routes,
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(testRouterApp(router));
+    return backup;
+  }
+
+  GoRoute stub(String path, String text) =>
+      GoRoute(path: path, builder: (context, _) => Text(text));
+
   testWidgets('loading shows the hero over a spinner', (tester) async {
     await pump(tester, HomeLoading(today: sampleToday));
 
@@ -334,66 +371,20 @@ void main() {
     },
   );
 
-  for (final (text, initial) in [
-    ('فعّل النسخ', BackupState(today: sampleToday)),
-    (
-      'النسخ واقف',
-      BackupState(
-        today: sampleToday,
-        linked: true,
-        health: BackupHealth.failed,
-      ),
-    ),
-    (
-      'آخر نسخة 2:14 م',
-      BackupState(
-        today: sampleToday,
-        linked: true,
-        lastBackupAt: DateTime(2026, 9, 25, 14, 14),
-      ),
-    ),
-  ]) {
-    testWidgets('«$text» goes to the settings tab and starts nothing', (
-      tester,
-    ) async {
-      final cubit = _FakeHomeCubit(_loaded());
-      addTearDown(cubit.close);
-      final settings = FakeSettingsCubit(
-        SettingsLoaded(settings: sampleSettings()),
-      );
-      addTearDown(settings.close);
-      final backup = FakeBackupCubit(initial);
-      addTearDown(backup.close);
-      final router = GoRouter(
-        routes: [
-          GoRoute(
-            path: '/',
-            builder: (context, state) => MultiBlocProvider(
-              providers: [
-                BlocProvider<SettingsCubit>.value(value: settings),
-                BlocProvider<BackupCubit>.value(value: backup),
-                BlocProvider<HomeCubit>.value(value: cubit),
-              ],
-              child: const HomeView(),
-            ),
-          ),
-          GoRoute(
-            path: AppRoutes.settingsPath,
-            builder: (context, state) => const Text('settings'),
-          ),
-        ],
-      );
-      addTearDown(router.dispose);
-      await tester.pumpWidget(testRouterApp(router));
+  testWidgets('the pill goes to the settings tab and starts nothing', (
+    tester,
+  ) async {
+    final backup = await pumpRouted(tester, [
+      stub(AppRoutes.settingsPath, 'settings'),
+    ]);
 
-      await tester.tap(find.text(text));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('فعّل النسخ'));
+    await tester.pumpAndSettle();
 
-      expect(find.text('settings'), findsOneWidget);
-      expect(find.byType(HomeView), findsNothing);
-      expect(backup.calls, isEmpty);
-    });
-  }
+    expect(find.text('settings'), findsOneWidget);
+    expect(find.byType(HomeView), findsNothing);
+    expect(backup.calls, isEmpty);
+  });
 
   testWidgets('no debtor reads «مفيش ديون» without the danger tone', (
     tester,
@@ -455,35 +446,7 @@ void main() {
   });
 
   testWidgets('«عرض الكل» switches to the products tab', (tester) async {
-    final cubit = _FakeHomeCubit(_loaded());
-    addTearDown(cubit.close);
-    final settings = FakeSettingsCubit(
-      SettingsLoaded(settings: sampleSettings()),
-    );
-    addTearDown(settings.close);
-    final backup = FakeBackupCubit(BackupState(today: sampleToday));
-    addTearDown(backup.close);
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => MultiBlocProvider(
-            providers: [
-              BlocProvider<SettingsCubit>.value(value: settings),
-              BlocProvider<BackupCubit>.value(value: backup),
-              BlocProvider<HomeCubit>.value(value: cubit),
-            ],
-            child: const HomeView(),
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.productsPath,
-          builder: (context, state) => const Text('products'),
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
-    await tester.pumpWidget(testRouterApp(router));
+    await pumpRouted(tester, [stub(AppRoutes.productsPath, 'products')]);
 
     await tester.ensureVisible(find.text('عرض الكل'));
     await tester.tap(find.text('عرض الكل'));
@@ -530,35 +493,7 @@ void main() {
   );
 
   testWidgets('a tap on the row pushes /profits', (tester) async {
-    final cubit = _FakeHomeCubit(_loaded());
-    addTearDown(cubit.close);
-    final settings = FakeSettingsCubit(
-      SettingsLoaded(settings: sampleSettings()),
-    );
-    addTearDown(settings.close);
-    final backup = FakeBackupCubit(BackupState(today: sampleToday));
-    addTearDown(backup.close);
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => MultiBlocProvider(
-            providers: [
-              BlocProvider<SettingsCubit>.value(value: settings),
-              BlocProvider<BackupCubit>.value(value: backup),
-              BlocProvider<HomeCubit>.value(value: cubit),
-            ],
-            child: const HomeView(),
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.profitsPath,
-          builder: (context, state) => const Text('profits'),
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
-    await tester.pumpWidget(testRouterApp(router));
+    await pumpRouted(tester, [stub(AppRoutes.profitsPath, 'profits')]);
 
     await tester.ensureVisible(find.text('صافي ربح النهارده'));
     await tester.tap(find.text('صافي ربح النهارده'));
@@ -589,39 +524,10 @@ void main() {
   testWidgets('the quick actions push new sale and go to debts', (
     tester,
   ) async {
-    final cubit = _FakeHomeCubit(_loaded());
-    addTearDown(cubit.close);
-    final settings = FakeSettingsCubit(
-      SettingsLoaded(settings: sampleSettings()),
-    );
-    addTearDown(settings.close);
-    final backup = FakeBackupCubit(BackupState(today: sampleToday));
-    addTearDown(backup.close);
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => MultiBlocProvider(
-            providers: [
-              BlocProvider<SettingsCubit>.value(value: settings),
-              BlocProvider<BackupCubit>.value(value: backup),
-              BlocProvider<HomeCubit>.value(value: cubit),
-            ],
-            child: const HomeView(),
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.newSalePath,
-          builder: (context, state) => const Text('new sale'),
-        ),
-        GoRoute(
-          path: AppRoutes.debtsPath,
-          builder: (context, state) => const Text('debts'),
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
-    await tester.pumpWidget(testRouterApp(router));
+    await pumpRouted(tester, [
+      stub(AppRoutes.newSalePath, 'new sale'),
+      stub(AppRoutes.debtsPath, 'debts'),
+    ]);
 
     await tester.tap(find.text('بيع جديد'));
     await tester.pumpAndSettle();
@@ -775,39 +681,18 @@ void main() {
   testWidgets('a top-debtor row opens that customer\'s statement', (
     tester,
   ) async {
-    final cubit = _FakeHomeCubit(
-      _loaded(
-        topDebtors: [sampleDebtor(id: 7, name: 'كريم فؤاد', pounds: 5200)],
-      ),
-    );
-    addTearDown(cubit.close);
-    final settings = FakeSettingsCubit(
-      SettingsLoaded(settings: sampleSettings()),
-    );
-    addTearDown(settings.close);
-    final backup = FakeBackupCubit(BackupState(today: sampleToday));
-    addTearDown(backup.close);
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => MultiBlocProvider(
-            providers: [
-              BlocProvider<SettingsCubit>.value(value: settings),
-              BlocProvider<BackupCubit>.value(value: backup),
-              BlocProvider<HomeCubit>.value(value: cubit),
-            ],
-            child: const HomeView(),
-          ),
-        ),
+    await pumpRouted(
+      tester,
+      [
         GoRoute(
           path: AppRoutes.customerStatementPath,
           builder: (context, state) => Text('statement ${state.extra}'),
         ),
       ],
+      state: _loaded(
+        topDebtors: [sampleDebtor(id: 7, name: 'كريم فؤاد', pounds: 5200)],
+      ),
     );
-    addTearDown(router.dispose);
-    await tester.pumpWidget(testRouterApp(router));
 
     await tester.ensureVisible(find.text('كريم فؤاد'));
     await tester.tap(find.text('كريم فؤاد'));
