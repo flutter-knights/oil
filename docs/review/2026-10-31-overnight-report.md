@@ -198,6 +198,10 @@ One more bug, found by reading the code after the run and then reproduced on the
   as 05 does. The new flow `02/edit-beside-stopped-twin-saves` fails on `edcbbca` and passes on `217f4b5`
   (`docs/review/2026-10-31-e2e/02-products-oil-edit-locked-by-stopped-twin.png`).
 
+The third review round then fixed three more, each with tests (`ff7bcad`, `3b8ec7f`; round 3 in the code-review and
+simplify reports). Litre fields had no nine-digit cap. The stopped twin was still locked on تعديل. And `costAbove`
+could still overflow with a nine-digit litre price over a huge container.
+
 Other findings:
 
 - **Blocked:** none was an app bug, and every blocked flow passes on rerun. Two had wrong selectors, one hit the time
