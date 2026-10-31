@@ -31,15 +31,21 @@ class HomeHeader extends StatelessWidget {
     final languageCode = context.locale;
     final scheme = context.colorScheme;
     final pill = switch (backup) {
-      BackupState(linked: false) => l10n.backupPillOff,
-      BackupState(health: BackupHealth.failed) => l10n.backupPillFailed,
+      BackupState(linked: false) ||
+      BackupState(
+        lastBackupAt: null,
+        health: BackupHealth.ok,
+      ) => l10n.backupPillOff,
+      BackupState(lastBackupAt: null) ||
+      BackupState(
+        health: BackupHealth.failed,
+        pending: true,
+      ) => l10n.backupPillFailed,
       BackupState(:final lastBackupAt?) => l10n.backupPill(
         DateUtils.isSameDay(lastBackupAt, today)
             ? AppFormat.time(lastBackupAt, languageCode)
             : relativeDay(l10n, languageCode, lastBackupAt, today: today),
       ),
-      BackupState(health: BackupHealth.offline) => l10n.backupPillFailed,
-      _ => null,
     };
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -85,8 +91,7 @@ class HomeHeader extends StatelessWidget {
                           style: TS.bold20.copyWith(color: scheme.onPrimary),
                         ),
                       ),
-                      if (pill != null)
-                        BackupStatusChip(label: pill, onTap: onBackupTap),
+                      BackupStatusChip(label: pill, onTap: onBackupTap),
                     ],
                   ),
                 ),

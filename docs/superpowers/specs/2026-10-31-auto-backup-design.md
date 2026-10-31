@@ -44,27 +44,29 @@ only on a real phone with a real account. C is cheap insurance, but it does not 
 
 ### D1 — The pill states
 
-`HomeHeader` takes the backup state instead of only `lastBackupAt`. `BackupStatusChip` draws one of:
+`HomeHeader` takes the backup state instead of only `lastBackupAt`. `BackupStatusChip` always shows, and draws the
+first row that matches:
 
 | State | Pill |
 |---|---|
 | not `linked` | «فعّل النسخ» |
-| `linked`, `health` failed | «النسخ واقف» |
+| `linked`, no backup yet, `health` ok (a dismissed first upload, or linked by a restore) | «فعّل النسخ» |
+| `linked`, no backup yet, `health` offline or failed | «النسخ واقف» |
+| `linked`, `health` failed, `pending` | «النسخ واقف» |
 | `linked`, `lastBackupAt` set | «آخر نسخة {when}» (unchanged) |
-| `linked`, no backup yet, `health` offline | «النسخ واقف» |
-| `linked`, no backup yet, `health` ok (linked by a restore) | hidden, as today: the next pause uploads |
 
 The fill stays `AppColors.blue700` under `onPrimary` (5.69:1, already pinned by `color_contrast_test.dart`), so nothing
 new needs a contrast decision. An `offline` health keeps «آخر نسخة …»: the Cubit already retries when the network
-returns. With no copy yet it reads «ما نجحش» instead: `_upload` sets `linked` before it awaits, so a first upload that
-times out leaves a linked install with nothing on Drive, and hiding the pill there would hide the never-backed-up case
-this option exists for. `BackupCubit` now hydrates `health` beside `lastBackupAt`, `linked` and `pending` (a state
-stored before it, or an unknown value, reads `ok`), so that install keeps «النسخ واقف» across a relaunch until a backup
-succeeds.
+returns. A failed run with nothing unsaved keeps it too: the last copy holds everything. With no copy yet a failure
+reads «النسخ واقف»: `_upload` sets `linked` before it awaits, so a first upload that times out leaves a linked install
+with nothing on Drive, and hiding the pill there would hide the never-backed-up case this option exists for.
+`BackupCubit` now hydrates `health` beside `lastBackupAt`, `linked` and `pending` (a state stored before it, or an
+unknown value, reads `ok`), so that install keeps «النسخ واقف» across a relaunch until a backup succeeds. A good
+restore sets `health` back to `ok`, so a failure from before the restore no longer shows.
 
 ### D2 — A tap opens the backup card
 
-Every visible pill is a button that goes to the Settings tab (`AppRoutes.settingsPath`), where the backup card is. The
+The pill is a button that goes to the Settings tab (`AppRoutes.settingsPath`), where the backup card is. The
 pill does not start a backup itself: D7's sheets and the snackbars live in `BackupCard`'s listener, which only exists on
 Settings. This settles the backup spec's flagged "the pill stays without a destination".
 
@@ -102,9 +104,11 @@ passing. Real Drive behavior is untestable without an account.
 - **Shorter copy.** The first strings, «فعّل النسخ الاحتياطي» (152 dp) and «النسخ الاحتياطي ما نجحش» (175 dp), did not
   fit beside «محل الجنزوري للزيوت» on a 360 dp phone, so the pill dropped between the name and the date. They are now
   «فعّل النسخ» and «النسخ واقف». A longer shop name still wraps the pill under it, as «آخر نسخة …» always did.
-- **The hero grows** from 86 dp to 104 dp while a pill shows, because the 48 dp target sits in the name's row.
-- **`health` is hydrated** (D1), the one change to `BackupCubit`.
-- **Linked, no copy, offline** reads «النسخ واقف», not hidden (D1).
+- **The hero grows** from 86 dp to 104 dp, because the 48 dp target sits in the name's row. The pill now always shows,
+  so this is permanent.
+- **`health` is hydrated** (D1), and a good restore resets it: the two changes to `BackupCubit`.
+- **No hidden state** (D1, after the code review): a linked install with no copy and nothing failed reads «فعّل النسخ»,
+  and «النسخ واقف» shows only while changes wait or no copy exists.
 - **No ripple:** the pill takes a press like `CustomSegmentedControl` does, with a focus ring and no ink.
 
 ## Out

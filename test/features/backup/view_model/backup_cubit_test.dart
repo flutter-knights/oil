@@ -830,6 +830,20 @@ void main() {
       );
     });
 
+    test('a good restore clears an earlier failure', () async {
+      lists(Right([_copy]));
+      when(
+        () => repository.restore(_copy),
+      ).thenAnswer((_) async => const Right(unit));
+      final cubit = build({..._linked, 'health': 'failed'});
+
+      await cubit.chooseCopy();
+      await cubit.restore(_copy);
+
+      expect(cubit.state.health, BackupHealth.ok);
+      expect(cubit.state.status, BackupStatus.restored);
+    });
+
     test('a failed restore ends failed and stays unlinked', () async {
       lists(Right([_copy]));
       when(

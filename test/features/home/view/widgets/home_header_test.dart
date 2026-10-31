@@ -25,11 +25,13 @@ void main() {
   BackupState linked({
     DateTime? lastBackupAt,
     BackupHealth health = BackupHealth.ok,
+    bool pending = false,
   }) => BackupState(
     today: sampleToday,
     linked: true,
     lastBackupAt: lastBackupAt,
     health: health,
+    pending: pending,
   );
 
   Future<void> pump(
@@ -130,9 +132,10 @@ void main() {
 
     final inset = 141 / tester.view.devicePixelRatio;
     expect(tester.getTopLeft(find.byType(HomeHeader)).dy, 0);
+    expect(tester.getTopLeft(pill()).dy, inset + AppSpacing.s16);
     expect(
       tester.getTopLeft(find.text('زيوت التحرير')).dy,
-      inset + AppSpacing.s16,
+      greaterThan(inset + AppSpacing.s16),
     );
   });
 
@@ -152,48 +155,58 @@ void main() {
     );
   });
 
-  testWidgets('linked before its first copy, no pill: the next pause uploads', (
-    tester,
-  ) async {
-    await pump(tester);
-
-    expect(pill(), findsNothing);
-    expect(find.textContaining('آخر نسخة'), findsNothing);
-    expect(find.textContaining('النسخ الاحتياطي'), findsNothing);
-  });
-
   testWidgets(
-    'unlinked reads «فعّل النسخ», whatever its health or last copy',
+    'linked with no copy and nothing failed reads «فعّل النسخ»: a dismissed first upload left Drive empty',
     (tester) async {
-      await pump(tester, backup: BackupState(today: sampleToday));
-      expect(find.text('فعّل النسخ'), findsOneWidget);
+      await pump(tester);
 
-      await pump(
-        tester,
-        backup: BackupState(
-          today: sampleToday,
-          lastBackupAt: lastBackupAt,
-          health: BackupHealth.failed,
-        ),
-      );
       expect(find.text('فعّل النسخ'), findsOneWidget);
       expect(find.textContaining('آخر نسخة'), findsNothing);
-      expect(find.text('النسخ واقف'), findsNothing);
     },
   );
 
+  testWidgets('unlinked reads «فعّل النسخ», whatever its health or last copy', (
+    tester,
+  ) async {
+    await pump(tester, backup: BackupState(today: sampleToday));
+    expect(find.text('فعّل النسخ'), findsOneWidget);
+
+    await pump(
+      tester,
+      backup: BackupState(
+        today: sampleToday,
+        lastBackupAt: lastBackupAt,
+        health: BackupHealth.failed,
+      ),
+    );
+    expect(find.text('فعّل النسخ'), findsOneWidget);
+    expect(find.textContaining('آخر نسخة'), findsNothing);
+    expect(find.text('النسخ واقف'), findsNothing);
+  });
+
   testWidgets(
-    'a failed run reads «النسخ واقف», over the last copy or none',
+    'a failed run reads «النسخ واقف» while changes wait or Drive is empty; with nothing unsaved the last copy stands',
     (tester) async {
       await pump(
         tester,
-        backup: linked(lastBackupAt: lastBackupAt, health: BackupHealth.failed),
+        backup: linked(
+          lastBackupAt: lastBackupAt,
+          health: BackupHealth.failed,
+          pending: true,
+        ),
       );
       expect(find.text('النسخ واقف'), findsOneWidget);
       expect(find.textContaining('آخر نسخة'), findsNothing);
 
       await pump(tester, backup: linked(health: BackupHealth.failed));
       expect(find.text('النسخ واقف'), findsOneWidget);
+
+      await pump(
+        tester,
+        backup: linked(lastBackupAt: lastBackupAt, health: BackupHealth.failed),
+      );
+      expect(find.text('آخر نسخة 2:14 م'), findsOneWidget);
+      expect(find.text('النسخ واقف'), findsNothing);
     },
   );
 
@@ -261,12 +274,7 @@ void main() {
   );
 
   for (final (locale, off, failed, last) in [
-    (
-      AppLocales.arabic,
-      'فعّل النسخ',
-      'النسخ واقف',
-      'آخر نسخة 2:14 م',
-    ),
+    (AppLocales.arabic, 'فعّل النسخ', 'النسخ واقف', 'آخر نسخة 2:14 م'),
     (
       AppLocales.english,
       'Turn on backup',

@@ -92,7 +92,11 @@ class BackupCubit extends HydratedCubit<BackupState> {
     emit(
       result.fold(
         _ended,
-        (_) => state.copyWith(linked: true, status: BackupStatus.restored),
+        (_) => state.copyWith(
+          linked: true,
+          health: BackupHealth.ok,
+          status: BackupStatus.restored,
+        ),
       ),
     );
   }

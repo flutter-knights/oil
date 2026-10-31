@@ -257,11 +257,11 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   and `runningLow()` beside it in `product.dart` lists them, negatives first.
   Home imports debts, sales and products, and `ProfitPeriod` from profits for its month boundaries,
   and reads the app-scoped `SettingsCubit` for the hero's
-  name and `BackupCubit` for the backup pill opposite it (`BackupStatusChip`): «فعّل النسخ»
-  while unlinked, «النسخ واقف» after a failed run, else «آخر نسخة …» (offline keeps it;
-  offline with no copy reads «النسخ واقف»), and none on a linked install before its first copy
-  while its health is ok. `health` is hydrated, so a failing install keeps «النسخ واقف» across a
-  relaunch. A tap goes to the
+  name and `BackupCubit` for the backup pill opposite it (`BackupStatusChip`), which always
+  shows: «فعّل النسخ» while unlinked or linked with no copy and nothing failed, «النسخ واقف» with
+  no copy after a failed or offline run, or after a failed run while changes wait, else «آخر نسخة
+  …». `health` is hydrated, so a failing install keeps «النسخ واقف» across a relaunch, and a good
+  restore resets it. A tap goes to the
   settings tab, where the backup card is; the pill never backs up itself (Option A of
   `docs/superpowers/specs/2026-10-31-auto-backup-design.md`). Nothing imports home. Spec and
   plan: `docs/superpowers/specs/2026-10-09-home-design.md` and the

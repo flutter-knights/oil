@@ -286,7 +286,7 @@ void main() {
   });
 
   testWidgets(
-    'the pill follows the link, the health and the last backup and redraws the hero alone, a pending change or a status nothing',
+    'the pill follows the link, the health, the unsaved changes and the last backup and redraws the hero alone, a status nothing',
     (tester) async {
       await pump(tester, _loaded());
       final tile = tester.widget(find.byType(MetricTile).first);
@@ -296,7 +296,7 @@ void main() {
       backupCubit.push(BackupState(today: sampleToday, linked: true));
       await tester.pumpAndSettle();
 
-      expect(find.byType(BackupStatusChip), findsNothing);
+      expect(find.text('فعّل النسخ'), findsOneWidget);
 
       final at = DateTime(2026, 9, 25, 14, 14);
       final backedUp = BackupState(
@@ -313,18 +313,21 @@ void main() {
       backupCubit.push(backedUp.copyWith(health: BackupHealth.failed));
       await tester.pumpAndSettle();
 
+      expect(find.text('آخر نسخة 2:14 م'), findsOneWidget);
+
+      final failing = backedUp.copyWith(
+        health: BackupHealth.failed,
+        pending: true,
+      );
+      backupCubit.push(failing);
+      await tester.pumpAndSettle();
+
       expect(find.text('النسخ واقف'), findsOneWidget);
       expect(find.text('آخر نسخة 2:14 م'), findsNothing);
       expect(tester.widget(find.byType(MetricTile).first), same(tile));
 
       final header = tester.widget(find.byType(HomeHeader));
-      backupCubit.push(
-        backedUp.copyWith(
-          health: BackupHealth.failed,
-          pending: true,
-          status: BackupStatus.autoBackingUp,
-        ),
-      );
+      backupCubit.push(failing.copyWith(status: BackupStatus.autoBackingUp));
       await tester.pumpAndSettle();
 
       expect(tester.widget(find.byType(HomeHeader)), same(header));
