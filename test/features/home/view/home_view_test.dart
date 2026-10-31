@@ -218,7 +218,7 @@ void main() {
     final inset = 141 / tester.view.devicePixelRatio;
     expect(tester.getTopLeft(find.byType(HomeHeader)).dy, 0);
     expect(
-      tester.getTopLeft(find.text('زيوت التحرير')).dy,
+      tester.getTopLeft(find.byType(BackupStatusChip)).dy,
       inset + AppSpacing.s16,
     );
     expect(
@@ -286,29 +286,111 @@ void main() {
   });
 
   testWidgets(
-    'the pill follows the last backup and redraws the hero alone, a pending change nothing',
+    'the pill follows the link, the health and the last backup and redraws the hero alone, a pending change or a status nothing',
     (tester) async {
       await pump(tester, _loaded());
       final tile = tester.widget(find.byType(MetricTile).first);
 
+      expect(find.text('فعّل النسخ'), findsOneWidget);
+
+      backupCubit.push(BackupState(today: sampleToday, linked: true));
+      await tester.pumpAndSettle();
+
       expect(find.byType(BackupStatusChip), findsNothing);
 
       final at = DateTime(2026, 9, 25, 14, 14);
-      backupCubit.push(BackupState(today: sampleToday, lastBackupAt: at));
+      final backedUp = BackupState(
+        today: sampleToday,
+        linked: true,
+        lastBackupAt: at,
+      );
+      backupCubit.push(backedUp);
       await tester.pumpAndSettle();
 
       expect(find.text('آخر نسخة 2:14 م'), findsOneWidget);
       expect(tester.widget(find.byType(MetricTile).first), same(tile));
 
+      backupCubit.push(backedUp.copyWith(health: BackupHealth.failed));
+      await tester.pumpAndSettle();
+
+      expect(find.text('النسخ واقف'), findsOneWidget);
+      expect(find.text('آخر نسخة 2:14 م'), findsNothing);
+      expect(tester.widget(find.byType(MetricTile).first), same(tile));
+
       final header = tester.widget(find.byType(HomeHeader));
       backupCubit.push(
-        BackupState(today: sampleToday, lastBackupAt: at, pending: true),
+        backedUp.copyWith(
+          health: BackupHealth.failed,
+          pending: true,
+          status: BackupStatus.autoBackingUp,
+        ),
       );
       await tester.pumpAndSettle();
 
       expect(tester.widget(find.byType(HomeHeader)), same(header));
     },
   );
+
+  for (final (text, initial) in [
+    ('فعّل النسخ', BackupState(today: sampleToday)),
+    (
+      'النسخ واقف',
+      BackupState(
+        today: sampleToday,
+        linked: true,
+        health: BackupHealth.failed,
+      ),
+    ),
+    (
+      'آخر نسخة 2:14 م',
+      BackupState(
+        today: sampleToday,
+        linked: true,
+        lastBackupAt: DateTime(2026, 9, 25, 14, 14),
+      ),
+    ),
+  ]) {
+    testWidgets('«$text» goes to the settings tab and starts nothing', (
+      tester,
+    ) async {
+      final cubit = _FakeHomeCubit(_loaded());
+      addTearDown(cubit.close);
+      final settings = FakeSettingsCubit(
+        SettingsLoaded(settings: sampleSettings()),
+      );
+      addTearDown(settings.close);
+      final backup = FakeBackupCubit(initial);
+      addTearDown(backup.close);
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => MultiBlocProvider(
+              providers: [
+                BlocProvider<SettingsCubit>.value(value: settings),
+                BlocProvider<BackupCubit>.value(value: backup),
+                BlocProvider<HomeCubit>.value(value: cubit),
+              ],
+              child: const HomeView(),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.settingsPath,
+            builder: (context, state) => const Text('settings'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(testRouterApp(router));
+
+      await tester.tap(find.text(text));
+      await tester.pumpAndSettle();
+
+      expect(find.text('settings'), findsOneWidget);
+      expect(find.byType(HomeView), findsNothing);
+      expect(backup.calls, isEmpty);
+    });
+  }
 
   testWidgets('no debtor reads «مفيش ديون» without the danger tone', (
     tester,

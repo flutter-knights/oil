@@ -1114,6 +1114,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get backupPillOff => 'Turn on backup';
+
+  @override
+  String get backupPillFailed => 'Backup stopped';
+
+  @override
   String get networkError => 'No internet. Check the connection and try again.';
 
   @override

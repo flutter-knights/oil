@@ -112,29 +112,59 @@ void main() {
   });
 
   group('hydration', () {
-    test('restores the last backup, linked and pending under its prefix', () {
-      const stored = {
-        'lastBackupAt': '2026-10-10T07:00:00.000Z',
-        'linked': true,
-        'pending': true,
-      };
-      installHydratedStorageStub({'BackupCubit': stored});
+    test(
+      'restores the last backup, linked, pending and health under its prefix',
+      () {
+        const stored = {
+          'lastBackupAt': '2026-10-10T07:00:00.000Z',
+          'linked': true,
+          'pending': true,
+          'health': 'failed',
+        };
+        installHydratedStorageStub({'BackupCubit': stored});
 
-      final cubit = BackupCubit(repository: repository, now: () => clock);
-      addTearDown(cubit.close);
+        final cubit = BackupCubit(repository: repository, now: () => clock);
+        addTearDown(cubit.close);
 
-      expect(cubit.storagePrefix, 'BackupCubit');
-      expect(
-        cubit.state,
-        BackupState(
-          today: _today,
-          lastBackupAt: DateTime.utc(2026, 10, 10, 7).toLocal(),
-          linked: true,
-          pending: true,
-        ),
-      );
-      expect(cubit.toJson(cubit.state), stored);
-    });
+        expect(cubit.storagePrefix, 'BackupCubit');
+        expect(
+          cubit.state,
+          BackupState(
+            today: _today,
+            lastBackupAt: DateTime.utc(2026, 10, 10, 7).toLocal(),
+            linked: true,
+            pending: true,
+            health: BackupHealth.failed,
+          ),
+        );
+        expect(cubit.toJson(cubit.state), stored);
+      },
+    );
+
+    test(
+      'a state stored before health was kept, or with an unknown one, reads ok',
+      () {
+        for (final health in [null, 'stale', 3]) {
+          installHydratedStorageStub({
+            'BackupCubit': {
+              'lastBackupAt': null,
+              'linked': true,
+              'pending': true,
+              'health': ?health,
+            },
+          });
+
+          final cubit = BackupCubit(repository: repository, now: () => clock);
+          addTearDown(cubit.close);
+
+          expect(
+            cubit.state,
+            BackupState(today: _today, linked: true, pending: true),
+            reason: '$health',
+          );
+        }
+      },
+    );
 
     test('a bad shape starts unlinked with nothing pending', () {
       for (final stored in [
@@ -167,6 +197,7 @@ void main() {
         'lastBackupAt': null,
         'linked': false,
         'pending': true,
+        'health': 'ok',
       });
     });
 

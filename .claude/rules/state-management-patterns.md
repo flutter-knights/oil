@@ -248,15 +248,15 @@ status for the threshold stepper, as `ProductsLoaded` does: a step emits `inProg
 `idle` or `failed` with the failure, and a stream emission keeps the held status. The stream
 redraws the stepper's value; nothing is optimistic.
 
-`BackupCubit` is app-scoped too, and a `HydratedCubit`: `lastBackupAt`, `linked` and `pending`
-survive a restart. Its registration calls `start()`, which subscribes to the database's changes;
+`BackupCubit` is app-scoped too, and a `HydratedCubit`: `lastBackupAt`, `linked`, `pending` and
+`health` survive a restart (a state stored before `health` reads `ok`). Its registration calls `start()`, which subscribes to the database's changes;
 each marks `pending`, and a change count read before an upload lets success clear `pending` only
 if no write landed meanwhile. `watchChanges()` starts listening only once the database is open, so
 a fresh database's first open, whose `onCreate` seeds the settings row, is not a change and a new
 install's first restore warns of nothing unsaved. A tap ends in an outcome status the card's
 listener turns into a snackbar (`backedUp`, `restored`, `failed`). An automatic run
 (`autoBackingUp`, from `start()`, `appPaused()` or `appResumed()`) ends `idle` and leaves its
-result only in `health`, which the card's status line draws. `linked` gates both the first-backup
+result only in `health`, which the card's status line and home's pill draw. `linked` gates both the first-backup
 question and automatic runs, and no failure clears it. A network or timeout failure subscribes to
 `watchOnline()` once per offline episode: the subscription is held until a backup succeeds or the
 Cubit closes, never made again by a failed retry, and each `true` retries. `close()` cancels both

@@ -7,6 +7,7 @@ import 'package:oil/app/theme/app_icons.dart';
 import 'package:oil/app/theme/app_radii.dart';
 import 'package:oil/app/theme/app_spacing.dart';
 import 'package:oil/core/constants/app_locales.dart';
+import 'package:oil/features/backup/view_model/backup_state.dart';
 import 'package:oil/features/home/view/widgets/backup_status_chip.dart';
 import 'package:oil/features/home/view/widgets/home_header.dart';
 
@@ -21,10 +22,21 @@ void main() {
 
   final lastBackupAt = DateTime(2026, 9, 25, 14, 14);
 
+  BackupState linked({
+    DateTime? lastBackupAt,
+    BackupHealth health = BackupHealth.ok,
+  }) => BackupState(
+    today: sampleToday,
+    linked: true,
+    lastBackupAt: lastBackupAt,
+    health: health,
+  );
+
   Future<void> pump(
     WidgetTester tester, {
     String shopName = 'زيوت التحرير',
-    DateTime? lastBackupAt,
+    BackupState? backup,
+    VoidCallback? onBackupTap,
     Locale locale = AppLocales.arabic,
     double textScale = 1,
   }) => tester.pumpWidget(
@@ -36,7 +48,8 @@ void main() {
             HomeHeader(
               shopName: shopName,
               today: sampleToday,
-              lastBackupAt: lastBackupAt,
+              backup: backup ?? linked(),
+              onBackupTap: onBackupTap ?? () {},
             ),
           ],
         ),
@@ -139,17 +152,75 @@ void main() {
     );
   });
 
-  testWidgets('no backup, no pill', (tester) async {
+  testWidgets('linked before its first copy, no pill: the next pause uploads', (
+    tester,
+  ) async {
     await pump(tester);
 
     expect(pill(), findsNothing);
     expect(find.textContaining('آخر نسخة'), findsNothing);
+    expect(find.textContaining('النسخ الاحتياطي'), findsNothing);
   });
+
+  testWidgets(
+    'unlinked reads «فعّل النسخ», whatever its health or last copy',
+    (tester) async {
+      await pump(tester, backup: BackupState(today: sampleToday));
+      expect(find.text('فعّل النسخ'), findsOneWidget);
+
+      await pump(
+        tester,
+        backup: BackupState(
+          today: sampleToday,
+          lastBackupAt: lastBackupAt,
+          health: BackupHealth.failed,
+        ),
+      );
+      expect(find.text('فعّل النسخ'), findsOneWidget);
+      expect(find.textContaining('آخر نسخة'), findsNothing);
+      expect(find.text('النسخ واقف'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'a failed run reads «النسخ واقف», over the last copy or none',
+    (tester) async {
+      await pump(
+        tester,
+        backup: linked(lastBackupAt: lastBackupAt, health: BackupHealth.failed),
+      );
+      expect(find.text('النسخ واقف'), findsOneWidget);
+      expect(find.textContaining('آخر نسخة'), findsNothing);
+
+      await pump(tester, backup: linked(health: BackupHealth.failed));
+      expect(find.text('النسخ واقف'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'offline keeps the last copy, the Cubit retries on its own; with no copy it reads «النسخ واقف»',
+    (tester) async {
+      await pump(
+        tester,
+        backup: linked(
+          lastBackupAt: lastBackupAt,
+          health: BackupHealth.offline,
+        ),
+      );
+
+      expect(find.text('آخر نسخة 2:14 م'), findsOneWidget);
+      expect(find.text('النسخ واقف'), findsNothing);
+
+      await pump(tester, backup: linked(health: BackupHealth.offline));
+
+      expect(find.text('النسخ واقف'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'the pill reads the time today, else the day, white on a solid blue700 pill',
     (tester) async {
-      await pump(tester, lastBackupAt: lastBackupAt);
+      await pump(tester, backup: linked(lastBackupAt: lastBackupAt));
 
       expect(find.text('آخر نسخة 2:14 م'), findsOneWidget);
       expect(
@@ -175,13 +246,92 @@ void main() {
       expect(decoration.color, AppColors.blue700);
       expect(decoration.borderRadius, BorderRadius.circular(AppRadii.pill));
 
-      await pump(tester, lastBackupAt: DateTime(2026, 9, 24, 9, 30));
+      await pump(
+        tester,
+        backup: linked(lastBackupAt: DateTime(2026, 9, 24, 9, 30)),
+      );
       expect(find.text('آخر نسخة امبارح'), findsOneWidget);
 
-      await pump(tester, lastBackupAt: DateTime(2026, 9, 20, 9, 30));
+      await pump(
+        tester,
+        backup: linked(lastBackupAt: DateTime(2026, 9, 20, 9, 30)),
+      );
       expect(find.text('آخر نسخة 20 سبتمبر'), findsOneWidget);
     },
   );
+
+  for (final (locale, off, failed, last) in [
+    (
+      AppLocales.arabic,
+      'فعّل النسخ',
+      'النسخ واقف',
+      'آخر نسخة 2:14 م',
+    ),
+    (
+      AppLocales.english,
+      'Turn on backup',
+      'Backup stopped',
+      'Last backup 2:14 PM',
+    ),
+  ]) {
+    for (final (text, backup) in [
+      (off, BackupState(today: sampleToday)),
+      (failed, linked(health: BackupHealth.failed)),
+      (last, linked(lastBackupAt: lastBackupAt)),
+    ]) {
+      testWidgets(
+        '«$text» is one 48-high button named by its text, tapped or keyed, ${locale.languageCode}',
+        (tester) async {
+          final handle = tester.ensureSemantics();
+          var taps = 0;
+          await pump(
+            tester,
+            backup: backup,
+            onBackupTap: () => taps++,
+            locale: locale,
+          );
+
+          expect(
+            tester.getSemantics(pill()),
+            isSemantics(label: text, isButton: true, hasTapAction: true),
+          );
+          expect(tester.getSize(pill()).height, 48);
+          await expectMeetsGuidelines(tester);
+
+          await tester.tap(find.text(text));
+          await tester.pumpAndSettle();
+          expect(taps, 1);
+
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+          await tester.pumpAndSettle();
+          expect(taps, 2);
+          handle.dispose();
+        },
+      );
+    }
+  }
+
+  testWidgets('a key focus rings the pill itself in white, its size kept', (
+    tester,
+  ) async {
+    await pump(tester, backup: linked(lastBackupAt: lastBackupAt));
+    final box = find.descendant(of: pill(), matching: find.byType(Container));
+    final size = tester.getSize(box);
+    expect(tester.widget<Container>(box).foregroundDecoration, isNull);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+
+    expect(
+      tester.widget<Container>(box).foregroundDecoration,
+      BoxDecoration(
+        border: Border.all(color: AppColors.white, width: 2),
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+      ),
+    );
+    expect(tester.getSize(box), size);
+  });
 
   for (final (locale, name, text) in [
     (AppLocales.arabic, 'زيوت التحرير', 'آخر نسخة 2:14 م'),
@@ -193,7 +343,7 @@ void main() {
         await pump(
           tester,
           shopName: name,
-          lastBackupAt: lastBackupAt,
+          backup: linked(lastBackupAt: lastBackupAt),
           locale: locale,
         );
 
@@ -214,25 +364,31 @@ void main() {
     );
 
     testWidgets(
-      'at 320 wide and 2x text a dated pill moves under the name without overflow, ${locale.languageCode}',
+      'at 320 wide and 2x text a pill moves under the name without overflow, ${locale.languageCode}',
       (tester) async {
         tester.view.physicalSize = const Size(320, 640);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
 
-        await pump(
-          tester,
-          shopName: name,
-          lastBackupAt: DateTime(2026, 9, 20, 9, 30),
-          locale: locale,
-          textScale: 2,
-        );
+        for (final backup in [
+          linked(lastBackupAt: DateTime(2026, 9, 20, 9, 30)),
+          BackupState(today: sampleToday),
+          linked(health: BackupHealth.failed),
+        ]) {
+          await pump(
+            tester,
+            shopName: name,
+            backup: backup,
+            locale: locale,
+            textScale: 2,
+          );
 
-        expect(tester.takeException(), isNull);
-        expect(
-          tester.getRect(pill()).top,
-          tester.getRect(find.text(name)).bottom + AppSpacing.s8,
-        );
+          expect(tester.takeException(), isNull);
+          expect(
+            tester.getRect(pill()).top,
+            tester.getRect(find.text(name)).bottom + AppSpacing.s8,
+          );
+        }
       },
     );
   }

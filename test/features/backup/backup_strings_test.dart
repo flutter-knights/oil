@@ -41,6 +41,8 @@ void main() {
     );
     expect(ar.backupThisPhone, 'نسخ الموبايل ده');
     expect(ar.backupPill('2:14 م'), 'آخر نسخة 2:14 م');
+    expect(ar.backupPillOff, 'فعّل النسخ');
+    expect(ar.backupPillFailed, 'النسخ واقف');
   });
 
   test('the failures read in Arabic', () {
@@ -86,6 +88,8 @@ void main() {
     );
     expect(en.backupThisPhone, 'Back up this phone');
     expect(en.backupPill('2:14 PM'), 'Last backup 2:14 PM');
+    expect(en.backupPillOff, 'Turn on backup');
+    expect(en.backupPillFailed, 'Backup stopped');
     expect(en.networkError, 'No internet. Check the connection and try again.');
     expect(
       en.googleAccountError,

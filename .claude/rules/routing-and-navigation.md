@@ -52,7 +52,8 @@ when a root flow is pushed over it. `test/app/routes/app_router_test.dart` pins 
   pass the `int`.
 - `/profits` takes no `extra`; home's profit row pushes it.
 - Home's quick actions and lists: «بيع جديد» pushes `/new-sale`, «تسجيل دفعة» goes to the debts tab
-  (`go('/debts')`), and a top-debtor row pushes `/customer-statement` with the customer id.
+  (`go('/debts')`), a top-debtor row pushes `/customer-statement` with the customer id, and the
+  hero's backup pill goes to the settings tab (`go(AppRoutes.settingsPath)`), where the backup card is.
 
 ## Navigation calls
 

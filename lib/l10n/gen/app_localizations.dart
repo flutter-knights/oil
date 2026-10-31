@@ -1886,6 +1886,18 @@ abstract class AppLocalizations {
   /// **'آخر نسخة {when}'**
   String backupPill(String when);
 
+  /// Pill on the home hero while no Google account is linked for backups; a tap opens the settings tab's backup card
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل النسخ'**
+  String get backupPillOff;
+
+  /// Pill on the home hero when the last backup attempt failed; a tap opens the settings tab's backup card
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخ واقف'**
+  String get backupPillFailed;
+
   /// Error when there is no internet connection or a request took too long
   ///
   /// In ar, this message translates to:

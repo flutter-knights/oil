@@ -191,6 +191,8 @@ class BackupCubit extends HydratedCubit<BackupState> {
       lastBackupAt: at == null ? null : DateTime.tryParse(at)?.toLocal(),
       linked: linked,
       pending: pending,
+      health:
+          BackupHealth.values.asNameMap()[json['health']] ?? BackupHealth.ok,
     );
   }
 
@@ -199,6 +201,7 @@ class BackupCubit extends HydratedCubit<BackupState> {
     'lastBackupAt': state.lastBackupAt?.toUtc().toIso8601String(),
     'linked': state.linked,
     'pending': state.pending,
+    'health': state.health.name,
   };
 
   @override

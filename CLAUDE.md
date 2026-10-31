@@ -257,8 +257,14 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   and `runningLow()` beside it in `product.dart` lists them, negatives first.
   Home imports debts, sales and products, and `ProfitPeriod` from profits for its month boundaries,
   and reads the app-scoped `SettingsCubit` for the hero's
-  name and `BackupCubit` for the last-backup pill opposite it (`BackupStatusChip`); nothing
-  imports home. Spec and plan: `docs/superpowers/specs/2026-10-09-home-design.md` and the
+  name and `BackupCubit` for the backup pill opposite it (`BackupStatusChip`): «فعّل النسخ»
+  while unlinked, «النسخ واقف» after a failed run, else «آخر نسخة …» (offline keeps it;
+  offline with no copy reads «النسخ واقف»), and none on a linked install before its first copy
+  while its health is ok. `health` is hydrated, so a failing install keeps «النسخ واقف» across a
+  relaunch. A tap goes to the
+  settings tab, where the backup card is; the pill never backs up itself (Option A of
+  `docs/superpowers/specs/2026-10-31-auto-backup-design.md`). Nothing imports home. Spec and
+  plan: `docs/superpowers/specs/2026-10-09-home-design.md` and the
   matching plan.
 - `lib/features/settings/` — the settings tab (09): the shop's name, phone and address, edited in
   a sheet (`showShopSheet`, whose `ShopCubit` saves a cleared phone or address as null); the
@@ -308,7 +314,7 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   the real one.
 - `lib/features/backup/` — 09's backup card («النسخ الاحتياطي · Google Drive») and its three
   sheets (the copies, the destructive confirmation, a new install's first-backup question),
-  automatic backups, and the last backup home's pill shows. Backup imports no other feature; only
+  automatic backups, and the state home's pill shows. Backup imports no other feature; only
   the router, DI, `OilApp` and home import it. `BackupLocalDataSource` snapshots the open database
   with `VACUUM INTO` and restores a copy in place: `ATTACH`, validate (`user_version`,
   `quick_check`, `foreign_key_check`, every table's columns, exactly one settings row), then one
@@ -320,8 +326,8 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   authorizes through `google_sign_in`'s authorization client only: no sign-in, no Web client.
   Uploads are resumable and named `oil_<AppFormat.fileStamp>.sqlite` in UTC; the newest three
   (`BackupRepository.keptCopies`) are kept. `BackupCubit` is the third app-scoped Cubit, a
-  `HydratedCubit` holding `lastBackupAt`, `linked` and `pending` (a change since the last backup;
-  a fresh database's first open, which seeds the settings row, is not one); `OilApp` provides it,
+  `HydratedCubit` holding `lastBackupAt`, `linked`, `pending` (a change since the last backup;
+  a fresh database's first open, which seeds the settings row, is not one) and `health`; `OilApp` provides it,
   and its `AppLifecycleListener` calls `appPaused()` and `appResumed()`, which back up a linked
   install with unsaved changes and retry once the network returns. Its failures are
   `CancelledFailure`, `IncompatibleBackupFailure` and `InvalidBackupFailure`. Spec and plan:

@@ -277,6 +277,24 @@ void main() {
   });
 
   testWidgets(
+    'a new install\'s pill on home opens the settings tab on the backup card',
+    (tester) async {
+      await pumpRouter(tester);
+
+      await tester.tap(find.text('فعّل النسخ'));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        4,
+      );
+      expect(find.byType(HomeView), findsNothing);
+      expect(find.byType(BackupCard).hitTestable(), findsOneWidget);
+      expect(find.text('نسخ دلوقتي').hitTestable(), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'a product at its threshold shows on home until it is stopped, and «عرض الكل» opens the products tab',
     (tester) async {
       await pumpRouter(tester);

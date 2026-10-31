@@ -1,0 +1,113 @@
+# Automatic backup — Design
+
+**Date:** 2026-10-31
+**Status:** Draft, written overnight while the user slept. Option A is built on branch
+`overnight/cost-validation-e2e-backup` (uncommitted). Options B–D wait for the user.
+**Request:** "the app doesn't take any backup automatically and I want it to."
+**Builds on:** `2026-10-10-google-drive-backup-design.md` (D2 authorization only, D6 automatic backups, D7 the first-backup
+question, and its **Out** line: no workmanager, no scheduled daily backup).
+
+## What exists today (read from the code, not assumed)
+
+`BackupCubit` (`lib/features/backup/view_model/backup_cubit.dart`) already backs up by itself, under three conditions:
+
+1. **`linked` is true.** It turns true only after the first tap on «نسخ دلوقتي» in Settings (09) passes D7, or after a
+   restore. A fresh install is unlinked and stays unlinked until someone finds that button.
+2. **`pending` is true:** something was written since the last copy.
+3. **The app is alive:** `start()` at launch, `appPaused()` and `appResumed()` from `OilApp`'s `AppLifecycleListener`,
+   plus one retry per offline→online change. Nothing runs while the app is killed.
+
+So on a phone where nobody tapped «نسخ دلوقتي», no backup ever runs, and nothing on home says so: `HomeHeader` hides the
+pill while `lastBackupAt` is null. That matches "the app doesn't take any backup automatically". Once linked, every
+background or resume after a change uploads silently. That path was not touched.
+
+Two more ways the same symptom appears, which no code change fixes:
+
+- The Google Cloud setup in the README is missing for the APK's signing key (the release SHA-1 needs its own Android
+  OAuth client). «نسخ دلوقتي» then fails, `linked` never turns true, and nothing automatic follows.
+- Silent authorization fails later (consent revoked, the default account changed). `health` turns `failed` and the
+  copies stop. Only the Settings card's status line shows it («آخر محاولة نسخ ما نجحتش»).
+
+## Options
+
+| | What | Protects against | Cost and risk | Status |
+|---|---|---|---|---|
+| **A** | Home's pill always shows the backup state, including "off" and "failing", and a tap opens Settings, where «نسخ دلوقتي» links it | Never-linked installs and silently failing ones going unnoticed | Small, widget-tested, no new package | **Built** |
+| **B** | A scheduled daily backup while the app is closed (`workmanager`, a background isolate opening `AppDatabase`, silent Drive authorization without an Activity) | A phone lost on a day the app was never backgrounded after a change | New native dependency. Silent `authorizationForScopes` from a headless engine is unproven, and this emulator has no Google account to prove it. Needs a real phone | Not built |
+| **C** | A rolling on-phone copy (`VACUUM INTO` app-specific external storage, keep 7) needing no Google account | A corrupt database or a bad restore; works with no Cloud setup | Copies die with an uninstall or a lost phone; needs a restore-from-file UI | Not built |
+| **D** | Ask once, proactively: after the first sale, a sheet «تحب البيانات تتنسخ لوحدها على Google Drive؟» runs the same link flow | Owners who never open Settings | The D7 sheets live in `BackupCard`'s listener; this needs that listener lifted to the shell | Not built |
+
+**Recommendation:** ship A now. Decide on D next; it is the most "automatic" of the four and needs no new package. Try B
+only on a real phone with a real account. C is cheap insurance, but it does not replace Drive.
+
+## Option A (built)
+
+### D1 — The pill states
+
+`HomeHeader` takes the backup state instead of only `lastBackupAt`. `BackupStatusChip` draws one of:
+
+| State | Pill |
+|---|---|
+| not `linked` | «فعّل النسخ» |
+| `linked`, `health` failed | «النسخ واقف» |
+| `linked`, `lastBackupAt` set | «آخر نسخة {when}» (unchanged) |
+| `linked`, no backup yet, `health` offline | «النسخ واقف» |
+| `linked`, no backup yet, `health` ok (linked by a restore) | hidden, as today: the next pause uploads |
+
+The fill stays `AppColors.blue700` under `onPrimary` (5.69:1, already pinned by `color_contrast_test.dart`), so nothing
+new needs a contrast decision. An `offline` health keeps «آخر نسخة …»: the Cubit already retries when the network
+returns. With no copy yet it reads «ما نجحش» instead: `_upload` sets `linked` before it awaits, so a first upload that
+times out leaves a linked install with nothing on Drive, and hiding the pill there would hide the never-backed-up case
+this option exists for. `BackupCubit` now hydrates `health` beside `lastBackupAt`, `linked` and `pending` (a state
+stored before it, or an unknown value, reads `ok`), so that install keeps «النسخ واقف» across a relaunch until a backup
+succeeds.
+
+### D2 — A tap opens the backup card
+
+Every visible pill is a button that goes to the Settings tab (`AppRoutes.settingsPath`), where the backup card is. The
+pill does not start a backup itself: D7's sheets and the snackbars live in `BackupCard`'s listener, which only exists on
+Settings. This settles the backup spec's flagged "the pill stays without a destination".
+
+### D3 — Tap target
+
+The pill keeps its look, but its hit area meets the 48 dp guideline (`expectMeetsGuidelines`) and it carries button
+semantics. The hero row may grow a few pixels to make room. As `CustomSegmentedControl`'s segments do, it takes Tab
+and Enter through `FocusableActionDetector` and draws its focus as an `onPrimary` ring on the pill itself, with no ink
+outside it.
+
+### Strings
+
+| Key | ar | en |
+|---|---|---|
+| `backupPillOff` | فعّل النسخ | Turn on backup |
+| `backupPillFailed` | النسخ واقف | Backup stopped |
+
+### Testing
+
+Widget tests for each pill state, the tap going to Settings, and the guidelines check. The existing home tests keep
+passing. Real Drive behavior is untestable without an account.
+
+## Questions for the user
+
+1. Is the Google Cloud OAuth client set up for the APK the shop actually runs (the debug SHA-1 for a debug APK, the
+   release SHA-1 for a release one)? Without it, nothing automatic can ever start.
+2. Do you want D, a one-time "turn on automatic backup?" question after the first sale?
+3. Is a daily copy while the app is closed (B) worth a new native package, given it needs testing on the shop's phone?
+4. Should `BackupCubit` set `linked` only after a successful upload or a restore? Today it turns true before the first
+   upload awaits; with `health` hydrated the pill already says «النسخ واقف» when that upload fails, so this is tidiness,
+   not a hole.
+
+## Calls made overnight (check these)
+
+- **Shorter copy.** The first strings, «فعّل النسخ الاحتياطي» (152 dp) and «النسخ الاحتياطي ما نجحش» (175 dp), did not
+  fit beside «محل الجنزوري للزيوت» on a 360 dp phone, so the pill dropped between the name and the date. They are now
+  «فعّل النسخ» and «النسخ واقف». A longer shop name still wraps the pill under it, as «آخر نسخة …» always did.
+- **The hero grows** from 86 dp to 104 dp while a pill shows, because the 48 dp target sits in the name's row.
+- **`health` is hydrated** (D1), the one change to `BackupCubit`.
+- **Linked, no copy, offline** reads «النسخ واقف», not hidden (D1).
+- **No ripple:** the pill takes a press like `CustomSegmentedControl` does, with a focus ring and no ink.
+
+## Out
+
+Background work while the app is killed (B), local copies (C) and the proactive question (D) all wait for the answers
+above.
