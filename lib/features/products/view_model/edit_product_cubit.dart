@@ -22,9 +22,6 @@ class EditProductCubit extends Cubit<EditProductState> {
   EditProductCubit({required this.repository})
     : super(const EditProductState());
 
-  String _identityKey(String brand, String grade, int sizeMl) =>
-      '${SearchText.fold(brand)}|${SearchText.fold(grade)}|$sizeMl';
-
   Future<void> load(int id) async {
     final result = await repository.getAll();
     if (isClosed) return;
@@ -44,8 +41,7 @@ class EditProductCubit extends Cubit<EditProductState> {
         };
         _identities = {
           for (final p in products)
-            if (p.id != id && !p.usedOil && !p.byPiece)
-              _identityKey(p.brand, p.grade, p.sizeMl),
+            if (p.id != id && !p.usedOil && !p.byPiece) p.foldedIdentity,
         };
         _pieceNames = {
           for (final p in products)
@@ -272,7 +268,7 @@ class EditProductCubit extends Cubit<EditProductState> {
     if (brand != null &&
         grade != null &&
         sizeMl != null &&
-        _identities.contains(_identityKey(brand, grade, sizeMl))) {
+        _identities.contains(identityKey(brand, grade, sizeMl))) {
       errors[ProductField.grade] = FieldError.duplicateProduct;
     }
     if (errors.isNotEmpty) return null;

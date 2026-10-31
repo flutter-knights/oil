@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../core/utils/money.dart';
+import '../../../core/utils/search_text.dart';
 import 'sale_mode.dart';
 
 typedef StockLevel = ({int sealedQty, int looseMl});
@@ -55,6 +56,8 @@ class Product extends Equatable {
 
   StockLevel get stock => (sealedQty: sealedQty, looseMl: looseMl);
 
+  String get foldedIdentity => identityKey(brand, grade, sizeMl);
+
   ({bool whole, bool liter}) costAboveWith({
     Money? cost,
     Money? wholePrice,
@@ -92,6 +95,9 @@ class Product extends Equatable {
     barcode,
   ];
 }
+
+String identityKey(String brand, String grade, int sizeMl) =>
+    '${SearchText.fold(brand)}|${SearchText.fold(grade)}|$sizeMl';
 
 ({bool whole, bool liter}) costAbove(
   Money cost, {

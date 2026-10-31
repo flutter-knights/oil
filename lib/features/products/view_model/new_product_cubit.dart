@@ -20,13 +20,20 @@ const _costCompared = {
   ProductField.literPrice,
 };
 
+const _identified = {ProductField.brand, ProductField.grade, ProductField.size};
+
 extension on Map<ProductField, FieldError> {
   Map<ProductField, FieldError> get withoutCostAbove =>
       {...this}..removeWhere((_, error) => error == FieldError.costAbovePrice);
 
-  Map<ProductField, FieldError> clearedBy(ProductField field) =>
-      (_costCompared.contains(field) ? withoutCostAbove : {...this})
-        ..remove(field);
+  Map<ProductField, FieldError> clearedBy(ProductField field) => {...this}
+    ..removeWhere(
+      (key, error) =>
+          key == field ||
+          (_costCompared.contains(field) &&
+              error == FieldError.costAbovePrice) ||
+          (_identified.contains(field) && error == FieldError.duplicateProduct),
+    );
 }
 
 class NewProductCubit extends Cubit<NewProductState> {
@@ -53,21 +60,22 @@ class NewProductCubit extends Cubit<NewProductState> {
         state.copyWith(
           input: {
             ...state.input,
-            ProductField.minSealed: '${shop.defaultMinSealed}',
+            ProductField.minSealed: DigitsInputFormatter.grouped(
+              '${shop.defaultMinSealed}',
+            ),
           },
         ),
       );
     });
     loaded.fold((_) {}, (products) {
+      final oils = products.where((p) => !p.usedOil && !p.byPiece);
       _stopped = {
-        for (final product in products)
-          if (product.isStopped && !product.usedOil && !product.byPiece)
-            _identity(product): product,
+        for (final oil in oils)
+          if (oil.isStopped) oil.foldedIdentity: oil,
       };
       _active = {
-        for (final product in products)
-          if (!product.isStopped && !product.usedOil && !product.byPiece)
-            _identity(product),
+        for (final oil in oils)
+          if (!oil.isStopped) oil.foldedIdentity,
       };
       _pieceNames = {
         for (final product in products)
@@ -118,7 +126,7 @@ class NewProductCubit extends Cubit<NewProductState> {
 
   void dismissMatch() {
     final match = state.match;
-    if (match != null) _dismissed = _identity(match);
+    if (match != null) _dismissed = match.foldedIdentity;
     emit(state.copyWith(match: () => null));
   }
 
@@ -170,16 +178,10 @@ class NewProductCubit extends Cubit<NewProductState> {
         sizeMl == null) {
       return next.copyWith(match: () => null);
     }
-    final key = _key(brand, grade, sizeMl);
+    final key = identityKey(brand, grade, sizeMl);
     final offered = key != _dismissed && !_active.contains(key);
     return next.copyWith(match: () => offered ? _stopped[key] : null);
   }
-
-  String _identity(Product product) =>
-      _key(product.brand, product.grade, product.sizeMl);
-
-  String _key(String brand, String grade, int sizeMl) =>
-      '${SearchText.fold(brand)}|${SearchText.fold(grade)}|$sizeMl';
 
   ProductDraft? _validate(Map<ProductField, FieldError> errors) {
     String? word(ProductField field) {
@@ -293,7 +295,7 @@ class NewProductCubit extends Cubit<NewProductState> {
     if (brand != null &&
         grade != null &&
         sizeMl != null &&
-        _active.contains(_key(brand, grade, sizeMl))) {
+        _active.contains(identityKey(brand, grade, sizeMl))) {
       errors[ProductField.grade] = FieldError.duplicateProduct;
     }
     if (cost != null) {

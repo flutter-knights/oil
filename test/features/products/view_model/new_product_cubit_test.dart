@@ -178,6 +178,16 @@ void main() {
     expect((await saved()).minSealed, 5);
   });
 
+  test('a four-digit default threshold is seeded grouped', () async {
+    when(
+      () => settingsRepository.get(),
+    ).thenAnswer((_) async => Right(sampleSettings(defaultMinSealed: 1500)));
+
+    await cubit.start();
+
+    expect(cubit.state.input[ProductField.minSealed], '1,500');
+  });
+
   test('a threshold typed before the default lands is kept', () async {
     final reading = Completer<Either<Failure, ShopSettings>>();
     when(() => settingsRepository.get()).thenAnswer((_) => reading.future);
@@ -253,6 +263,29 @@ void main() {
       verifyNever(() => repository.add(any()));
     },
   );
+
+  test('changing the brand or the size clears the duplicate error', () async {
+    await cubit.start();
+    for (final (field, text) in [
+      (ProductField.brand, 'Shell'),
+      (ProductField.size, '5'),
+    ]) {
+      fill({
+        ..._mobilFields,
+        ProductField.brand: 'Castrol',
+        ProductField.grade: '20W-50',
+        ProductField.size: '4',
+      });
+      await cubit.submit();
+      expect(cubit.state.errors, {
+        ProductField.grade: FieldError.duplicateProduct,
+      });
+
+      cubit.fieldChanged(field, text);
+
+      expect(cubit.state.errors, isEmpty);
+    }
+  });
 
   test('a stopped twin of an active product is not offered', () async {
     when(() => repository.getAll()).thenAnswer(
