@@ -1,12 +1,36 @@
 appId: com.flutterknights.oil
 ---
 - runFlow:
-    file: ../add_oil_product.yaml
+    file: ../go_tab.yaml
     env:
-      BRAND: Shell
-      GRADE: HX7
-      SIZE: '4'
-      MODE: whole
-      COST: '700'
-      WHOLE_PRICE: '900'
-      SEALED: '30'
+      TAB: products
+- tapOn:
+    text: 'منتج جديد'
+    index: 0
+- extendedWaitUntil:
+    visible: 'حفظ المنتج'
+    timeout: 5000
+- tapOn: 'جركن بس'
+- tapOn: 'الماركة, مطلوب[\s\S]*'
+- inputText: Shell
+- tapOn: 'اللزوجة, مطلوب[\s\S]*'
+- inputText: HX7
+- tapOn: 'الحجم, مطلوب[\s\S]*'
+- inputText: '4'
+- scrollUntilVisible:
+    element: 'التكلفة, مطلوب[\s\S]*'
+- tapOn: 'التكلفة, مطلوب[\s\S]*'
+- inputText: '700'
+- scrollUntilVisible:
+    element: 'سعر الجركن, مطلوب[\s\S]*'
+- tapOn: 'سعر الجركن, مطلوب[\s\S]*'
+- inputText: '900'
+- scrollUntilVisible:
+    element: 'جراكن مقفولة, مطلوب[\s\S]*'
+- tapOn: 'جراكن مقفولة, مطلوب[\s\S]*'
+- inputText: '30'
+- tapOn: 'منتج جديد'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000

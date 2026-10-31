@@ -27,24 +27,32 @@ appId: com.flutterknights.oil
     when:
       true: ${!!COST}
     commands:
+      - scrollUntilVisible:
+          element: 'التكلفة, مطلوب[\s\S]*'
       - tapOn: 'التكلفة, مطلوب[\s\S]*'
       - inputText: ${COST}
 - runFlow:
     when:
       true: ${!!WHOLE_PRICE}
     commands:
+      - scrollUntilVisible:
+          element: 'سعر الجركن, مطلوب[\s\S]*'
       - tapOn: 'سعر الجركن, مطلوب[\s\S]*'
       - inputText: ${WHOLE_PRICE}
 - runFlow:
     when:
       true: ${!!LITER_PRICE}
     commands:
+      - scrollUntilVisible:
+          element: 'سعر اللتر, مطلوب[\s\S]*'
       - tapOn: 'سعر اللتر, مطلوب[\s\S]*'
       - inputText: ${LITER_PRICE}
 - runFlow:
     when:
       true: ${!!SEALED}
     commands:
+      - scrollUntilVisible:
+          element: 'جراكن مقفولة, مطلوب[\s\S]*'
       - tapOn: 'جراكن مقفولة, مطلوب[\s\S]*'
       - inputText: ${SEALED}
 - runFlow:

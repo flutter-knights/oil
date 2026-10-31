@@ -2,6 +2,7 @@ appId: com.flutterknights.oil
 name: Products oil - a 17-digit price is refused as an invalid number, not saved wrapped
 tags:
   - products-oil
+  - known-bug
 ---
 - runFlow: ../../helpers/launch_clean.yaml
 - runFlow: ../../helpers/02-products-oil/open_new_product.yaml

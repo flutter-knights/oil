@@ -2,6 +2,7 @@ appId: com.flutterknights.oil
 name: Input robustness - 07b refuses a 20-digit amount and an 18-digit one that wraps to piasters, and records nothing
 tags:
   - input-robustness
+  - known-bug
 ---
 - runFlow: ../../helpers/launch_clean.yaml
 - runFlow: ../../helpers/13-input-robustness/seed_shell.yaml

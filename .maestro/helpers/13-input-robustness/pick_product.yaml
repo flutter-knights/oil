@@ -7,8 +7,13 @@ appId: com.flutterknights.oil
 - tapOn: 'الصنف[\s\S]*'
 - inputText: ${QUERY}
 - tapOn:
-    text: '[\s\S]*${QUERY}[\s\S]*'
-    below: 'الصنف, مطلوب'
+    point: '50%,30%'
+- runFlow:
+    when:
+      notVisible: 'مسح'
+    commands:
+      - tapOn:
+          point: '50%,30%'
 - extendedWaitUntil:
     visible: 'مسح'
     timeout: 5000

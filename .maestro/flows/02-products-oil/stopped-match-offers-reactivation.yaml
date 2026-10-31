@@ -4,8 +4,9 @@ tags:
   - products-oil
 ---
 - runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/02-products-oil/open_new_product.yaml
 - runFlow:
-    file: ../../helpers/add_oil_product.yaml
+    file: ../../helpers/02-products-oil/fill_oil_form.yaml
     env:
       BRAND: Mobil
       GRADE: 5W-30
@@ -14,6 +15,10 @@ tags:
       COST: '700'
       WHOLE_PRICE: '950'
       SEALED: '3'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
 - runFlow:
     file: ../../helpers/02-products-oil/stop_product.yaml
     env:
@@ -37,9 +42,10 @@ tags:
 - eraseText
 - inputText: '4'
 - tapOn: 'منتج جديد'
-- extendedWaitUntil:
-    visible: '[\s\S]*في منتج موقوف بنفس البيانات[\s\S]*'
-    timeout: 5000
+- scrollUntilVisible:
+    element: '[\s\S]*في منتج موقوف بنفس البيانات[\s\S]*'
+    direction: UP
+    timeout: 10000
 - assertVisible: '[\s\S]*Mobil[\s\S]*5W-30[\s\S]*4 لتر — تفعّله بدل ما تضيف منتج جديد؟[\s\S]*'
 - assertVisible: 'لا، منتج جديد'
 - tapOn: 'تفعيل المنتج'

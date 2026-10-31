@@ -9,10 +9,7 @@ tags:
     file: ../../helpers/sale_start.yaml
     env:
       CUSTOMER: سارة محمود
-- runFlow:
-    file: ../../helpers/sale_add_line.yaml
-    env:
-      QUERY: Shell
+- runFlow: ../../helpers/07-sales-credit-debts/add_shell_line.yaml
 - runFlow: ../../helpers/07-sales-credit-debts/switch_to_debt.yaml
 - assertVisible: 'الباقي آجل\n900 جنيه'
 - tapOn: 'رقم اللوحة[\s\S]*'

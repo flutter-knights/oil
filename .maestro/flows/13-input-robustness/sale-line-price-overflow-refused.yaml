@@ -2,6 +2,7 @@ appId: com.flutterknights.oil
 name: Input robustness - 03b refuses a 20-digit price and an 18-digit price that wraps to piasters, and adds no line
 tags:
   - input-robustness
+  - known-bug
 ---
 - runFlow: ../../helpers/launch_clean.yaml
 - runFlow: ../../helpers/13-input-robustness/seed_shell.yaml

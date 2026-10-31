@@ -1,0 +1,29 @@
+appId: com.flutterknights.oil
+---
+- tapOn: 'إضافة صنف'
+- extendedWaitUntil:
+    visible: 'إضافة للفاتورة'
+    timeout: 5000
+- tapOn: 'الصنف[\s\S]*'
+- inputText: Shell
+- tapOn:
+    point: '50%,30%'
+- runFlow:
+    when:
+      notVisible: 'مسح'
+    commands:
+      - tapOn:
+          point: '50%,30%'
+- extendedWaitUntil:
+    visible: 'مسح'
+    timeout: 5000
+- repeat:
+    times: ${(QTY || 1) - 1}
+    commands:
+      - tapOn: 'زوّد'
+- assertVisible: '${QTY || 1}, [\s\S]*'
+- tapOn: 'إضافة للفاتورة'
+- extendedWaitUntil:
+    visible: 'الأصناف · 1'
+    timeout: 5000
+- tapOn: 'بيع جديد'
