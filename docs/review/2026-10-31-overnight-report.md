@@ -23,7 +23,7 @@ untouched. Your own uncommitted `analysis_options.yaml` and `pubspec.lock` are s
 | `7bad9d7` | The code-review report |
 | `8a98428` | Fix found by Maestro: تعديل showed a saved 1,200 as «1200» |
 | `fed7238` | E2E batch 1 results: flow fixes, progress log, evidence |
-| `13208c2`, `c0f66c3`, `3546db1`, `2a8b253`, `d1fa993`, `f779a1e`, `87d2668`, `4976ae6` and the last commit | This report |
+| `13208c2`, `c0f66c3`, `3546db1`, `2a8b253`, `d1fa993`, `f779a1e`, `87d2668`, `4976ae6`, `6939c61` and the last commit | This report (the last commit also adds round 3 to both review reports) |
 | `5bcb774` | Fix found by Maestro: 05 saved a second active product with the same brand, grade and size |
 | `f98c4d8` | E2E batch 2 results: flow fixes, progress log, evidence |
 | `37f7ab1` | 05's banner offers no stopped twin of an active product, which «تفعيل المنتج» would have duplicated |
@@ -37,10 +37,15 @@ untouched. Your own uncommitted `analysis_options.yaml` and `pubspec.lock` are s
 | `ee576fb` | Five reruns after batch 5, all pass |
 | `6fa7662` | The e2e report, with the progress log folded in |
 | `217f4b5` | Fix found by reading the code: تعديل refused every save of a product whose stopped twin exists |
-| the last commit | The twin fix's e2e flow and evidence, and both reports brought up to date |
+| `c5cbc09` | The twin fix's e2e flow and evidence, and both reports brought up to date |
+| `ff7bcad` | Third code review: litre fields cap at nine digits too; تعديل checks the identity only when it changed |
+| `3b8ec7f` | Third simplify pass: one millilitres reader, one active-identity set, `costAbove` compared in doubles |
 
-Full suite 1857 green and `flutter analyze` clean at `217f4b5`, on your local Flutter 3.47.8. The installed debug APK
-is `217f4b5`, and on it 00-smoke, 04's five تعديل flows and the new twin flow pass, with logcat streamed and clean.
+Full suite 1863 green and `flutter analyze` clean at `3b8ec7f`, on your local Flutter 3.47.8. Every app commit on the
+branch went through `/code-review` and `/simplify`; round 3 covers `edcbbca`, `217f4b5` and its own fixes.
+The installed debug APK is `3b8ec7f`. On it, the product flows that touch the late fixes pass: 00-smoke's products, the
+twin flows, a litre-size cost check, توريد with loose litres, جرد and a litre-price تعديل (logcat streamed, clean).
+On `217f4b5` before it, 00-smoke and 04's five تعديل flows passed.
 
 ## Cost validation: how it behaves
 
@@ -63,8 +68,10 @@ is `217f4b5`, and on it 00-smoke, 04's five تعديل flows and the new twin fl
 - **A selling price of 0 is refused everywhere a price is typed**, used oil included, since 03b already refuses to
   sell a line at 0. A cost of 0 still saves. On تعديل this also holds an older product saved at 0 before tonight: it
   must get a real price before anything else on it can be saved.
-- **No number field takes more than nine digits** (999,999,999). Every field reads through one parser, so the cap is
-  in one place. Typing is not blocked; save shows «رقم مش صحيح», as 20 digits already did.
+- **No number field takes more than nine digits** (999,999,999), litre fields included (their nine digits are before
+  the point). Whole numbers read through `wholeNumber` and litres through `millilitres`, both in `DigitsInputFormatter`,
+  sharing one cap. Typing is not blocked; save shows «رقم مش صحيح», as 20 digits already did. On 07b and 03 that also
+  replaces "more than what's owed" for a ten-digit amount.
 - **The Settings card and the home pill disagree on purpose** after a failed run with nothing unsaved: the card says the
   last try failed, the pill keeps «آخر نسخة …» because that copy still holds everything.
 
@@ -88,9 +95,9 @@ is `217f4b5`, and on it 00-smoke, 04's five تعديل flows and the new twin fl
 5. 05 and تعديل now refuse two active products with the same brand, grade and size, but «تفعيل» still doesn't check.
    If you stop Mobil 5W-30 4 L, add it again as a new product, then reactivate the old one from 04's ⋮ or from
    تعديل, you get two active twins. This was already the case before this branch. Should «تفعيل» refuse it, warn,
-   or let it through? A related fix is in (`217f4b5`): تعديل no longer refuses every save of the new product because of
-   its stopped twin. تعديل on the stopped twin itself is still refused while the active one exists, which is the
-   lockout to revisit if you choose "let it through".
+   or let it through? Two related fixes are in (`217f4b5`, `ff7bcad`): تعديل checks the brand, grade and size only
+   when one of them changed, and only against active products. So both twins stay editable, and تعديل can no longer
+   lock a product out of every save. Only «تفعيل» can still make two active twins.
 
 ## Question (from the stress run)
 

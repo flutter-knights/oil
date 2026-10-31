@@ -39,3 +39,24 @@ twin, `37f7ab1` 05's banner offers no stopped twin of an active product) · Revi
 | 7 | consistency | `new_product_cubit.dart:56` | 05 seeds the default threshold ungrouped while edit now seeds grouped, against `localization.md`. | **fixed**: `DigitsInputFormatter.grouped` (`new_product_cubit_test.dart`) |
 
 Products tests 257 green after the fixes, `flutter analyze` clean; the full suite runs once the emulator batch ends.
+
+## Third round: the late fixes
+
+Target: `021023d..6939c61`, `lib/` and `test/` only (`edcbbca` a 0 selling price refused and the
+nine-digit cap, `217f4b5` تعديل counts only active twins) · Reviewer: `/code-review` (high) · Fixes: `ff7bcad`, then
+the simplify pass `3b8ec7f`
+
+8 findings: 3 fixed, 4 rulings, 1 for the owner.
+
+| # | kind | file | finding | status |
+|---|---|---|---|---|
+| 1 | bug | `new_product_cubit.dart:233` | The nine-digit cap covered whole numbers only. A 17-digit size or loose count went through `double.tryParse` and rounded to int max millilitres, so `costAbove` wrapped. | **fixed**: every litre field reads through `DigitsInputFormatter.millilitres`, capped like `wholeNumber` (`digits_input_formatter_test.dart`, `new_product_cubit_test.dart`) |
+| 2 | bug | `edit_product_cubit.dart:44` | تعديل now lets an active product take a stopped product's identity, and no «تفعيل» path checks for an active twin. | **for the owner**: Q5. 05 already allows the same through «لا، منتج جديد», by design |
+| 3 | bug | `edit_product_cubit.dart:276` | The identity check ran on every save, so a stopped product beside its active twin could not be edited at all, the mirror of the lock `217f4b5` fixed. | **fixed**: تعديل checks the identity only when the brand, grade or size changed, as `costAboveWith` checks only a changed price. This reverses round 2's ruling #4 (edit counting stopped twins): the device showed that rule locks a product 05 lets you create (`edit_product_cubit_test.dart`) |
+| 4 | consistency | `edit_product_cubit.dart:180` | A 0 price is refused even when unchanged, so an older product stored at 0 can't be edited until it gets a price. | **ruling: stands**. It is a decision in the overnight report: a price of 0 can't be sold on 03b either |
+| 5 | wording | `digits_input_formatter.dart:44` | Past nine digits, 07b and 03 now say «رقم مش صحيح» where they said "above the remaining" or "too large". | **ruling: stands**. Such a number is outside what any field takes, so one message covers it everywhere |
+| 6 | altitude | `digits_input_formatter.dart:36` | The cap applies when a Cubit parses, not while typing. | **ruling: stands**. Typing is deliberately not blocked (overnight report, decisions) |
+| 7 | simplification | `new_product_cubit.dart:212` | The validation closures are duplicated in 05's and تعديل's cubits and have drifted in shape. | **ruling: deferred**, as in round 1. The simplify pass did share the active-identity set (`activeOilIdentities`) |
+| 8 | tests | `edit_product_cubit_test.dart:119` | Only "active product, stopped twin" was tested. | **fixed**: the stopped and the active twin each save a price change, and an active product may take a stopped product's identity |
+
+Full suite 1861 green after the fixes (1863 after the simplify pass), `flutter analyze` clean.

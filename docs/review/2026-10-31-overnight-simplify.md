@@ -29,3 +29,29 @@ and the `money()` closures in the new-product and edit Cubits.
   `buildWhen` already skips status-only emits (pinned by `same(header)`); `costAbove` runs on submit only.
 
 Full suite 1840 green, `flutter analyze` clean.
+
+## Third round: the late fixes
+
+Target: `021023d..ff7bcad`, `lib/` and `test/` only. Four reviewers: reuse, simplification, efficiency, altitude.
+Applied in `3b8ec7f`.
+
+**Applied**
+- **One millilitres reader** (reuse, altitude). `DigitsInputFormatter.millilitres` normalizes Arabic digits and `٫`,
+  caps at nine whole digits and converts to millilitres. All five litre fields use it, keeping only their own sign check.
+  It replaces `ff7bcad`'s `decimalNumber`, which left the ×1000 at every caller.
+- **One cap** (simplification): `_limit` serves `wholeNumber` and `millilitres`, instead of `> 999999999` beside
+  `>= 999999999 + 1`.
+- **One active-identity set** (reuse, simplification). `activeOilIdentities` in `product.dart` builds 05's `_active` and
+  تعديل's set; تعديل drops its own identity at load, so its save check is flat again.
+- **`costAbove` in doubles** (altitude, a correctness note). A nine-digit litre price times a 100,000 L size wrapped
+  int64 and blamed the cost, which is the symptom `edcbbca` set out to end.
+- **Tests**: the twin tests now pin each rule. The no-op `saleModeChanged` lines and the over-cap assertions that
+  repeated their neighbours are gone.
+
+**Skipped**
+- **Every «تفعيل» path refusing an active twin** (altitude). That is Q5, the owner's call.
+- **`money({positive})` versus a separate price closure** (simplification). The alternative repeats the `Money` mapping;
+  kept as is.
+- **Efficiency**: nothing worth a change.
+
+Full suite 1863 green, `flutter analyze` clean.
