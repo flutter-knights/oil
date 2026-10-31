@@ -29,37 +29,52 @@ appId: com.flutterknights.oil
 - inputText: ${GRADE}
 - tapOn: 'الحجم[\s\S]*'
 - inputText: ${SIZE}
+- scrollUntilVisible:
+    element: 'التكلفة[\s\S]*'
 - tapOn: 'التكلفة[\s\S]*'
 - inputText: ${COST}
 - runFlow:
     when:
       true: ${MODE != 'liter'}
     commands:
+      - scrollUntilVisible:
+          element: 'سعر الجركن[\s\S]*'
       - tapOn: 'سعر الجركن[\s\S]*'
       - inputText: ${WHOLE_PRICE}
 - runFlow:
     when:
       true: ${MODE != 'whole'}
     commands:
+      - scrollUntilVisible:
+          element: 'سعر اللتر[\s\S]*'
       - tapOn: 'سعر اللتر[\s\S]*'
       - inputText: ${LITER_PRICE}
+- scrollUntilVisible:
+    element: 'جراكن مقفولة[\s\S]*'
 - tapOn: 'جراكن مقفولة[\s\S]*'
 - inputText: ${SEALED}
 - runFlow:
     when:
       true: ${!!LOOSE && MODE != 'whole'}
     commands:
+      - scrollUntilVisible:
+          element: 'لتر سايب[\s\S]*'
+          centerElement: true
       - tapOn: 'لتر سايب[\s\S]*'
       - inputText: ${LOOSE}
 - runFlow:
     when:
       true: ${!!MIN}
     commands:
+      - scrollUntilVisible:
+          element: 'حد النقص[\s\S]*'
+          centerElement: true
       - tapOn:
           text: 'حد النقص[\s\S]*'
           point: '95%,50%'
       - eraseText
       - inputText: ${MIN}
+- tapOn: 'منتج جديد'
 - tapOn: 'حفظ المنتج'
 - extendedWaitUntil:
     visible: 'ابحث بالاسم أو الماركة أو اللزوجة'

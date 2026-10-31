@@ -15,8 +15,10 @@ appId: com.flutterknights.oil
           point: '95%,50%'
       - eraseText
       - inputText: ${DOWN}
+      - tapOn: 'بيع جديد'
 - tapOn: 'رقم اللوحة[\s\S]*'
 - inputText: ${PLATE || 'س ب ع 2190'}
+- tapOn: 'بيع جديد'
 - runFlow:
     when:
       true: ${!!PHONE}
@@ -26,6 +28,7 @@ appId: com.flutterknights.oil
           point: '95%,50%'
       - eraseText
       - inputText: ${PHONE}
+      - tapOn: 'بيع جديد'
 - tapOn: 'حفظ وإصدار الفاتورة'
 - extendedWaitUntil:
     visible: 'فاتورة [0-9]+\nمعاينة PDF · A5'

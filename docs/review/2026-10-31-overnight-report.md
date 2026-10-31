@@ -23,7 +23,7 @@ untouched. Your own uncommitted `analysis_options.yaml` and `pubspec.lock` are s
 | `7bad9d7` | The code-review report |
 | `8a98428` | Fix found by Maestro: تعديل showed a saved 1,200 as «1200» |
 | `fed7238` | E2E batch 1 results: flow fixes, progress log, evidence |
-| `13208c2`, `c0f66c3`, `3546db1`, `2a8b253`, `d1fa993` | This report |
+| `13208c2`, `c0f66c3`, `3546db1`, `2a8b253`, `d1fa993`, `f779a1e` | This report |
 | `5bcb774` | Fix found by Maestro: 05 saved a second active product with the same brand, grade and size |
 | `f98c4d8` | E2E batch 2 results: flow fixes, progress log, evidence |
 | `37f7ab1` | 05's banner offers no stopped twin of an active product, which «تفعيل المنتج» would have duplicated |
@@ -31,6 +31,7 @@ untouched. Your own uncommitted `analysis_options.yaml` and `pubspec.lock` are s
 | `deeacaf` | Second code review: 05's duplicate error clears when the brand, grade or size changes; one shared identity key; 05 seeds its threshold grouped |
 | `021023d` | The second code-review round, appended to the code-review report |
 | `edcbbca` | Fixes found by Maestro: 05 and تعديل refuse a selling price of 0, and no number field takes more than nine digits (an 18-digit amount had saved as 0.84 ج.م) |
+| `7d99b2e` | E2E batch 4 results: flow fixes for the docked keyboard, progress log, evidence |
 
 `flutter analyze` clean, on your local Flutter 3.47.8. The last full suite (1843 green) ran at `37f7ab1`; the
 products, sales, debts and core tests (472) are green at `edcbbca`.
@@ -111,14 +112,23 @@ dropped silently.
 | 2 | 09 expenses, profits, home | 21 | 7 | | | 14 |
 | 2 | 03 pieces and used oil | 15 | 4 | | | 11 |
 | 2 | 10 settings | 22 | 5 | | | 17 |
+| 4 (10:13–11:36) | 02 products (oil), the rest | 16 | 3 | 1, fixed | 1 | 11 |
+| 4 | 07 آجل and debts, the rest | 15 | 4 | | 1 | 10 |
+| 4 | 13 input robustness | 27 | 2 | 4 flows, 2 bugs, fixed | | 21 |
+| 4 | 12 backup card | 8 | 3 | | | 5 |
 
-Two bugs found, both fixed with a unit test and passing again on a rebuilt APK:
+Four bugs found, all fixed with unit tests. The first two pass again on a rebuilt APK; the last two are rerun in batch 5:
 
 - **تعديل showed a saved 1,200 as «1200»**, ungrouped, unlike 05 and توريد (`8a98428`). Every other screen that writes
   a number into a field (05's threshold, توريد, جرد, 03b's price, 07b's amount) already grouped it.
 - **05 saved a second active Mobil 5W-30 4 L**, and a third typed «mobil 5w30», as separate rows that split one oil's
   stock and sales (`5bcb774`). تعديل already refused that. 05 now refuses it under «اللزوجة» with «فيه منتج بنفس
   الماركة واللزوجة والحجم»; a stopped match still only offers «تفعيل المنتج».
+- **05 saved a product whose only selling price was 0** (medium, `edcbbca`), which the sale sheet then refused to sell
+  at its list price. 05 and تعديل now refuse a 0 price with «رقم مش صحيح».
+- **An 18-digit amount saved as 0.84 ج.م** (low, older than this branch, `edcbbca`): an expense of
+  184,467,440,737,095,517, a sale line at that price and a collection all wrapped around to 84 piasters, and a 17-digit
+  price on 05 went negative so the error blamed the cost. Every number field now refuses more than nine digits.
 - **Blocked:** none is an app bug. Two had wrong selectors (fixed, not rerun yet), one seed left the keyboard over the
   save button, and one hit the time box in its last step.
 - **Flows that checked nothing:** on 05 a field's error is its own node, so the per-field «مطلوب» checks written for a
@@ -142,9 +152,14 @@ Two bugs found, both fixed with a unit test and passing again on a rebuilt APK:
 | Dark mode | The app keeps its light theme and stays readable |
 | Monkey, 5 seeds × 3,000 events | No crash or ANR. It voided sales and switched the language on its own, and nothing broke |
 
-**Batch 4** (running): 02's regression checks for the duplicate fix and the 17-digit price, the blocked rerun and 07's
-unrun flows, input robustness, the backup card. **Batch 5** (next): 06 and 08's leftovers, export, shell and language.
-The full e2e report lands in `docs/review/2026-10-31-e2e-report.md`.
+**Batch 4** (10:13–11:36, table above): 05's duplicate rules hold on the device, partial and oldest-first collections
+and the down-payment rule pass, and the backup card behaves with no account linked. The emulator's keyboard now docks a
+full number pad, which hid 05's lower fields from the shared seeding helpers; those helpers now scroll to each field and
+drop the keyboard before saving. The blocked flows failed while seeding, not in the app. The emulator has real Google
+accounts signed in, so «نسخ دلوقتي» opens Play's account picker; the flows close it and never link an account.
+
+**Batch 5** (next): the four flows for tonight's input fixes, 08's and 06's leftovers, the backup card's offline
+flows, export, shell and language. The full e2e report lands in `docs/review/2026-10-31-e2e-report.md`.
 
 Seen once, not reproduced: the first launch right after reinstalling the debug APK stayed white for over a minute, and
 every launch after it was normal.

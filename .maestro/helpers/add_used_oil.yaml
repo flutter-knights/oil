@@ -18,10 +18,15 @@ appId: com.flutterknights.oil
     checked: true
 - tapOn: 'اسم المنتج[\s\S]*'
 - inputText: ${NAME}
+- scrollUntilVisible:
+    element: 'الحجم[\s\S]*'
 - tapOn: 'الحجم[\s\S]*'
 - inputText: ${SIZE}
+- scrollUntilVisible:
+    element: 'سعر الجركن[\s\S]*'
 - tapOn: 'سعر الجركن[\s\S]*'
 - inputText: ${PRICE}
+- tapOn: 'منتج جديد'
 - tapOn: 'حفظ المنتج'
 - extendedWaitUntil:
     visible: 'ابحث بالاسم أو الماركة أو اللزوجة'

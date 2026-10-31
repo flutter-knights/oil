@@ -18,9 +18,27 @@ appId: com.flutterknights.oil
       true: ${!BARCODE}
     commands:
       - inputText: ${QUERY}
-      - tapOn:
-          text: '[\s\S]*${QUERY}[\s\S]*'
-          below: 'الصنف, مطلوب'
+      - waitForAnimationToEnd
+      - runFlow:
+          when:
+            visible:
+              text: '[\s\S]*${QUERY}[\s\S]*'
+              below: 'الصنف, مطلوب'
+          commands:
+            - tapOn:
+                text: '[\s\S]*${QUERY}[\s\S]*'
+                below: 'الصنف, مطلوب'
+            - waitForAnimationToEnd
+      - repeat:
+          times: 2
+          commands:
+            - runFlow:
+                when:
+                  notVisible: 'مسح'
+                commands:
+                  - tapOn:
+                      point: '50%,30%'
+                  - waitForAnimationToEnd
 - extendedWaitUntil:
     visible: 'مسح'
     timeout: 5000
