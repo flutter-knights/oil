@@ -92,6 +92,42 @@ outside it.
 Widget tests for each pill state, the tap going to Settings, and the guidelines check. The existing home tests keep
 passing. Real Drive behavior is untestable without an account.
 
+## Revision — saved changes show, and copy soon after (2026-10-31, the owner's call)
+
+The owner, after the PR opened: "this state doesn't work or doesn't give feedback on the screens". It worked: every
+write set `pending`. But no screen drew it, and a copy waited until the app was left. The owner chose to show it and
+to copy soon after a save.
+
+- **The pill gains two states.** «بيتنسخ…» while an upload runs (`BackupState.isUploading`: `backingUp` or
+  `autoBackingUp`). «مستني النسخ» while changes wait and nothing failed, offline included, since the Cubit retries
+  on its own. The first matching row now reads:
+
+  | State | Pill |
+  |---|---|
+  | not `linked` | «فعّل النسخ» |
+  | an upload runs | «بيتنسخ…» |
+  | no backup yet, `health` offline or failed | «النسخ واقف» |
+  | `health` failed, `pending` | «النسخ واقف» |
+  | `pending` | «مستني النسخ» |
+  | no backup yet | «فعّل النسخ» |
+  | `lastBackupAt` set | «آخر نسخة {when}» |
+
+  A restore on an install with no copy of its own now reads «مستني النسخ», not «فعّل النسخ»: the restore links it,
+  and its tables changed. Home's hero redraws when `isUploading` flips; any other status change leaves it alone.
+- **The card adds «في تغييرات لسه ما اتنسختش»** under its status line, in `onSurfaceVariant`. It shows while a linked
+  install has changes waiting, nothing runs, and it is not offline: the offline line already says
+  «هيتنسخ أول ما النت يرجع».
+- **A copy starts 30 seconds after the last change** (`BackupCubit.quiet`, injectable as `debounce` for tests). Each
+  change on a linked install restarts the timer. When it fires during an upload or a restore it waits another 30
+  seconds, so a change made mid-upload is copied once that upload ends. `close()` cancels it. Leaving the app,
+  coming back and starting it still back up at once.
+
+| Key | ar | en |
+|---|---|---|
+| `backupPillWaiting` | مستني النسخ | Backup waiting |
+| `backupPillRunning` | بيتنسخ… | Backing up… |
+| `backupUnsaved` | في تغييرات لسه ما اتنسختش | Some changes aren't backed up yet |
+
 ## Questions for the user
 
 1. Is the Google Cloud OAuth client set up for the APK the shop actually runs (the debug SHA-1 for a debug APK, the

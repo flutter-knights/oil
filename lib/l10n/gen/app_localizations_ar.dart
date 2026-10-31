@@ -1151,6 +1151,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupPillFailed => 'النسخ واقف';
 
   @override
+  String get backupPillWaiting => 'مستني النسخ';
+
+  @override
+  String get backupPillRunning => 'بيتنسخ…';
+
+  @override
+  String get backupUnsaved => 'في تغييرات لسه ما اتنسختش';
+
+  @override
   String get networkError => 'مفيش نت، اتأكد من الاتصال وحاول تاني';
 
   @override

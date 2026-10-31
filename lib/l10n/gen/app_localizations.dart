@@ -1898,6 +1898,24 @@ abstract class AppLocalizations {
   /// **'النسخ واقف'**
   String get backupPillFailed;
 
+  /// Pill on the home hero while saved changes wait for the next automatic backup
+  ///
+  /// In ar, this message translates to:
+  /// **'مستني النسخ'**
+  String get backupPillWaiting;
+
+  /// Pill on the home hero while a backup uploads
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتنسخ…'**
+  String get backupPillRunning;
+
+  /// Backup card line under the status while saved changes wait for the next backup
+  ///
+  /// In ar, this message translates to:
+  /// **'في تغييرات لسه ما اتنسختش'**
+  String get backupUnsaved;
+
   /// Error when there is no internet connection or a request took too long
   ///
   /// In ar, this message translates to:

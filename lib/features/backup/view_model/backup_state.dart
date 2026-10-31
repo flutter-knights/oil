@@ -40,6 +40,9 @@ final class BackupState extends Equatable {
     this.copies = const [],
   });
 
+  bool get isUploading =>
+      status == BackupStatus.backingUp || status == BackupStatus.autoBackingUp;
+
   bool get isBusy => switch (status) {
     BackupStatus.idle ||
     BackupStatus.backedUp ||

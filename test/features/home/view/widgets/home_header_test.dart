@@ -26,12 +26,14 @@ void main() {
     DateTime? lastBackupAt,
     BackupHealth health = BackupHealth.ok,
     bool pending = false,
+    BackupStatus status = BackupStatus.idle,
   }) => BackupState(
     today: sampleToday,
     linked: true,
     lastBackupAt: lastBackupAt,
     health: health,
     pending: pending,
+    status: status,
   );
 
   Future<void> pump(
@@ -157,8 +159,54 @@ void main() {
 
   const off = 'فعّل النسخ';
   const failed = 'النسخ واقف';
+  const waiting = 'مستني النسخ';
+  const running = 'بيتنسخ…';
   const last = 'آخر نسخة 2:14 م';
   for (final (why, backup, label) in [
+    (
+      'changes wait after a good run',
+      linked(lastBackupAt: lastBackupAt, pending: true),
+      waiting,
+    ),
+    (
+      'changes wait while offline: the Cubit retries on its own',
+      linked(
+        lastBackupAt: lastBackupAt,
+        health: BackupHealth.offline,
+        pending: true,
+      ),
+      waiting,
+    ),
+    ('a restore with no copy of its own yet', linked(pending: true), waiting),
+    (
+      'an automatic upload',
+      linked(
+        lastBackupAt: lastBackupAt,
+        pending: true,
+        status: BackupStatus.autoBackingUp,
+      ),
+      running,
+    ),
+    (
+      'the first tapped upload',
+      linked(status: BackupStatus.backingUp),
+      running,
+    ),
+    (
+      'a retry after a failed run',
+      linked(
+        lastBackupAt: lastBackupAt,
+        health: BackupHealth.failed,
+        pending: true,
+        status: BackupStatus.autoBackingUp,
+      ),
+      running,
+    ),
+    (
+      'unlinked while the first tap checks Drive',
+      BackupState(today: sampleToday, status: BackupStatus.checking),
+      off,
+    ),
     ('unlinked', BackupState(today: sampleToday), off),
     (
       'unlinked, whatever its health or last copy',
@@ -199,7 +247,7 @@ void main() {
     testWidgets('$why reads «$label»', (tester) async {
       await pump(tester, backup: backup);
 
-      for (final text in [off, failed, last]) {
+      for (final text in [off, failed, waiting, running, last]) {
         expect(find.text(text), text == label ? findsOneWidget : findsNothing);
       }
     });

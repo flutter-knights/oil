@@ -181,6 +181,16 @@ class _BackupBody extends StatelessWidget {
                       ),
                     ),
                     Text(line, style: TS.medium12.copyWith(color: lineColor)),
+                    if (state.linked &&
+                        state.pending &&
+                        !state.isBusy &&
+                        state.health != BackupHealth.offline)
+                      Text(
+                        l10n.backupUnsaved,
+                        style: TS.regular12.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
                   ],
                 ),
               ),

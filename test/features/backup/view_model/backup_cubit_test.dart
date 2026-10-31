@@ -25,6 +25,10 @@ final _today = DateTime(2026, 10, 10);
 final _older = sampleCopy(id: 'copy-1', createdAt: DateTime(2026, 10, 9, 14));
 final _copy = sampleCopy(id: 'copy-2', createdAt: DateTime(2026, 10, 10, 9));
 
+const _debounce = Duration(milliseconds: 20);
+
+Future<void> _pastDebounce() => Future<void>.delayed(_debounce * 3);
+
 const _linked = {'lastBackupAt': null, 'linked': true, 'pending': false};
 const _linkedPending = {'lastBackupAt': null, 'linked': true, 'pending': true};
 
@@ -49,11 +53,18 @@ void main() {
     when(() => repository.latest()).thenAnswer((_) async => const Right(null));
   });
 
-  BackupCubit build([Map<String, dynamic>? stored]) {
+  BackupCubit build([
+    Map<String, dynamic>? stored,
+    Duration debounce = BackupCubit.quiet,
+  ]) {
     storage = installHydratedStorageStub(
       stored == null ? null : {'BackupCubit': stored},
     );
-    final cubit = BackupCubit(repository: repository, now: () => clock);
+    final cubit = BackupCubit(
+      repository: repository,
+      now: () => clock,
+      debounce: debounce,
+    );
     addTearDown(cubit.close);
     cubit.stream.listen(states.add);
     cubit.start();
@@ -337,6 +348,75 @@ void main() {
             linked: true,
           ),
         );
+      },
+    );
+
+    test('changes wait half a minute after the last one by default', () {
+      expect(BackupCubit.quiet, const Duration(seconds: 30));
+    });
+
+    test('a linked install backs up silently once changes settle', () async {
+      uploads(interactive: false, result: Right(_copy));
+      final cubit = build(_linked, _debounce);
+
+      changes.add(const Right(unit));
+      await settle();
+      changes.add(const Right(unit));
+      await settle();
+
+      verifyNoUpload();
+
+      await _pastDebounce();
+
+      verify(() => repository.backUp(interactive: false)).called(1);
+      expect(
+        cubit.state,
+        BackupState(today: _today, lastBackupAt: _copy.createdAt, linked: true),
+      );
+    });
+
+    test('changes on an unlinked install never back up', () async {
+      build(null, _debounce);
+
+      changes.add(const Right(unit));
+      await _pastDebounce();
+
+      verifyNoUpload();
+    });
+
+    test('a change during an upload backs up once the upload ends', () async {
+      final upload = Completer<Either<Failure, BackupCopy>>();
+      when(
+        () => repository.backUp(interactive: true),
+      ).thenAnswer((_) => upload.future);
+      uploads(interactive: false, result: Right(_copy));
+      final cubit = build(_linked, _debounce);
+
+      final tapping = cubit.backUp();
+      changes.add(const Right(unit));
+      await _pastDebounce();
+
+      verifyNever(() => repository.backUp(interactive: false));
+
+      upload.complete(Right(_older));
+      await tapping;
+      await _pastDebounce();
+
+      verify(() => repository.backUp(interactive: false)).called(1);
+      expect(cubit.state.pending, isFalse);
+    });
+
+    test(
+      'closing drops a backup still waiting for changes to settle',
+      () async {
+        final cubit = build(_linked, _debounce);
+
+        changes.add(const Right(unit));
+        await settle();
+        await cubit.close();
+        await _pastDebounce();
+
+        verifyNoUpload();
       },
     );
 

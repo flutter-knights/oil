@@ -265,9 +265,10 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   Home imports debts, sales and products, and `ProfitPeriod` from profits for its month boundaries,
   and reads the app-scoped `SettingsCubit` for the hero's
   name and `BackupCubit` for the backup pill opposite it (`BackupStatusChip`), which always
-  shows: «فعّل النسخ» while unlinked or linked with no copy and nothing failed, «النسخ واقف» with
-  no copy after a failed or offline run, or after a failed run while changes wait, else «آخر نسخة
-  …». `health` is hydrated, so a failing install keeps «النسخ واقف» across a relaunch, and a good
+  shows: «فعّل النسخ» while unlinked, «بيتنسخ…» while an upload runs, «النسخ واقف» with no copy
+  after a failed or offline run, or after a failed run while changes wait, «مستني النسخ» while
+  other changes wait, «فعّل النسخ» while linked with no copy and nothing waiting, else «آخر نسخة
+  …»; the backup card adds «في تغييرات لسه ما اتنسختش» while changes wait. `health` is hydrated, so a failing install keeps «النسخ واقف» across a relaunch, and a good
   restore resets it. A tap goes to the
   settings tab, where the backup card is; the pill never backs up itself (Option A of
   `docs/superpowers/specs/2026-10-31-auto-backup-design.md`). Nothing imports home. Spec and
@@ -336,7 +337,8 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   `HydratedCubit` holding `lastBackupAt`, `linked`, `pending` (a change since the last backup;
   a fresh database's first open, which seeds the settings row, is not one) and `health`; `OilApp` provides it,
   and its `AppLifecycleListener` calls `appPaused()` and `appResumed()`, which back up a linked
-  install with unsaved changes and retry once the network returns. Its failures are
+  install with unsaved changes and retry once the network returns; a linked install also backs
+  up 30 seconds after its last change (`BackupCubit.quiet`). Its failures are
   `CancelledFailure`, `IncompatibleBackupFailure` and `InvalidBackupFailure`. Spec and plan:
   `docs/superpowers/specs/2026-10-10-google-drive-backup-design.md` and the matching plan.
 - `google_sign_in` 7.2.0, `googleapis` 17.0.0 (imported `as drive` in the remote data source),

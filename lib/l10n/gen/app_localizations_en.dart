@@ -1120,6 +1120,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupPillFailed => 'Backup stopped';
 
   @override
+  String get backupPillWaiting => 'Backup waiting';
+
+  @override
+  String get backupPillRunning => 'Backing up…';
+
+  @override
+  String get backupUnsaved => 'Some changes aren\'t backed up yet';
+
+  @override
   String get networkError => 'No internet. Check the connection and try again.';
 
   @override

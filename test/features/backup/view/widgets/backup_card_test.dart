@@ -232,6 +232,53 @@ void main() {
     });
   }
 
+  const unsaved = 'في تغييرات لسه ما اتنسختش';
+  for (final (name, state, shown) in [
+    (
+      'changes wait after a good run',
+      _state(lastBackupAt: DateTime(2026, 10, 10, 14, 14), pending: true),
+      true,
+    ),
+    ('changes wait with no copy yet', _state(pending: true), true),
+    (
+      'changes wait after a failed run',
+      _state(
+        lastBackupAt: DateTime(2026, 10, 9, 21, 5),
+        pending: true,
+        health: BackupHealth.failed,
+      ),
+      true,
+    ),
+    (
+      'nothing waits',
+      _state(lastBackupAt: DateTime(2026, 10, 10, 14, 14)),
+      false,
+    ),
+    (
+      'offline, whose line already says it waits',
+      _state(pending: true, health: BackupHealth.offline),
+      false,
+    ),
+    (
+      'an upload runs',
+      _state(pending: true, status: BackupStatus.autoBackingUp),
+      false,
+    ),
+    ('unlinked', BackupState(today: _today, pending: true), false),
+  ]) {
+    testWidgets('«$unsaved» ${shown ? 'shows' : 'hides'} when $name', (
+      tester,
+    ) async {
+      await pump(tester, state: state);
+
+      if (shown) {
+        expect(colorOf(tester, unsaved), lightColorScheme.onSurfaceVariant);
+      } else {
+        expect(find.text(unsaved), findsNothing);
+      }
+    });
+  }
+
   testWidgets('the line follows a change that keeps the status', (
     tester,
   ) async {

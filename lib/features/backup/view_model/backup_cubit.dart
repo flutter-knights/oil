@@ -9,14 +9,21 @@ import '../model/backup_copy.dart';
 import 'backup_state.dart';
 
 class BackupCubit extends HydratedCubit<BackupState> {
+  static const quiet = Duration(seconds: 30);
+
   final BackupRepository repository;
   final DateTime Function() now;
+  final Duration debounce;
   StreamSubscription<Either<Failure, Unit>>? _changes;
   StreamSubscription<Either<Failure, bool>>? _online;
+  Timer? _settle;
   int _changeCount = 0;
 
-  BackupCubit({required this.repository, this.now = DateTime.now})
-    : super(BackupState(today: _dateOf(now())));
+  BackupCubit({
+    required this.repository,
+    this.now = DateTime.now,
+    this.debounce = quiet,
+  }) : super(BackupState(today: _dateOf(now())));
 
   @override
   String get storagePrefix => 'BackupCubit';
@@ -27,6 +34,7 @@ class BackupCubit extends HydratedCubit<BackupState> {
       if (isClosed) return;
       _changeCount++;
       if (!state.pending) emit(state.copyWith(pending: true));
+      if (state.linked) _backUpOnceSettled();
     });
     previous?.cancel();
     if (state.linked && !state.pending) {
@@ -153,6 +161,14 @@ class BackupCubit extends HydratedCubit<BackupState> {
     );
   }
 
+  void _backUpOnceSettled() {
+    _settle?.cancel();
+    _settle = Timer(
+      debounce,
+      () => state.isBusy ? _backUpOnceSettled() : _backUpIfDue(),
+    );
+  }
+
   void _waitForNetwork() {
     _online ??= repository.watchOnline().listen((result) {
       if (isClosed) return;
@@ -210,6 +226,7 @@ class BackupCubit extends HydratedCubit<BackupState> {
 
   @override
   Future<void> close() async {
+    _settle?.cancel();
     await _changes?.cancel();
     await _online?.cancel();
     return super.close();

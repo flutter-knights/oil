@@ -323,7 +323,7 @@ void main() {
   });
 
   testWidgets(
-    'the pill follows the link, the health, the unsaved changes and the last backup and redraws the hero alone, a status nothing',
+    'the pill follows the link, the unsaved changes, the health, an upload and the last backup and redraws the hero alone, another status nothing',
     (tester) async {
       await pump(tester, _loaded());
       final tile = tester.widget(find.byType(MetricTile).first);
@@ -347,24 +347,34 @@ void main() {
       expect(find.text('آخر نسخة 2:14 م'), findsOneWidget);
       expect(tester.widget(find.byType(MetricTile).first), same(tile));
 
-      backupCubit.push(backedUp.copyWith(health: BackupHealth.failed));
+      final unsaved = backedUp.copyWith(pending: true);
+      backupCubit.push(unsaved);
       await tester.pumpAndSettle();
 
-      expect(find.text('آخر نسخة 2:14 م'), findsOneWidget);
+      expect(find.text('مستني النسخ'), findsOneWidget);
 
-      final failing = backedUp.copyWith(
-        health: BackupHealth.failed,
-        pending: true,
-      );
+      final failing = unsaved.copyWith(health: BackupHealth.failed);
       backupCubit.push(failing);
       await tester.pumpAndSettle();
 
       expect(find.text('النسخ واقف'), findsOneWidget);
-      expect(find.text('آخر نسخة 2:14 م'), findsNothing);
+      expect(find.text('مستني النسخ'), findsNothing);
       expect(tester.widget(find.byType(MetricTile).first), same(tile));
 
+      final retrying = failing.copyWith(status: BackupStatus.autoBackingUp);
+      backupCubit.push(retrying);
+      await tester.pumpAndSettle();
+
+      expect(find.text('بيتنسخ…'), findsOneWidget);
+      expect(tester.widget(find.byType(MetricTile).first), same(tile));
+
+      backupCubit.push(failing.copyWith(status: BackupStatus.idle));
+      await tester.pumpAndSettle();
+
+      expect(find.text('النسخ واقف'), findsOneWidget);
+
       final header = tester.widget(find.byType(HomeHeader));
-      backupCubit.push(failing.copyWith(status: BackupStatus.autoBackingUp));
+      backupCubit.push(failing.copyWith(status: BackupStatus.listing));
       await tester.pumpAndSettle();
 
       expect(tester.widget(find.byType(HomeHeader)), same(header));

@@ -68,6 +68,7 @@ class _HomeViewState extends State<HomeView> {
                       previous.linked != current.linked ||
                       previous.health != current.health ||
                       previous.pending != current.pending ||
+                      previous.isUploading != current.isUploading ||
                       previous.lastBackupAt != current.lastBackupAt,
                   builder: (context, backup) =>
                       BlocSelector<HomeCubit, HomeState, DateTime>(

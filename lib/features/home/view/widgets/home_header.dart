@@ -31,16 +31,18 @@ class HomeHeader extends StatelessWidget {
     final languageCode = context.locale;
     final scheme = context.colorScheme;
     final pill = switch (backup) {
-      BackupState(linked: false) ||
+      BackupState(linked: false) => l10n.backupPillOff,
+      BackupState(isUploading: true) => l10n.backupPillRunning,
       BackupState(
         lastBackupAt: null,
-        health: BackupHealth.ok,
-      ) => l10n.backupPillOff,
-      BackupState(lastBackupAt: null) ||
+        health: BackupHealth.offline || BackupHealth.failed,
+      ) ||
       BackupState(
         health: BackupHealth.failed,
         pending: true,
       ) => l10n.backupPillFailed,
+      BackupState(pending: true) => l10n.backupPillWaiting,
+      BackupState(lastBackupAt: null) => l10n.backupPillOff,
       BackupState(:final lastBackupAt?) => l10n.backupPill(
         DateUtils.isSameDay(lastBackupAt, today)
             ? AppFormat.time(lastBackupAt, languageCode)
