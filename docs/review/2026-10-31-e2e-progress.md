@@ -203,3 +203,19 @@
 - .maestro/flows/10-settings/english-keeps-stored-shop-name-and-threshold.yaml · not-run · time budget
 - .maestro/flows/10-settings/english-shop-sheet-validates-and-saves.yaml · not-run · time budget
 - No app bugs in the 5 flows run (all passed first time); logcat checked after each: no Flutter exception, overflow, crash or ANR. No flow or helper changed
+
+## Task B · environment variations (APK 5bcb774, seeded by 00-smoke/03_debt_sale)
+
+- Font scale 1.3 · pass · home, the 5 tabs, 05 in all three modes, settings and the backup card; text wraps, nothing clipped; logcat clean. 03, 03b, 07, 07b, 08 and profits were not seen at 1.3 (the tour stopped at «بيع جديد» with home scrolled); they were checked at 1.5 only, the stricter case
+- Font scale 1.5 · pass with one cosmetic · every screen named (home, 5 tabs, 05 × 3 modes, 03 cash and آجل, 03b empty and searching, 07, 07b, 08, profits day and month, settings, backup card); no overflow stripe or exception. 08's header and footer only: its PDF preview was still loading in the shot. 05's «جراكن مقفولة» label wraps to two lines and drops its field below «لتر سايب» and «حد النقص» (env-fontscale-1.5-05-stock-row-misaligned.png)
+- Landscape (user_rotation 1) · usable, cramped · no overflow or exception, but pinned headers and footers leave little room: 02's list shows about 60 dp under the pinned search and day navigator, so an invoice row never fits whole (env-landscape-sales-list-60dp.png); 07b's amount chips sit half under «تأكيد الدفعة» at rest (env-landscape-07b-chips-under-button.png), though the sheet scrolls and «التوزيع» comes into view, so it is cosmetic; 03 shows about 150 dp between the app bar and the save bar. 08 and profits were not reached in landscape: a test-side back on 02's root sent the app to the portrait-locked launcher, which turned the display back to portrait (not an app bug)
+- Process death · pass · English, home key, am kill, relaunch: English, 3,300 owed, 2 invoices and «Turn on backup» all back (the unlinked state is the only backup state reachable on this emulator). Force-stop on 03 with a line added, relaunch: still 2 invoices, 3,600 today, nothing half-saved. Back to Arabic
+- Offline · pass · wifi and data off, «نسخ دلوقتي» shows the red snackbar «مفيش نت، اتأكد من الاتصال وحاول تاني» within a second, no hang; online again afterwards (ping ok)
+- Dark mode · pass · the app stays on its light theme and readable; status bar icons stay legible on white and on the blue hero
+- Device restored and checked: font_scale 1.0, accelerometer_rotation 1, user_rotation 0, orientation 0, night no, wifi 1, data 1, Arabic. Logcat streamed for the whole task: 0 exceptions, overflows, crashes or ANRs
+
+## Task A · monkey (APK 5bcb774, seeded by 00-smoke/03_debt_sale)
+
+- Seeds 11, 22, 33, 44 and 55, 3,000 events each at a 120 ms throttle, a cold start before each · pass · no CRASH, no NOT RESPONDING, no abort; logcat streamed for the whole task: 0 exceptions, overflows, FATAL or ANR (the only ActivityManager stacks are system_server's brightness-dialog broadcasts)
+- Seed 11 had weak in-app coverage: monkey's "anything" keys (HOME, ALL_APPS, brightness) put the launcher on top at about event 100. Seeds 22–55 ran the same command with a 1 s focus watchdog that relaunched the app or dismissed the shade (0 to 14 interventions per seed). A later pass should add --pct-anyevent 0
+- Along the way monkey voided both seeded sales and the collection, switched the app to English on 09, turned Do Not Disturb on and dropped wifi; all were restored
