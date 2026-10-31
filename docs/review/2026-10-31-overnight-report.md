@@ -32,9 +32,9 @@ untouched. Your own uncommitted `analysis_options.yaml` and `pubspec.lock` are s
 | `021023d` | The second code-review round, appended to the code-review report |
 | `edcbbca` | Fixes found by Maestro: 05 and تعديل refuse a selling price of 0, and no number field takes more than nine digits (an 18-digit amount had saved as 0.84 ج.م) |
 | `7d99b2e` | E2E batch 4 results: flow fixes for the docked keyboard, progress log, evidence |
+| `84d9daf` | The shared e2e helpers survive a docked keyboard (00-smoke passes again on the new APK) |
 
-`flutter analyze` clean, on your local Flutter 3.47.8. The last full suite (1843 green) ran at `37f7ab1`; the
-products, sales, debts and core tests (472) are green at `edcbbca`.
+Full suite 1856 green and `flutter analyze` clean at `84d9daf`, on your local Flutter 3.47.8.
 
 ## Cost validation: how it behaves
 
