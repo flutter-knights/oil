@@ -1,7 +1,14 @@
 # Overnight report — 2026-10-31
 
-Branch `overnight/cost-validation-e2e-backup`, on top of `main` (`bf6bbeb`). Nothing is merged or pushed. `main` is
-untouched. Your own uncommitted `analysis_options.yaml` and `pubspec.lock` are still uncommitted.
+Branch `overnight/cost-validation-e2e-backup`, on top of `main` (`bf6bbeb`), open as PR #44. Nothing is merged; `main`
+is untouched. You committed your own `analysis_options.yaml` and `pubspec.lock` (`21c8c00`), and CI (Flutter 3.44.6)
+passed on it.
+
+**After the PR opened:**
+- Review round 4 covered the whole PR, and round 5 covered what followed. Both are in the code-review report.
+- You asked for backup feedback. Home's pill now says «مستني النسخ» while saved changes wait and «بيتنسخ…» while
+  uploading. The card adds «في تغييرات لسه ما اتنسختش». A linked install backs up 30 seconds after its last change.
+- The full suite is 1890 green. The installed APK is `d5113c1`.
 
 ## What you asked for
 
@@ -79,8 +86,8 @@ On `217f4b5` before it, 00-smoke and 04's five تعديل flows passed.
 ## Flags
 
 - **SDK mismatch.** Your machine runs Flutter 3.47.8; CI and CLAUDE.md pin 3.44.6. Your uncommitted `pubspec.lock`
-  bumps intl to 0.20.3 from that. The date fix (`useNativeDigits = false`) is a no-op on 3.44.6, so it is safe on both,
-  but CI has not run any of this.
+  bumps intl to 0.20.3 from that. The date fix (`useNativeDigits = false`) is a no-op on 3.44.6, so it is safe on both.
+  CI passed on `21c8c00`, and its test now fails without the fix on either version.
 
 ## Questions (from the backup spec)
 

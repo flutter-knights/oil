@@ -60,3 +60,42 @@ the simplify pass `3b8ec7f`
 | 8 | tests | `edit_product_cubit_test.dart:119` | Only "active product, stopped twin" was tested. | **fixed**: the stopped and the active twin each save a price change, and an active product may take a stopped product's identity |
 
 Full suite 1861 green after the fixes (1863 after the simplify pass), `flutter analyze` clean.
+
+## Fourth round: the whole PR
+
+Target: PR #44, `main...21c8c00`, `lib/` and `test/`, plus the docs, rules and the Maestro helpers · Reviewer: four
+area finders (product validation, backup and home, tests, docs and rules), then one sceptic per finding · Fixes:
+`e662888`, and `d5113c1` for #4 and #5
+
+8 findings: 6 confirmed, all fixed; 2 refuted.
+
+| # | kind | file | finding | status |
+|---|---|---|---|---|
+| 1 | bug | `edit_product_cubit.dart:65` | تعديل's «فيه منتج بنفس…» sits on «اللزوجة», but changing the brand cleared only the brand's own error, so a now-unique product kept the message until the next save. Round 2 fixed this on 05 only. | **fixed**: `fieldChanged` drops `duplicateProduct` when the brand, grade or size changes; the three fields are one shared `identityFields` (`edit_product_cubit_test.dart`) |
+| 2 | bug | `recount_state.dart:65` | Past nine digits, جرد's count parsed to null, which read as "nothing changed": save disabled, «العدد زي المسجّل» shown, «رقم مش صحيح» never reached. | **fixed**: `RecountState.isInvalid` keeps save enabled and hides "no change"; save says «رقم مش صحيح», and a blank count still says «مطلوب» (`recount_cubit_test.dart`, `recount_view_test.dart`) |
+| 3 | tests | `app_format_test.dart:146` | The Latin-digits date test could not fail on CI's Flutter 3.44.6, whose Arabic symbols carry no Arabic-Indic digits. | **fixed**: the test registers Arabic symbols with `ZERODIGIT` «٠» itself; with `useNativeDigits = false` removed it fails (checked) |
+| 4 | tests | `home_header.dart:40` | No test covered the pill with a copy and changes waiting after a good or offline run. | **fixed** in `d5113c1`, which gives those states their own label, «مستني النسخ» (`home_header_test.dart`) |
+| 5 | tests | `home_view_test.dart:350` | The pill test never pushed a change of health alone that moves the label, so the `health` check in home's `buildWhen` was unpinned. | **fixed** in `d5113c1`: pending first, then health alone moves «مستني النسخ» to «النسخ واقف» |
+| 6 | docs | `.maestro/README.md:7` | "An emulator or phone", but the WhatsApp flows need no WhatsApp installed and the backup flows need no Google account that already let this build use Drive. | **fixed**: both are in "Before a run" |
+| 7 | design | `backup_cubit.dart:95` | After a restore on an install with no copy of its own, the pill read «فعّل النسخ». | **refuted** as the spec's D1 row then. `d5113c1` changes it anyway: the restore's changes wait, so it reads «مستني النسخ» |
+| 8 | e2e | `.maestro/helpers/11-export-share/tap_statement_whatsapp.yaml:6` | Helpers tap fixed points instead of selectors. | **refuted**: the README states the 1080×2400 geometry, and 07's «اتصال» and «واتساب» are labelled only by tooltip, which Maestro cannot match |
+
+Full suite 1888 green after both commits, `flutter analyze` clean.
+
+## Fifth round: the backup feedback
+
+Target: `21c8c00..d5113c1` (round 4's fixes, and the backup feedback the owner asked for after the PR opened) ·
+Reviewer: a correctness finder and a simplify finder, then one sceptic per finding · Fixes: the commit after `d5113c1`
+
+6 findings, all confirmed and fixed.
+
+| # | kind | file | finding | status |
+|---|---|---|---|---|
+| 1 | bug | `backup_cubit.dart:37` | A restore on an install not yet linked showed «مستني النسخ» but armed no timer: the restore's changes arrive while `linked` is still false. | **fixed**: a restore that ends with changes waiting starts the timer itself (`backup_cubit_test.dart`) |
+| 2 | tests | `backup_cubit_test.dart:358` | Nothing proved each change restarts the wait; dropping the timer's `cancel()` passed every test. | **fixed**: "each change restarts the wait" (400 ms, wide margins); with `cancel()` removed it fails (checked) |
+| 3 | bug | `recount_view.dart:252` | While a count was invalid, «بعد الجرد» still showed the current stock. | **fixed**: the line hides while the count is invalid (`recount_view_test.dart`) |
+| 4 | simplification | `recount_state.dart:57` | `isInvalid` and `submit` each worked out "typed but unreadable". | **fixed**: one `RecountState.fieldErrors`; `isInvalid` reads it, `submit` emits it |
+| 5 | simplification | `recount_view.dart:131` | `hasChange \|\| isInvalid` was written three times. | **fixed**: `RecountState.canSubmit` |
+| 6 | reuse | `edit_product_cubit.dart:70` | تعديل pasted 05's duplicate-clearing rule. | **fixed**: one `clearedBy` (`ProductFieldErrors`, beside `ProductField`) for both; 05 adds its cost rule on top |
+
+Full suite 1890 green, `flutter analyze` clean. On the `d5113c1` APK, the new جرد flow and four product flows pass.
