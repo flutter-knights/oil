@@ -2,7 +2,6 @@ appId: com.flutterknights.oil
 name: Input robustness - 05 refuses a selling price of 0, as 03b, 02b and 07b refuse a zero amount
 tags:
   - input-robustness
-  - known-bug
 ---
 - runFlow: ../../helpers/launch_clean.yaml
 - runFlow: ../../helpers/13-input-robustness/open_new_product.yaml

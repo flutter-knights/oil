@@ -44,16 +44,17 @@
 - .maestro/flows/06-sales-new-sale/unknown-typed-barcode-picks-nothing.yaml · pass · 1 attempt · 172 s · Enter on an unknown code keeps the text, picks nothing, no error (spec D8); submit shows مطلوب; back leaves الأصناف · 0
 - .maestro/flows/06-sales-new-sale/shortage-confirm-adds-line-in-red.yaml · pass · 1 attempt · 171 s · 03c tiles 3 جراكن / جركنين / سالب جركن واحد; أضِف برضه adds the red card; 2,700 on 08; 04 shows سالب جركن واحد · راجع العدّ
 - .maestro/flows/06-sales-new-sale/litre-and-container-lines-of-one-product.yaml · pass · 1 attempt · 217 s · متاح subtracts the earlier line; لتر switches to سعر اللتر 260; 3 لتر سايب × 260; 1,730; 04 ends 8 جراكن · 3.5 لتر سايب
-- .maestro/flows/06-sales-new-sale/sale-line-sheet-validation.yaml · blocked · 1 attempt · 158 s · flow bug: once الصنف shows its error, pick_product's tap «below الصنف, مطلوب» missed the listed option; inlined a tap on «Mobil 5W-30» (time budget: fix not re-run)
-- .maestro/flows/06-sales-new-sale/price-override-shows-discount.yaml · not-run · time budget
+- .maestro/flows/06-sales-new-sale/sale-line-sheet-validation.yaml · pass · 2 attempts · 191 s · the inlined «Mobil 5W-30» tap holds on edcbbca; مطلوب with no product, مطلوب on an erased price, رقم مش صحيح on 0, 900 adds «1 جركن × 900»; logcat clean
+- .maestro/flows/06-sales-new-sale/cash-sale-from-home-opens-invoice.yaml · pass · 1 attempt · 191 s · empty 03 at الأصناف · 0 and 0 جنيه; 2 جركن × 950 = 1,900 on 03 and 08; back lands on home; 04 at 8 جراكن · 0 لتر سايب; logcat clean
+- .maestro/flows/06-sales-new-sale/price-override-shows-discount.yaml · pass · 1 attempt · 167 s · 900 over 950 shows السعر الأساسي, خصم 50 على الجركن, وفّر 100; رجوع للأساسي resets to 1,900; 03 footer 1,900 قبل الخصم, وفّر 100 ج.م, 1,800; 08 totals 1,800; logcat clean
 - .maestro/flows/06-sales-new-sale/typed-barcode-and-enter-picks-product.yaml · not-run · time budget
-- .maestro/flows/06-sales-new-sale/used-oil-line-skips-stock-check.yaml · not-run · time budget
+- .maestro/flows/06-sales-new-sale/used-oil-line-skips-stock-check.yaml · pass · 1 attempt · 135 s · used oil shows no متاح and no نوع البيع; 3 جراكن × 300 = 900 with no 03c and no red note; 08 totals 900; logcat clean
 - .maestro/flows/06-sales-new-sale/edit-line-above-stock-opens-shortage.yaml · not-run · time budget
 - .maestro/flows/06-sales-new-sale/unit-choice-follows-sale-mode.yaml · not-run · time budget
-- .maestro/flows/06-sales-new-sale/remove-lines.yaml · not-run · time budget
+- .maestro/flows/06-sales-new-sale/remove-lines.yaml · pass · 1 attempt · 278 s · حذف on each card: الأصناف 2 → 1 → 0, footer 1,100 → 150 → 0; empty save shows ضيف صنف واحد على الأقل and opens no invoice; logcat clean
 - .maestro/flows/06-sales-new-sale/cancel-new-sale-saves-nothing.yaml · not-run · time budget
-- .maestro/flows/06-sales-new-sale/cash-sale-from-home-opens-invoice.yaml · not-run · time budget
 - No app bugs in the 10 flows run; logcat streamed for the whole session, no Flutter exception, overflow, crash or ANR
+- Batch 5 on edcbbca (20 min budget): 5 flows run, 5 pass, no flow or helper edited, no app bug; logcat streamed through all five runs, no exception, overflow, crash or ANR. typed-barcode, edit-line-above-stock, unit-choice and cancel-new-sale stay not-run (time budget)
 
 ## 07-sales-credit-debts
 
@@ -88,6 +89,10 @@
 - .maestro/flows/07-sales-credit-debts/collection-above-remaining-refused.yaml · pass · 1 attempt · 267 s · 1000 against 900 hides the preview with no error; confirm shows «أكبر من المتبقي عليه» and no snackbar; 900 clears it, «هتتقفل» and 0; closing leaves 07 at 900 with no history
 - Batch 4 not-run (time budget): statement-shows-open-invoices-and-history, home-record-payment-lands-on-debtor, debt-sale-known-customer-fills-phone, cash-sale-adds-no-debt, debt-sale-requires-plate, collection-empty-or-zero-refused, collection-choose-invoice-waits-for-a-pick, collection-choose-invoice-caps-at-its-remaining, statement-single-invoice-hides-rule-and-choice, home-top-debtor-opens-statement; cash-sale, requires-plate and known-customer still call the shared sale_add_line and should switch to add_shell_line
 - Batch 4: no app bugs in the 4 flows that reached the app; logcat streamed throughout, no Flutter exception, overflow, crash or ANR
+- Batch 5 (APK edcbbca): add_shell_line's own point tap at 50%,30% landed on the barrier and closed 03b with no line (attempt 1, 123 s, «مسح» not visible); it now delegates to the shared sale_add_line (QUERY Shell), which debt_sale and debt-sale-down-payment both reach. Attempt 2 got past both seeded sales' lines (03 showed كريم فؤاد with Shell HX7 × 2 at 1,800)
+- .maestro/flows/07-sales-credit-debts/debts-search-by-name-phone-and-plate.yaml · blocked · 2 attempts · 123 s + 340 s (stopped) · time budget: attempt 2 seeded both debtors (06 showed كريم 1,800 above سيد 900, total 2,700) and was stopped at the deadline with the search field focused, before the first search assertion
+- Batch 5 not-run (time budget): every other unsettled flow in this folder
+- Batch 5: no app bugs; logcat streamed throughout, no Flutter exception, overflow, crash or ANR
 
 ## 08-corrections-void
 
@@ -102,6 +107,11 @@
 - .maestro/flows/08-corrections-void/keep-sale-from-void-sheet.yaml · blocked · 1 attempt · 166 s · time budget: stopped during its last step (04 «8 جراكن»); every earlier check passed: «سيبها» closes the sheet with no snackbar, the row stays كاش at 1,800, and the sheet opens again
 - .maestro/flows/08-corrections-void/void-from-invoice-hides-send-and-share.yaml · not-run · time budget
 - No app bugs. Logcat was streamed for the whole run: no Flutter exception, overflow, crash or ANR
+- Rerun on APK edcbbca:
+- .maestro/flows/08-corrections-void/void-cash-sale-from-sales-row.yaml · pass · 1 attempt · 197 s · fix confirmed: sheet sentences, «ملغاة» row, 2,700 to 900, «الفواتير · 2», long press on the voided row opens 08 without «إلغاء الفاتورة», 04 back to 9 جراكن
+- .maestro/flows/08-corrections-void/keep-sale-from-void-sheet.yaml · pass · 1 attempt · 133 s · «سيبها» closes the sheet with no snackbar, row stays كاش at 1,800, sheet reopens, 04 still 8 جراكن
+- .maestro/flows/08-corrections-void/void-from-invoice-hides-send-and-share.yaml · pass · 1 attempt · 111 s · live 08 shows واتساب and مشاركة; the app-bar void pops 08 with «اتلغت الفاتورة»; reopened from 02 it shows the «ملغاة» callout, label «فاتورة 1 · أحمد سعيد · 900 جنيه», and no واتساب, مشاركة or «إلغاء الفاتورة»
+- All 10 flows of the area now pass on edcbbca. No app bugs; logcat streamed for the three runs: no Flutter exception, overflow, crash or ANR
 
 ## 02-products-oil
 
@@ -120,6 +130,11 @@
 - .maestro/flows/02-products-oil/empty-save-liter-mode-skips-jerrycan-price.yaml · pass · 1 attempt · 69 s · «لتر بس» hides سعر الجركن, keeps لتر سايب; six fields marked including سعر اللتر; nothing saved; logcat clean
 - arabic-digits-normalise-in-number-fields, barcode-arabic-digits-match-ascii, barcode-duplicate-refused, barcode-of-stopped-product-refused, decimal-sizes-pick-the-unit-noun, default-threshold-from-settings, home-low-stock-threshold, invalid-numbers-refused, narrower-mode-drops-hidden-fields, search-brand-ignores-case, search-partial-grade-and-name · not-run · time budget; those seeding through the shared add_oil_product will likely hit the docked-keyboard failure too
 - Logcat streamed for the whole batch: no Flutter exception, overflow, crash or ANR
+- Batch 5 (APK edcbbca): .maestro/flows/02-products-oil/overflowing-price-refused.yaml · pass · 1 attempt · 113 s · a 17-digit سعر الجركن now gets «رقم مش صحيح», no «التكلفة أعلى من سعر البيع», nothing saved; known-bug tag removed (fixed in edcbbca); logcat clean
+- Batch 5: .maestro/flows/02-products-oil/stopped-match-offers-reactivation.yaml · pass · 1 attempt · 173 s · rerun unchanged: the scroll-up finds the banner for the folded mobil/5w30/4, «تفعيل المنتج» reactivates, 04 shows the row «3 جراكن · جركن 950» and no «منتجات موقوفة»; logcat clean
+- Batch 5: .maestro/flows/02-products-oil/search-brand-ignores-case.yaml · pass · 1 attempt · 228 s · «mobil5w» finds Mobil 5W-30 only, «shell» shows «مفيش نتايج», «مسح» restores both; logcat clean
+- Batch 5: arabic-digits-normalise-in-number-fields, barcode-arabic-digits-match-ascii, barcode-duplicate-refused, barcode-of-stopped-product-refused, decimal-sizes-pick-the-unit-noun, default-threshold-from-settings, home-low-stock-threshold, invalid-numbers-refused, narrower-mode-drops-hidden-fields, search-partial-grade-and-name · not-run · time budget
+- Batch 5: no app bugs; no flow or helper edits besides the known-bug tag removal; logcat streamed for the batch: no Flutter exception, overflow, crash or ANR
 
 ## 05-products-maintenance
 
@@ -250,6 +265,13 @@
 - .maestro/flows/13-input-robustness/expense-amount-arabic-digits-grouped.yaml · pass · 1 attempt · 80 s · «٢٬٥٠٠» reads 2,500, the row and home's «خسارة النهارده» read 2,500 جنيه
 - .maestro/flows/13-input-robustness/expense-note-of-spaces-saved-untitled.yaml · pass · 1 attempt · 93 s · a description of spaces saves as «مصروف 150 جنيه» and the next 02b offers no «اتكتب قبل كده»
 - The other 21 flows of 13-input-robustness · not-run · time budget; their seeds now go through the fixed area helpers (verified by the collection overflow seed), but pick_product's point tap is unverified for the emoji and long-name queries; logcat clean through every run above
+- Batch 5 (APK edcbbca): the four known-bug flows rerun in order; all pass, known-bug tag removed from each
+- .maestro/flows/13-input-robustness/expense-amount-overflow-refused.yaml · pass · 1 attempt · 127 s · 20 and 18 digits both refused with «رقم مش صحيح», nothing saved; 1,250,000 saves exact and home reads «خسارة النهارده 1,250,000 جنيه»; known-bug removed
+- .maestro/flows/13-input-robustness/sale-line-price-overflow-refused.yaml · pass · 1 attempt · 202 s · 03b refuses both prices with «رقم مش صحيح» and 03 keeps «الأصناف · 0»; known-bug removed
+- .maestro/flows/13-input-robustness/zero-selling-price-refused.yaml · pass · 1 attempt · 147 s · 05 refuses سعر الجركن 0 with «رقم مش صحيح», then saves at 900 with cost 700; known-bug removed
+- .maestro/flows/13-input-robustness/collection-amount-overflow-refused.yaml · pass · 1 attempt · 265 s · 07b shows no preview for 20 or 18 digits and refuses on confirm; 07 still owes 900 with no payment; known-bug removed
+- Bugs money-overflow and zero-selling-price-saved · verified fixed on the device in edcbbca
+- The other 21 flows of 13-input-robustness · not-run · time budget (batch 5); logcat clean through the four runs
 
 ## 12-backup-card
 
@@ -258,3 +280,45 @@
 - .maestro/flows/12-backup-card/back-up-now-without-account-returns-to-a-usable-app.yaml · pass · 2 attempts · 195 s · attempt 1 died seeding (add_oil_product); the emulator has real Google accounts signed in, so «نسخ دلوقتي» opens Play's «Choose an account» picker (the flow never picks one); back closes it, and no account-error snackbar was seen in the end screenshots, though a 3 s snackbar is not asserted against, so the D2 code-16 suspicion stays open; card stays never, threshold 3→4, product listed, tabs switch
 - .maestro/flows/12-backup-card/restore-without-account-keeps-the-shop-data.yaml · pass · 1 attempt · 212 s · picker dismissed with back; no copies, confirm or restored sheet, card stays never, product listed, «شاي» 150 expense saves
 - The other 5 flows of 12-backup-card (unlinked-install-makes-no-backup-on-resume-or-relaunch, failed-back-up-tap-not-remembered-after-relaunch, back-up-now-offline-says-no-internet-every-tap, restore-offline-says-no-internet, offline-tap-then-network-return-uploads-nothing) · not-run · time budget; seed swapped to seed_shell, unverified in them; logcat clean through every run above; no app bug found
+- Batch 5 (APK edcbbca): .maestro/flows/12-backup-card/back-up-now-offline-says-no-internet-every-tap.yaml · pass · 1 attempt · 107 s · setAirplaneMode turns Wi-Fi off on this AVD (checked mid-run), so «نسخ دلوقتي» shows «مفيش نت…» twice with no Play picker, line stays never, never amber; wifi and data re-enabled and ping ok after; logcat clean
+- Batch 5: .maestro/flows/12-backup-card/unlinked-install-makes-no-backup-on-resume-or-relaunch.yaml · pass · 1 attempt · 140 s · with Shell HX7 waiting, a Home-and-resume and a cold restart both leave the card on «لسه ما اتعملتش نسخة», no red, amber or running line, buttons idle, product listed (spec D6/D7: unlinked never backs up by itself); logcat clean
+- Batch 5: .maestro/flows/12-backup-card/restore-offline-says-no-internet.yaml · pass · 1 attempt · 105 s · offline «استرجاع نسخة» shows «مفيش نت…», no copies, confirm or restored sheet, line stays never, product listed; network restored and ping ok after; logcat clean
+- Batch 5: failed-back-up-tap-not-remembered-after-relaunch.yaml and offline-tap-then-network-return-uploads-nothing.yaml · not-run · time budget; no app bug found in 12-backup-card this batch
+
+## 11-export-share
+
+- .maestro/flows/11-export-share/export-stock-opens-share-sheet.yaml · pass · 1 attempt · 121 s · chooser found by its resolver/chooser id with «المخزون_DD-MM-YYYY.xlsx», back restores all five buttons enabled, no error; logcat clean
+- .maestro/flows/11-export-share/invoice-share-opens-share-sheet.yaml · pass · 1 attempt · 176 s · 08 «مشاركة» opens the chooser with «فاتورة 1.pdf», back lands on 08 with «واتساب» and «مشاركة» enabled, no error; logcat clean
+- .maestro/flows/11-export-share/statement-whatsapp-asks-which-when-owed.yaml · pass · 2 attempts · 132 s · the 9%,9% point tap hits 07's «واتساب» and «تبعت إيه على واتساب؟» offers both options; attempt 1 died seeding Shell when Gboard dropped into its floating voice toolbar and swallowed «جراكن مقفولة» (device quirk, fixed by force-stopping Gboard); logcat clean
+- .maestro/flows/11-export-share/invoice-whatsapp-falls-back-to-share-sheet.yaml · pass · 1 attempt · 102 s · with no WhatsApp installed, 08 «واتساب» falls back to the chooser with the PDF and caption; back leaves «واتساب» and «مشاركة» enabled on 08, no error; logcat clean
+- .maestro/flows/11-export-share/export-empty-database-still-shares.yaml · pass · 1 attempt · 30 s · on a clean install «الأرباح» still opens the chooser with this month's file and every button comes back enabled, no error; logcat clean
+- .maestro/flows/11-export-share/export-shortages-opens-share-sheet.yaml · not-run · 0 attempts · 0 s · time budget
+- .maestro/flows/11-export-share/export-customers-opens-share-sheet.yaml · not-run · 0 attempts · 0 s · time budget
+- .maestro/flows/11-export-share/export-sales-opens-share-sheet.yaml · not-run · 0 attempts · 0 s · time budget
+- .maestro/flows/11-export-share/export-profits-opens-share-sheet.yaml · not-run · 0 attempts · 0 s · time budget
+- .maestro/flows/11-export-share/export-again-after-share-returns.yaml · not-run · 0 attempts · 0 s · time budget
+- .maestro/flows/11-export-share/export-english-keeps-arabic-file-name.yaml · not-run · 0 attempts · 0 s · time budget
+- .maestro/flows/11-export-share/voided-invoice-offers-no-whatsapp-or-share.yaml · not-run · 0 attempts · 0 s · time budget
+- .maestro/flows/11-export-share/statement-whatsapp-question-dismissed-sends-nothing.yaml · not-run · 0 attempts · 0 s · time budget
+- .maestro/flows/11-export-share/statement-whatsapp-open-invoices-falls-back-to-share-sheet.yaml · not-run · 0 attempts · 0 s · time budget
+- .maestro/flows/11-export-share/statement-whatsapp-full-statement-falls-back-to-share-sheet.yaml · not-run · 0 attempts · 0 s · time budget
+- .maestro/flows/11-export-share/statement-whatsapp-settled-skips-question.yaml · not-run · 0 attempts · 0 s · time budget
+- .maestro/flows/11-export-share/statement-dial-opens-dialer.yaml · not-run · 0 attempts · 0 s · time budget
+- .maestro/flows/11-export-share/statement-without-phone-offers-whatsapp-not-dial.yaml · not-run · 0 attempts · 0 s · time budget
+- Area 11-export-share: no app bug found; chooser detection (resolver/chooser id plus the file name) and the 07 WhatsApp point tap both confirmed on API 37; no flow or helper edited
+
+## 01-shell-language
+- .maestro/flows/01-shell-language/tabs-open-and-show-content.yaml · pass · 1 attempt · 64 s · all five tabs show their own content; logcat clean
+- .maestro/flows/01-shell-language/home-record-payment-opens-debts-tab.yaml · pass · 1 attempt · 27 s · «تسجيل دفعة» opens the debts tab; logcat clean
+- .maestro/flows/01-shell-language/english-settings-and-tab-bar.yaml · pass · 1 attempt · 46 s · English flips settings and the tab bar to LTR, Arabic flips back; leftOf/rightOf selectors work
+- .maestro/flows/01-shell-language/tabs-keep-their-state.yaml · pass · 1 attempt · 50 s · products search "xyz" survives a trip to sales
+- .maestro/flows/01-shell-language/language-survives-relaunch.yaml · pass · 1 attempt · 67 s · English and then Arabic both survive stopApp/launchApp
+- .maestro/flows/01-shell-language/english-tabs-content.yaml · pass · 1 attempt · 67 s · home, sales, products and debts read English with no Arabic left
+- .maestro/flows/01-shell-language/back-from-profits-returns-to-home.yaml · pass · 1 attempt · 29 s · Android back and the app-bar «رجوع» both return home; reopen starts on يوم
+- .maestro/flows/01-shell-language/back-from-new-product-returns-to-products.yaml · pass · 1 attempt · 35 s · back from 05 lands on 04 and saves nothing
+- .maestro/flows/01-shell-language/gallery-opens-and-back-returns-to-settings.yaml · pass · 1 attempt · 32 s · gallery En switch stays inside the gallery; back returns to Arabic settings
+- .maestro/flows/01-shell-language/english-pushed-screens.yaml · pass · 1 attempt · 67 s · 05, 03 and profits read English; back and Cancel still return
+- .maestro/flows/01-shell-language/back-from-new-sale-returns-to-sales.yaml · pass · 1 attempt · 44 s · back and «إلغاء» on 03 from sales return to sales; reopen is a fresh draft
+- .maestro/flows/01-shell-language/back-from-new-sale-returns-to-home.yaml · not-run · 0 attempts · 0 s · time budget
+- .maestro/flows/01-shell-language/back-from-invoice-skips-new-sale.yaml · not-run · 0 attempts · 0 s · time budget
+- Area 01-shell-language: no app bug found; 11 of 13 flows pass on the first attempt, logcat clean throughout; no flow or helper edited

@@ -2,7 +2,6 @@ appId: com.flutterknights.oil
 name: Input robustness - 02b refuses a 20-digit amount and an 18-digit one that wraps to piasters, then keeps 1,250,000 exactly
 tags:
   - input-robustness
-  - known-bug
 ---
 - runFlow: ../../helpers/launch_clean.yaml
 - runFlow: ../../helpers/13-input-robustness/open_expense.yaml
