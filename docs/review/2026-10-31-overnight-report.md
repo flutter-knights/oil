@@ -82,21 +82,23 @@ dropped silently.
 | 08 void | 10 | 7 | | 2 | 1 |
 
 - **Bug found and fixed:** تعديل showed a product saved at 1,200 as «1200», ungrouped, unlike 05 and توريد. Fixed in
-  `8a98428` with a unit test; the flow passes on the rebuilt APK.
+  `8a98428` with a unit test; the flow passes on the rebuilt APK. Every other screen that writes a number into a field
+  (05's threshold, توريد, جرد, 03b's price, 07b's amount) already grouped it.
 - **Blocked:** none is an app bug. Two had wrong selectors (fixed, not rerun yet), one seed left the keyboard over the
   save button, and one hit the time box in its last step.
 - **Cost validation:** every 05, edit and restock case behaves as specified on the device, including the litre price
   compared per container.
-- **Logcat:** no Flutter exception, overflow, crash or ANR in any run.
+- **Logcat:** no Flutter exception, overflow, crash or ANR was seen. Logcat was streamed through every run of 06, 07
+  and 08. For 00 and 04 it was read only after the run, and the 2 MiB buffer had rolled over, so most of their flows
+  have no logcat coverage.
 
 **Batch 2** (running): products (oil), maintenance (توريد, تعديل, جرد, إيقاف), expenses, profits and home, pieces and used
 oil, settings. **Batch 3** (next): shell and language, export, backup card, input robustness, batch 1's unrun flows, and
 stress (monkey, large text, landscape, process death, offline). The full e2e report lands in
 `docs/review/2026-10-31-e2e-report.md`.
 
-One observation: the first launch right after reinstalling the APK stayed white for over a minute, and every launch
-after it was normal. That is probably the debug build's first start, but watch for it on the shop's phone after an
-update.
+Seen once, not reproduced: the first launch right after reinstalling the debug APK stayed white for over a minute, and
+every launch after it was normal.
 
 ## Review reports
 
