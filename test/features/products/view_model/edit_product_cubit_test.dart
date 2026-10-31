@@ -116,6 +116,20 @@ void main() {
     },
   );
 
+  test('a stopped twin never blocks saving the active product', () async {
+    onGetAll([
+      sampleProduct(id: 7, stoppedAt: DateTime(2026, 9, 1)),
+      sampleProduct(id: 9),
+    ]);
+    await cubit.load(9);
+    cubit.fieldChanged(ProductField.wholePrice, '990');
+
+    await cubit.submit();
+
+    expect(cubit.state.errors, isEmpty);
+    verify(() => repository.update(9, any())).called(1);
+  });
+
   test('submit saves the edited draft and emits saved', () async {
     onGetAll([_seven]);
     await cubit.load(7);

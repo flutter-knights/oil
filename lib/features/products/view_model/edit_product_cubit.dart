@@ -41,7 +41,8 @@ class EditProductCubit extends Cubit<EditProductState> {
         };
         _identities = {
           for (final p in products)
-            if (p.id != id && !p.usedOil && !p.byPiece) p.foldedIdentity,
+            if (p.id != id && !p.isStopped && !p.usedOil && !p.byPiece)
+              p.foldedIdentity,
         };
         _pieceNames = {
           for (final p in products)
