@@ -235,6 +235,25 @@ void main() {
     },
   );
 
+  test(
+    'an active product with the same identity is refused, whatever the spelling',
+    () async {
+      await cubit.start();
+      fill({
+        ..._mobilFields,
+        ProductField.brand: 'castrol ',
+        ProductField.grade: '20w50',
+      });
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, {
+        ProductField.grade: FieldError.duplicateProduct,
+      });
+      verifyNever(() => repository.add(any()));
+    },
+  );
+
   test('dismissing hides that match for good', () async {
     await cubit.start();
     fill({

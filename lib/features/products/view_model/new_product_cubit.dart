@@ -33,6 +33,7 @@ class NewProductCubit extends Cubit<NewProductState> {
   final ProductsRepository repository;
   final SettingsRepository settingsRepository;
   Map<String, Product> _stopped = const {};
+  Set<String> _active = const {};
   Set<String> _barcodes = const {};
   Set<String> _pieceNames = const {};
   String? _dismissed;
@@ -62,6 +63,11 @@ class NewProductCubit extends Cubit<NewProductState> {
         for (final product in products)
           if (product.isStopped && !product.usedOil && !product.byPiece)
             _identity(product): product,
+      };
+      _active = {
+        for (final product in products)
+          if (!product.isStopped && !product.usedOil && !product.byPiece)
+            _identity(product),
       };
       _pieceNames = {
         for (final product in products)
@@ -282,6 +288,12 @@ class NewProductCubit extends Cubit<NewProductState> {
     final barcode = state.text(ProductField.barcode);
     if (_barcodes.contains(barcode)) {
       errors[ProductField.barcode] = FieldError.barcodeTaken;
+    }
+    if (brand != null &&
+        grade != null &&
+        sizeMl != null &&
+        _active.contains(_key(brand, grade, sizeMl))) {
+      errors[ProductField.grade] = FieldError.duplicateProduct;
     }
     if (cost != null) {
       final above = costAbove(
