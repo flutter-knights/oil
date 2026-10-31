@@ -23,8 +23,11 @@ untouched. Your own uncommitted `analysis_options.yaml` and `pubspec.lock` are s
 | `7bad9d7` | The code-review report |
 | `8a98428` | Fix found by Maestro: تعديل showed a saved 1,200 as «1200» |
 | `fed7238` | E2E batch 1 results: flow fixes, progress log, evidence |
+| `13208c2`, `c0f66c3` | This report |
+| `5bcb774` | Fix found by Maestro: 05 saved a second active product with the same brand, grade and size |
+| `f98c4d8` | E2E batch 2 results: flow fixes, progress log, evidence |
 
-Full suite 1841 green, `flutter analyze` clean, on your local Flutter 3.47.8.
+Full suite 1842 green, `flutter analyze` clean, on your local Flutter 3.47.8.
 
 ## Cost validation: how it behaves
 
@@ -71,31 +74,41 @@ A flow takes 2 to 5 minutes, mostly creating products and sales through the scre
 hours. Each area runs its most valuable flows first, inside a time box. Every flow that didn't run is listed, never
 dropped silently.
 
-**Batch 1** (smoke and the money paths, 04:45–07:20):
+| batch | area | flows | pass | bug | blocked | not run |
+|---|---|---|---|---|---|---|
+| 1 (04:45–07:20) | 00 smoke | 4 | 4 | | | |
+| 1 | 04 cost validation | 18 | 17 | 1, fixed | | |
+| 1 | 06 new sale | 18 | 9 | | 1 | 8 |
+| 1 | 07 آجل and debts | 22 | 7 | | 1 | 14 |
+| 1 | 08 void | 10 | 7 | | 2 | 1 |
+| 2 (07:42–09:05) | 02 products (oil) | 19 | 2 | 1, fixed | | 16 |
+| 2 | 05 توريد, تعديل, جرد, إيقاف | 26 | 6 | | | 20 |
+| 2 | 09 expenses, profits, home | 21 | 7 | | | 14 |
+| 2 | 03 pieces and used oil | 15 | 4 | | | 11 |
+| 2 | 10 settings | 22 | 5 | | | 17 |
 
-| area | flows | pass | known bug | blocked | not run |
-|---|---|---|---|---|---|
-| 00 smoke | 4 | 4 | | | |
-| 04 cost validation | 18 | 17 | 1, fixed | | |
-| 06 new sale | 18 | 9 | | 1 | 8 |
-| 07 آجل and debts | 22 | 7 | | 1 | 14 |
-| 08 void | 10 | 7 | | 2 | 1 |
+Two bugs found, both fixed with a unit test and passing again on a rebuilt APK:
 
-- **Bug found and fixed:** تعديل showed a product saved at 1,200 as «1200», ungrouped, unlike 05 and توريد. Fixed in
-  `8a98428` with a unit test; the flow passes on the rebuilt APK. Every other screen that writes a number into a field
-  (05's threshold, توريد, جرد, 03b's price, 07b's amount) already grouped it.
+- **تعديل showed a saved 1,200 as «1200»**, ungrouped, unlike 05 and توريد (`8a98428`). Every other screen that writes
+  a number into a field (05's threshold, توريد, جرد, 03b's price, 07b's amount) already grouped it.
+- **05 saved a second active Mobil 5W-30 4 L**, and a third typed «mobil 5w30», as separate rows that split one oil's
+  stock and sales (`5bcb774`). تعديل already refused that. 05 now refuses it under «اللزوجة» with «فيه منتج بنفس
+  الماركة واللزوجة والحجم»; a stopped match still only offers «تفعيل المنتج».
 - **Blocked:** none is an app bug. Two had wrong selectors (fixed, not rerun yet), one seed left the keyboard over the
   save button, and one hit the time box in its last step.
+- **Flows that checked nothing:** on 05 a field's error is its own node, so the per-field «مطلوب» checks written for a
+  second line matched nothing and passed anyway. Batch 2 caught it, rewrote the shared check and reran the flow. The
+  other 02 flows check field errors through that same helper, so they get the fix.
 - **Cost validation:** every 05, edit and restock case behaves as specified on the device, including the litre price
   compared per container.
 - **Logcat:** no Flutter exception, overflow, crash or ANR was seen. Logcat was streamed through every run of 06, 07
-  and 08. For 00 and 04 it was read only after the run, and the 2 MiB buffer had rolled over, so most of their flows
-  have no logcat coverage.
+  and 08 and checked after every run of batch 2. For 00 and 04 it was read only after the run, and the 2 MiB buffer had
+  rolled over, so most of their flows have no logcat coverage.
+- **Home's backup pill on the device:** a clean install reads «فعّل النسخ», and a tap opens Settings at the backup card.
 
-**Batch 2** (running): products (oil), maintenance (توريد, تعديل, جرد, إيقاف), expenses, profits and home, pieces and used
-oil, settings. **Batch 3** (next): shell and language, export, backup card, input robustness, batch 1's unrun flows, and
-stress (monkey, large text, landscape, process death, offline). The full e2e report lands in
-`docs/review/2026-10-31-e2e-report.md`.
+**Batch 3** (running): stress only: large text, landscape, process death, offline backup, dark mode, then monkey.
+**Batch 4** (next): the blocked reruns and 07's unrun flows, input robustness, the backup card, then 06 and 08's
+leftovers, export, and shell and language. The full e2e report lands in `docs/review/2026-10-31-e2e-report.md`.
 
 Seen once, not reproduced: the first launch right after reinstalling the debug APK stayed white for over a minute, and
 every launch after it was normal.
