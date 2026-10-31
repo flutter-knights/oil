@@ -56,13 +56,15 @@ class RecountCubit extends Cubit<RecountState> {
     final product = state.product;
     if (product == null) return;
 
-    final errors = <RecountField, FieldError>{};
-    if (state.countedSealed == null) {
-      errors[RecountField.sealed] = FieldError.required;
-    }
-    if (state.showsLoose && state.countedLooseMl == null) {
-      errors[RecountField.loose] = FieldError.required;
-    }
+    FieldError unread(RecountField field) => state.text(field).isEmpty
+        ? FieldError.required
+        : FieldError.invalidNumber;
+    final errors = {
+      if (state.countedSealed == null)
+        RecountField.sealed: unread(RecountField.sealed),
+      if (state.showsLoose && state.countedLooseMl == null)
+        RecountField.loose: unread(RecountField.loose),
+    };
     if (errors.isNotEmpty) {
       emit(state.copyWith(errors: errors, status: RecountStatus.editing));
       return;

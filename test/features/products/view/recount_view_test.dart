@@ -90,6 +90,26 @@ void main() {
     expect(find.text(l10n.looseLitres), findsNothing);
   });
 
+  testWidgets('a count past nine digits says «رقم مش صحيح» on save', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      sampleProduct(id: 7, sealedQty: 12, looseMl: 0, saleMode: SaleMode.whole),
+    );
+
+    await tester.enterText(field(l10n.sealedQty), '1000000000');
+    await tester.pump();
+
+    expect(find.text(l10n.recountNoChange), findsNothing);
+
+    await tester.tap(find.text(l10n.recountSave));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.fieldInvalidNumber), findsOneWidget);
+    verifyNever(() => repository.setStock(any(), any()));
+  });
+
   testWidgets('a small count saves and pops', (tester) async {
     await pump(
       tester,

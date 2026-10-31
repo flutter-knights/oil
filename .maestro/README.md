@@ -6,6 +6,10 @@ End-to-end flows for the Android app, driven by [Maestro](https://maestro.dev) 2
 
 - An emulator or phone on adb (the suite was written on `emulator-5554`, 1080×2400).
 - A debug build of `com.flutterknights.oil` installed on it. Maestro does not build or install it.
+- Neither WhatsApp nor WhatsApp Business installed. The 11-export-share WhatsApp flows expect the system share
+  sheet, which the app opens only when neither is there.
+- No Google account on the device that has already let this build use Drive. The 12-backup-card flows expect
+  «نسخ دلوقتي» and «استرجاع نسخة» to stop at the account picker, and they close it with back. Never pick an account.
 - Maestro and adb on the path:
 
 ```bash

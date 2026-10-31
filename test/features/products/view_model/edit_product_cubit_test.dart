@@ -116,6 +116,33 @@ void main() {
     },
   );
 
+  test('changing the brand clears duplicateProduct under the grade', () async {
+    onGetAll([_seven, _eight]);
+    await cubit.load(8);
+    cubit.fieldChanged(ProductField.brand, 'Mobil');
+    cubit.fieldChanged(ProductField.grade, '5W-30');
+    await cubit.submit();
+
+    cubit.fieldChanged(ProductField.brand, 'Castrol');
+
+    expect(cubit.state.errors, isEmpty);
+  });
+
+  test('changing the brand keeps an error on a price', () async {
+    onGetAll([_seven, _eight]);
+    await cubit.load(8);
+    cubit.fieldChanged(ProductField.brand, 'Mobil');
+    cubit.fieldChanged(ProductField.grade, '5W-30');
+    cubit.fieldChanged(ProductField.wholePrice, '0');
+    await cubit.submit();
+
+    cubit.fieldChanged(ProductField.brand, 'Castrol');
+
+    expect(cubit.state.errors, {
+      ProductField.wholePrice: FieldError.invalidNumber,
+    });
+  });
+
   test('an active product may take a stopped product\'s identity', () async {
     onGetAll([sampleProduct(id: 7, stoppedAt: DateTime(2026, 9, 1)), _eight]);
     await cubit.load(8);

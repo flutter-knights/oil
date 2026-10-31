@@ -20,8 +20,6 @@ const _costCompared = {
   ProductField.literPrice,
 };
 
-const _identified = {ProductField.brand, ProductField.grade, ProductField.size};
-
 extension on Map<ProductField, FieldError> {
   Map<ProductField, FieldError> get withoutCostAbove =>
       {...this}..removeWhere((_, error) => error == FieldError.costAbovePrice);
@@ -32,7 +30,8 @@ extension on Map<ProductField, FieldError> {
           key == field ||
           (_costCompared.contains(field) &&
               error == FieldError.costAbovePrice) ||
-          (_identified.contains(field) && error == FieldError.duplicateProduct),
+          (identityFields.contains(field) &&
+              error == FieldError.duplicateProduct),
     );
 }
 

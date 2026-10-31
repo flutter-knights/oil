@@ -54,6 +54,12 @@ final class RecountState extends Equatable {
     return ml == null || ml < 0 ? null : ml;
   }
 
+  bool get isInvalid =>
+      (text(RecountField.sealed).isNotEmpty && countedSealed == null) ||
+      (showsLoose &&
+          text(RecountField.loose).isNotEmpty &&
+          countedLooseMl == null);
+
   StockLevel get after => (
     sealedQty: countedSealed ?? product?.sealedQty ?? 0,
     looseMl: countedLooseMl ?? product?.looseMl ?? 0,

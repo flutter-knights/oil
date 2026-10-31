@@ -123,11 +123,14 @@ class _RecountViewState extends State<RecountView> {
           buildWhen: (previous, current) =>
               previous.isBusy != current.isBusy ||
               previous.hasChange != current.hasChange ||
+              previous.isInvalid != current.isInvalid ||
               (previous.product == null) != (current.product == null),
           builder: (context, state) => state.product == null
               ? const SizedBox.shrink()
               : FormFooter(
-                  onPrimary: state.hasChange ? cubit.submit : null,
+                  onPrimary: state.hasChange || state.isInvalid
+                      ? cubit.submit
+                      : null,
                   primaryLabel: l10n.recountSave,
                   isLoading: state.isBusy,
                 ),
@@ -246,7 +249,7 @@ class _RecountViewState extends State<RecountView> {
   Widget _preview(Product product, AppLocalizations l10n) {
     final scheme = context.colorScheme;
     return BlocSelector<RecountCubit, RecountState, (StockLevel, bool)>(
-      selector: (state) => (state.after, state.hasChange),
+      selector: (state) => (state.after, state.hasChange || state.isInvalid),
       builder: (context, selected) {
         final (after, hasChange) = selected;
         return SectionCard(

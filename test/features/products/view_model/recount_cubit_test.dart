@@ -148,6 +148,32 @@ void main() {
     expect(cubit.state.errors[RecountField.sealed], FieldError.required);
   });
 
+  for (final (field, text) in [
+    (RecountField.sealed, '1,000,000,000'),
+    (RecountField.loose, '1000000000'),
+  ]) {
+    test('${field.name} past nine digits is invalid, not unchanged', () async {
+      onGetById(7, sampleProduct(id: 7, sealedQty: 12, looseMl: 2500));
+      await cubit.load(7);
+      cubit.fieldChanged(field, text);
+
+      expect(cubit.state.isInvalid, isTrue);
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, {field: FieldError.invalidNumber});
+      verifyNever(() => repository.setStock(any(), any()));
+    });
+  }
+
+  test('a blank count is not invalid, only required on save', () async {
+    onGetById(7, sampleProduct(id: 7, saleMode: SaleMode.whole));
+    await cubit.load(7);
+    cubit.fieldChanged(RecountField.sealed, '');
+
+    expect(cubit.state.isInvalid, isFalse);
+  });
+
   test('a failed setStock emits failed', () async {
     onGetById(7, sampleProduct(id: 7, saleMode: SaleMode.whole));
     when(

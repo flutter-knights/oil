@@ -20,6 +20,12 @@ enum ProductField {
   minSealed,
 }
 
+const identityFields = {
+  ProductField.brand,
+  ProductField.grade,
+  ProductField.size,
+};
+
 enum ProductKind { oil, usedOil, piece }
 
 enum NewProductStatus { editing, inProgress, saved, reactivated, failed }
