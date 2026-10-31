@@ -1,0 +1,104 @@
+# Overnight report — 2026-10-31
+
+Branch `overnight/cost-validation-e2e-backup`, on top of `main` (`bf6bbeb`). Nothing is merged or pushed. `main` is
+untouched. Your own uncommitted `analysis_options.yaml` and `pubspec.lock` are still uncommitted.
+
+## What you asked for
+
+1. **Cost may not exceed the selling price.** Built on 05 (new product), edit and restock.
+2. **Test the whole app with Maestro.** An e2e suite under `.maestro/`, run on the emulator. Results are below.
+3. **Automatic backup.** Backups were already automatic once linked, but nothing told you when they weren't. Home now
+   always says where backup stands. A scheduled daily copy while the app is closed is a question for you (see Q3).
+
+## Commits
+
+| commit | what |
+|---|---|
+| `4d9d28a` | Cost validation on 05, edit and restock: «التكلفة أعلى من سعر البيع» |
+| `c382825` | Dates keep Latin digits on Flutter 3.47 (your local SDK), which had broken 48 tests |
+| `3636a4a` | Home's backup pill: «فعّل النسخ», «النسخ واقف» or «آخر نسخة …», and a tap opens Settings |
+| `a920030` | Code-review fixes: the pill always shows, failed only while changes wait, a restore clears it |
+| `8681e1d` | Simplify: `Product.costAboveWith`, leaner tests, the simplify report |
+| `841aa75` | The Maestro e2e suite: 240 flows over 14 areas, shared helpers, a README |
+| `7bad9d7` | The code-review report |
+| `8a98428` | Fix found by Maestro: تعديل showed a saved 1,200 as «1200» |
+| `fed7238` | E2E batch 1 results: flow fixes, progress log, evidence |
+
+Full suite 1841 green, `flutter analyze` clean, on your local Flutter 3.47.8.
+
+## Cost validation: how it behaves
+
+- **05 (new product):** the error goes on «التكلفة» when the cost is above the container price, or above the litre price
+  × the size. Equal is allowed. Used oil is never checked. Changing a price, the size, the cost or the sale mode clears it.
+- **Edit:** the cost isn't on that screen, so only a price you change is checked against the stored cost, and the error
+  sits on that price. A product already priced below its cost stays editable as long as you don't touch the price.
+- **Restock:** a new cost above the current price is refused. Leaving the seeded cost as it is never is.
+
+## Decisions I made for you (check these)
+
+- **Restock refuses a pricier delivery.** If the supplier raised the cost above your selling price, you must raise the
+  price in تعديل first, then restock. The alternative is a warning with «كمّل برضه». Tell me if you'd prefer that.
+- **Edit never shows the cost**, so its error («التكلفة أعلى من سعر البيع» under a price) names a number you can't see
+  on that screen.
+- **On 05 the error doesn't say which price failed** when both prices are shown.
+- **The backup pill always shows**, so the blue hero on home is 18 dp taller (86 → 104 dp) for its 48 dp tap target.
+- **Pill copy is short**, «فعّل النسخ» and «النسخ واقف», because the longer copy wrapped under «محل الجنزوري للزيوت» on a
+  360 dp phone.
+- **The Settings card and the home pill disagree on purpose** after a failed run with nothing unsaved: the card says the
+  last try failed, the pill keeps «آخر نسخة …» because that copy still holds everything.
+
+## Flags
+
+- **SDK mismatch.** Your machine runs Flutter 3.47.8; CI and CLAUDE.md pin 3.44.6. Your uncommitted `pubspec.lock`
+  bumps intl to 0.20.3 from that. The date fix (`useNativeDigits = false`) is a no-op on 3.44.6, so it is safe on both,
+  but CI has not run any of this.
+
+## Questions (from the backup spec)
+
+1. Is the Google Cloud OAuth client set up for the APK the shop runs (debug or release SHA-1)? Without it nothing
+   automatic can start.
+2. Do you want a one-time "turn on automatic backup?" question after the first sale (Option D)?
+3. Is a daily copy while the app is closed (Option B, WorkManager) worth a new native package? It needs testing on the
+   shop's phone.
+4. Should `linked` turn true only after the first successful upload? Today it turns true before; the pill covers it.
+
+## E2E with Maestro
+
+The suite is in `.maestro/`; its README says how to run it. It drives a debug APK of this branch on one emulator (a
+Pixel, Android 17), one flow at a time, each starting with the app data cleared.
+
+A flow takes 2 to 5 minutes, mostly creating products and sales through the screens, so all 240 would need about 12
+hours. Each area runs its most valuable flows first, inside a time box. Every flow that didn't run is listed, never
+dropped silently.
+
+**Batch 1** (smoke and the money paths, 04:45–07:20):
+
+| area | flows | pass | known bug | blocked | not run |
+|---|---|---|---|---|---|
+| 00 smoke | 4 | 4 | | | |
+| 04 cost validation | 18 | 17 | 1, fixed | | |
+| 06 new sale | 18 | 9 | | 1 | 8 |
+| 07 آجل and debts | 22 | 7 | | 1 | 14 |
+| 08 void | 10 | 7 | | 2 | 1 |
+
+- **Bug found and fixed:** تعديل showed a product saved at 1,200 as «1200», ungrouped, unlike 05 and توريد. Fixed in
+  `8a98428` with a unit test; the flow passes on the rebuilt APK.
+- **Blocked:** none is an app bug. Two had wrong selectors (fixed, not rerun yet), one seed left the keyboard over the
+  save button, and one hit the time box in its last step.
+- **Cost validation:** every 05, edit and restock case behaves as specified on the device, including the litre price
+  compared per container.
+- **Logcat:** no Flutter exception, overflow, crash or ANR in any run.
+
+**Batch 2** (running): products (oil), maintenance (توريد, تعديل, جرد, إيقاف), expenses, profits and home, pieces and used
+oil, settings. **Batch 3** (next): shell and language, export, backup card, input robustness, batch 1's unrun flows, and
+stress (monkey, large text, landscape, process death, offline). The full e2e report lands in
+`docs/review/2026-10-31-e2e-report.md`.
+
+One observation: the first launch right after reinstalling the APK stayed white for over a minute, and every launch
+after it was normal. That is probably the debug build's first start, but watch for it on the shop's phone after an
+update.
+
+## Review reports
+
+- `docs/review/2026-10-31-overnight-code-review.md`
+- `docs/review/2026-10-31-overnight-simplify.md`
