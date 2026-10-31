@@ -322,3 +322,13 @@
 - .maestro/flows/01-shell-language/back-from-new-sale-returns-to-home.yaml · not-run · 0 attempts · 0 s · time budget
 - .maestro/flows/01-shell-language/back-from-invoice-skips-new-sale.yaml · not-run · 0 attempts · 0 s · time budget
 - Area 01-shell-language: no app bug found; 11 of 13 flows pass on the first attempt, logcat clean throughout; no flow or helper edited
+
+## Reruns after batch 5 (APK edcbbca, run by hand, 13:43–13:58)
+
+- .maestro/flows/07-sales-credit-debts/debts-search-by-name-phone-and-plate.yaml · pass · 1 attempt · 211 s · blocked in batches 1, 4 and 5 while seeding; with add_shell_line on the shared sale_add_line it seeds both debtors, and the name, phone and plate searches each find their one debtor, «zzz» shows «مفيش نتايج» with the 2,700 total kept
+- .maestro/flows/07-sales-credit-debts/debt-sale-down-payment-must-stay-below-total.yaml · pass · 1 attempt · 162 s · rerun to check the add_shell_line change; سارة محمود ends «آجل جزئي · مدفوع 850 · باقي 50»
+- .maestro/flows/13-input-robustness/down-payment-overflow-refused.yaml · pass · 1 attempt · 140 s · 03's down payment refuses 20 and 18 digits and issues no invoice; 06 «مفيش ديون» (fixed in edcbbca)
+- .maestro/flows/01-shell-language/back-from-new-sale-returns-to-home.yaml · pass · 1 attempt · 115 s
+- .maestro/flows/01-shell-language/back-from-invoice-skips-new-sale.yaml · pass · 1 attempt · 98 s · back from 08 lands on 02 with «الفواتير · 1», not on 03
+- Gboard was force-stopped before each flow, so it came back as the docked pad, not the floating voice toolbar two batch 5 runners hit
+- Logcat: the buffer had rotated by the end, so it holds only the last two flows (from 13:56); no Flutter exception, overflow, crash or ANR in it
