@@ -61,6 +61,24 @@ void main() {
     expect(cubit.state.isDirty, isFalse);
   });
 
+  test('load groups a four-digit price as the field types it', () async {
+    onGetAll([
+      sampleProduct(
+        id: 9,
+        saleMode: SaleMode.whole,
+        wholePrice: const Money.pounds(1200),
+        minSealed: 1500,
+      ),
+    ]);
+
+    await cubit.load(9);
+
+    expect(cubit.state.text(ProductField.wholePrice), '1,200');
+    expect(cubit.state.text(ProductField.minSealed), '1,500');
+    cubit.fieldChanged(ProductField.wholePrice, '1,200');
+    expect(cubit.state.isDirty, isFalse);
+  });
+
   test('isDirty flips once a field changes', () async {
     onGetAll([_seven]);
     await cubit.load(7);

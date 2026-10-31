@@ -126,8 +126,10 @@ class EditProductCubit extends Cubit<EditProductState> {
   }
 
   Map<ProductField, String> _seed(Product product) {
-    String pounds(Money? money) =>
-        money == null ? '' : '${money.piasters ~/ 100}';
+    String pounds(Money? money) => money == null
+        ? ''
+        : DigitsInputFormatter.grouped('${money.piasters ~/ 100}');
+    final minSealed = DigitsInputFormatter.grouped('${product.minSealed}');
     final sizeMl = product.sizeMl;
     final size = sizeMl % 1000 == 0 ? '${sizeMl ~/ 1000}' : '${sizeMl / 1000}';
     if (product.usedOil) {
@@ -141,7 +143,7 @@ class EditProductCubit extends Cubit<EditProductState> {
       return {
         ProductField.name: product.name ?? '',
         ProductField.wholePrice: pounds(product.wholePrice),
-        ProductField.minSealed: '${product.minSealed}',
+        ProductField.minSealed: minSealed,
       };
     }
     return {
@@ -152,7 +154,7 @@ class EditProductCubit extends Cubit<EditProductState> {
       ProductField.size: size,
       ProductField.wholePrice: pounds(product.wholePrice),
       ProductField.literPrice: pounds(product.literPrice),
-      ProductField.minSealed: '${product.minSealed}',
+      ProductField.minSealed: minSealed,
     };
   }
 
