@@ -47,11 +47,16 @@ void main() {
     WidgetTester tester, {
     ShopSettings? settings,
     Locale locale = AppLocales.arabic,
+    String? picked,
   }) async {
     await tester.pumpWidget(
       launcherApp(
         (context) async => results.add(
-          await showShopSheet(context, settings: settings ?? sampleSettings()),
+          await showShopSheet(
+            context,
+            settings: settings ?? sampleSettings(),
+            pickPhone: () async => picked,
+          ),
         ),
         locale: locale,
       ),
@@ -118,6 +123,39 @@ void main() {
       expect(find.text('اسم المحل'), findsNothing);
     },
   );
+
+  testWidgets('the contacts button replaces the phone with the picked number', (
+    tester,
+  ) async {
+    await open(tester, picked: '01112345678');
+
+    await tester.tap(find.byTooltip('اختار من جهات الاتصال'));
+    await tester.pumpAndSettle();
+
+    expect(textOf(tester, 'التليفون'), '01112345678');
+
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+
+    verify(
+      () => repository.updateShop(
+        name: 'زيوت التحرير',
+        phone: '01112345678',
+        address: 'شارع التحرير، الجيزة',
+      ),
+    ).called(1);
+  });
+
+  testWidgets('a closed contacts picker keeps the stored phone', (
+    tester,
+  ) async {
+    await open(tester);
+
+    await tester.tap(find.byTooltip('اختار من جهات الاتصال'));
+    await tester.pumpAndSettle();
+
+    expect(textOf(tester, 'التليفون'), '01000000000');
+  });
 
   testWidgets('a blank name is required, saves nothing and clears on typing', (
     tester,

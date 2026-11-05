@@ -1178,6 +1178,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get scanBarcode => 'امسح الباركود';
 
   @override
+  String get pickContact => 'اختار من جهات الاتصال';
+
+  @override
   String get scanHint => 'وجّه الكاميرا على الباركود';
 
   @override

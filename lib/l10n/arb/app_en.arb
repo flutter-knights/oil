@@ -308,6 +308,7 @@
   "backupInvalid": "This file isn't a valid copy.",
   "barcode": "Barcode",
   "scanBarcode": "Scan barcode",
+  "pickContact": "Pick from contacts",
   "scanHint": "Point the camera at the barcode",
   "torchOn": "Turn on the flash",
   "torchOff": "Turn off the flash",

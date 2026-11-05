@@ -1,0 +1,20 @@
+# Contact picker — code review
+
+Target: `main...contact-picker-phone-field` (the contacts button on 03's phone field and 09's shop sheet) · Reviewer: `/code-review` (medium effort) · Date: 2026-11-05
+
+8 findings: 3 fixed, 4 rulings, 1 stale.
+
+| # | kind | file | finding | status |
+|---|---|---|---|---|
+| 1 | bug | `contact_phone.dart` | A contact saved as `201001234567` (no `+`) skipped the Egypt rule and reached the field as 12 digits, beside `01…` numbers for the same customer. | **fixed**: a bare `20` before 9 or 10 digits is read as the country code (`contact_phone_test.dart`). A 10-digit `2015551234` stays as it is, and no other country's code is `20` |
+| 2 | UX | `contact_picking.dart` | `PlatformException` and `MissingPluginException` return null, the same as a closed picker, so a failure shows nothing. | **ruling: stands**. The plugin fails the first call with `multiple_requests` on a double tap, which must stay silent, and the other failures (no contacts app, an unreadable row) leave the field typeable. `scanBarcode` returns null for a broken scanner the same way. A snackbar for the rare case is a separate change |
+| 3 | reuse | `new_sale_view.dart`, `shop_sheet.dart` | `_pickPhone` and the suffix button are written twice, line for line. | **fixed**: `ContactPhoneButton` joined the kit on its second real caller (`widgets.md`, gallery section, `contact_phone_button_test.dart`). Its `pick` is required, so `core/widgets` imports nothing from `core/presentation/utils` |
+| 4 | layout | `new_sale_view.dart` | Plate and phone were one row and are now two full-width fields, a change unrelated to the button. | **ruling: stands**. It is the button's consequence: `new_sale_view_test.dart` measures the field at 360 wide and found the 11 digits overflowing by 55 dp (80 dp at 1.3× text) once the 48 dp button sat in a half-width field. Full width fits at both scales. The Maestro flows select by text and tap at `95%`, which is still the start edge |
+| 5 | UX | `new_sale_view.dart` | A picked number replaces what the user typed without asking. | **ruling: stands**. It is an explicit tap on a button whose job is to fill the field, and one tap retypes it. It reaches `NewSaleCubit.fieldChanged` like typing, so `phoneFromMatch` clears and a later name change never replaces it (`new_sale_cubit_test.dart`, «a phone picked over the one a match filled survives the next name») |
+| 6 | validation | `contact_phone.dart` | An extension or two numbers in one contact string merge into one digit string. | **ruling: stands**. Android's `NUMBER` is one phone row, and no phone field in the app checks a length, typed or picked |
+| 7 | dependency | `pubspec.yaml`, `android/build/` | A 0.0.x plugin for one convenience; `android/build/` is untracked. | **ruling: stands**. The plugin is 120 lines over `ACTION_PICK`, asks for no permission and changes no manifest. It is now in `CLAUDE.md`. `android/build/` is Gradle output from the device run; it is not added |
+| 8 | docs | `CLAUDE.md`, `.claude/rules/` | The picker is not documented. | **stale**: `CLAUDE.md` «Current state», `architecture.md`, `localization.md` and `widgets.md` all name it in this branch |
+
+Not verified end to end: the Maestro flows `debt-sale-without-phone-warns-and-saves` and `debt-sale-known-customer-fills-phone` stopped in `sale_add_line.yaml` (03b, «الأصناف · 0» after the add) on this emulator, before reaching the plate and phone fields, so the layout change is covered by the widget tests and the manual run below and not by a Maestro pass. 03b is not in this diff; whether the two flows pass on `main` was not checked.
+
+Checked on an emulator (Pixel_10_4): 03 → آجل → the button opens Google Contacts' picker, a pick returns to the field through the persistent engine (`provideFlutterEngine`) and fills `01113059252` from a contact stored as `0111 305 9252`; the «من غير تليفون…» hint clears. `flutter analyze` clean, the suite 1943 green (`flutter test`, unmerged isolates; the very_good CLI's merged-isolate mode fails four unrelated tests on shared state that pass alone and in CI's mode).

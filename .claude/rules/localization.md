@@ -109,7 +109,9 @@ Arabic-Indic, so every `AppFormat` date builds its `DateFormat` with `useNativeD
   field with `millilitres`, never `double.tryParse`; both are null past nine whole digits, so a
   typed amount never overflows `Money`'s piasters and a typed litre count never overflows millilitres. An input
   formatter only sees typing, so a value a Cubit writes into a controller goes in through
-  `DigitsInputFormatter.grouped`. A phone number is text and is never grouped.
+  `DigitsInputFormatter.grouped`. A phone number is text and is never grouped. A number picked from the
+  contacts is also written into its controller, past the formatters, so it goes through `contactPhone`
+  first: ASCII digits only, `+20` read as the leading `0`.
 - A barcode is text too: ASCII digits through `DigitsInputFormatter.asciiDigits`, laid out left to
   right, never grouped, and compared exactly after a trim, never folded with `SearchText`, so a
   hand-typed «٦٢٢١٢٣٤٥٦٧٨٩٠» matches a scanned «6221234567890».

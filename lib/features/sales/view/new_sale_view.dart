@@ -9,6 +9,7 @@ import '../../../app/theme/app_tone.dart';
 import '../../../app/theme/color_scheme.dart';
 import '../../../app/theme/typography_styles.dart';
 import '../../../core/constants/locale_info.dart';
+import '../../../core/presentation/utils/contact_picking.dart';
 import '../../../core/presentation/utils/enum_localization.dart';
 import '../../../core/utils/app_format.dart';
 import '../../../core/utils/digits_input_formatter.dart';
@@ -16,6 +17,7 @@ import '../../../core/utils/money.dart';
 import '../../../core/widgets/app_autocomplete_field.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/callout_panel.dart';
+import '../../../core/widgets/contact_phone_button.dart';
 import '../../../core/widgets/custom_elevated_button.dart';
 import '../../../core/widgets/custom_error_view.dart';
 import '../../../core/widgets/custom_numeric_input.dart';
@@ -37,7 +39,9 @@ import 'widgets/sale_line_sheet.dart';
 import 'widgets/stock_shortage_sheet.dart';
 
 class NewSaleView extends StatefulWidget {
-  const NewSaleView({super.key});
+  final PhonePick pickPhone;
+
+  const NewSaleView({super.key, this.pickPhone = pickContactPhone});
 
   @override
   State<NewSaleView> createState() => _NewSaleViewState();
@@ -263,23 +267,25 @@ class _NewSaleViewState extends State<NewSaleView> {
             amount: state.remaining,
           ),
         ]),
-        row([
-          CustomTextInput(
-            label: l10n.newSalePlate,
-            controller: _controller(SaleField.plate),
-            isRequired: true,
-            errorText: _error(state, SaleField.plate, l10n),
-          ),
-          CustomTextInput(
-            label: l10n.newSalePhone,
+        CustomTextInput(
+          label: l10n.newSalePlate,
+          controller: _controller(SaleField.plate),
+          isRequired: true,
+          errorText: _error(state, SaleField.plate, l10n),
+        ),
+        CustomTextInput(
+          label: l10n.newSalePhone,
+          controller: _controller(SaleField.phone),
+          isOptional: true,
+          hint: l10n.newSalePhoneHint,
+          keyboardType: TextInputType.phone,
+          textDirection: TextDirection.ltr,
+          inputFormatters: [DigitsInputFormatter.asciiDigits],
+          suffix: ContactPhoneButton(
             controller: _controller(SaleField.phone),
-            isOptional: true,
-            hint: l10n.newSalePhoneHint,
-            keyboardType: TextInputType.phone,
-            textDirection: TextDirection.ltr,
-            inputFormatters: [DigitsInputFormatter.asciiDigits],
+            pick: widget.pickPhone,
           ),
-        ]),
+        ),
         if (state.text(SaleField.phone).isEmpty)
           Text(
             l10n.newSaleNoPhone,

@@ -1149,6 +1149,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanBarcode => 'Scan barcode';
 
   @override
+  String get pickContact => 'Pick from contacts';
+
+  @override
   String get scanHint => 'Point the camera at the barcode';
 
   @override

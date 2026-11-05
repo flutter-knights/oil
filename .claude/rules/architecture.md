@@ -149,8 +149,9 @@ code generation.
 - A platform surface a view opens is a parameter defaulting to the real function, as
   `BackupLocalDataSource` takes `directory` and `BackupRemoteDataSource` `httpClient`: the barcode
   scanner reaches 05 as `NewProductView({this.scan = scanBarcode})` and 03b as
-  `showSaleLineSheet(…, scan:)`, typed `BarcodeScan`. Tests pass a fake; nothing registers it in
-  `sl`.
+  `showSaleLineSheet(…, scan:)`, typed `BarcodeScan`; the contacts picker reaches 03 as
+  `NewSaleView({this.pickPhone = pickContactPhone})` and 09's sheet as `showShopSheet(…, pickPhone:)`,
+  typed `PhonePick`. Tests pass a fake; nothing registers it in `sl`.
 
 ## Naming conventions
 

@@ -1952,6 +1952,12 @@ abstract class AppLocalizations {
   /// **'امسح الباركود'**
   String get scanBarcode;
 
+  /// Tooltip of the button at the end of the phone fields on the new sale screen and the shop sheet; it opens the phone's contacts and takes the picked contact's number
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار من جهات الاتصال'**
+  String get pickContact;
+
   /// Subtitle of the barcode scanner
   ///
   /// In ar, this message translates to:
