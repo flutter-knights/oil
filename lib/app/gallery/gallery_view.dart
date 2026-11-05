@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_locales.dart';
 import '../../core/constants/locale_info.dart';
 import '../../core/error/field_error.dart';
+import '../../core/presentation/utils/contact_picking.dart';
 import '../../core/presentation/utils/enum_localization.dart';
 import '../../core/utils/app_format.dart';
 import '../../core/utils/money.dart';
@@ -14,6 +15,7 @@ import '../../core/widgets/app_search_bar.dart';
 import '../../core/widgets/callout_panel.dart';
 import '../../core/widgets/card_container.dart';
 import '../../core/widgets/choice_chips.dart';
+import '../../core/widgets/contact_phone_button.dart';
 import '../../core/widgets/custom_badge.dart';
 import '../../core/widgets/custom_bottom_nav_bar.dart';
 import '../../core/widgets/custom_elevated_button.dart';
@@ -466,6 +468,10 @@ class _GalleryBodyState extends State<_GalleryBody> {
                 keyboardType: TextInputType.phone,
                 textDirection: TextDirection.ltr,
                 errorText: FieldError.required.localized(l10n),
+                suffix: ContactPhoneButton(
+                  controller: _phone,
+                  pick: pickContactPhone,
+                ),
               ),
               CustomNumericInput(
                 label: 'سعر اللتر',

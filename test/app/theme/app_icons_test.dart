@@ -15,6 +15,7 @@ const _codepoints = [
   (AppIcons.restore, 0xe148),
   (AppIcons.share, 0xe156),
   (AppIcons.phone, 0xe133),
+  (AppIcons.contact, 0xe09c),
   (AppIcons.back, 0xe06e),
   (AppIcons.forward, 0xe06f),
   (AppIcons.add, 0xe13d),

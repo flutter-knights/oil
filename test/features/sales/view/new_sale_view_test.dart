@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -132,6 +133,7 @@ void main() {
     NewSaleState initial, {
     Locale locale = AppLocales.arabic,
     double textScale = 1,
+    String? picked,
   }) async {
     final cubit = _FakeNewSaleCubit(initial);
     addTearDown(cubit.close);
@@ -142,7 +144,7 @@ void main() {
           path: '/new',
           builder: (context, state) => BlocProvider<NewSaleCubit>.value(
             value: cubit,
-            child: const NewSaleView(),
+            child: NewSaleView(pickPhone: () async => picked),
           ),
         ),
         GoRoute(
@@ -566,4 +568,77 @@ void main() {
     expect(textOf(tester, 'رقم التليفون'), '01012345678');
     expect(cubit.fields.last, (SaleField.phone, '01012345678'));
   });
+  testWidgets('the contacts button fills the phone and tells the Cubit', (
+    tester,
+  ) async {
+    final cubit = await pump(
+      tester,
+      _ready.copyWith(isDebt: true),
+      picked: '01112345678',
+    );
+
+    await tester.ensureVisible(find.byTooltip('اختار من جهات الاتصال'));
+    await tester.tap(find.byTooltip('اختار من جهات الاتصال'));
+    await tester.pumpAndSettle();
+
+    expect(textOf(tester, 'رقم التليفون'), '01112345678');
+    expect(cubit.fields.last, (SaleField.phone, '01112345678'));
+  });
+
+  testWidgets('a closed contacts picker keeps the phone as it was', (
+    tester,
+  ) async {
+    final cubit = await pump(tester, _ready.copyWith(isDebt: true));
+
+    await tester.ensureVisible(field('رقم التليفون'));
+    await tester.enterText(field('رقم التليفون'), '01012345678');
+    await tester.tap(find.byTooltip('اختار من جهات الاتصال'));
+    await tester.pumpAndSettle();
+
+    expect(textOf(tester, 'رقم التليفون'), '01012345678');
+    expect(cubit.fields.last, (SaleField.phone, '01012345678'));
+  });
+
+  for (final locale in testLocales) {
+    for (final scale in [1.0, 1.3]) {
+      testWidgets(
+        'the whole phone shows beside the contacts button at 360 wide and ${scale}x text, ${locale.languageCode}',
+        (tester) async {
+          tester.view.physicalSize = const Size(360, 800);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+
+          await pump(
+            tester,
+            _ready.copyWith(
+              isDebt: true,
+              input: {SaleField.phone: '01012345678'},
+            ),
+            locale: locale,
+            textScale: scale,
+          );
+          final phone = find.byWidgetPredicate(
+            (widget) =>
+                widget is CustomTextInput &&
+                widget.keyboardType == TextInputType.phone,
+          );
+          await tester.ensureVisible(phone);
+          await tester.pump();
+
+          RenderEditable? editable;
+          void visit(RenderObject object) {
+            if (object is RenderEditable) editable = object;
+            object.visitChildren(visit);
+          }
+
+          visit(
+            tester.renderObject(
+              find.descendant(of: phone, matching: find.byType(EditableText)),
+            ),
+          );
+          expect(editable?.maxScrollExtent, 0);
+        },
+      );
+    }
+  }
 }

@@ -386,6 +386,23 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   barcode can be typed), and the plugin asks for it when scanning starts. The scanner's test mocks `dev.steenbakker.mobile_scanner/scanner/method` and its
   two event channels; no other test builds the scanner. The emulator cannot scan, so demos type the
   barcode.
+- Contact picker, on 03 and 09's shop sheet: the kit's `ContactPhoneButton` (a «اختار من جهات الاتصال»
+  button, `AppIcons.contact`) ends each phone field, opens Android's own contacts list and writes the picked
+  number into the field's controller, replacing what it held.
+  `pickContactPhone()` (`core/presentation/utils/contact_picking.dart`, typed `PhonePick`) calls
+  `flutter_native_contact_picker`'s `selectPhoneNumber()`, which launches `ACTION_PICK` over
+  `Phone.CONTENT_TYPE`: the system hands back the one chosen number, so the app asks for no
+  `READ_CONTACTS` and the manifest is unchanged. It returns null for a closed picker, a `PlatformException`
+  (a double tap makes the plugin fail the first call) and a missing plugin. `contactPhone`
+  (`core/utils/contact_phone.dart`) turns the stored text into the field's own shape: Arabic-Indic digits to
+  ASCII, separators dropped, a leading `+20`, `0020`, `+20 (0)` or a bare `20` before 9 or 10 more digits
+  to `0`, another country's `+` to `00` (so `whatsappNumber` still drops it), null when no digit is left. Only the number is taken, never the name.
+  `NewSaleView(pickPhone:)` and `showShopSheet(…, pickPhone:)` default to it and tests pass a fake, as the
+  scanner's. A picked number reaches `NewSaleCubit.fieldChanged` like typing, so it clears `phoneFromMatch`
+  and a later name change never replaces it. 03's phone field is full width under «رقم اللوحة»: beside it in
+  a half-width row the 11 digits overflowed a 360 dp field once the button took its 48 dp.
+- `flutter_native_contact_picker` 0.0.13 is a dependency. Its test mocks the method channel
+  `flutter_native_contact_picker` (`selectPhoneNumber`); no other test touches it.
 - Cairo is vendored at `assets/fonts/` in four weights (400/500/600/700) and declared per weight
   in `pubspec.yaml`. `google_fonts` is deliberately not a dependency. Font Awesome Free 6.7.2's
   `fa-brands-400.ttf` is vendored beside it for the one WhatsApp glyph (`AppIcons.whatsapp`), with

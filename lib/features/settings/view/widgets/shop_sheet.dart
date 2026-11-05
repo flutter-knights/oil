@@ -4,9 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/locale_info.dart';
 import '../../../../core/di/dependency_injection.dart';
+import '../../../../core/presentation/utils/contact_picking.dart';
 import '../../../../core/presentation/utils/enum_localization.dart';
 import '../../../../core/utils/digits_input_formatter.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
+import '../../../../core/widgets/contact_phone_button.dart';
 import '../../../../core/widgets/custom_snackbar.dart';
 import '../../../../core/widgets/custom_text_input.dart';
 import '../../../../core/widgets/form_footer.dart';
@@ -17,18 +19,21 @@ import '../../view_model/shop_state.dart';
 Future<bool?> showShopSheet(
   BuildContext context, {
   required ShopSettings settings,
+  PhonePick pickPhone = pickContactPhone,
 }) {
   return showAppBottomSheet<bool>(
     context: context,
     builder: (_) => BlocProvider(
       create: (_) => sl<ShopCubit>()..start(settings),
-      child: const _ShopSheet(),
+      child: _ShopSheet(pickPhone: pickPhone),
     ),
   );
 }
 
 class _ShopSheet extends StatefulWidget {
-  const _ShopSheet();
+  final PhonePick pickPhone;
+
+  const _ShopSheet({required this.pickPhone});
 
   @override
   State<_ShopSheet> createState() => _ShopSheetState();
@@ -107,6 +112,10 @@ class _ShopSheetState extends State<_ShopSheet> {
                 keyboardType: TextInputType.phone,
                 textDirection: TextDirection.ltr,
                 inputFormatters: [DigitsInputFormatter.asciiDigits],
+                suffix: ContactPhoneButton(
+                  controller: _phone,
+                  pick: widget.pickPhone,
+                ),
               ),
               CustomTextInput(
                 label: l10n.shopAddress,

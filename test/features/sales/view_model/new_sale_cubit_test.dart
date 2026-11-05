@@ -186,6 +186,20 @@ void main() {
 
       expect((phone(), cubit.state.phoneFromMatch), ('01011111111', false));
     });
+
+    test(
+      'a phone picked over the one a match filled survives the next name',
+      () {
+        typeName('محمد فتحي');
+        cubit.fieldChanged(SaleField.phone, '01099999999');
+
+        expect((phone(), cubit.state.phoneFromMatch), ('01099999999', false));
+
+        typeName('حسن علي');
+
+        expect((phone(), cubit.state.phoneFromMatch), ('01099999999', false));
+      },
+    );
   });
 
   test(

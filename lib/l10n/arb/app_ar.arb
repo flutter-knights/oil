@@ -811,6 +811,8 @@
   "@barcode": { "description": "Label of the optional barcode field on the new product screen" },
   "scanBarcode": "امسح الباركود",
   "@scanBarcode": { "description": "Tooltip of the scan buttons on the new product screen and the add-item sheet, and the barcode scanner's title" },
+  "pickContact": "اختار من جهات الاتصال",
+  "@pickContact": { "description": "Tooltip of the button at the end of the phone fields on the new sale screen and the shop sheet; it opens the phone's contacts and takes the picked contact's number" },
   "scanHint": "وجّه الكاميرا على الباركود",
   "@scanHint": { "description": "Subtitle of the barcode scanner" },
   "torchOn": "شغّل الفلاش",
