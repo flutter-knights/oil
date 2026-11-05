@@ -1,0 +1,45 @@
+appId: com.flutterknights.oil
+name: Products oil - a barcode typed in Arabic-Indic digits becomes ASCII and collides with the same code
+tags:
+  - products-oil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '950'
+      SEALED: '5'
+      BARCODE: '6221234567890'
+- runFlow: ../../helpers/02-products-oil/open_new_product.yaml
+- runFlow:
+    file: ../../helpers/02-products-oil/fill_oil_form.yaml
+    env:
+      MODE: whole
+      BARCODE: '٦٢٢١٢٣٤٥٦٧٨٩٠'
+- assertVisible: '6221234567890'
+- runFlow:
+    file: ../../helpers/02-products-oil/fill_oil_form.yaml
+    env:
+      BRAND: Castrol
+      GRADE: GTX
+      SIZE: '4'
+      COST: '600'
+      WHOLE_PRICE: '800'
+      SEALED: '3'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: '[\s\S]*الباركود ده على منتج تاني[\s\S]*'
+    timeout: 5000
+- assertVisible: 'حفظ المنتج'
+- tapOn: 'منتج جديد'
+- back
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*Castrol GTX[\s\S]*'
+- assertVisible: '.?Mobil 5W-30.? — 4 لتر\n[\s\S]*'

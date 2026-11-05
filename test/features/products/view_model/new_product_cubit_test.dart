@@ -107,6 +107,85 @@ void main() {
     expect(cubit.state.errors[ProductField.size], FieldError.invalidNumber);
   });
 
+  for (final (label, kind, fields, price) in [
+    (
+      'a jerrycan',
+      ProductKind.oil,
+      {..._mobilFields, ProductField.cost: '0', ProductField.wholePrice: '0'},
+      ProductField.wholePrice,
+    ),
+    (
+      'a litre',
+      ProductKind.oil,
+      {..._mobilFields, ProductField.cost: '0', ProductField.literPrice: '0'},
+      ProductField.literPrice,
+    ),
+    (
+      'a piece',
+      ProductKind.piece,
+      {
+        ProductField.name: 'فلتر زيت',
+        ProductField.cost: '0',
+        ProductField.wholePrice: '0',
+        ProductField.sealed: '12',
+      },
+      ProductField.wholePrice,
+    ),
+    (
+      'used oil',
+      ProductKind.usedOil,
+      {
+        ProductField.name: 'زيت مستعمل',
+        ProductField.size: '20',
+        ProductField.wholePrice: '0',
+      },
+      ProductField.wholePrice,
+    ),
+  ]) {
+    test('$label sold at 0 is not a price the form accepts', () async {
+      cubit.kindChanged(kind);
+      fill(fields);
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, {price: FieldError.invalidNumber});
+      verifyNever(() => repository.add(any()));
+    });
+  }
+
+  test('a cost of 0 still saves', () async {
+    when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
+    fill({..._mobilFields, ProductField.cost: '0'});
+
+    expect((await saved()).cost, Money.zero);
+  });
+
+  test(
+    'a price too long to hold is not a number, and the cost is left alone',
+    () async {
+      fill({
+        ..._mobilFields,
+        ProductField.wholePrice: '99,999,999,999,999,999',
+      });
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, {
+        ProductField.wholePrice: FieldError.invalidNumber,
+      });
+      verifyNever(() => repository.add(any()));
+    },
+  );
+
+  test('a size too long to hold is not a number', () async {
+    fill({..._mobilFields, ProductField.size: '99999999999999999'});
+
+    await cubit.submit();
+
+    expect(cubit.state.errors, {ProductField.size: FieldError.invalidNumber});
+    verifyNever(() => repository.add(any()));
+  });
+
   test('typing clears that field\'s error', () async {
     await cubit.submit();
     cubit.fieldChanged(ProductField.brand, 'M');
@@ -178,6 +257,16 @@ void main() {
     expect((await saved()).minSealed, 5);
   });
 
+  test('a four-digit default threshold is seeded grouped', () async {
+    when(
+      () => settingsRepository.get(),
+    ).thenAnswer((_) async => Right(sampleSettings(defaultMinSealed: 1500)));
+
+    await cubit.start();
+
+    expect(cubit.state.input[ProductField.minSealed], '1,500');
+  });
+
   test('a threshold typed before the default lands is kept', () async {
     final reading = Completer<Either<Failure, ShopSettings>>();
     when(() => settingsRepository.get()).thenAnswer((_) => reading.future);
@@ -234,6 +323,66 @@ void main() {
       expect(cubit.state.match, isNull);
     },
   );
+
+  test(
+    'an active product with the same identity is refused, whatever the spelling',
+    () async {
+      await cubit.start();
+      fill({
+        ..._mobilFields,
+        ProductField.brand: 'castrol ',
+        ProductField.grade: '20w50',
+      });
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, {
+        ProductField.grade: FieldError.duplicateProduct,
+      });
+      verifyNever(() => repository.add(any()));
+    },
+  );
+
+  test('changing the brand or the size clears the duplicate error', () async {
+    await cubit.start();
+    for (final (field, text) in [
+      (ProductField.brand, 'Shell'),
+      (ProductField.size, '5'),
+    ]) {
+      fill({
+        ..._mobilFields,
+        ProductField.brand: 'Castrol',
+        ProductField.grade: '20W-50',
+        ProductField.size: '4',
+      });
+      await cubit.submit();
+      expect(cubit.state.errors, {
+        ProductField.grade: FieldError.duplicateProduct,
+      });
+
+      cubit.fieldChanged(field, text);
+
+      expect(cubit.state.errors, isEmpty);
+    }
+  });
+
+  test('a stopped twin of an active product is not offered', () async {
+    when(() => repository.getAll()).thenAnswer(
+      (_) async => Right([
+        sampleProduct(id: 7, stoppedAt: DateTime(2026, 9, 10)),
+        sampleProduct(id: 9),
+      ]),
+    );
+    await cubit.start();
+    fillMobil();
+
+    expect(cubit.state.match, isNull);
+    await cubit.submit();
+    expect(cubit.state.errors, {
+      ProductField.grade: FieldError.duplicateProduct,
+    });
+    verifyNever(() => repository.add(any()));
+  });
 
   test('dismissing hides that match for good', () async {
     await cubit.start();
@@ -294,6 +443,7 @@ void main() {
     fill({
       ProductField.cost: '1,820',
       ProductField.wholePrice: '1,950',
+      ProductField.literPrice: '500',
       ProductField.sealed: '1,000',
     });
 
@@ -310,7 +460,7 @@ void main() {
           saleMode: SaleMode.both,
           cost: Money.pounds(1820),
           wholePrice: Money.pounds(1950),
-          literPrice: Money.pounds(260),
+          literPrice: Money.pounds(500),
           sealedQty: 1000,
           looseMl: 2500,
           minSealed: 3,
@@ -668,4 +818,156 @@ void main() {
       expect(cubit.state.status, NewProductStatus.failed);
     },
   );
+
+  group('the cost against the price', () {
+    setUp(
+      () => when(
+        () => repository.add(any()),
+      ).thenAnswer((_) async => const Right(1)),
+    );
+
+    Future<void> refused() async {
+      await cubit.submit();
+      expect(cubit.state.errors, {
+        ProductField.cost: FieldError.costAbovePrice,
+      });
+      verifyNever(() => repository.add(any()));
+    }
+
+    test('by the jerrycan, a cost above its price is refused on the cost, '
+        'and an equal one saves', () async {
+      cubit.saleModeChanged(SaleMode.whole);
+      fill({..._mobilFields, ProductField.cost: '951'});
+      await refused();
+
+      cubit.fieldChanged(ProductField.cost, '950');
+      expect((await saved()).cost, const Money.pounds(950));
+    });
+
+    test('by the litre, a 4 L container at 100 takes 400, not 401', () async {
+      cubit.saleModeChanged(SaleMode.liter);
+      fill({
+        ..._mobilFields,
+        ProductField.literPrice: '100',
+        ProductField.cost: '401',
+      });
+      await refused();
+
+      cubit.fieldChanged(ProductField.cost, '400');
+      expect((await saved()).cost, const Money.pounds(400));
+    });
+
+    for (final (price, fields) in [
+      ('jerrycan', {ProductField.cost: '960'}),
+      (
+        'litre',
+        {
+          ProductField.cost: '1,000',
+          ProductField.wholePrice: '1,100',
+          ProductField.literPrice: '240',
+        },
+      ),
+    ]) {
+      test('sold both ways, the $price price alone refuses it', () async {
+        fill({..._mobilFields, ...fields});
+        await refused();
+      });
+    }
+
+    test('a piece is held to its average price', () async {
+      cubit.kindChanged(ProductKind.piece);
+      fill({
+        ProductField.name: 'فلتر زيت',
+        ProductField.cost: '151',
+        ProductField.wholePrice: '150',
+        ProductField.sealed: '12',
+      });
+      await refused();
+
+      cubit.fieldChanged(ProductField.cost, '150');
+      expect((await saved()).cost, const Money.pounds(150));
+    });
+
+    test('used oil is never held to a cost typed before the switch', () async {
+      fill({ProductField.cost: '900'});
+      cubit.kindChanged(ProductKind.usedOil);
+      fill({
+        ProductField.name: 'زيت مستعمل',
+        ProductField.size: '20',
+        ProductField.wholePrice: '300',
+      });
+
+      expect(await saved(), usedOilDraft());
+    });
+
+    test('a price with its own error leaves the cost alone', () async {
+      fill({
+        ..._mobilFields,
+        ProductField.cost: '960',
+        ProductField.wholePrice: '',
+      });
+      await cubit.submit();
+
+      expect(cubit.state.errors, {
+        ProductField.wholePrice: FieldError.required,
+      });
+    });
+
+    test('a size with its own error still holds the jerrycan price', () async {
+      fill({..._mobilFields, ProductField.cost: '960', ProductField.size: '0'});
+      await cubit.submit();
+
+      expect(cubit.state.errors, {
+        ProductField.size: FieldError.invalidNumber,
+        ProductField.cost: FieldError.costAbovePrice,
+      });
+    });
+
+    test('raising the price after a refused save clears the cost', () async {
+      fill({..._mobilFields, ProductField.cost: '960'});
+      await refused();
+
+      cubit.fieldChanged(ProductField.wholePrice, '960');
+      expect(cubit.state.errors, isEmpty);
+      expect((await saved()).cost, const Money.pounds(960));
+    });
+
+    test('a price edit clears only the cost check, not other errors', () async {
+      fill({
+        ..._mobilFields,
+        ProductField.cost: '960',
+        ProductField.sealed: '',
+      });
+      await cubit.submit();
+
+      cubit.fieldChanged(ProductField.literPrice, '270');
+
+      expect(cubit.state.errors, {ProductField.sealed: FieldError.required});
+    });
+
+    for (final (change, act) in [
+      ('the sale mode', () => cubit.saleModeChanged(SaleMode.liter)),
+      ('the size', () => cubit.fieldChanged(ProductField.size, '5')),
+    ]) {
+      test('changing $change clears it too', () async {
+        fill({..._mobilFields, ProductField.cost: '960'});
+        await refused();
+
+        act();
+
+        expect(cubit.state.errors, isEmpty);
+      });
+    }
+
+    test('a field outside the comparison leaves it', () async {
+      fill({..._mobilFields, ProductField.cost: '960'});
+      await refused();
+
+      cubit.fieldChanged(ProductField.sealed, '11');
+
+      expect(cubit.state.errors, {
+        ProductField.cost: FieldError.costAbovePrice,
+      });
+    });
+  });
 }

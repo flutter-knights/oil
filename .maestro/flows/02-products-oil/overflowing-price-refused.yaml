@@ -1,0 +1,31 @@
+appId: com.flutterknights.oil
+name: Products oil - a 17-digit price is refused as an invalid number, not saved wrapped
+tags:
+  - products-oil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/02-products-oil/open_new_product.yaml
+- runFlow:
+    file: ../../helpers/02-products-oil/fill_oil_form.yaml
+    env:
+      MODE: whole
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '700'
+      WHOLE_PRICE: '99999999999999999'
+      SEALED: '5'
+- assertVisible: '99,999,999,999,999,999'
+- tapOn: 'حفظ المنتج'
+- runFlow:
+    file: ../../helpers/02-products-oil/assert_field_error.yaml
+    env:
+      FIELD: سعر الجركن
+      ERROR: رقم مش صحيح
+- assertNotVisible: '[\s\S]*التكلفة أعلى من سعر البيع[\s\S]*'
+- assertVisible: 'حفظ المنتج'
+- tapOn: 'منتج جديد'
+- back
+- extendedWaitUntil:
+    visible: '[\s\S]*لسه مفيش منتجات[\s\S]*'
+    timeout: 5000

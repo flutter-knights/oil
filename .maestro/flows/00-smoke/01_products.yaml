@@ -1,0 +1,57 @@
+appId: com.flutterknights.oil
+name: Smoke - add every product kind
+tags:
+  - smoke
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '10'
+      LOOSE: '2.5'
+      MIN: '2'
+      BARCODE: '6221234567890'
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Castrol
+      GRADE: GTX
+      SIZE: '1'
+      MODE: whole
+      COST: '150'
+      WHOLE_PRICE: '240'
+      SEALED: '1000'
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Total
+      GRADE: 10W-40
+      SIZE: '5'
+      MODE: liter
+      COST: '100'
+      LITER_PRICE: '150'
+      SEALED: '4'
+- runFlow:
+    file: ../../helpers/add_piece_product.yaml
+    env:
+      NAME: فلتر زيت
+      COST: '80'
+      PRICE: '150'
+      COUNT: '12'
+- runFlow:
+    file: ../../helpers/add_used_oil.yaml
+    env:
+      NAME: زيت مستعمل
+      SIZE: '20'
+      PRICE: '300'
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*جركن \+ لتر[\s\S]*10 جراكن · 2.5 لتر سايب[\s\S]*جركن 950 · لتر 260'
+- assertVisible: '[\s\S]*Castrol GTX[\s\S]*جركن بس[\s\S]*1000 عبوة[\s\S]*عبوة 240'
+- assertVisible: '[\s\S]*Total 10W-40[\s\S]*لتر بس[\s\S]*4 جراكن · 0 لتر سايب[\s\S]*لتر 150'
+- assertVisible: 'فلتر زيت\nبالقطعة\nسعر وتكلفة متوسطين\n12 قطعة\nالقطعة 150'
+- assertVisible: '[\s\S]*زيت مستعمل[\s\S]*20 لتر · من غير مخزون[\s\S]*'

@@ -1,0 +1,63 @@
+appId: com.flutterknights.oil
+name: Settings - in English the shop sheet labels its fields, refuses an empty name with «Required», and saves with «Shop details saved»
+tags:
+  - settings
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/10-settings/open_shop_sheet.yaml
+- runFlow:
+    file: ../../helpers/10-settings/set_shop_field.yaml
+    env:
+      FIELD: اسم المحل
+      VALUE: 'Oil Corner'
+- runFlow: ../../helpers/10-settings/save_shop.yaml
+- runFlow: ../../helpers/10-settings/to_english.yaml
+- assertVisible: 'Shop details\nOil Corner\nOn invoices'
+- tapOn: 'Shop details\n[\s\S]*'
+- extendedWaitUntil:
+    visible: 'Shop name, Required[\s\S]*'
+    timeout: 5000
+- assertVisible: 'Shop details'
+- assertVisible: 'Oil Corner'
+- assertVisible: 'Phone, Optional[\s\S]*'
+- assertVisible: 'Address, Optional[\s\S]*'
+- assertVisible: 'Save'
+- runFlow:
+    file: ../../helpers/10-settings/set_shop_field.yaml
+    env:
+      FIELD: Shop name
+- tapOn: 'Save'
+- extendedWaitUntil:
+    visible: '(Required|Shop name, Required[\s\S]+Required[\s\S]*)'
+    timeout: 5000
+- assertVisible: 'Save'
+- assertNotVisible: 'Shop details saved'
+- tapOn: 'Shop name[\s\S]*'
+- inputText: 'Delta Oils'
+- extendedWaitUntil:
+    notVisible: '(Required|Shop name, Required[\s\S]+Required[\s\S]*)'
+    timeout: 5000
+- tapOn: 'Save'
+- extendedWaitUntil:
+    visible: 'Shop details saved'
+    timeout: 5000
+- extendedWaitUntil:
+    visible: 'Shop details\nDelta Oils\nOn invoices'
+    timeout: 5000
+- runFlow:
+    when:
+      visible: 'Close'
+    commands:
+      - tapOn:
+          text: 'Close'
+          optional: true
+- extendedWaitUntil:
+    notVisible: 'Close'
+    timeout: 5000
+- tapOn: 'Home\n[\s\S]*'
+- extendedWaitUntil:
+    visible: 'Record payment'
+    timeout: 5000
+- assertVisible: 'Delta Oils'
+- assertNotVisible: 'El Ganzory Oil Shop'
+- assertNotVisible: '[\s\S]*Oil Corner[\s\S]*'

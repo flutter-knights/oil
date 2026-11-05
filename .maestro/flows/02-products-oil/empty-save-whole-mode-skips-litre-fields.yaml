@@ -1,0 +1,52 @@
+appId: com.flutterknights.oil
+name: Products oil - whole mode hides the litre fields and requires the jerrycan price
+tags:
+  - products-oil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/02-products-oil/open_new_product.yaml
+- assertVisible: 'لتر سايب[\s\S]*'
+- tapOn: 'جركن بس'
+- extendedWaitUntil:
+    notVisible: 'سعر اللتر[\s\S]*'
+    timeout: 5000
+- assertNotVisible: 'لتر سايب[\s\S]*'
+- assertVisible: 'سعر الجركن, مطلوب[\s\S]*'
+- tapOn: 'حفظ المنتج'
+- runFlow:
+    file: ../../helpers/02-products-oil/assert_field_error.yaml
+    env:
+      FIELD: الماركة
+      ERROR: مطلوب
+- runFlow:
+    file: ../../helpers/02-products-oil/assert_field_error.yaml
+    env:
+      FIELD: اللزوجة
+      ERROR: مطلوب
+- runFlow:
+    file: ../../helpers/02-products-oil/assert_field_error.yaml
+    env:
+      FIELD: الحجم
+      ERROR: مطلوب
+- scroll
+- runFlow:
+    file: ../../helpers/02-products-oil/assert_field_error.yaml
+    env:
+      FIELD: التكلفة
+      ERROR: مطلوب
+- runFlow:
+    file: ../../helpers/02-products-oil/assert_field_error.yaml
+    env:
+      FIELD: سعر الجركن
+      ERROR: مطلوب
+- runFlow:
+    file: ../../helpers/02-products-oil/assert_field_error.yaml
+    env:
+      FIELD: جراكن مقفولة
+      ERROR: مطلوب
+- assertNotVisible: 'سعر اللتر[\s\S]*'
+- assertVisible: 'حفظ المنتج'
+- back
+- extendedWaitUntil:
+    visible: '[\s\S]*لسه مفيش منتجات[\s\S]*'
+    timeout: 5000

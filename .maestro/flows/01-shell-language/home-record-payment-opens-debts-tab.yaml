@@ -1,0 +1,21 @@
+appId: com.flutterknights.oil
+name: Shell - home's «تسجيل دفعة» switches to the debts tab
+tags:
+  - shell-language
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- tapOn: 'تسجيل دفعة'
+- extendedWaitUntil:
+    visible: 'المديونيات'
+    timeout: 5000
+- assertVisible: 'مفيش ديون'
+- assertNotVisible: 'تسجيل دفعة'
+- assertNotVisible: 'النهارده لحد دلوقتي'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- extendedWaitUntil:
+    visible: 'تسجيل دفعة'
+    timeout: 5000
+- assertNotVisible: 'المديونيات'

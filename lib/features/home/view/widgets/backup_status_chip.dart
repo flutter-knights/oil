@@ -6,45 +6,74 @@ import '../../../../app/theme/app_radii.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/color_scheme.dart';
 import '../../../../app/theme/typography_styles.dart';
-import '../../../../core/constants/locale_info.dart';
-import '../../../../core/presentation/utils/relative_day.dart';
-import '../../../../core/utils/app_format.dart';
 
-class BackupStatusChip extends StatelessWidget {
-  final DateTime at;
-  final DateTime today;
+class BackupStatusChip extends StatefulWidget {
+  final String label;
+  final VoidCallback onTap;
 
-  const BackupStatusChip({super.key, required this.at, required this.today});
+  const BackupStatusChip({super.key, required this.label, required this.onTap});
+
+  @override
+  State<BackupStatusChip> createState() => _BackupStatusChipState();
+}
+
+class _BackupStatusChipState extends State<BackupStatusChip> {
+  bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final languageCode = context.locale;
     final foreground = context.colorScheme.onPrimary;
-    final when = DateUtils.isSameDay(at, today)
-        ? AppFormat.time(at, languageCode)
-        : relativeDay(l10n, languageCode, at, today: today);
-    return Container(
-      padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: AppSpacing.s12,
-        vertical: AppSpacing.s6,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.blue700,
-        borderRadius: BorderRadius.circular(AppRadii.pill),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: AppSpacing.s6,
-        children: [
-          Icon(AppIcons.backup, size: 16, color: foreground),
-          Flexible(
-            child: Text(
-              l10n.backupPill(when),
-              style: TS.medium12.copyWith(color: foreground),
+    final radius = BorderRadius.circular(AppRadii.pill);
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: FocusableActionDetector(
+          onShowFocusHighlight: (focused) => setState(() => _focused = focused),
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) => widget.onTap(),
+            ),
+          },
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: widget.onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Center(
+                widthFactor: 1,
+                child: Container(
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: AppSpacing.s12,
+                    vertical: AppSpacing.s6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.blue700,
+                    borderRadius: radius,
+                  ),
+                  foregroundDecoration: _focused
+                      ? BoxDecoration(
+                          border: Border.all(color: foreground, width: 2),
+                          borderRadius: radius,
+                        )
+                      : null,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: AppSpacing.s6,
+                    children: [
+                      Icon(AppIcons.backup, size: 16, color: foreground),
+                      Flexible(
+                        child: Text(
+                          widget.label,
+                          style: TS.medium12.copyWith(color: foreground),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }

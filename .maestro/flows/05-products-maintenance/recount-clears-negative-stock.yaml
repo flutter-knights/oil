@@ -1,0 +1,53 @@
+appId: com.flutterknights.oil
+name: Products maintenance - recount seeds a negative stock at zero and saves it without a warning
+tags:
+  - products-maintenance
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '1'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Shell
+      QTY: '3'
+      SHORTAGE: add
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- back
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*\nسالب جركنين · راجع العدّ\nجركن 900'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/product_action.yaml
+    env:
+      PRODUCT: Shell HX7
+      ACTION: جرد المخزون
+- extendedWaitUntil:
+    visible:
+      text: 'حفظ الجرد'
+      enabled: true
+    timeout: 5000
+- assertVisible: '0'
+- assertVisible: 'سالب جركنين · راجع العدّ'
+- assertVisible: '0 جركن'
+- assertNotVisible: 'العدد زي المسجّل — مفيش حاجة هتتغير'
+- tapOn: 'حفظ الجرد'
+- extendedWaitUntil:
+    visible: 'اتظبط المخزون'
+    timeout: 5000
+- assertNotVisible: 'الفرق كبير شوية'
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*\n0 جركن\nجركن 900'

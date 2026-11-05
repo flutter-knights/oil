@@ -1,0 +1,12 @@
+appId: com.flutterknights.oil
+---
+- extendedWaitUntil:
+    notVisible: 'إغلاق'
+    timeout: 6000
+- tapOn:
+    text: '[\s\S]*${PRODUCT}[\s\S]*'
+    point: '7%,50%'
+- extendedWaitUntil:
+    visible: 'تعديل المنتج'
+    timeout: 5000
+- tapOn: ${ACTION}

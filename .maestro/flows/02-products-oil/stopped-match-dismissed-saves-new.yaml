@@ -1,0 +1,56 @@
+appId: com.flutterknights.oil
+name: Products oil - dismissing the stopped-product offer still saves a new product
+tags:
+  - products-oil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/02-products-oil/open_new_product.yaml
+- runFlow:
+    file: ../../helpers/02-products-oil/fill_oil_form.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '3'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/02-products-oil/stop_product.yaml
+    env:
+      TITLE: Shell HX7
+- runFlow: ../../helpers/02-products-oil/open_new_product.yaml
+- runFlow:
+    file: ../../helpers/02-products-oil/fill_oil_form.yaml
+    env:
+      MODE: whole
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+- tapOn: 'منتج جديد'
+- scrollUntilVisible:
+    element: '[\s\S]*في منتج موقوف بنفس البيانات[\s\S]*'
+    direction: UP
+    timeout: 10000
+- tapOn: 'لا، منتج جديد'
+- extendedWaitUntil:
+    notVisible: '[\s\S]*في منتج موقوف بنفس البيانات[\s\S]*'
+    timeout: 5000
+- tapOn: 'منتج جديد'
+- runFlow:
+    file: ../../helpers/02-products-oil/fill_oil_form.yaml
+    env:
+      COST: '650'
+      WHOLE_PRICE: '880'
+      SEALED: '6'
+- assertNotVisible: '[\s\S]*في منتج موقوف بنفس البيانات[\s\S]*'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: '.?Shell HX7.? — 4 لتر\nجركن بس\n.?Shell.? · .?HX7.? · 4 لتر\n6 جراكن\nجركن 880'
+- assertVisible: 'منتجات موقوفة\n1\n[\s\S]*'

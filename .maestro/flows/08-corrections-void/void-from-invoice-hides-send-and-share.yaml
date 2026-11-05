@@ -1,0 +1,65 @@
+appId: com.flutterknights.oil
+name: Corrections - voiding from 08's app bar closes 08, and the voided invoice shows «ملغاة» without واتساب or مشاركة
+tags:
+  - corrections-void
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Shell
+      QTY: '1'
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- assertVisible: 'فاتورة 1\nمعاينة PDF · A5'
+- assertVisible: 'واتساب'
+- assertVisible: 'مشاركة'
+- assertNotVisible: 'ملغاة'
+- tapOn: 'إلغاء الفاتورة'
+- extendedWaitUntil:
+    visible: 'ألغِ الفاتورة'
+    timeout: 5000
+- assertVisible: 'الكميات هترجع للمخزون.'
+- assertVisible: 'الفاتورة هتفضل في المبيعات مكتوب عليها ملغاة.'
+- assertVisible: 'سيبها'
+- tapOn: 'ألغِ الفاتورة'
+- extendedWaitUntil:
+    visible: 'اتلغت الفاتورة'
+    timeout: 10000
+- extendedWaitUntil:
+    visible: 'الرئيسية\nعلامة التبويب 1 من 5'
+    timeout: 5000
+- assertNotVisible: 'فاتورة 1\nمعاينة PDF · A5'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- extendedWaitUntil:
+    visible: '[\s\S]*أحمد سعيد[\s\S]*\nملغاة\nفاتورة 1 · [\s\S]*'
+    timeout: 5000
+- tapOn: '[\s\S]*أحمد سعيد[\s\S]*\nملغاة\nفاتورة 1 · [\s\S]*'
+- extendedWaitUntil:
+    visible: 'فاتورة 1\nمعاينة PDF · A5'
+    timeout: 5000
+- assertVisible: 'ملغاة'
+- assertVisible: 'فاتورة 1 · [\s\S]*أحمد سعيد[\s\S]* · 900 جنيه'
+- assertNotVisible: 'واتساب'
+- assertNotVisible: 'مشاركة'
+- assertNotVisible: 'إلغاء الفاتورة'
+- back
+- extendedWaitUntil:
+    visible: 'إجمالي اليوم'
+    timeout: 5000

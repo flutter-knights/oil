@@ -1,0 +1,53 @@
+appId: com.flutterknights.oil
+name: Expenses - an expense recorded while 02 shows yesterday lands on yesterday, off today's list, home's net and today's profits
+tags:
+  - expenses-profits-home
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- tapOn: 'اليوم اللي قبله'
+- extendedWaitUntil:
+    visible: 'امبارح\n[^\n]+'
+    timeout: 5000
+- copyTextFrom: 'امبارح\n[^\n]+'
+- evalScript: ${output.day = maestro.copiedText.split('\n')[1]}
+- tapOn: 'مصروف'
+- extendedWaitUntil:
+    visible: 'حفظ المصروف'
+    timeout: 5000
+- assertVisible: '${output.day} · بيتسجل على اليوم المعروض'
+- tapOn: 'المبلغ[\s\S]*'
+- inputText: '300'
+- tapOn: 'الوصف[\s\S]*'
+- inputText: كهربا
+- tapOn: 'حفظ المصروف'
+- extendedWaitUntil:
+    visible: 'اتسجل المصروف'
+    timeout: 5000
+- assertVisible: 'امبارح\n[^\n]+'
+- assertVisible: 'مصروفات اليوم · 1'
+- assertVisible: 'كهربا\n[\s\S]*\n300 جنيه'
+- tapOn: 'اليوم اللي بعده'
+- extendedWaitUntil:
+    visible: 'النهارده\n[^\n]+'
+    timeout: 5000
+- assertNotVisible: 'مصروفات اليوم · [0-9]+'
+- assertNotVisible: '[\s\S]*كهربا[\s\S]*'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- assertVisible: 'صافي ربح النهارده\n0 جنيه'
+- runFlow: ../../helpers/09-expenses-profits-home/open_profits.yaml
+- assertVisible: 'الصافي\n0 جنيه'
+- assertVisible: 'المصروفات\n0 جنيه'
+- tapOn: 'اليوم اللي قبله'
+- extendedWaitUntil:
+    visible: 'امبارح\n[^\n]+'
+    timeout: 5000
+- assertVisible: 'خسارة\n300 جنيه'
+- assertVisible: 'المصروفات\n300 جنيه'
+- assertVisible: 'ربح المبيعات\n0 جنيه'

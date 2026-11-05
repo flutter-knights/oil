@@ -1,0 +1,52 @@
+appId: com.flutterknights.oil
+name: Products oil - switching to one sale mode drops the other mode's typed price and loose litres
+tags:
+  - products-oil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/02-products-oil/open_new_product.yaml
+- runFlow:
+    file: ../../helpers/02-products-oil/fill_oil_form.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '5'
+      LOOSE: '2.5'
+- tapOn: 'منتج جديد'
+- tapOn: 'جركن بس'
+- extendedWaitUntil:
+    notVisible: 'سعر اللتر[\s\S]*'
+    timeout: 5000
+- assertNotVisible: 'لتر سايب[\s\S]*'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: '.?Mobil 5W-30.? — 4 لتر\nجركن بس\n.?Mobil.? · .?5W-30.? · 4 لتر\n5 جراكن\nجركن 950'
+- runFlow: ../../helpers/02-products-oil/open_new_product.yaml
+- runFlow:
+    file: ../../helpers/02-products-oil/fill_oil_form.yaml
+    env:
+      BRAND: Total
+      GRADE: 10W-40
+      SIZE: '4'
+      COST: '400'
+      WHOLE_PRICE: '900'
+      LITER_PRICE: '150'
+      SEALED: '3'
+      LOOSE: '1.5'
+- tapOn: 'منتج جديد'
+- tapOn: 'لتر بس'
+- extendedWaitUntil:
+    notVisible: 'سعر الجركن[\s\S]*'
+    timeout: 5000
+- assertVisible: 'لتر سايب[\s\S]*'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: '.?Total 10W-40.? — 4 لتر\nلتر بس\n.?Total.? · .?10W-40.? · 4 لتر\n3 جراكن · 1.5 لتر سايب\nلتر 150'

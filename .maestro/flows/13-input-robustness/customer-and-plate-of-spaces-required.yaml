@@ -1,0 +1,57 @@
+appId: com.flutterknights.oil
+name: Input robustness - 03 treats a customer name and a plate of spaces as empty and issues no invoice
+tags:
+  - input-robustness
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/13-input-robustness/seed_shell.yaml
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: '   '
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Shell
+- runFlow: ../../helpers/13-input-robustness/switch_to_debt.yaml
+- tapOn: 'رقم اللوحة[\s\S]*'
+- inputText: '   '
+- tapOn: 'بيع جديد'
+- tapOn: 'حفظ وإصدار الفاتورة'
+- runFlow:
+    file: ../../helpers/13-input-robustness/expect_error.yaml
+    env:
+      FIELD: رقم اللوحة
+      ERROR: مطلوب
+- assertNotVisible: 'فاتورة [0-9]+\nمعاينة PDF · A5'
+- assertVisible: 'حفظ وإصدار الفاتورة'
+- scrollUntilVisible:
+    element: 'اسم العميل[\s\S]*'
+    direction: UP
+- runFlow:
+    file: ../../helpers/13-input-robustness/expect_error.yaml
+    env:
+      FIELD: اسم العميل
+      ERROR: مطلوب
+- tapOn: 'اسم العميل[\s\S]*'
+- eraseText
+- inputText: محمود علي
+- tapOn: 'بيع جديد'
+- scrollUntilVisible:
+    element: 'رقم التليفون[\s\S]*'
+- tapOn: 'رقم اللوحة[\s\S]*'
+- eraseText
+- inputText: س ب ع 2190
+- tapOn: 'بيع جديد'
+- tapOn: 'حفظ وإصدار الفاتورة'
+- extendedWaitUntil:
+    visible: 'فاتورة 1\nمعاينة PDF · A5'
+    timeout: 10000
+- back
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: debts
+- extendedWaitUntil:
+    visible: 'محمود علي\n[\s\S]*\n900 جنيه'
+    timeout: 5000

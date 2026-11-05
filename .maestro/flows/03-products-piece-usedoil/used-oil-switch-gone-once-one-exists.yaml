@@ -1,0 +1,28 @@
+appId: com.flutterknights.oil
+name: Used oil - 05 stops offering «زيت مستعمل» once a used-oil product exists
+tags:
+  - products-piece-usedoil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/03-products-piece-usedoil/open_new_product.yaml
+- extendedWaitUntil:
+    visible: 'زيت مستعمل\nمن غير مخزون[\s\S]*'
+    timeout: 5000
+- back
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/add_used_oil.yaml
+    env:
+      NAME: زيت محروق
+      SIZE: '20'
+      PRICE: '300'
+- runFlow: ../../helpers/03-products-piece-usedoil/open_new_product.yaml
+- extendedWaitUntil:
+    visible: '3'
+    timeout: 5000
+- assertVisible:
+    text: 'بيتباع بالقطعة\nزي الفلاتر[\s\S]*'
+    checked: false
+- assertNotVisible: 'زيت مستعمل[\s\S]*'

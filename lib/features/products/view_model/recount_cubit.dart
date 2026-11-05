@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/error/field_error.dart';
 import '../data/products_repository.dart';
 import '../model/product.dart';
 import '../model/sale_mode.dart';
@@ -56,13 +55,7 @@ class RecountCubit extends Cubit<RecountState> {
     final product = state.product;
     if (product == null) return;
 
-    final errors = <RecountField, FieldError>{};
-    if (state.countedSealed == null) {
-      errors[RecountField.sealed] = FieldError.required;
-    }
-    if (state.showsLoose && state.countedLooseMl == null) {
-      errors[RecountField.loose] = FieldError.required;
-    }
+    final errors = state.fieldErrors;
     if (errors.isNotEmpty) {
       emit(state.copyWith(errors: errors, status: RecountStatus.editing));
       return;

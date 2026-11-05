@@ -1,0 +1,47 @@
+appId: com.flutterknights.oil
+name: New sale - a typed barcode lists its product and Enter picks it
+tags:
+  - sales-new-sale
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '10'
+      BARCODE: '6221234567890'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: هاني فؤاد
+- tapOn: 'إضافة صنف'
+- extendedWaitUntil:
+    visible: 'إضافة للفاتورة'
+    timeout: 5000
+- tapOn: 'الصنف[\s\S]*'
+- inputText: '622123'
+- assertNotVisible: '[\s\S]*Mobil 5W-30[\s\S]*'
+- inputText: '4567890'
+- extendedWaitUntil:
+    visible: '[\s\S]*Mobil 5W-30[\s\S]*'
+    timeout: 5000
+- assertNotVisible: 'مسح'
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: 'مسح'
+    timeout: 5000
+- assertVisible: '[\s\S]*متاح: 10 جراكن · 0 لتر سايب[\s\S]*'
+- assertVisible: 'سعر الجركن'
+- assertVisible: '[\s\S]*إجمالي الصنف[\s\S]*950 جنيه[\s\S]*'
+- tapOn: 'إضافة للفاتورة'
+- extendedWaitUntil:
+    visible: 'الأصناف · 1'
+    timeout: 5000
+- tapOn: 'بيع جديد'
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*1 جركن × 950[\s\S]*950[\s\S]*'
+- assertVisible: '950 جنيه'

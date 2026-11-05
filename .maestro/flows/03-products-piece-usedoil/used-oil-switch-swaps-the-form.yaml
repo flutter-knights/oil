@@ -1,0 +1,50 @@
+appId: com.flutterknights.oil
+name: Used oil - «زيت مستعمل» swaps 05 to name, size and price, and back keeps what was typed
+tags:
+  - products-piece-usedoil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/03-products-piece-usedoil/open_new_product.yaml
+- extendedWaitUntil:
+    visible: 'زيت مستعمل\nمن غير مخزون[\s\S]*'
+    timeout: 5000
+- assertVisible:
+    text: 'زيت مستعمل[\s\S]*'
+    checked: false
+- tapOn: 'الماركة[\s\S]*'
+- inputText: Mobil
+- tapOn: 'منتج جديد'
+- waitForAnimationToEnd
+- tapOn:
+    text: 'زيت مستعمل[\s\S]*'
+    point: '9%,50%'
+- assertVisible:
+    text: 'زيت مستعمل[\s\S]*'
+    checked: true
+- assertVisible: 'اسم المنتج, مطلوب[\s\S]*'
+- assertVisible: 'الحجم, مطلوب[\s\S]*'
+- assertVisible: 'سعر الجركن, مطلوب[\s\S]*'
+- assertNotVisible: 'بيتباع بالقطعة[\s\S]*'
+- assertNotVisible: '[\s\S]*تلقائي[\s\S]*'
+- assertNotVisible: 'الباركود[\s\S]*'
+- assertNotVisible: 'الماركة[\s\S]*'
+- assertNotVisible: 'Mobil'
+- assertNotVisible: 'اللزوجة[\s\S]*'
+- assertNotVisible: 'طريقة البيع[\s\S]*'
+- assertNotVisible: 'التكلفة[\s\S]*'
+- assertNotVisible: 'سعر اللتر[\s\S]*'
+- assertNotVisible: 'جراكن مقفولة[\s\S]*'
+- assertNotVisible: 'لتر سايب[\s\S]*'
+- assertNotVisible: 'حد النقص[\s\S]*'
+- tapOn:
+    text: 'زيت مستعمل[\s\S]*'
+    point: '9%,50%'
+- assertVisible:
+    text: 'زيت مستعمل[\s\S]*'
+    checked: false
+- assertVisible:
+    text: 'بيتباع بالقطعة[\s\S]*'
+    checked: false
+- assertVisible: 'اسم المنتج, اختياري[\s\S]*'
+- assertVisible: 'Mobil'
+- assertVisible: 'التكلفة[\s\S]*'

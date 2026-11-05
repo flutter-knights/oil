@@ -1,0 +1,48 @@
+appId: com.flutterknights.oil
+name: Pieces - 05 refuses a piece name already taken, spaced or spelled differently
+tags:
+  - products-piece-usedoil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_piece_product.yaml
+    env:
+      NAME: فلتر زيت
+      COST: '80'
+      PRICE: '150'
+      COUNT: '12'
+- runFlow:
+    file: ../../helpers/03-products-piece-usedoil/open_new_product.yaml
+    env:
+      KIND: piece
+- runFlow:
+    file: ../../helpers/03-products-piece-usedoil/fill_piece_form.yaml
+    env:
+      NAME: فلتر زيت
+      COST: '70'
+      PRICE: '140'
+      COUNT: '6'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: '[\s\S]*فيه صنف بنفس الاسم[\s\S]*'
+    timeout: 5000
+- assertVisible: 'حفظ المنتج'
+- tapOn: 'اسم المنتج[\s\S]*'
+- eraseText
+- inputText: فلترزيت
+- assertNotVisible: '[\s\S]*فيه صنف بنفس الاسم[\s\S]*'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: '[\s\S]*فيه صنف بنفس الاسم[\s\S]*'
+    timeout: 5000
+- assertVisible: 'حفظ المنتج'
+- tapOn: 'اسم المنتج[\s\S]*'
+- eraseText
+- inputText: فلتر زيت ديزل
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: 'فلتر زيت\nبالقطعة\nسعر وتكلفة متوسطين\n12 قطعة\nالقطعة 150'
+- assertVisible: 'فلتر زيت ديزل\nبالقطعة\nسعر وتكلفة متوسطين\n6 قطع\nالقطعة 140'
+- assertNotVisible: 'فلترزيت[\s\S]*'

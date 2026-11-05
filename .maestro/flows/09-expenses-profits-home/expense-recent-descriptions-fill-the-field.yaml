@@ -1,0 +1,67 @@
+appId: com.flutterknights.oil
+name: Expenses - «اتكتب قبل كده» offers the four latest descriptions, and a chip fills the description
+tags:
+  - expenses-profits-home
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_expense.yaml
+    env:
+      AMOUNT: '10'
+      NOTE: إيجار
+- runFlow:
+    file: ../../helpers/add_expense.yaml
+    env:
+      AMOUNT: '20'
+      NOTE: كهربا
+- runFlow:
+    file: ../../helpers/add_expense.yaml
+    env:
+      AMOUNT: '30'
+      NOTE: مية
+- runFlow:
+    file: ../../helpers/add_expense.yaml
+    env:
+      AMOUNT: '40'
+      NOTE: شاي
+- runFlow:
+    file: ../../helpers/add_expense.yaml
+    env:
+      AMOUNT: '50'
+      NOTE: غدا
+- runFlow:
+    file: ../../helpers/add_expense.yaml
+    env:
+      AMOUNT: '60'
+- assertVisible: 'مصروفات اليوم · 6'
+- tapOn: 'مصروف'
+- extendedWaitUntil:
+    visible: 'حفظ المصروف'
+    timeout: 5000
+- assertVisible: 'اتكتب قبل كده'
+- assertVisible: 'غدا'
+- assertVisible: 'شاي'
+- assertVisible: 'مية'
+- assertVisible: 'كهربا'
+- assertNotVisible: 'إيجار'
+- tapOn: 'كهربا'
+- assertVisible:
+    text: 'كهربا'
+    selected: true
+- assertVisible:
+    text: 'غدا'
+    selected: false
+- tapOn:
+    text: 'المبلغ[\s\S]*'
+    point: '95%,50%'
+- inputText: '35'
+- tapOn: 'حفظ المصروف'
+- extendedWaitUntil:
+    visible: 'اتسجل المصروف'
+    timeout: 5000
+- scrollUntilVisible:
+    element: 'مصروفات اليوم · 7'
+- scrollUntilVisible:
+    element: 'كهربا\n[\s\S]*\n20 جنيه'
+- scrollUntilVisible:
+    element: 'كهربا\n[\s\S]*\n35 جنيه'

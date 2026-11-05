@@ -1,0 +1,51 @@
+appId: com.flutterknights.oil
+name: Products maintenance - a stopped row's menu offers only edit and reactivate
+tags:
+  - products-maintenance
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/stop_product.yaml
+    env:
+      PRODUCT: Mobil 5W-30
+- tapOn: 'منتجات موقوفة[\s\S]*'
+- extendedWaitUntil:
+    visible: '[\s\S]*Mobil 5W-30[\s\S]*اتوقف[\s\S]*'
+    timeout: 5000
+- tapOn:
+    text: '[\s\S]*Mobil 5W-30[\s\S]*اتوقف[\s\S]*'
+    point: '7%,50%'
+- extendedWaitUntil:
+    visible: "⁨Mobil 5W-30⁩ — 4 لتر"
+    timeout: 5000
+- assertVisible: 'تعديل المنتج'
+- assertVisible: 'تفعيل المنتج'
+- assertNotVisible: 'توريد'
+- assertNotVisible: 'جرد المخزون'
+- assertNotVisible: 'إيقاف'
+- back
+- extendedWaitUntil:
+    notVisible: 'تفعيل المنتج'
+    timeout: 5000
+- longPressOn: '[\s\S]*Mobil 5W-30[\s\S]*اتوقف[\s\S]*'
+- extendedWaitUntil:
+    visible: 'تفعيل المنتج'
+    timeout: 5000
+- assertVisible: 'تعديل المنتج'
+- assertNotVisible: 'توريد'
+- assertNotVisible: 'جرد المخزون'
+- assertNotVisible: 'إيقاف'
+- back
+- extendedWaitUntil:
+    notVisible: 'تفعيل المنتج'
+    timeout: 5000

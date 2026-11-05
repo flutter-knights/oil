@@ -1,0 +1,78 @@
+appId: com.flutterknights.oil
+name: Corrections - voiding an آجل sale voids its down-payment and a collection that also paid another invoice, which is owed again
+tags:
+  - corrections-void
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/08-corrections-void/seed_two_debts.yaml
+- runFlow:
+    file: ../../helpers/08-corrections-void/open_statement.yaml
+    env:
+      CUSTOMER: محمود علي
+- assertVisible: '1,500 جنيه'
+- assertVisible: 'فاتورتين مفتوحتين'
+- runFlow:
+    file: ../../helpers/08-corrections-void/collect.yaml
+    env:
+      AMOUNT: '1500'
+- assertVisible: 'اتسجلت دفعة 1,500 ج.م · فاتورتين اتقفلوا'
+- runFlow: ../../helpers/08-corrections-void/close_snackbar.yaml
+- assertVisible: '0 جنيه'
+- assertVisible: 'مفيش فواتير مفتوحة'
+- assertVisible: 'فاتورة 2\n[\s\S]*خالصة'
+- scrollUntilVisible:
+    element: '1,500 ج.م · النهارده\n600 على 1 · 900 على 2'
+- scrollUntilVisible:
+    element: 'فاتورة 1\n[\s\S]*خالصة'
+    direction: UP
+- tapOn: 'فاتورة 1\n[\s\S]*خالصة'
+- extendedWaitUntil:
+    visible: 'فاتورة 1\nمعاينة PDF · A5'
+    timeout: 5000
+- tapOn: 'إلغاء الفاتورة'
+- extendedWaitUntil:
+    visible: 'ألغِ الفاتورة'
+    timeout: 5000
+- assertVisible: 'الكميات هترجع للمخزون.'
+- assertVisible: 'المقدّم اللي اتدفع وقت البيع هيتلغي.'
+- assertVisible: 'التحصيل اللي اتدفع عليها هيتلغي.'
+- assertVisible: 'وهترجع عليها فلوس تاني: فاتورة 2'
+- assertVisible: 'الفاتورة هتفضل في المبيعات مكتوب عليها ملغاة.'
+- tapOn: 'ألغِ الفاتورة'
+- extendedWaitUntil:
+    visible: 'اتلغت الفاتورة'
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible: 'فاتورة 1\nمعاينة PDF · A5'
+    timeout: 5000
+- scrollUntilVisible:
+    element: 'المتبقي عليه'
+    direction: UP
+- assertVisible: '900 جنيه'
+- assertVisible: 'فاتورة واحدة مفتوحة'
+- assertVisible: 'فاتورة 2\n[\s\S]*المدفوع\n0\nالمتبقي\n900\n[\s\S]*لسه مفيش دفعات[\s\S]*'
+- assertNotVisible: 'فاتورة 1\n[\s\S]*'
+- assertNotVisible: 'فواتير خالصة'
+- runFlow: ../../helpers/08-corrections-void/close_snackbar.yaml
+- scrollUntilVisible:
+    element: '1,500 ج.م · النهارده\nملغاة\n600 على 1 · 900 على 2'
+- scrollUntilVisible:
+    element: '300 ج.م · النهارده\nملغاة\nعلى 1'
+- assertNotVisible: '[\s\S]*المقدّم بيتلغي مع الفاتورة'
+- back
+- extendedWaitUntil:
+    visible: 'إجمالي الديون'
+    timeout: 5000
+- assertVisible: '900 جنيه'
+- assertVisible: '[\s\S]*محمود علي[\s\S]*فاتورة واحدة[\s\S]*900 جنيه[\s\S]*'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- extendedWaitUntil:
+    visible: '[\s\S]*محمود علي[\s\S]*\nملغاة\nفاتورة 1 · [\s\S]*'
+    timeout: 5000
+- assertVisible: '[\s\S]*محمود علي[\s\S]*\nآجل\nفاتورة 2 · [\s\S]*'
+- assertNotVisible: '[\s\S]*خالصة[\s\S]*'
+- assertVisible: 'فاتورة واحدة'
+- assertVisible: '900 جنيه'

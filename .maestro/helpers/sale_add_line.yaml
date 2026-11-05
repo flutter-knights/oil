@@ -1,0 +1,85 @@
+appId: com.flutterknights.oil
+---
+- copyTextFrom: 'الأصناف · [0-9]+'
+- evalScript: ${output.lines = Number(maestro.copiedText.split(' · ')[1]) + 1}
+- tapOn: 'إضافة صنف'
+- extendedWaitUntil:
+    visible: 'إضافة للفاتورة'
+    timeout: 5000
+- tapOn: 'الصنف[\s\S]*'
+- runFlow:
+    when:
+      true: ${!!BARCODE}
+    commands:
+      - inputText: ${BARCODE}
+      - pressKey: Enter
+- runFlow:
+    when:
+      true: ${!BARCODE}
+    commands:
+      - inputText: ${QUERY}
+      - waitForAnimationToEnd
+      - runFlow:
+          when:
+            visible:
+              text: '[\s\S]*${QUERY}[\s\S]*'
+              below: 'الصنف, مطلوب'
+          commands:
+            - tapOn:
+                text: '[\s\S]*${QUERY}[\s\S]*'
+                below: 'الصنف, مطلوب'
+            - waitForAnimationToEnd
+      - repeat:
+          times: 2
+          commands:
+            - runFlow:
+                when:
+                  notVisible: 'مسح'
+                commands:
+                  - tapOn:
+                      point: '50%,30%'
+                  - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: 'مسح'
+    timeout: 5000
+- runFlow:
+    when:
+      visible: 'لتر'
+      true: ${UNIT == 'liter'}
+    commands:
+      - tapOn: 'لتر'
+- repeat:
+    times: ${(QTY || 1) - 1}
+    commands:
+      - tapOn: 'زوّد'
+- assertVisible: '${QTY || 1}, [\s\S]*'
+- runFlow:
+    when:
+      true: ${!!PRICE}
+    commands:
+      - tapOn:
+          text: 'سعر (الجركن|العبوة|اللتر|القطعة)'
+          point: '95%,50%'
+      - eraseText
+      - inputText: ${PRICE}
+- tapOn: 'إضافة للفاتورة'
+- runFlow:
+    when:
+      true: ${!!SHORTAGE}
+    commands:
+      - extendedWaitUntil:
+          visible: 'أضِف برضه'
+          timeout: 5000
+- runFlow:
+    when:
+      true: ${SHORTAGE == 'add'}
+    commands:
+      - tapOn: 'أضِف برضه'
+- runFlow:
+    when:
+      true: ${SHORTAGE != 'stop'}
+    commands:
+      - extendedWaitUntil:
+          visible: 'الأصناف · ${output.lines}'
+          timeout: 5000
+      - tapOn: 'بيع جديد'

@@ -16,6 +16,7 @@ class BackupLocalDataSource {
   });
 
   static const _header = 'SQLite format 3\u0000';
+  static const _prefixes = ['oil_snapshot_', 'oil_restore_'];
 
   Stream<void> watchChanges() => Stream.fromFuture(
     db.customSelect('SELECT 1').get(),
@@ -110,6 +111,12 @@ class BackupLocalDataSource {
 
   Future<File> _fresh(String prefix) async {
     final folder = await directory();
+    await for (final entry in folder.list()) {
+      final name = entry.uri.pathSegments.last;
+      if (entry is File && _prefixes.any(name.startsWith)) {
+        await entry.delete();
+      }
+    }
     final stamp = DateTime.now().microsecondsSinceEpoch;
     return File('${folder.path}/${prefix}_$stamp.sqlite');
   }

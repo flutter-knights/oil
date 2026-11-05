@@ -1,0 +1,82 @@
+appId: com.flutterknights.oil
+name: Corrections - voiding a collection from 07's history re-opens the invoice it closed; «رجوع» first changes nothing
+tags:
+  - corrections-void
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/08-corrections-void/seed_two_debts.yaml
+- runFlow:
+    file: ../../helpers/08-corrections-void/open_statement.yaml
+    env:
+      CUSTOMER: محمود علي
+- assertVisible: '1,500 جنيه'
+- runFlow:
+    file: ../../helpers/08-corrections-void/collect.yaml
+    env:
+      AMOUNT: '1000'
+- assertVisible: 'اتسجلت دفعة 1,000 ج.م · فاتورة 1 اتقفلت'
+- runFlow: ../../helpers/08-corrections-void/close_snackbar.yaml
+- assertVisible: '500 جنيه'
+- assertVisible: 'فاتورة واحدة مفتوحة'
+- assertVisible: 'فاتورة 2\n[\s\S]*المدفوع\n400\nالمتبقي\n500\n[\s\S]*'
+- scrollUntilVisible:
+    element: 'فاتورة 1\n[\s\S]*خالصة'
+- scrollUntilVisible:
+    element: '300 ج.م · النهارده\nعلى 1\nالمقدّم بيتلغي مع الفاتورة'
+- scrollUntilVisible:
+    element: '1,000 ج.م · النهارده\n600 على 1 · 400 على 2'
+- tapOn: '1,000 ج.م · النهارده\n600 على 1 · 400 على 2'
+- extendedWaitUntil:
+    visible: 'ألغِ التحصيل'
+    timeout: 5000
+- assertVisible: 'إلغاء التحصيل'
+- assertVisible: '1,000 ج.م · النهارده'
+- assertVisible: 'الفواتير اللي كان عليها التحصيل ده'
+- assertVisible: 'فاتورة 1\nهتتفتح تاني'
+- assertVisible: 'فاتورة 2\nيبقى عليها 900 ج.م'
+- assertVisible: 'المتبقي عليه بعد الإلغاء\n1,500 جنيه'
+- tapOn:
+    text: 'رجوع'
+    below: 'المتبقي عليه بعد الإلغاء[\s\S]*'
+- extendedWaitUntil:
+    notVisible: 'ألغِ التحصيل'
+    timeout: 5000
+- assertVisible: 'سجل الدفعات'
+- assertNotVisible: 'اتلغى التحصيل'
+- assertVisible: '1,000 ج.م · النهارده\n600 على 1 · 400 على 2'
+- assertNotVisible: '1,000 ج.م · النهارده\nملغاة\n[\s\S]*'
+- tapOn: '1,000 ج.م · النهارده\n600 على 1 · 400 على 2'
+- extendedWaitUntil:
+    visible: 'ألغِ التحصيل'
+    timeout: 5000
+- tapOn: 'ألغِ التحصيل'
+- extendedWaitUntil:
+    visible: 'اتلغى التحصيل'
+    timeout: 10000
+- assertNotVisible: 'ألغِ التحصيل'
+- runFlow: ../../helpers/08-corrections-void/close_snackbar.yaml
+- scrollUntilVisible:
+    element: '300 ج.م · النهارده\nعلى 1\nالمقدّم بيتلغي مع الفاتورة'
+- scrollUntilVisible:
+    element: '1,000 ج.م · النهارده\nملغاة\n600 على 1 · 400 على 2'
+    direction: UP
+- tapOn: '1,000 ج.م · النهارده\nملغاة\n600 على 1 · 400 على 2'
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertNotVisible: 'ألغِ التحصيل'
+- scrollUntilVisible:
+    element: 'المتبقي عليه'
+    direction: UP
+- assertNotVisible: 'فواتير خالصة'
+- assertVisible: '1,500 جنيه'
+- assertVisible: 'فاتورتين مفتوحتين'
+- assertVisible: 'الدفعة بتتوزع تلقائي من الأقدم للأحدث، أو على فاتورة تختارها'
+- assertVisible: 'فاتورة 1\n[\s\S]*المدفوع\n300\nالمتبقي\n600\n[\s\S]*'
+- scrollUntilVisible:
+    element: 'فاتورة 2\n[\s\S]*المدفوع\n0\nالمتبقي\n900\n[\s\S]*'
+- back
+- extendedWaitUntil:
+    visible: 'إجمالي الديون'
+    timeout: 5000
+- assertVisible: '1,500 جنيه'
+- assertVisible: '[\s\S]*محمود علي[\s\S]*فاتورتين[\s\S]*1,500 جنيه[\s\S]*'

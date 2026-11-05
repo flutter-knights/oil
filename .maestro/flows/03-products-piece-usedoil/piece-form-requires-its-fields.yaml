@@ -1,0 +1,43 @@
+appId: com.flutterknights.oil
+name: Pieces - 05 needs a name, average cost, average price and count; the threshold may be empty
+tags:
+  - products-piece-usedoil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/03-products-piece-usedoil/open_new_product.yaml
+    env:
+      KIND: piece
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'مطلوب'
+    timeout: 5000
+- assertVisible: 'حفظ المنتج'
+- assertVisible:
+    text: 'بيتباع بالقطعة[\s\S]*'
+    checked: true
+- runFlow:
+    file: ../../helpers/03-products-piece-usedoil/fill_piece_form.yaml
+    env:
+      COST: '80'
+      PRICE: '150'
+      COUNT: '2'
+- tapOn:
+    text: 'حد النقص[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'مطلوب'
+    timeout: 5000
+- assertVisible: 'حفظ المنتج'
+- runFlow:
+    file: ../../helpers/03-products-piece-usedoil/fill_piece_form.yaml
+    env:
+      NAME: فلتر زيت
+- assertNotVisible: 'مطلوب'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: 'فلتر زيت\nبالقطعة\nسعر وتكلفة متوسطين\nقطعتين\nالقطعة 150'

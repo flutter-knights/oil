@@ -1,0 +1,63 @@
+appId: com.flutterknights.oil
+name: Credit sale - a down payment equal to or above the total is refused; below it, the rest stays owed
+tags:
+  - sales-credit-debts
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/07-sales-credit-debts/seed_product.yaml
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: سارة محمود
+- runFlow: ../../helpers/07-sales-credit-debts/add_shell_line.yaml
+- runFlow: ../../helpers/07-sales-credit-debts/switch_to_debt.yaml
+- assertVisible: 'الباقي آجل\n900 جنيه'
+- tapOn: 'رقم اللوحة[\s\S]*'
+- inputText: س ب ع 2190
+- tapOn: 'بيع جديد'
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/type_down.yaml
+    env:
+      DOWN: '900'
+- assertVisible: 'الباقي آجل\n0 جنيه'
+- assertNotVisible: 'لازم يكون أقل من الإجمالي'
+- tapOn: 'حفظ وإصدار الفاتورة'
+- extendedWaitUntil:
+    visible: 'لازم يكون أقل من الإجمالي'
+    timeout: 5000
+- assertNotVisible: 'فاتورة [0-9]+\nمعاينة PDF · A5'
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/type_down.yaml
+    env:
+      DOWN: '1000'
+- assertNotVisible: 'لازم يكون أقل من الإجمالي'
+- tapOn: 'حفظ وإصدار الفاتورة'
+- extendedWaitUntil:
+    visible: 'لازم يكون أقل من الإجمالي'
+    timeout: 5000
+- assertNotVisible: 'فاتورة [0-9]+\nمعاينة PDF · A5'
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/type_down.yaml
+    env:
+      DOWN: '850'
+- assertNotVisible: 'لازم يكون أقل من الإجمالي'
+- assertVisible: 'الباقي آجل\n50 جنيه'
+- tapOn: 'حفظ وإصدار الفاتورة'
+- extendedWaitUntil:
+    visible: 'فاتورة 1\nمعاينة PDF · A5'
+    timeout: 10000
+- back
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: debts
+- extendedWaitUntil:
+    visible: 'سارة محمود\n[\s\S]*\n50 جنيه'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- extendedWaitUntil:
+    visible: '[\s\S]*سارة محمود\nآجل جزئي\nفاتورة 1 · [\s\S]*\nمدفوع 850 · باقي 50\n[\s\S]*'
+    timeout: 5000

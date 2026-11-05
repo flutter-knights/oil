@@ -1,0 +1,7 @@
+appId: com.flutterknights.oil
+---
+- tapOn:
+    text: '${FIELD}, مطلوب[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: ${VALUE}

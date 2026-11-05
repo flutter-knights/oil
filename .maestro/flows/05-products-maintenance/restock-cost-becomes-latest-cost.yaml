@@ -1,0 +1,66 @@
+appId: com.flutterknights.oil
+name: Products maintenance - the restock cost replaces the cost, so the next restock offers it and the next sale's profit uses it
+tags:
+  - products-maintenance
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      MODE: whole
+      COST: '200'
+      WHOLE_PRICE: '950'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/product_action.yaml
+    env:
+      PRODUCT: Mobil 5W-30
+      ACTION: توريد
+- extendedWaitUntil:
+    visible: 'زوّد المخزون'
+    timeout: 5000
+- assertVisible: '200'
+- tapOn: 'الكمية المضافة[\s\S]*'
+- inputText: '2'
+- tapOn:
+    text: 'سعر التوريد[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '300'
+- tapOn: 'توريد'
+- tapOn: 'زوّد المخزون'
+- extendedWaitUntil:
+    visible: 'المخزون اتزوّد'
+    timeout: 5000
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*\n12 جركن\nجركن 950'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/product_action.yaml
+    env:
+      PRODUCT: Mobil 5W-30
+      ACTION: توريد
+- extendedWaitUntil:
+    visible: 'زوّد المخزون'
+    timeout: 5000
+- assertVisible: '300'
+- assertNotVisible: '200'
+- back
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Mobil
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- back
+- extendedWaitUntil:
+    visible: 'كاش 950 · آجل 0'
+    timeout: 5000
+- assertVisible: 'صافي ربح النهارده\n650 جنيه'

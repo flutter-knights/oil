@@ -1,0 +1,48 @@
+appId: com.flutterknights.oil
+name: New sale - raising an earlier line marks the later line of the same product short
+tags:
+  - sales-new-sale
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '2'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Shell
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Shell
+- assertVisible: 'الأصناف · 2'
+- assertNotVisible: '[\s\S]*بعد البيع هيبقى[\s\S]*'
+- runFlow:
+    file: ../../helpers/06-sales-new-sale/open_line_edit.yaml
+    env:
+      LINE: '[\s\S]*Shell HX7[\s\S]*1 جركن × 900[\s\S]*'
+      INDEX: '0'
+- assertVisible: '[\s\S]*متاح: جركنين[\s\S]*'
+- tapOn: 'زوّد'
+- assertVisible: '2, [\s\S]*Shell HX7[\s\S]*'
+- tapOn: 'حفظ التعديل'
+- extendedWaitUntil:
+    notVisible: 'حفظ التعديل'
+    timeout: 5000
+- assertNotVisible: 'أضِف برضه'
+- assertVisible: 'الأصناف · 2'
+- tapOn: 'بيع جديد'
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*2 جركن × 900[\s\S]*1,800[\s\S]*'
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*1 جركن × 900[\s\S]*المتاح 0 جركن بس · بعد البيع هيبقى سالب جركن واحد[\s\S]*'
+- assertVisible: '2,700 جنيه'

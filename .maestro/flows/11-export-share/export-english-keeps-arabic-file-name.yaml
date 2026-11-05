@@ -1,0 +1,60 @@
+appId: com.flutterknights.oil
+name: Export - in English «Stock» still shares the Arabic-named file
+tags:
+  - export-share
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '950'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: settings
+- scrollUntilVisible:
+    element: 'English'
+    direction: UP
+- tapOn: 'English'
+- extendedWaitUntil:
+    visible: 'Language'
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: 'Profits'
+- assertVisible:
+    text: 'Stock'
+    enabled: true
+- assertVisible:
+    text: 'Shortages'
+    enabled: true
+- assertVisible:
+    text: 'Customers'
+    enabled: true
+- assertVisible:
+    text: 'Sales'
+    enabled: true
+- assertVisible:
+    text: 'Profits'
+    enabled: true
+- tapOn: 'Stock'
+- runFlow:
+    file: ../../helpers/11-export-share/share_sheet_back.yaml
+    env:
+      MATCH: 'المخزون_[0-9]{2}-[0-9]{2}-[0-9]{4}[.]xlsx'
+      SHOT: export-english-stock
+- extendedWaitUntil:
+    visible:
+      text: 'Stock'
+      enabled: true
+    timeout: 10000
+- assertVisible:
+    text: 'Profits'
+    enabled: true
+- assertNotVisible: 'Something went wrong. Try again.'

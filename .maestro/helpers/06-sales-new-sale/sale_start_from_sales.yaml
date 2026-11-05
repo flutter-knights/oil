@@ -1,0 +1,16 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    file: ../go_tab.yaml
+    env:
+      TAB: sales
+- extendedWaitUntil:
+    visible: 'إجمالي اليوم'
+    timeout: 5000
+- tapOn: 'بيع جديد'
+- extendedWaitUntil:
+    visible: 'حفظ وإصدار الفاتورة'
+    timeout: 5000
+- tapOn: 'اسم العميل[\s\S]*'
+- inputText: ${CUSTOMER}
+- tapOn: 'بيع جديد'

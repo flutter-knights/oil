@@ -1,0 +1,42 @@
+appId: com.flutterknights.oil
+name: Cost rule - restock refuses a new cost above the jerrycan price and adds no stock
+tags:
+  - products-cost-validation
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      MODE: whole
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      COST: '400'
+      WHOLE_PRICE: '500'
+      SEALED: '5'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/open_product_action.yaml
+    env:
+      PRODUCT: Shell HX7
+      ACTION: توريد
+      READY: زوّد المخزون
+- tapOn: 'الكمية المضافة[\s\S]*'
+- inputText: '2'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/set_number.yaml
+    env:
+      FIELD: سعر التوريد
+      VALUE: '550'
+- tapOn: 'زوّد المخزون'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/expect_cost_error.yaml
+    env:
+      FIELD: سعر التوريد
+- assertVisible: 'زوّد المخزون'
+- assertNotVisible: 'المخزون اتزوّد'
+- tapOn: 'توريد'
+- back
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*جركن بس[\s\S]*5 جراكن[\s\S]*جركن 500'

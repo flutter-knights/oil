@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../core/utils/money.dart';
+import '../../../core/utils/search_text.dart';
 import 'sale_mode.dart';
 
 typedef StockLevel = ({int sealedQty, int looseMl});
@@ -55,6 +56,26 @@ class Product extends Equatable {
 
   StockLevel get stock => (sealedQty: sealedQty, looseMl: looseMl);
 
+  String get foldedIdentity => identityKey(brand, grade, sizeMl);
+
+  ({bool whole, bool liter}) costAboveWith({
+    Money? cost,
+    Money? wholePrice,
+    Money? literPrice,
+  }) {
+    final next = cost ?? this.cost;
+    Money? checked(Money? price, Money? stored) =>
+        next == this.cost && (price == null || price == stored)
+        ? null
+        : price ?? stored;
+    return costAbove(
+      next,
+      sizeMl: sizeMl,
+      wholePrice: checked(wholePrice, this.wholePrice),
+      literPrice: checked(literPrice, this.literPrice),
+    );
+  }
+
   @override
   List<Object?> get props => [
     id,
@@ -74,6 +95,28 @@ class Product extends Equatable {
     barcode,
   ];
 }
+
+String identityKey(String brand, String grade, int sizeMl) =>
+    '${SearchText.fold(brand)}|${SearchText.fold(grade)}|$sizeMl';
+
+Set<String> activeOilIdentities(Iterable<Product> products) => {
+  for (final product in products)
+    if (!product.isStopped && !product.usedOil && !product.byPiece)
+      product.foldedIdentity,
+};
+
+({bool whole, bool liter}) costAbove(
+  Money cost, {
+  int? sizeMl,
+  Money? wholePrice,
+  Money? literPrice,
+}) => (
+  whole: wholePrice != null && cost.piasters > wholePrice.piasters,
+  liter:
+      literPrice != null &&
+      sizeMl != null &&
+      cost.piasters * 1000.0 > literPrice.piasters * sizeMl.toDouble(),
+);
 
 List<Product> runningLow(List<Product> products) => [
   for (final product in products)

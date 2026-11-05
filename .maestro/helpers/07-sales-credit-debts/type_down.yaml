@@ -1,0 +1,9 @@
+appId: com.flutterknights.oil
+---
+- tapOn: 'بيع جديد'
+- tapOn:
+    text: 'المدفوع دلوقتي[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: ${DOWN}
+- tapOn: 'بيع جديد'

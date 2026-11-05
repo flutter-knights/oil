@@ -1,0 +1,60 @@
+appId: com.flutterknights.oil
+name: Home - today's net at exactly zero reads «صافي ربح النهارده», below zero «خسارة النهارده» unsigned, which still opens «الأرباح», and deleting the expense brings the profit back
+tags:
+  - expenses-profits-home
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/09-expenses-profits-home/add_shell.yaml
+- runFlow:
+    file: ../../helpers/09-expenses-profits-home/sell.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+- assertVisible: 'صافي ربح النهارده\n200 جنيه'
+- runFlow:
+    file: ../../helpers/add_expense.yaml
+    env:
+      AMOUNT: '200'
+      NOTE: إيجار
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- assertVisible: 'صافي ربح النهارده\n0 جنيه'
+- assertNotVisible: 'خسارة النهارده[\s\S]*'
+- runFlow:
+    file: ../../helpers/add_expense.yaml
+    env:
+      AMOUNT: '100'
+      NOTE: نثريات
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- assertVisible: 'خسارة النهارده\n100 جنيه'
+- assertNotVisible: 'صافي ربح النهارده[\s\S]*'
+- assertNotVisible: '[\s\S]*-100 جنيه'
+- runFlow: ../../helpers/09-expenses-profits-home/open_profits.yaml
+- assertVisible: 'خسارة\n100 جنيه'
+- assertNotVisible: 'الصافي\n[\s\S]*'
+- back
+- extendedWaitUntil:
+    visible: 'خسارة النهارده\n100 جنيه'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- tapOn: 'نثريات\n[\s\S]*\n100 جنيه'
+- extendedWaitUntil:
+    visible: 'حذف'
+    timeout: 5000
+- tapOn: 'حذف'
+- extendedWaitUntil:
+    visible: 'اتمسح المصروف'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- assertVisible: 'صافي ربح النهارده\n0 جنيه'
+- assertNotVisible: 'خسارة النهارده[\s\S]*'

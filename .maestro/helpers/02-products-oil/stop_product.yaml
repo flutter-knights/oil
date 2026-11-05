@@ -1,0 +1,15 @@
+appId: com.flutterknights.oil
+---
+- longPressOn: '[\s\S]*${TITLE}[\s\S]*'
+- extendedWaitUntil:
+    visible: 'إيقاف'
+    timeout: 5000
+- tapOn: 'إيقاف'
+- extendedWaitUntil:
+    visible: 'إيقاف المنتج؟[\s\S]*'
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn: 'إيقاف'
+- extendedWaitUntil:
+    visible: 'اتوقف المنتج'
+    timeout: 5000

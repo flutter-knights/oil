@@ -1,0 +1,61 @@
+appId: com.flutterknights.oil
+name: Debts - 06's search finds a debtor by phone, plate (spaces ignored) and name, and the totals stay whole
+tags:
+  - sales-credit-debts
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/07-sales-credit-debts/seed_product.yaml
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/debt_sale.yaml
+    env:
+      CUSTOMER: سيد حسن
+      PHONE: '01012345678'
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/debt_sale.yaml
+    env:
+      CUSTOMER: كريم فؤاد
+      PHONE: '01198765432'
+      PLATE: ن ص ر 4455
+      QTY: '2'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: debts
+- extendedWaitUntil:
+    visible: 'سيد حسن\n[\s\S]*'
+    timeout: 5000
+- assertVisible: 'كريم فؤاد\n[\s\S]*'
+- tapOn: 'ابحث بالاسم أو التليفون أو اللوحة'
+- inputText: '01012'
+- extendedWaitUntil:
+    notVisible: 'كريم فؤاد\n[\s\S]*'
+    timeout: 5000
+- assertVisible: 'سيد حسن\n[\s\S]*'
+- assertVisible: '2,700 جنيه'
+- assertVisible: '2'
+- eraseText
+- inputText: نصر
+- extendedWaitUntil:
+    notVisible: 'سيد حسن\n[\s\S]*'
+    timeout: 5000
+- assertVisible: 'كريم فؤاد\n[\s\S]*'
+- eraseText
+- inputText: سيد
+- extendedWaitUntil:
+    notVisible: 'كريم فؤاد\n[\s\S]*'
+    timeout: 5000
+- assertVisible: 'سيد حسن\n[\s\S]*'
+- eraseText
+- inputText: '4455'
+- extendedWaitUntil:
+    notVisible: 'سيد حسن\n[\s\S]*'
+    timeout: 5000
+- assertVisible: 'كريم فؤاد\n[\s\S]*'
+- eraseText
+- inputText: zzz
+- extendedWaitUntil:
+    visible: 'مفيش نتايج'
+    timeout: 5000
+- assertNotVisible: 'كريم فؤاد\n[\s\S]*'
+- assertNotVisible: 'سيد حسن\n[\s\S]*'
+- assertVisible: '2,700 جنيه'

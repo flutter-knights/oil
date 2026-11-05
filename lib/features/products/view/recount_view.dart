@@ -122,12 +122,12 @@ class _RecountViewState extends State<RecountView> {
         bottomBar: BlocBuilder<RecountCubit, RecountState>(
           buildWhen: (previous, current) =>
               previous.isBusy != current.isBusy ||
-              previous.hasChange != current.hasChange ||
+              previous.canSubmit != current.canSubmit ||
               (previous.product == null) != (current.product == null),
           builder: (context, state) => state.product == null
               ? const SizedBox.shrink()
               : FormFooter(
-                  onPrimary: state.hasChange ? cubit.submit : null,
+                  onPrimary: state.canSubmit ? cubit.submit : null,
                   primaryLabel: l10n.recountSave,
                   isLoading: state.isBusy,
                 ),
@@ -245,23 +245,24 @@ class _RecountViewState extends State<RecountView> {
 
   Widget _preview(Product product, AppLocalizations l10n) {
     final scheme = context.colorScheme;
-    return BlocSelector<RecountCubit, RecountState, (StockLevel, bool)>(
-      selector: (state) => (state.after, state.hasChange),
+    return BlocSelector<RecountCubit, RecountState, (StockLevel, bool, bool)>(
+      selector: (state) => (state.after, state.canSubmit, state.isInvalid),
       builder: (context, selected) {
-        final (after, hasChange) = selected;
+        final (after, canSubmit, isInvalid) = selected;
         return SectionCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSpacing.s8,
             children: [
               _line(l10n.recountCurrent, product.stockLine(l10n), scheme),
-              _line(
-                l10n.afterRecount,
-                product.stockLine(l10n, after),
-                scheme,
-                strong: true,
-              ),
-              if (!hasChange)
+              if (!isInvalid)
+                _line(
+                  l10n.afterRecount,
+                  product.stockLine(l10n, after),
+                  scheme,
+                  strong: true,
+                ),
+              if (!canSubmit)
                 Text(
                   l10n.recountNoChange,
                   style: TS.regular11.copyWith(color: scheme.onSurfaceVariant),

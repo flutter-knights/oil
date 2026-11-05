@@ -1,0 +1,42 @@
+appId: com.flutterknights.oil
+name: Cost rule - 05 refuses a piece whose average cost is above its average price
+tags:
+  - products-cost-validation
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/04-products-cost-validation/open_new_product.yaml
+- tapOn:
+    text: 'بيتباع بالقطعة[\s\S]*'
+    point: '9%,50%'
+- assertVisible:
+    text: 'بيتباع بالقطعة[\s\S]*'
+    checked: true
+- tapOn: 'اسم المنتج[\s\S]*'
+- inputText: فلتر زيت
+- tapOn: 'متوسط التكلفة[\s\S]*'
+- inputText: '200'
+- tapOn: 'متوسط السعر[\s\S]*'
+- inputText: '150'
+- tapOn: 'العدد[\s\S]*'
+- inputText: '10'
+- tapOn: 'حفظ المنتج'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/expect_cost_error.yaml
+    env:
+      FIELD: متوسط التكلفة
+- assertVisible: 'حفظ المنتج'
+- assertNotVisible: 'اتحفظ المنتج'
+- tapOn: 'منتج جديد'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/set_number.yaml
+    env:
+      FIELD: متوسط السعر
+      VALUE: '200'
+- extendedWaitUntil:
+    notVisible: '[\s\S]*التكلفة أعلى من سعر البيع[\s\S]*'
+    timeout: 5000
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'اتحفظ المنتج'
+    timeout: 5000
+- assertVisible: 'فلتر زيت\nبالقطعة\nسعر وتكلفة متوسطين\n10 قطع\nالقطعة 200'

@@ -1,0 +1,14 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    file: product_action.yaml
+    env:
+      PRODUCT: ${PRODUCT}
+      ACTION: إيقاف
+- extendedWaitUntil:
+    visible: 'إيقاف المنتج؟'
+    timeout: 5000
+- tapOn: 'إيقاف'
+- extendedWaitUntil:
+    visible: 'اتوقف المنتج'
+    timeout: 5000

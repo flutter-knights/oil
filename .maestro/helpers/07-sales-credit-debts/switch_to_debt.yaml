@@ -1,0 +1,11 @@
+appId: com.flutterknights.oil
+---
+- tapOn: 'بيع جديد'
+- scrollUntilVisible:
+    element: 'آجل'
+- tapOn: 'آجل'
+- extendedWaitUntil:
+    visible: 'بيانات الآجل'
+    timeout: 5000
+- scrollUntilVisible:
+    element: 'رقم التليفون[\s\S]*'

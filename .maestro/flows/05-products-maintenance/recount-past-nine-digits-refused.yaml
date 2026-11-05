@@ -1,0 +1,45 @@
+appId: com.flutterknights.oil
+name: Products maintenance - recount past nine digits keeps save enabled and says «رقم مش صحيح», never "no change"
+tags:
+  - products-maintenance
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '10'
+      LOOSE: '2.5'
+      MIN: '2'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/product_action.yaml
+    env:
+      PRODUCT: Mobil 5W-30
+      ACTION: جرد المخزون
+- extendedWaitUntil:
+    visible:
+      text: 'حفظ الجرد'
+      enabled: false
+    timeout: 5000
+- tapOn:
+    text: 'جراكن مقفولة[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '1000000000'
+- assertVisible: '1,000,000,000'
+- assertNotVisible: 'العدد زي المسجّل — مفيش حاجة هتتغير'
+- assertVisible:
+    text: 'حفظ الجرد'
+    enabled: true
+- tapOn: 'جرد المخزون'
+- tapOn: 'حفظ الجرد'
+- extendedWaitUntil:
+    visible: 'رقم مش صحيح'
+    timeout: 5000
+- assertNotVisible: 'اتظبط المخزون'
+- assertVisible: 'دلوقتي'

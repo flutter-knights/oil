@@ -1,0 +1,14 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    file: ../go_tab.yaml
+    env:
+      TAB: settings
+- scrollUntilVisible:
+    element: 'English'
+    direction: UP
+- tapOn: 'English'
+- extendedWaitUntil:
+    visible: 'Language'
+    timeout: 5000
+- tapOn: 'Settings'

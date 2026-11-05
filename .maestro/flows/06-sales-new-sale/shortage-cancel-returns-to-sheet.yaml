@@ -1,0 +1,47 @@
+appId: com.flutterknights.oil
+name: New sale - «عدّل الكمية» on 03c reopens 03b with the line's values
+tags:
+  - sales-new-sale
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '2'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Shell
+      QTY: '3'
+      SHORTAGE: stop
+- tapOn: 'عدّل الكمية'
+- extendedWaitUntil:
+    visible: 'إضافة للفاتورة'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*المخزون مش كفاية[\s\S]*'
+- assertNotVisible: 'حذف'
+- assertVisible: 'مسح'
+- assertVisible: '3, [\s\S]*Shell HX7[\s\S]*'
+- assertVisible: '[\s\S]*متاح: جركنين[\s\S]*'
+- assertVisible: '[\s\S]*إجمالي الصنف[\s\S]*2,700 جنيه[\s\S]*'
+- tapOn: 'قلّل'
+- assertVisible: '2, [\s\S]*Shell HX7[\s\S]*'
+- tapOn: 'إضافة للفاتورة'
+- extendedWaitUntil:
+    visible: 'الأصناف · 1'
+    timeout: 5000
+- assertNotVisible: 'أضِف برضه'
+- tapOn: 'بيع جديد'
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*2 جركن × 900[\s\S]*1,800[\s\S]*'
+- assertNotVisible: '[\s\S]*بعد البيع هيبقى[\s\S]*'
+- assertVisible: '1,800 جنيه'

@@ -1145,6 +1145,21 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get backupPillOff => 'فعّل النسخ';
+
+  @override
+  String get backupPillFailed => 'النسخ واقف';
+
+  @override
+  String get backupPillWaiting => 'في انتظار النسخ';
+
+  @override
+  String get backupPillRunning => 'بيتنسخ…';
+
+  @override
+  String get backupUnsaved => 'في تغييرات لسه ما اتنسختش';
+
+  @override
   String get networkError => 'مفيش نت، اتأكد من الاتصال وحاول تاني';
 
   @override
@@ -1436,4 +1451,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fieldDuplicateName => 'فيه صنف بنفس الاسم';
+
+  @override
+  String get fieldCostAbovePrice => 'التكلفة أعلى من سعر البيع';
 }

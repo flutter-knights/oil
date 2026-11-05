@@ -1,0 +1,7 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    file: ../sale_add_line.yaml
+    env:
+      QUERY: Shell
+      QTY: ${QTY || '1'}

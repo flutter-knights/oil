@@ -1,0 +1,68 @@
+appId: com.flutterknights.oil
+name: Settings - 05's «حد النقص» opens on the current default threshold, in the oil and piece forms, and follows a later change
+tags:
+  - settings
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: settings
+- runFlow:
+    file: ../../helpers/10-settings/step_threshold.yaml
+    env:
+      DIR: up
+      EXPECT: '4'
+- runFlow:
+    file: ../../helpers/10-settings/step_threshold.yaml
+    env:
+      DIR: up
+      EXPECT: '5'
+- runFlow: ../../helpers/10-settings/open_new_product.yaml
+- extendedWaitUntil:
+    visible: '(5|حد النقص[\s\S]*5)'
+    timeout: 5000
+- assertNotVisible: '(3|حد النقص[\s\S]*3)'
+- scrollUntilVisible:
+    element: 'بيتباع بالقطعة[\s\S]*'
+    direction: UP
+- tapOn:
+    text: 'بيتباع بالقطعة[\s\S]*'
+    point: '9%,50%'
+- assertVisible:
+    text: 'بيتباع بالقطعة[\s\S]*'
+    checked: true
+- scrollUntilVisible:
+    element: 'حد النقص[\s\S]*'
+    centerElement: true
+- assertVisible: '(5|حد النقص[\s\S]*5)'
+- back
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: 'لسه مفيش منتجات'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: settings
+- runFlow:
+    file: ../../helpers/10-settings/step_threshold.yaml
+    env:
+      DIR: down
+      EXPECT: '4'
+- runFlow:
+    file: ../../helpers/10-settings/step_threshold.yaml
+    env:
+      DIR: down
+      EXPECT: '3'
+- runFlow:
+    file: ../../helpers/10-settings/step_threshold.yaml
+    env:
+      DIR: down
+      EXPECT: '2'
+- runFlow: ../../helpers/10-settings/open_new_product.yaml
+- extendedWaitUntil:
+    visible: '(2|حد النقص[\s\S]*2)'
+    timeout: 5000
+- assertNotVisible: '(5|حد النقص[\s\S]*5)'
+- back

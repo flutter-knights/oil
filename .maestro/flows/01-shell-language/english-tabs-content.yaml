@@ -1,0 +1,57 @@
+appId: com.flutterknights.oil
+name: Language - every tab reads English after the switch
+tags:
+  - shell-language
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/01-shell-language/to_english.yaml
+- runFlow:
+    file: ../../helpers/01-shell-language/tab.yaml
+    env:
+      TAB: home
+- extendedWaitUntil:
+    visible: 'Record payment'
+    timeout: 5000
+- assertVisible: 'New sale'
+- assertVisible: 'Debts due'
+- assertVisible: 'Today so far'
+- assertVisible: 'Cash 0 · Deferred 0'
+- assertVisible: 'Today''s net profit\n0 pounds'
+- assertVisible: 'This month vs last'
+- assertVisible: 'Same as last month'
+- assertNotVisible: 'تسجيل دفعة'
+- takeScreenshot: home-english
+- runFlow:
+    file: ../../helpers/01-shell-language/tab.yaml
+    env:
+      TAB: sales
+- extendedWaitUntil:
+    visible: 'Day total'
+    timeout: 5000
+- assertVisible: 'Sales'
+- assertVisible: 'Expense'
+- assertVisible: 'New sale'
+- assertVisible: 'Search by customer, invoice number or plate'
+- assertVisible: 'Today\n[\s\S]*'
+- assertVisible: 'No invoices on this day'
+- assertNotVisible: 'إجمالي اليوم'
+- runFlow:
+    file: ../../helpers/01-shell-language/tab.yaml
+    env:
+      TAB: products
+- extendedWaitUntil:
+    visible: 'Search by name, brand or grade'
+    timeout: 5000
+- assertVisible: 'Products'
+- assertVisible: 'No products yet'
+- assertVisible: 'New product'
+- assertNotVisible: 'لسه مفيش منتجات'
+- runFlow:
+    file: ../../helpers/01-shell-language/tab.yaml
+    env:
+      TAB: debts
+- extendedWaitUntil:
+    visible: 'Debts'
+    timeout: 5000
+- assertVisible: 'No debts'
+- assertNotVisible: 'No products yet'

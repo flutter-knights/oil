@@ -1,0 +1,120 @@
+appId: com.flutterknights.oil
+name: Products oil - a zero or bare-dot size, a bare-dot loose and an unparseable cost are refused
+tags:
+  - products-oil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/02-products-oil/open_new_product.yaml
+- runFlow:
+    file: ../../helpers/02-products-oil/fill_oil_form.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '0'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '5'
+- tapOn: 'حفظ المنتج'
+- runFlow:
+    file: ../../helpers/02-products-oil/assert_field_error.yaml
+    env:
+      FIELD: الحجم
+      ERROR: رقم مش صحيح
+- assertVisible: 'حفظ المنتج'
+- assertNotVisible: 'اتحفظ المنتج'
+- scrollUntilVisible:
+    element: 'الحجم, مطلوب[\s\S]*'
+    direction: UP
+    timeout: 10000
+- tapOn:
+    text: 'الحجم, مطلوب[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '.'
+- extendedWaitUntil:
+    notVisible: '[\s\S]*رقم مش صحيح[\s\S]*'
+    timeout: 5000
+- tapOn: 'حفظ المنتج'
+- runFlow:
+    file: ../../helpers/02-products-oil/assert_field_error.yaml
+    env:
+      FIELD: الحجم
+      ERROR: رقم مش صحيح
+- scrollUntilVisible:
+    element: 'الحجم, مطلوب[\s\S]*'
+    direction: UP
+    timeout: 10000
+- tapOn:
+    text: 'الحجم, مطلوب[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '4'
+- tapOn: 'منتج جديد'
+- extendedWaitUntil:
+    notVisible: '[\s\S]*رقم مش صحيح[\s\S]*'
+    timeout: 5000
+- scrollUntilVisible:
+    element: 'لتر سايب[\s\S]*'
+    timeout: 10000
+- tapOn: 'لتر سايب[\s\S]*'
+- inputText: '.'
+- tapOn: 'حفظ المنتج'
+- runFlow:
+    file: ../../helpers/02-products-oil/assert_field_error.yaml
+    env:
+      FIELD: لتر سايب
+      ERROR: رقم مش صحيح
+- scrollUntilVisible:
+    element: 'لتر سايب[\s\S]*'
+    timeout: 10000
+- tapOn:
+    text: 'لتر سايب[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '1.5'
+- tapOn: 'منتج جديد'
+- extendedWaitUntil:
+    notVisible: '[\s\S]*رقم مش صحيح[\s\S]*'
+    timeout: 5000
+- scrollUntilVisible:
+    element: 'التكلفة, مطلوب[\s\S]*'
+    timeout: 10000
+- tapOn:
+    text: 'التكلفة, مطلوب[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '12345678901234567890'
+- tapOn: 'حفظ المنتج'
+- runFlow:
+    file: ../../helpers/02-products-oil/assert_field_error.yaml
+    env:
+      FIELD: التكلفة
+      ERROR: رقم مش صحيح
+- scrollUntilVisible:
+    element: 'التكلفة, مطلوب[\s\S]*'
+    timeout: 10000
+- tapOn:
+    text: 'التكلفة, مطلوب[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: abc
+- assertNotVisible: '[\s\S]*abc[\s\S]*'
+- tapOn: 'حفظ المنتج'
+- runFlow:
+    file: ../../helpers/02-products-oil/assert_field_error.yaml
+    env:
+      FIELD: التكلفة
+      ERROR: مطلوب
+- scrollUntilVisible:
+    element: 'التكلفة, مطلوب[\s\S]*'
+    timeout: 10000
+- tapOn:
+    text: 'التكلفة, مطلوب[\s\S]*'
+    point: '95%,50%'
+- inputText: '200'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: '.?Mobil 5W-30.? — 4 لتر\nجركن \+ لتر\n.?Mobil.? · .?5W-30.? · 4 لتر\n5 جراكن · 1.5 لتر سايب\nجركن 950 · لتر 260'

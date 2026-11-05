@@ -1,0 +1,57 @@
+appId: com.flutterknights.oil
+name: Expenses - 02b refuses an empty or zero amount, and a closed sheet saves nothing
+tags:
+  - expenses-profits-home
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- tapOn: 'مصروف'
+- extendedWaitUntil:
+    visible: 'حفظ المصروف'
+    timeout: 5000
+- assertVisible: 'مصروف جديد'
+- assertVisible: '[^\n]+ · بيتسجل على اليوم المعروض'
+- assertVisible: 'لو الوصف فاضي هيتسجل «مصروف»'
+- assertNotVisible: 'حذف'
+- assertNotVisible: 'اتكتب قبل كده'
+- tapOn: 'حفظ المصروف'
+- extendedWaitUntil:
+    visible: '(مطلوب|المبلغ, مطلوب[\s\S]*\nمطلوب[\s\S]*)'
+    timeout: 5000
+- assertVisible: 'حفظ المصروف'
+- assertNotVisible: 'اتسجل المصروف'
+- tapOn:
+    text: 'المبلغ[\s\S]*'
+    point: '95%,50%'
+- inputText: '0'
+- assertNotVisible: '(مطلوب|المبلغ, مطلوب[\s\S]*\nمطلوب[\s\S]*)'
+- tapOn: 'حفظ المصروف'
+- extendedWaitUntil:
+    visible: '[\s\S]*رقم مش صحيح[\s\S]*'
+    timeout: 5000
+- assertVisible: 'حفظ المصروف'
+- assertNotVisible: 'اتسجل المصروف'
+- tapOn:
+    text: 'المبلغ[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '500'
+- assertNotVisible: '[\s\S]*رقم مش صحيح[\s\S]*'
+- tapOn: 'مصروف جديد'
+- waitForAnimationToEnd
+- back
+- extendedWaitUntil:
+    notVisible: 'حفظ المصروف'
+    timeout: 5000
+- assertNotVisible: 'اتسجل المصروف'
+- assertVisible: 'إجمالي اليوم'
+- assertNotVisible: 'مصروفات اليوم · [0-9]+'
+- assertNotVisible: '[\s\S]*500 جنيه'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- assertVisible: 'صافي ربح النهارده\n0 جنيه'

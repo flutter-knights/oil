@@ -68,8 +68,10 @@ All number and date formatting goes through `core/utils/app_format.dart`. No scr
 `NumberFormat` or `DateFormat` directly.
 
 The design renders Arabic month and day names with **Latin** digits (`12,400`,
-`الجمعة 25 سبتمبر 2026`). Verified against `intl` 0.20.3: `ar` already resolves to the `latn`
-numbering system, so no transliteration is needed. `AppFormat` pins an explicit
+`الجمعة 25 سبتمبر 2026`). `intl` alone resolves `ar` to the `latn` numbering system, but from
+Flutter 3.47 `GlobalMaterialLocalizations` loads its own Arabic date symbols, whose digits are
+Arabic-Indic, so every `AppFormat` date builds its `DateFormat` with `useNativeDigits = false`
+(`_latin`); `app_format_test.dart` loads Flutter's symbols first to pin it. `AppFormat` pins an explicit
 `EEEE d MMMM y` pattern — the `yMMMMEEEEd` skeleton inserts a comma the design does not have.
 
 - Every amount goes through `AppFormat.money(Money)` (`MoneyText` does it). A negative carries
@@ -103,7 +105,9 @@ numbering system, so no transliteration is needed. `AppFormat` pins an explicit
 - On input a comma groups thousands, exactly as `AppFormat` displays it; only `٫` and `.` mark
   a decimal. Mapping `,` to a decimal point turns a typed `1,300` into `1.30`.
 - A whole-number field groups thousands while it is typed («1,000»); a decimal field does not. A
-  Cubit reads the text with `DigitsInputFormatter.wholeNumber`, never `int.tryParse`. An input
+  Cubit reads the text with `DigitsInputFormatter.wholeNumber`, never `int.tryParse`, and a litre
+  field with `millilitres`, never `double.tryParse`; both are null past nine whole digits, so a
+  typed amount never overflows `Money`'s piasters and a typed litre count never overflows millilitres. An input
   formatter only sees typing, so a value a Cubit writes into a controller goes in through
   `DigitsInputFormatter.grouped`. A phone number is text and is never grouped.
 - A barcode is text too: ASCII digits through `DigitsInputFormatter.asciiDigits`, laid out left to

@@ -50,9 +50,24 @@ final class RecountState extends Equatable {
     final product = this.product;
     if (product == null) return null;
     if (!showsLoose) return product.looseMl;
-    final litres = double.tryParse(text(RecountField.loose));
-    return litres == null || litres < 0 ? null : (litres * 1000).round();
+    final ml = DigitsInputFormatter.millilitres(text(RecountField.loose));
+    return ml == null || ml < 0 ? null : ml;
   }
+
+  Map<RecountField, FieldError> get fieldErrors {
+    FieldError unread(RecountField field) =>
+        text(field).isEmpty ? FieldError.required : FieldError.invalidNumber;
+    return {
+      if (countedSealed == null)
+        RecountField.sealed: unread(RecountField.sealed),
+      if (showsLoose && countedLooseMl == null)
+        RecountField.loose: unread(RecountField.loose),
+    };
+  }
+
+  bool get isInvalid => fieldErrors.containsValue(FieldError.invalidNumber);
+
+  bool get canSubmit => hasChange || isInvalid;
 
   StockLevel get after => (
     sealedQty: countedSealed ?? product?.sealedQty ?? 0,

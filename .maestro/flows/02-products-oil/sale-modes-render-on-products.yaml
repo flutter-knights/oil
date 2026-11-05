@@ -1,0 +1,42 @@
+appId: com.flutterknights.oil
+name: Products oil - each sale mode renders its badge, stock line and prices on 04
+tags:
+  - products-oil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '900'
+      WHOLE_PRICE: '1200'
+      SEALED: '5'
+- assertVisible: '.?Shell HX7.? — 4 لتر\nجركن بس\n.?Shell.? · .?HX7.? · 4 لتر\n5 جراكن\nجركن 1,200'
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Total
+      GRADE: 10W-40
+      SIZE: '4'
+      MODE: liter
+      COST: '400'
+      LITER_PRICE: '150'
+      SEALED: '3'
+      LOOSE: '1.5'
+- assertVisible: '.?Total 10W-40.? — 4 لتر\nلتر بس\n.?Total.? · .?10W-40.? · 4 لتر\n3 جراكن · 1.5 لتر سايب\nلتر 150'
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '1'
+- assertVisible: '.?Mobil 5W-30.? — 4 لتر\nجركن \+ لتر\n.?Mobil.? · .?5W-30.? · 4 لتر\nجركن واحد · 0 لتر سايب\nجركن 950 · لتر 260'
+- assertVisible: '.?Shell HX7.? — 4 لتر\nجركن بس\n.?Shell.? · .?HX7.? · 4 لتر\n5 جراكن\nجركن 1,200'
+- assertVisible: '.?Total 10W-40.? — 4 لتر\nلتر بس\n.?Total.? · .?10W-40.? · 4 لتر\n3 جراكن · 1.5 لتر سايب\nلتر 150'

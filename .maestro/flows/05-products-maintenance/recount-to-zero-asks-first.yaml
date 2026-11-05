@@ -1,0 +1,44 @@
+appId: com.flutterknights.oil
+name: Products maintenance - recounting a stocked product to zero warns even within the threshold
+tags:
+  - products-maintenance
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '2'
+      MIN: '3'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/product_action.yaml
+    env:
+      PRODUCT: Shell HX7
+      ACTION: جرد المخزون
+- extendedWaitUntil:
+    visible: 'حفظ الجرد'
+    timeout: 5000
+- assertNotVisible: 'لتر سايب[\s\S]*'
+- assertVisible: 'جركنين'
+- tapOn:
+    text: 'جراكن مقفولة[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '0'
+- assertVisible: '0 جركن'
+- tapOn: 'جرد المخزون'
+- tapOn: 'حفظ الجرد'
+- extendedWaitUntil:
+    visible: 'الفرق كبير شوية'
+    timeout: 5000
+- assertVisible: 'المسجّل جركنين والفعلي 0 جركن — تأكد إنك عدّيت صح قبل ما تحفظ'
+- tapOn: 'حفظ الجرد'
+- extendedWaitUntil:
+    visible: 'اتظبط المخزون'
+    timeout: 5000
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*\n0 جركن\nجركن 900'

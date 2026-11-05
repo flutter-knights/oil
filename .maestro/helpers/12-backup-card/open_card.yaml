@@ -1,0 +1,12 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    file: ../go_tab.yaml
+    env:
+      TAB: settings
+- scrollUntilVisible:
+    element: 'استرجاع نسخة'
+    centerElement: true
+- extendedWaitUntil:
+    visible: '[\s\S]*النسخ الاحتياطي · Google Drive[\s\S]*'
+    timeout: 5000

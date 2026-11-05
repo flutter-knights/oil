@@ -1,0 +1,20 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    when:
+      true: ${FIELD == 'التليفون' || FIELD == 'Phone'}
+    commands:
+      - tapOn:
+          text: '${FIELD}[\s\S]*'
+          point: '95%,50%'
+- runFlow:
+    when:
+      true: ${FIELD != 'التليفون' && FIELD != 'Phone'}
+    commands:
+      - tapOn: '${FIELD}[\s\S]*'
+- eraseText
+- runFlow:
+    when:
+      true: ${!!VALUE}
+    commands:
+      - inputText: ${VALUE}

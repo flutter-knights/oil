@@ -1,0 +1,59 @@
+appId: com.flutterknights.oil
+name: Input robustness - 03 refuses a 20-digit down payment and an 18-digit one that wraps to piasters, and issues no invoice
+tags:
+  - input-robustness
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/13-input-robustness/seed_shell.yaml
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: سارة محمود
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Shell
+- runFlow: ../../helpers/13-input-robustness/switch_to_debt.yaml
+- tapOn: 'رقم اللوحة[\s\S]*'
+- inputText: س ب ع 2190
+- tapOn: 'بيع جديد'
+- runFlow:
+    file: ../../helpers/13-input-robustness/set_number.yaml
+    env:
+      FIELD: المدفوع دلوقتي
+      VALUE: '12345678901234567890'
+      UNFOCUS: بيع جديد
+- tapOn: 'حفظ وإصدار الفاتورة'
+- runFlow:
+    file: ../../helpers/13-input-robustness/expect_error.yaml
+    env:
+      FIELD: المدفوع دلوقتي
+      ERROR: رقم مش صحيح
+- assertNotVisible: 'فاتورة [0-9]+\nمعاينة PDF · A5'
+- runFlow:
+    file: ../../helpers/13-input-robustness/set_number.yaml
+    env:
+      FIELD: المدفوع دلوقتي
+      VALUE: '184467440737095517'
+      UNFOCUS: بيع جديد
+- assertVisible: '184,467,440,737,095,517'
+- tapOn: 'حفظ وإصدار الفاتورة'
+- runFlow:
+    file: ../../helpers/13-input-robustness/expect_error.yaml
+    env:
+      FIELD: المدفوع دلوقتي
+      ERROR: '(لازم يكون أقل من الإجمالي|رقم مش صحيح)'
+- assertNotVisible: 'فاتورة [0-9]+\nمعاينة PDF · A5'
+- assertVisible: 'حفظ وإصدار الفاتورة'
+- tapOn: 'إلغاء'
+- extendedWaitUntil:
+    visible: 'الرئيسية\nعلامة التبويب 1 من 5'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: debts
+- extendedWaitUntil:
+    visible: '[\s\S]*مفيش ديون[\s\S]*'
+    timeout: 5000
+- assertNotVisible: 'سارة محمود\n[\s\S]*'

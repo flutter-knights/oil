@@ -1,0 +1,17 @@
+appId: com.flutterknights.oil
+---
+- tapOn: 'النهارده لحد دلوقتي'
+- tapOn: '${CUSTOMER}\n[\s\S]*'
+- extendedWaitUntil:
+    visible: 'المتبقي عليه'
+    timeout: 5000
+- tapOn: 'تسجيل دفعة'
+- extendedWaitUntil:
+    visible: 'تأكيد الدفعة'
+    timeout: 5000
+- tapOn: 'المبلغ[\s\S]*'
+- inputText: ${AMOUNT}
+- tapOn: 'تأكيد الدفعة'
+- extendedWaitUntil:
+    notVisible: 'تأكيد الدفعة'
+    timeout: 5000

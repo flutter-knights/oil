@@ -1,0 +1,34 @@
+appId: com.flutterknights.oil
+name: Shell - a tab keeps its search while another tab is open
+tags:
+  - shell-language
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- tapOn: 'ابحث بالاسم أو الماركة أو اللزوجة'
+- inputText: 'xyz'
+- extendedWaitUntil:
+    visible: 'مفيش نتايج'
+    timeout: 5000
+- assertNotVisible: 'لسه مفيش منتجات'
+- tapOn: 'المنتجات'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- extendedWaitUntil:
+    visible: 'إجمالي اليوم'
+    timeout: 5000
+- assertNotVisible: 'مفيش نتايج'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- extendedWaitUntil:
+    visible: 'مفيش نتايج'
+    timeout: 5000
+- assertVisible: '[\s\S]*xyz[\s\S]*'
+- assertNotVisible: 'لسه مفيش منتجات'

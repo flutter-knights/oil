@@ -1,0 +1,8 @@
+appId: com.flutterknights.oil
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'بيع جديد'
+    timeout: 60000
+- assertVisible: 'الرئيسية\nعلامة التبويب 1 من 5'

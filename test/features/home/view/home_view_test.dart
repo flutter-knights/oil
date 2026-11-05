@@ -161,6 +161,43 @@ void main() {
     return cubit;
   }
 
+  Future<FakeBackupCubit> pumpRouted(
+    WidgetTester tester,
+    List<GoRoute> routes, {
+    HomeState? state,
+  }) async {
+    final cubit = _FakeHomeCubit(state ?? _loaded());
+    addTearDown(cubit.close);
+    final settings = FakeSettingsCubit(
+      SettingsLoaded(settings: sampleSettings()),
+    );
+    addTearDown(settings.close);
+    final backup = FakeBackupCubit(BackupState(today: sampleToday));
+    addTearDown(backup.close);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, _) => MultiBlocProvider(
+            providers: [
+              BlocProvider<SettingsCubit>.value(value: settings),
+              BlocProvider<BackupCubit>.value(value: backup),
+              BlocProvider<HomeCubit>.value(value: cubit),
+            ],
+            child: const HomeView(),
+          ),
+        ),
+        ...routes,
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(testRouterApp(router));
+    return backup;
+  }
+
+  GoRoute stub(String path, String text) =>
+      GoRoute(path: path, builder: (context, _) => Text(text));
+
   testWidgets('loading shows the hero over a spinner', (tester) async {
     await pump(tester, HomeLoading(today: sampleToday));
 
@@ -218,7 +255,7 @@ void main() {
     final inset = 141 / tester.view.devicePixelRatio;
     expect(tester.getTopLeft(find.byType(HomeHeader)).dy, 0);
     expect(
-      tester.getTopLeft(find.text('زيوت التحرير')).dy,
+      tester.getTopLeft(find.byType(BackupStatusChip)).dy,
       inset + AppSpacing.s16,
     );
     expect(
@@ -286,29 +323,78 @@ void main() {
   });
 
   testWidgets(
-    'the pill follows the last backup and redraws the hero alone, a pending change nothing',
+    'the pill follows the link, the unsaved changes, the health, an upload and the last backup and redraws the hero alone, another status nothing',
     (tester) async {
       await pump(tester, _loaded());
       final tile = tester.widget(find.byType(MetricTile).first);
 
-      expect(find.byType(BackupStatusChip), findsNothing);
+      expect(find.text('فعّل النسخ'), findsOneWidget);
+
+      backupCubit.push(BackupState(today: sampleToday, linked: true));
+      await tester.pumpAndSettle();
+
+      expect(find.text('فعّل النسخ'), findsOneWidget);
 
       final at = DateTime(2026, 9, 25, 14, 14);
-      backupCubit.push(BackupState(today: sampleToday, lastBackupAt: at));
+      final backedUp = BackupState(
+        today: sampleToday,
+        linked: true,
+        lastBackupAt: at,
+      );
+      backupCubit.push(backedUp);
       await tester.pumpAndSettle();
 
       expect(find.text('آخر نسخة 2:14 م'), findsOneWidget);
       expect(tester.widget(find.byType(MetricTile).first), same(tile));
 
+      final unsaved = backedUp.copyWith(pending: true);
+      backupCubit.push(unsaved);
+      await tester.pumpAndSettle();
+
+      expect(find.text('في انتظار النسخ'), findsOneWidget);
+
+      final failing = unsaved.copyWith(health: BackupHealth.failed);
+      backupCubit.push(failing);
+      await tester.pumpAndSettle();
+
+      expect(find.text('النسخ واقف'), findsOneWidget);
+      expect(find.text('في انتظار النسخ'), findsNothing);
+      expect(tester.widget(find.byType(MetricTile).first), same(tile));
+
+      final retrying = failing.copyWith(status: BackupStatus.autoBackingUp);
+      backupCubit.push(retrying);
+      await tester.pumpAndSettle();
+
+      expect(find.text('بيتنسخ…'), findsOneWidget);
+      expect(tester.widget(find.byType(MetricTile).first), same(tile));
+
+      backupCubit.push(failing.copyWith(status: BackupStatus.idle));
+      await tester.pumpAndSettle();
+
+      expect(find.text('النسخ واقف'), findsOneWidget);
+
       final header = tester.widget(find.byType(HomeHeader));
-      backupCubit.push(
-        BackupState(today: sampleToday, lastBackupAt: at, pending: true),
-      );
+      backupCubit.push(failing.copyWith(status: BackupStatus.listing));
       await tester.pumpAndSettle();
 
       expect(tester.widget(find.byType(HomeHeader)), same(header));
     },
   );
+
+  testWidgets('the pill goes to the settings tab and starts nothing', (
+    tester,
+  ) async {
+    final backup = await pumpRouted(tester, [
+      stub(AppRoutes.settingsPath, 'settings'),
+    ]);
+
+    await tester.tap(find.text('فعّل النسخ'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('settings'), findsOneWidget);
+    expect(find.byType(HomeView), findsNothing);
+    expect(backup.calls, isEmpty);
+  });
 
   testWidgets('no debtor reads «مفيش ديون» without the danger tone', (
     tester,
@@ -370,35 +456,7 @@ void main() {
   });
 
   testWidgets('«عرض الكل» switches to the products tab', (tester) async {
-    final cubit = _FakeHomeCubit(_loaded());
-    addTearDown(cubit.close);
-    final settings = FakeSettingsCubit(
-      SettingsLoaded(settings: sampleSettings()),
-    );
-    addTearDown(settings.close);
-    final backup = FakeBackupCubit(BackupState(today: sampleToday));
-    addTearDown(backup.close);
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => MultiBlocProvider(
-            providers: [
-              BlocProvider<SettingsCubit>.value(value: settings),
-              BlocProvider<BackupCubit>.value(value: backup),
-              BlocProvider<HomeCubit>.value(value: cubit),
-            ],
-            child: const HomeView(),
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.productsPath,
-          builder: (context, state) => const Text('products'),
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
-    await tester.pumpWidget(testRouterApp(router));
+    await pumpRouted(tester, [stub(AppRoutes.productsPath, 'products')]);
 
     await tester.ensureVisible(find.text('عرض الكل'));
     await tester.tap(find.text('عرض الكل'));
@@ -445,35 +503,7 @@ void main() {
   );
 
   testWidgets('a tap on the row pushes /profits', (tester) async {
-    final cubit = _FakeHomeCubit(_loaded());
-    addTearDown(cubit.close);
-    final settings = FakeSettingsCubit(
-      SettingsLoaded(settings: sampleSettings()),
-    );
-    addTearDown(settings.close);
-    final backup = FakeBackupCubit(BackupState(today: sampleToday));
-    addTearDown(backup.close);
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => MultiBlocProvider(
-            providers: [
-              BlocProvider<SettingsCubit>.value(value: settings),
-              BlocProvider<BackupCubit>.value(value: backup),
-              BlocProvider<HomeCubit>.value(value: cubit),
-            ],
-            child: const HomeView(),
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.profitsPath,
-          builder: (context, state) => const Text('profits'),
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
-    await tester.pumpWidget(testRouterApp(router));
+    await pumpRouted(tester, [stub(AppRoutes.profitsPath, 'profits')]);
 
     await tester.ensureVisible(find.text('صافي ربح النهارده'));
     await tester.tap(find.text('صافي ربح النهارده'));
@@ -504,39 +534,10 @@ void main() {
   testWidgets('the quick actions push new sale and go to debts', (
     tester,
   ) async {
-    final cubit = _FakeHomeCubit(_loaded());
-    addTearDown(cubit.close);
-    final settings = FakeSettingsCubit(
-      SettingsLoaded(settings: sampleSettings()),
-    );
-    addTearDown(settings.close);
-    final backup = FakeBackupCubit(BackupState(today: sampleToday));
-    addTearDown(backup.close);
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => MultiBlocProvider(
-            providers: [
-              BlocProvider<SettingsCubit>.value(value: settings),
-              BlocProvider<BackupCubit>.value(value: backup),
-              BlocProvider<HomeCubit>.value(value: cubit),
-            ],
-            child: const HomeView(),
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.newSalePath,
-          builder: (context, state) => const Text('new sale'),
-        ),
-        GoRoute(
-          path: AppRoutes.debtsPath,
-          builder: (context, state) => const Text('debts'),
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
-    await tester.pumpWidget(testRouterApp(router));
+    await pumpRouted(tester, [
+      stub(AppRoutes.newSalePath, 'new sale'),
+      stub(AppRoutes.debtsPath, 'debts'),
+    ]);
 
     await tester.tap(find.text('بيع جديد'));
     await tester.pumpAndSettle();
@@ -690,39 +691,18 @@ void main() {
   testWidgets('a top-debtor row opens that customer\'s statement', (
     tester,
   ) async {
-    final cubit = _FakeHomeCubit(
-      _loaded(
-        topDebtors: [sampleDebtor(id: 7, name: 'كريم فؤاد', pounds: 5200)],
-      ),
-    );
-    addTearDown(cubit.close);
-    final settings = FakeSettingsCubit(
-      SettingsLoaded(settings: sampleSettings()),
-    );
-    addTearDown(settings.close);
-    final backup = FakeBackupCubit(BackupState(today: sampleToday));
-    addTearDown(backup.close);
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => MultiBlocProvider(
-            providers: [
-              BlocProvider<SettingsCubit>.value(value: settings),
-              BlocProvider<BackupCubit>.value(value: backup),
-              BlocProvider<HomeCubit>.value(value: cubit),
-            ],
-            child: const HomeView(),
-          ),
-        ),
+    await pumpRouted(
+      tester,
+      [
         GoRoute(
           path: AppRoutes.customerStatementPath,
           builder: (context, state) => Text('statement ${state.extra}'),
         ),
       ],
+      state: _loaded(
+        topDebtors: [sampleDebtor(id: 7, name: 'كريم فؤاد', pounds: 5200)],
+      ),
     );
-    addTearDown(router.dispose);
-    await tester.pumpWidget(testRouterApp(router));
 
     await tester.ensureVisible(find.text('كريم فؤاد'));
     await tester.tap(find.text('كريم فؤاد'));

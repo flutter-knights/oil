@@ -1,0 +1,41 @@
+appId: com.flutterknights.oil
+name: Products maintenance - stopping a running-low product takes it off home's running-low card
+tags:
+  - products-maintenance
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      MODE: whole
+      COST: '200'
+      WHOLE_PRICE: '950'
+      SEALED: '1'
+      MIN: '3'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- scrollUntilVisible:
+    element: '[\s\S]*Mobil 5W-30[\s\S]*جركن واحد[\s\S]*الحد 3'
+- assertVisible: 'قرب يخلص[\s\S]*'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- runFlow:
+    file: ../../helpers/05-products-maintenance/stop_product.yaml
+    env:
+      PRODUCT: Mobil 5W-30
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- scrollUntilVisible:
+    element: 'الشهر ده مقابل اللي فات'
+- scroll
+- assertNotVisible: 'قرب يخلص[\s\S]*'
+- assertNotVisible: '[\s\S]*Mobil 5W-30[\s\S]*'

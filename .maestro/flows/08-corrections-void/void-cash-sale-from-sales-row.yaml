@@ -1,0 +1,85 @@
+appId: com.flutterknights.oil
+name: Corrections - a cash sale voided from its 02 row is marked «ملغاة», leaves the day total and returns its stock
+tags:
+  - corrections-void
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/08-corrections-void/cash_sale.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+      QUERY: Shell
+      QTY: '2'
+- runFlow:
+    file: ../../helpers/08-corrections-void/cash_sale.yaml
+    env:
+      CUSTOMER: سارة محمود
+      QUERY: Shell
+      QTY: '1'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- extendedWaitUntil:
+    visible: '[\s\S]*Shell HX7[\s\S]*\n7 جراكن\n[\s\S]*'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- extendedWaitUntil:
+    visible: 'الفواتير · 2'
+    timeout: 5000
+- assertVisible: '2,700 جنيه'
+- assertVisible: '[\s\S]*أحمد سعيد[\s\S]*\nكاش\nفاتورة 1 · [\s\S]*1,800 جنيه[\s\S]*'
+- runFlow:
+    file: ../../helpers/08-corrections-void/open_void_sheet.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+      INVOICE: '1'
+- assertVisible: 'فاتورة 1 · [^·]*أحمد سعيد[^·]*'
+- assertVisible: 'الكميات هترجع للمخزون.'
+- assertVisible: 'الفاتورة هتفضل في المبيعات مكتوب عليها ملغاة.'
+- assertNotVisible: 'المخزون مش هيتأثر.'
+- assertNotVisible: 'المقدّم اللي اتدفع وقت البيع هيتلغي.'
+- assertNotVisible: 'التحصيل اللي اتدفع عليها هيتلغي.'
+- assertNotVisible: 'وهترجع عليها فلوس تاني: [\s\S]*'
+- tapOn: 'ألغِ الفاتورة'
+- extendedWaitUntil:
+    visible: 'اتلغت الفاتورة'
+    timeout: 10000
+- assertNotVisible: 'ألغِ الفاتورة'
+- assertVisible: '[\s\S]*أحمد سعيد[\s\S]*\nملغاة\nفاتورة 1 · [\s\S]*1,800 جنيه[\s\S]*'
+- assertNotVisible: '[\s\S]*أحمد سعيد[\s\S]*كاش[\s\S]*'
+- assertVisible: '[\s\S]*سارة محمود[\s\S]*\nكاش\nفاتورة 2 · [\s\S]*900 جنيه[\s\S]*'
+- assertVisible: 'الفواتير · 2'
+- assertVisible: '900 جنيه'
+- assertNotVisible: '2,700 جنيه'
+- longPressOn: '[\s\S]*أحمد سعيد[\s\S]*\nملغاة\n[\s\S]*'
+- extendedWaitUntil:
+    visible: 'فاتورة 1\nمعاينة PDF · A5'
+    timeout: 5000
+- assertNotVisible: 'ألغِ الفاتورة'
+- assertNotVisible: 'إلغاء الفاتورة'
+- back
+- extendedWaitUntil:
+    visible: 'إجمالي اليوم'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- extendedWaitUntil:
+    visible: '[\s\S]*Shell HX7[\s\S]*\n9 جراكن\n[\s\S]*'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*Shell HX7[\s\S]*\n7 جراكن\n[\s\S]*'

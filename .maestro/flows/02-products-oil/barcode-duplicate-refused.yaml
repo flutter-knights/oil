@@ -1,0 +1,53 @@
+appId: com.flutterknights.oil
+name: Products oil - a barcode already on a product is refused, and a different one saves
+tags:
+  - products-oil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '950'
+      SEALED: '5'
+      BARCODE: '6221234567890'
+- runFlow: ../../helpers/02-products-oil/open_new_product.yaml
+- runFlow:
+    file: ../../helpers/02-products-oil/fill_oil_form.yaml
+    env:
+      MODE: whole
+      BARCODE: '6221234567890'
+      BRAND: Castrol
+      GRADE: GTX
+      SIZE: '4'
+      COST: '600'
+      WHOLE_PRICE: '800'
+      SEALED: '3'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: '[\s\S]*الباركود ده على منتج تاني[\s\S]*'
+    timeout: 5000
+- assertVisible: 'حفظ المنتج'
+- assertNotVisible: 'اتحفظ المنتج'
+- scrollUntilVisible:
+    element: 'الباركود, اختياري[\s\S]*'
+    direction: UP
+    timeout: 10000
+- tapOn:
+    text: 'الباركود, اختياري[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '6221234567891'
+- extendedWaitUntil:
+    notVisible: '[\s\S]*الباركود ده على منتج تاني[\s\S]*'
+    timeout: 5000
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: '.?Castrol GTX.? — 4 لتر\n[\s\S]*'
+- assertVisible: '.?Mobil 5W-30.? — 4 لتر\n[\s\S]*'

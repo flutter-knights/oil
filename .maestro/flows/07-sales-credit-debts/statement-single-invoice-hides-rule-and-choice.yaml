@@ -1,0 +1,35 @@
+appId: com.flutterknights.oil
+name: Statement - with one unpaid invoice, 07 has no rule caption or history and 07b offers no invoice choice and no «1,000» above the debt
+tags:
+  - sales-credit-debts
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/07-sales-credit-debts/seed_product.yaml
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/debt_sale.yaml
+    env:
+      CUSTOMER: محمود علي
+      PHONE: '01012345678'
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/open_statement.yaml
+    env:
+      CUSTOMER: محمود علي
+- assertVisible: '900 جنيه'
+- assertVisible: 'فاتورة واحدة مفتوحة'
+- assertVisible: 'فاتورة 1\n[\s\S]*\nالإجمالي\n900\nالمدفوع\n0\nالمتبقي\n900\nلسه مفيش دفعات'
+- assertNotVisible: 'الدفعة بتتوزع تلقائي[\s\S]*'
+- assertNotVisible: 'آخر دفعة[\s\S]*'
+- assertNotVisible: 'سجل الدفعات'
+- assertNotVisible: 'فواتير خالصة'
+- runFlow: ../../helpers/07-sales-credit-debts/open_collection.yaml
+- assertVisible: '[\s\S]*محمود علي[\s\S]* · عليه 900 ج.م'
+- assertVisible: 'كل المتبقي · 900'
+- assertVisible: '500'
+- assertNotVisible: '1,000'
+- assertNotVisible: 'اختار فاتورة'
+- assertNotVisible: 'الأقدم الأول'
+- assertNotVisible: 'التوزيع · الأقدم الأول'
+- assertNotVisible: 'المتبقي عليه بعد الدفعة[\s\S]*'
+- assertVisible:
+    text: 'تأكيد الدفعة'
+    enabled: true

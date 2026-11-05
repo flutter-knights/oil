@@ -1,0 +1,49 @@
+appId: com.flutterknights.oil
+name: Cost rule - edit refuses a litre price below cost per container on that price, and saves the equal one
+tags:
+  - products-cost-validation
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '400'
+      WHOLE_PRICE: '500'
+      LITER_PRICE: '120'
+      SEALED: '5'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/open_product_action.yaml
+    env:
+      PRODUCT: Mobil 5W-30
+      ACTION: تعديل المنتج
+      READY: حفظ التعديلات
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/set_number.yaml
+    env:
+      FIELD: سعر اللتر
+      VALUE: '99'
+- tapOn: 'حفظ التعديلات'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/expect_cost_error.yaml
+    env:
+      FIELD: سعر اللتر
+      NOT_ON: سعر الجركن
+- assertVisible: 'حفظ التعديلات'
+- assertNotVisible: 'اتحفظت التعديلات'
+- tapOn: 'تعديل المنتج'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/set_number.yaml
+    env:
+      FIELD: سعر اللتر
+      VALUE: '100'
+- extendedWaitUntil:
+    notVisible: '[\s\S]*التكلفة أعلى من سعر البيع[\s\S]*'
+    timeout: 5000
+- tapOn: 'حفظ التعديلات'
+- extendedWaitUntil:
+    visible: 'اتحفظت التعديلات'
+    timeout: 5000
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*جركن \+ لتر[\s\S]*جركن 500 · لتر 100'

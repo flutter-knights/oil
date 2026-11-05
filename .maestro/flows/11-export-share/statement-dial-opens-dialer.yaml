@@ -1,0 +1,28 @@
+appId: com.flutterknights.oil
+name: Statement - «اتصال» opens the dialer on the customer's number, and back returns to 07
+tags:
+  - export-share
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/11-export-share/open_statement.yaml
+    env:
+      CUSTOMER: محمود علي
+      PHONE: '01012345678'
+- assertVisible: '[\s\S]*01012345678[\s\S]*'
+- runFlow: ../../helpers/11-export-share/tap_statement_dial.yaml
+- extendedWaitUntil:
+    notVisible: 'المتبقي عليه'
+    timeout: 10000
+- extendedWaitUntil:
+    visible: '[\s\S]*0\D*1\D*0\D*1\D*2\D*3\D*4\D*5\D*6\D*7\D*8[\s\S]*'
+    timeout: 10000
+- takeScreenshot: statement-dialer
+- repeat:
+    while:
+      notVisible: 'المتبقي عليه'
+    times: 3
+    commands:
+      - back
+- assertVisible: 'المتبقي عليه'
+- assertNotVisible: 'حصلت مشكلة، حاول تاني'

@@ -1,0 +1,21 @@
+appId: com.flutterknights.oil
+name: Home - a sale priced below cost on 03b makes today a loss, and «الأرباح» shows the negative sales profit signed
+tags:
+  - expenses-profits-home
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/09-expenses-profits-home/add_shell.yaml
+- runFlow:
+    file: ../../helpers/09-expenses-profits-home/sell.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+      PRICE: '600'
+- assertVisible: 'كاش 600 · آجل 0'
+- assertVisible: 'خسارة النهارده\n100 جنيه'
+- assertNotVisible: 'صافي ربح النهارده[\s\S]*'
+- runFlow: ../../helpers/09-expenses-profits-home/open_profits.yaml
+- assertVisible: 'خسارة\n100 جنيه'
+- assertVisible: 'المبيعات\n600 جنيه'
+- assertVisible: 'التكلفة\n700 جنيه'
+- assertVisible: 'ربح المبيعات\n[\s\S]*-100 جنيه'
+- assertVisible: 'المصروفات\n0 جنيه'

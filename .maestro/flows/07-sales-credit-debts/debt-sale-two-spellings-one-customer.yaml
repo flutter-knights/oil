@@ -1,0 +1,27 @@
+appId: com.flutterknights.oil
+name: Credit sale - «أحمد سعيد» and «احمد سعيد» are one customer with one balance
+tags:
+  - sales-credit-debts
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/07-sales-credit-debts/seed_product.yaml
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/debt_sale.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+      PHONE: '01012345678'
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/debt_sale.yaml
+    env:
+      CUSTOMER: احمد سعيد
+      QTY: '2'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: debts
+- extendedWaitUntil:
+    visible: 'أحمد سعيد\n[\s\S]*فاتورتين\n2,700 جنيه'
+    timeout: 5000
+- assertNotVisible: 'احمد سعيد\n[\s\S]*'
+- assertVisible: 'عدد العملاء'
+- assertVisible: '1'

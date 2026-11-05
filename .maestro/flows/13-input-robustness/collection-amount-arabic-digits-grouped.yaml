@@ -1,0 +1,31 @@
+appId: com.flutterknights.oil
+name: Input robustness - a 07b amount typed as «١٥٠٠» reads 1,500, previews 300 left and is recorded as 1,500
+tags:
+  - input-robustness
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/13-input-robustness/seed_shell.yaml
+- runFlow:
+    file: ../../helpers/13-input-robustness/debt_sale.yaml
+    env:
+      CUSTOMER: محمود علي
+      QTY: '2'
+- runFlow:
+    file: ../../helpers/13-input-robustness/open_collection.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../../helpers/13-input-robustness/set_number.yaml
+    env:
+      FIELD: المبلغ
+      VALUE: '١٥٠٠'
+      UNFOCUS: '[\s\S]* · عليه [0-9,]+ ج.م'
+- assertVisible: '1,500'
+- assertVisible: 'المتبقي عليه بعد الدفعة\n300 جنيه'
+- tapOn: 'تأكيد الدفعة'
+- extendedWaitUntil:
+    visible: '[\s\S]*اتسجلت دفعة 1,500 ج.م[\s\S]*'
+    timeout: 5000
+- extendedWaitUntil:
+    visible: '300 جنيه'
+    timeout: 5000

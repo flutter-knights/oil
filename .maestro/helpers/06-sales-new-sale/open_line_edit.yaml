@@ -1,0 +1,10 @@
+appId: com.flutterknights.oil
+---
+- tapOn: 'بيع جديد'
+- tapOn:
+    text: ${LINE}
+    index: ${INDEX || 0}
+    point: '10%,50%'
+- extendedWaitUntil:
+    visible: 'حفظ التعديل'
+    timeout: 5000

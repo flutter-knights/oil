@@ -1,0 +1,38 @@
+appId: com.flutterknights.oil
+name: Profits - home's net opens «الأرباح» on today with the same net, built from sales, cost, sales profit and expenses, a part-paid آجل sale counted whole
+tags:
+  - expenses-profits-home
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/09-expenses-profits-home/add_shell.yaml
+- runFlow:
+    file: ../../helpers/09-expenses-profits-home/sell.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+- runFlow:
+    file: ../../helpers/09-expenses-profits-home/sell.yaml
+    env:
+      CUSTOMER: محمود علي
+      QTY: '2'
+      PAY: debt
+      DOWN: '300'
+- assertVisible: 'صافي ربح النهارده\n600 جنيه'
+- runFlow:
+    file: ../../helpers/add_expense.yaml
+    env:
+      AMOUNT: '150'
+      NOTE: شاي
+- runFlow: ../../helpers/09-expenses-profits-home/open_profits.yaml
+- assertVisible: 'الصافي\n450 جنيه'
+- assertVisible: 'المبيعات\n2,700 جنيه'
+- assertVisible: 'التكلفة\n2,100 جنيه'
+- assertVisible: 'ربح المبيعات\n600 جنيه'
+- assertVisible: 'المصروفات\n150 جنيه'
+- assertNotVisible: 'ملخص يومي'
+- assertVisible:
+    text: 'اليوم اللي بعده'
+    enabled: false
+- back
+- extendedWaitUntil:
+    visible: 'صافي ربح النهارده\n450 جنيه'
+    timeout: 5000

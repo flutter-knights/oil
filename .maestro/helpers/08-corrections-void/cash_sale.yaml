@@ -1,0 +1,16 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    file: ../sale_start.yaml
+    env:
+      CUSTOMER: ${CUSTOMER}
+- runFlow:
+    file: ../sale_add_line.yaml
+    env:
+      QUERY: ${QUERY}
+      QTY: ${QTY}
+- runFlow: ../sale_finish_cash.yaml
+- back
+- extendedWaitUntil:
+    visible: 'الرئيسية\nعلامة التبويب 1 من 5'
+    timeout: 5000

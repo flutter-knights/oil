@@ -1,0 +1,67 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    when:
+      true: ${!!MODE}
+    commands:
+      - tapOn: "${MODE == 'whole' ? 'جركن بس' : MODE == 'liter' ? 'لتر بس' : 'الاتنين'}"
+- runFlow:
+    when:
+      true: ${!!BRAND}
+    commands:
+      - tapOn: 'الماركة, مطلوب[\s\S]*'
+      - inputText: ${BRAND}
+- runFlow:
+    when:
+      true: ${!!GRADE}
+    commands:
+      - tapOn: 'اللزوجة, مطلوب[\s\S]*'
+      - inputText: ${GRADE}
+- runFlow:
+    when:
+      true: ${!!SIZE}
+    commands:
+      - tapOn: 'الحجم, مطلوب[\s\S]*'
+      - inputText: ${SIZE}
+- runFlow:
+    when:
+      true: ${!!COST}
+    commands:
+      - scrollUntilVisible:
+          element: 'التكلفة, مطلوب[\s\S]*'
+      - tapOn: 'التكلفة, مطلوب[\s\S]*'
+      - inputText: ${COST}
+- runFlow:
+    when:
+      true: ${!!WHOLE_PRICE}
+    commands:
+      - scrollUntilVisible:
+          element: 'سعر الجركن, مطلوب[\s\S]*'
+      - tapOn: 'سعر الجركن, مطلوب[\s\S]*'
+      - inputText: ${WHOLE_PRICE}
+- runFlow:
+    when:
+      true: ${!!LITER_PRICE}
+    commands:
+      - scrollUntilVisible:
+          element: 'سعر اللتر, مطلوب[\s\S]*'
+      - tapOn: 'سعر اللتر, مطلوب[\s\S]*'
+      - inputText: ${LITER_PRICE}
+- runFlow:
+    when:
+      true: ${!!SEALED}
+    commands:
+      - scrollUntilVisible:
+          element: 'جراكن مقفولة, مطلوب[\s\S]*'
+      - tapOn: 'جراكن مقفولة, مطلوب[\s\S]*'
+      - inputText: ${SEALED}
+- runFlow:
+    when:
+      true: ${!!LOOSE}
+    commands:
+      - scrollUntilVisible:
+          element: 'لتر سايب[\s\S]*'
+          centerElement: true
+      - tapOn: 'لتر سايب[\s\S]*'
+      - inputText: ${LOOSE}
+- tapOn: 'منتج جديد'

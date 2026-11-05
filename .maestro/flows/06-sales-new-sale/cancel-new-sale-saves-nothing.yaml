@@ -1,0 +1,37 @@
+appId: com.flutterknights.oil
+name: New sale - «إلغاء» on 03 drops the sale and leaves the stock alone
+tags:
+  - sales-new-sale
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/06-sales-new-sale/sale_start_from_sales.yaml
+    env:
+      CUSTOMER: كريم عادل
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Mobil
+      QTY: '2'
+- assertVisible: 'الأصناف · 1'
+- tapOn: 'إلغاء'
+- extendedWaitUntil:
+    visible: '[\s\S]*مفيش فواتير في اليوم ده[\s\S]*'
+    timeout: 5000
+- assertNotVisible: 'حفظ وإصدار الفاتورة'
+- assertNotVisible: 'الفواتير · [0-9]+'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*10 جراكن · 0 لتر سايب[\s\S]*'

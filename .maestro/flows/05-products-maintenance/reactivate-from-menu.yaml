@@ -1,0 +1,50 @@
+appId: com.flutterknights.oil
+name: Products maintenance - reactivating from the stopped row's menu brings the product back to 04 and to 03b
+tags:
+  - products-maintenance
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '10'
+      LOOSE: '2.5'
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '5'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/stop_product.yaml
+    env:
+      PRODUCT: Mobil 5W-30
+- tapOn: 'منتجات موقوفة[\s\S]*'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/product_action.yaml
+    env:
+      PRODUCT: Mobil 5W-30
+      ACTION: تفعيل المنتج
+- extendedWaitUntil:
+    visible: 'اتفعّل المنتج'
+    timeout: 5000
+- assertNotVisible: 'منتجات موقوفة[\s\S]*'
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*\n10 جراكن · 2.5 لتر سايب\nجركن 950 · لتر 260'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/open_sale_picker.yaml
+    env:
+      QUERY: '4'
+- extendedWaitUntil:
+    visible: "⁨Mobil 5W-30⁩ — 4 لتر"
+    timeout: 5000
+- assertVisible: "⁨Shell HX7⁩ — 4 لتر"

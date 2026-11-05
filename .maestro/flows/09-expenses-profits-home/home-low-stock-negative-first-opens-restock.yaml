@@ -1,0 +1,63 @@
+appId: com.flutterknights.oil
+name: Home - a product sold below zero heads «قرب يخلص» with «بالسالب» ahead of an earlier-sorted low product, and its row opens its restock
+tags:
+  - expenses-profits-home
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Castrol
+      GRADE: GTX
+      SIZE: '4'
+      MODE: whole
+      COST: '600'
+      WHOLE_PRICE: '800'
+      SEALED: '2'
+      MIN: '3'
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '1'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- scrollUntilVisible:
+    element: '[\s\S]*Shell HX7[\s\S]*\nجركن واحد\nالحد 3'
+- assertVisible:
+    text: '[\s\S]*Shell HX7[\s\S]*\nجركن واحد\nالحد 3'
+    below: '[\s\S]*Castrol GTX[\s\S]*\nجركنين\nالحد 3'
+- scrollUntilVisible:
+    element: 'بيع جديد'
+    direction: UP
+- runFlow:
+    file: ../../helpers/09-expenses-profits-home/sell.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+      QTY: '2'
+      SHORTAGE: add
+- scrollUntilVisible:
+    element: '[\s\S]*Shell HX7[\s\S]*\nسالب جركن واحد · راجع العدّ\nبالسالب'
+- tapOn: 'قرب يخلص[\s\S]*'
+- assertVisible:
+    text: '[\s\S]*Castrol GTX[\s\S]*\nجركنين\nالحد 3'
+    below: '[\s\S]*Shell HX7[\s\S]*\nسالب جركن واحد · راجع العدّ\nبالسالب'
+- assertVisible: '2'
+- tapOn: 'قرب يخلص[\s\S]*'
+- tapOn: '[\s\S]*Shell HX7[\s\S]*\nسالب جركن واحد · راجع العدّ\nبالسالب'
+- extendedWaitUntil:
+    visible: 'زوّد المخزون'
+    timeout: 5000
+- assertVisible: '[\s\S]*Shell HX7[\s\S]* — 4 لتر'
+- assertNotVisible: '[\s\S]*Castrol GTX[\s\S]*'
+- back
+- extendedWaitUntil:
+    visible: 'قرب يخلص[\s\S]*'
+    timeout: 5000

@@ -1,0 +1,29 @@
+appId: com.flutterknights.oil
+name: Statement - closing the «تبعت إيه على واتساب؟» sheet sends nothing and the button still works
+tags:
+  - export-share
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/11-export-share/open_statement.yaml
+    env:
+      CUSTOMER: محمود علي
+      PHONE: '01012345678'
+- runFlow: ../../helpers/11-export-share/tap_statement_whatsapp.yaml
+- extendedWaitUntil:
+    visible: 'تبعت إيه على واتساب؟'
+    timeout: 5000
+- back
+- extendedWaitUntil:
+    notVisible: 'تبعت إيه على واتساب؟'
+    timeout: 5000
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertNotVisible:
+    id: '.*(resolver|chooser).*'
+- assertVisible: 'المتبقي عليه'
+- assertNotVisible: 'حصلت مشكلة، حاول تاني'
+- runFlow: ../../helpers/11-export-share/tap_statement_whatsapp.yaml
+- extendedWaitUntil:
+    visible: 'تبعت إيه على واتساب؟'
+    timeout: 5000

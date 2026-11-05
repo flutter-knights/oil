@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../core/error/failures.dart';
 import '../../../core/error/field_error.dart';
+import '../../../core/utils/digits_input_formatter.dart';
 import '../model/product.dart';
 import '../model/sale_mode.dart';
 
@@ -17,6 +18,22 @@ enum ProductField {
   sealed,
   loose,
   minSealed,
+}
+
+const _identityFields = {
+  ProductField.brand,
+  ProductField.grade,
+  ProductField.size,
+};
+
+extension ProductFieldErrors on Map<ProductField, FieldError> {
+  Map<ProductField, FieldError> clearedBy(ProductField field) =>
+      {...this}..removeWhere(
+        (key, error) =>
+            key == field ||
+            (_identityFields.contains(field) &&
+                error == FieldError.duplicateProduct),
+      );
 }
 
 enum ProductKind { oil, usedOil, piece }
@@ -53,8 +70,8 @@ final class NewProductState extends Equatable {
   String text(ProductField field) => (input[field] ?? '').trim();
 
   int? get sizeMl {
-    final litres = double.tryParse(text(ProductField.size));
-    return litres == null || litres <= 0 ? null : (litres * 1000).round();
+    final ml = DigitsInputFormatter.millilitres(text(ProductField.size));
+    return ml == null || ml <= 0 ? null : ml;
   }
 
   bool shows(ProductField field) => switch (kind) {

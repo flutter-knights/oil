@@ -1,0 +1,22 @@
+appId: com.flutterknights.oil
+name: Cost rule - 05 saves a jerrycan cost equal to its price
+tags:
+  - products-cost-validation
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/fill_oil_form.yaml
+    env:
+      MODE: whole
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      COST: '450'
+      WHOLE_PRICE: '450'
+      SEALED: '5'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'اتحفظ المنتج'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*التكلفة أعلى من سعر البيع[\s\S]*'
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*جركن بس[\s\S]*5 جراكن[\s\S]*جركن 450'

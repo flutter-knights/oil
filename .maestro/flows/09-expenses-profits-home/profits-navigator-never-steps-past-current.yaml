@@ -1,0 +1,98 @@
+appId: com.flutterknights.oil
+name: Profits - each kind's navigator stops at the current period, steps back and forward, and a kind switch lands on the current period
+tags:
+  - expenses-profits-home
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/09-expenses-profits-home/add_shell.yaml
+- runFlow:
+    file: ../../helpers/09-expenses-profits-home/sell.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+- runFlow: ../../helpers/09-expenses-profits-home/open_profits.yaml
+- assertVisible: 'الصافي\n200 جنيه'
+- assertVisible:
+    text: 'اليوم اللي بعده'
+    enabled: false
+- tapOn: 'اليوم اللي بعده'
+- assertVisible: 'النهارده\n[^\n]+'
+- assertVisible: 'الصافي\n200 جنيه'
+- tapOn: 'اليوم اللي قبله'
+- extendedWaitUntil:
+    visible: 'امبارح\n[^\n]+'
+    timeout: 5000
+- assertVisible: 'الصافي\n0 جنيه'
+- assertVisible: 'المبيعات\n0 جنيه'
+- assertVisible:
+    text: 'اليوم اللي بعده'
+    enabled: true
+- tapOn: 'اليوم اللي بعده'
+- extendedWaitUntil:
+    visible: 'النهارده\n[^\n]+'
+    timeout: 5000
+- assertVisible: 'الصافي\n200 جنيه'
+- assertVisible:
+    text: 'اليوم اللي بعده'
+    enabled: false
+- tapOn: 'اليوم اللي قبله'
+- extendedWaitUntil:
+    visible: 'امبارح\n[^\n]+'
+    timeout: 5000
+- tapOn: 'أسبوع'
+- extendedWaitUntil:
+    visible: 'الأسبوع ده\n[^\n]+'
+    timeout: 5000
+- assertVisible: 'الصافي\n200 جنيه'
+- assertVisible:
+    text: 'الأسبوع اللي بعده'
+    enabled: false
+- tapOn: 'الأسبوع اللي قبله'
+- extendedWaitUntil:
+    notVisible: 'الأسبوع ده\n[^\n]+'
+    timeout: 5000
+- assertVisible: 'أسبوع [^\n]+\n[^\n]+'
+- assertVisible: 'الصافي\n0 جنيه'
+- assertNotVisible: 'ملخص يومي'
+- assertVisible:
+    text: 'الأسبوع اللي بعده'
+    enabled: true
+- tapOn: 'الأسبوع اللي بعده'
+- extendedWaitUntil:
+    visible: 'الأسبوع ده\n[^\n]+'
+    timeout: 5000
+- assertVisible: 'الصافي\n200 جنيه'
+- assertVisible:
+    text: 'الأسبوع اللي بعده'
+    enabled: false
+- tapOn: 'شهر'
+- extendedWaitUntil:
+    visible: 'الشهر ده\n[^\n]+'
+    timeout: 5000
+- assertVisible:
+    text: 'الشهر اللي بعده'
+    enabled: false
+- tapOn: 'الشهر اللي بعده'
+- assertVisible: 'الشهر ده\n[^\n]+'
+- assertVisible: 'الصافي\n200 جنيه'
+- tapOn: 'الشهر اللي قبله'
+- extendedWaitUntil:
+    notVisible: 'الشهر ده\n[^\n]+'
+    timeout: 5000
+- assertVisible: 'الصافي\n0 جنيه'
+- assertNotVisible: 'ملخص يومي'
+- assertVisible:
+    text: 'الشهر اللي بعده'
+    enabled: true
+- tapOn: 'يوم'
+- extendedWaitUntil:
+    visible: 'النهارده\n[^\n]+'
+    timeout: 5000
+- assertVisible: 'الصافي\n200 جنيه'
+- assertVisible:
+    text: 'اليوم اللي بعده'
+    enabled: false
+- tapOn: 'شهر'
+- extendedWaitUntil:
+    visible: 'الشهر ده\n[^\n]+'
+    timeout: 5000
+- assertVisible: 'الصافي\n200 جنيه'

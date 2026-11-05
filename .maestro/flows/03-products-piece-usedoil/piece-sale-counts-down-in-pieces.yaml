@@ -1,0 +1,47 @@
+appId: com.flutterknights.oil
+name: Pieces - a sale takes pieces from stock and 04 words the count and a negative in «قطعة»
+tags:
+  - products-piece-usedoil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_piece_product.yaml
+    env:
+      NAME: فلتر زيت
+      COST: '80'
+      PRICE: '150'
+      COUNT: '3'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: كريم سامي
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: فلتر
+      QTY: '2'
+- assertVisible: '[\s\S]*2 قطعة × 150[\s\S]*'
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- back
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- assertVisible: 'فلتر زيت\nبالقطعة\nسعر وتكلفة متوسطين\nقطعة واحدة\nالقطعة 150'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: مها عادل
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: فلتر
+      QTY: '2'
+      SHORTAGE: add
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- back
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- assertVisible: 'فلتر زيت\nبالقطعة\nسعر وتكلفة متوسطين\nسالب قطعة واحدة · راجع العدّ\nالقطعة 150'

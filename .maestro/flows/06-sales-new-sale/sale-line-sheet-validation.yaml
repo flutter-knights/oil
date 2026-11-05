@@ -1,0 +1,72 @@
+appId: com.flutterknights.oil
+name: New sale - 03b refuses a missing product, an empty price and a zero price
+tags:
+  - sales-new-sale
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: كريم عادل
+- tapOn: 'إضافة صنف'
+- extendedWaitUntil:
+    visible: 'إضافة للفاتورة'
+    timeout: 5000
+- tapOn: 'إضافة للفاتورة'
+- extendedWaitUntil:
+    visible: 'مطلوب'
+    timeout: 5000
+- assertVisible: 'إضافة للفاتورة'
+- tapOn: 'الصنف[\s\S]*'
+- inputText: Mobil
+- tapOn: '[\s\S]*Mobil 5W-30[\s\S]*'
+- extendedWaitUntil:
+    visible: 'مسح'
+    timeout: 5000
+- tapOn: 'الكمية'
+- assertNotVisible: 'مطلوب'
+- tapOn:
+    text: 'سعر الجركن[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- tapOn: 'الكمية'
+- tapOn: 'إضافة للفاتورة'
+- extendedWaitUntil:
+    visible: 'مطلوب'
+    timeout: 5000
+- assertVisible: 'إضافة للفاتورة'
+- tapOn:
+    text: 'سعر الجركن[\s\S]*'
+    point: '95%,50%'
+- inputText: '0'
+- tapOn: 'الكمية'
+- assertNotVisible: 'مطلوب'
+- tapOn: 'إضافة للفاتورة'
+- extendedWaitUntil:
+    visible: 'رقم مش صحيح'
+    timeout: 5000
+- assertVisible: 'إضافة للفاتورة'
+- tapOn:
+    text: 'سعر الجركن[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '900'
+- tapOn: 'الكمية'
+- assertNotVisible: 'رقم مش صحيح'
+- tapOn: 'إضافة للفاتورة'
+- extendedWaitUntil:
+    visible: 'الأصناف · 1'
+    timeout: 5000
+- tapOn: 'بيع جديد'
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*1 جركن × 900[\s\S]*'
+- assertVisible: '900 جنيه'

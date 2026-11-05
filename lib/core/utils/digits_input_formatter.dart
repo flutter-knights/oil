@@ -33,10 +33,20 @@ class DigitsInputFormatter extends TextInputFormatter {
     return buffer.toString();
   }
 
-  static int? wholeNumber(String text) => int.tryParse(
-    normalizeDigits(text).replaceAll(_separators, '').trim(),
-    radix: 10,
-  );
+  static const _limit = 1000000000;
+
+  static int? wholeNumber(String text) {
+    final number = int.tryParse(
+      normalizeDigits(text).replaceAll(_separators, '').trim(),
+      radix: 10,
+    );
+    return number == null || number >= _limit ? null : number;
+  }
+
+  static int? millilitres(String text) {
+    final litres = double.tryParse(normalizeDigits(text).replaceAll('٫', '.'));
+    return litres == null || litres >= _limit ? null : (litres * 1000).round();
+  }
 
   static String grouped(String text) {
     final digits = normalizeDigits(text).replaceAll(_separators, '');

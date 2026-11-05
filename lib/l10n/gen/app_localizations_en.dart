@@ -1114,6 +1114,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get backupPillOff => 'Turn on backup';
+
+  @override
+  String get backupPillFailed => 'Backup stopped';
+
+  @override
+  String get backupPillWaiting => 'Backup waiting';
+
+  @override
+  String get backupPillRunning => 'Backing up…';
+
+  @override
+  String get backupUnsaved => 'Some changes aren\'t backed up yet';
+
+  @override
   String get networkError => 'No internet. Check the connection and try again.';
 
   @override
@@ -1403,4 +1418,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldDuplicateName => 'Another product has this name';
+
+  @override
+  String get fieldCostAbovePrice => 'Cost is higher than the selling price';
 }

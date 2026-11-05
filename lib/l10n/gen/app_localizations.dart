@@ -1886,6 +1886,36 @@ abstract class AppLocalizations {
   /// **'آخر نسخة {when}'**
   String backupPill(String when);
 
+  /// Pill on the home hero while no Google account is linked for backups; a tap opens the settings tab's backup card
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل النسخ'**
+  String get backupPillOff;
+
+  /// Pill on the home hero when the last backup attempt failed; a tap opens the settings tab's backup card
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخ واقف'**
+  String get backupPillFailed;
+
+  /// Pill on the home hero while saved changes wait for the next automatic backup
+  ///
+  /// In ar, this message translates to:
+  /// **'في انتظار النسخ'**
+  String get backupPillWaiting;
+
+  /// Pill on the home hero while a backup uploads
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتنسخ…'**
+  String get backupPillRunning;
+
+  /// Backup card line under the status while saved changes wait for the next backup
+  ///
+  /// In ar, this message translates to:
+  /// **'في تغييرات لسه ما اتنسختش'**
+  String get backupUnsaved;
+
   /// Error when there is no internet connection or a request took too long
   ///
   /// In ar, this message translates to:
@@ -2395,6 +2425,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'فيه صنف بنفس الاسم'**
   String get fieldDuplicateName;
+
+  /// Field error when a container's cost is above its jerrycan price or the same container sold by the litre: under the cost on new product and restock, under the price on edit product
+  ///
+  /// In ar, this message translates to:
+  /// **'التكلفة أعلى من سعر البيع'**
+  String get fieldCostAbovePrice;
 }
 
 class _AppLocalizationsDelegate

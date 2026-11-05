@@ -1,0 +1,41 @@
+appId: com.flutterknights.oil
+name: Credit sale - a returning customer's phone fills itself and both sales land on one debtor
+tags:
+  - sales-credit-debts
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/07-sales-credit-debts/seed_product.yaml
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/debt_sale.yaml
+    env:
+      CUSTOMER: محمود علي
+      PHONE: '01012345678'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Shell
+- runFlow: ../../helpers/07-sales-credit-debts/switch_to_debt.yaml
+- assertVisible: '[\s\S]*01012345678[\s\S]*'
+- assertNotVisible: 'من غير تليفون هيبقى صعب تتابع الدين'
+- tapOn: 'رقم اللوحة[\s\S]*'
+- inputText: س ب ع 2190
+- tapOn: 'بيع جديد'
+- tapOn: 'حفظ وإصدار الفاتورة'
+- extendedWaitUntil:
+    visible: 'فاتورة 2\nمعاينة PDF · A5'
+    timeout: 10000
+- back
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: debts
+- extendedWaitUntil:
+    visible: 'محمود علي\n[\s\S]*01012345678[\s\S]*فاتورتين\n1,800 جنيه'
+    timeout: 5000
+- assertVisible: 'عدد العملاء'
+- assertVisible: '1'
+- assertVisible: '1,800 جنيه'

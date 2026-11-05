@@ -1,0 +1,28 @@
+appId: com.flutterknights.oil
+name: Input robustness - an optional oil name of spaces is saved as no name, so 04 shows the automatic title
+tags:
+  - input-robustness
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/13-input-robustness/open_new_product.yaml
+- assertVisible: 'اسم المنتج, اختياري\nتلقائي من الماركة واللزوجة والحجم'
+- tapOn: 'اسم المنتج[\s\S]*'
+- inputText: '   '
+- tapOn: 'منتج جديد'
+- assertVisible: 'اسم المنتج, اختياري'
+- runFlow:
+    file: ../../helpers/13-input-robustness/fill_oil.yaml
+    env:
+      MODE: whole
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '5'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: '.?Shell HX7.? — 4 لتر\nجركن بس\n.?Shell.? · .?HX7.? · 4 لتر\n5 جراكن\nجركن 900'
+- assertNotVisible: ' +\nجركن بس\n[\s\S]*'

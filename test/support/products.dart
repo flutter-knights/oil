@@ -17,6 +17,8 @@ Product sampleProduct({
   int minSealed = 3,
   DateTime? stoppedAt,
   String? barcode,
+  Money wholePrice = const Money.pounds(950),
+  Money literPrice = const Money.pounds(260),
 }) {
   return Product(
     id: id,
@@ -26,8 +28,8 @@ Product sampleProduct({
     sizeMl: sizeMl,
     saleMode: saleMode,
     cost: const Money.pounds(820),
-    wholePrice: saleMode == SaleMode.liter ? null : const Money.pounds(950),
-    literPrice: saleMode == SaleMode.whole ? null : const Money.pounds(260),
+    wholePrice: saleMode == SaleMode.liter ? null : wholePrice,
+    literPrice: saleMode == SaleMode.whole ? null : literPrice,
     sealedQty: sealedQty,
     looseMl: looseMl,
     minSealed: minSealed,

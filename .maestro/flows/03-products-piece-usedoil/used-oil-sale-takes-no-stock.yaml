@@ -1,0 +1,31 @@
+appId: com.flutterknights.oil
+name: Used oil - a sale above its zero stock opens no shortage and leaves its list price
+tags:
+  - products-piece-usedoil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_used_oil.yaml
+    env:
+      NAME: زيت محروق
+      SIZE: '20'
+      PRICE: '300'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: كريم سامي
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: محروق
+      QTY: '3'
+      PRICE: '350'
+- assertNotVisible: 'المخزون مش كفاية'
+- assertVisible: '[\s\S]*3 جراكن × 350[\s\S]*'
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- back
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- assertVisible: 'زيت محروق\nجركن بس\n20 لتر · من غير مخزون\nجركن 300'

@@ -1,0 +1,29 @@
+appId: com.flutterknights.oil
+name: Home - with a debtor, «تسجيل دفعة» opens 06 listing them, and their row leads to 07b in two taps
+tags:
+  - sales-credit-debts
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/07-sales-credit-debts/seed_product.yaml
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/debt_sale.yaml
+    env:
+      CUSTOMER: محمود علي
+      PHONE: '01012345678'
+- assertVisible: 'الديون المستحقة'
+- assertVisible: 'على عميل واحد'
+- tapOn: 'تسجيل دفعة'
+- extendedWaitUntil:
+    visible: 'محمود علي\n[\s\S]*\n900 جنيه'
+    timeout: 5000
+- assertVisible: 'المديونيات'
+- assertVisible: 'إجمالي الديون'
+- assertVisible: '900 جنيه'
+- assertNotVisible: 'الديون المستحقة'
+- tapOn: 'محمود علي\n[\s\S]*'
+- extendedWaitUntil:
+    visible: 'المتبقي عليه'
+    timeout: 5000
+- runFlow: ../../helpers/07-sales-credit-debts/open_collection.yaml
+- assertVisible: '[\s\S]*محمود علي[\s\S]* · عليه 900 ج.م'
+- assertVisible: 'كل المتبقي · 900'

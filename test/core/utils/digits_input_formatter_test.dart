@@ -82,6 +82,27 @@ void main() {
       expect(DigitsInputFormatter.wholeNumber('12a'), isNull);
       expect(DigitsInputFormatter.wholeNumber('0x10'), isNull);
     });
+
+    test('is null past nine digits, before piasters can overflow', () {
+      expect(DigitsInputFormatter.wholeNumber('999,999,999'), 999999999);
+      expect(DigitsInputFormatter.wholeNumber('1,000,000,000'), isNull);
+      expect(DigitsInputFormatter.wholeNumber('184467440737095517'), isNull);
+    });
+  });
+
+  group('millilitres', () {
+    test('reads a typed litre count as millilitres', () {
+      expect(DigitsInputFormatter.millilitres('4'), 4000);
+      expect(DigitsInputFormatter.millilitres('2.5'), 2500);
+      expect(DigitsInputFormatter.millilitres('٢٫٥'), 2500);
+      expect(DigitsInputFormatter.millilitres('0'), 0);
+      expect(DigitsInputFormatter.millilitres(''), isNull);
+    });
+
+    test('is null past nine whole digits, before millilitres overflow', () {
+      expect(DigitsInputFormatter.millilitres('999999999.99'), 999999999990);
+      expect(DigitsInputFormatter.millilitres('1000000000'), isNull);
+    });
   });
 
   group('grouping', () {

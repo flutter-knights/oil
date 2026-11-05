@@ -1,0 +1,14 @@
+appId: com.flutterknights.oil
+---
+- runFlow: seed_product.yaml
+- runFlow:
+    file: debt_sale.yaml
+    env:
+      CUSTOMER: ${CUSTOMER}
+      PHONE: '01012345678'
+      DOWN: '300'
+- runFlow:
+    file: debt_sale.yaml
+    env:
+      CUSTOMER: ${CUSTOMER}
+      QTY: '2'

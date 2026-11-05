@@ -1,0 +1,17 @@
+appId: com.flutterknights.oil
+---
+- assertVisible:
+    text: 'المخزون'
+    enabled: true
+- assertVisible:
+    text: 'النواقص'
+    enabled: true
+- assertVisible:
+    text: 'العملاء'
+    enabled: true
+- assertVisible:
+    text: 'المبيعات'
+    enabled: true
+- assertVisible:
+    text: 'الأرباح'
+    enabled: true

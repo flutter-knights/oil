@@ -114,6 +114,10 @@ void main() {
     );
   });
 
+  test('a field error wraps instead of cutting off', () {
+    expect(lightTheme.inputDecorationTheme.errorMaxLines, 3);
+  });
+
   test('the app bar has one height and a bottom border', () {
     expect(lightTheme.appBarTheme.toolbarHeight, 58);
     expect(lightTheme.appBarTheme.shape, isA<Border>());

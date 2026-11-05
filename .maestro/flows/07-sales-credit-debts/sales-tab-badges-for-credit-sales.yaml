@@ -1,0 +1,23 @@
+appId: com.flutterknights.oil
+name: Credit sale - 02 marks a part-paid آجل sale «آجل جزئي» with its paid line and an unpaid one «آجل»
+tags:
+  - sales-credit-debts
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/seed_two_invoices.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- extendedWaitUntil:
+    visible: 'الفواتير · 2'
+    timeout: 5000
+- assertVisible: '[\s\S]*محمود علي\nآجل جزئي\nفاتورة 1 · [\s\S]*\nمدفوع 300 · باقي 600\n[\s\S]*'
+- assertVisible: '[\s\S]*محمود علي\nآجل\nفاتورة 2 · [\s\S]*\n1,800 جنيه'
+- assertNotVisible: '[\s\S]*\nفاتورة 2 · [\s\S]*مدفوع[\s\S]*'
+- assertNotVisible: '[\s\S]*\nخالصة\n[\s\S]*'
+- assertVisible: 'فاتورتين'
+- assertVisible: '2,700 جنيه'

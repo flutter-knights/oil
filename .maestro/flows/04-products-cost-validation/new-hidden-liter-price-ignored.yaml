@@ -1,0 +1,30 @@
+appId: com.flutterknights.oil
+name: Cost rule - 05 ignores a litre price hidden by switching to jerrycan only
+tags:
+  - products-cost-validation
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/fill_oil_form.yaml
+    env:
+      BRAND: Valvoline
+      GRADE: VR1
+      SIZE: '4'
+      COST: '300'
+      WHOLE_PRICE: '400'
+      LITER_PRICE: '50'
+      SEALED: '5'
+- tapOn: 'منتج جديد'
+- scrollUntilVisible:
+    element: 'جركن بس'
+    direction: UP
+- tapOn: 'جركن بس'
+- extendedWaitUntil:
+    notVisible: 'سعر اللتر[\s\S]*'
+    timeout: 5000
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'اتحفظ المنتج'
+    timeout: 5000
+- assertVisible: '[\s\S]*Valvoline VR1[\s\S]*جركن بس[\s\S]*5 جراكن[\s\S]*جركن 400'
+- assertNotVisible: '[\s\S]*Valvoline VR1[\s\S]*لتر 50[\s\S]*'

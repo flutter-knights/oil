@@ -25,6 +25,10 @@ final _today = DateTime(2026, 10, 10);
 final _older = sampleCopy(id: 'copy-1', createdAt: DateTime(2026, 10, 9, 14));
 final _copy = sampleCopy(id: 'copy-2', createdAt: DateTime(2026, 10, 10, 9));
 
+const _debounce = Duration(milliseconds: 20);
+
+Future<void> _pastDebounce() => Future<void>.delayed(_debounce * 3);
+
 const _linked = {'lastBackupAt': null, 'linked': true, 'pending': false};
 const _linkedPending = {'lastBackupAt': null, 'linked': true, 'pending': true};
 
@@ -49,11 +53,18 @@ void main() {
     when(() => repository.latest()).thenAnswer((_) async => const Right(null));
   });
 
-  BackupCubit build([Map<String, dynamic>? stored]) {
+  BackupCubit build([
+    Map<String, dynamic>? stored,
+    Duration debounce = BackupCubit.quiet,
+  ]) {
     storage = installHydratedStorageStub(
       stored == null ? null : {'BackupCubit': stored},
     );
-    final cubit = BackupCubit(repository: repository, now: () => clock);
+    final cubit = BackupCubit(
+      repository: repository,
+      now: () => clock,
+      debounce: debounce,
+    );
     addTearDown(cubit.close);
     cubit.stream.listen(states.add);
     cubit.start();
@@ -92,6 +103,33 @@ void main() {
       );
     });
 
+    test('only a linked install with changes and nothing running is due', () {
+      final due = BackupState(today: _today, linked: true, pending: true);
+
+      expect(due.isDue, isTrue);
+      expect(due.copyWith(linked: false).isDue, isFalse);
+      expect(due.copyWith(pending: false).isDue, isFalse);
+      expect(
+        [
+          for (final status in BackupStatus.values)
+            due.copyWith(status: status).isDue,
+        ],
+        [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+        ],
+      );
+    });
+
     test('copyWith keeps failure and copies unless the status changes', () {
       final found = BackupState(
         today: _today,
@@ -112,29 +150,59 @@ void main() {
   });
 
   group('hydration', () {
-    test('restores the last backup, linked and pending under its prefix', () {
-      const stored = {
-        'lastBackupAt': '2026-10-10T07:00:00.000Z',
-        'linked': true,
-        'pending': true,
-      };
-      installHydratedStorageStub({'BackupCubit': stored});
+    test(
+      'restores the last backup, linked, pending and health under its prefix',
+      () {
+        const stored = {
+          'lastBackupAt': '2026-10-10T07:00:00.000Z',
+          'linked': true,
+          'pending': true,
+          'health': 'failed',
+        };
+        installHydratedStorageStub({'BackupCubit': stored});
 
-      final cubit = BackupCubit(repository: repository, now: () => clock);
-      addTearDown(cubit.close);
+        final cubit = BackupCubit(repository: repository, now: () => clock);
+        addTearDown(cubit.close);
 
-      expect(cubit.storagePrefix, 'BackupCubit');
-      expect(
-        cubit.state,
-        BackupState(
-          today: _today,
-          lastBackupAt: DateTime.utc(2026, 10, 10, 7).toLocal(),
-          linked: true,
-          pending: true,
-        ),
-      );
-      expect(cubit.toJson(cubit.state), stored);
-    });
+        expect(cubit.storagePrefix, 'BackupCubit');
+        expect(
+          cubit.state,
+          BackupState(
+            today: _today,
+            lastBackupAt: DateTime.utc(2026, 10, 10, 7).toLocal(),
+            linked: true,
+            pending: true,
+            health: BackupHealth.failed,
+          ),
+        );
+        expect(cubit.toJson(cubit.state), stored);
+      },
+    );
+
+    test(
+      'a state stored before health was kept, or with an unknown one, reads ok',
+      () {
+        for (final health in [null, 'stale', 3]) {
+          installHydratedStorageStub({
+            'BackupCubit': {
+              'lastBackupAt': null,
+              'linked': true,
+              'pending': true,
+              'health': ?health,
+            },
+          });
+
+          final cubit = BackupCubit(repository: repository, now: () => clock);
+          addTearDown(cubit.close);
+
+          expect(
+            cubit.state,
+            BackupState(today: _today, linked: true, pending: true),
+            reason: '$health',
+          );
+        }
+      },
+    );
 
     test('a bad shape starts unlinked with nothing pending', () {
       for (final stored in [
@@ -167,6 +235,7 @@ void main() {
         'lastBackupAt': null,
         'linked': false,
         'pending': true,
+        'health': 'ok',
       });
     });
 
@@ -306,6 +375,123 @@ void main() {
             linked: true,
           ),
         );
+      },
+    );
+
+    test('changes wait half a minute after the last one by default', () {
+      expect(BackupCubit.quiet, const Duration(seconds: 30));
+    });
+
+    test('a linked install backs up silently once changes settle', () async {
+      uploads(interactive: false, result: Right(_copy));
+      final cubit = build(_linked, _debounce);
+
+      changes.add(const Right(unit));
+      await settle();
+      changes.add(const Right(unit));
+      await settle();
+
+      verifyNoUpload();
+
+      await _pastDebounce();
+
+      verify(() => repository.backUp(interactive: false)).called(1);
+      expect(
+        cubit.state,
+        BackupState(today: _today, lastBackupAt: _copy.createdAt, linked: true),
+      );
+    });
+
+    test('each change restarts the wait', () async {
+      const wait = Duration(milliseconds: 400);
+      uploads(interactive: false, result: Right(_copy));
+      build(_linked, wait);
+
+      changes.add(const Right(unit));
+      await Future<void>.delayed(const Duration(milliseconds: 240));
+      changes.add(const Right(unit));
+      await Future<void>.delayed(const Duration(milliseconds: 280));
+
+      verifyNoUpload();
+
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+
+      verify(() => repository.backUp(interactive: false)).called(1);
+    });
+
+    test('changes on an unlinked install never back up', () async {
+      build(null, _debounce);
+
+      changes.add(const Right(unit));
+      await _pastDebounce();
+
+      verifyNoUpload();
+    });
+
+    test('a change during an upload backs up once the upload ends', () async {
+      final upload = Completer<Either<Failure, BackupCopy>>();
+      when(
+        () => repository.backUp(interactive: true),
+      ).thenAnswer((_) => upload.future);
+      uploads(interactive: false, result: Right(_copy));
+      final cubit = build(_linked, _debounce);
+
+      final tapping = cubit.backUp();
+      changes.add(const Right(unit));
+      await _pastDebounce();
+
+      verifyNever(() => repository.backUp(interactive: false));
+
+      upload.complete(Right(_older));
+      await tapping;
+      await _pastDebounce();
+
+      verify(() => repository.backUp(interactive: false)).called(1);
+      expect(cubit.state.pending, isFalse);
+    });
+
+    for (final (why, away, uploadsAfter) in [
+      ('after leaving the app is copied as soon as', true, 2),
+      ('while the app shows still waits for the quiet time after', false, 1),
+    ]) {
+      test('a change made during an upload $why it ends', () async {
+        final upload = Completer<Either<Failure, BackupCopy>>();
+        final answers = [
+          upload.future,
+          Future.value(Right<Failure, BackupCopy>(_copy)),
+        ];
+        when(
+          () => repository.backUp(interactive: false),
+        ).thenAnswer((_) => answers.removeAt(0));
+        final cubit = build(_linkedPending);
+        await settle();
+
+        changes.add(const Right(unit));
+        await settle();
+        cubit.appPaused();
+        if (!away) cubit.appResumed();
+        upload.complete(Right(_older));
+        await settle();
+        await settle();
+
+        verify(
+          () => repository.backUp(interactive: false),
+        ).called(uploadsAfter);
+        expect(cubit.state.pending, !away);
+      });
+    }
+
+    test(
+      'closing drops a backup still waiting for changes to settle',
+      () async {
+        final cubit = build(_linked, _debounce);
+
+        changes.add(const Right(unit));
+        await settle();
+        await cubit.close();
+        await _pastDebounce();
+
+        verifyNoUpload();
       },
     );
 
@@ -776,6 +962,27 @@ void main() {
       expect(cubit.state, BackupState(today: _today));
     });
 
+    test(
+      'a restore that links the install copies its tables once they settle',
+      () async {
+        lists(Right([_copy, _older]));
+        when(() => repository.restore(_older)).thenAnswer((_) async {
+          changes.add(const Right(unit));
+          await settle();
+          return const Right(unit);
+        });
+        uploads(interactive: false, result: Right(_copy));
+        final cubit = build(null, _debounce);
+
+        await cubit.chooseCopy();
+        await cubit.restore(_older);
+        await _pastDebounce();
+
+        verify(() => repository.backUp(interactive: false)).called(1);
+        expect(cubit.state.pending, isFalse);
+      },
+    );
+
     test('restores the chosen copy and links the install', () async {
       lists(Right([_copy, _older]));
       when(
@@ -797,6 +1004,20 @@ void main() {
         cubit.state,
         BackupState(today: _today, linked: true, status: BackupStatus.restored),
       );
+    });
+
+    test('a good restore clears an earlier failure', () async {
+      lists(Right([_copy]));
+      when(
+        () => repository.restore(_copy),
+      ).thenAnswer((_) async => const Right(unit));
+      final cubit = build({..._linked, 'health': 'failed'});
+
+      await cubit.chooseCopy();
+      await cubit.restore(_copy);
+
+      expect(cubit.state.health, BackupHealth.ok);
+      expect(cubit.state.status, BackupStatus.restored);
     });
 
     test('a failed restore ends failed and stays unlinked', () async {

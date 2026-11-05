@@ -1,0 +1,24 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    file: ../go_tab.yaml
+    env:
+      TAB: settings
+- extendedWaitUntil:
+    visible: 'بيانات المحل\n[\s\S]*'
+    timeout: 5000
+- tapOn: 'بيانات المحل\n[\s\S]*'
+- extendedWaitUntil:
+    visible: 'اسم المحل[\s\S]*'
+    timeout: 5000
+- tapOn: 'اسم المحل[\s\S]*'
+- eraseText
+- inputText: ${NAME}
+- tapOn: 'بيانات المحل'
+- tapOn: 'حفظ'
+- extendedWaitUntil:
+    visible: 'اتحفظت بيانات المحل'
+    timeout: 5000
+- extendedWaitUntil:
+    notVisible: 'اسم المحل[\s\S]*'
+    timeout: 5000

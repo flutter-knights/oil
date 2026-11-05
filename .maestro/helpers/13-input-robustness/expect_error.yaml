@@ -1,0 +1,5 @@
+appId: com.flutterknights.oil
+---
+- extendedWaitUntil:
+    visible: '(${ERROR}|${FIELD}[\s\S]*\n${ERROR}(\n[\s\S]*)?)'
+    timeout: 5000

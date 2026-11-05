@@ -1,0 +1,14 @@
+appId: com.flutterknights.oil
+---
+- assertVisible: '[\s\S]*لسه ما اتعملتش نسخة[\s\S]*'
+- assertNotVisible: '[\s\S]*آخر نسخة: [\s\S]*'
+- assertNotVisible: '[\s\S]*آخر محاولة نسخ ما نجحتش[\s\S]*'
+- assertNotVisible: '[\s\S]*هيتنسخ أول ما النت يرجع[\s\S]*'
+- assertNotVisible: '[\s\S]*بيتنسخ دلوقتي…[\s\S]*'
+- assertNotVisible: '[\s\S]*بيسترجع النسخة…[\s\S]*'
+- assertVisible:
+    text: 'نسخ دلوقتي'
+    enabled: true
+- assertVisible:
+    text: 'استرجاع نسخة'
+    enabled: true

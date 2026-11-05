@@ -1,0 +1,16 @@
+appId: com.flutterknights.oil
+---
+- tapOn:
+    text: '${FIELD}[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- runFlow:
+    when:
+      true: ${!!VALUE}
+    commands:
+      - inputText: ${VALUE}
+- runFlow:
+    when:
+      true: ${!!UNFOCUS}
+    commands:
+      - tapOn: ${UNFOCUS}

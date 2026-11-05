@@ -1,0 +1,22 @@
+appId: com.flutterknights.oil
+name: Backup card - a «نسخ دلوقتي» that got no account leaves the install unlinked, so a relaunch with changes tries nothing
+tags:
+  - backup-card
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/13-input-robustness/seed_shell.yaml
+- runFlow: ../../helpers/12-backup-card/open_card.yaml
+- runFlow:
+    file: ../../helpers/12-backup-card/tap_and_return.yaml
+    env:
+      LABEL: نسخ دلوقتي
+      SHOT: relaunch-after-tap
+- runFlow: ../../helpers/12-backup-card/expect_never.yaml
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'بيع جديد'
+    timeout: 60000
+- runFlow: ../../helpers/12-backup-card/open_card.yaml
+- runFlow: ../../helpers/12-backup-card/expect_never.yaml
+- takeScreenshot: relaunch-card

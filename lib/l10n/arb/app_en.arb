@@ -297,6 +297,11 @@
   "backupFoundBody": "Last copy: {when}. Backing up this phone replaces the old copies.",
   "backupThisPhone": "Back up this phone",
   "backupPill": "Last backup {when}",
+  "backupPillOff": "Turn on backup",
+  "backupPillFailed": "Backup stopped",
+  "backupPillWaiting": "Backup waiting",
+  "backupPillRunning": "Backing up…",
+  "backupUnsaved": "Some changes aren't backed up yet",
   "networkError": "No internet. Check the connection and try again.",
   "googleAccountError": "Couldn't reach the Google account. Try again.",
   "backupIncompatible": "This copy was made by another version of the app.",
@@ -381,5 +386,6 @@
   "saleLineDiscountPiece": "{amount} off each piece",
   "stockPieces": "{count, plural, =1{1 piece} other{{count} pieces}}",
   "saleLinePieces": "{count, plural, =1{1 piece} other{{count} pieces}}",
-  "fieldDuplicateName": "Another product has this name"
+  "fieldDuplicateName": "Another product has this name",
+  "fieldCostAbovePrice": "Cost is higher than the selling price"
 }

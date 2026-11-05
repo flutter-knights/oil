@@ -1,0 +1,9 @@
+appId: com.flutterknights.oil
+---
+- tapOn: '[\s\S]* · عليه [0-9,]+ ج.م'
+- tapOn:
+    text: 'المبلغ[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: ${AMOUNT}
+- tapOn: '[\s\S]* · عليه [0-9,]+ ج.م'

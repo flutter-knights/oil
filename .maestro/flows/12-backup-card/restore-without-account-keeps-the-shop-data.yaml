@@ -1,0 +1,31 @@
+appId: com.flutterknights.oil
+name: Backup card - «استرجاع نسخة» with no Google account opens no copies sheet, wipes nothing and leaves the app writable
+tags:
+  - backup-card
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/13-input-robustness/seed_shell.yaml
+- runFlow: ../../helpers/12-backup-card/open_card.yaml
+- runFlow:
+    file: ../../helpers/12-backup-card/tap_and_return.yaml
+    env:
+      LABEL: استرجاع نسخة
+      SHOT: restore-after-tap
+- runFlow: ../../helpers/12-backup-card/expect_never.yaml
+- assertNotVisible: '[\s\S]*مفيش نسخ على حساب جوجل ده[\s\S]*'
+- takeScreenshot: restore-returned
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- extendedWaitUntil:
+    visible: '[\s\S]*Shell HX7[\s\S]*'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/add_expense.yaml
+    env:
+      AMOUNT: '150'
+      NOTE: شاي
+- assertVisible: 'شاي\n[\s\S]*150 جنيه'
+- runFlow: ../../helpers/12-backup-card/open_card.yaml
+- runFlow: ../../helpers/12-backup-card/expect_never.yaml

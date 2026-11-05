@@ -1,0 +1,38 @@
+appId: com.flutterknights.oil
+name: Settings - closing the shop sheet without «حفظ» saves nothing, and reopening it shows the stored name
+tags:
+  - settings
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/10-settings/open_shop_sheet.yaml
+- runFlow:
+    file: ../../helpers/10-settings/set_shop_field.yaml
+    env:
+      FIELD: اسم المحل
+      VALUE: 'محل مؤقت'
+- runFlow:
+    file: ../../helpers/10-settings/set_shop_field.yaml
+    env:
+      FIELD: التليفون
+      VALUE: '01055554444'
+- assertVisible: 'محل مؤقت'
+- assertVisible: '01055554444'
+- runFlow: ../../helpers/10-settings/close_shop_sheet.yaml
+- assertNotVisible: 'اتحفظت بيانات المحل'
+- assertVisible: 'بيانات المحل\nمحل الجنزوري للزيوت\nعلى الفاتورة'
+- tapOn: 'بيانات المحل\n[\s\S]*'
+- extendedWaitUntil:
+    visible: 'اسم المحل[\s\S]*'
+    timeout: 5000
+- assertVisible: 'محل الجنزوري للزيوت'
+- assertNotVisible: '[\s\S]*محل مؤقت[\s\S]*'
+- assertNotVisible: '[\s\S]*01055554444[\s\S]*'
+- runFlow: ../../helpers/10-settings/close_shop_sheet.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- extendedWaitUntil:
+    visible: 'محل الجنزوري للزيوت'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*محل مؤقت[\s\S]*'

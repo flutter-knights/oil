@@ -1,0 +1,65 @@
+appId: com.flutterknights.oil
+name: Collection - «اختار فاتورة» hides the preview and disables confirm until an invoice is picked, then pays only the picked newer invoice
+tags:
+  - sales-credit-debts
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/seed_two_invoices.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/open_statement.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow: ../../helpers/07-sales-credit-debts/open_collection.yaml
+- tapOn: '500'
+- extendedWaitUntil:
+    visible: 'التوزيع · الأقدم الأول'
+    timeout: 5000
+- assertVisible: 'فاتورة 1\n[\s\S]*متبقي 600\n500 جنيه\nيفضل 100 ج.م'
+- tapOn: 'اختار فاتورة'
+- extendedWaitUntil:
+    notVisible: 'التوزيع · الأقدم الأول'
+    timeout: 5000
+- assertVisible: 'فاتورة 1 · [\s\S]*متبقي 600'
+- assertVisible: 'فاتورة 2 · [\s\S]*متبقي 1,800'
+- assertNotVisible: 'التوزيع · على الفاتورة المختارة'
+- assertNotVisible: 'المتبقي عليه بعد الدفعة[\s\S]*'
+- assertNotVisible: 'كل المتبقي · [\s\S]*'
+- assertNotVisible: '1,000'
+- assertVisible:
+    text: 'تأكيد الدفعة'
+    enabled: false
+- assertVisible:
+    text: 'المبلغ[\s\S]*'
+    enabled: false
+- tapOn: 'تأكيد الدفعة'
+- assertVisible: 'اختار فاتورة'
+- assertNotVisible: '[\s\S]*اتسجلت دفعة[\s\S]*'
+- tapOn: 'فاتورة 2 · [\s\S]*'
+- extendedWaitUntil:
+    visible: 'التوزيع · على الفاتورة المختارة'
+    timeout: 5000
+- assertVisible: 'فاتورة 2\n[\s\S]*متبقي 1,800\n500 جنيه\nيفضل 1,300 ج.م'
+- assertNotVisible: 'فاتورة 1\n[\s\S]*'
+- assertVisible: 'على فاتورة 2'
+- assertVisible: 'كل المتبقي · 1,800'
+- assertVisible: 'المتبقي عليه بعد الدفعة\n1,900 جنيه'
+- assertVisible:
+    text: 'تأكيد الدفعة'
+    enabled: true
+- tapOn: 'تأكيد الدفعة'
+- extendedWaitUntil:
+    visible: '[\s\S]*اتسجلت دفعة 500 ج.م[\s\S]*'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*اتقفلت[\s\S]*'
+- extendedWaitUntil:
+    visible: '1,900 جنيه'
+    timeout: 5000
+- assertVisible: 'فاتورتين مفتوحتين'
+- assertVisible: 'فاتورة 1\n[\s\S]*\nالإجمالي\n900\nالمدفوع\n300\nالمتبقي\n600\nدفعة 300 ج.م · [\s\S]*'
+- scrollUntilVisible:
+    element: 'فاتورة 2\n[\s\S]*\nالإجمالي\n1,800\nالمدفوع\n500\nالمتبقي\n1,300\nدفعة 500 ج.م · [\s\S]*'
+- scrollUntilVisible:
+    element: '500 ج.م · [\s\S]*\nعلى 2'

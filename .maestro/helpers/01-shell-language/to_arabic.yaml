@@ -1,0 +1,14 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    file: tab.yaml
+    env:
+      TAB: settings
+- scrollUntilVisible:
+    element: 'Shop details[\s\S]*'
+    direction: UP
+- tapOn: 'العربية'
+- extendedWaitUntil:
+    visible: 'اللغة'
+    timeout: 5000
+- tapOn: 'الإعدادات'

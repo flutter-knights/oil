@@ -1,0 +1,9 @@
+appId: com.flutterknights.oil
+---
+- extendedWaitUntil:
+    visible: 'فاتورة [0-9]+\nمعاينة PDF · A5'
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 10000
+- assertNotVisible: '[\s\S]*حصلت مشكلة[\s\S]*'
+- takeScreenshot: ${SHOT}

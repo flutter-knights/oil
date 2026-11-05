@@ -1,0 +1,42 @@
+appId: com.flutterknights.oil
+name: Settings - the default threshold starts at 3, steps one at a time with زوّد and قلّل, and keeps its value across tabs
+tags:
+  - settings
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: settings
+- assertVisible: 'حد النقص الافتراضي\nللمنتجات الجديدة · بالجراكن'
+- assertVisible: '3, حد النقص الافتراضي[\s\S]*'
+- runFlow:
+    file: ../../helpers/10-settings/step_threshold.yaml
+    env:
+      DIR: up
+      EXPECT: '4'
+- runFlow:
+    file: ../../helpers/10-settings/step_threshold.yaml
+    env:
+      DIR: up
+      EXPECT: '5'
+- runFlow:
+    file: ../../helpers/10-settings/step_threshold.yaml
+    env:
+      DIR: down
+      EXPECT: '4'
+- assertNotVisible: '(3|5), حد النقص الافتراضي[\s\S]*'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- extendedWaitUntil:
+    visible: 'بيع جديد'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: settings
+- extendedWaitUntil:
+    visible: '4, حد النقص الافتراضي[\s\S]*'
+    timeout: 5000

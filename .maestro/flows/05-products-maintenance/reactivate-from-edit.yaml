@@ -1,0 +1,76 @@
+appId: com.flutterknights.oil
+name: Products maintenance - a stopped product's edit saves while it stays stopped, and its callout reactivates it
+tags:
+  - products-maintenance
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/stop_product.yaml
+    env:
+      PRODUCT: Mobil 5W-30
+- tapOn: 'منتجات موقوفة[\s\S]*'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/product_action.yaml
+    env:
+      PRODUCT: Mobil 5W-30
+      ACTION: تعديل المنتج
+- extendedWaitUntil:
+    visible: 'حفظ التعديلات'
+    timeout: 5000
+- assertVisible: 'المنتج ده موقوف'
+- assertVisible: 'مخفي من البيع والنقص — فعّله تاني علشان يرجع.'
+- assertVisible: 'تفعيل المنتج'
+- scrollUntilVisible:
+    element: 'سعر الجركن[\s\S]*'
+    centerElement: true
+- tapOn:
+    text: 'سعر الجركن[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '1000'
+- tapOn: 'تعديل المنتج'
+- tapOn: 'حفظ التعديلات'
+- extendedWaitUntil:
+    visible: 'اتحفظت التعديلات'
+    timeout: 5000
+- assertVisible: 'منتجات موقوفة\n1[\s\S]*'
+- assertNotVisible: '[\s\S]*جركن 1,000[\s\S]*'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- runFlow:
+    when:
+      notVisible: '[\s\S]*Mobil 5W-30[\s\S]*'
+    commands:
+      - tapOn: 'منتجات موقوفة[\s\S]*'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/product_action.yaml
+    env:
+      PRODUCT: Mobil 5W-30
+      ACTION: تعديل المنتج
+- extendedWaitUntil:
+    visible: 'المنتج ده موقوف'
+    timeout: 5000
+- scrollUntilVisible:
+    element: '1,?000'
+    centerElement: true
+- scrollUntilVisible:
+    element: 'تفعيل المنتج'
+    direction: UP
+- tapOn: 'تفعيل المنتج'
+- extendedWaitUntil:
+    visible: 'اتفعّل المنتج'
+    timeout: 5000
+- assertNotVisible: 'منتجات موقوفة[\s\S]*'
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*\n10 جراكن · 0 لتر سايب\nجركن 1,000 · لتر 260'

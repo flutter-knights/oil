@@ -1,0 +1,6 @@
+appId: com.flutterknights.oil
+---
+- extendedWaitUntil:
+    visible: '${ERROR}'
+    timeout: 5000
+- assertVisible: '${FIELD}, (مطلوب, |اختياري, |(?!مطلوب))${ERROR}[\s\S]*'

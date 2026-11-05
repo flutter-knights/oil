@@ -1,0 +1,7 @@
+appId: com.flutterknights.oil
+---
+- longPressOn: '[\s\S]*${CUSTOMER}[\s\S]*فاتورة ${INVOICE} · [\s\S]*'
+- extendedWaitUntil:
+    visible: 'ألغِ الفاتورة'
+    timeout: 5000
+- assertVisible: 'سيبها'

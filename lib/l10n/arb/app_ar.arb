@@ -789,6 +789,16 @@
     "description": "Pill on the home hero: when the last backup was made, its time today or its day otherwise",
     "placeholders": { "when": { "type": "String", "example": "2:14 م" } }
   },
+  "backupPillOff": "فعّل النسخ",
+  "@backupPillOff": { "description": "Pill on the home hero while no Google account is linked for backups; a tap opens the settings tab's backup card" },
+  "backupPillFailed": "النسخ واقف",
+  "@backupPillFailed": { "description": "Pill on the home hero when the last backup attempt failed; a tap opens the settings tab's backup card" },
+  "backupPillWaiting": "في انتظار النسخ",
+  "@backupPillWaiting": { "description": "Pill on the home hero while saved changes wait for the next automatic backup" },
+  "backupPillRunning": "بيتنسخ…",
+  "@backupPillRunning": { "description": "Pill on the home hero while a backup uploads" },
+  "backupUnsaved": "في تغييرات لسه ما اتنسختش",
+  "@backupUnsaved": { "description": "Backup card line under the status while saved changes wait for the next backup" },
   "networkError": "مفيش نت، اتأكد من الاتصال وحاول تاني",
   "@networkError": { "description": "Error when there is no internet connection or a request took too long" },
   "googleAccountError": "ما قدرناش نوصل لحساب جوجل، حاول تاني",
@@ -964,5 +974,7 @@
     "placeholders": { "count": { "type": "int" } }
   },
   "fieldDuplicateName": "فيه صنف بنفس الاسم",
-  "@fieldDuplicateName": { "description": "Field error when a by-the-piece product's name matches another by-the-piece product, active or stopped" }
+  "@fieldDuplicateName": { "description": "Field error when a by-the-piece product's name matches another by-the-piece product, active or stopped" },
+  "fieldCostAbovePrice": "التكلفة أعلى من سعر البيع",
+  "@fieldCostAbovePrice": { "description": "Field error when a container's cost is above its jerrycan price or the same container sold by the litre: under the cost on new product and restock, under the price on edit product" }
 }

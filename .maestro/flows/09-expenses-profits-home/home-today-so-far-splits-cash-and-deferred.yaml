@@ -1,0 +1,28 @@
+appId: com.flutterknights.oil
+name: Home - «النهارده لحد دلوقتي» counts today's invoices and splits them كاش and آجل by sale type, a down payment included under آجل
+tags:
+  - expenses-profits-home
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/09-expenses-profits-home/add_shell.yaml
+- runFlow:
+    file: ../../helpers/09-expenses-profits-home/sell.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+- assertVisible: 'فاتورة واحدة'
+- assertVisible: 'كاش 900 · آجل 0'
+- assertVisible: '900 جنيه'
+- assertVisible: 'صافي ربح النهارده\n200 جنيه'
+- runFlow:
+    file: ../../helpers/09-expenses-profits-home/sell.yaml
+    env:
+      CUSTOMER: محمود علي
+      QTY: '2'
+      PAY: debt
+      DOWN: '300'
+- assertVisible: 'النهارده لحد دلوقتي'
+- assertVisible: 'فاتورتين'
+- assertVisible: 'كاش 900 · آجل 1,800'
+- assertVisible: '2,700 جنيه'
+- assertNotVisible: 'كاش 1,200 · آجل 1,500'
+- assertVisible: 'صافي ربح النهارده\n600 جنيه'

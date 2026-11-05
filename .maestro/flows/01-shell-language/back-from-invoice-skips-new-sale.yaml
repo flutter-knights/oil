@@ -1,0 +1,41 @@
+appId: com.flutterknights.oil
+name: Shell - back from 08 skips the finished 03 and lands on the sales tab
+tags:
+  - shell-language
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '3'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- tapOn: 'بيع جديد'
+- extendedWaitUntil:
+    visible: 'حفظ وإصدار الفاتورة'
+    timeout: 5000
+- tapOn: 'اسم العميل[\s\S]*'
+- inputText: أحمد سعيد
+- tapOn: 'بيع جديد'
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Shell
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- assertVisible: 'فاتورة 1\nمعاينة PDF · A5'
+- back
+- extendedWaitUntil:
+    visible: 'الفواتير · 1'
+    timeout: 5000
+- assertVisible: 'المبيعات'
+- assertVisible: '[\s\S]*أحمد سعيد[\s\S]*'
+- assertNotVisible: 'حفظ وإصدار الفاتورة'
+- assertNotVisible: 'فاتورة 1\nمعاينة PDF · A5'

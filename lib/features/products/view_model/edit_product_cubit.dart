@@ -11,7 +11,7 @@ import '../model/product.dart';
 import '../model/product_draft.dart';
 import '../model/sale_mode.dart';
 import 'edit_product_state.dart';
-import 'new_product_state.dart' show ProductField;
+import 'new_product_state.dart' show ProductField, ProductFieldErrors;
 
 class EditProductCubit extends Cubit<EditProductState> {
   final ProductsRepository repository;
@@ -21,9 +21,6 @@ class EditProductCubit extends Cubit<EditProductState> {
 
   EditProductCubit({required this.repository})
     : super(const EditProductState());
-
-  String _identityKey(String brand, String grade, int sizeMl) =>
-      '${SearchText.fold(brand)}|${SearchText.fold(grade)}|$sizeMl';
 
   Future<void> load(int id) async {
     final result = await repository.getAll();
@@ -42,11 +39,8 @@ class EditProductCubit extends Cubit<EditProductState> {
           for (final p in products)
             if (p.id != id) ?p.barcode,
         };
-        _identities = {
-          for (final p in products)
-            if (p.id != id && !p.usedOil && !p.byPiece)
-              _identityKey(p.brand, p.grade, p.sizeMl),
-        };
+        _identities = activeOilIdentities(products)
+          ..remove(product.foldedIdentity);
         _pieceNames = {
           for (final p in products)
             if (p.id != id && p.byPiece) SearchText.fold(p.name ?? ''),
@@ -73,9 +67,7 @@ class EditProductCubit extends Cubit<EditProductState> {
     emit(
       state.copyWith(
         input: {...state.input, field: text},
-        errors: state.errors.containsKey(field)
-            ? ({...state.errors}..remove(field))
-            : null,
+        errors: state.errors.clearedBy(field),
       ),
     );
   }
@@ -126,8 +118,10 @@ class EditProductCubit extends Cubit<EditProductState> {
   }
 
   Map<ProductField, String> _seed(Product product) {
-    String pounds(Money? money) =>
-        money == null ? '' : '${money.piasters ~/ 100}';
+    String pounds(Money? money) => money == null
+        ? ''
+        : DigitsInputFormatter.grouped('${money.piasters ~/ 100}');
+    final minSealed = DigitsInputFormatter.grouped('${product.minSealed}');
     final sizeMl = product.sizeMl;
     final size = sizeMl % 1000 == 0 ? '${sizeMl ~/ 1000}' : '${sizeMl / 1000}';
     if (product.usedOil) {
@@ -141,7 +135,7 @@ class EditProductCubit extends Cubit<EditProductState> {
       return {
         ProductField.name: product.name ?? '',
         ProductField.wholePrice: pounds(product.wholePrice),
-        ProductField.minSealed: '${product.minSealed}',
+        ProductField.minSealed: minSealed,
       };
     }
     return {
@@ -152,7 +146,7 @@ class EditProductCubit extends Cubit<EditProductState> {
       ProductField.size: size,
       ProductField.wholePrice: pounds(product.wholePrice),
       ProductField.literPrice: pounds(product.literPrice),
-      ProductField.minSealed: '${product.minSealed}',
+      ProductField.minSealed: minSealed,
     };
   }
 
@@ -167,18 +161,27 @@ class EditProductCubit extends Cubit<EditProductState> {
       return null;
     }
 
-    int? whole(ProductField field, {bool needed = true}) {
+    int? whole(
+      ProductField field, {
+      bool needed = true,
+      bool positive = false,
+    }) {
       final value = state.text(field);
       if (value.isEmpty) {
         if (needed) errors[field] = FieldError.required;
         return null;
       }
       final number = DigitsInputFormatter.wholeNumber(value);
-      if (number == null || number < 0) {
+      if (number == null || number < 0 || (positive && number == 0)) {
         errors[field] = FieldError.invalidNumber;
         return null;
       }
       return number;
+    }
+
+    Money? price(ProductField field) {
+      final number = whole(field, positive: true);
+      return number == null ? null : Money.pounds(number);
     }
 
     int? millilitres(ProductField field) {
@@ -187,18 +190,18 @@ class EditProductCubit extends Cubit<EditProductState> {
         errors[field] = FieldError.required;
         return null;
       }
-      final litres = double.tryParse(value);
-      if (litres == null || litres <= 0) {
+      final ml = DigitsInputFormatter.millilitres(value);
+      if (ml == null || ml <= 0) {
         errors[field] = FieldError.invalidNumber;
         return null;
       }
-      return (litres * 1000).round();
+      return ml;
     }
 
     if (product.usedOil) {
       final name = word(ProductField.name);
       final sizeMl = millilitres(ProductField.size);
-      final wholePrice = whole(ProductField.wholePrice);
+      final wholePrice = price(ProductField.wholePrice);
       if (errors.isNotEmpty) return null;
       return ProductDraft(
         name: name,
@@ -207,7 +210,7 @@ class EditProductCubit extends Cubit<EditProductState> {
         sizeMl: sizeMl!,
         saleMode: SaleMode.whole,
         cost: product.cost,
-        wholePrice: Money.pounds(wholePrice!),
+        wholePrice: wholePrice,
         sealedQty: product.sealedQty,
         looseMl: product.looseMl,
         minSealed: product.minSealed,
@@ -216,10 +219,13 @@ class EditProductCubit extends Cubit<EditProductState> {
     }
     if (product.byPiece) {
       final name = word(ProductField.name);
-      final wholePrice = whole(ProductField.wholePrice);
+      final wholePrice = price(ProductField.wholePrice);
       final minSealed = whole(ProductField.minSealed, needed: false) ?? 0;
       if (name != null && _pieceNames.contains(SearchText.fold(name))) {
         errors[ProductField.name] = FieldError.duplicateName;
+      }
+      if (product.costAboveWith(wholePrice: wholePrice).whole) {
+        errors[ProductField.wholePrice] = FieldError.costAbovePrice;
       }
       if (errors.isNotEmpty) return null;
       return ProductDraft(
@@ -229,7 +235,7 @@ class EditProductCubit extends Cubit<EditProductState> {
         sizeMl: pieceSizeMl,
         saleMode: SaleMode.whole,
         cost: product.cost,
-        wholePrice: Money.pounds(wholePrice!),
+        wholePrice: wholePrice,
         sealedQty: product.sealedQty,
         looseMl: product.looseMl,
         minSealed: minSealed,
@@ -239,11 +245,21 @@ class EditProductCubit extends Cubit<EditProductState> {
     final grade = word(ProductField.grade);
     final sizeMl = millilitres(ProductField.size);
     final wholePrice = state.shows(ProductField.wholePrice)
-        ? whole(ProductField.wholePrice)
+        ? price(ProductField.wholePrice)
         : null;
     final literPrice = state.shows(ProductField.literPrice)
-        ? whole(ProductField.literPrice)
+        ? price(ProductField.literPrice)
         : null;
+    final above = product.costAboveWith(
+      wholePrice: wholePrice,
+      literPrice: literPrice,
+    );
+    if (above.whole) {
+      errors[ProductField.wholePrice] = FieldError.costAbovePrice;
+    }
+    if (above.liter) {
+      errors[ProductField.literPrice] = FieldError.costAbovePrice;
+    }
     final minSealed = whole(ProductField.minSealed, needed: false) ?? 0;
     final barcode = state.text(ProductField.barcode);
     if (_barcodes.contains(barcode)) {
@@ -252,7 +268,7 @@ class EditProductCubit extends Cubit<EditProductState> {
     if (brand != null &&
         grade != null &&
         sizeMl != null &&
-        _identities.contains(_identityKey(brand, grade, sizeMl))) {
+        _identities.contains(identityKey(brand, grade, sizeMl))) {
       errors[ProductField.grade] = FieldError.duplicateProduct;
     }
     if (errors.isNotEmpty) return null;
@@ -264,8 +280,8 @@ class EditProductCubit extends Cubit<EditProductState> {
       sizeMl: sizeMl!,
       saleMode: product.saleMode,
       cost: product.cost,
-      wholePrice: wholePrice == null ? null : Money.pounds(wholePrice),
-      literPrice: literPrice == null ? null : Money.pounds(literPrice),
+      wholePrice: wholePrice,
+      literPrice: literPrice,
       sealedQty: product.sealedQty,
       looseMl: product.looseMl,
       minSealed: minSealed,

@@ -1,0 +1,29 @@
+appId: com.flutterknights.oil
+name: Backup card - an install never linked to Drive tries no backup after a change, a resume or a relaunch
+tags:
+  - backup-card
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/13-input-robustness/seed_shell.yaml
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: '[\s\S]*علامة التبويب 5 من 5'
+    timeout: 30000
+- runFlow: ../../helpers/12-backup-card/open_card.yaml
+- runFlow: ../../helpers/12-backup-card/expect_never.yaml
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'بيع جديد'
+    timeout: 60000
+- runFlow: ../../helpers/12-backup-card/open_card.yaml
+- runFlow: ../../helpers/12-backup-card/expect_never.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- extendedWaitUntil:
+    visible: '[\s\S]*Shell HX7[\s\S]*'
+    timeout: 5000

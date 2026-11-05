@@ -1,0 +1,52 @@
+appId: com.flutterknights.oil
+name: Credit sale - the phone is optional, warned about while empty, and a phoneless debtor shows «بدون تليفون» and no call button
+tags:
+  - sales-credit-debts
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/07-sales-credit-debts/seed_product.yaml
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: محمد فتحي
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Shell
+- runFlow: ../../helpers/07-sales-credit-debts/switch_to_debt.yaml
+- assertVisible: 'من غير تليفون هيبقى صعب تتابع الدين'
+- tapOn:
+    text: 'رقم التليفون[\s\S]*'
+    point: '95%,50%'
+- inputText: '01012345678'
+- tapOn: 'بيع جديد'
+- assertNotVisible: 'من غير تليفون هيبقى صعب تتابع الدين'
+- tapOn:
+    text: 'رقم التليفون[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- tapOn: 'بيع جديد'
+- assertVisible: 'من غير تليفون هيبقى صعب تتابع الدين'
+- tapOn: 'رقم اللوحة[\s\S]*'
+- inputText: س ب ع 2190
+- tapOn: 'بيع جديد'
+- tapOn: 'حفظ وإصدار الفاتورة'
+- extendedWaitUntil:
+    visible: 'فاتورة 1\nمعاينة PDF · A5'
+    timeout: 10000
+- back
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: debts
+- extendedWaitUntil:
+    visible: 'محمد فتحي\nبدون تليفون\n[\s\S]*\n900 جنيه'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*01012345678[\s\S]*'
+- tapOn: 'محمد فتحي\n[\s\S]*'
+- extendedWaitUntil:
+    visible: 'المتبقي عليه'
+    timeout: 5000
+- assertVisible: 'محمد فتحي'
+- assertVisible: 'واتساب'
+- assertNotVisible: 'اتصال'

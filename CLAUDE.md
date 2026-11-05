@@ -168,6 +168,16 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
 - `lib/features/products/` — the Products tab (04) and new product (05) end to end: model, local
   data source, repository, `ProductsCubit`, `NewProductCubit`, views. Spec and plan:
   `docs/superpowers/specs/2026-10-04-data-layer-and-products-design.md` and the matching plan.
+  A container's cost may not exceed its selling price on 05, edit and restock (`costAbove` in
+  `product.dart`, `FieldError.costAbovePrice`): equal is allowed, a litre price is compared per
+  container (`cost × 1000 > literPrice × sizeMl`), and used oil is never checked. Edit and restock
+  go through `Product.costAboveWith`, which checks only a cost or price that differs from the stored
+  one, so a product already priced below its cost stays editable. 05 refuses an active oil's brand,
+  grade and size, folded with `SearchText` (`FieldError.duplicateProduct` on «اللزوجة»), as edit does;
+  a stopped match is offered for reactivation and never blocks saving, unless an active twin holds
+  that identity, when nothing is offered. Edit checks the identity only when the brand, grade or size
+  changed, so a product already sharing its identity stays editable. 05 and edit refuse a selling price of 0 for every kind
+  (`FieldError.invalidNumber`), as 03b refuses a line at 0; a cost of 0 still saves.
 - Used oil, inside `lib/features/products/`: one product with no stock and no cost (`used_oil`,
   `Product.usedOil`), made on 05 through a «زيت مستعمل» switch that shows only while no used-oil
   product exists, stopped or not. Its form asks for a name, the container size and «سعر الجركن»;
@@ -254,8 +264,15 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   and `runningLow()` beside it in `product.dart` lists them, negatives first.
   Home imports debts, sales and products, and `ProfitPeriod` from profits for its month boundaries,
   and reads the app-scoped `SettingsCubit` for the hero's
-  name and `BackupCubit` for the last-backup pill opposite it (`BackupStatusChip`); nothing
-  imports home. Spec and plan: `docs/superpowers/specs/2026-10-09-home-design.md` and the
+  name and `BackupCubit` for the backup pill opposite it (`BackupStatusChip`), which always
+  shows: «فعّل النسخ» while unlinked, «بيتنسخ…» while an upload runs, «النسخ واقف» with no copy
+  after a failed or offline run, or after a failed run while changes wait, «في انتظار النسخ» while
+  other changes wait, «فعّل النسخ» while linked with no copy and nothing waiting, else «آخر نسخة
+  …»; the backup card adds «في تغييرات لسه ما اتنسختش» while changes wait. `health` is hydrated, so a failing install keeps «النسخ واقف» across a relaunch, and a good
+  restore resets it. A tap goes to the
+  settings tab, where the backup card is; the pill never backs up itself (Option A of
+  `docs/superpowers/specs/2026-10-31-auto-backup-design.md`). Nothing imports home. Spec and
+  plan: `docs/superpowers/specs/2026-10-09-home-design.md` and the
   matching plan.
 - `lib/features/settings/` — the settings tab (09): the shop's name, phone and address, edited in
   a sheet (`showShopSheet`, whose `ShopCubit` saves a cleared phone or address as null); the
@@ -305,7 +322,7 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   the real one.
 - `lib/features/backup/` — 09's backup card («النسخ الاحتياطي · Google Drive») and its three
   sheets (the copies, the destructive confirmation, a new install's first-backup question),
-  automatic backups, and the last backup home's pill shows. Backup imports no other feature; only
+  automatic backups, and the state home's pill shows. Backup imports no other feature; only
   the router, DI, `OilApp` and home import it. `BackupLocalDataSource` snapshots the open database
   with `VACUUM INTO` and restores a copy in place: `ATTACH`, validate (`user_version`,
   `quick_check`, `foreign_key_check`, every table's columns, exactly one settings row), then one
@@ -317,19 +334,35 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   authorizes through `google_sign_in`'s authorization client only: no sign-in, no Web client.
   Uploads are resumable and named `oil_<AppFormat.fileStamp>.sqlite` in UTC; the newest three
   (`BackupRepository.keptCopies`) are kept. `BackupCubit` is the third app-scoped Cubit, a
-  `HydratedCubit` holding `lastBackupAt`, `linked` and `pending` (a change since the last backup;
-  a fresh database's first open, which seeds the settings row, is not one); `OilApp` provides it,
+  `HydratedCubit` holding `lastBackupAt`, `linked`, `pending` (a change since the last backup;
+  a fresh database's first open, which seeds the settings row, is not one) and `health`; `OilApp` provides it,
   and its `AppLifecycleListener` calls `appPaused()` and `appResumed()`, which back up a linked
-  install with unsaved changes and retry once the network returns. Its failures are
-  `CancelledFailure`, `IncompatibleBackupFailure` and `InvalidBackupFailure`. Spec and plan:
-  `docs/superpowers/specs/2026-10-10-google-drive-backup-design.md` and the matching plan.
+  install with unsaved changes and retry once the network returns; a linked install also backs
+  up 30 seconds after its last change (`BackupCubit.quiet`). Its failures are
+  `CancelledFailure`, `IncompatibleBackupFailure` and `InvalidBackupFailure`. An upload in flight
+  survives the app leaving the screen. `BackupKeepAlive` (`OilApp`'s `MaterialApp.router`
+  builder) reports `isDue` (linked, changes waiting, nothing in progress) and `isUploading` on
+  `com.flutterknights.oil/backup`. `MainActivity` then runs `BackupService`, a `dataSync`
+  foreground service with a «بيتنسخ دلوقتي…» notification, while no screen shows and an upload
+  runs, or for 10 seconds while one is due or after one ends with changes waiting. While the app
+  is away, an upload that succeeds with a change saved during it still pending starts the next at
+  once, under the same service; a failure waits for its usual retry. One `FlutterEngine` lives for
+  the process (`provideFlutterEngine`, `shouldDestroyEngineWithHost` false), so back no longer
+  ends Dart, nor does a swipe from recents while the service runs, and a relaunch shows the
+  screen it left; each new activity replays the framework's last back handling and recents title,
+  which Dart sends only when they change. A new snapshot or restore file first deletes what a
+  killed run left. Spec and plan:
+  `docs/superpowers/specs/2026-10-10-google-drive-backup-design.md` and the matching plan; the
+  keep-alive is a revision in `docs/superpowers/specs/2026-10-31-auto-backup-design.md`.
 - `google_sign_in` 7.2.0, `googleapis` 17.0.0 (imported `as drive` in the remote data source),
   `connectivity_plus` 7.3.2 and `http` 1.6.0 are dependencies. Tests mock `GoogleSignIn`,
   `GoogleSignInAuthorizationClient` and `Connectivity` with mocktail and answer Drive with a
   `MockClient`, so no test touches a Google or connectivity channel; `BackupCubit` starts
   unlinked, so app tests never reach either. The manifest turns Android's Auto Backup off
   (`allowBackup="false"`, and `data_extraction_rules.xml` for device transfer), so a reinstall
-  starts empty and unlinked. The README has the Google Cloud setup a phone needs.
+  starts empty and unlinked. It declares `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` and
+  `WAKE_LOCK` for `BackupService`, and asks for no notification permission. The README has the
+  Google Cloud setup a phone needs.
 - Barcodes, inside `lib/features/products/` and `lib/features/sales/` (05, 03b): `products` gains a
   nullable, unique `barcode` column, declared last, and `Product` and `ProductDraft` carry it. The
   schema stays at version 1, so a phone that ran an older build clears its app data once, and a
@@ -349,8 +382,8 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   `docs/superpowers/specs/2026-10-17-barcode-design.md` and the matching plan.
 - `mobile_scanner` 7.4.2 is a dependency (`^7.4.2`, like every other line; the lock holds 7.4.2),
   with its CameraX and its bundled ML Kit model, which scans offline and makes the APK larger. The
-  manifest declares `CAMERA`, as the plugin's own does, and the plugin asks for it when
-  scanning starts. The scanner's test mocks `dev.steenbakker.mobile_scanner/scanner/method` and its
+  manifest declares `CAMERA`, as the plugin's own does, with the camera feature not required (a
+  barcode can be typed), and the plugin asks for it when scanning starts. The scanner's test mocks `dev.steenbakker.mobile_scanner/scanner/method` and its
   two event channels; no other test builds the scanner. The emulator cannot scan, so demos type the
   barcode.
 - Cairo is vendored at `assets/fonts/` in four weights (400/500/600/700) and declared per weight
@@ -361,7 +394,8 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
 **Not built yet:** `core/network/` — so `ApiClient` and `ApiConstants` are still names the docs
 use that the code has not defined. The export has no period picker, so a month exports only
 while it is current (export spec D5); «الأرباح» shows any past month, but the file does not.
-Backup runs only while the app is open, makes no scheduled daily copy, and never shows, switches
+Backup starts only while the app is open (an upload already running finishes after it leaves the
+screen; Force stop still ends it), makes no scheduled daily copy, and never shows, switches
 or signs out of the Google account (backup spec D2): no frame draws them. 08 does not print: the
 shop has no printer. Editing a sale in place, splitting one collection by hand across invoices, and an
 archive of voided sales are out (corrections spec Out); editing a payment waits for a frame (debts spec D10). More than one used-oil product, a cost or a

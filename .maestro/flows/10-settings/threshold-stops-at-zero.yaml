@@ -1,0 +1,45 @@
+appId: com.flutterknights.oil
+name: Settings - the default threshold stops at 0, where قلّل is disabled and زوّد still works
+tags:
+  - settings
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: settings
+- assertVisible:
+    text: 'قلّل'
+    enabled: true
+- runFlow:
+    file: ../../helpers/10-settings/step_threshold.yaml
+    env:
+      DIR: down
+      EXPECT: '2'
+- runFlow:
+    file: ../../helpers/10-settings/step_threshold.yaml
+    env:
+      DIR: down
+      EXPECT: '1'
+- runFlow:
+    file: ../../helpers/10-settings/step_threshold.yaml
+    env:
+      DIR: down
+      EXPECT: '0'
+- assertVisible:
+    text: 'قلّل'
+    enabled: false
+- assertVisible:
+    text: 'زوّد'
+    enabled: true
+- tapOn: 'قلّل'
+- assertVisible: '0, حد النقص الافتراضي[\s\S]*'
+- assertNotVisible: '[\s\S]*-1, حد النقص الافتراضي[\s\S]*'
+- runFlow:
+    file: ../../helpers/10-settings/step_threshold.yaml
+    env:
+      DIR: up
+      EXPECT: '1'
+- assertVisible:
+    text: 'قلّل'
+    enabled: true

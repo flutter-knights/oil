@@ -178,16 +178,17 @@ void main() {
   }
 
   test('a snapshot holds the rows and user_version 1, in a new file each '
-      'time', () async {
+      'time that replaces the one before', () async {
     await _seed(db);
 
     final first = await source.snapshot();
     final second = await source.snapshot();
 
-    expect(first.path, matches(RegExp(r'/oil_snapshot_\d+\.sqlite$')));
-    expect(first.parent.path, temp.path);
+    expect(second.path, matches(RegExp(r'/oil_snapshot_\d+\.sqlite$')));
+    expect(second.parent.path, temp.path);
     expect(second.path, isNot(first.path));
-    final copy = AppDatabase(NativeDatabase(first));
+    expect(first.existsSync(), isFalse);
+    final copy = AppDatabase(NativeDatabase(second));
     addTearDown(copy.close);
     final version = await copy.customSelect('PRAGMA user_version').getSingle();
     expect(version.read<int>('user_version'), 1);
@@ -364,4 +365,33 @@ void main() {
 
     expect(snapshot.existsSync(), isFalse);
   });
+
+  for (final (name, fresh) in [
+    ('snapshot', (BackupLocalDataSource source) => source.snapshot()),
+    ('scratchFile', (BackupLocalDataSource source) => source.scratchFile()),
+  ]) {
+    test('$name deletes what a killed backup or restore left behind, and '
+        'nothing else', () async {
+      final left = [
+        'oil_snapshot_1.sqlite',
+        'oil_snapshot_1.sqlite-journal',
+        'oil_restore_2.sqlite',
+      ];
+      for (final file in [...left, 'keep.txt']) {
+        File('${temp.path}/$file').writeAsStringSync('x');
+      }
+      Directory('${temp.path}/whatsapp').createSync();
+      await _seed(db);
+
+      final file = await fresh(source);
+
+      for (final file in left) {
+        expect(File('${temp.path}/$file').existsSync(), isFalse);
+      }
+      expect(File('${temp.path}/keep.txt').existsSync(), isTrue);
+      expect(File('${temp.path}/oil.sqlite').existsSync(), isTrue);
+      expect(Directory('${temp.path}/whatsapp').existsSync(), isTrue);
+      expect(file.parent.path, temp.path);
+    });
+  }
 }

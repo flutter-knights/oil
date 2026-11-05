@@ -1,0 +1,36 @@
+appId: com.flutterknights.oil
+name: Cost rule - 05 compares a litre-only cost with litre price times size (401 refused, 400 saved)
+tags:
+  - products-cost-validation
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/fill_oil_form.yaml
+    env:
+      MODE: liter
+      BRAND: Total
+      GRADE: 10W-40
+      SIZE: '4'
+      COST: '401'
+      LITER_PRICE: '100'
+      SEALED: '3'
+- tapOn: 'حفظ المنتج'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/expect_cost_error.yaml
+    env:
+      FIELD: التكلفة
+- assertNotVisible: 'اتحفظ المنتج'
+- tapOn: 'منتج جديد'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/set_number.yaml
+    env:
+      FIELD: التكلفة
+      VALUE: '400'
+- extendedWaitUntil:
+    notVisible: '[\s\S]*التكلفة أعلى من سعر البيع[\s\S]*'
+    timeout: 5000
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: 'اتحفظ المنتج'
+    timeout: 5000
+- assertVisible: '[\s\S]*Total 10W-40[\s\S]*لتر بس[\s\S]*3 جراكن · 0 لتر سايب[\s\S]*لتر 100'

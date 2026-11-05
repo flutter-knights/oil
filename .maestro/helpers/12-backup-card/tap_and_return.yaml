@@ -1,0 +1,45 @@
+appId: com.flutterknights.oil
+---
+- tapOn: ${LABEL}
+- extendedWaitUntil:
+    visible:
+      text: ${LABEL}
+      enabled: true
+    timeout: 20000
+    optional: true
+- takeScreenshot: ${SHOT}
+- repeat:
+    while:
+      notVisible:
+        text: ${LABEL}
+        enabled: true
+    times: 3
+    commands:
+      - back
+      - extendedWaitUntil:
+          visible:
+            text: ${LABEL}
+            enabled: true
+          timeout: 10000
+          optional: true
+- runFlow:
+    when:
+      notVisible: '[\s\S]*علامة التبويب 5 من 5'
+    commands:
+      - launchApp:
+          stopApp: false
+      - extendedWaitUntil:
+          visible: '[\s\S]*علامة التبويب 5 من 5'
+          timeout: 60000
+      - runFlow: open_card.yaml
+- extendedWaitUntil:
+    visible:
+      text: ${LABEL}
+      enabled: true
+    timeout: 10000
+- assertVisible: 'الإعدادات\nعلامة التبويب 5 من 5'
+- assertNotVisible: '[\s\S]*اتعملت نسخة احتياطية[\s\S]*'
+- assertNotVisible: '[\s\S]*اترجعت النسخة[\s\S]*'
+- assertNotVisible: '[\s\S]*في نسخ على الحساب ده[\s\S]*'
+- assertNotVisible: '[\s\S]*اختار نسخة[\s\S]*'
+- assertNotVisible: '[\s\S]*ترجّع النسخة دي؟[\s\S]*'

@@ -1,0 +1,65 @@
+appId: com.flutterknights.oil
+name: Shell - each of the five tabs opens on its own content
+tags:
+  - shell-language
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- assertVisible: 'تسجيل دفعة'
+- assertVisible: 'الديون المستحقة'
+- assertVisible: 'النهارده لحد دلوقتي'
+- assertVisible: 'كاش 0 · آجل 0'
+- assertVisible: 'صافي ربح النهارده\n0 جنيه'
+- assertVisible: 'الشهر ده مقابل اللي فات'
+- takeScreenshot: home-arabic
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- extendedWaitUntil:
+    visible: 'إجمالي اليوم'
+    timeout: 5000
+- assertVisible: 'المبيعات'
+- assertVisible: 'ابحث باسم العميل أو رقم الفاتورة أو اللوحة'
+- assertVisible: 'النهارده\n[\s\S]*'
+- assertVisible: 'مفيش فواتير في اليوم ده'
+- assertNotVisible: 'تسجيل دفعة'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: 'المنتجات'
+- assertVisible: 'لسه مفيش منتجات'
+- assertNotVisible: 'إجمالي اليوم'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: debts
+- extendedWaitUntil:
+    visible: 'المديونيات'
+    timeout: 5000
+- assertVisible: 'مفيش ديون'
+- assertNotVisible: 'لسه مفيش منتجات'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: settings
+- extendedWaitUntil:
+    visible: 'اللغة'
+    timeout: 5000
+- assertVisible: 'الإعدادات'
+- assertVisible: 'بيانات المحل\nمحل الجنزوري للزيوت\nعلى الفاتورة'
+- assertVisible: 'العربية'
+- assertVisible: 'English'
+- assertVisible: 'العملة\nجنيه مصري · ج.م'
+- assertNotVisible: 'المديونيات'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- extendedWaitUntil:
+    visible: 'تسجيل دفعة'
+    timeout: 5000
+- assertNotVisible: 'اللغة'

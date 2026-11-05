@@ -1,0 +1,47 @@
+appId: com.flutterknights.oil
+name: Input robustness - a down payment typed as «١٬٢٠٠» reads 1,200, leaves 600 owed and is saved as 1,200
+tags:
+  - input-robustness
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/13-input-robustness/seed_shell.yaml
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: سارة محمود
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Shell
+      QTY: '2'
+- runFlow: ../../helpers/13-input-robustness/switch_to_debt.yaml
+- runFlow:
+    file: ../../helpers/13-input-robustness/set_number.yaml
+    env:
+      FIELD: المدفوع دلوقتي
+      VALUE: '١٬٢٠٠'
+      UNFOCUS: بيع جديد
+- assertVisible: '1,200'
+- assertVisible: 'الباقي آجل\n600 جنيه'
+- tapOn: 'رقم اللوحة[\s\S]*'
+- inputText: س ب ع 2190
+- tapOn: 'بيع جديد'
+- tapOn: 'حفظ وإصدار الفاتورة'
+- extendedWaitUntil:
+    visible: 'فاتورة 1\nمعاينة PDF · A5'
+    timeout: 10000
+- back
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- extendedWaitUntil:
+    visible: '[\s\S]*سارة محمود[\s\S]*مدفوع 1,200 · باقي 600[\s\S]*'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: debts
+- extendedWaitUntil:
+    visible: 'سارة محمود\n[\s\S]*\n600 جنيه'
+    timeout: 5000

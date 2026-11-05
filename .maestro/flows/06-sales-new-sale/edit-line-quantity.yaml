@@ -1,0 +1,46 @@
+appId: com.flutterknights.oil
+name: New sale - editing a line changes its quantity in place
+tags:
+  - sales-new-sale
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: كريم عادل
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Mobil
+- assertVisible: '950 جنيه'
+- runFlow:
+    file: ../../helpers/06-sales-new-sale/open_line_edit.yaml
+    env:
+      LINE: '[\s\S]*Mobil 5W-30[\s\S]*1 جركن × 950[\s\S]*'
+- assertVisible: 'حذف'
+- assertVisible: 'مسح'
+- assertNotVisible: 'إضافة للفاتورة'
+- assertVisible: '1, [\s\S]*Mobil 5W-30[\s\S]*'
+- tapOn: 'زوّد'
+- tapOn: 'زوّد'
+- assertVisible: '3, [\s\S]*Mobil 5W-30[\s\S]*'
+- assertVisible: '[\s\S]*إجمالي الصنف[\s\S]*2,850 جنيه[\s\S]*'
+- tapOn: 'حفظ التعديل'
+- extendedWaitUntil:
+    notVisible: 'حفظ التعديل'
+    timeout: 5000
+- assertVisible: 'الأصناف · 1'
+- tapOn: 'بيع جديد'
+- assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*3 جراكن × 950[\s\S]*2,850[\s\S]*'
+- assertNotVisible: '[\s\S]*1 جركن × 950[\s\S]*'
+- assertVisible: '2,850 جنيه'

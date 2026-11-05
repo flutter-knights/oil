@@ -1,0 +1,82 @@
+appId: com.flutterknights.oil
+name: Products maintenance - edit keeps a product's own barcode but refuses another product's
+tags:
+  - products-maintenance
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      MODE: whole
+      COST: '200'
+      WHOLE_PRICE: '950'
+      SEALED: '10'
+      BARCODE: '6221234567890'
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '5'
+      BARCODE: '6229876543210'
+- runFlow:
+    file: ../../helpers/05-products-maintenance/product_action.yaml
+    env:
+      PRODUCT: Shell HX7
+      ACTION: تعديل المنتج
+- extendedWaitUntil:
+    visible: 'حفظ التعديلات'
+    timeout: 5000
+- assertVisible: '6229876543210'
+- tapOn:
+    text: 'سعر الجركن[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '920'
+- tapOn: 'تعديل المنتج'
+- tapOn: 'حفظ التعديلات'
+- extendedWaitUntil:
+    visible: 'اتحفظت التعديلات'
+    timeout: 5000
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*\nجركن 920'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- runFlow:
+    file: ../../helpers/05-products-maintenance/product_action.yaml
+    env:
+      PRODUCT: Shell HX7
+      ACTION: تعديل المنتج
+- extendedWaitUntil:
+    visible: 'حفظ التعديلات'
+    timeout: 5000
+- tapOn:
+    text: 'الباركود[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '6221234567890'
+- tapOn: 'تعديل المنتج'
+- tapOn: 'حفظ التعديلات'
+- assertVisible: '[\s\S]*الباركود ده على منتج تاني[\s\S]*'
+- assertNotVisible: 'اتحفظت التعديلات'
+- back
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/05-products-maintenance/product_action.yaml
+    env:
+      PRODUCT: Shell HX7
+      ACTION: تعديل المنتج
+- extendedWaitUntil:
+    visible: 'حفظ التعديلات'
+    timeout: 5000
+- assertVisible: '6229876543210'

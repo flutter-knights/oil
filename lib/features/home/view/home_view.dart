@@ -63,15 +63,21 @@ class _HomeViewState extends State<HomeView> {
           BlocSelector<SettingsCubit, SettingsState, String?>(
             selector: (state) => state.settings?.shopName,
             builder: (context, shopName) =>
-                BlocSelector<BackupCubit, BackupState, DateTime?>(
-                  selector: (state) => state.lastBackupAt,
-                  builder: (context, lastBackupAt) =>
+                BlocBuilder<BackupCubit, BackupState>(
+                  buildWhen: (previous, current) =>
+                      previous.linked != current.linked ||
+                      previous.health != current.health ||
+                      previous.pending != current.pending ||
+                      previous.isUploading != current.isUploading ||
+                      previous.lastBackupAt != current.lastBackupAt,
+                  builder: (context, backup) =>
                       BlocSelector<HomeCubit, HomeState, DateTime>(
                         selector: (state) => state.today,
                         builder: (context, today) => HomeHeader(
                           shopName: shopName ?? l10n.appTitle,
                           today: today,
-                          lastBackupAt: lastBackupAt,
+                          backup: backup,
+                          onBackupTap: () => context.go(AppRoutes.settingsPath),
                         ),
                       ),
                 ),

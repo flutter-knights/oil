@@ -1,0 +1,9 @@
+appId: com.flutterknights.oil
+---
+- tapOn: 'حفظ'
+- extendedWaitUntil:
+    visible: 'اتحفظت بيانات المحل'
+    timeout: 5000
+- extendedWaitUntil:
+    notVisible: 'اسم المحل[\s\S]*'
+    timeout: 5000

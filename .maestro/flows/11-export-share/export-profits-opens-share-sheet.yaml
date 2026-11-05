@@ -1,0 +1,23 @@
+appId: com.flutterknights.oil
+name: Export - «الأرباح» shares this month's file after a sale and an expense
+tags:
+  - export-share
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/11-export-share/sell_shell.yaml
+    env:
+      CUSTOMER: أحمد سعيد
+      PAY: cash
+- back
+- runFlow:
+    file: ../../helpers/add_expense.yaml
+    env:
+      AMOUNT: '50'
+      NOTE: شاي
+- runFlow:
+    file: ../../helpers/11-export-share/export_file.yaml
+    env:
+      LABEL: الأرباح
+      FILE: 'الأرباح_[^_]+_[0-9]{4}[.]xlsx'
+      SHOT: export-profits

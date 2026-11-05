@@ -9,14 +9,22 @@ import '../model/backup_copy.dart';
 import 'backup_state.dart';
 
 class BackupCubit extends HydratedCubit<BackupState> {
+  static const quiet = Duration(seconds: 30);
+
   final BackupRepository repository;
   final DateTime Function() now;
+  final Duration debounce;
   StreamSubscription<Either<Failure, Unit>>? _changes;
   StreamSubscription<Either<Failure, bool>>? _online;
+  Timer? _settle;
   int _changeCount = 0;
+  bool _away = false;
 
-  BackupCubit({required this.repository, this.now = DateTime.now})
-    : super(BackupState(today: _dateOf(now())));
+  BackupCubit({
+    required this.repository,
+    this.now = DateTime.now,
+    this.debounce = quiet,
+  }) : super(BackupState(today: _dateOf(now())));
 
   @override
   String get storagePrefix => 'BackupCubit';
@@ -27,6 +35,7 @@ class BackupCubit extends HydratedCubit<BackupState> {
       if (isClosed) return;
       _changeCount++;
       if (!state.pending) emit(state.copyWith(pending: true));
+      if (state.linked) _backUpOnceSettled();
     });
     previous?.cancel();
     if (state.linked && !state.pending) {
@@ -37,12 +46,16 @@ class BackupCubit extends HydratedCubit<BackupState> {
   }
 
   void appResumed() {
+    _away = false;
     final today = _dateOf(now());
     if (today != state.today) emit(state.copyWith(today: today));
     _backUpIfDue();
   }
 
-  void appPaused() => _backUpIfDue();
+  void appPaused() {
+    _away = true;
+    _backUpIfDue();
+  }
 
   Future<void> backUp() async {
     if (state.isBusy) return;
@@ -92,9 +105,16 @@ class BackupCubit extends HydratedCubit<BackupState> {
     emit(
       result.fold(
         _ended,
-        (_) => state.copyWith(linked: true, status: BackupStatus.restored),
+        (_) => state.copyWith(
+          linked: true,
+          health: BackupHealth.ok,
+          status: BackupStatus.restored,
+        ),
       ),
     );
+    if (state.status == BackupStatus.restored && state.pending) {
+      _backUpOnceSettled();
+    }
   }
 
   void cancelRestore() {
@@ -106,9 +126,7 @@ class BackupCubit extends HydratedCubit<BackupState> {
   }
 
   void _backUpIfDue() {
-    if (state.linked && state.pending && !state.isBusy) {
-      _upload(interactive: false);
-    }
+    if (state.isDue) _upload(interactive: false);
   }
 
   Future<void> _upload({required bool interactive}) async {
@@ -145,7 +163,16 @@ class BackupCubit extends HydratedCubit<BackupState> {
             status: interactive ? BackupStatus.backedUp : BackupStatus.idle,
           ),
         );
+        if (_away) _backUpIfDue();
       },
+    );
+  }
+
+  void _backUpOnceSettled() {
+    _settle?.cancel();
+    _settle = Timer(
+      debounce,
+      () => state.isBusy ? _backUpOnceSettled() : _backUpIfDue(),
     );
   }
 
@@ -191,6 +218,8 @@ class BackupCubit extends HydratedCubit<BackupState> {
       lastBackupAt: at == null ? null : DateTime.tryParse(at)?.toLocal(),
       linked: linked,
       pending: pending,
+      health:
+          BackupHealth.values.asNameMap()[json['health']] ?? BackupHealth.ok,
     );
   }
 
@@ -199,10 +228,12 @@ class BackupCubit extends HydratedCubit<BackupState> {
     'lastBackupAt': state.lastBackupAt?.toUtc().toIso8601String(),
     'linked': state.linked,
     'pending': state.pending,
+    'health': state.health.name,
   };
 
   @override
   Future<void> close() async {
+    _settle?.cancel();
     await _changes?.cancel();
     await _online?.cancel();
     return super.close();

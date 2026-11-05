@@ -1,0 +1,35 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    file: ../sale_start.yaml
+    env:
+      CUSTOMER: ${CUSTOMER}
+- runFlow:
+    file: pick_product.yaml
+    env:
+      QUERY: Shell
+- repeat:
+    times: ${(QTY || 1) - 1}
+    commands:
+      - tapOn: 'زوّد'
+- tapOn: 'إضافة للفاتورة'
+- extendedWaitUntil:
+    visible: 'الأصناف · 1'
+    timeout: 5000
+- tapOn: 'بيع جديد'
+- scrollUntilVisible:
+    element: 'آجل'
+- tapOn: 'آجل'
+- scrollUntilVisible:
+    element: 'رقم اللوحة[\s\S]*'
+- tapOn: 'رقم اللوحة[\s\S]*'
+- inputText: 'س ب ع 2190'
+- tapOn: 'بيع جديد'
+- tapOn: 'حفظ وإصدار الفاتورة'
+- extendedWaitUntil:
+    visible: 'فاتورة [0-9]+\nمعاينة PDF · A5'
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible: 'الرئيسية\nعلامة التبويب 1 من 5'
+    timeout: 5000

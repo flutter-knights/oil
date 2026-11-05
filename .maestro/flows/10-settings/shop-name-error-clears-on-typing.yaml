@@ -1,0 +1,25 @@
+appId: com.flutterknights.oil
+name: Settings - typing a shop name after the «مطلوب» error clears it, and the save then goes through
+tags:
+  - settings
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/10-settings/open_shop_sheet.yaml
+- runFlow:
+    file: ../../helpers/10-settings/set_shop_field.yaml
+    env:
+      FIELD: اسم المحل
+- tapOn: 'حفظ'
+- extendedWaitUntil:
+    visible: '(مطلوب|اسم المحل, مطلوب[\s\S]+مطلوب[\s\S]*)'
+    timeout: 5000
+- tapOn: 'اسم المحل[\s\S]*'
+- inputText: 'محل الأمانة'
+- extendedWaitUntil:
+    notVisible: '(مطلوب|اسم المحل, مطلوب[\s\S]+مطلوب[\s\S]*)'
+    timeout: 5000
+- assertVisible: 'حفظ'
+- runFlow: ../../helpers/10-settings/save_shop.yaml
+- extendedWaitUntil:
+    visible: 'بيانات المحل\nمحل الأمانة\nعلى الفاتورة'
+    timeout: 5000

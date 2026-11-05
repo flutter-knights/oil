@@ -1,0 +1,74 @@
+appId: com.flutterknights.oil
+name: New sale - 02's day navigator goes back to earlier days and never past today
+tags:
+  - sales-new-sale
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/06-sales-new-sale/sale_start_from_sales.yaml
+    env:
+      CUSTOMER: نادر كمال
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Mobil
+      QTY: '2'
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- back
+- extendedWaitUntil:
+    visible: 'الفواتير · 1'
+    timeout: 5000
+- assertVisible: 'النهارده\n[\s\S]*'
+- assertVisible: '1,900 جنيه'
+- assertVisible:
+    text: 'اليوم اللي بعده'
+    enabled: false
+- tapOn: 'اليوم اللي بعده'
+- waitForAnimationToEnd
+- assertVisible: 'النهارده\n[\s\S]*'
+- assertVisible: 'الفواتير · 1'
+- tapOn: 'اليوم اللي قبله'
+- extendedWaitUntil:
+    visible: '[\s\S]*مفيش فواتير في اليوم ده[\s\S]*'
+    timeout: 5000
+- assertVisible: 'امبارح\n[\s\S]*'
+- assertNotVisible: 'الفواتير · [0-9]+'
+- assertNotVisible: '[\s\S]*نادر كمال[\s\S]*'
+- assertNotVisible: '1,900 جنيه'
+- assertVisible:
+    text: 'اليوم اللي بعده'
+    enabled: true
+- tapOn: 'اليوم اللي قبله'
+- extendedWaitUntil:
+    notVisible: 'امبارح\n[\s\S]*'
+    timeout: 5000
+- assertNotVisible: 'النهارده\n[\s\S]*'
+- assertVisible: '[\s\S]*مفيش فواتير في اليوم ده[\s\S]*'
+- tapOn: 'اليوم اللي بعده'
+- extendedWaitUntil:
+    visible: 'امبارح\n[\s\S]*'
+    timeout: 5000
+- tapOn: 'اليوم اللي بعده'
+- extendedWaitUntil:
+    visible: 'الفواتير · 1'
+    timeout: 5000
+- assertVisible: 'النهارده\n[\s\S]*'
+- assertVisible: '[\s\S]*نادر كمال[\s\S]*كاش[\s\S]*فاتورة 1 · [\s\S]*1,900 جنيه[\s\S]*'
+- assertVisible: '1,900 جنيه'
+- assertVisible:
+    text: 'اليوم اللي بعده'
+    enabled: false
+- tapOn: 'اليوم اللي بعده'
+- waitForAnimationToEnd
+- assertVisible: 'النهارده\n[\s\S]*'
+- assertVisible: 'الفواتير · 1'

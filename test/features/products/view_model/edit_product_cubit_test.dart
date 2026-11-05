@@ -61,6 +61,24 @@ void main() {
     expect(cubit.state.isDirty, isFalse);
   });
 
+  test('load groups a four-digit price as the field types it', () async {
+    onGetAll([
+      sampleProduct(
+        id: 9,
+        saleMode: SaleMode.whole,
+        wholePrice: const Money.pounds(1200),
+        minSealed: 1500,
+      ),
+    ]);
+
+    await cubit.load(9);
+
+    expect(cubit.state.text(ProductField.wholePrice), '1,200');
+    expect(cubit.state.text(ProductField.minSealed), '1,500');
+    cubit.fieldChanged(ProductField.wholePrice, '1,200');
+    expect(cubit.state.isDirty, isFalse);
+  });
+
   test('isDirty flips once a field changes', () async {
     onGetAll([_seven]);
     await cubit.load(7);
@@ -97,6 +115,61 @@ void main() {
       verifyNever(() => repository.update(any(), any()));
     },
   );
+
+  test('changing the brand clears duplicateProduct under the grade', () async {
+    onGetAll([_seven, _eight]);
+    await cubit.load(8);
+    cubit.fieldChanged(ProductField.brand, 'Mobil');
+    cubit.fieldChanged(ProductField.grade, '5W-30');
+    await cubit.submit();
+
+    cubit.fieldChanged(ProductField.brand, 'Castrol');
+
+    expect(cubit.state.errors, isEmpty);
+  });
+
+  test('changing the brand keeps an error on a price', () async {
+    onGetAll([_seven, _eight]);
+    await cubit.load(8);
+    cubit.fieldChanged(ProductField.brand, 'Mobil');
+    cubit.fieldChanged(ProductField.grade, '5W-30');
+    cubit.fieldChanged(ProductField.wholePrice, '0');
+    await cubit.submit();
+
+    cubit.fieldChanged(ProductField.brand, 'Castrol');
+
+    expect(cubit.state.errors, {
+      ProductField.wholePrice: FieldError.invalidNumber,
+    });
+  });
+
+  test('an active product may take a stopped product\'s identity', () async {
+    onGetAll([sampleProduct(id: 7, stoppedAt: DateTime(2026, 9, 1)), _eight]);
+    await cubit.load(8);
+    cubit.fieldChanged(ProductField.brand, 'Mobil');
+    cubit.fieldChanged(ProductField.grade, '5W-30');
+
+    await cubit.submit();
+
+    expect(cubit.state.errors, isEmpty);
+    verify(() => repository.update(8, any())).called(1);
+  });
+
+  for (final (id, role) in [(7, 'stopped'), (9, 'active')]) {
+    test('the $role twin keeps saving a price change', () async {
+      onGetAll([
+        sampleProduct(id: 7, stoppedAt: DateTime(2026, 9, 1)),
+        sampleProduct(id: 9),
+      ]);
+      await cubit.load(id);
+      cubit.fieldChanged(ProductField.wholePrice, '990');
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, isEmpty);
+      verify(() => repository.update(id, any())).called(1);
+    });
+  }
 
   test('submit saves the edited draft and emits saved', () async {
     onGetAll([_seven]);
@@ -234,6 +307,112 @@ void main() {
       expect(cubit.state.brands, ['Mobil']);
     });
   });
+
+  group('a price below the cost', () {
+    for (final (field, price, below) in [
+      (ProductField.wholePrice, '820', '819'),
+      (ProductField.literPrice, '205', '204'),
+    ]) {
+      test('is refused on $field, and an equal one saves', () async {
+        onGetAll([_seven]);
+        await cubit.load(7);
+
+        cubit.fieldChanged(field, below);
+        await cubit.submit();
+        expect(cubit.state.errors, {field: FieldError.costAbovePrice});
+        verifyNever(() => repository.update(any(), any()));
+
+        cubit.fieldChanged(field, price);
+        expect(cubit.state.errors, isEmpty);
+        await cubit.submit();
+        verify(() => repository.update(7, any())).called(1);
+      });
+    }
+
+    test(
+      'puts each error on its own price, and fixing one keeps the other',
+      () async {
+        onGetAll([_seven]);
+        await cubit.load(7);
+        cubit
+          ..fieldChanged(ProductField.wholePrice, '800')
+          ..fieldChanged(ProductField.literPrice, '200');
+
+        await cubit.submit();
+
+        expect(cubit.state.errors, {
+          ProductField.wholePrice: FieldError.costAbovePrice,
+          ProductField.literPrice: FieldError.costAbovePrice,
+        });
+
+        cubit.fieldChanged(ProductField.wholePrice, '900');
+
+        expect(cubit.state.errors, {
+          ProductField.literPrice: FieldError.costAbovePrice,
+        });
+      },
+    );
+
+    test('lets an untouched price below the cost save', () async {
+      onGetAll([
+        sampleProduct(
+          id: 7,
+          wholePrice: const Money.pounds(800),
+          literPrice: const Money.pounds(200),
+        ),
+      ]);
+      await cubit.load(7);
+      cubit.fieldChanged(ProductField.minSealed, '5');
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, isEmpty);
+      verify(() => repository.update(7, any())).called(1);
+    });
+
+    test('holds a sealed-only product to its jerrycan price', () async {
+      onGetAll([sampleProduct(id: 7, saleMode: SaleMode.whole)]);
+      await cubit.load(7);
+      cubit.fieldChanged(ProductField.wholePrice, '819');
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, {
+        ProductField.wholePrice: FieldError.costAbovePrice,
+      });
+    });
+
+    test('holds a piece to its average cost', () async {
+      onGetAll([samplePiece()]);
+      await cubit.load(11);
+      cubit.fieldChanged(ProductField.wholePrice, '99');
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, {
+        ProductField.wholePrice: FieldError.costAbovePrice,
+      });
+      verifyNever(() => repository.update(any(), any()));
+    });
+  });
+
+  for (final (label, product, price) in [
+    ('a jerrycan', _seven, ProductField.wholePrice),
+    ('a litre', _seven, ProductField.literPrice),
+    ('a piece', samplePiece(), ProductField.wholePrice),
+    ('used oil', sampleUsedOil(), ProductField.wholePrice),
+  ]) {
+    test('$label sold at 0 is not a price the form accepts', () async {
+      onGetAll([product]);
+      await cubit.load(product.id);
+      cubit.fieldChanged(price, '0');
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, {price: FieldError.invalidNumber});
+      verifyNever(() => repository.update(any(), any()));
+    });
+  }
 
   test('reactivate calls the repository and emits reactivated', () async {
     onGetAll([sampleProduct(id: 7, stoppedAt: DateTime(2026, 9, 1))]);

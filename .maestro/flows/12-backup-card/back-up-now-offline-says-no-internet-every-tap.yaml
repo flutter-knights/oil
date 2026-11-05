@@ -1,0 +1,27 @@
+appId: com.flutterknights.oil
+name: Backup card - offline, every «نسخ دلوقتي» says there is no internet and the line stays «لسه ما اتعملتش نسخة», never amber
+tags:
+  - backup-card
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- setAirplaneMode: enabled
+- runFlow: ../../helpers/13-input-robustness/seed_shell.yaml
+- runFlow: ../../helpers/12-backup-card/open_card.yaml
+- tapOn: 'نسخ دلوقتي'
+- extendedWaitUntil:
+    visible: '[\s\S]*مفيش نت، اتأكد من الاتصال وحاول تاني[\s\S]*'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*اتعملت نسخة احتياطية[\s\S]*'
+- assertNotVisible: '[\s\S]*في نسخ على الحساب ده[\s\S]*'
+- takeScreenshot: offline-back-up-snackbar
+- runFlow: ../../helpers/12-backup-card/expect_never.yaml
+- extendedWaitUntil:
+    notVisible: '[\s\S]*مفيش نت، اتأكد من الاتصال وحاول تاني[\s\S]*'
+    timeout: 5000
+- tapOn: 'نسخ دلوقتي'
+- extendedWaitUntil:
+    visible: '[\s\S]*مفيش نت، اتأكد من الاتصال وحاول تاني[\s\S]*'
+    timeout: 5000
+- runFlow: ../../helpers/12-backup-card/expect_never.yaml

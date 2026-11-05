@@ -1,0 +1,41 @@
+appId: com.flutterknights.oil
+name: Language - the chosen language survives a relaunch, both ways
+tags:
+  - shell-language
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/01-shell-language/to_english.yaml
+- runFlow:
+    file: ../../helpers/01-shell-language/tab.yaml
+    env:
+      TAB: home
+- extendedWaitUntil:
+    visible: 'Record payment'
+    timeout: 5000
+- assertVisible: 'Home\n[\s\S]*'
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'Record payment'
+    timeout: 60000
+- assertVisible: 'New sale'
+- assertVisible: 'Home\n[\s\S]*'
+- assertNotVisible: 'تسجيل دفعة'
+- assertNotVisible: '[\s\S]*علامة التبويب[\s\S]*'
+- runFlow: ../../helpers/01-shell-language/to_arabic.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- extendedWaitUntil:
+    visible: 'تسجيل دفعة'
+    timeout: 5000
+- assertVisible: 'الرئيسية\nعلامة التبويب 1 من 5'
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'تسجيل دفعة'
+    timeout: 60000
+- assertVisible: 'الرئيسية\nعلامة التبويب 1 من 5'
+- assertNotVisible: 'Record payment'
+- assertNotVisible: 'Home\n[\s\S]*'

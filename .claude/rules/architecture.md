@@ -47,7 +47,9 @@ View  ←→  ViewModel (Cubit)  →  Repository  →  LocalDataSource   →  Ap
   voided rows (`SalesLoaded.total`/`debtCount`); a list that shows rows (02's day, 07's history) keeps
   them and maps `isVoided`.
   `BackupLocalDataSource` also holds `File`s in `path_provider`'s temporary directory: a
-  `VACUUM INTO` snapshot to upload, and a download to restore.
+  `VACUUM INTO` snapshot to upload, and a download to restore. A killed process never runs the
+  repository's `finally`, so each new file first deletes every `oil_snapshot_*` and
+  `oil_restore_*` left there; backup and restore never overlap, so none is in use.
 - **RemoteDataSource** (`features/<f>/data/<f>_remote_data_source.dart`) — a concrete class
   composed by the same repository, no interface. Throws on failure; `guard()` in the repository
   does the catching. The one built is `BackupRemoteDataSource`: Google Drive v3 through
@@ -108,9 +110,11 @@ Settings names no feature that reads it: `SettingsView` takes `extraCards`, draw
 the preferences card, and the router's settings branch passes `[const BackupCard(),
 BlocProvider(create: (_) => sl<ExportCubit>(), child: const ExportCard())]`.
 
-Backup is read the same way: only the router (`BackupCard`), DI, `OilApp` (the provider and the
-lifecycle listener) and home import it, and home imports only `BackupCubit` and `BackupState`,
-for its pill.
+Backup is read the same way: only the router (`BackupCard`), DI, `OilApp` (the provider, the
+lifecycle listener and `BackupKeepAlive` in `MaterialApp.router`'s builder) and home import it,
+and home imports only `BackupCubit` and `BackupState`, for its pill. `BackupKeepAlive` is the view
+that tells Android, on `com.flutterknights.oil/backup`, when an upload is due or running, as 07
+and 08 reach WhatsApp through `MainActivity`'s channel.
 
 ## Concrete classes, not interface + Impl
 

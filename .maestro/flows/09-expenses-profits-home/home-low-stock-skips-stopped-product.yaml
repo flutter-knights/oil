@@ -1,0 +1,50 @@
+appId: com.flutterknights.oil
+name: Home - stopping a running-low product takes it off «قرب يخلص»
+tags:
+  - expenses-profits-home
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Castrol
+      GRADE: GTX
+      SIZE: '4'
+      MODE: whole
+      COST: '600'
+      WHOLE_PRICE: '800'
+      SEALED: '3'
+      MIN: '3'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- scrollUntilVisible:
+    element: '[\s\S]*Castrol GTX[\s\S]*\n3 جراكن\nالحد 3'
+- assertVisible: 'قرب يخلص[\s\S]*'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: products
+- tapOn:
+    text: '[\s\S]*Castrol GTX[\s\S]*'
+    point: '7%,50%'
+- extendedWaitUntil:
+    visible: 'تعديل المنتج'
+    timeout: 5000
+- tapOn: 'إيقاف'
+- extendedWaitUntil:
+    visible: 'إيقاف المنتج؟'
+    timeout: 5000
+- tapOn: 'إيقاف'
+- extendedWaitUntil:
+    visible: 'اتوقف المنتج'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- scrollUntilVisible:
+    element: 'الشهر ده مقابل اللي فات'
+- assertNotVisible: 'قرب يخلص[\s\S]*'
+- assertNotVisible: '[\s\S]*Castrol GTX[\s\S]*'

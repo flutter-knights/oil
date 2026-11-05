@@ -1,0 +1,67 @@
+appId: com.flutterknights.oil
+name: New sale - cash sales started from 02 are listed with the day total
+tags:
+  - sales-new-sale
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      COST: '200'
+      WHOLE_PRICE: '950'
+      LITER_PRICE: '260'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/add_piece_product.yaml
+    env:
+      NAME: فلتر زيت
+      COST: '80'
+      PRICE: '150'
+      COUNT: '12'
+- runFlow:
+    file: ../../helpers/06-sales-new-sale/sale_start_from_sales.yaml
+    env:
+      CUSTOMER: سارة محمود
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Mobil
+      QTY: '2'
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: فلتر
+      QTY: '2'
+- assertVisible: 'الأصناف · 2'
+- assertVisible: '[\s\S]*فلتر زيت[\s\S]*2 قطعة × 150[\s\S]*300[\s\S]*'
+- assertVisible: '2,200 جنيه'
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- assertVisible: 'فاتورة 1 · [\s\S]*سارة محمود[\s\S]* · 2,200 جنيه'
+- back
+- extendedWaitUntil:
+    visible: 'الفواتير · 1'
+    timeout: 5000
+- assertVisible: '[\s\S]*سارة محمود[\s\S]*كاش[\s\S]*فاتورة 1 · [\s\S]*صنفين[\s\S]*2,200 جنيه[\s\S]*'
+- assertVisible: 'إجمالي اليوم'
+- assertVisible: '2,200 جنيه'
+- assertVisible: '0 فاتورة'
+- runFlow:
+    file: ../../helpers/06-sales-new-sale/sale_start_from_sales.yaml
+    env:
+      CUSTOMER: يوسف علي
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: فلتر
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- assertVisible: 'فاتورة 2 · [\s\S]*يوسف علي[\s\S]* · 150 جنيه'
+- back
+- extendedWaitUntil:
+    visible: 'الفواتير · 2'
+    timeout: 5000
+- assertVisible: '[\s\S]*يوسف علي[\s\S]*كاش[\s\S]*فاتورة 2 · [\s\S]*صنف واحد[\s\S]*150 جنيه[\s\S]*'
+- assertVisible: '[\s\S]*سارة محمود[\s\S]*فاتورة 1 · [\s\S]*'
+- assertVisible: '2,350 جنيه'

@@ -1,0 +1,59 @@
+appId: com.flutterknights.oil
+name: New sale - editing a line above stock opens 03c and its cancel reopens the edit
+tags:
+  - sales-new-sale
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '900'
+      SEALED: '2'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Shell
+      QTY: '2'
+- assertNotVisible: '[\s\S]*بعد البيع هيبقى[\s\S]*'
+- runFlow:
+    file: ../../helpers/06-sales-new-sale/open_line_edit.yaml
+    env:
+      LINE: '[\s\S]*Shell HX7[\s\S]*2 جركن × 900[\s\S]*'
+- assertVisible: '[\s\S]*متاح: جركنين[\s\S]*'
+- tapOn: 'زوّد'
+- assertVisible: '3, [\s\S]*Shell HX7[\s\S]*'
+- tapOn: 'حفظ التعديل'
+- extendedWaitUntil:
+    visible: 'أضِف برضه'
+    timeout: 5000
+- assertVisible: '3 جراكن'
+- assertVisible: 'جركنين'
+- assertVisible: 'سالب جركن واحد'
+- tapOn: 'عدّل الكمية'
+- extendedWaitUntil:
+    visible: 'حفظ التعديل'
+    timeout: 5000
+- assertVisible: 'حذف'
+- assertVisible: '3, [\s\S]*Shell HX7[\s\S]*'
+- tapOn: 'حفظ التعديل'
+- extendedWaitUntil:
+    visible: 'أضِف برضه'
+    timeout: 5000
+- tapOn: 'أضِف برضه'
+- extendedWaitUntil:
+    notVisible: 'أضِف برضه'
+    timeout: 5000
+- assertVisible: 'الأصناف · 1'
+- tapOn: 'بيع جديد'
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*3 جراكن × 900[\s\S]*المتاح جركنين بس · بعد البيع هيبقى سالب جركن واحد[\s\S]*'
+- assertNotVisible: '[\s\S]*2 جركن × 900[\s\S]*'
+- assertVisible: '2,700 جنيه'

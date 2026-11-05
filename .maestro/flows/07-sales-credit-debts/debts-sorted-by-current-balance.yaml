@@ -1,0 +1,52 @@
+appId: com.flutterknights.oil
+name: Debts - 06 lists debtors by what they owe now, with the total and the count
+tags:
+  - sales-credit-debts
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/07-sales-credit-debts/seed_product.yaml
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/debt_sale.yaml
+    env:
+      CUSTOMER: سيد حسن
+      PHONE: '01012345678'
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/debt_sale.yaml
+    env:
+      CUSTOMER: كريم فؤاد
+      PHONE: '01198765432'
+      QTY: '2'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: debts
+- extendedWaitUntil:
+    visible: 'كريم فؤاد\n[\s\S]*\n1,800 جنيه'
+    timeout: 5000
+- assertVisible: 'مرتبين من الأعلى مديونية'
+- assertVisible:
+    text: 'سيد حسن\n[\s\S]*\n900 جنيه'
+    below: 'كريم فؤاد\n[\s\S]*'
+- assertVisible: 'إجمالي الديون'
+- assertVisible: '2,700 جنيه'
+- assertVisible: 'عدد العملاء'
+- assertVisible: '2'
+- tapOn: 'كريم فؤاد\n[\s\S]*'
+- extendedWaitUntil:
+    visible: 'المتبقي عليه'
+    timeout: 5000
+- runFlow: ../../helpers/07-sales-credit-debts/open_collection.yaml
+- tapOn: '1,000'
+- tapOn: 'تأكيد الدفعة'
+- extendedWaitUntil:
+    visible: '[\s\S]*اتسجلت دفعة 1,000 ج.م[\s\S]*'
+    timeout: 5000
+- back
+- extendedWaitUntil:
+    visible: 'كريم فؤاد\n[\s\S]*\n800 جنيه'
+    timeout: 5000
+- assertVisible:
+    text: 'كريم فؤاد\n[\s\S]*\n800 جنيه'
+    below: 'سيد حسن\n[\s\S]*'
+- assertVisible: '1,700 جنيه'
+- assertVisible: '2'

@@ -1,0 +1,42 @@
+appId: com.flutterknights.oil
+name: New sale - used oil shows no stock and never opens 03c
+tags:
+  - sales-new-sale
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_used_oil.yaml
+    env:
+      NAME: زيت مستعمل
+      SIZE: '20'
+      PRICE: '300'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: جمال فتحي
+- tapOn: 'إضافة صنف'
+- extendedWaitUntil:
+    visible: 'إضافة للفاتورة'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/06-sales-new-sale/pick_product.yaml
+    env:
+      QUERY: مستعمل
+- assertNotVisible: '[\s\S]*متاح: [\s\S]*'
+- assertNotVisible: 'نوع البيع'
+- assertVisible: 'سعر الجركن'
+- tapOn: 'زوّد'
+- tapOn: 'زوّد'
+- assertVisible: '3, [\s\S]*زيت مستعمل[\s\S]*'
+- assertVisible: '[\s\S]*إجمالي الصنف[\s\S]*900 جنيه[\s\S]*'
+- tapOn: 'إضافة للفاتورة'
+- extendedWaitUntil:
+    visible: 'الأصناف · 1'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*المخزون مش كفاية[\s\S]*'
+- tapOn: 'بيع جديد'
+- assertVisible: '[\s\S]*زيت مستعمل[\s\S]*3 جراكن × 300[\s\S]*900[\s\S]*'
+- assertNotVisible: '[\s\S]*بعد البيع هيبقى[\s\S]*'
+- assertVisible: '900 جنيه'
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- assertVisible: 'فاتورة 1 · [\s\S]*جمال فتحي[\s\S]* · 900 جنيه'

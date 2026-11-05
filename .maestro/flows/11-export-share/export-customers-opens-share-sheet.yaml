@@ -1,0 +1,19 @@
+appId: com.flutterknights.oil
+name: Export - «العملاء» shares today's file after a deferred sale
+tags:
+  - export-share
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/11-export-share/sell_shell.yaml
+    env:
+      CUSTOMER: محمود علي
+      PAY: debt
+      PHONE: '01012345678'
+- back
+- runFlow:
+    file: ../../helpers/11-export-share/export_file.yaml
+    env:
+      LABEL: العملاء
+      FILE: 'العملاء_[0-9]{2}-[0-9]{2}-[0-9]{4}[.]xlsx'
+      SHOT: export-customers

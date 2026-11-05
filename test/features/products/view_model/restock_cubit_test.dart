@@ -18,20 +18,20 @@ void main() {
 
   setUpAll(() => registerFallbackValue(Money.zero));
 
+  Future<Either<Failure, Unit>> restocked() => repository.restock(
+    any(),
+    addedSealed: any(named: 'addedSealed'),
+    addedLooseMl: any(named: 'addedLooseMl'),
+    cost: any(named: 'cost'),
+  );
+
   void onGetById(int id, Product? product) {
     when(() => repository.getById(id)).thenAnswer((_) async => Right(product));
   }
 
   setUp(() {
     repository = MockProductsRepository();
-    when(
-      () => repository.restock(
-        any(),
-        addedSealed: any(named: 'addedSealed'),
-        addedLooseMl: any(named: 'addedLooseMl'),
-        cost: any(named: 'cost'),
-      ),
-    ).thenAnswer((_) async => const Right(unit));
+    when(restocked).thenAnswer((_) async => const Right(unit));
     cubit = RestockCubit(repository: repository);
     statuses = [];
     cubit.stream.listen((state) => statuses.add(state.status));
@@ -83,14 +83,7 @@ void main() {
 
     expect(cubit.state.status, RestockStatus.editing);
     expect(cubit.state.quantityError, FieldError.addedRequired);
-    verifyNever(
-      () => repository.restock(
-        any(),
-        addedSealed: any(named: 'addedSealed'),
-        addedLooseMl: any(named: 'addedLooseMl'),
-        cost: any(named: 'cost'),
-      ),
-    );
+    verifyNever(restocked);
   });
 
   test('submit with a cleared cost emits required', () async {
@@ -107,7 +100,14 @@ void main() {
   test(
     'a valid restock parses the grouped cost, calls restock and saves',
     () async {
-      onGetById(7, sampleProduct(id: 7, saleMode: SaleMode.whole));
+      onGetById(
+        7,
+        sampleProduct(
+          id: 7,
+          saleMode: SaleMode.whole,
+          wholePrice: const Money.pounds(1500),
+        ),
+      );
       await cubit.load(7);
       cubit.fieldChanged(RestockField.addedSealed, '6');
       cubit.fieldChanged(RestockField.cost, '1,200');
@@ -162,6 +162,65 @@ void main() {
     cubit.fieldChanged(RestockField.loose, '1.5');
 
     expect(cubit.state.quantityError, isNull);
+  });
+
+  for (final (mode, product, price) in [
+    ('by the jerrycan', sampleProduct(id: 7, saleMode: SaleMode.whole), 950),
+    ('by the litre', sampleProduct(id: 7, saleMode: SaleMode.liter), 1040),
+    ('by the piece', samplePiece(id: 7), 150),
+  ]) {
+    test(
+      '$mode, a cost above the price is refused and an equal one saves',
+      () async {
+        onGetById(7, product);
+        await cubit.load(7);
+        cubit.fieldChanged(RestockField.addedSealed, '6');
+
+        cubit.fieldChanged(RestockField.cost, '${price + 1}');
+        await cubit.submit();
+        expect(cubit.state.errors, {
+          RestockField.cost: FieldError.costAbovePrice,
+        });
+        verifyNever(restocked);
+
+        cubit.fieldChanged(RestockField.cost, '$price');
+        expect(cubit.state.errors, isEmpty);
+        await cubit.submit();
+        verify(
+          () => repository.restock(
+            7,
+            addedSealed: 6,
+            addedLooseMl: 0,
+            cost: Money.pounds(price),
+          ),
+        ).called(1);
+      },
+    );
+  }
+
+  test('the stored cost restocks even above the price', () async {
+    onGetById(
+      7,
+      sampleProduct(
+        id: 7,
+        saleMode: SaleMode.whole,
+        wholePrice: const Money.pounds(800),
+      ),
+    );
+    await cubit.load(7);
+    cubit.fieldChanged(RestockField.addedSealed, '6');
+
+    await cubit.submit();
+
+    expect(cubit.state.errors, isEmpty);
+    verify(
+      () => repository.restock(
+        7,
+        addedSealed: 6,
+        addedLooseMl: 0,
+        cost: const Money.pounds(820),
+      ),
+    ).called(1);
   });
 
   test('loose litres count toward the added total when shown', () async {

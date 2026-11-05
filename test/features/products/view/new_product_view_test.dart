@@ -71,12 +71,11 @@ void main() {
     return router;
   }
 
-  Finder field(String label) => find.descendant(
-    of: find
-        .ancestor(of: find.text(label), matching: find.byType(Column))
-        .first,
-    matching: find.byType(TextField),
-  );
+  Finder column(String label) =>
+      find.ancestor(of: find.text(label), matching: find.byType(Column)).first;
+
+  Finder field(String label) =>
+      find.descendant(of: column(label), matching: find.byType(TextField));
 
   Future<void> type(WidgetTester tester, String label, String text) =>
       tester.enterText(field(label), text);
@@ -172,6 +171,31 @@ void main() {
     expect(find.text('home'), findsOneWidget);
     expect(find.text('اتحفظ المنتج'), findsOneWidget);
     await settleSnackBar(tester);
+  });
+
+  testWidgets('a cost above the jerrycan price is refused under the cost', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    await type(tester, 'الماركة', 'Shell');
+    await type(tester, 'اللزوجة', '5W-40');
+    await type(tester, 'الحجم', '4');
+    await type(tester, 'التكلفة', '1000');
+    await type(tester, 'سعر الجركن', '900');
+    await type(tester, 'سعر اللتر', '260');
+    await type(tester, 'جراكن مقفولة', '6');
+    await tester.tap(find.text('حفظ المنتج'));
+    await tester.pump();
+
+    expect(
+      find.descendant(
+        of: column('التكلفة'),
+        matching: find.text('التكلفة أعلى من سعر البيع'),
+      ),
+      findsOneWidget,
+    );
+    verifyNever(() => repository.add(any()));
   });
 
   testWidgets('a stopped used oil still hides the switch', (tester) async {
@@ -330,9 +354,7 @@ void main() {
       expect(input.keyboardType, TextInputType.number);
       expect(
         find.descendant(
-          of: find
-              .ancestor(of: find.text(label), matching: find.byType(Column))
-              .first,
+          of: column(label),
           matching: find.text(arabic ? 'اختياري' : 'Optional'),
         ),
         findsOneWidget,

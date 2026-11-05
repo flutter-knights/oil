@@ -1,0 +1,36 @@
+appId: com.flutterknights.oil
+name: Shell - back and «إلغاء» on 03 opened from sales return to the sales tab
+tags:
+  - shell-language
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- tapOn: 'بيع جديد'
+- extendedWaitUntil:
+    visible: 'حفظ وإصدار الفاتورة'
+    timeout: 5000
+- tapOn: 'اسم العميل[\s\S]*'
+- inputText: أحمد سعيد
+- tapOn: 'بيع جديد'
+- waitForAnimationToEnd
+- back
+- extendedWaitUntil:
+    visible: 'إجمالي اليوم'
+    timeout: 5000
+- assertVisible: 'المبيعات'
+- assertNotVisible: 'حفظ وإصدار الفاتورة'
+- assertNotVisible: 'تسجيل دفعة'
+- tapOn: 'بيع جديد'
+- extendedWaitUntil:
+    visible: 'حفظ وإصدار الفاتورة'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*أحمد سعيد[\s\S]*'
+- tapOn: 'إلغاء'
+- extendedWaitUntil:
+    visible: 'إجمالي اليوم'
+    timeout: 5000
+- assertNotVisible: 'حفظ وإصدار الفاتورة'
+- assertVisible: 'مفيش فواتير في اليوم ده'

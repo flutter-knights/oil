@@ -1,0 +1,40 @@
+appId: com.flutterknights.oil
+name: Cost rule - edit refuses a jerrycan price lowered below the stored cost and saves nothing
+tags:
+  - products-cost-validation
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      MODE: whole
+      BRAND: Shell
+      GRADE: HX7
+      SIZE: '4'
+      COST: '400'
+      WHOLE_PRICE: '500'
+      SEALED: '5'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/open_product_action.yaml
+    env:
+      PRODUCT: Shell HX7
+      ACTION: تعديل المنتج
+      READY: حفظ التعديلات
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/set_number.yaml
+    env:
+      FIELD: سعر الجركن
+      VALUE: '350'
+- tapOn: 'حفظ التعديلات'
+- runFlow:
+    file: ../../helpers/04-products-cost-validation/expect_cost_error.yaml
+    env:
+      FIELD: سعر الجركن
+- assertVisible: 'حفظ التعديلات'
+- assertNotVisible: 'اتحفظت التعديلات'
+- tapOn: 'تعديل المنتج'
+- back
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: '[\s\S]*Shell HX7[\s\S]*جركن بس[\s\S]*5 جراكن[\s\S]*جركن 500'

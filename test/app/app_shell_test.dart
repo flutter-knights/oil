@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/app/app.dart';
@@ -113,4 +114,36 @@ void main() {
       expect(backup.calls, ['appPaused', 'appResumed']);
     },
   );
+
+  testWidgets('the app tells Android when a backup is due', (tester) async {
+    const channel = MethodChannel('com.flutterknights.oil/backup');
+    final calls = <Object?>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          calls.add(call.arguments);
+          return null;
+        });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
+    final backup = FakeBackupCubit(
+      BackupState(today: DateTime(2026, 10, 10), linked: true, pending: true),
+    );
+    addTearDown(backup.close);
+    await sl.unregister<BackupCubit>();
+    sl.registerSingleton<BackupCubit>(backup);
+
+    await tester.pumpWidget(const OilApp());
+    await tester.pumpAndSettle();
+
+    expect(calls, [
+      {
+        'due': true,
+        'uploading': false,
+        'title': 'النسخ الاحتياطي · Google Drive',
+        'text': 'بيتنسخ دلوقتي…',
+      },
+    ]);
+  });
 }

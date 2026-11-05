@@ -1,0 +1,28 @@
+appId: com.flutterknights.oil
+name: Statement - a customer with no phone has no dial, but «واتساب» still asks which statement
+tags:
+  - export-share
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/11-export-share/open_statement.yaml
+    env:
+      CUSTOMER: محمود علي
+- back
+- assertVisible: '[\s\S]*محمود علي[\s\S]*بدون تليفون[\s\S]*'
+- tapOn: '[\s\S]*محمود علي[\s\S]*'
+- extendedWaitUntil:
+    visible: 'المتبقي عليه'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*01[0-9]{9}[\s\S]*'
+- runFlow: ../../helpers/11-export-share/tap_statement_dial.yaml
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible: 'المتبقي عليه'
+- assertNotVisible: 'حصلت مشكلة، حاول تاني'
+- runFlow: ../../helpers/11-export-share/tap_statement_whatsapp.yaml
+- extendedWaitUntil:
+    visible: 'تبعت إيه على واتساب؟'
+    timeout: 5000
+- assertVisible: 'الفواتير اللي عليه'
+- assertVisible: 'كشف حساب كامل'

@@ -1,0 +1,14 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    file: ../go_tab.yaml
+    env:
+      TAB: products
+- longPressOn: '[\s\S]*${PRODUCT}[\s\S]*'
+- extendedWaitUntil:
+    visible: '${ACTION}'
+    timeout: 5000
+- tapOn: '${ACTION}'
+- extendedWaitUntil:
+    visible: '${READY}'
+    timeout: 5000

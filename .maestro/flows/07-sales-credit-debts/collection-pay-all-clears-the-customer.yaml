@@ -1,0 +1,63 @@
+appId: com.flutterknights.oil
+name: Collection - «كل المتبقي» closes both invoices; 07 stays at 0 with no button, 06 drops the customer, 02 shows «خالصة» and home has no debt
+tags:
+  - sales-credit-debts
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/seed_two_invoices.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../../helpers/07-sales-credit-debts/open_statement.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow: ../../helpers/07-sales-credit-debts/open_collection.yaml
+- tapOn: 'كل المتبقي · 2,400'
+- extendedWaitUntil:
+    visible: 'التوزيع · الأقدم الأول'
+    timeout: 5000
+- assertVisible: 'فاتورة 1\n[\s\S]*متبقي 600\n600 جنيه\nهتتقفل'
+- assertVisible: 'فاتورة 2\n[\s\S]*متبقي 1,800\n1,800 جنيه\nهتتقفل'
+- assertVisible: 'المتبقي عليه بعد الدفعة\n0 جنيه'
+- tapOn: 'تأكيد الدفعة'
+- extendedWaitUntil:
+    visible: '[\s\S]*اتسجلت دفعة 2,400 ج.م · فاتورتين اتقفلوا[\s\S]*'
+    timeout: 5000
+- extendedWaitUntil:
+    visible: '0 جنيه'
+    timeout: 5000
+- assertVisible: 'المتبقي عليه'
+- assertVisible: 'مفيش فواتير مفتوحة'
+- assertVisible: 'آخر دفعة [\s\S]*'
+- assertNotVisible: 'تسجيل دفعة'
+- assertNotVisible: 'الفواتير المفتوحة'
+- assertNotVisible: 'الدفعة بتتوزع تلقائي[\s\S]*'
+- assertVisible: 'فواتير خالصة'
+- assertVisible:
+    text: 'فاتورة 1\n[\s\S]*\nخالصة'
+    below: 'فاتورة 2\n[\s\S]*\nخالصة'
+- scrollUntilVisible:
+    element: '2,400 ج.م · [\s\S]*\n600 على 1 · 1,800 على 2'
+- back
+- extendedWaitUntil:
+    visible: 'مفيش ديون'
+    timeout: 5000
+- assertNotVisible: 'محمود علي\n[\s\S]*'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- extendedWaitUntil:
+    visible: '[\s\S]*محمود علي\nخالصة\nفاتورة 1 · [\s\S]*'
+    timeout: 5000
+- assertVisible: '[\s\S]*محمود علي\nخالصة\nفاتورة 2 · [\s\S]*'
+- assertNotVisible: '[\s\S]*\nمدفوع [0-9,]+ · باقي [\s\S]*'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- extendedWaitUntil:
+    visible: 'مفيش ديون'
+    timeout: 5000
+- assertNotVisible: 'أكتر ناس عليهم فلوس'
