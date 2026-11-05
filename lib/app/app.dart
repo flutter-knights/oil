@@ -5,6 +5,7 @@ import '../core/constants/app_locales.dart';
 import '../core/constants/locale_info.dart';
 import '../core/di/dependency_injection.dart';
 import '../core/presentation/manager/locale/locale_cubit.dart';
+import '../features/backup/view/widgets/backup_keep_alive.dart';
 import '../features/backup/view_model/backup_cubit.dart';
 import '../features/settings/view_model/settings_cubit.dart';
 import '../l10n/gen/app_localizations.dart';
@@ -63,6 +64,7 @@ class _OilAppViewState extends State<_OilAppView> {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: lightTheme,
       routerConfig: AppRouter.router,
+      builder: (context, child) => BackupKeepAlive(child: child!),
     );
   }
 }

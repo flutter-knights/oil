@@ -103,6 +103,33 @@ void main() {
       );
     });
 
+    test('only a linked install with changes and nothing running is due', () {
+      final due = BackupState(today: _today, linked: true, pending: true);
+
+      expect(due.isDue, isTrue);
+      expect(due.copyWith(linked: false).isDue, isFalse);
+      expect(due.copyWith(pending: false).isDue, isFalse);
+      expect(
+        [
+          for (final status in BackupStatus.values)
+            due.copyWith(status: status).isDue,
+        ],
+        [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+        ],
+      );
+    });
+
     test('copyWith keeps failure and copies unless the status changes', () {
       final found = BackupState(
         today: _today,
@@ -422,6 +449,37 @@ void main() {
       verify(() => repository.backUp(interactive: false)).called(1);
       expect(cubit.state.pending, isFalse);
     });
+
+    for (final (why, away, uploadsAfter) in [
+      ('after leaving the app is copied as soon as', true, 2),
+      ('while the app shows still waits for the quiet time after', false, 1),
+    ]) {
+      test('a change made during an upload $why it ends', () async {
+        final upload = Completer<Either<Failure, BackupCopy>>();
+        final answers = [
+          upload.future,
+          Future.value(Right<Failure, BackupCopy>(_copy)),
+        ];
+        when(
+          () => repository.backUp(interactive: false),
+        ).thenAnswer((_) => answers.removeAt(0));
+        final cubit = build(_linkedPending);
+        await settle();
+
+        changes.add(const Right(unit));
+        await settle();
+        cubit.appPaused();
+        if (!away) cubit.appResumed();
+        upload.complete(Right(_older));
+        await settle();
+        await settle();
+
+        verify(
+          () => repository.backUp(interactive: false),
+        ).called(uploadsAfter);
+        expect(cubit.state.pending, !away);
+      });
+    }
 
     test(
       'closing drops a backup still waiting for changes to settle',

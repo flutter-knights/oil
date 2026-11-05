@@ -18,6 +18,7 @@ class BackupCubit extends HydratedCubit<BackupState> {
   StreamSubscription<Either<Failure, bool>>? _online;
   Timer? _settle;
   int _changeCount = 0;
+  bool _away = false;
 
   BackupCubit({
     required this.repository,
@@ -45,12 +46,16 @@ class BackupCubit extends HydratedCubit<BackupState> {
   }
 
   void appResumed() {
+    _away = false;
     final today = _dateOf(now());
     if (today != state.today) emit(state.copyWith(today: today));
     _backUpIfDue();
   }
 
-  void appPaused() => _backUpIfDue();
+  void appPaused() {
+    _away = true;
+    _backUpIfDue();
+  }
 
   Future<void> backUp() async {
     if (state.isBusy) return;
@@ -121,9 +126,7 @@ class BackupCubit extends HydratedCubit<BackupState> {
   }
 
   void _backUpIfDue() {
-    if (state.linked && state.pending && !state.isBusy) {
-      _upload(interactive: false);
-    }
+    if (state.isDue) _upload(interactive: false);
   }
 
   Future<void> _upload({required bool interactive}) async {
@@ -160,6 +163,7 @@ class BackupCubit extends HydratedCubit<BackupState> {
             status: interactive ? BackupStatus.backedUp : BackupStatus.idle,
           ),
         );
+        if (_away) _backUpIfDue();
       },
     );
   }

@@ -131,6 +131,47 @@ to copy soon after a save.
 
 The waiting label first read «مستني النسخ». The owner asked for more generic wording and chose «في انتظار النسخ».
 
+## Revision — an upload survives leaving the app (2026-10-31, the owner's call)
+
+The owner asked: "if we're in the middle of a backup upload and we terminate or put the app in the background, will it
+still work?" Checked against the code, the packages and AOSP, an upload in flight died three ways:
+
+- **Background.** About 60 s after leaving, the "previous app" becomes cached, and Android 14+ freezes it about 10 s
+  later and tears down its sockets. Opening another app first shortens that to about 10 s.
+- **Back on the root screen** (Android 15 and older). `SystemNavigator.pop` finishes the activity, and `FlutterActivity`
+  destroyed the engine it made, Dart isolate and upload included.
+- **A swipe from recents.** It kills a process that has no foreground service.
+
+Nothing broke: Drive keeps no half copy, `pending` survives, and the next launch uploads again. But each kill left a
+full snapshot in the cache folder. The owner chose to keep the app alive while an upload runs.
+
+- **One engine per process.** `MainActivity.provideFlutterEngine` hands every activity the same `FlutterEngine`, and
+  `shouldDestroyEngineWithHost` is false, so closing the screen never ends Dart. A relaunch attaches to the running
+  engine and shows the screen it left. Plugins register once, in the engine's constructor; the WhatsApp channel rebinds
+  to each activity in `configureFlutterEngine` and unbinds in `cleanUpFlutterEngine`. Dart sends whether it handles
+  back (predictive back on Android 16+) and the recents title only when they change, and each activity keeps its own,
+  so `MainActivity` remembers the last of each and replays them on every new activity; otherwise back on a pushed
+  screen would leave the app after a relaunch.
+- **A foreground service while an upload runs and no screen shows.** `BackupKeepAlive` (`OilApp`'s
+  `MaterialApp.router` builder) tells Android `isDue` (linked, changes waiting, nothing in progress) and `isUploading`
+  on `com.flutterknights.oil/backup`, once on mount, on each language change and whenever either flips.
+  `MainActivity.onStop` starts `BackupService`, a `dataSync` foreground service, while an upload runs, or holds it for
+  10 s when one is due, since `appPaused()` starts it a moment later. While the app is away, an upload that succeeds
+  with changes still waiting (a save during the upload) starts the next one at once. Whenever an upload ends with
+  changes waiting the service holds 10 s for the next: the follow-up after a success, or an immediate retry when a
+  timeout leaves the network up; after any other failure it simply lapses. It stops when no upload follows or a
+  screen shows again. It holds a partial wake lock, for 10 minutes at most, and
+  stops on `onTimeout`. Its notification reads «النسخ الاحتياطي · Google Drive» / «بيتنسخ دلوقتي…», and a tap opens
+  the app. The app neither declares nor asks for the notification permission, so on Android 13+ the notice stays out
+  of the shade and Android lists the service in its own running-apps panel; the service runs either way.
+- **Leftovers.** A new snapshot or restore file first deletes every `oil_snapshot_*` and `oil_restore_*` file a killed
+  run left, `-journal` files included. Backup and restore never overlap (`isBusy`), so nothing in use is deleted.
+
+What still stops an upload: Force stop, an upload that starts while the app is already in the background (Android
+refuses the service then, and the upload runs as before), and a phone maker's own task killer. A restore is not kept
+alive. Silent authorization
+needs no activity (`google_sign_in_android` uses the application context when it does not prompt).
+
 ## Questions for the user
 
 1. Is the Google Cloud OAuth client set up for the APK the shop actually runs (the debug SHA-1 for a debug APK, the

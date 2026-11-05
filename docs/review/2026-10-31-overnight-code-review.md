@@ -99,3 +99,57 @@ Reviewer: a correctness finder and a simplify finder, then one sceptic per findi
 | 6 | reuse | `edit_product_cubit.dart:70` | تعديل pasted 05's duplicate-clearing rule. | **fixed**: one `clearedBy` (`ProductFieldErrors`, beside `ProductField`) for both; 05 adds its cost rule on top |
 
 Full suite 1890 green, `flutter analyze` clean. On the `d5113c1` APK, the new جرد flow and four product flows pass.
+
+## Sixth round: an upload survives leaving the app (uncommitted)
+
+Target: the working tree on `beaea6f` (the keep-alive the owner chose, not committed at the owner's request) ·
+Reviewer: four finders (foreground-service rules, lifecycle races, the Dart side, tests and docs), then one sceptic per
+finding; a second pass of two finders and sceptics over the fixes · Fixes: in the same working tree
+
+| # | kind | file | finding | status |
+|---|---|---|---|---|
+| 1 | bug | `MainActivity.kt` | Android 16+: after a relaunch onto the kept engine, back on a pushed screen left the app. Dart sends `setFrameworkHandlesBack` only when navigation changes, and each activity keeps its own callback. | **fixed**: `MainActivity` remembers the last value and replays it in `onCreate`. Reproduced on the emulator before the fix (back from «بيع جديد» went to the launcher), gone after it (back returns home) |
+| 2 | bug | `MainActivity.kt` | After the same relaunch the recents title fell back to the manifest's «El Ganzory»: `Title` sends it once. | **fixed**: the last labelled `TaskDescription` is kept and re-applied; `dumpsys` shows «محل الجنزوري للزيوت» after a relaunch |
+| 3 | bug | `BackupKeepAlive.kt`, `backup_cubit.dart` | A sale saved during an upload, then leaving: the service stopped when that upload ended, and the follow-up waited up to 30 s and ran unprotected. | **fixed**: while away, a successful upload with changes pending starts the next at once (`backup_cubit_test.dart`), and Kotlin holds the service 10 s after an upload ends with changes waiting. Drill: one service across two uploads 200 ms apart |
+| 4 | bug | `backup_keep_alive.dart` | `due` was sent while the copies sheet or a restore was open, so leaving started a service for an upload that could not begin. | **fixed**: `isDue` is linked, pending and not busy (`backup_cubit_test.dart`, `backup_keep_alive_test.dart`) |
+| 5 | docs | `CLAUDE.md`, the spec | The service was said to run "while an upload is due", a swipe "never ends Dart", and the notice to show "if granted" though the app never declares the permission. | **fixed** |
+| 6 | docs | `CLAUDE.md`, `state-management-patterns.md` | The follow-up was described for any ended upload; the code does it after a success only. | **fixed**; the code stays success-only, or a lasting failure would retry back to back |
+| 7 | design | `BackupKeepAlive.kt` | After a failed upload while away the service lingers 10 s with nothing uploading. | **kept**: the same 10 s bridges the immediate retry after a timeout with the network still up; the spec says so |
+| 8 | design | `backup_cubit.dart` | A restore is not kept alive. | **refuted** as out of scope; the spec lists it |
+| 9 | design | `backup_cubit.dart` | A first tap on an unlinked install is unprotected while it lists Drive's copies. | **refuted**: a tap means the screen shows |
+
+Emulator drills on API 37, with a temporary debug hook that reported fake uploads (removed):
+
+- Without the service, Home froze the process about 72 s later, and a swipe from recents killed it.
+- With it:
+  - The heartbeat ran through a 120 s upload after Home and after a swipe (task gone, same pid).
+  - The service type is `dataSync` (`types=0x00000001`).
+  - A relaunch mid-upload attached to the same engine (`main` ran once) and stopped the service while the screen showed.
+  - Three quick Home and relaunch toggles started and stopped it cleanly.
+  - It stopped when the upload ended.
+  - No FATAL and no "did not then call startForeground".
+- On the final APK: back on the root screen, then a relaunch onto the same engine (same pid), then «العملاء» on the
+  export card. The share chooser opened with the file, back closed it, and the five buttons came back, so
+  activity-bound plugins attach to the new activity.
+
+Full suite 1902 green, `flutter analyze` clean. Maestro on the final APK (no drill code): `00-smoke`, `01-shell-language`
+and `12-backup-card`, 25 of 25 flows passed in 55 min. Each flow starts cold, so this shows no regression in a running
+app's back handling; the relaunch onto the kept engine is covered by the drills above.
+
+Android lint (`:app:lintDebug`, with Android Studio's JDK) finds no `NewApi` in the new Kotlin: every newer call is
+gated (`O` for the channel and `startForegroundService`, `Q` for the typed `startForeground`; the two-argument
+`onTimeout` is API 35's and never runs earlier). It flags `StaticFieldLeak` on `BackupKeepAlive`, a false positive since
+only `applicationContext` is kept. Its one error, `CAMERA` without `uses-feature required="false"`, predated this work
+and is fixed: the manifest now declares the camera feature not required, since a barcode can be typed; lint reports
+0 errors.
+
+`whatsapp_sending_test`'s "a share that throws shows the error" failed in two full runs and never alone. It waited a
+fixed ~200 ms of real time (`drainAsync`) across the real file write before the share; under the suite's load that
+write can take longer. Cut to 20 ms it failed the same way every time. It now waits for the share call to be recorded
+(`settleShare`, as its siblings do) before draining, and passes even with the 20 ms drain.
+
+`_online ??=` stays: a second network failure in one offline spell does not retry at once. Re-subscribing on every
+failure would replay "online" and retry immediately each time while Drive keeps timing out, a loop; the next resume,
+change or launch retries instead. `backup_cubit_test.dart` pins it.
+Automatic uploads authorize through `authorizationForScopes`, which `google_sign_in_android` 7.2.17 runs on the
+application context and never on the activity, so an upload after the screen is gone needs no activity.

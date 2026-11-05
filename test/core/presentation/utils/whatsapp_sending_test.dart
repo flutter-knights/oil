@@ -132,10 +132,11 @@ void main() {
   });
 
   testWidgets('a share that throws shows the error', (tester) async {
-    mockShare(error: PlatformException(code: 'refused'));
+    final shares = mockShare(error: PlatformException(code: 'refused'));
     mockWhatsapp(reply: false);
 
     await tapSend(tester, pdf: Future.value(Uint8List.fromList([1])));
+    await settleShare(tester, shares);
     await drainAsync(tester);
 
     expect(find.text(_genericError), findsOneWidget);

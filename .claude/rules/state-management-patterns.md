@@ -257,8 +257,12 @@ install's first restore warns of nothing unsaved. A tap ends in an outcome statu
 listener turns into a snackbar (`backedUp`, `restored`, `failed`). On a linked install each change
 also restarts a `debounce` timer (`BackupCubit.quiet`, 30 seconds); when it fires the Cubit backs up,
 or waits another `debounce` while busy, so a change made mid-upload is copied once the upload ends.
-`close()` cancels it. An automatic run
-(`autoBackingUp`, from `start()`, `appPaused()`, `appResumed()` or that timer) ends `idle` and leaves its
+`close()` cancels the timer. While the app is away (`appPaused()` until `appResumed()`), an upload
+that succeeds with a change saved during it still pending starts the next at once instead, while
+Android still keeps the process alive for it; a failure never does, or a lasting failure would retry
+back to back. `isDue` is linked, pending and not busy: the moment an automatic run could start. An
+automatic run (`autoBackingUp`, from `start()`, `appPaused()`, `appResumed()`, that timer, the
+follow-up while away or a return online) ends `idle` and leaves its
 result only in `health`, which the card's status line and home's pill draw; a backup or a restore
 that succeeds sets it back to `ok`. `linked` gates both the first-backup
 question and automatic runs, and no failure clears it. A network or timeout failure subscribes to
