@@ -13,8 +13,8 @@ void main() {
       'زيت أو فلاتر مستعملة: من غير مخزون ولا تكلفة، وسعره كله ربح',
     );
     expect(ar.usedOilIdentity('20'), '20 لتر · من غير مخزون');
-    expect(ar.usedPieceIdentity, 'بالقطعة · من غير مخزون');
-    expect(ar.saleModeContainer, 'بالجركن');
+    expect(ar.usedIdentity, 'هالك · من غير مخزون');
+    expect(ar.usedPrice, 'السعر');
   });
 
   test('every used-product string has English', () {
@@ -24,7 +24,7 @@ void main() {
       'Used oil or filters: no stock and no cost, so all of its price is profit',
     );
     expect(en.usedOilIdentity('20'), '20 L · no stock');
-    expect(en.usedPieceIdentity, 'By the piece · no stock');
-    expect(en.saleModeContainer, 'By the container');
+    expect(en.usedIdentity, 'Scrap · no stock');
+    expect(en.usedPrice, 'Price');
   });
 }

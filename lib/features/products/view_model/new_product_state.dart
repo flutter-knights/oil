@@ -36,7 +36,7 @@ extension ProductFieldErrors on Map<ProductField, FieldError> {
       );
 }
 
-enum ProductKind { oil, usedOil, usedPiece, piece }
+enum ProductKind { oil, usedOil, piece }
 
 enum NewProductStatus { editing, inProgress, saved, reactivated, failed }
 
@@ -61,11 +61,9 @@ final class NewProductState extends Equatable {
     this.kind = ProductKind.oil,
   });
 
-  bool get usedOil =>
-      kind == ProductKind.usedOil || kind == ProductKind.usedPiece;
+  bool get usedOil => kind == ProductKind.usedOil;
 
-  bool get byPiece =>
-      kind == ProductKind.piece || kind == ProductKind.usedPiece;
+  bool get byPiece => kind == ProductKind.piece;
 
   String text(ProductField field) => (input[field] ?? '').trim();
 
@@ -76,10 +74,6 @@ final class NewProductState extends Equatable {
 
   bool shows(ProductField field) => switch (kind) {
     ProductKind.usedOil => switch (field) {
-      ProductField.name || ProductField.size || ProductField.wholePrice => true,
-      _ => false,
-    },
-    ProductKind.usedPiece => switch (field) {
       ProductField.name || ProductField.wholePrice => true,
       _ => false,
     },

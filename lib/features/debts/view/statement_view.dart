@@ -343,9 +343,10 @@ class _OpenInvoicesState extends State<_OpenInvoices> {
             selected: plate,
             onSelected: (plate) => setState(() => _plate = plate),
           ),
-        for (final invoice in plate == null
-            ? widget.statement.open
-            : widget.statement.openOn(plate))
+        for (final invoice
+            in plate == null
+                ? widget.statement.open
+                : widget.statement.openOn(plate))
           DeferredInvoiceCard(
             invoice: invoice,
             today: widget.today,

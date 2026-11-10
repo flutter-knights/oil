@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/widgets/app_list_tile.dart';
-import 'package:oil/features/products/model/product.dart';
 import 'package:oil/features/products/model/product_draft.dart';
 import 'package:oil/features/products/view/new_product_view.dart';
 import 'package:oil/features/products/view_model/new_product_cubit.dart';
@@ -211,35 +210,7 @@ void main() {
     expect(find.text('بيتباع بالقطعة'), findsOneWidget);
   });
 
-  testWidgets('a used piece asks for a name and a piece price, then saves', (
-    tester,
-  ) async {
-    when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
-    await pump(tester);
-
-    await tester.tap(toggle('مستعمل (هالك)'));
-    await tester.pump();
-    await tester.tap(find.text('بالقطعة'));
-    await tester.pump();
-
-    expect(find.text('الحجم'), findsNothing);
-    expect(find.text('سعر الجركن'), findsNothing);
-    await type(tester, 'اسم المنتج', 'فلاتر مستعملة');
-    await type(tester, 'سعر القطعة', '15');
-    await tester.tap(find.text('حفظ المنتج'));
-    await tester.pumpAndSettle();
-
-    final draft =
-        verify(() => repository.add(captureAny())).captured.single
-            as ProductDraft;
-    expect(
-      (draft.name, draft.sizeMl, draft.usedOil),
-      ('فلاتر مستعملة', pieceSizeMl, true),
-    );
-    await settleSnackBar(tester);
-  });
-
-  testWidgets('used oil asks for a name, a size and a price, then saves', (
+  testWidgets('a used product asks for a name and a price, then saves', (
     tester,
   ) async {
     when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
@@ -256,12 +227,14 @@ void main() {
 
     expect(find.text('اختياري'), findsNothing);
     expect(find.text('تلقائي من الماركة واللزوجة والحجم'), findsNothing);
-    expect(find.text('*'), findsNWidgets(4));
-    expect(find.text('بالجركن'), findsOneWidget);
+    expect(find.text('*'), findsNWidgets(2));
     for (final label in [
       'الباركود',
       'الماركة',
       'اللزوجة',
+      'الحجم',
+      'طريقة البيع',
+      'سعر الجركن',
       'التكلفة',
       'سعر اللتر',
       'جراكن مقفولة',
@@ -271,8 +244,7 @@ void main() {
       expect(find.text(label), findsNothing, reason: label);
     }
     await type(tester, 'اسم المنتج', 'زيت مستعمل');
-    await type(tester, 'الحجم', '20');
-    await type(tester, 'سعر الجركن', '300');
+    await type(tester, 'السعر', '300');
     await tester.tap(find.text('حفظ المنتج'));
     await tester.pumpAndSettle();
 
@@ -537,7 +509,7 @@ void main() {
         await tester.tap(find.text(arabic ? 'حفظ المنتج' : 'Save product'));
         await tester.pump();
 
-        expect(find.text(arabic ? 'مطلوب' : 'Required'), findsNWidgets(3));
+        expect(find.text(arabic ? 'مطلوب' : 'Required'), findsNWidgets(2));
         expect(tester.takeException(), isNull);
         await expectMeetsGuidelines(tester);
       },

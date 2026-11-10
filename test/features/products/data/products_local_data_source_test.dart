@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/core/database/app_database.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/products/data/products_local_data_source.dart';
+import 'package:oil/features/products/model/product.dart';
 import 'package:oil/features/products/model/sale_mode.dart';
 
 import '../../../support/products.dart';
@@ -75,7 +76,10 @@ void main() {
   test('used oil reads back with no cost, stock or threshold', () async {
     final id = await source.add(usedOilDraft());
 
-    expect((await source.getAll()).single, sampleUsedOil(id: id));
+    expect(
+      (await source.getAll()).single,
+      sampleUsedOil(id: id, sizeMl: pieceSizeMl),
+    );
   });
 
   test('an ordinary product is not used oil', () async {

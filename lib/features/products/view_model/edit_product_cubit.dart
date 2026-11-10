@@ -5,6 +5,7 @@ import '../../../core/error/failures.dart';
 import '../../../core/error/field_error.dart';
 import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/utils/search_text.dart';
 import '../data/products_repository.dart';
 import '../model/product.dart';
 import '../model/product_draft.dart';
@@ -40,7 +41,7 @@ class EditProductCubit extends Cubit<EditProductState> {
         };
         _identities = activeOilIdentities(products)
           ..remove(product.foldedIdentity);
-        _names = namedKeys(products, except: id);
+        _names = takenNames(products, except: id);
         final input = _seed(product);
         emit(
           EditProductState(
@@ -123,7 +124,6 @@ class EditProductCubit extends Cubit<EditProductState> {
     if (product.usedOil) {
       return {
         ProductField.name: product.name ?? '',
-        ProductField.size: size,
         ProductField.wholePrice: pounds(product.wholePrice),
       };
     }
@@ -194,27 +194,22 @@ class EditProductCubit extends Cubit<EditProductState> {
       return ml;
     }
 
-    void refuseTakenName(String? name, int? sizeMl) {
-      if (name != null &&
-          sizeMl != null &&
-          _names.contains(nameKey(name, sizeMl))) {
+    void refuseTakenName(String? name) {
+      if (name != null && _names.contains(SearchText.fold(name))) {
         errors[ProductField.name] = FieldError.duplicateName;
       }
     }
 
     if (product.usedOil) {
       final name = word(ProductField.name);
-      final sizeMl = product.byPiece
-          ? pieceSizeMl
-          : millilitres(ProductField.size);
       final wholePrice = price(ProductField.wholePrice);
-      refuseTakenName(name, sizeMl);
+      refuseTakenName(name);
       if (errors.isNotEmpty) return null;
       return ProductDraft(
         name: name,
         brand: '',
         grade: '',
-        sizeMl: sizeMl!,
+        sizeMl: product.sizeMl,
         saleMode: SaleMode.whole,
         cost: product.cost,
         wholePrice: wholePrice,
@@ -228,7 +223,7 @@ class EditProductCubit extends Cubit<EditProductState> {
       final name = word(ProductField.name);
       final wholePrice = price(ProductField.wholePrice);
       final minSealed = whole(ProductField.minSealed, needed: false) ?? 0;
-      refuseTakenName(name, pieceSizeMl);
+      refuseTakenName(name);
       if (product.costAboveWith(wholePrice: wholePrice).whole) {
         errors[ProductField.wholePrice] = FieldError.costAbovePrice;
       }

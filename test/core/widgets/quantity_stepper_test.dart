@@ -58,7 +58,9 @@ void main() {
         expect(find.text('2 لتر'), findsOneWidget);
       });
 
-      testWidgets('a format words the value and its neighbours', (tester) async {
+      testWidgets('a format words the value and its neighbours', (
+        tester,
+      ) async {
         var value = 1;
         await tester.pumpWidget(
           testApp(

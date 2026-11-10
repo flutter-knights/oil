@@ -5,6 +5,7 @@ import '../../../core/error/failures.dart';
 import '../../../core/error/field_error.dart';
 import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/utils/search_text.dart';
 import '../../settings/data/settings_repository.dart';
 import '../data/products_repository.dart';
 import '../model/product.dart';
@@ -62,7 +63,7 @@ class NewProductCubit extends Cubit<NewProductState> {
           if (oil.isStopped) oil.foldedIdentity: oil,
       };
       _active = activeOilIdentities(products);
-      _names = namedKeys(products);
+      _names = takenNames(products);
       _barcodes = {for (final product in products) ?product.barcode};
       emit(
         _withMatch(
@@ -218,27 +219,22 @@ class NewProductCubit extends Cubit<NewProductState> {
       return ml;
     }
 
-    void refuseTakenName(String? name, int? sizeMl) {
-      if (name != null &&
-          sizeMl != null &&
-          _names.contains(nameKey(name, sizeMl))) {
+    void refuseTakenName(String? name) {
+      if (name != null && _names.contains(SearchText.fold(name))) {
         errors[ProductField.name] = FieldError.duplicateName;
       }
     }
 
     if (state.usedOil) {
       final name = word(ProductField.name);
-      final sizeMl = state.byPiece
-          ? pieceSizeMl
-          : millilitres(ProductField.size, positive: true);
       final wholePrice = price(ProductField.wholePrice);
-      refuseTakenName(name, sizeMl);
+      refuseTakenName(name);
       if (errors.isNotEmpty) return null;
       return ProductDraft(
         name: name,
         brand: '',
         grade: '',
-        sizeMl: sizeMl!,
+        sizeMl: pieceSizeMl,
         saleMode: SaleMode.whole,
         cost: Money.zero,
         wholePrice: wholePrice,
@@ -254,7 +250,7 @@ class NewProductCubit extends Cubit<NewProductState> {
       final wholePrice = price(ProductField.wholePrice);
       final sealed = whole(ProductField.sealed);
       final minSealed = whole(ProductField.minSealed, needed: false) ?? 0;
-      refuseTakenName(name, pieceSizeMl);
+      refuseTakenName(name);
       if (cost != null && costAbove(cost, wholePrice: wholePrice).whole) {
         errors[ProductField.cost] = FieldError.costAbovePrice;
       }

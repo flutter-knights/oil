@@ -181,16 +181,17 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
 - Used products (الهالك), inside `lib/features/products/`: as many as the shop needs (used oil, used
   filters), each with no stock and no cost (`used_oil`, `Product.usedOil`; the column keeps its
   name, so old Drive copies still restore), made on 05 through the «مستعمل (هالك)» switch, which
-  always shows except while «بيتباع بالقطعة» is on. Its «طريقة البيع» is «بالجركن» (`ProductKind.usedOil`:
-  a name, the container size and «سعر الجركن») or «بالقطعة» (`ProductKind.usedPiece`: a name and «سعر
-  القطعة», stored at `pieceSizeMl` like a piece, so `byPiece` and `unitNoun` read it as one). Brand and
-  grade are stored empty, so it is always named by its name. A named product's name (`Product.named`:
-  used or a piece) is unique among named products of the same size, stopped ones included
-  (`namedKeys`, `FieldError.duplicateName`), on 05 and edit, so no two read alike in 03b's picker.
-  Edit keeps the kind: a used piece edits its name and price. Sales never takes its stock
+  always shows except while «بيتباع بالقطعة» is on. Its form asks for a name and «السعر» only: no
+  size, since a barrel of used oil or a lot of used filters is sold as one unit at an agreed price.
+  It is stored at `pieceSizeMl` like a piece, so `byPiece` and `unitNoun` read it as one («قطعة» on
+  03b and the invoice); one saved by an older build keeps its size and «جركن». Brand and grade are
+  stored empty, so it is always named by its name. A named product's name (`Product.named`: used or a
+  piece) is unique among named products, stopped ones included (`takenNames`,
+  `FieldError.duplicateName`), on 05 and edit, so no two read alike in 03b's picker. Edit shows the
+  name and «السعر» and keeps the stored size. Sales never takes its stock
   (`_takeStock`) or finds it short (`shortageFor`), and 03b shows no «متاح» for it. `isRunningLow` is
   false for it, so «قرب يخلص» and the «النواقص» file skip it; `ExportCubit` leaves it out of
-  «المخزون»; 04 shows its price and «20 لتر · من غير مخزون» or «بالقطعة · من غير مخزون» with no stock
+  «المخزون»; 04 shows its price and «هالك · من غير مخزون» (or an older one's «20 لتر · من غير مخزون») with no stock
   line. Each of its lines snapshots cost 0, so its whole total is profit on «الأرباح», home and the
   file with no profit code. It adds no import: sales and export read `usedOil` through Products'
   model, which they already import. Spec and plan:

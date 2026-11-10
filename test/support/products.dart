@@ -94,7 +94,7 @@ ProductDraft usedOilDraft() {
     name: 'زيت مستعمل',
     brand: '',
     grade: '',
-    sizeMl: 20000,
+    sizeMl: pieceSizeMl,
     saleMode: SaleMode.whole,
     cost: Money.zero,
     wholePrice: Money.pounds(300),

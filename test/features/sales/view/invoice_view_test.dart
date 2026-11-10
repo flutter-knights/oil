@@ -374,10 +374,7 @@ void main() {
     final cubit = cubitWith(_loaded);
     final router = GoRouter(
       routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => const Text('المبيعات'),
-        ),
+        GoRoute(path: '/', builder: (context, state) => const Text('المبيعات')),
         GoRoute(
           path: AppRoutes.invoicePath,
           builder: (context, state) => MultiBlocProvider(

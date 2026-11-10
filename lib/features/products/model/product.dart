@@ -49,8 +49,6 @@ class Product extends Equatable {
 
   bool get named => usedOil || byPiece;
 
-  String get foldedName => nameKey(name ?? '', sizeMl);
-
   bool get isNegative => sealedQty < 0 || looseMl < 0;
 
   bool get isRunningLow =>
@@ -103,11 +101,10 @@ class Product extends Equatable {
 String identityKey(String brand, String grade, int sizeMl) =>
     '${SearchText.fold(brand)}|${SearchText.fold(grade)}|$sizeMl';
 
-String nameKey(String name, int sizeMl) => '${SearchText.fold(name)}|$sizeMl';
-
-Set<String> namedKeys(Iterable<Product> products, {int? except}) => {
+Set<String> takenNames(Iterable<Product> products, {int? except}) => {
   for (final product in products)
-    if (product.named && product.id != except) product.foldedName,
+    if (product.named && product.id != except)
+      SearchText.fold(product.name ?? ''),
 };
 
 Set<String> activeOilIdentities(Iterable<Product> products) => {

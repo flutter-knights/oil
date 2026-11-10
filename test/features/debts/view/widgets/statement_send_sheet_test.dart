@@ -25,9 +25,8 @@ Future<List<StatementChoice?>> _open(
   final results = <StatementChoice?>[];
   await tester.pumpWidget(
     launcherApp(
-      (context) async => results.add(
-        await showStatementSendSheet(context, plates: plates),
-      ),
+      (context) async =>
+          results.add(await showStatementSendSheet(context, plates: plates)),
       locale: locale,
     ),
   );

@@ -122,7 +122,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get usedPieceIdentity => 'By the piece · no stock';
+  String get usedIdentity => 'Scrap · no stock';
 
   @override
   String stockJerrycans(int count) {
@@ -227,6 +227,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get usedOilHint =>
       'Used oil or filters: no stock and no cost, so all of its price is profit';
+
+  @override
+  String get usedPrice => 'Price';
 
   @override
   String get brand => 'Brand';
@@ -1399,9 +1402,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saleModePiece => 'By the piece';
-
-  @override
-  String get saleModeContainer => 'By the container';
 
   @override
   String get averageCost => 'Average cost';
