@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/widgets/app_list_tile.dart';
+import 'package:oil/features/products/model/product.dart';
 import 'package:oil/features/products/model/product_draft.dart';
 import 'package:oil/features/products/view/new_product_view.dart';
 import 'package:oil/features/products/view_model/new_product_cubit.dart';
@@ -198,14 +199,44 @@ void main() {
     verifyNever(() => repository.add(any()));
   });
 
-  testWidgets('a stopped used oil still hides the switch', (tester) async {
-    when(() => repository.getAll()).thenAnswer(
-      (_) async => Right([sampleUsedOil(stoppedAt: DateTime(2026, 9, 10))]),
-    );
+  testWidgets('a used product already there keeps the used switch', (
+    tester,
+  ) async {
+    when(
+      () => repository.getAll(),
+    ).thenAnswer((_) async => Right([sampleUsedOil()]));
     await pump(tester);
 
-    expect(find.text('زيت مستعمل'), findsNothing);
+    expect(find.text('مستعمل (هالك)'), findsOneWidget);
     expect(find.text('بيتباع بالقطعة'), findsOneWidget);
+  });
+
+  testWidgets('a used piece asks for a name and a piece price, then saves', (
+    tester,
+  ) async {
+    when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
+    await pump(tester);
+
+    await tester.tap(toggle('مستعمل (هالك)'));
+    await tester.pump();
+    await tester.tap(find.text('بالقطعة'));
+    await tester.pump();
+
+    expect(find.text('الحجم'), findsNothing);
+    expect(find.text('سعر الجركن'), findsNothing);
+    await type(tester, 'اسم المنتج', 'فلاتر مستعملة');
+    await type(tester, 'سعر القطعة', '15');
+    await tester.tap(find.text('حفظ المنتج'));
+    await tester.pumpAndSettle();
+
+    final draft =
+        verify(() => repository.add(captureAny())).captured.single
+            as ProductDraft;
+    expect(
+      (draft.name, draft.sizeMl, draft.usedOil),
+      ('فلاتر مستعملة', pieceSizeMl, true),
+    );
+    await settleSnackBar(tester);
   });
 
   testWidgets('used oil asks for a name, a size and a price, then saves', (
@@ -213,21 +244,24 @@ void main() {
   ) async {
     when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
     await pump(tester);
-    expect(find.text('من غير مخزون ولا تكلفة، وسعره كله ربح'), findsOneWidget);
+    expect(
+      find.text('زيت أو فلاتر مستعملة: من غير مخزون ولا تكلفة، وسعره كله ربح'),
+      findsOneWidget,
+    );
     expect(find.text('اختياري'), findsNWidgets(2));
     expect(find.text('تلقائي من الماركة واللزوجة والحجم'), findsOneWidget);
 
-    await tester.tap(toggle('زيت مستعمل'));
+    await tester.tap(toggle('مستعمل (هالك)'));
     await tester.pump();
 
     expect(find.text('اختياري'), findsNothing);
     expect(find.text('تلقائي من الماركة واللزوجة والحجم'), findsNothing);
-    expect(find.text('*'), findsNWidgets(3));
+    expect(find.text('*'), findsNWidgets(4));
+    expect(find.text('بالجركن'), findsOneWidget);
     for (final label in [
       'الباركود',
       'الماركة',
       'اللزوجة',
-      'طريقة البيع',
       'التكلفة',
       'سعر اللتر',
       'جراكن مقفولة',
@@ -260,7 +294,7 @@ void main() {
     await tester.tap(toggle('بيتباع بالقطعة'));
     await tester.pump();
 
-    expect(find.text('زيت مستعمل'), findsNothing);
+    expect(find.text('مستعمل (هالك)'), findsNothing);
     for (final label in [
       'اسم المنتج',
       'متوسط التكلفة',
@@ -302,11 +336,11 @@ void main() {
   ) async {
     await pump(tester);
 
-    await tester.tap(toggle('زيت مستعمل'));
+    await tester.tap(toggle('مستعمل (هالك)'));
     await tester.pump();
     expect(find.text('بيتباع بالقطعة'), findsNothing);
 
-    await tester.tap(toggle('زيت مستعمل'));
+    await tester.tap(toggle('مستعمل (هالك)'));
     await tester.pump();
     expect(find.text('بيتباع بالقطعة'), findsOneWidget);
   });
@@ -317,9 +351,9 @@ void main() {
     await pump(tester);
     await type(tester, 'اللزوجة', '5W-30');
 
-    await tester.tap(toggle('زيت مستعمل'));
+    await tester.tap(toggle('مستعمل (هالك)'));
     await tester.pump();
-    await tester.tap(toggle('زيت مستعمل'));
+    await tester.tap(toggle('مستعمل (هالك)'));
     await tester.pump();
 
     expect(
@@ -498,7 +532,7 @@ void main() {
 
         final arabic = locale.languageCode == 'ar';
         await pump(tester, locale: locale, textScale: 1.3);
-        await tester.tap(toggle(arabic ? 'زيت مستعمل' : 'Used oil'));
+        await tester.tap(toggle(arabic ? 'مستعمل (هالك)' : 'Used (scrap)'));
         await tester.pump();
         await tester.tap(find.text(arabic ? 'حفظ المنتج' : 'Save product'));
         await tester.pump();

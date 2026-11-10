@@ -36,7 +36,7 @@ extension ProductFieldErrors on Map<ProductField, FieldError> {
       );
 }
 
-enum ProductKind { oil, usedOil, piece }
+enum ProductKind { oil, usedOil, usedPiece, piece }
 
 enum NewProductStatus { editing, inProgress, saved, reactivated, failed }
 
@@ -49,7 +49,6 @@ final class NewProductState extends Equatable {
   final NewProductStatus status;
   final Failure? failure;
   final ProductKind kind;
-  final bool offersUsedOil;
 
   const NewProductState({
     this.input = const {},
@@ -60,12 +59,13 @@ final class NewProductState extends Equatable {
     this.status = NewProductStatus.editing,
     this.failure,
     this.kind = ProductKind.oil,
-    this.offersUsedOil = false,
   });
 
-  bool get usedOil => kind == ProductKind.usedOil;
+  bool get usedOil =>
+      kind == ProductKind.usedOil || kind == ProductKind.usedPiece;
 
-  bool get byPiece => kind == ProductKind.piece;
+  bool get byPiece =>
+      kind == ProductKind.piece || kind == ProductKind.usedPiece;
 
   String text(ProductField field) => (input[field] ?? '').trim();
 
@@ -77,6 +77,10 @@ final class NewProductState extends Equatable {
   bool shows(ProductField field) => switch (kind) {
     ProductKind.usedOil => switch (field) {
       ProductField.name || ProductField.size || ProductField.wholePrice => true,
+      _ => false,
+    },
+    ProductKind.usedPiece => switch (field) {
+      ProductField.name || ProductField.wholePrice => true,
       _ => false,
     },
     ProductKind.piece => switch (field) {
@@ -111,7 +115,6 @@ final class NewProductState extends Equatable {
     NewProductStatus? status,
     Failure? Function()? failure,
     ProductKind? kind,
-    bool? offersUsedOil,
   }) {
     return NewProductState(
       input: input ?? this.input,
@@ -122,7 +125,6 @@ final class NewProductState extends Equatable {
       status: status ?? this.status,
       failure: failure == null ? this.failure : failure(),
       kind: kind ?? this.kind,
-      offersUsedOil: offersUsedOil ?? this.offersUsedOil,
     );
   }
 
@@ -136,6 +138,5 @@ final class NewProductState extends Equatable {
     status,
     failure,
     kind,
-    offersUsedOil,
   ];
 }

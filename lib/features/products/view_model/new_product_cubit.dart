@@ -5,7 +5,6 @@ import '../../../core/error/failures.dart';
 import '../../../core/error/field_error.dart';
 import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/utils/money.dart';
-import '../../../core/utils/search_text.dart';
 import '../../settings/data/settings_repository.dart';
 import '../data/products_repository.dart';
 import '../model/product.dart';
@@ -31,7 +30,7 @@ class NewProductCubit extends Cubit<NewProductState> {
   Map<String, Product> _stopped = const {};
   Set<String> _active = const {};
   Set<String> _barcodes = const {};
-  Set<String> _pieceNames = const {};
+  Set<String> _names = const {};
   String? _dismissed;
 
   NewProductCubit({required this.repository, required this.settingsRepository})
@@ -63,10 +62,7 @@ class NewProductCubit extends Cubit<NewProductState> {
           if (oil.isStopped) oil.foldedIdentity: oil,
       };
       _active = activeOilIdentities(products);
-      _pieceNames = {
-        for (final product in products)
-          if (product.byPiece) SearchText.fold(product.name ?? ''),
-      };
+      _names = namedKeys(products);
       _barcodes = {for (final product in products) ?product.barcode};
       emit(
         _withMatch(
@@ -75,7 +71,6 @@ class NewProductCubit extends Cubit<NewProductState> {
               for (final product in products)
                 if (product.brand.isNotEmpty) product.brand,
             }.toList()..sort(),
-            offersUsedOil: !products.any((product) => product.usedOil),
           ),
         ),
       );
@@ -223,10 +218,21 @@ class NewProductCubit extends Cubit<NewProductState> {
       return ml;
     }
 
+    void refuseTakenName(String? name, int? sizeMl) {
+      if (name != null &&
+          sizeMl != null &&
+          _names.contains(nameKey(name, sizeMl))) {
+        errors[ProductField.name] = FieldError.duplicateName;
+      }
+    }
+
     if (state.usedOil) {
       final name = word(ProductField.name);
-      final sizeMl = millilitres(ProductField.size, positive: true);
+      final sizeMl = state.byPiece
+          ? pieceSizeMl
+          : millilitres(ProductField.size, positive: true);
       final wholePrice = price(ProductField.wholePrice);
+      refuseTakenName(name, sizeMl);
       if (errors.isNotEmpty) return null;
       return ProductDraft(
         name: name,
@@ -248,9 +254,7 @@ class NewProductCubit extends Cubit<NewProductState> {
       final wholePrice = price(ProductField.wholePrice);
       final sealed = whole(ProductField.sealed);
       final minSealed = whole(ProductField.minSealed, needed: false) ?? 0;
-      if (name != null && _pieceNames.contains(SearchText.fold(name))) {
-        errors[ProductField.name] = FieldError.duplicateName;
-      }
+      refuseTakenName(name, pieceSizeMl);
       if (cost != null && costAbove(cost, wholePrice: wholePrice).whole) {
         errors[ProductField.cost] = FieldError.costAbovePrice;
       }

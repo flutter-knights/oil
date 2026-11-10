@@ -178,16 +178,22 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   that identity, when nothing is offered. Edit checks the identity only when the brand, grade or size
   changed, so a product already sharing its identity stays editable. 05 and edit refuse a selling price of 0 for every kind
   (`FieldError.invalidNumber`), as 03b refuses a line at 0; a cost of 0 still saves.
-- Used oil, inside `lib/features/products/`: one product with no stock and no cost (`used_oil`,
-  `Product.usedOil`), made on 05 through a «زيت مستعمل» switch that shows only while no used-oil
-  product exists, stopped or not. Its form asks for a name, the container size and «سعر الجركن»;
-  it is always sold by the container, with brand and grade stored empty, so it is always named by
-  its name. Sales never takes its stock (`_takeStock`) or finds it short (`shortageFor`), and 03b
-  shows no «متاح» for it. `isRunningLow` is false for it, so «قرب يخلص» and the «النواقص» file
-  skip it; `ExportCubit` leaves it out of «المخزون»; 04 shows its price and «20 لتر · من غير
-  مخزون» with no stock line. Each of its lines snapshots cost 0, so its whole total is profit
-  on «الأرباح», home and the file with no profit code. Only the UI keeps it to one product. It adds no import: sales and export
-  read `usedOil` through Products' model, which they already import. Spec and plan:
+- Used products (الهالك), inside `lib/features/products/`: as many as the shop needs (used oil, used
+  filters), each with no stock and no cost (`used_oil`, `Product.usedOil`; the column keeps its
+  name, so old Drive copies still restore), made on 05 through the «مستعمل (هالك)» switch, which
+  always shows except while «بيتباع بالقطعة» is on. Its «طريقة البيع» is «بالجركن» (`ProductKind.usedOil`:
+  a name, the container size and «سعر الجركن») or «بالقطعة» (`ProductKind.usedPiece`: a name and «سعر
+  القطعة», stored at `pieceSizeMl` like a piece, so `byPiece` and `unitNoun` read it as one). Brand and
+  grade are stored empty, so it is always named by its name. A named product's name (`Product.named`:
+  used or a piece) is unique among named products of the same size, stopped ones included
+  (`namedKeys`, `FieldError.duplicateName`), on 05 and edit, so no two read alike in 03b's picker.
+  Edit keeps the kind: a used piece edits its name and price. Sales never takes its stock
+  (`_takeStock`) or finds it short (`shortageFor`), and 03b shows no «متاح» for it. `isRunningLow` is
+  false for it, so «قرب يخلص» and the «النواقص» file skip it; `ExportCubit` leaves it out of
+  «المخزون»; 04 shows its price and «20 لتر · من غير مخزون» or «بالقطعة · من غير مخزون» with no stock
+  line. Each of its lines snapshots cost 0, so its whole total is profit on «الأرباح», home and the
+  file with no profit code. It adds no import: sales and export read `usedOil` through Products'
+  model, which they already import. Spec and plan:
   `docs/superpowers/specs/2026-10-17-used-oil-design.md` and the matching plan.
 - Filters, sold by the piece, inside `lib/features/products/`: one product per type («فلتر زيت») with an
   average price and an average cost, counted and sold by the piece. A piece is an ordinary product with
@@ -415,8 +421,8 @@ Backup starts only while the app is open (an upload already running finishes aft
 screen; Force stop still ends it), makes no scheduled daily copy, and never shows, switches
 or signs out of the Google account (backup spec D2): no frame draws them. 08 does not print: the
 shop has no printer. Editing a sale in place, splitting one collection by hand across invoices, and an
-archive of voided sales are out (corrections spec Out); editing a payment waits for a frame (debts spec D10). More than one used-oil product, a cost or a
-stock for used oil, and selling it by the litre are out (used-oil spec Out). A barcode on a piece,
+archive of voided sales are out (corrections spec Out); editing a payment waits for a frame (debts spec D10). A cost or a stock for a used product, and
+selling one by the litre, are out (used-oil spec Out). A barcode on a piece,
 models under one filter type, and a computed average are out (filters spec Out). A barcode is read
 only on 05 and 03b: no screen adds one to an existing product, 04, the invoice and the export show
 none, and nothing looks one up online (barcode spec Out). WhatsApp sends from 07 and 08 only:

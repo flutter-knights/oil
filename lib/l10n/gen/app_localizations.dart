@@ -308,6 +308,12 @@ abstract class AppLocalizations {
   /// **'{litres} لتر · من غير مخزون'**
   String usedOilIdentity(String litres);
 
+  /// Line under a used product sold by the piece (used filters) on the products tab, in place of brand, grade and size
+  ///
+  /// In ar, this message translates to:
+  /// **'بالقطعة · من غير مخزون'**
+  String get usedPieceIdentity;
+
   /// Sealed stock of a product larger than 1 L
   ///
   /// In ar, this message translates to:
@@ -437,13 +443,13 @@ abstract class AppLocalizations {
   /// Switch on the new-product screen that makes the product used oil, with no stock and no cost
   ///
   /// In ar, this message translates to:
-  /// **'زيت مستعمل'**
+  /// **'مستعمل (هالك)'**
   String get usedOil;
 
   /// Hint beside the used-oil switch on the new-product screen
   ///
   /// In ar, this message translates to:
-  /// **'من غير مخزون ولا تكلفة، وسعره كله ربح'**
+  /// **'زيت أو فلاتر مستعملة: من غير مخزون ولا تكلفة، وسعره كله ربح'**
   String get usedOilHint;
 
   /// Brand field label
@@ -2406,6 +2412,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بالقطعة'**
   String get saleModePiece;
+
+  /// Segment on the new-product screen that sells a used product by the container, beside the by-the-piece segment
+  ///
+  /// In ar, this message translates to:
+  /// **'بالجركن'**
+  String get saleModeContainer;
 
   /// Cost field of a by-the-piece product: the average cost of one piece
   ///

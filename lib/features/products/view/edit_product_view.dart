@@ -293,9 +293,11 @@ class _EditProductViewState extends State<EditProductView> {
                     if (state.shows(ProductField.wholePrice))
                       Expanded(
                         child: CustomNumericInput(
-                          label: state.byPiece
-                              ? l10n.averagePrice
-                              : l10n.wholePrice,
+                          label: !state.byPiece
+                              ? l10n.wholePrice
+                              : state.usedOil
+                              ? l10n.piecePrice
+                              : l10n.averagePrice,
                           controller: _controllers[ProductField.wholePrice]!,
                           isRequired: true,
                           allowDecimal: false,

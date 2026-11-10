@@ -122,6 +122,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get usedPieceIdentity => 'By the piece · no stock';
+
+  @override
   String stockJerrycans(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -219,10 +222,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autoNameEmpty => 'Automatic from brand, grade and size';
 
   @override
-  String get usedOil => 'Used oil';
+  String get usedOil => 'Used (scrap)';
 
   @override
-  String get usedOilHint => 'No stock, no cost: its whole price is profit';
+  String get usedOilHint =>
+      'Used oil or filters: no stock and no cost, so all of its price is profit';
 
   @override
   String get brand => 'Brand';
@@ -1395,6 +1399,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saleModePiece => 'By the piece';
+
+  @override
+  String get saleModeContainer => 'By the container';
 
   @override
   String get averageCost => 'Average cost';

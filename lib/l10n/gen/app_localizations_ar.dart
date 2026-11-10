@@ -122,6 +122,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get usedPieceIdentity => 'بالقطعة · من غير مخزون';
+
+  @override
   String stockJerrycans(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -225,10 +228,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get autoNameEmpty => 'تلقائي من الماركة واللزوجة والحجم';
 
   @override
-  String get usedOil => 'زيت مستعمل';
+  String get usedOil => 'مستعمل (هالك)';
 
   @override
-  String get usedOilHint => 'من غير مخزون ولا تكلفة، وسعره كله ربح';
+  String get usedOilHint =>
+      'زيت أو فلاتر مستعملة: من غير مخزون ولا تكلفة، وسعره كله ربح';
 
   @override
   String get brand => 'الماركة';
@@ -1420,6 +1424,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get saleModePiece => 'بالقطعة';
+
+  @override
+  String get saleModeContainer => 'بالجركن';
 
   @override
   String get averageCost => 'متوسط التكلفة';

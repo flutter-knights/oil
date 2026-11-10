@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/features/products/model/sale_mode.dart';
+import 'package:oil/features/products/model/product.dart';
 import 'package:oil/features/products/view/widgets/product_text.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
 
@@ -142,4 +143,13 @@ void main() {
       expect(usedOil.identity(en), '20 L · no stock');
     },
   );
+
+  test('a used piece is named alone, sold by the piece, with no stock', () {
+    final usedPiece = sampleUsedOil(name: 'فلاتر مستعملة', sizeMl: pieceSizeMl);
+
+    expect(usedPiece.sizedTitle(ar), 'فلاتر مستعملة');
+    expect(usedPiece.identity(ar), 'بالقطعة · من غير مخزون');
+    expect(usedPiece.saleModeBadge(ar), 'بالقطعة');
+    expect(usedPiece.noun, UnitNoun.piece);
+  });
 }

@@ -7,6 +7,7 @@ import 'package:oil/core/database/app_database.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/products/data/products_local_data_source.dart';
 import 'package:oil/features/products/model/product.dart';
+import 'package:oil/features/products/model/product_draft.dart';
 import 'package:oil/features/products/model/sale_mode.dart';
 import 'package:oil/features/sales/data/sales_local_data_source.dart';
 import 'package:oil/features/sales/model/costed_sale.dart';
@@ -1357,6 +1358,40 @@ void main() {
       expect(await stockOf(usedOil), (sealedQty: 0, looseMl: 0));
       expect(await stockOf(mobil), (sealedQty: 12, looseMl: 2500));
     });
+
+    test(
+      'a used piece takes no stock when sold, nor back when voided',
+      () async {
+        final id = await products.add(
+          const ProductDraft(
+            name: 'فلاتر مستعملة',
+            brand: '',
+            grade: '',
+            sizeMl: pieceSizeMl,
+            saleMode: SaleMode.whole,
+            cost: Money.zero,
+            wholePrice: Money.pounds(15),
+            sealedQty: 0,
+            looseMl: 0,
+            minSealed: 0,
+            usedOil: true,
+          ),
+        );
+        final usedPiece = (await products.getAll()).singleWhere(
+          (product) => product.id == id,
+        );
+        final sale = await source.add(
+          cash([
+            sampleLine(product: usedPiece, unitPrice: const Money.pounds(15)),
+          ]),
+        );
+        expect(await stockOf(usedPiece), (sealedQty: 0, looseMl: 0));
+
+        await source.voidSale(sale);
+
+        expect(await stockOf(usedPiece), (sealedQty: 0, looseMl: 0));
+      },
+    );
 
     test(
       'voidSale voids every collection on the sale, whole, and no other',

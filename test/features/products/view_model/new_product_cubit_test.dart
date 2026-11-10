@@ -475,30 +475,93 @@ void main() {
       await cubit.start();
     }
 
-    test('the switch is offered while no used oil exists', () async {
-      await cubit.start();
-      expect(cubit.state.offersUsedOil, isTrue);
+    test('a second used product saves beside the first', () async {
+      when(() => repository.add(any())).thenAnswer((_) async => const Right(2));
+      await startWith([sampleUsedOil()]);
+      cubit.kindChanged(ProductKind.usedOil);
+      fill({
+        ProductField.name: 'زيت فرامل مستعمل',
+        ProductField.size: '20',
+        ProductField.wholePrice: '300',
+      });
 
-      await startWith(const []);
-      expect(cubit.state.offersUsedOil, isTrue);
+      expect((await saved()).name, 'زيت فرامل مستعمل');
     });
 
-    test('a used oil, active or stopped, takes the switch away', () async {
-      await startWith([sampleProduct(), sampleUsedOil()]);
-      expect(cubit.state.offersUsedOil, isFalse);
-
+    test('a used name is refused only at a size it already has', () async {
+      when(() => repository.add(any())).thenAnswer((_) async => const Right(2));
       await startWith([sampleUsedOil(stoppedAt: DateTime(2026, 9, 10))]);
-      expect(cubit.state.offersUsedOil, isFalse);
+      cubit.kindChanged(ProductKind.usedOil);
+      fill({
+        ProductField.name: 'زيت مُستعمل',
+        ProductField.size: '20',
+        ProductField.wholePrice: '300',
+      });
+
+      await cubit.submit();
+      expect(cubit.state.errors, {ProductField.name: FieldError.duplicateName});
+      verifyNever(() => repository.add(any()));
+
+      cubit.fieldChanged(ProductField.size, '10');
+      expect((await saved()).sizeMl, 10000);
     });
 
-    test('a failed load leaves the switch hidden', () async {
-      when(
-        () => repository.getAll(),
-      ).thenAnswer((_) async => const Left(DatabaseFailure('x')));
+    test(
+      'an empty used-piece submit flags only the name and the price',
+      () async {
+        cubit.kindChanged(ProductKind.usedPiece);
+        await cubit.submit();
 
-      await cubit.start();
+        expect(cubit.state.errors, {
+          ProductField.name: FieldError.required,
+          ProductField.wholePrice: FieldError.required,
+        });
+        expect(cubit.state.shows(ProductField.size), isFalse);
+        verifyNever(() => repository.add(any()));
+      },
+    );
 
-      expect(cubit.state.offersUsedOil, isFalse);
+    test(
+      'a used piece saves by the piece, with no cost, stock or threshold',
+      () async {
+        when(
+          () => repository.add(any()),
+        ).thenAnswer((_) async => const Right(1));
+        await cubit.start();
+        cubit.kindChanged(ProductKind.usedPiece);
+        fill({
+          ProductField.name: 'فلاتر مستعملة',
+          ProductField.size: '20',
+          ProductField.wholePrice: '15',
+        });
+
+        expect(
+          await saved(),
+          const ProductDraft(
+            name: 'فلاتر مستعملة',
+            brand: '',
+            grade: '',
+            sizeMl: pieceSizeMl,
+            saleMode: SaleMode.whole,
+            cost: Money.zero,
+            wholePrice: Money.pounds(15),
+            sealedQty: 0,
+            looseMl: 0,
+            minSealed: 0,
+            usedOil: true,
+          ),
+        );
+      },
+    );
+
+    test('a used piece cannot take a piece\'s name', () async {
+      await startWith([samplePiece()]);
+      cubit.kindChanged(ProductKind.usedPiece);
+      fill({ProductField.name: 'فلتر زيت', ProductField.wholePrice: '15'});
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, {ProductField.name: FieldError.duplicateName});
     });
 
     test('brands leave out used oil', () async {

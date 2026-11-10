@@ -229,6 +229,42 @@ void main() {
     expect(cubit.state.shows(ProductField.minSealed), isFalse);
   });
 
+  test('a used piece hides its size and saves by the piece', () async {
+    onGetAll([
+      sampleUsedOil(id: 9, name: 'فلاتر مستعملة', sizeMl: pieceSizeMl),
+    ]);
+    await cubit.load(9);
+    expect(cubit.state.shows(ProductField.size), isFalse);
+
+    cubit.fieldChanged(ProductField.wholePrice, '20');
+    await cubit.submit();
+
+    final draft =
+        verify(() => repository.update(9, captureAny())).captured.single
+            as ProductDraft;
+    expect(
+      (draft.sizeMl, draft.wholePrice, draft.usedOil),
+      (pieceSizeMl, const Money.pounds(20), true),
+    );
+  });
+
+  test('a used product refuses another used name at its size', () async {
+    onGetAll([
+      sampleUsedOil(id: 9),
+      sampleUsedOil(id: 10, name: 'زيت فرامل مستعمل'),
+    ]);
+    await cubit.load(9);
+
+    cubit.fieldChanged(ProductField.name, 'زيت فرامل مستعمل');
+    await cubit.submit();
+    expect(cubit.state.errors, {ProductField.name: FieldError.duplicateName});
+
+    cubit.fieldChanged(ProductField.size, '10');
+    await cubit.submit();
+    expect(cubit.state.errors, isEmpty);
+    verify(() => repository.update(9, any())).called(1);
+  });
+
   group('a piece', () {
     test('seeds and shows only its name, price and threshold', () async {
       onGetAll([samplePiece()]);

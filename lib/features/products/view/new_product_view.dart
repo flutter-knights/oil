@@ -108,8 +108,7 @@ class _NewProductViewState extends State<NewProductView> {
               previous.errors != current.errors ||
               previous.brands != current.brands ||
               previous.match != current.match ||
-              previous.kind != current.kind ||
-              previous.offersUsedOil != current.offersUsedOil,
+              previous.kind != current.kind,
           builder: (context, state) => SingleChildScrollView(
             padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
             child: Column(
@@ -188,21 +187,37 @@ class _NewProductViewState extends State<NewProductView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.s12,
       children: [
-        if (state.offersUsedOil && !state.byPiece)
+        if (state.kind != ProductKind.piece)
           _kindSwitch(
-            state,
-            cubit,
-            ProductKind.usedOil,
             l10n.usedOil,
             l10n.usedOilHint,
+            value: state.usedOil,
+            onChanged: (on) =>
+                cubit.kindChanged(on ? ProductKind.usedOil : ProductKind.oil),
           ),
         if (!state.usedOil)
           _kindSwitch(
-            state,
-            cubit,
-            ProductKind.piece,
             l10n.byPiece,
             l10n.byPieceHint,
+            value: state.byPiece,
+            onChanged: (on) =>
+                cubit.kindChanged(on ? ProductKind.piece : ProductKind.oil),
+          ),
+        if (state.usedOil)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.s4,
+            children: [
+              FieldLabel(label: l10n.saleMode, isRequired: true),
+              CustomSegmentedControl(
+                selected: state.kind,
+                segments: [
+                  (ProductKind.usedOil, l10n.saleModeContainer),
+                  (ProductKind.usedPiece, l10n.saleModePiece),
+                ],
+                onSegmentChanged: cubit.kindChanged,
+              ),
+            ],
           ),
         CustomTextInput(
           label: l10n.productName,
@@ -297,19 +312,15 @@ class _NewProductViewState extends State<NewProductView> {
   }
 
   Widget _kindSwitch(
-    NewProductState state,
-    NewProductCubit cubit,
-    ProductKind kind,
     String title,
-    String hint,
-  ) => MergeSemantics(
+    String hint, {
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) => MergeSemantics(
     child: AppListTile(
       title: title,
       subtitle: hint,
-      trailing: Switch(
-        value: state.kind == kind,
-        onChanged: (on) => cubit.kindChanged(on ? kind : ProductKind.oil),
-      ),
+      trailing: Switch(value: value, onChanged: onChanged),
     ),
   );
 
@@ -334,13 +345,11 @@ class _NewProductViewState extends State<NewProductView> {
               isRequired: true,
             ),
           if (state.shows(ProductField.wholePrice))
-            _number(
-              state,
-              l10n,
-              ProductField.wholePrice,
-              state.byPiece ? l10n.averagePrice : l10n.wholePrice,
-              isRequired: true,
-            ),
+            _number(state, l10n, ProductField.wholePrice, switch (state.kind) {
+              ProductKind.piece => l10n.averagePrice,
+              ProductKind.usedPiece => l10n.piecePrice,
+              _ => l10n.wholePrice,
+            }, isRequired: true),
           if (state.shows(ProductField.literPrice))
             _number(
               state,

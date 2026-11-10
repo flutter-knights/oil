@@ -5,7 +5,6 @@ import '../../../core/error/failures.dart';
 import '../../../core/error/field_error.dart';
 import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/utils/money.dart';
-import '../../../core/utils/search_text.dart';
 import '../data/products_repository.dart';
 import '../model/product.dart';
 import '../model/product_draft.dart';
@@ -17,7 +16,7 @@ class EditProductCubit extends Cubit<EditProductState> {
   final ProductsRepository repository;
   Set<String> _barcodes = const {};
   Set<String> _identities = const {};
-  Set<String> _pieceNames = const {};
+  Set<String> _names = const {};
 
   EditProductCubit({required this.repository})
     : super(const EditProductState());
@@ -41,10 +40,7 @@ class EditProductCubit extends Cubit<EditProductState> {
         };
         _identities = activeOilIdentities(products)
           ..remove(product.foldedIdentity);
-        _pieceNames = {
-          for (final p in products)
-            if (p.id != id && p.byPiece) SearchText.fold(p.name ?? ''),
-        };
+        _names = namedKeys(products, except: id);
         final input = _seed(product);
         emit(
           EditProductState(
@@ -198,10 +194,21 @@ class EditProductCubit extends Cubit<EditProductState> {
       return ml;
     }
 
+    void refuseTakenName(String? name, int? sizeMl) {
+      if (name != null &&
+          sizeMl != null &&
+          _names.contains(nameKey(name, sizeMl))) {
+        errors[ProductField.name] = FieldError.duplicateName;
+      }
+    }
+
     if (product.usedOil) {
       final name = word(ProductField.name);
-      final sizeMl = millilitres(ProductField.size);
+      final sizeMl = product.byPiece
+          ? pieceSizeMl
+          : millilitres(ProductField.size);
       final wholePrice = price(ProductField.wholePrice);
+      refuseTakenName(name, sizeMl);
       if (errors.isNotEmpty) return null;
       return ProductDraft(
         name: name,
@@ -221,9 +228,7 @@ class EditProductCubit extends Cubit<EditProductState> {
       final name = word(ProductField.name);
       final wholePrice = price(ProductField.wholePrice);
       final minSealed = whole(ProductField.minSealed, needed: false) ?? 0;
-      if (name != null && _pieceNames.contains(SearchText.fold(name))) {
-        errors[ProductField.name] = FieldError.duplicateName;
-      }
+      refuseTakenName(name, pieceSizeMl);
       if (product.costAboveWith(wholePrice: wholePrice).whole) {
         errors[ProductField.wholePrice] = FieldError.costAbovePrice;
       }
