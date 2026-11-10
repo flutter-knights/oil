@@ -180,6 +180,24 @@ void main() {
       ]);
     });
 
+    test('one car: reads only that plate\'s open invoices', () async {
+      when(
+        () => sales.getInvoice(any()),
+      ).thenAnswer((call) async => invoiceFor(call));
+      await load();
+
+      await cubit.send(full: true, plate: 'ط م ر 441');
+      await settle();
+
+      final ready = states.last as StatementLoaded;
+      expect((ready.full, ready.plate), (false, 'ط م ر 441'));
+      expect(ready.invoices.map((invoice) => invoice.id), [1057]);
+      verifyNever(() => sales.getInvoice(1042));
+
+      cubit.done();
+      expect((cubit.state as StatementLoaded).plate, isNull);
+    });
+
     test('failure: a Left emits failed and reads no further', () async {
       when(
         () => sales.getInvoice(1042),

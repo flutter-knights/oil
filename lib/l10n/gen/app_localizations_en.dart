@@ -713,6 +713,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whatsappSendOpen => 'Invoices still owed';
 
   @override
+  String statementPlateTitle(String plate) {
+    return 'Invoices for car $plate';
+  }
+
+  @override
+  String get statementAllPlates => 'All';
+
+  @override
+  String whatsappStatementPlate(
+    String name,
+    String plate,
+    String shop,
+    String amount,
+  ) {
+    return 'Hello $name, these are the invoices for car $plate at $shop. Still owed on it: $amount EGP';
+  }
+
+  @override
   String get whatsappSendFull => 'Full statement';
 
   @override

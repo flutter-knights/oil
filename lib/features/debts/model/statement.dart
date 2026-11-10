@@ -21,6 +21,17 @@ class Statement extends Equatable {
   Money get remaining =>
       open.fold(Money.zero, (sum, invoice) => sum + invoice.remaining);
 
+  List<String> get openPlates =>
+      {for (final invoice in open) invoice.plate}.toList();
+
+  List<DebtInvoice> openOn(String plate) => [
+    for (final invoice in open)
+      if (invoice.plate == plate) invoice,
+  ];
+
+  Money remainingOn(String plate) =>
+      openOn(plate).fold(Money.zero, (sum, invoice) => sum + invoice.remaining);
+
   List<DebtInvoice> get allInvoices => [...open, ...paidOff]
     ..sort((a, b) {
       final byDate = a.createdAt.compareTo(b.createdAt);

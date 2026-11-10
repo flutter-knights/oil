@@ -39,7 +39,7 @@ class StatementCubit extends Cubit<StatementState> {
     previous?.cancel();
   }
 
-  Future<void> send({required bool full}) async {
+  Future<void> send({required bool full, String? plate}) async {
     if (isClosed) return;
     final start = state;
     if (start is! StatementLoaded || start.isSending) return;
@@ -48,11 +48,16 @@ class StatementCubit extends Cubit<StatementState> {
         statement: start.statement,
         today: start.today,
         send: StatementSend.inProgress,
-        full: full,
+        full: plate == null && full,
+        plate: plate,
       ),
     );
     final invoices = <Invoice>[];
-    final sources = full ? start.statement.allInvoices : start.statement.open;
+    final sources = plate != null
+        ? start.statement.openOn(plate)
+        : full
+        ? start.statement.allInvoices
+        : start.statement.open;
     for (final source in sources) {
       final result = await sales.getInvoice(source.id);
       if (isClosed) return;

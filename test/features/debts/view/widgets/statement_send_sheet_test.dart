@@ -17,14 +17,17 @@ const _english = (
   full: 'Full statement',
 );
 
-Future<List<bool?>> _open(
+Future<List<StatementChoice?>> _open(
   WidgetTester tester, {
   Locale locale = AppLocales.arabic,
+  List<String> plates = const [],
 }) async {
-  final results = <bool?>[];
+  final results = <StatementChoice?>[];
   await tester.pumpWidget(
     launcherApp(
-      (context) async => results.add(await showStatementSendSheet(context)),
+      (context) async => results.add(
+        await showStatementSendSheet(context, plates: plates),
+      ),
       locale: locale,
     ),
   );
@@ -53,8 +56,8 @@ void main() {
   }
 
   for (final (label, expected) in [
-    (_arabic.open, false),
-    (_arabic.full, true),
+    (_arabic.open, (full: false, plate: null)),
+    (_arabic.full, (full: true, plate: null)),
   ]) {
     testWidgets('«$label» closes the sheet with $expected', (tester) async {
       final results = await _open(tester);
@@ -65,6 +68,32 @@ void main() {
       expect(results, [expected]);
     });
   }
+
+  testWidgets('two cars add a row for each, between the two options', (
+    tester,
+  ) async {
+    final results = await _open(tester, plates: ['س ب ع 2190', 'ط م ر 441']);
+
+    final rows = [
+      _arabic.open,
+      'فواتير عربية \u2068س ب ع 2190\u2069',
+      'فواتير عربية \u2068ط م ر 441\u2069',
+      _arabic.full,
+    ];
+    final tops = [for (final row in rows) tester.getTopLeft(find.text(row)).dy];
+    expect(tops, [...tops]..sort());
+
+    await tester.tap(find.text(rows[2]));
+    await tester.pumpAndSettle();
+
+    expect(results, [(full: false, plate: 'ط م ر 441')]);
+  });
+
+  testWidgets('one car adds no row', (tester) async {
+    await _open(tester, plates: ['س ب ع 2190']);
+
+    expect(find.textContaining('فواتير عربية'), findsNothing);
+  });
 
   testWidgets('dismissing the sheet returns null', (tester) async {
     final results = await _open(tester);

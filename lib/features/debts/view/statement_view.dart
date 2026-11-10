@@ -15,6 +15,7 @@ import '../../../core/presentation/utils/whatsapp_sending.dart';
 import '../../../core/utils/app_format.dart';
 import '../../../core/widgets/app_list_tile.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/choice_chips.dart';
 import '../../../core/widgets/custom_badge.dart';
 import '../../../core/widgets/custom_elevated_button.dart';
 import '../../../core/widgets/custom_error_view.dart';
@@ -187,14 +188,11 @@ class _StatementBody extends StatelessWidget {
             ),
           ),
           if (statement.open.isNotEmpty)
-            _section(SectionHeader(title: l10n.openInvoicesHeader), [
-              for (final invoice in statement.open)
-                DeferredInvoiceCard(
-                  invoice: invoice,
-                  today: today,
-                  onTap: () => _openInvoice(context, invoice.id),
-                ),
-            ]),
+            _OpenInvoices(
+              statement: statement,
+              today: today,
+              onOpen: (id) => _openInvoice(context, id),
+            ),
           if (statement.paidOff.isNotEmpty)
             _section(SectionHeader(title: l10n.paidOffHeader), [
               DividedList(
@@ -278,15 +276,18 @@ Future<void> _choose(BuildContext context, StatementLoaded state) async {
     cubit.send(full: true);
     return;
   }
-  final full = await showStatementSendSheet(context);
-  if (full != null) cubit.send(full: full);
+  final choice = await showStatementSendSheet(
+    context,
+    plates: state.statement.openPlates,
+  );
+  if (choice != null) cubit.send(full: choice.full, plate: choice.plate);
 }
 
 Future<void> _sendPdf(BuildContext context, StatementLoaded state) async {
   final ar = lookupAppLocalizations(const Locale('ar'));
   final settings = context.read<SettingsCubit>().state.settings;
   final shopName = settings?.shopName ?? ar.appTitle;
-  final title = statementPdfTitle(ar, full: state.full);
+  final title = statementPdfTitle(ar, full: state.full, plate: state.plate);
   await sendOnWhatsapp(
     context,
     pdf: buildStatementPdf(
@@ -294,14 +295,65 @@ Future<void> _sendPdf(BuildContext context, StatementLoaded state) async {
       state.invoices,
       ar,
       full: state.full,
+      plate: state.plate,
       today: state.today,
       shop: settings,
     ),
     fileName: '$title ${AppFormat.fileDate(state.today)}.pdf',
-    text: state.statement.whatsappMessage(ar, shopName),
+    text: state.statement.whatsappMessage(ar, shopName, plate: state.plate),
     phone: state.statement.customer.phone,
   );
   if (context.mounted) context.read<StatementCubit>().done();
+}
+
+class _OpenInvoices extends StatefulWidget {
+  final Statement statement;
+  final DateTime today;
+  final ValueChanged<int> onOpen;
+
+  const _OpenInvoices({
+    required this.statement,
+    required this.today,
+    required this.onOpen,
+  });
+
+  @override
+  State<_OpenInvoices> createState() => _OpenInvoicesState();
+}
+
+class _OpenInvoicesState extends State<_OpenInvoices> {
+  String? _plate;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final plates = widget.statement.openPlates;
+    final plate = plates.contains(_plate) ? _plate : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.s8,
+      children: [
+        SectionHeader(title: l10n.openInvoicesHeader),
+        if (plates.length > 1)
+          ChoiceChips<String?>(
+            options: [
+              (null, l10n.statementAllPlates),
+              for (final plate in plates) (plate, plate),
+            ],
+            selected: plate,
+            onSelected: (plate) => setState(() => _plate = plate),
+          ),
+        for (final invoice in plate == null
+            ? widget.statement.open
+            : widget.statement.openOn(plate))
+          DeferredInvoiceCard(
+            invoice: invoice,
+            today: widget.today,
+            onTap: () => widget.onOpen(invoice.id),
+          ),
+      ],
+    );
+  }
 }
 
 class _PaymentRow extends StatelessWidget {

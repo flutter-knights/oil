@@ -513,6 +513,11 @@ Sale polish, inside `lib/features/sales/`:
   `getCustomers` as each customer's distinct plates, latest first); tapping one fills the field.
 - 08 keeps «مشاركة» as an icon beside «إلغاء الفاتورة» in the app bar, and its footer is «واتساب» and «تمام»,
   which pops the screen.
+- By car, on 07: when the open invoices carry two or more plates (`Statement.openPlates`), pills over «الفواتير
+  المفتوحة» filter them («الكل» first; the choice is the view's own state), and the WhatsApp sheet adds one
+  «فواتير عربية …» row per plate between its two options (`StatementChoice`). `StatementCubit.send(plate:)` reads
+  only `openOn(plate)`; the PDF is titled and named for the car and the caption is `whatsappStatementPlate`, with
+  `remainingOn(plate)`. 06's search already matched a plate.
 
 Every Cubit state extends `Equatable`, which arrived with Products. `LocaleCubit` is the exception:
 its state is a `Locale`, which already has value equality.

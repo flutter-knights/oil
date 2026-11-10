@@ -735,6 +735,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get whatsappSendOpen => 'الفواتير اللي عليه';
 
   @override
+  String statementPlateTitle(String plate) {
+    return 'فواتير عربية $plate';
+  }
+
+  @override
+  String get statementAllPlates => 'الكل';
+
+  @override
+  String whatsappStatementPlate(
+    String name,
+    String plate,
+    String shop,
+    String amount,
+  ) {
+    return 'أهلًا يا $name، دي فواتير عربية $plate عند $shop. المتبقي عليها $amount ج.م';
+  }
+
+  @override
   String get whatsappSendFull => 'كشف حساب كامل';
 
   @override

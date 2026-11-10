@@ -15,11 +15,12 @@ Future<Uint8List> buildStatementPdf(
   List<Invoice> invoices,
   AppLocalizations ar, {
   required bool full,
+  String? plate,
   required DateTime today,
   required ShopSettings? shop,
 }) async {
   final doc = await pdfDocument();
-  final title = statementPdfTitle(ar, full: full);
+  final title = statementPdfTitle(ar, full: full, plate: plate);
   final totals = statementTotals(invoices);
   pdfPage(
     doc,
@@ -101,8 +102,15 @@ Future<Uint8List> buildStatementPdf(
   return doc.save();
 }
 
-String statementPdfTitle(AppLocalizations ar, {required bool full}) =>
-    full ? ar.statementTitle : ar.openInvoicesHeader;
+String statementPdfTitle(
+  AppLocalizations ar, {
+  required bool full,
+  String? plate,
+}) => plate != null
+    ? ar.statementPlateTitle(plate)
+    : full
+    ? ar.statementTitle
+    : ar.openInvoicesHeader;
 
 ({Money invoices, Money paid, Money remaining}) statementTotals(
   List<Invoice> invoices,

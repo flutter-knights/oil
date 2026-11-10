@@ -1250,6 +1250,29 @@ abstract class AppLocalizations {
   /// **'الفواتير اللي عليه'**
   String get whatsappSendOpen;
 
+  /// 07's WhatsApp sheet row, and the PDF's title and file name, for the invoices still owed on one car
+  ///
+  /// In ar, this message translates to:
+  /// **'فواتير عربية {plate}'**
+  String statementPlateTitle(String plate);
+
+  /// 07's first car filter pill: every open invoice, whatever its plate
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get statementAllPlates;
+
+  /// Caption of the one-car PDF sent on WhatsApp, always Arabic: the customer's name, the car's plate, the shop, what is still owed on that car
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا يا {name}، دي فواتير عربية {plate} عند {shop}. المتبقي عليها {amount} ج.م'**
+  String whatsappStatementPlate(
+    String name,
+    String plate,
+    String shop,
+    String amount,
+  );
+
   /// 07's WhatsApp sheet: a PDF of every invoice, paid-off ones too, and every payment
   ///
   /// In ar, this message translates to:
