@@ -509,8 +509,10 @@ Sale polish, inside `lib/features/sales/`:
   keeps meaning "the number" and the unit switch keeps it; `_emitListPrice` raises a count under the new
   unit's `minCount`. The quantity is stored in ml as before, and every screen prints it as a decimal
   («0.25 لتر», the invoice's PDF too). `QuantityStepper.format` words the value.
-- 03 offers the matched customer's earlier plates as pills under «رقم اللوحة» (`Customer.plates`, read by
-  `getCustomers` as each customer's distinct plates, latest first); tapping one fills the field.
+- 03's «رقم اللوحة» is an `AppAutocompleteField`, like the customer's: typing lists the matched customer's
+  earlier plates (`Customer.plates`, read by `getCustomers` as each customer's distinct plates, latest
+  first), and a tap fills the field. The same plates also sit as pills under the field
+  («لوحات العميل اللي فاتت»), one tap to fill it. A new customer gets neither.
 - 08 keeps «مشاركة» as an icon beside «إلغاء الفاتورة» in the app bar, and its footer is «واتساب» and «تمام»,
   which pops the screen.
 - By car, on 07: when the open invoices carry two or more plates (`Statement.openPlates`), pills over «الفواتير

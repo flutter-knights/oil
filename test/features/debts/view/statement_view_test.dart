@@ -484,24 +484,26 @@ void main() {
     await tester.tap(find.text('فواتير عربية \u2068ط م ر 441\u2069'));
     await tester.pumpAndSettle();
 
-    expect((cubit.sends, cubit.plates), ([false], ['ط م ر 441']));
+    expect(cubit.sends, [false]);
+    expect(cubit.plates, ['ط م ر 441']);
   });
 
-  testWidgets('owing on two cars, a plate pill shows only that car\'s invoices', (
-    tester,
-  ) async {
-    await pump(tester, _loaded());
-    expect(find.byType(DeferredInvoiceCard), findsNWidgets(2));
+  testWidgets(
+    'owing on two cars, a plate pill shows only that car\'s invoices',
+    (tester) async {
+      await pump(tester, _loaded());
+      expect(find.byType(DeferredInvoiceCard), findsNWidgets(2));
 
-    await tester.ensureVisible(find.text('ط م ر 441'));
-    await tester.tap(find.text('ط م ر 441'));
-    await tester.pump();
-    expect(find.byType(DeferredInvoiceCard), findsOneWidget);
+      await tester.ensureVisible(find.text('ط م ر 441'));
+      await tester.tap(find.text('ط م ر 441'));
+      await tester.pump();
+      expect(find.byType(DeferredInvoiceCard), findsOneWidget);
 
-    await tester.tap(find.text('الكل'));
-    await tester.pump();
-    expect(find.byType(DeferredInvoiceCard), findsNWidgets(2));
-  });
+      await tester.tap(find.text('الكل'));
+      await tester.pump();
+      expect(find.byType(DeferredInvoiceCard), findsNWidgets(2));
+    },
+  );
 
   testWidgets('owing on one car, there are no plate pills or rows', (
     tester,
