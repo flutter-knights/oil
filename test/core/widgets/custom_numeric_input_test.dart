@@ -99,4 +99,23 @@ void main() {
     await tester.enterText(find.byType(TextField), '1250.5');
     expect(controller.text, '1250.5');
   });
+
+  testWidgets(
+    'a first tap beside the number in Arabic puts the caret after it',
+    (tester) async {
+      controller.text = '300';
+      await tester.pumpWidget(field());
+      final box = tester.getRect(find.byType(TextField));
+      final beside = Offset(box.left + 12, box.center.dy);
+
+      await tester.tapAt(beside);
+      await tester.pump();
+      expect(controller.selection, const TextSelection.collapsed(offset: 3));
+
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tapAt(beside);
+      await tester.pump();
+      expect(controller.selection, const TextSelection.collapsed(offset: 0));
+    },
+  );
 }
