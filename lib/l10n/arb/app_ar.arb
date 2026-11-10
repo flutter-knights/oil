@@ -390,6 +390,8 @@
   "@newSaleRemaining": { "description": "What stays owed on a deferred sale after the amount paid now" },
   "newSalePlate": "رقم اللوحة",
   "@newSalePlate": { "description": "Car plate field on a deferred sale" },
+  "newSaleEarlierPlates": "لوحات العميل اللي فاتت",
+  "@newSaleEarlierPlates": { "description": "Label over the pills that fill the plate field with a plate the matched customer used on an earlier sale" },
   "newSalePhone": "رقم التليفون",
   "@newSalePhone": { "description": "Customer phone field on a deferred sale" },
   "newSalePhoneHint": "01xxxxxxxxx",
@@ -417,6 +419,8 @@
   "@invoicePreview": { "description": "Subtitle of the invoice screen: what the preview shows" },
   "invoiceShare": "مشاركة",
   "@invoiceShare": { "description": "Shares the invoice PDF" },
+  "invoiceDone": "تمام",
+  "@invoiceDone": { "description": "Leaves the invoice screen, beside the WhatsApp button" },
   "invoiceNumber": "فاتورة رقم",
   "@invoiceNumber": { "description": "Label above the invoice number on the printed invoice" },
   "invoiceDate": "التاريخ",
@@ -978,5 +982,7 @@
   "fieldDuplicateName": "فيه صنف بنفس الاسم",
   "@fieldDuplicateName": { "description": "Field error when a by-the-piece product's name matches another by-the-piece product, active or stopped" },
   "fieldCostAbovePrice": "التكلفة أعلى من سعر البيع",
-  "@fieldCostAbovePrice": { "description": "Field error when a container's cost is above its jerrycan price or the same container sold by the litre: under the cost on new product and restock, under the price on edit product" }
+  "@fieldCostAbovePrice": { "description": "Field error when a container's cost is above its jerrycan price or the same container sold by the litre: under the cost on new product and restock, under the price on edit product" },
+  "fieldPriceBelowCost": "السعر أقل من التكلفة",
+  "@fieldPriceBelowCost": { "description": "Field error on the add-item sheet when the agreed price of a unit is below its cost" }
 }

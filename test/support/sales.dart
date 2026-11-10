@@ -19,7 +19,8 @@ Customer sampleCustomer({
   int id = 1,
   String name = 'محمد فتحي',
   String? phone,
-}) => Customer(id: id, name: name, phone: phone);
+  List<String> plates = const [],
+}) => Customer(id: id, name: name, phone: phone, plates: plates);
 
 SaleLine sampleLine({
   Product? product,

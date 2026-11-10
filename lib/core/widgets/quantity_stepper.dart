@@ -17,6 +17,7 @@ class QuantityStepper extends StatelessWidget {
   final int? max;
   final String? unit;
   final bool framed;
+  final String Function(int value)? format;
 
   const QuantityStepper({
     super.key,
@@ -27,10 +28,11 @@ class QuantityStepper extends StatelessWidget {
     this.max,
     this.unit,
     this.framed = false,
+    this.format,
   });
 
   String _label(int amount) {
-    final number = AppFormat.decimal(amount);
+    final number = format?.call(amount) ?? AppFormat.decimal(amount);
     return unit == null ? number : '$number $unit';
   }
 

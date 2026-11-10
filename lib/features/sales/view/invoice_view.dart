@@ -146,7 +146,13 @@ class _InvoiceViewState extends State<InvoiceView> {
           title: l10n.invoiceTitle(widget.id),
           subtitle: l10n.invoicePreview,
           actions: [
-            if (live != null)
+            if (live != null) ...[
+              CustomIconButton(
+                icon: AppIcons.share,
+                tooltip: l10n.invoiceShare,
+                style: CustomIconButtonStyle.soft,
+                onTap: _sending ? null : _share,
+              ),
               CustomIconButton(
                 icon: AppIcons.delete,
                 tooltip: l10n.voidSaleTitle,
@@ -154,6 +160,7 @@ class _InvoiceViewState extends State<InvoiceView> {
                 tone: AppTone.danger,
                 onTap: () => _void(live),
               ),
+            ],
           ],
           body: switch (state) {
             InvoiceLoading() => const Center(
@@ -174,9 +181,9 @@ class _InvoiceViewState extends State<InvoiceView> {
                   primaryIcon: AppIcons.whatsapp,
                   primaryTone: AppTone.success,
                   isLoading: _sending,
-                  onSecondary: _share,
-                  secondaryLabel: l10n.invoiceShare,
-                  secondaryIcon: AppIcons.share,
+                  onSecondary: () => context.pop(),
+                  secondaryLabel: l10n.invoiceDone,
+                  secondaryIcon: AppIcons.success,
                 )
               : null,
         );

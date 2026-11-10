@@ -178,9 +178,17 @@ void main() {
     ),
   );
 
-  CustomElevatedButton shareButton(WidgetTester tester) =>
+  CustomElevatedButton doneButton(WidgetTester tester) =>
       tester.widget<CustomElevatedButton>(
-        find.widgetWithText(CustomElevatedButton, 'مشاركة'),
+        find.widgetWithText(CustomElevatedButton, 'تمام'),
+      );
+
+  CustomIconButton shareIcon(WidgetTester tester) =>
+      tester.widget<CustomIconButton>(
+        find.ancestor(
+          of: find.byTooltip('مشاركة'),
+          matching: find.byType(CustomIconButton),
+        ),
       );
 
   testWidgets('loading shows the title over a spinner, with no footer', (
@@ -210,7 +218,7 @@ void main() {
   });
 
   testWidgets(
-    'the invoice previews on A5 once, with «واتساب» then «مشاركة» and only «إلغاء الفاتورة» in the app bar',
+    'the invoice previews on A5 once, with «واتساب» then «تمام», and «مشاركة» then «إلغاء الفاتورة» in the app bar',
     (tester) async {
       final cubit = cubitWith(const InvoiceLoading());
       await pump(tester, cubit);
@@ -233,7 +241,8 @@ void main() {
       expect(footer.primaryLabel, _whatsapp);
       expect(footer.primaryIcon, AppIcons.whatsapp);
       expect(footer.primaryTone, AppTone.success);
-      expect(footer.secondaryLabel, 'مشاركة');
+      expect(footer.secondaryLabel, 'تمام');
+      expect(footer.secondaryIcon, AppIcons.success);
       expect(find.text('طباعة'), findsNothing);
       expect(
         [
@@ -245,7 +254,7 @@ void main() {
           ))
             button.tooltip,
         ],
-        ['إلغاء الفاتورة'],
+        ['مشاركة', 'إلغاء الفاتورة'],
       );
       final trash = tester.widget<CustomIconButton>(
         find.ancestor(
@@ -355,7 +364,42 @@ void main() {
     expect(find.byType(CalloutPanel), findsOneWidget);
     expect(find.text('ملغاة'), findsOneWidget);
     expect(find.byTooltip('إلغاء الفاتورة'), findsNothing);
+    expect(find.byTooltip('مشاركة'), findsNothing);
     expect(find.byType(FormFooter), findsNothing);
+  });
+
+  testWidgets('«تمام» leaves the invoice for the screen under it', (
+    tester,
+  ) async {
+    final cubit = cubitWith(_loaded);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => const Text('المبيعات'),
+        ),
+        GoRoute(
+          path: AppRoutes.invoicePath,
+          builder: (context, state) => MultiBlocProvider(
+            providers: [
+              BlocProvider<SettingsCubit>.value(value: settings),
+              BlocProvider<InvoiceCubit>.value(value: cubit),
+            ],
+            child: const InvoiceView(id: 1065),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(testRouterApp(router));
+    router.push(AppRoutes.invoicePath, extra: 1065);
+    await _raster(tester);
+
+    await tester.tap(find.text('تمام'));
+    await _raster(tester);
+
+    expect(find.byType(InvoiceView), findsNothing);
+    expect(find.text('المبيعات'), findsOneWidget);
   });
 
   testWidgets('a screen reader hears the invoice, its customer and its total', (
@@ -425,7 +469,7 @@ void main() {
     await pump(tester, cubitWith(_loaded));
     await _raster(tester);
 
-    await tester.tap(find.text('مشاركة'));
+    await tester.tap(find.byTooltip('مشاركة'));
     await tester.pump();
 
     expect(lastCall('sharePdf'), containsPair('name', 'فاتورة 1065.pdf'));
@@ -438,7 +482,7 @@ void main() {
     await pump(tester, cubitWith(_loaded));
     await _raster(tester);
 
-    await tester.tap(find.text('مشاركة'));
+    await tester.tap(find.byTooltip('مشاركة'));
     await tester.pump();
 
     expect(find.text(_genericError), findsOneWidget);
@@ -515,7 +559,7 @@ void main() {
   );
 
   testWidgets(
-    'while sending «واتساب» spins and «مشاركة» is disabled, then both return',
+    'while sending «واتساب» spins and «مشاركة» and «تمام» are disabled, then all return',
     (tester) async {
       mockShare();
       final sends = mockWhatsapp();
@@ -532,13 +576,15 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(shareButton(tester).onPressed, isNull);
+      expect(doneButton(tester).onPressed, isNull);
+      expect(shareIcon(tester).onTap, isNull);
 
       await settleShare(tester, sends);
       await tester.pump();
 
       expect(find.text(_whatsapp), findsOneWidget);
-      expect(shareButton(tester).onPressed, isNotNull);
+      expect(doneButton(tester).onPressed, isNotNull);
+      expect(shareIcon(tester).onTap, isNotNull);
     },
   );
 

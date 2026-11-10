@@ -38,7 +38,7 @@ row's label, hint and toggle are one stop. A kit switch joins on a second featur
 - **FieldLabel** — a field's label row (red star when required, the optional chip) above a control that is not a text field; `CustomTextInput` draws its own (`label, isRequired, isOptional`)
 - **ChoiceChips<T>** — quick-fill pills under a field, solid when selected; they wrap (`label, options, selected, onSelected`)
 - **CustomSegmentedControl<T>** — keyboard-focusable (`selected, segments, onSegmentChanged, compact`)
-- **QuantityStepper** — buttons always left-to-right, the value in the page direction; `semanticLabel` names the line it changes; `framed` draws a field-shaped track as tall as `CustomSegmentedControl`'s that fills its slot, the buttons at its ends (`semanticLabel, value, onChanged, min, max, unit, framed`)
+- **QuantityStepper** — buttons always left-to-right, the value in the page direction; `semanticLabel` names the line it changes; `framed` draws a field-shaped track as tall as `CustomSegmentedControl`'s that fills its slot, the buttons at its ends; `format` words a value for a stepper whose counts are not its numbers (03b's litres) (`semanticLabel, value, onChanged, min, max, unit, framed, format`)
 
 ### Surfaces and data
 - **CardContainer** — not a semantics container, so its rows stay separate stops (`child, margin, onTap`) · **SectionCard** (`child, padding`) · **DividedList** — a header gets no divider under it (`header, children`)

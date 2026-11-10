@@ -150,6 +150,70 @@ void main() {
     expect(cubit.state.result, isNull);
   });
 
+  test('a price below the cost is refused, and the cost itself is not', () {
+    cubit
+      ..productSelected(mobil)
+      ..priceChanged('819')
+      ..submit();
+
+    expect(cubit.state.errors, {
+      SaleLineField.price: FieldError.priceBelowCost,
+    });
+    expect(cubit.state.result, isNull);
+
+    cubit
+      ..priceChanged('820')
+      ..submit();
+
+    expect(cubit.state.errors, isEmpty);
+    expect(cubit.state.result, isNotNull);
+  });
+
+  test('a litre is held to the cost of a litre', () {
+    cubit
+      ..productSelected(mobil)
+      ..unitChanged(LineUnit.liter)
+      ..priceChanged('204')
+      ..submit();
+
+    expect(cubit.state.errors, {
+      SaleLineField.price: FieldError.priceBelowCost,
+    });
+
+    cubit
+      ..priceChanged('205')
+      ..submit();
+
+    expect(cubit.state.errors, isEmpty);
+  });
+
+  test('a product already listed below its cost sells at its list price', () {
+    final cheap = sampleProduct(wholePrice: const Money.pounds(800));
+    cubit
+      ..productSelected(cheap)
+      ..submit();
+
+    expect(cubit.state.errors, isEmpty);
+    expect(cubit.state.result?.unitPrice, const Money.pounds(800));
+
+    cubit
+      ..priceChanged('799')
+      ..submit();
+
+    expect(cubit.state.errors, {
+      SaleLineField.price: FieldError.priceBelowCost,
+    });
+  });
+
+  test('a used-oil line has no cost to stay above', () {
+    cubit
+      ..productSelected(sampleUsedOil())
+      ..priceChanged('1')
+      ..submit();
+
+    expect(cubit.state.errors, isEmpty);
+  });
+
   test('typing a price clears its error, and picking an item clears both', () {
     cubit
       ..submit()
@@ -204,6 +268,68 @@ void main() {
       (castrol, LineUnit.liter, 6, '215'),
     );
     expect(cubit.state.line, initial);
+  });
+
+  test('by the litre the count steps down from a litre to a quarter', () {
+    cubit
+      ..productSelected(castrol)
+      ..qtyChanged(0);
+    expect(cubit.state.line?.qty, 750);
+
+    cubit.qtyChanged(-1);
+    expect(cubit.state.line?.qty, 500);
+
+    cubit.qtyChanged(-2);
+    expect(cubit.state.line?.qty, 250);
+    expect(cubit.state.line?.total, const Money.pounds(65));
+  });
+
+  test('a fraction of a litre sells at the litre price and takes stock', () {
+    cubit
+      ..productSelected(castrol)
+      ..qtyChanged(-2)
+      ..submit();
+
+    expect(cubit.state.errors, isEmpty);
+    expect(
+      cubit.state.result,
+      sampleLine(
+        product: castrol,
+        unit: LineUnit.liter,
+        qty: 250,
+        unitPrice: const Money.pounds(260),
+      ),
+    );
+  });
+
+  test('a saved quarter litre starts the sheet at a quarter', () {
+    final initial = sampleLine(
+      product: castrol,
+      unit: LineUnit.liter,
+      qty: 250,
+    );
+
+    cubit.start(products: products, earlierLines: const [], initial: initial);
+
+    expect(cubit.state.count, -2);
+    expect(cubit.state.line, initial);
+  });
+
+  test('leaving litres for containers raises a fraction to one container', () {
+    cubit
+      ..productSelected(mobil)
+      ..unitChanged(LineUnit.liter)
+      ..qtyChanged(-1)
+      ..unitChanged(LineUnit.whole);
+
+    expect(cubit.state.count, 1);
+
+    cubit
+      ..productSelected(castrol)
+      ..qtyChanged(-2)
+      ..productSelected(mobil);
+
+    expect(cubit.state.count, 1);
   });
 
   test('clearing the item clears its price', () {

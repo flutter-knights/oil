@@ -577,6 +577,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newSalePlate => 'Plate number';
 
   @override
+  String get newSaleEarlierPlates => 'Customer\'s earlier plates';
+
+  @override
   String get newSalePhone => 'Phone number';
 
   @override
@@ -608,6 +611,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invoiceShare => 'Share';
+
+  @override
+  String get invoiceDone => 'Done';
 
   @override
   String get invoiceNumber => 'Invoice no.';
@@ -1424,4 +1430,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldCostAbovePrice => 'Cost is higher than the selling price';
+
+  @override
+  String get fieldPriceBelowCost => 'Price is below cost';
 }

@@ -120,7 +120,7 @@ The app shell, theme, localization, the Drift database, Products, Sales, Debts, 
 Settings, the Excel export, the Google Drive backup and barcodes are built. `flutter analyze` is
 clean and the suite
 passes. The app is Android only: the id is `com.flutterknights.oil`, the launcher label
-"El Ganzory", and release builds sign with `android/key.properties` when it exists (the README has
+"El Ganzory", and a release build signs with `android/key.properties` and fails without it, never with the debug key; the manifest declares `INTERNET` for release too (the README has
 the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` over
 `drawable/ic_launcher_*`) with PNGs for API 24–25; the recents title stays `appTitle`. Spec:
 `docs/superpowers/specs/2026-10-25-app-icon-design.md`.
@@ -499,6 +499,20 @@ would push text below AA.
   (`FieldError.aboveInvoiceRemaining` above it), and the preview reads «التوزيع · على الفاتورة المختارة»,
   each row matched to its invoice by id.
 Spec and plan: `docs/superpowers/specs/2026-10-20-corrections-design.md` and the matching plan.
+
+Sale polish, inside `lib/features/sales/`:
+- 03b refuses an agreed price below the unit's cost (`FieldError.priceBelowCost`, `SaleLine.belowCost`): the cost
+  is per container or per litre, equal is allowed, and a product already listed under its cost still sells at
+  its list price (the check needs the price below both). Used oil costs 0, so it has no floor.
+- By the litre, 03b's count steps down from 1 to ¾, ½ and ¼ and stops there. `LineUnit.liter.count` is 1 and up
+  for whole litres and 0, −1, −2 for 750, 500 and 250 ml (`LineUnit.qty`, `minCount`), so `SaleLineState.count`
+  keeps meaning "the number" and the unit switch keeps it; `_emitListPrice` raises a count under the new
+  unit's `minCount`. The quantity is stored in ml as before, and every screen prints it as a decimal
+  («0.25 لتر», the invoice's PDF too). `QuantityStepper.format` words the value.
+- 03 offers the matched customer's earlier plates as pills under «رقم اللوحة» (`Customer.plates`, read by
+  `getCustomers` as each customer's distinct plates, latest first); tapping one fills the field.
+- 08 keeps «مشاركة» as an icon beside «إلغاء الفاتورة» in the app bar, and its footer is «واتساب» and «تمام»,
+  which pops the screen.
 
 Every Cubit state extends `Equatable`, which arrived with Products. `LocaleCubit` is the exception:
 its state is a `Locale`, which already has value equality.

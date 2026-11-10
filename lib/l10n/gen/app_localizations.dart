@@ -1016,6 +1016,12 @@ abstract class AppLocalizations {
   /// **'رقم اللوحة'**
   String get newSalePlate;
 
+  /// Label over the pills that fill the plate field with a plate the matched customer used on an earlier sale
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحات العميل اللي فاتت'**
+  String get newSaleEarlierPlates;
+
   /// Customer phone field on a deferred sale
   ///
   /// In ar, this message translates to:
@@ -1069,6 +1075,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مشاركة'**
   String get invoiceShare;
+
+  /// Leaves the invoice screen, beside the WhatsApp button
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام'**
+  String get invoiceDone;
 
   /// Label above the invoice number on the printed invoice
   ///
@@ -2437,6 +2449,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'التكلفة أعلى من سعر البيع'**
   String get fieldCostAbovePrice;
+
+  /// Field error on the add-item sheet when the agreed price of a unit is below its cost
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر أقل من التكلفة'**
+  String get fieldPriceBelowCost;
 }
 
 class _AppLocalizationsDelegate

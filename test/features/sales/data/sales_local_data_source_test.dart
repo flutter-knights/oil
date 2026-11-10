@@ -647,6 +647,32 @@ void main() {
     expect(customers.last.phone, '01012345678');
   });
 
+  test('a customer carries each plate once, the latest used first', () async {
+    final ahmed = await addCustomer('أحمد');
+    final karim = await addCustomer('كريم');
+    Future<void> sale(int customerId, String? plate) => db
+        .into(db.sales)
+        .insert(
+          SalesCompanion.insert(
+            customerId: customerId,
+            createdAt: DateTime(2026, 10, 8),
+            total: 100,
+            isDebt: plate != null,
+            plate: Value(plate),
+          ),
+        );
+    await sale(ahmed, 'ق ط ر 1234');
+    await sale(ahmed, 'ن ص ق 7310');
+    await sale(ahmed, 'ق ط ر 1234');
+    await sale(ahmed, null);
+
+    final customers = await source.getCustomers();
+
+    expect(customers.first.plates, ['ق ط ر 1234', 'ن ص ق 7310']);
+    expect(customers.last.plates, isEmpty);
+    expect(customers.last.id, karim);
+  });
+
   test(
     'an invoice reads a part-paid debt sale with its lines in sale order',
     () async {

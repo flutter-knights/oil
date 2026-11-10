@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/field_error.dart';
@@ -77,7 +79,9 @@ class SaleLineCubit extends Cubit<SaleLineState> {
       if (state.price.trim().isEmpty)
         SaleLineField.price: FieldError.required
       else if (state.unitPrice == null)
-        SaleLineField.price: FieldError.invalidNumber,
+        SaleLineField.price: FieldError.invalidNumber
+      else if (state.line?.belowCost == true)
+        SaleLineField.price: FieldError.priceBelowCost,
     };
     final line = errors.isEmpty ? state.line : null;
     emit(state.copyWith(errors: errors, result: () => line));
@@ -86,6 +90,7 @@ class SaleLineCubit extends Cubit<SaleLineState> {
   void _emitListPrice(SaleLineState next) {
     emit(
       next.copyWith(
+        count: max(next.unit.minCount, next.count),
         price: _digits(next.listPrice),
         errors: {...next.errors}..remove(SaleLineField.price),
       ),

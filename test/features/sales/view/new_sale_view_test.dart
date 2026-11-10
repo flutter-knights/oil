@@ -585,6 +585,45 @@ void main() {
     expect(cubit.fields.last, (SaleField.phone, '01112345678'));
   });
 
+  testWidgets('a matched customer\'s earlier plates fill the plate field', (
+    tester,
+  ) async {
+    final cubit = await pump(
+      tester,
+      _ready.copyWith(
+        isDebt: true,
+        customers: [
+          sampleCustomer(plates: ['ن ص ق 7310', 'أ ب ج 123']),
+        ],
+        input: {SaleField.customerName: 'محمد فتحي'},
+      ),
+    );
+
+    expect(find.text('لوحات العميل اللي فاتت'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('أ ب ج 123'));
+    await tester.tap(find.text('أ ب ج 123'));
+    await tester.pump();
+
+    expect(textOf(tester, 'رقم اللوحة'), 'أ ب ج 123');
+    expect(cubit.fields.last, (SaleField.plate, 'أ ب ج 123'));
+  });
+
+  testWidgets('a new customer, or one with no plates, gets no pills', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      _ready.copyWith(
+        isDebt: true,
+        customers: [sampleCustomer()],
+        input: {SaleField.customerName: 'محمد فتحي'},
+      ),
+    );
+
+    expect(find.text('لوحات العميل اللي فاتت'), findsNothing);
+  });
+
   testWidgets('a closed contacts picker keeps the phone as it was', (
     tester,
   ) async {

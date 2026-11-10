@@ -10,4 +10,5 @@ enum FieldError {
   duplicateProduct,
   duplicateName,
   costAbovePrice,
+  priceBelowCost,
 }

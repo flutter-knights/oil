@@ -27,6 +27,9 @@ class SaleLine extends Equatable {
 
   Money get discount => listPrice - unitPrice;
 
+  bool get belowCost =>
+      unitPrice.compareTo(unitCost) < 0 && unitPrice.compareTo(listPrice) < 0;
+
   Money get unitCost => switch (unit) {
     LineUnit.whole => product.cost,
     LineUnit.liter => Money(

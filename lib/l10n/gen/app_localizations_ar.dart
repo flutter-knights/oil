@@ -599,6 +599,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get newSalePlate => 'رقم اللوحة';
 
   @override
+  String get newSaleEarlierPlates => 'لوحات العميل اللي فاتت';
+
+  @override
   String get newSalePhone => 'رقم التليفون';
 
   @override
@@ -630,6 +633,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get invoiceShare => 'مشاركة';
+
+  @override
+  String get invoiceDone => 'تمام';
 
   @override
   String get invoiceNumber => 'فاتورة رقم';
@@ -1457,4 +1463,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fieldCostAbovePrice => 'التكلفة أعلى من سعر البيع';
+
+  @override
+  String get fieldPriceBelowCost => 'السعر أقل من التكلفة';
 }

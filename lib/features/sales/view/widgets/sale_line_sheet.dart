@@ -265,8 +265,9 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
       QuantityStepper(
         semanticLabel: picked?.sizedTitle(l10n) ?? l10n.saleLineQuantity,
         value: state.count,
-        min: 1,
+        min: state.unit.minCount,
         framed: true,
+        format: state.unit == LineUnit.liter ? _litres : null,
         onChanged: cubit.qtyChanged,
       ),
     );
@@ -382,6 +383,9 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
     );
   }
 }
+
+String _litres(int count) =>
+    AppFormat.decimal(LineUnit.liter.qty(count) / 1000);
 
 String _discount(SaleLine line, AppLocalizations l10n) {
   final amount = AppFormat.money(line.discount);

@@ -297,6 +297,37 @@ void main() {
     );
   });
 
+  testWidgets('by the litre, minus steps down to a quarter and stops there', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      initial: sampleLine(product: castrol, unit: LineUnit.liter, qty: 1000),
+      editing: true,
+    );
+
+    for (final shown in ['0.75', '0.5', '0.25']) {
+      await tester.tap(find.byTooltip('قلّل'));
+      await tester.pump();
+      expect(find.text(shown), findsOneWidget);
+    }
+    final minus = tester.widget<IconButton>(
+      find.ancestor(
+        of: find.byTooltip('قلّل'),
+        matching: find.byType(IconButton),
+      ),
+    );
+    expect(minus.onPressed, isNull);
+
+    await tester.tap(find.text('حفظ التعديل'));
+    await tester.pumpAndSettle();
+
+    expect(
+      result,
+      LineSaved(sampleLine(product: castrol, unit: LineUnit.liter, qty: 250)),
+    );
+  });
+
   testWidgets('editing a picked name drops the pick, so it cannot submit', (
     tester,
   ) async {

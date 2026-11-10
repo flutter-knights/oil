@@ -153,6 +153,7 @@
   "newSalePaidNow": "Paid now",
   "newSaleRemaining": "Left to pay",
   "newSalePlate": "Plate number",
+  "newSaleEarlierPlates": "Customer's earlier plates",
   "newSalePhone": "Phone number",
   "newSalePhoneHint": "01xxxxxxxxx",
   "newSaleNoPhone": "Without a phone the debt is hard to follow up",
@@ -162,6 +163,7 @@
   "invoiceTitle": "Invoice {number}",
   "invoicePreview": "PDF preview · A5",
   "invoiceShare": "Share",
+  "invoiceDone": "Done",
   "invoiceNumber": "Invoice no.",
   "invoiceDate": "Date",
   "invoiceCustomer": "Customer",
@@ -388,5 +390,6 @@
   "stockPieces": "{count, plural, =1{1 piece} other{{count} pieces}}",
   "saleLinePieces": "{count, plural, =1{1 piece} other{{count} pieces}}",
   "fieldDuplicateName": "Another product has this name",
-  "fieldCostAbovePrice": "Cost is higher than the selling price"
+  "fieldCostAbovePrice": "Cost is higher than the selling price",
+  "fieldPriceBelowCost": "Price is below cost"
 }
