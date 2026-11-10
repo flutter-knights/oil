@@ -144,11 +144,11 @@ void main() {
     },
   );
 
-  test('a used piece is named alone, sold by the piece, with no stock', () {
+  test('a new used product is named alone, sold by the piece, as scrap', () {
     final usedPiece = sampleUsedOil(name: 'فلاتر مستعملة', sizeMl: pieceSizeMl);
 
     expect(usedPiece.sizedTitle(ar), 'فلاتر مستعملة');
-    expect(usedPiece.identity(ar), 'بالقطعة · من غير مخزون');
+    expect(usedPiece.identity(ar), 'هالك · من غير مخزون');
     expect(usedPiece.saleModeBadge(ar), 'بالقطعة');
     expect(usedPiece.noun, UnitNoun.piece);
   });
