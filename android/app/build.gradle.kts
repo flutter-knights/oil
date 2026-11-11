@@ -41,8 +41,15 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
         }
+    }
+}
+
+gradle.taskGraph.whenReady {
+    val releaseBuild = allTasks.any { it.name == "assembleRelease" || it.name == "bundleRelease" }
+    if (releaseBuild && !rootProject.file("key.properties").exists()) {
+        throw GradleException("android/key.properties is missing: a release build must be signed with the upload key (see the README).")
     }
 }
 

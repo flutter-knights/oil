@@ -164,7 +164,7 @@ class _EditProductViewState extends State<EditProductView> {
   ) {
     final product = state.product!;
     final scheme = context.colorScheme;
-    final named = state.usedOil || state.byPiece;
+    final named = product.named;
     return SingleChildScrollView(
       padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
       child: Column(
@@ -248,10 +248,10 @@ class _EditProductViewState extends State<EditProductView> {
                   CustomNumericInput(
                     label: l10n.size,
                     controller: _controllers[ProductField.size]!,
-                    enabled: state.usedOil,
+                    enabled: false,
                     allowDecimal: true,
                     suffix: l10n.litreUnit,
-                    helper: state.usedOil ? null : l10n.lockedByHistory,
+                    helper: l10n.lockedByHistory,
                     errorText: _error(state, ProductField.size, l10n),
                   ),
                 if (state.shows(ProductField.brand))
@@ -293,7 +293,9 @@ class _EditProductViewState extends State<EditProductView> {
                     if (state.shows(ProductField.wholePrice))
                       Expanded(
                         child: CustomNumericInput(
-                          label: state.byPiece
+                          label: state.usedOil
+                              ? l10n.usedPrice
+                              : state.byPiece
                               ? l10n.averagePrice
                               : l10n.wholePrice,
                           controller: _controllers[ProductField.wholePrice]!,

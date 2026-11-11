@@ -33,9 +33,21 @@ extension StatementText on Statement {
     AppFormat.money(remaining),
   );
 
-  String whatsappMessage(AppLocalizations ar, String shopName) {
+  String whatsappMessage(
+    AppLocalizations ar,
+    String shopName, {
+    String? plate,
+  }) {
     final name = AppFormat.isolate(customer.name);
     final shop = AppFormat.isolate(shopName);
+    if (plate != null) {
+      return ar.whatsappStatementPlate(
+        name,
+        AppFormat.isolate(plate),
+        shop,
+        AppFormat.money(remainingOn(plate)),
+      );
+    }
     return remaining.isZero
         ? ar.whatsappStatementSettled(name, shop)
         : ar.whatsappStatement(name, shop, AppFormat.money(remaining));

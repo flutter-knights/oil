@@ -58,6 +58,33 @@ void main() {
         expect(find.text('2 لتر'), findsOneWidget);
       });
 
+      testWidgets('a format words the value and its neighbours', (
+        tester,
+      ) async {
+        var value = 1;
+        await tester.pumpWidget(
+          testApp(
+            StatefulBuilder(
+              builder: (context, setState) => QuantityStepper(
+                semanticLabel: 'Castrol GTX',
+                value: value,
+                min: -2,
+                format: (count) => 'x$count',
+                onChanged: (next) => setState(() => value = next),
+              ),
+            ),
+            locale: locale,
+          ),
+        );
+
+        expect(find.text('x1'), findsOneWidget);
+        await tester.tap(find.byTooltip(decrease));
+        await tester.pump();
+        await tester.tap(find.byTooltip(decrease));
+        await tester.pump();
+        expect(find.text('x-1'), findsOneWidget);
+      });
+
       testWidgets('the buttons disable at the bounds', (tester) async {
         await tester.pumpWidget(stepper(start: 1, min: 1, max: 1));
 

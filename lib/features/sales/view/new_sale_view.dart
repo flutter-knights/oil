@@ -15,6 +15,7 @@ import '../../../core/utils/app_format.dart';
 import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/app_autocomplete_field.dart';
+import '../../../core/widgets/choice_chips.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/callout_panel.dart';
 import '../../../core/widgets/contact_phone_button.dart';
@@ -267,12 +268,25 @@ class _NewSaleViewState extends State<NewSaleView> {
             amount: state.remaining,
           ),
         ]),
-        CustomTextInput(
+        AppAutocompleteField(
+          key: ValueKey(state.match?.id),
           label: l10n.newSalePlate,
           controller: _controller(SaleField.plate),
           isRequired: true,
+          optionsBuilder: (query) => (state.match?.plates ?? <String>[]).where(
+            (plate) => AppAutocompleteField.matches(plate, query),
+          ),
+          displayString: (plate) => plate,
+          onSelected: (_) {},
           errorText: _error(state, SaleField.plate, l10n),
         ),
+        if (state.match?.plates case final plates? when plates.isNotEmpty)
+          ChoiceChips(
+            label: l10n.newSaleEarlierPlates,
+            options: [for (final plate in plates) (plate, plate)],
+            selected: state.text(SaleField.plate),
+            onSelected: (plate) => _controller(SaleField.plate).text = plate,
+          ),
         CustomTextInput(
           label: l10n.newSalePhone,
           controller: _controller(SaleField.phone),

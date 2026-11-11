@@ -58,6 +58,16 @@ void main() {
     expect(invoiceLineQuantity(ar, line), '6 لتر');
   });
 
+  test('a fraction of a litre reads as a decimal', () {
+    final line = _line(unit: LineUnit.liter, qty: 250);
+
+    expect(invoiceLineQuantity(ar, line), '0.25 لتر');
+    expect(
+      invoiceLineQuantity(ar, _line(unit: LineUnit.liter, qty: 500)),
+      '0.5 لتر',
+    );
+  });
+
   test('a product of 1 L or less counts bottles', () {
     expect(invoiceLineSize(ar, _line(sizeMl: 1000)), '1 لتر');
     expect(invoiceLineQuantity(ar, _line(sizeMl: 1000)), '2 عبوة');

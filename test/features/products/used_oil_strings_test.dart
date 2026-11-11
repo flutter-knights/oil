@@ -6,15 +6,25 @@ void main() {
   final ar = lookupAppLocalizations(const Locale('ar'));
   final en = lookupAppLocalizations(const Locale('en'));
 
-  test('used oil reads as 05 and 04 say it', () {
-    expect(ar.usedOil, 'زيت مستعمل');
-    expect(ar.usedOilHint, 'من غير مخزون ولا تكلفة، وسعره كله ربح');
+  test('used products read as 05 and 04 say them', () {
+    expect(ar.usedOil, 'مستعمل (هالك)');
+    expect(
+      ar.usedOilHint,
+      'زيت أو فلاتر مستعملة: من غير مخزون ولا تكلفة، وسعره كله ربح',
+    );
     expect(ar.usedOilIdentity('20'), '20 لتر · من غير مخزون');
+    expect(ar.usedIdentity, 'هالك · من غير مخزون');
+    expect(ar.usedPrice, 'السعر');
   });
 
-  test('every used-oil string has English', () {
-    expect(en.usedOil, 'Used oil');
-    expect(en.usedOilHint, 'No stock, no cost: its whole price is profit');
+  test('every used-product string has English', () {
+    expect(en.usedOil, 'Used (scrap)');
+    expect(
+      en.usedOilHint,
+      'Used oil or filters: no stock and no cost, so all of its price is profit',
+    );
     expect(en.usedOilIdentity('20'), '20 L · no stock');
+    expect(en.usedIdentity, 'Scrap · no stock');
+    expect(en.usedPrice, 'Price');
   });
 }

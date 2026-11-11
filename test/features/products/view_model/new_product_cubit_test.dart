@@ -475,30 +475,34 @@ void main() {
       await cubit.start();
     }
 
-    test('the switch is offered while no used oil exists', () async {
-      await cubit.start();
-      expect(cubit.state.offersUsedOil, isTrue);
+    test('a second used product saves beside the first', () async {
+      when(() => repository.add(any())).thenAnswer((_) async => const Right(2));
+      await startWith([sampleUsedOil()]);
+      cubit.kindChanged(ProductKind.usedOil);
+      fill({ProductField.name: 'فلاتر مستعملة', ProductField.wholePrice: '15'});
 
-      await startWith(const []);
-      expect(cubit.state.offersUsedOil, isTrue);
+      expect((await saved()).name, 'فلاتر مستعملة');
     });
 
-    test('a used oil, active or stopped, takes the switch away', () async {
-      await startWith([sampleProduct(), sampleUsedOil()]);
-      expect(cubit.state.offersUsedOil, isFalse);
-
+    test('a used name already taken is refused, stopped ones too', () async {
       await startWith([sampleUsedOil(stoppedAt: DateTime(2026, 9, 10))]);
-      expect(cubit.state.offersUsedOil, isFalse);
+      cubit.kindChanged(ProductKind.usedOil);
+      fill({ProductField.name: 'زيت مُستعمل', ProductField.wholePrice: '300'});
+
+      await cubit.submit();
+
+      expect(cubit.state.errors, {ProductField.name: FieldError.duplicateName});
+      verifyNever(() => repository.add(any()));
     });
 
-    test('a failed load leaves the switch hidden', () async {
-      when(
-        () => repository.getAll(),
-      ).thenAnswer((_) async => const Left(DatabaseFailure('x')));
+    test('a used product cannot take a piece\'s name', () async {
+      await startWith([samplePiece()]);
+      cubit.kindChanged(ProductKind.usedOil);
+      fill({ProductField.name: 'فلتر زيت', ProductField.wholePrice: '15'});
 
-      await cubit.start();
+      await cubit.submit();
 
-      expect(cubit.state.offersUsedOil, isFalse);
+      expect(cubit.state.errors, {ProductField.name: FieldError.duplicateName});
     });
 
     test('brands leave out used oil', () async {
@@ -507,23 +511,20 @@ void main() {
       expect(cubit.state.brands, ['Castrol']);
     });
 
-    test(
-      'an empty used-oil submit flags only the name, the size and the price',
-      () async {
-        cubit.kindChanged(ProductKind.usedOil);
-        await cubit.submit();
+    test('an empty used submit flags only the name and the price', () async {
+      cubit.kindChanged(ProductKind.usedOil);
+      await cubit.submit();
 
-        expect(cubit.state.errors, {
-          ProductField.name: FieldError.required,
-          ProductField.size: FieldError.required,
-          ProductField.wholePrice: FieldError.required,
-        });
-        verifyNever(() => repository.add(any()));
-      },
-    );
+      expect(cubit.state.errors, {
+        ProductField.name: FieldError.required,
+        ProductField.wholePrice: FieldError.required,
+      });
+      expect(cubit.state.shows(ProductField.size), isFalse);
+      verifyNever(() => repository.add(any()));
+    });
 
     test(
-      'used oil saves by the container, with no cost, stock or threshold',
+      'a used product saves a name and a price, with no size, cost or stock',
       () async {
         when(
           () => repository.add(any()),
@@ -532,15 +533,12 @@ void main() {
         cubit.saleModeChanged(SaleMode.liter);
         fill({
           ProductField.brand: 'Mobil',
+          ProductField.size: '20',
           ProductField.cost: '820',
           ProductField.sealed: '10',
         });
         cubit.kindChanged(ProductKind.usedOil);
-        fill({
-          ProductField.name: 'زيت مستعمل',
-          ProductField.size: '20',
-          ProductField.wholePrice: '300',
-        });
+        fill({ProductField.name: 'زيت مستعمل', ProductField.wholePrice: '300'});
 
         expect(cubit.state.input[ProductField.minSealed], '5');
         expect(await saved(), usedOilDraft());
@@ -592,15 +590,6 @@ void main() {
       });
 
       expect(cubit.state.match, isNull);
-    });
-
-    test('a used oil of no size is refused', () async {
-      cubit.kindChanged(ProductKind.usedOil);
-      cubit.fieldChanged(ProductField.size, '0');
-      await cubit.submit();
-
-      expect(cubit.state.errors[ProductField.size], FieldError.invalidNumber);
-      verifyNever(() => repository.add(any()));
     });
 
     test(

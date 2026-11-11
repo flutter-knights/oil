@@ -27,6 +27,21 @@ void main() {
     );
   });
 
+  test('open invoices group by plate, in the order they are owed', () {
+    final statement = sampleStatement(
+      open: [
+        sampleDebtInvoice(id: 1, plate: 'أ'),
+        sampleDebtInvoice(id: 2, plate: 'ب', paid: Money.zero),
+        sampleDebtInvoice(id: 3, plate: 'أ'),
+      ],
+    );
+
+    expect(statement.openPlates, ['أ', 'ب']);
+    expect([for (final invoice in statement.openOn('أ')) invoice.id], [1, 3]);
+    expect(statement.remainingOn('أ'), const Money.pounds(600));
+    expect(statement.remainingOn('ب'), const Money.pounds(500));
+  });
+
   test('paymentsOldestFirst reverses the newest-first payments', () {
     final newer = samplePayment(id: 2, createdAt: DateTime(2026, 9, 20));
     final older = samplePayment(id: 1, createdAt: DateTime(2026, 9, 5));

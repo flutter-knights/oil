@@ -120,7 +120,7 @@ The app shell, theme, localization, the Drift database, Products, Sales, Debts, 
 Settings, the Excel export, the Google Drive backup and barcodes are built. `flutter analyze` is
 clean and the suite
 passes. The app is Android only: the id is `com.flutterknights.oil`, the launcher label
-"El Ganzory", and release builds sign with `android/key.properties` when it exists (the README has
+"El Ganzory", and a release build signs with `android/key.properties` and fails without it, never with the debug key; the manifest declares `INTERNET` for release too (the README has
 the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` over
 `drawable/ic_launcher_*`) with PNGs for API 24–25; the recents title stays `appTitle`. Spec:
 `docs/superpowers/specs/2026-10-25-app-icon-design.md`.
@@ -178,16 +178,23 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   that identity, when nothing is offered. Edit checks the identity only when the brand, grade or size
   changed, so a product already sharing its identity stays editable. 05 and edit refuse a selling price of 0 for every kind
   (`FieldError.invalidNumber`), as 03b refuses a line at 0; a cost of 0 still saves.
-- Used oil, inside `lib/features/products/`: one product with no stock and no cost (`used_oil`,
-  `Product.usedOil`), made on 05 through a «زيت مستعمل» switch that shows only while no used-oil
-  product exists, stopped or not. Its form asks for a name, the container size and «سعر الجركن»;
-  it is always sold by the container, with brand and grade stored empty, so it is always named by
-  its name. Sales never takes its stock (`_takeStock`) or finds it short (`shortageFor`), and 03b
-  shows no «متاح» for it. `isRunningLow` is false for it, so «قرب يخلص» and the «النواقص» file
-  skip it; `ExportCubit` leaves it out of «المخزون»; 04 shows its price and «20 لتر · من غير
-  مخزون» with no stock line. Each of its lines snapshots cost 0, so its whole total is profit
-  on «الأرباح», home and the file with no profit code. Only the UI keeps it to one product. It adds no import: sales and export
-  read `usedOil` through Products' model, which they already import. Spec and plan:
+- Used products (الهالك), inside `lib/features/products/`: as many as the shop needs (used oil, used
+  filters), each with no stock and no cost (`used_oil`, `Product.usedOil`; the column keeps its
+  name, so old Drive copies still restore), made on 05 through the «مستعمل (هالك)» switch, which
+  always shows except while «بيتباع بالقطعة» is on. Its form asks for a name and «السعر» only: no
+  size, since a barrel of used oil or a lot of used filters is sold as one unit at an agreed price.
+  It is stored at `pieceSizeMl` like a piece, so `byPiece` and `unitNoun` read it as one («قطعة» on
+  03b and the invoice); one saved by an older build keeps its size and «جركن». Brand and grade are
+  stored empty, so it is always named by its name. A named product's name (`Product.named`: used or a
+  piece) is unique among named products, stopped ones included (`takenNames`,
+  `FieldError.duplicateName`), on 05 and edit, so no two read alike in 03b's picker. Edit shows the
+  name and «السعر» and keeps the stored size. Sales never takes its stock
+  (`_takeStock`) or finds it short (`shortageFor`), and 03b shows no «متاح» for it. `isRunningLow` is
+  false for it, so «قرب يخلص» and the «النواقص» file skip it; `ExportCubit` leaves it out of
+  «المخزون»; 04 shows its price and «هالك · من غير مخزون» (or an older one's «20 لتر · من غير مخزون») with no stock
+  line. Each of its lines snapshots cost 0, so its whole total is profit on «الأرباح», home and the
+  file with no profit code. It adds no import: sales and export read `usedOil` through Products'
+  model, which they already import. Spec and plan:
   `docs/superpowers/specs/2026-10-17-used-oil-design.md` and the matching plan.
 - Filters, sold by the piece, inside `lib/features/products/`: one product per type («فلتر زيت») with an
   average price and an average cost, counted and sold by the piece. A piece is an ordinary product with
@@ -415,8 +422,8 @@ Backup starts only while the app is open (an upload already running finishes aft
 screen; Force stop still ends it), makes no scheduled daily copy, and never shows, switches
 or signs out of the Google account (backup spec D2): no frame draws them. 08 does not print: the
 shop has no printer. Editing a sale in place, splitting one collection by hand across invoices, and an
-archive of voided sales are out (corrections spec Out); editing a payment waits for a frame (debts spec D10). More than one used-oil product, a cost or a
-stock for used oil, and selling it by the litre are out (used-oil spec Out). A barcode on a piece,
+archive of voided sales are out (corrections spec Out); editing a payment waits for a frame (debts spec D10). A cost or a stock for a used product, and
+selling one by the litre, are out (used-oil spec Out). A barcode on a piece,
 models under one filter type, and a computed average are out (filters spec Out). A barcode is read
 only on 05 and 03b: no screen adds one to an existing product, 04, the invoice and the export show
 none, and nothing looks one up online (barcode spec Out). WhatsApp sends from 07 and 08 only:
@@ -499,6 +506,27 @@ would push text below AA.
   (`FieldError.aboveInvoiceRemaining` above it), and the preview reads «التوزيع · على الفاتورة المختارة»,
   each row matched to its invoice by id.
 Spec and plan: `docs/superpowers/specs/2026-10-20-corrections-design.md` and the matching plan.
+
+Sale polish, inside `lib/features/sales/`:
+- 03b refuses an agreed price below the unit's cost (`FieldError.priceBelowCost`, `SaleLine.belowCost`): the cost
+  is per container or per litre, equal is allowed, and a product already listed under its cost still sells at
+  its list price (the check needs the price below both). Used oil costs 0, so it has no floor.
+- By the litre, 03b's count steps down from 1 to ¾, ½ and ¼ and stops there. `LineUnit.liter.count` is 1 and up
+  for whole litres and 0, −1, −2 for 750, 500 and 250 ml (`LineUnit.qty`, `minCount`), so `SaleLineState.count`
+  keeps meaning "the number" and the unit switch keeps it; `_emitListPrice` raises a count under the new
+  unit's `minCount`. The quantity is stored in ml as before, and every screen prints it as a decimal
+  («0.25 لتر», the invoice's PDF too). `QuantityStepper.format` words the value.
+- 03's «رقم اللوحة» is an `AppAutocompleteField`, like the customer's: typing lists the matched customer's
+  earlier plates (`Customer.plates`, read by `getCustomers` as each customer's distinct plates, latest
+  first), and a tap fills the field. The same plates also sit as pills under the field
+  («لوحات العميل اللي فاتت»), one tap to fill it. A new customer gets neither.
+- 08 keeps «مشاركة» as an icon beside «إلغاء الفاتورة» in the app bar, and its footer is «واتساب» and «تمام»,
+  which pops the screen.
+- By car, on 07: when the open invoices carry two or more plates (`Statement.openPlates`), pills over «الفواتير
+  المفتوحة» filter them («الكل» first; the choice is the view's own state), and the WhatsApp sheet adds one
+  «فواتير عربية …» row per plate between its two options (`StatementChoice`). `StatementCubit.send(plate:)` reads
+  only `openOn(plate)`; the PDF is titled and named for the car and the caption is `whatsappStatementPlate`, with
+  `remainingOn(plate)`. 06's search already matched a plate.
 
 Every Cubit state extends `Equatable`, which arrived with Products. `LocaleCubit` is the exception:
 its state is a `Locale`, which already has value equality.

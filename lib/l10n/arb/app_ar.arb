@@ -79,6 +79,8 @@
   },
   "usedOilIdentity": "{litres} لتر · من غير مخزون",
   "@usedOilIdentity": { "description": "Size under used oil's name on the products tab, in place of brand and grade", "placeholders": { "litres": { "type": "String", "example": "20" } } },
+  "usedIdentity": "هالك · من غير مخزون",
+  "@usedIdentity": { "description": "Line under a used product (used oil, used filters) on the products tab, in place of brand, grade and size" },
   "stockJerrycans": "{count, plural, =0{0 جركن} =1{جركن واحد} =2{جركنين} few{{count} جراكن} many{{count} جركن} other{{count} جركن}}",
   "@stockJerrycans": {
     "description": "Sealed stock of a product larger than 1 L",
@@ -136,10 +138,12 @@
   "@autoNameHint": { "description": "Hint showing the name used when none is typed", "placeholders": { "name": { "type": "String", "example": "Mobil 5W-30 — 4 لتر" } } },
   "autoNameEmpty": "تلقائي من الماركة واللزوجة والحجم",
   "@autoNameEmpty": { "description": "Name hint before brand, grade and size are typed" },
-  "usedOil": "زيت مستعمل",
+  "usedOil": "مستعمل (هالك)",
   "@usedOil": { "description": "Switch on the new-product screen that makes the product used oil, with no stock and no cost" },
-  "usedOilHint": "من غير مخزون ولا تكلفة، وسعره كله ربح",
+  "usedOilHint": "زيت أو فلاتر مستعملة: من غير مخزون ولا تكلفة، وسعره كله ربح",
   "@usedOilHint": { "description": "Hint beside the used-oil switch on the new-product screen" },
+  "usedPrice": "السعر",
+  "@usedPrice": { "description": "Label of a used product's one price on the new-product and edit screens" },
   "brand": "الماركة",
   "@brand": { "description": "Brand field label" },
   "grade": "اللزوجة",
@@ -390,6 +394,8 @@
   "@newSaleRemaining": { "description": "What stays owed on a deferred sale after the amount paid now" },
   "newSalePlate": "رقم اللوحة",
   "@newSalePlate": { "description": "Car plate field on a deferred sale" },
+  "newSaleEarlierPlates": "لوحات العميل اللي فاتت",
+  "@newSaleEarlierPlates": { "description": "Label over the pills that fill the plate field with a plate the matched customer used on an earlier sale" },
   "newSalePhone": "رقم التليفون",
   "@newSalePhone": { "description": "Customer phone field on a deferred sale" },
   "newSalePhoneHint": "01xxxxxxxxx",
@@ -417,6 +423,8 @@
   "@invoicePreview": { "description": "Subtitle of the invoice screen: what the preview shows" },
   "invoiceShare": "مشاركة",
   "@invoiceShare": { "description": "Shares the invoice PDF" },
+  "invoiceDone": "تمام",
+  "@invoiceDone": { "description": "Leaves the invoice screen, beside the WhatsApp button" },
   "invoiceNumber": "فاتورة رقم",
   "@invoiceNumber": { "description": "Label above the invoice number on the printed invoice" },
   "invoiceDate": "التاريخ",
@@ -486,6 +494,18 @@
   "@whatsappSendTitle": { "description": "Title of 07's sheet that asks what to send on WhatsApp" },
   "whatsappSendOpen": "الفواتير اللي عليه",
   "@whatsappSendOpen": { "description": "07's WhatsApp sheet: a PDF of the invoices still owed, with their lines, what was paid and what remains" },
+  "statementPlateTitle": "فواتير عربية {plate}",
+  "@statementPlateTitle": {
+    "description": "07's WhatsApp sheet row, and the PDF's title and file name, for the invoices still owed on one car",
+    "placeholders": { "plate": { "type": "String", "example": "س ب ع 2190" } }
+  },
+  "statementAllPlates": "الكل",
+  "@statementAllPlates": { "description": "07's first car filter pill: every open invoice, whatever its plate" },
+  "whatsappStatementPlate": "أهلًا يا {name}، دي فواتير عربية {plate} عند {shop}. المتبقي عليها {amount} ج.م",
+  "@whatsappStatementPlate": {
+    "description": "Caption of the one-car PDF sent on WhatsApp, always Arabic: the customer's name, the car's plate, the shop, what is still owed on that car",
+    "placeholders": { "name": { "type": "String", "example": "أحمد سعيد" }, "plate": { "type": "String", "example": "س ب ع 2190" }, "shop": { "type": "String", "example": "محل الجنزوري للزيوت" }, "amount": { "type": "String", "example": "300" } }
+  },
   "whatsappSendFull": "كشف حساب كامل",
   "@whatsappSendFull": { "description": "07's WhatsApp sheet: a PDF of every invoice, paid-off ones too, and every payment" },
   "statementOwes": "المتبقي عليه",
@@ -978,5 +998,7 @@
   "fieldDuplicateName": "فيه صنف بنفس الاسم",
   "@fieldDuplicateName": { "description": "Field error when a by-the-piece product's name matches another by-the-piece product, active or stopped" },
   "fieldCostAbovePrice": "التكلفة أعلى من سعر البيع",
-  "@fieldCostAbovePrice": { "description": "Field error when a container's cost is above its jerrycan price or the same container sold by the litre: under the cost on new product and restock, under the price on edit product" }
+  "@fieldCostAbovePrice": { "description": "Field error when a container's cost is above its jerrycan price or the same container sold by the litre: under the cost on new product and restock, under the price on edit product" },
+  "fieldPriceBelowCost": "السعر أقل من التكلفة",
+  "@fieldPriceBelowCost": { "description": "Field error on the add-item sheet when the agreed price of a unit is below its cost" }
 }

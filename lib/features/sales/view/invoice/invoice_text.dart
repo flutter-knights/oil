@@ -24,7 +24,7 @@ String invoiceLineQuantity(AppLocalizations ar, InvoiceLine line) =>
         UnitNoun.jerrycan => ar.saleLineJerrycans(line.count),
         UnitNoun.piece => ar.saleLinePieces(line.count),
       },
-      LineUnit.liter => ar.shortageLitres('${line.count}'),
+      LineUnit.liter => ar.shortageLitres(AppFormat.decimal(line.qty / 1000)),
     });
 
 String invoiceAmount(Money amount) => pdfText(AppFormat.money(amount));

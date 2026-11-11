@@ -6,7 +6,7 @@ import '../../app/theme/color_scheme.dart';
 import '../../app/theme/typography_styles.dart';
 import 'field_label.dart';
 
-class CustomTextInput extends StatelessWidget {
+class CustomTextInput extends StatefulWidget {
   final String label;
   final TextEditingController controller;
   final bool isRequired;
@@ -57,10 +57,65 @@ class CustomTextInput extends StatelessWidget {
   });
 
   @override
+  State<CustomTextInput> createState() => _CustomTextInputState();
+}
+
+class _CustomTextInputState extends State<CustomTextInput> {
+  FocusNode? _ownFocusNode;
+
+  FocusNode get _focusNode =>
+      widget.focusNode ?? (_ownFocusNode ??= FocusNode());
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_caretToEnd);
+  }
+
+  @override
+  void didUpdateWidget(CustomTextInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final previous = oldWidget.focusNode ?? _ownFocusNode;
+    if (previous == _focusNode) return;
+    previous?.removeListener(_caretToEnd);
+    _focusNode.addListener(_caretToEnd);
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_caretToEnd);
+    _ownFocusNode?.dispose();
+    super.dispose();
+  }
+
+  void _caretToEnd() {
+    final direction = widget.textDirection;
+    if (!mounted ||
+        !_focusNode.hasFocus ||
+        direction == null ||
+        direction == Directionality.of(context)) {
+      return;
+    }
+    final controller = widget.controller;
+    if (!controller.selection.isCollapsed) return;
+    controller.selection = TextSelection.collapsed(
+      offset: controller.text.length,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
-    final start = prefix;
-    final end = suffix;
+    final CustomTextInput(
+      :label,
+      :isRequired,
+      :isOptional,
+      :textDirection,
+      :obscureText,
+      :emphasized,
+    ) = widget;
+    final start = widget.prefix;
+    final end = widget.suffix;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -81,11 +136,11 @@ class CustomTextInput extends StatelessWidget {
             isOptional: isOptional,
           ),
           child: TextFormField(
-            controller: controller,
-            focusNode: focusNode,
-            enabled: enabled,
-            keyboardType: keyboardType,
-            textInputAction: textInputAction,
+            controller: widget.controller,
+            focusNode: _focusNode,
+            enabled: widget.enabled,
+            keyboardType: widget.keyboardType,
+            textInputAction: widget.textInputAction,
             textDirection: textDirection,
             textAlign: textDirection == null
                 ? TextAlign.start
@@ -96,20 +151,20 @@ class CustomTextInput extends StatelessWidget {
             obscureText: obscureText,
             autocorrect: !obscureText,
             enableSuggestions: !obscureText,
-            maxLines: obscureText ? 1 : maxLines,
-            minLines: obscureText ? null : minLines,
-            inputFormatters: inputFormatters,
-            validator: validator,
-            onChanged: onChanged,
-            onFieldSubmitted: onSubmitted,
+            maxLines: obscureText ? 1 : widget.maxLines,
+            minLines: obscureText ? null : widget.minLines,
+            inputFormatters: widget.inputFormatters,
+            validator: widget.validator,
+            onChanged: widget.onChanged,
+            onFieldSubmitted: widget.onSubmitted,
             onTapOutside: (_) => FocusScope.of(context).unfocus(),
             style: (emphasized ? TS.bold22 : TS.medium14).copyWith(
               color: scheme.onSurface,
             ),
             decoration: InputDecoration(
-              hintText: hint,
-              helperText: helper,
-              errorText: errorText,
+              hintText: widget.hint,
+              helperText: widget.helper,
+              errorText: widget.errorText,
               contentPadding: emphasized
                   ? const EdgeInsetsDirectional.symmetric(
                       horizontal: AppSpacing.s12,

@@ -22,6 +22,7 @@ final class StatementLoaded extends StatementState {
   final DateTime today;
   final StatementSend send;
   final bool full;
+  final String? plate;
   final List<Invoice> invoices;
   final Failure? sendFailure;
 
@@ -30,6 +31,7 @@ final class StatementLoaded extends StatementState {
     required this.today,
     this.send = StatementSend.idle,
     this.full = false,
+    this.plate,
     this.invoices = const [],
     this.sendFailure,
   });
@@ -49,6 +51,7 @@ final class StatementLoaded extends StatementState {
     today: today ?? this.today,
     send: send ?? this.send,
     full: full ?? this.full,
+    plate: plate,
     invoices: invoices ?? this.invoices,
     sendFailure: sendFailure ?? this.sendFailure,
   );
@@ -59,6 +62,7 @@ final class StatementLoaded extends StatementState {
     today,
     send,
     full,
+    plate,
     invoices,
     sendFailure,
   ];

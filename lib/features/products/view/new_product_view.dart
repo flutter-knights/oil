@@ -108,8 +108,7 @@ class _NewProductViewState extends State<NewProductView> {
               previous.errors != current.errors ||
               previous.brands != current.brands ||
               previous.match != current.match ||
-              previous.kind != current.kind ||
-              previous.offersUsedOil != current.offersUsedOil,
+              previous.kind != current.kind,
           builder: (context, state) => SingleChildScrollView(
             padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
             child: Column(
@@ -188,7 +187,7 @@ class _NewProductViewState extends State<NewProductView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.s12,
       children: [
-        if (state.offersUsedOil && !state.byPiece)
+        if (!state.byPiece)
           _kindSwitch(
             state,
             cubit,
@@ -334,13 +333,11 @@ class _NewProductViewState extends State<NewProductView> {
               isRequired: true,
             ),
           if (state.shows(ProductField.wholePrice))
-            _number(
-              state,
-              l10n,
-              ProductField.wholePrice,
-              state.byPiece ? l10n.averagePrice : l10n.wholePrice,
-              isRequired: true,
-            ),
+            _number(state, l10n, ProductField.wholePrice, switch (state.kind) {
+              ProductKind.oil => l10n.wholePrice,
+              ProductKind.usedOil => l10n.usedPrice,
+              ProductKind.piece => l10n.averagePrice,
+            }, isRequired: true),
           if (state.shows(ProductField.literPrice))
             _number(
               state,

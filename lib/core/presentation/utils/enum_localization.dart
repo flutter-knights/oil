@@ -15,6 +15,7 @@ extension FieldErrorLocalization on FieldError {
     FieldError.duplicateProduct => l10n.fieldDuplicateProduct,
     FieldError.duplicateName => l10n.fieldDuplicateName,
     FieldError.costAbovePrice => l10n.fieldCostAbovePrice,
+    FieldError.priceBelowCost => l10n.fieldPriceBelowCost,
   };
 }
 

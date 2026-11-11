@@ -37,7 +37,9 @@ extension ProductText on Product {
         );
 
   String identity(AppLocalizations l10n) => usedOil
-      ? l10n.usedOilIdentity(_litres(sizeMl))
+      ? byPiece
+            ? l10n.usedIdentity
+            : l10n.usedOilIdentity(_litres(sizeMl))
       : byPiece
       ? l10n.pieceIdentity
       : l10n.productIdentity(

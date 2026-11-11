@@ -66,16 +66,18 @@ ProductDraft sampleDraft({
 
 Product sampleUsedOil({
   int id = 9,
+  String name = 'زيت مستعمل',
+  int sizeMl = 20000,
   int sealedQty = 0,
   int minSealed = 0,
   DateTime? stoppedAt,
 }) {
   return Product(
     id: id,
-    name: 'زيت مستعمل',
+    name: name,
     brand: '',
     grade: '',
-    sizeMl: 20000,
+    sizeMl: sizeMl,
     saleMode: SaleMode.whole,
     cost: Money.zero,
     wholePrice: const Money.pounds(300),
@@ -92,7 +94,7 @@ ProductDraft usedOilDraft() {
     name: 'زيت مستعمل',
     brand: '',
     grade: '',
-    sizeMl: 20000,
+    sizeMl: pieceSizeMl,
     saleMode: SaleMode.whole,
     cost: Money.zero,
     wholePrice: Money.pounds(300),

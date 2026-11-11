@@ -61,9 +61,7 @@ final class EditProductState extends Equatable {
 
   bool shows(ProductField field) => usedOil
       ? switch (field) {
-          ProductField.name ||
-          ProductField.size ||
-          ProductField.wholePrice => true,
+          ProductField.name || ProductField.wholePrice => true,
           _ => false,
         }
       : byPiece

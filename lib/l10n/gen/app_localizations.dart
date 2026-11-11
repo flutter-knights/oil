@@ -308,6 +308,12 @@ abstract class AppLocalizations {
   /// **'{litres} لتر · من غير مخزون'**
   String usedOilIdentity(String litres);
 
+  /// Line under a used product (used oil, used filters) on the products tab, in place of brand, grade and size
+  ///
+  /// In ar, this message translates to:
+  /// **'هالك · من غير مخزون'**
+  String get usedIdentity;
+
   /// Sealed stock of a product larger than 1 L
   ///
   /// In ar, this message translates to:
@@ -437,14 +443,20 @@ abstract class AppLocalizations {
   /// Switch on the new-product screen that makes the product used oil, with no stock and no cost
   ///
   /// In ar, this message translates to:
-  /// **'زيت مستعمل'**
+  /// **'مستعمل (هالك)'**
   String get usedOil;
 
   /// Hint beside the used-oil switch on the new-product screen
   ///
   /// In ar, this message translates to:
-  /// **'من غير مخزون ولا تكلفة، وسعره كله ربح'**
+  /// **'زيت أو فلاتر مستعملة: من غير مخزون ولا تكلفة، وسعره كله ربح'**
   String get usedOilHint;
+
+  /// Label of a used product's one price on the new-product and edit screens
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر'**
+  String get usedPrice;
 
   /// Brand field label
   ///
@@ -1016,6 +1028,12 @@ abstract class AppLocalizations {
   /// **'رقم اللوحة'**
   String get newSalePlate;
 
+  /// Label over the pills that fill the plate field with a plate the matched customer used on an earlier sale
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحات العميل اللي فاتت'**
+  String get newSaleEarlierPlates;
+
   /// Customer phone field on a deferred sale
   ///
   /// In ar, this message translates to:
@@ -1069,6 +1087,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مشاركة'**
   String get invoiceShare;
+
+  /// Leaves the invoice screen, beside the WhatsApp button
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام'**
+  String get invoiceDone;
 
   /// Label above the invoice number on the printed invoice
   ///
@@ -1237,6 +1261,29 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الفواتير اللي عليه'**
   String get whatsappSendOpen;
+
+  /// 07's WhatsApp sheet row, and the PDF's title and file name, for the invoices still owed on one car
+  ///
+  /// In ar, this message translates to:
+  /// **'فواتير عربية {plate}'**
+  String statementPlateTitle(String plate);
+
+  /// 07's first car filter pill: every open invoice, whatever its plate
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get statementAllPlates;
+
+  /// Caption of the one-car PDF sent on WhatsApp, always Arabic: the customer's name, the car's plate, the shop, what is still owed on that car
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا يا {name}، دي فواتير عربية {plate} عند {shop}. المتبقي عليها {amount} ج.م'**
+  String whatsappStatementPlate(
+    String name,
+    String plate,
+    String shop,
+    String amount,
+  );
 
   /// 07's WhatsApp sheet: a PDF of every invoice, paid-off ones too, and every payment
   ///
@@ -2437,6 +2484,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'التكلفة أعلى من سعر البيع'**
   String get fieldCostAbovePrice;
+
+  /// Field error on the add-item sheet when the agreed price of a unit is below its cost
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر أقل من التكلفة'**
+  String get fieldPriceBelowCost;
 }
 
 class _AppLocalizationsDelegate

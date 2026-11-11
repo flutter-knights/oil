@@ -122,6 +122,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get usedIdentity => 'Scrap · no stock';
+
+  @override
   String stockJerrycans(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -219,10 +222,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autoNameEmpty => 'Automatic from brand, grade and size';
 
   @override
-  String get usedOil => 'Used oil';
+  String get usedOil => 'Used (scrap)';
 
   @override
-  String get usedOilHint => 'No stock, no cost: its whole price is profit';
+  String get usedOilHint =>
+      'Used oil or filters: no stock and no cost, so all of its price is profit';
+
+  @override
+  String get usedPrice => 'Price';
 
   @override
   String get brand => 'Brand';
@@ -577,6 +584,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newSalePlate => 'Plate number';
 
   @override
+  String get newSaleEarlierPlates => 'Customer\'s earlier plates';
+
+  @override
   String get newSalePhone => 'Phone number';
 
   @override
@@ -608,6 +618,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invoiceShare => 'Share';
+
+  @override
+  String get invoiceDone => 'Done';
 
   @override
   String get invoiceNumber => 'Invoice no.';
@@ -705,6 +718,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whatsappSendOpen => 'Invoices still owed';
+
+  @override
+  String statementPlateTitle(String plate) {
+    return 'Invoices for car $plate';
+  }
+
+  @override
+  String get statementAllPlates => 'All';
+
+  @override
+  String whatsappStatementPlate(
+    String name,
+    String plate,
+    String shop,
+    String amount,
+  ) {
+    return 'Hello $name, these are the invoices for car $plate at $shop. Still owed on it: $amount EGP';
+  }
 
   @override
   String get whatsappSendFull => 'Full statement';
@@ -1424,4 +1455,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldCostAbovePrice => 'Cost is higher than the selling price';
+
+  @override
+  String get fieldPriceBelowCost => 'Price is below cost';
 }

@@ -585,6 +585,93 @@ void main() {
     expect(cubit.fields.last, (SaleField.phone, '01112345678'));
   });
 
+  testWidgets('typing a plate suggests the matched customer\'s earlier ones', (
+    tester,
+  ) async {
+    final cubit = await pump(
+      tester,
+      _ready.copyWith(
+        isDebt: true,
+        customers: [
+          sampleCustomer(plates: ['ن ص ق 7310', 'أ ب ج 123']),
+        ],
+        input: {SaleField.customerName: 'محمد فتحي'},
+      ),
+    );
+
+    Finder suggestion(String plate) =>
+        find.descendant(of: find.byType(ListView), matching: find.text(plate));
+
+    await tester.ensureVisible(field('رقم اللوحة'));
+    await tester.enterText(field('رقم اللوحة'), 'أ ب');
+    await tester.pumpAndSettle();
+
+    expect(suggestion('ن ص ق 7310'), findsNothing);
+    await tester.tap(suggestion('أ ب ج 123'));
+    await tester.pump();
+
+    expect(textOf(tester, 'رقم اللوحة'), 'أ ب ج 123');
+    expect(cubit.fields.last, (SaleField.plate, 'أ ب ج 123'));
+  });
+
+  testWidgets('a tap on an earlier plate\'s pill fills the plate field', (
+    tester,
+  ) async {
+    final cubit = await pump(
+      tester,
+      _ready.copyWith(
+        isDebt: true,
+        customers: [
+          sampleCustomer(plates: ['ن ص ق 7310', 'أ ب ج 123']),
+        ],
+        input: {SaleField.customerName: 'محمد فتحي'},
+      ),
+    );
+
+    expect(find.text('لوحات العميل اللي فاتت'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('أ ب ج 123'));
+    await tester.tap(find.text('أ ب ج 123'));
+    await tester.pump();
+
+    expect(textOf(tester, 'رقم اللوحة'), 'أ ب ج 123');
+    expect(cubit.fields.last, (SaleField.plate, 'أ ب ج 123'));
+  });
+
+  testWidgets('a customer with no earlier plates gets no pills', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      _ready.copyWith(
+        isDebt: true,
+        customers: [sampleCustomer()],
+        input: {SaleField.customerName: 'محمد فتحي'},
+      ),
+    );
+
+    expect(find.text('لوحات العميل اللي فاتت'), findsNothing);
+  });
+
+  testWidgets('a new customer gets no plate suggestions', (tester) async {
+    await pump(
+      tester,
+      _ready.copyWith(
+        isDebt: true,
+        customers: [
+          sampleCustomer(plates: ['أ ب ج 123']),
+        ],
+        input: {SaleField.customerName: 'عميل جديد'},
+      ),
+    );
+
+    await tester.ensureVisible(field('رقم اللوحة'));
+    await tester.enterText(field('رقم اللوحة'), 'أ ب');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ListView), findsNothing);
+  });
+
   testWidgets('a closed contacts picker keeps the phone as it was', (
     tester,
   ) async {

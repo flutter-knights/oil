@@ -30,7 +30,7 @@ row's label, hint and toggle are one stop. A kit switch joins on a second featur
 - **CustomIconButton** — every icon-only button, tooltip required; `tone` colours soft and filled (info when unset), and outlined draws its icon in the tone's colour only when one is given, so the app bar's back button stays dark (`icon, onTap, tooltip, style: soft|filled|neutral|outlined|plain, tone, size`)
 
 ### Inputs
-- **CustomTextInput** — a forced `textDirection` still aligns to the page's start; `emphasized` draws the value large and bold in a taller field (`label, controller, isRequired, isOptional, hint, helper, errorText, validator, keyboardType, prefix, suffix, textDirection, onChanged, onSubmitted, focusNode, textInputAction, emphasized`)
+- **CustomTextInput** — a forced `textDirection` still aligns to the page's start, and when it differs from the page's, gaining focus puts the caret after the text, so a first tap beside a right-aligned number in Arabic types after it, not before; a tap while focused places the caret where it lands; `emphasized` draws the value large and bold in a taller field (`label, controller, isRequired, isOptional, hint, helper, errorText, validator, keyboardType, prefix, suffix, textDirection, onChanged, onSubmitted, focusNode, textInputAction, emphasized`)
 - **ContactPhoneButton** — the `suffix` of a phone field: opens the phone's contacts and writes the picked number, cleaned by `contactPhone`, over whatever the field holds; a closed picker, a failed one or an unmounted button changes nothing (`controller, pick`)
 - **CustomNumericInput** — normalises Arabic-Indic digits; a comma groups thousands, never a decimal point; a whole-number field (`allowDecimal: false`) groups thousands while it is typed and keeps the caret after the same digit; the number lays out left-to-right, aligned to the start (`label, controller, allowDecimal, prefix, suffix, suffixIcon, emphasized, …`)
 - **AppSearchBar** — owns the debounce (`onChanged, hintText, debounce`)
@@ -38,7 +38,7 @@ row's label, hint and toggle are one stop. A kit switch joins on a second featur
 - **FieldLabel** — a field's label row (red star when required, the optional chip) above a control that is not a text field; `CustomTextInput` draws its own (`label, isRequired, isOptional`)
 - **ChoiceChips<T>** — quick-fill pills under a field, solid when selected; they wrap (`label, options, selected, onSelected`)
 - **CustomSegmentedControl<T>** — keyboard-focusable (`selected, segments, onSegmentChanged, compact`)
-- **QuantityStepper** — buttons always left-to-right, the value in the page direction; `semanticLabel` names the line it changes; `framed` draws a field-shaped track as tall as `CustomSegmentedControl`'s that fills its slot, the buttons at its ends (`semanticLabel, value, onChanged, min, max, unit, framed`)
+- **QuantityStepper** — buttons always left-to-right, the value in the page direction; `semanticLabel` names the line it changes; `framed` draws a field-shaped track as tall as `CustomSegmentedControl`'s that fills its slot, the buttons at its ends; `format` words a value for a stepper whose counts are not its numbers (03b's litres) (`semanticLabel, value, onChanged, min, max, unit, framed, format`)
 
 ### Surfaces and data
 - **CardContainer** — not a semantics container, so its rows stay separate stops (`child, margin, onTap`) · **SectionCard** (`child, padding`) · **DividedList** — a header gets no divider under it (`header, children`)

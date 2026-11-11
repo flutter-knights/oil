@@ -41,6 +41,7 @@ class _FakeStatementCubit extends Cubit<StatementState>
 
   final watches = <int>[];
   final sends = <bool>[];
+  final plates = <String?>[];
   var doneCalls = 0;
 
   @override
@@ -56,7 +57,10 @@ class _FakeStatementCubit extends Cubit<StatementState>
   void watch(int customerId) => watches.add(customerId);
 
   @override
-  Future<void> send({required bool full}) async => sends.add(full);
+  Future<void> send({required bool full, String? plate}) async {
+    sends.add(full);
+    plates.add(plate);
+  }
 
   @override
   void done() => doneCalls++;
@@ -107,6 +111,7 @@ StatementLoaded _loaded([Statement? statement]) => StatementLoaded(
 
 StatementLoaded _ready({
   required bool full,
+  String? plate,
   Statement? statement,
   List<Invoice> invoices = const [],
 }) => StatementLoaded(
@@ -114,6 +119,7 @@ StatementLoaded _ready({
   today: _oct18,
   send: StatementSend.ready,
   full: full,
+  plate: plate,
   invoices: invoices,
 );
 
@@ -465,6 +471,72 @@ void main() {
       expect(cubit.sends, [full]);
     });
   }
+
+  testWidgets('owing on two cars, the sheet sends one car\'s invoices', (
+    tester,
+  ) async {
+    final cubit = await pump(tester, _loaded());
+
+    await tester.tap(find.byTooltip(_whatsapp));
+    await tester.pumpAndSettle();
+    expect(find.text('فواتير عربية \u2068س ب ع 2190\u2069'), findsOneWidget);
+
+    await tester.tap(find.text('فواتير عربية \u2068ط م ر 441\u2069'));
+    await tester.pumpAndSettle();
+
+    expect(cubit.sends, [false]);
+    expect(cubit.plates, ['ط م ر 441']);
+  });
+
+  testWidgets(
+    'owing on two cars, a plate pill shows only that car\'s invoices',
+    (tester) async {
+      await pump(tester, _loaded());
+      expect(find.byType(DeferredInvoiceCard), findsNWidgets(2));
+
+      await tester.ensureVisible(find.text('ط م ر 441'));
+      await tester.tap(find.text('ط م ر 441'));
+      await tester.pump();
+      expect(find.byType(DeferredInvoiceCard), findsOneWidget);
+
+      await tester.tap(find.text('الكل'));
+      await tester.pump();
+      expect(find.byType(DeferredInvoiceCard), findsNWidgets(2));
+    },
+  );
+
+  testWidgets('owing on one car, there are no plate pills or rows', (
+    tester,
+  ) async {
+    await pump(tester, _loaded(_afterCollection));
+
+    expect(find.text('الكل'), findsNothing);
+    await tester.tap(find.byTooltip(_whatsapp));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('فواتير عربية'), findsNothing);
+  });
+
+  testWidgets('a ready one-car statement names the file and caption for it', (
+    tester,
+  ) async {
+    final sends = mockWhatsapp();
+    mockShare();
+    await sendReady(
+      tester,
+      _ready(full: false, plate: 'ط م ر 441', invoices: [sampleInvoice()]),
+      sends,
+    );
+
+    final args = sends.single.arguments as Map;
+    expect(
+      args['path'],
+      endsWith('/whatsapp/فواتير عربية ط م ر 441 18-10-2026.pdf'),
+    );
+    expect(
+      args['text'],
+      'أهلًا يا \u2068أحمد سعيد\u2069، دي فواتير عربية \u2068ط م ر 441\u2069 عند \u2068زيوت التحرير\u2069. المتبقي عليها 1,000 ج.م',
+    );
+  });
 
   testWidgets('owing, dismissing the sheet sends nothing', (tester) async {
     final cubit = await pump(tester, _loaded());

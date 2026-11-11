@@ -57,7 +57,7 @@ final class SaleLineState extends Equatable {
     return SaleLine(
       product: picked,
       unit: unit,
-      qty: unit == LineUnit.liter ? count * 1000 : count,
+      qty: unit.qty(count),
       listPrice: list,
       unitPrice: agreed,
     );

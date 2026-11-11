@@ -100,12 +100,34 @@ class SalesLocalDataSource {
   Stream<List<Expense>> watchPeriodExpenses(DateTime start, DateTime end) =>
       _periodExpenses(start, end).watch();
 
-  Future<List<Customer>> getCustomers() {
-    final query = db.select(db.customers)
-      ..orderBy([(row) => OrderingTerm.asc(row.name)]);
-    return query
-        .map((row) => Customer(id: row.id, name: row.name, phone: row.phone))
-        .get();
+  Future<List<Customer>> getCustomers() async {
+    final rows = await (db.select(
+      db.customers,
+    )..orderBy([(row) => OrderingTerm.asc(row.name)])).get();
+    final sales = db.sales;
+    final lastUsed = sales.id.max();
+    final used =
+        await (db.selectOnly(sales)
+              ..addColumns([sales.customerId, sales.plate, lastUsed])
+              ..where(sales.plate.isNotNull() & sales.voidedAt.isNull())
+              ..groupBy([sales.customerId, sales.plate])
+              ..orderBy([OrderingTerm.desc(lastUsed)]))
+            .get();
+    final plates = <int, List<String>>{};
+    for (final row in used) {
+      plates
+          .putIfAbsent(row.read(sales.customerId)!, () => [])
+          .add(row.read(sales.plate)!);
+    }
+    return [
+      for (final row in rows)
+        Customer(
+          id: row.id,
+          name: row.name,
+          phone: row.phone,
+          plates: plates[row.id] ?? const [],
+        ),
+    ];
   }
 
   Future<List<String>> recentExpenseTitles() {

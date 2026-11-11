@@ -218,15 +218,64 @@ void main() {
     verifyNever(() => repository.update(any(), any()));
   });
 
-  test('a used-oil product exposes only name, size and whole price', () async {
+  test('a used product exposes only its name and price', () async {
     onGetAll([sampleUsedOil(id: 9)]);
     await cubit.load(9);
 
-    expect(cubit.state.shows(ProductField.name), isTrue);
-    expect(cubit.state.shows(ProductField.size), isTrue);
-    expect(cubit.state.shows(ProductField.wholePrice), isTrue);
-    expect(cubit.state.shows(ProductField.barcode), isFalse);
-    expect(cubit.state.shows(ProductField.minSealed), isFalse);
+    expect(
+      [
+        for (final field in ProductField.values)
+          if (cubit.state.shows(field)) field,
+      ],
+      [ProductField.name, ProductField.wholePrice],
+    );
+  });
+
+  test('a used product keeps its stored size and saves a new price', () async {
+    onGetAll([sampleUsedOil(id: 9)]);
+    await cubit.load(9);
+
+    cubit.fieldChanged(ProductField.wholePrice, '350');
+    await cubit.submit();
+
+    final draft =
+        verify(() => repository.update(9, captureAny())).captured.single
+            as ProductDraft;
+    expect(
+      (draft.sizeMl, draft.wholePrice, draft.usedOil),
+      (20000, const Money.pounds(350), true),
+    );
+  });
+
+  test(
+    'a used product refuses another product\'s name but keeps its own',
+    () async {
+      onGetAll([
+        sampleUsedOil(id: 9),
+        sampleUsedOil(id: 10, name: 'فلاتر مستعملة', sizeMl: pieceSizeMl),
+      ]);
+      await cubit.load(9);
+
+      cubit.fieldChanged(ProductField.name, 'فلاتر مستعملة');
+      await cubit.submit();
+      expect(cubit.state.errors, {ProductField.name: FieldError.duplicateName});
+
+      cubit.fieldChanged(ProductField.name, 'زيت مستعمل');
+      await cubit.submit();
+      expect(cubit.state.errors, isEmpty);
+      verify(() => repository.update(9, any())).called(1);
+    },
+  );
+
+  test('a name already shared before stays editable while unchanged', () async {
+    onGetAll([sampleUsedOil(id: 9, name: 'فلتر زيت'), samplePiece()]);
+    await cubit.load(9);
+
+    cubit.fieldChanged(ProductField.wholePrice, '350');
+    await cubit.submit();
+
+    expect(cubit.state.errors, isEmpty);
+    verify(() => repository.update(9, any())).called(1);
   });
 
   group('a piece', () {

@@ -24,7 +24,7 @@ class InvoiceLine extends Equatable {
 
   int get count => unit.count(qty);
 
-  Money get total => unit.times(unitPrice, qty);
+  Money get total => unit.charge(unitPrice, qty);
 
   @override
   List<Object?> get props => [name, brand, grade, sizeMl, unit, qty, unitPrice];

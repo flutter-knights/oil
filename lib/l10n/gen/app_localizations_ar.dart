@@ -122,6 +122,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get usedIdentity => 'هالك · من غير مخزون';
+
+  @override
   String stockJerrycans(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -225,10 +228,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get autoNameEmpty => 'تلقائي من الماركة واللزوجة والحجم';
 
   @override
-  String get usedOil => 'زيت مستعمل';
+  String get usedOil => 'مستعمل (هالك)';
 
   @override
-  String get usedOilHint => 'من غير مخزون ولا تكلفة، وسعره كله ربح';
+  String get usedOilHint =>
+      'زيت أو فلاتر مستعملة: من غير مخزون ولا تكلفة، وسعره كله ربح';
+
+  @override
+  String get usedPrice => 'السعر';
 
   @override
   String get brand => 'الماركة';
@@ -599,6 +606,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get newSalePlate => 'رقم اللوحة';
 
   @override
+  String get newSaleEarlierPlates => 'لوحات العميل اللي فاتت';
+
+  @override
   String get newSalePhone => 'رقم التليفون';
 
   @override
@@ -630,6 +640,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get invoiceShare => 'مشاركة';
+
+  @override
+  String get invoiceDone => 'تمام';
 
   @override
   String get invoiceNumber => 'فاتورة رقم';
@@ -727,6 +740,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get whatsappSendOpen => 'الفواتير اللي عليه';
+
+  @override
+  String statementPlateTitle(String plate) {
+    return 'فواتير عربية $plate';
+  }
+
+  @override
+  String get statementAllPlates => 'الكل';
+
+  @override
+  String whatsappStatementPlate(
+    String name,
+    String plate,
+    String shop,
+    String amount,
+  ) {
+    return 'أهلًا يا $name، دي فواتير عربية $plate عند $shop. المتبقي عليها $amount ج.م';
+  }
 
   @override
   String get whatsappSendFull => 'كشف حساب كامل';
@@ -1457,4 +1488,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fieldCostAbovePrice => 'التكلفة أعلى من سعر البيع';
+
+  @override
+  String get fieldPriceBelowCost => 'السعر أقل من التكلفة';
 }
