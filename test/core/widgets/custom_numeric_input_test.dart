@@ -118,4 +118,19 @@ void main() {
       expect(controller.selection, const TextSelection.collapsed(offset: 0));
     },
   );
+
+  testWidgets('a long-press on an unfocused number keeps the word it selects', (
+    tester,
+  ) async {
+    controller.text = '300';
+    await tester.pumpWidget(field());
+
+    await tester.longPress(find.byType(TextField));
+    await tester.pumpAndSettle();
+
+    expect(
+      controller.selection,
+      const TextSelection(baseOffset: 0, extentOffset: 3),
+    );
+  });
 }

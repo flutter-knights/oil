@@ -268,11 +268,12 @@ class _NewSaleViewState extends State<NewSaleView> {
             amount: state.remaining,
           ),
         ]),
-        AppAutocompleteField<String>(
+        AppAutocompleteField(
+          key: ValueKey(state.match?.id),
           label: l10n.newSalePlate,
           controller: _controller(SaleField.plate),
           isRequired: true,
-          optionsBuilder: (query) => (state.match?.plates ?? const []).where(
+          optionsBuilder: (query) => (state.match?.plates ?? <String>[]).where(
             (plate) => AppAutocompleteField.matches(plate, query),
           ),
           displayString: (plate) => plate,
@@ -280,7 +281,7 @@ class _NewSaleViewState extends State<NewSaleView> {
           errorText: _error(state, SaleField.plate, l10n),
         ),
         if (state.match?.plates case final plates? when plates.isNotEmpty)
-          ChoiceChips<String>(
+          ChoiceChips(
             label: l10n.newSaleEarlierPlates,
             options: [for (final plate in plates) (plate, plate)],
             selected: state.text(SaleField.plate),

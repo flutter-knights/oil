@@ -267,6 +267,17 @@ void main() {
     },
   );
 
+  test('a name already shared before stays editable while unchanged', () async {
+    onGetAll([sampleUsedOil(id: 9, name: 'فلتر زيت'), samplePiece()]);
+    await cubit.load(9);
+
+    cubit.fieldChanged(ProductField.wholePrice, '350');
+    await cubit.submit();
+
+    expect(cubit.state.errors, isEmpty);
+    verify(() => repository.update(9, any())).called(1);
+  });
+
   group('a piece', () {
     test('seeds and shows only its name, price and threshold', () async {
       onGetAll([samplePiece()]);

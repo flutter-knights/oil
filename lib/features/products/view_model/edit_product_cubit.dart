@@ -5,7 +5,6 @@ import '../../../core/error/failures.dart';
 import '../../../core/error/field_error.dart';
 import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/utils/money.dart';
-import '../../../core/utils/search_text.dart';
 import '../data/products_repository.dart';
 import '../model/product.dart';
 import '../model/product_draft.dart';
@@ -195,7 +194,7 @@ class EditProductCubit extends Cubit<EditProductState> {
     }
 
     void refuseTakenName(String? name) {
-      if (name != null && _names.contains(SearchText.fold(name))) {
+      if (nameTaken(_names, name, kept: product.name)) {
         errors[ProductField.name] = FieldError.duplicateName;
       }
     }

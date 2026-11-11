@@ -109,7 +109,7 @@ class SalesLocalDataSource {
     final used =
         await (db.selectOnly(sales)
               ..addColumns([sales.customerId, sales.plate, lastUsed])
-              ..where(sales.plate.isNotNull())
+              ..where(sales.plate.isNotNull() & sales.voidedAt.isNull())
               ..groupBy([sales.customerId, sales.plate])
               ..orderBy([OrderingTerm.desc(lastUsed)]))
             .get();

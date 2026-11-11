@@ -164,7 +164,7 @@ class _EditProductViewState extends State<EditProductView> {
   ) {
     final product = state.product!;
     final scheme = context.colorScheme;
-    final named = state.usedOil || state.byPiece;
+    final named = product.named;
     return SingleChildScrollView(
       padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
       child: Column(

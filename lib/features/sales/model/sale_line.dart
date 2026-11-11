@@ -21,9 +21,9 @@ class SaleLine extends Equatable {
 
   int get count => unit.count(qty);
 
-  Money get total => unit.times(unitPrice, qty);
+  Money get total => unit.charge(unitPrice, qty);
 
-  Money get listTotal => unit.times(listPrice, qty);
+  Money get listTotal => unit.charge(listPrice, qty);
 
   Money get discount => listPrice - unitPrice;
 

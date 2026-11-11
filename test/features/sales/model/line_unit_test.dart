@@ -34,4 +34,23 @@ void main() {
     expect(LineUnit.liter.times(const Money(26000), 250), const Money(6500));
     expect(LineUnit.liter.times(const Money(26000), 750), const Money(19500));
   });
+
+  test('a litre line charges whole pounds, so every debt can close', () {
+    expect(
+      LineUnit.liter.charge(const Money.pounds(205), 250),
+      const Money.pounds(51),
+    );
+    expect(
+      LineUnit.liter.charge(const Money.pounds(205), 750),
+      const Money.pounds(154),
+    );
+    expect(
+      LineUnit.liter.charge(const Money.pounds(206), 250),
+      const Money.pounds(52),
+    );
+    expect(
+      LineUnit.whole.charge(const Money.pounds(205), 3),
+      const Money.pounds(615),
+    );
+  });
 }

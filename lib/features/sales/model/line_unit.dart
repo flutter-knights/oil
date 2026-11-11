@@ -23,4 +23,9 @@ enum LineUnit {
     LineUnit.whole => price * qty,
     LineUnit.liter => Money(price.piasters * qty ~/ 1000),
   };
+
+  Money charge(Money price, int qty) => switch (this) {
+    LineUnit.whole => times(price, qty),
+    LineUnit.liter => Money.pounds((times(price, qty).piasters + 50) ~/ 100),
+  };
 }

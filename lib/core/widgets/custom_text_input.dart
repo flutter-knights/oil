@@ -97,6 +97,7 @@ class _CustomTextInputState extends State<CustomTextInput> {
       return;
     }
     final controller = widget.controller;
+    if (!controller.selection.isCollapsed) return;
     controller.selection = TextSelection.collapsed(
       offset: controller.text.length,
     );

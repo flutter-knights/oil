@@ -299,7 +299,8 @@ Future<void> _sendPdf(BuildContext context, StatementLoaded state) async {
       today: state.today,
       shop: settings,
     ),
-    fileName: '$title ${AppFormat.fileDate(state.today)}.pdf',
+    fileName:
+        '${title.replaceAll('/', '-')} ${AppFormat.fileDate(state.today)}.pdf',
     text: state.statement.whatsappMessage(ar, shopName, plate: state.plate),
     phone: state.statement.customer.phone,
   );
@@ -335,7 +336,7 @@ class _OpenInvoicesState extends State<_OpenInvoices> {
       children: [
         SectionHeader(title: l10n.openInvoicesHeader),
         if (plates.length > 1)
-          ChoiceChips<String?>(
+          ChoiceChips(
             options: [
               (null, l10n.statementAllPlates),
               for (final plate in plates) (plate, plate),

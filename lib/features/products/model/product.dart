@@ -107,6 +107,11 @@ Set<String> takenNames(Iterable<Product> products, {int? except}) => {
       SearchText.fold(product.name ?? ''),
 };
 
+bool nameTaken(Set<String> taken, String? name, {String? kept}) =>
+    name != null &&
+    SearchText.fold(name) != SearchText.fold(kept ?? '') &&
+    taken.contains(SearchText.fold(name));
+
 Set<String> activeOilIdentities(Iterable<Product> products) => {
   for (final product in products)
     if (!product.isStopped && !product.usedOil && !product.byPiece)
