@@ -18,6 +18,7 @@ class AppAutocompleteField<T extends Object> extends StatefulWidget {
   final ValueChanged<T> onSelected;
   final ValueChanged<String>? onSubmitted;
   final bool isRequired;
+  final bool isOptional;
   final String? hint;
   final String? helper;
   final String? errorText;
@@ -34,6 +35,7 @@ class AppAutocompleteField<T extends Object> extends StatefulWidget {
     required this.onSelected,
     this.onSubmitted,
     this.isRequired = false,
+    this.isOptional = false,
     this.hint,
     this.helper,
     this.errorText,
@@ -76,6 +78,7 @@ class _AppAutocompleteFieldState<T extends Object>
         controller: controller,
         focusNode: focusNode,
         isRequired: widget.isRequired,
+        isOptional: widget.isOptional,
         hint: widget.hint,
         helper: widget.helper,
         errorText: widget.errorText,

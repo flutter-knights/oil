@@ -12,8 +12,10 @@ import '../../../core/constants/locale_info.dart';
 import '../../../core/presentation/utils/contact_picking.dart';
 import '../../../core/presentation/utils/enum_localization.dart';
 import '../../../core/utils/app_format.dart';
+import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/widgets/app_autocomplete_field.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/choice_chips.dart';
 import '../../../core/widgets/contact_phone_button.dart';
 import '../../../core/widgets/custom_elevated_button.dart';
 import '../../../core/widgets/custom_error_view.dart';
@@ -177,16 +179,33 @@ class _OpeningDebtViewState extends State<OpeningDebtView> {
                     isOptional: true,
                     keyboardType: TextInputType.phone,
                     textDirection: TextDirection.ltr,
+                    inputFormatters: [DigitsInputFormatter.asciiDigits],
                     suffix: ContactPhoneButton(
                       controller: _controllers[OpeningDebtField.phone]!,
                       pick: widget.pickPhone,
                     ),
                   ),
-                  CustomTextInput(
+                  AppAutocompleteField(
+                    key: ValueKey(state.match?.id),
                     label: l10n.newSalePlate,
                     controller: _controllers[OpeningDebtField.plate]!,
                     isOptional: true,
+                    optionsBuilder: (query) =>
+                        (state.match?.plates ?? <String>[]).where(
+                          (plate) => AppAutocompleteField.matches(plate, query),
+                        ),
+                    displayString: (plate) => plate,
+                    onSelected: (_) {},
                   ),
+                  if (state.match?.plates case final plates?
+                      when plates.isNotEmpty)
+                    ChoiceChips(
+                      label: l10n.newSaleEarlierPlates,
+                      options: [for (final plate in plates) (plate, plate)],
+                      selected: state.text(OpeningDebtField.plate),
+                      onSelected: (plate) =>
+                          _controllers[OpeningDebtField.plate]!.text = plate,
+                    ),
                 ],
               ),
             ),
@@ -199,6 +218,7 @@ class _OpeningDebtViewState extends State<OpeningDebtView> {
                     label: l10n.openingDebtAmount,
                     controller: _controllers[OpeningDebtField.amount]!,
                     isRequired: true,
+                    allowDecimal: false,
                     emphasized: true,
                     suffix: l10n.currencySymbol,
                     errorText: _error(state, OpeningDebtField.amount, l10n),

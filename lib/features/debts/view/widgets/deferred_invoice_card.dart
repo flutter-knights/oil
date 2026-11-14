@@ -58,13 +58,22 @@ class DeferredInvoiceCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (invoice.isOpening)
-                  CustomBadge(text: l10n.openingDebt, tone: AppTone.warning),
-                if (invoice.plate.isNotEmpty)
-                  CustomBadge(
-                    text: l10n.plateLabel(AppFormat.isolate(invoice.plate)),
-                    tone: AppTone.neutral,
-                  ),
+                Wrap(
+                  spacing: AppSpacing.s6,
+                  runSpacing: AppSpacing.s4,
+                  children: [
+                    if (invoice.isOpening)
+                      CustomBadge(
+                        text: l10n.openingDebt,
+                        tone: AppTone.warning,
+                      ),
+                    if (invoice.plate.isNotEmpty)
+                      CustomBadge(
+                        text: l10n.plateLabel(AppFormat.isolate(invoice.plate)),
+                        tone: AppTone.neutral,
+                      ),
+                  ],
+                ),
               ],
             ),
             Row(

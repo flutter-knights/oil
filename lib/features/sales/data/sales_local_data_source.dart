@@ -322,7 +322,14 @@ class SalesLocalDataSource {
                 ..orderBy([OrderingTerm.asc(allocations.saleId)]))
               .map((row) => row.read(allocations.saleId)!)
               .get();
+    final anyLine =
+        await (db.selectOnly(lines)
+              ..addColumns([lines.id])
+              ..where(lines.saleId.equals(id))
+              ..limit(1))
+            .get();
     return VoidPreview(
+      isOpening: anyLine.isEmpty,
       takesStock: stockLines.isNotEmpty,
       hasDownPayment: live.any((payment) => payment.source == 'sale'),
       hasCollections: collections.isNotEmpty,

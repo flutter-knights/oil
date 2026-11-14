@@ -45,7 +45,7 @@ Future<Uint8List> buildStatementPdf(
         pdfField(ar.invoiceDate, AppFormat.numericDate(today), end: true),
       ),
       pw.SizedBox(height: 16),
-      pdfBand(ar),
+      if (invoices.any((invoice) => !invoice.isOpening)) pdfBand(ar),
       for (final invoice in invoices) ...[
         pdfInseparable([
           _heading(ar, invoice),

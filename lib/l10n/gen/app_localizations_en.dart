@@ -1487,4 +1487,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openingDebtSaved => 'Old debt saved';
+
+  @override
+  String get voidOpeningDebt =>
+      'The debt comes off the customer\'s account; it was never on the sales tab.';
 }

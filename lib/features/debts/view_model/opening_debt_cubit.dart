@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/field_error.dart';
-import '../../../core/utils/day_clock.dart';
 import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/utils/money.dart';
 import '../../sales/data/sales_repository.dart';
@@ -101,7 +100,7 @@ class OpeningDebtCubit extends Cubit<OpeningDebtState> {
         phone: phone.isEmpty ? null : phone,
         plate: plate.isEmpty ? null : plate,
         amount: Money.pounds(pounds!),
-        owedSince: atClockOn(state.owedSince, now()),
+        owedSince: state.owedSince.isAfter(today) ? today : state.owedSince,
       ),
     );
     if (isClosed) return;

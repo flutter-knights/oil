@@ -2538,6 +2538,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اتسجلت المديونية'**
   String get openingDebtSaved;
+
+  /// Void sheet's last sentence for an old debt, which never shows on the sales tab
+  ///
+  /// In ar, this message translates to:
+  /// **'المديونية هتتشال من حساب العميل، ومش بتظهر في المبيعات.'**
+  String get voidOpeningDebt;
 }
 
 class _AppLocalizationsDelegate

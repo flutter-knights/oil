@@ -1022,5 +1022,7 @@
   "openingDebtHint": "بتتسجل على العميل في صفحة الديون، ومش بتتحسب في المبيعات ولا الأرباح",
   "@openingDebtHint": { "description": "Caption under the old debt form explaining where it lands" },
   "openingDebtSaved": "اتسجلت المديونية",
-  "@openingDebtSaved": { "description": "Snackbar after an old debt is saved" }
+  "@openingDebtSaved": { "description": "Snackbar after an old debt is saved" },
+  "voidOpeningDebt": "المديونية هتتشال من حساب العميل، ومش بتظهر في المبيعات.",
+  "@voidOpeningDebt": { "description": "Void sheet's last sentence for an old debt, which never shows on the sales tab" }
 }

@@ -37,6 +37,14 @@ A `sales` row with `is_debt = 1`, the amount as `total`, plate `''` when none is
   place of the column band; the statement PDF prints it beside the number.
 - **Undo.** 07's card opens 08, whose «إلغاء الفاتورة» voids it like any invoice (no stock to return).
 
+## Revision after review (2026-11-15)
+
+- The plate is an autocomplete over the matched customer's earlier plates, with their pills, as on 03, at the
+  shop owner's request; it converts digits like 03's, so one car is never saved two ways.
+- The date is stored at that day's midnight, so an old debt sorts before the same day's invoices.
+- `sale_lines(sale_id)` gets an index in `beforeOpen`; the ledger's per-row `EXISTS` was quadratic without it.
+- The void sheet, 07b's chips, the paid-off row and the statement PDF's band all read an old debt as one.
+
 ## Out
 
 Editing an old debt's amount (void and record it again), and a note field.

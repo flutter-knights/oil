@@ -58,9 +58,34 @@ void main() {
     ).thenAnswer((_) async => const Left(DatabaseFailure('down')));
 
     await cubit.start();
-
     expect(cubit.state.status, OpeningDebtStatus.loadFailed);
+
+    when(
+      () => repository.getCustomers(),
+    ).thenAnswer((_) async => Right([sampleCustomer(id: 4)]));
+    await cubit.start();
+
+    expect(cubit.state.status, OpeningDebtStatus.editing);
+    expect(cubit.state.customers, hasLength(1));
   });
+
+  test(
+    'a debt left on a day that has since passed is saved as today',
+    () async {
+      var clock = DateTime(2026, 11, 14, 23, 59);
+      final late = OpeningDebtCubit(repository: repository, now: () => clock);
+      addTearDown(late.close);
+      await late.start();
+      late
+        ..fieldChanged(OpeningDebtField.customerName, 'حسن علي')
+        ..fieldChanged(OpeningDebtField.amount, '800');
+      clock = DateTime(2026, 11, 13, 12);
+
+      await late.submit();
+
+      expect(saved().owedSince, DateTime(2026, 11, 13));
+    },
+  );
 
   test(
     'the name and the amount are required, and the amount above 0',
@@ -115,7 +140,7 @@ void main() {
     expect(draft.customerId, isNull);
     expect(draft.customerName, 'حسن علي');
     expect(draft.plate, 'ن ص ق 7310');
-    expect(draft.owedSince, DateTime(2026, 3, 2, 15, 40, 12));
+    expect(draft.owedSince, DateTime(2026, 3, 2));
   });
 
   test('a date after today is refused', () async {

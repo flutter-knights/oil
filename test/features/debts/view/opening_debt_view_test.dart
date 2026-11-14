@@ -20,7 +20,13 @@ void main() {
   setUp(() {
     repository = MockSalesRepository();
     when(() => repository.getCustomers()).thenAnswer(
-      (_) async => Right([sampleCustomer(id: 4, phone: '01012345678')]),
+      (_) async => Right([
+        sampleCustomer(
+          id: 4,
+          phone: '01012345678',
+          plates: ['ن ص ق 7310', 'س ب ع 2190'],
+        ),
+      ]),
     );
   });
 
@@ -66,6 +72,28 @@ void main() {
 
     expect(find.text('01012345678'), findsOneWidget);
     expect(find.text('السبت 14 نوفمبر 2026'), findsOneWidget);
+  });
+
+  testWidgets('a matched customer\'s earlier plates fill the plate on a tap', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(find.text('لوحات العميل اللي فاتت'), findsNothing);
+
+    await tester.enterText(find.byType(EditableText).at(0), 'محمد فتحي');
+    await tester.pumpAndSettle();
+    expect(find.text('لوحات العميل اللي فاتت'), findsOneWidget);
+
+    await tester.tap(find.text('س ب ع 2190'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<EditableText>(find.byType(EditableText).at(2))
+          .controller
+          .text,
+      'س ب ع 2190',
+    );
   });
 
   testWidgets('an empty save marks the name and the amount', (tester) async {

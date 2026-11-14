@@ -1626,6 +1626,13 @@ void main() {
           draft(plate: 'ن ص ق 7310'),
         );
         await addSaleAt(DateTime(2026, 9, 20, 9), customerId);
+        await source.addOpeningDebt(
+          OpeningDebtDraft(
+            customerName: 'كريم',
+            amount: const Money.pounds(400),
+            owedSince: DateTime(2026, 9, 20),
+          ),
+        );
 
         expect(
           await source.watchDay(DateTime(2026, 9, 20)).first,
@@ -1646,6 +1653,7 @@ void main() {
         final saleId = (await db.select(db.sales).getSingle()).id;
 
         final preview = await source.voidPreview(saleId);
+        expect(preview.isOpening, isTrue);
         expect(preview.takesStock, isFalse);
         expect(preview.hasCollections, isFalse);
 

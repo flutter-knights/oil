@@ -68,9 +68,10 @@ extension DebtInvoiceText on DebtInvoice {
   String paidOffSubtitle(AppLocalizations l10n, String languageCode) =>
       l10n.paidOffSubtitle(
         AppFormat.dayMonthYear(createdAt, languageCode),
-        isOpening
-            ? l10n.openingDebt
-            : l10n.plateLabel(AppFormat.isolate(plate)),
+        [
+          if (isOpening) l10n.openingDebt,
+          if (plate.isNotEmpty) l10n.plateLabel(AppFormat.isolate(plate)),
+        ].join(' · '),
       );
 
   String allocationSubtitle(
@@ -78,7 +79,9 @@ extension DebtInvoiceText on DebtInvoice {
     String languageCode,
     DateTime today,
   ) => l10n.allocationSubtitle(
-    relativeDay(l10n, languageCode, createdAt, today: today),
+    isOpening
+        ? '${l10n.openingDebt} · ${AppFormat.dayMonthYear(createdAt, languageCode)}'
+        : relativeDay(l10n, languageCode, createdAt, today: today),
     AppFormat.money(remaining),
   );
 }

@@ -404,5 +404,6 @@
   "openingDebtAmount": "Amount",
   "openingDebtSince": "Owed since",
   "openingDebtHint": "It goes on the customer's debts and is not counted in sales or profits",
-  "openingDebtSaved": "Old debt saved"
+  "openingDebtSaved": "Old debt saved",
+  "voidOpeningDebt": "The debt comes off the customer's account; it was never on the sales tab."
 }

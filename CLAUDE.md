@@ -511,9 +511,10 @@ Spec and plan: `docs/superpowers/specs/2026-10-20-corrections-design.md` and the
 
 Old debts (مديونية قديمة), from 06's app-bar button to `/opening-debt` (`OpeningDebtView`, `OpeningDebtCubit` over
 `SalesRepository.getCustomers`/`addOpeningDebt`): a customer picked or typed as on 03 (a matched one brings
-their phone, a new one is created), an optional phone and plate, an amount and a date (`showDatePicker`, today
+their phone, a new one is created), an optional phone (ASCII digits) and plate (an `AppAutocompleteField` with the
+matched customer's earlier plates and their pills, as on 03), a whole-pound amount and a date (`showDatePicker`, today
 at most, `AppIcons.calendar`). It saves a debt `sales` row with **no lines**, plate `''` when none is typed,
-dated `atClockOn(date, now())`, then replaces itself with the customer's 07. There is no schema change, so an
+dated at that day's midnight, so it sorts before the same day's invoices and is paid first, then replaces itself with the customer's 07. There is no schema change, so an
 installed copy updates in place and old Drive copies still restore: "no lines" is the marker. A read that
 counts sales skips it (`_hasLines` in `watchDay`, `watchMonthCustomers`; `_periodSales` inner-joins the lines),
 so it is never a sale, a profit or a month customer; the debts ledger reads it like any debt and flags it
@@ -521,7 +522,10 @@ so it is never a sale, a profit or a month customer; the debts ledger reads it l
 «مديونية قديمة» and drops an empty plate (`openPlates` and `Customer.plates` skip `''`; `getInvoice` maps it to
 null); the invoice PDF prints «مديونية قديمة» in place of the column band, the statement PDF beside its number.
 08's «إلغاء الفاتورة» voids one typed wrong. A test that seeds a `sales` row by hand gives it a line, or it reads
-as an old debt.
+as an old debt. `beforeOpen` creates `sale_lines_sale_id` (`CREATE INDEX IF NOT EXISTS`), so the ledger's
+`EXISTS` stays fast; restore copies rows, so old and new Drive copies are unaffected. 08's void sheet says an old
+debt leaves the account (`VoidPreview.isOpening`), 07b's chips name it with its year, and the statement PDF drops
+the column band when every invoice on it is an old debt.
 
 Sale polish, inside `lib/features/sales/`:
 - 03b's below-cost error names the unit's cost (`fieldPriceBelowCostOf`, `SaleLine.unitCost`: per container, or per
