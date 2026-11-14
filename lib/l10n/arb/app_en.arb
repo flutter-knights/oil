@@ -404,6 +404,5 @@
   "openingDebtAmount": "Amount",
   "openingDebtSince": "Owed since",
   "openingDebtHint": "It goes on the customer's debts and is not counted in sales or profits",
-  "openingDebtSaved": "Old debt saved",
-  "pickDate": "Pick a date"
+  "openingDebtSaved": "Old debt saved"
 }

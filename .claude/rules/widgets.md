@@ -17,6 +17,10 @@ The one raw Material control a feature builds is 05's `Switch`, in two rows (use
 بالقطعة»), the app's only switches: `AppListTile`'s trailing control under `MergeSemantics`, so each
 row's label, hint and toggle are one stop. A kit switch joins on a second feature's switch.
 
+The old-debt form's date opens Material's own `showDatePicker` (today at most) from a tonal
+`CustomElevatedButton` with `AppIcons.calendar`; the kit has no date field until a second screen needs one.
+Its calendar draws Flutter's Arabic digits, not `AppFormat`'s Latin ones.
+
 ## Catalogue
 
 ### Scaffolding

@@ -1022,7 +1022,5 @@
   "openingDebtHint": "بتتسجل على العميل في صفحة الديون، ومش بتتحسب في المبيعات ولا الأرباح",
   "@openingDebtHint": { "description": "Caption under the old debt form explaining where it lands" },
   "openingDebtSaved": "اتسجلت المديونية",
-  "@openingDebtSaved": { "description": "Snackbar after an old debt is saved" },
-  "pickDate": "اختار التاريخ",
-  "@pickDate": { "description": "Tooltip/semantic label of a date field's button" }
+  "@openingDebtSaved": { "description": "Snackbar after an old debt is saved" }
 }

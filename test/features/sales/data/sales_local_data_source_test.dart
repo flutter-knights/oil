@@ -1640,6 +1640,23 @@ void main() {
     );
 
     test(
+      'an old debt typed wrong voids like an invoice, touching no stock',
+      () async {
+        await source.addOpeningDebt(draft());
+        final saleId = (await db.select(db.sales).getSingle()).id;
+
+        final preview = await source.voidPreview(saleId);
+        expect(preview.takesStock, isFalse);
+        expect(preview.hasCollections, isFalse);
+
+        await source.voidSale(saleId);
+
+        expect((await source.getInvoice(saleId)).isVoided, isTrue);
+        expect((await source.getInvoice(saleId)).remaining, Money.zero);
+      },
+    );
+
+    test(
       'an old debt reads as one on its invoice, with no blank plate',
       () async {
         await source.addOpeningDebt(draft());

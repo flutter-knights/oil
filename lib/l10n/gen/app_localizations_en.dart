@@ -1487,7 +1487,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openingDebtSaved => 'Old debt saved';
-
-  @override
-  String get pickDate => 'Pick a date';
 }

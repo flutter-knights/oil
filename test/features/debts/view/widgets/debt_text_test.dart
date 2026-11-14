@@ -160,6 +160,19 @@ void main() {
       );
     });
 
+    test('a paid-off old debt reads as one instead of a blank plate', () {
+      final paidOff = sampleDebtInvoice(
+        plate: '',
+        isOpening: true,
+        paid: const Money.pounds(500),
+      );
+
+      expect(
+        paidOff.paidOffSubtitle(ar, 'ar'),
+        '12 سبتمبر 2026 · مديونية قديمة',
+      );
+    });
+
     test('a preview row reads the sale day and what it owes before paying', () {
       final [older, newer] = sampleStatement().open;
 

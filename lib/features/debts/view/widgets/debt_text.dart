@@ -68,7 +68,9 @@ extension DebtInvoiceText on DebtInvoice {
   String paidOffSubtitle(AppLocalizations l10n, String languageCode) =>
       l10n.paidOffSubtitle(
         AppFormat.dayMonthYear(createdAt, languageCode),
-        l10n.plateLabel(AppFormat.isolate(plate)),
+        isOpening
+            ? l10n.openingDebt
+            : l10n.plateLabel(AppFormat.isolate(plate)),
       );
 
   String allocationSubtitle(

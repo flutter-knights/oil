@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oil/core/widgets/app_bottom_sheet.dart';
+import 'package:oil/core/database/app_database.dart';
 import 'package:oil/app/gallery/gallery_view.dart';
 import 'package:oil/app/routes/app_router.dart';
 import 'package:oil/app/routes/app_routes.dart';
@@ -735,6 +737,62 @@ void main() {
     expect(find.byType(SalesView), findsOneWidget);
     expect(find.byType(NavigationBar).hitTestable(), findsOneWidget);
     expect(find.text('كريم'), findsOneWidget);
+  });
+
+  testWidgets('a sale and an expense added on yesterday land on yesterday', (
+    tester,
+  ) async {
+    stubPrinting();
+    await sl<ProductsLocalDataSource>().add(sampleDraft());
+    await pumpRouter(tester);
+    final now = DateTime.now();
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
+    bool onYesterday(DateTime at) =>
+        DateTime(at.year, at.month, at.day) == yesterday;
+
+    await tester.tap(navLabel('المبيعات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('اليوم اللي قبله'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('مصروف'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find
+          .descendant(
+            of: find.byType(AppBottomSheet),
+            matching: find.byType(EditableText),
+          )
+          .first,
+      '50',
+    );
+    await tester.pump();
+    await tester.tap(find.text('حفظ المصروف'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('بيع جديد'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.textContaining('بتاريخ'), findsOneWidget);
+    final newSale = tester
+        .element(find.byType(NewSaleView))
+        .read<NewSaleCubit>();
+    newSale
+      ..fieldChanged(SaleField.customerName, 'كريم')
+      ..addLine(sampleLine(product: newSale.state.products.single, qty: 1));
+    await newSale.submit();
+    await tester.pumpAndSettle();
+    expect(find.text('فاتورة 1'), findsOneWidget);
+
+    final db = sl<AppDatabase>();
+    expect(
+      onYesterday((await db.select(db.expenses).getSingle()).spentAt),
+      isTrue,
+    );
+    expect(
+      onYesterday((await db.select(db.sales).getSingle()).createdAt),
+      isTrue,
+    );
   });
 
   testWidgets('an invoice row on the sales tab opens its invoice', (

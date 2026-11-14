@@ -71,6 +71,17 @@ void main() {
     },
   );
 
+  testWidgets('an old debt is badged as one and shows no blank plate', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      card(sampleDebtInvoice(plate: '', isOpening: true)),
+    );
+
+    expect(find.text('مديونية قديمة'), findsOneWidget);
+    expect(find.textContaining('لوحة'), findsNothing);
+  });
+
   testWidgets('the bar fills to the paid share in green, unread', (
     tester,
   ) async {

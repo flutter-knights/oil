@@ -1520,7 +1520,4 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get openingDebtSaved => 'اتسجلت المديونية';
-
-  @override
-  String get pickDate => 'اختار التاريخ';
 }

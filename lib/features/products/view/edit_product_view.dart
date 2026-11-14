@@ -112,6 +112,7 @@ class _EditProductViewState extends State<EditProductView> {
           buildWhen: (previous, current) =>
               previous.status != current.status ||
               previous.product != current.product ||
+              previous.saleMode != current.saleMode ||
               previous.input != current.input ||
               previous.errors != current.errors,
           builder: (context, state) {

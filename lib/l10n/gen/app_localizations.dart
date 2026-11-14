@@ -2538,12 +2538,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اتسجلت المديونية'**
   String get openingDebtSaved;
-
-  /// Tooltip/semantic label of a date field's button
-  ///
-  /// In ar, this message translates to:
-  /// **'اختار التاريخ'**
-  String get pickDate;
 }
 
 class _AppLocalizationsDelegate
