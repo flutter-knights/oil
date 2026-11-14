@@ -45,7 +45,9 @@ final class EditProductState extends Equatable {
   String text(ProductField field) => (input[field] ?? '').trim();
 
   bool get isDirty {
-    if (product != null && saleMode != product!.saleMode) return true;
+    if (product case final product? when saleMode != product.saleMode) {
+      return true;
+    }
     if (input.length != initial.length) return true;
     for (final entry in input.entries) {
       if (initial[entry.key] != entry.value) return true;

@@ -191,7 +191,7 @@ class _OpeningDebtViewState extends State<OpeningDebtView> {
                     controller: _controllers[OpeningDebtField.plate]!,
                     isOptional: true,
                     optionsBuilder: (query) =>
-                        (state.match?.plates ?? <String>[]).where(
+                        (state.match?.plates ?? const []).where(
                           (plate) => AppAutocompleteField.matches(plate, query),
                         ),
                     displayString: (plate) => plate,
@@ -215,7 +215,7 @@ class _OpeningDebtViewState extends State<OpeningDebtView> {
                 spacing: AppSpacing.s12,
                 children: [
                   CustomNumericInput(
-                    label: l10n.openingDebtAmount,
+                    label: l10n.amount,
                     controller: _controllers[OpeningDebtField.amount]!,
                     isRequired: true,
                     allowDecimal: false,

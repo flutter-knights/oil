@@ -36,7 +36,7 @@ class SalesLocalDataSource {
             innerJoin(customers, customers.id.equalsExp(sales.customerId)),
           ])
           ..addColumns([paid, lineCount])
-          ..where(_onDay(sales.createdAt, day) & _hasLines(sales))
+          ..where(_onDay(sales.createdAt, day) & lineCount.isBiggerThanValue(0))
           ..orderBy([
             OrderingTerm.desc(sales.createdAt),
             OrderingTerm.desc(sales.id),
@@ -65,7 +65,7 @@ class SalesLocalDataSource {
       ..where(
         _inMonth(sales.createdAt, month) &
             sales.voidedAt.isNull() &
-            _hasLines(sales),
+            db.hasLines(),
       );
     return query.map((row) => row.read(customers) ?? 0).watchSingle();
   }
@@ -269,7 +269,7 @@ class SalesLocalDataSource {
     final products = db.products;
     final allocations = db.paymentAllocations;
     final payments = db.payments;
-    final stockLines =
+    final usedOil =
         await (db.selectOnly(lines).join([
                 innerJoin(
                   products,
@@ -277,9 +277,9 @@ class SalesLocalDataSource {
                   useColumns: false,
                 ),
               ])
-              ..addColumns([lines.id])
-              ..where(lines.saleId.equals(id) & products.usedOil.equals(false))
-              ..limit(1))
+              ..addColumns([products.usedOil])
+              ..where(lines.saleId.equals(id)))
+            .map((row) => row.read(products.usedOil)!)
             .get();
     final live =
         await (db.selectOnly(allocations).join([
@@ -322,15 +322,9 @@ class SalesLocalDataSource {
                 ..orderBy([OrderingTerm.asc(allocations.saleId)]))
               .map((row) => row.read(allocations.saleId)!)
               .get();
-    final anyLine =
-        await (db.selectOnly(lines)
-              ..addColumns([lines.id])
-              ..where(lines.saleId.equals(id))
-              ..limit(1))
-            .get();
     return VoidPreview(
-      isOpening: anyLine.isEmpty,
-      takesStock: stockLines.isNotEmpty,
+      isOpening: usedOil.isEmpty,
+      takesStock: usedOil.contains(false),
       hasDownPayment: live.any((payment) => payment.source == 'sale'),
       hasCollections: collections.isNotEmpty,
       reopens: reopens,
@@ -500,12 +494,10 @@ class SalesLocalDataSource {
     final sales = <int, CostedSale>{};
     for (final row in rows) {
       final sale = row.readTable(db.sales);
-      final line = row.readTableOrNull(db.saleLines);
-      final cost = line == null
-          ? Money.zero
-          : LineUnit.values
-                .byName(line.unit)
-                .times(Money(line.costSnapshot), line.qty);
+      final line = row.readTable(db.saleLines);
+      final cost = LineUnit.values
+          .byName(line.unit)
+          .times(Money(line.costSnapshot), line.qty);
       sales[sale.id] = CostedSale(
         id: sale.id,
         createdAt: sale.createdAt,
@@ -552,10 +544,6 @@ class SalesLocalDataSource {
         ..where(allocations.saleId.equalsExp(db.sales.id)),
     );
   }
-
-  Expression<bool> _hasLines($SalesTable sales) => existsQuery(
-    db.select(db.saleLines)..where((line) => line.saleId.equalsExp(sales.id)),
-  );
 
   Expression<bool> _onDay(Expression<DateTime> column, DateTime day) =>
       _between(

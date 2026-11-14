@@ -2515,12 +2515,6 @@ abstract class AppLocalizations {
   /// **'تسجيل مديونية قديمة'**
   String get openingDebtTitle;
 
-  /// The old debt's amount field
-  ///
-  /// In ar, this message translates to:
-  /// **'المبلغ'**
-  String get openingDebtAmount;
-
   /// The old debt's date field
   ///
   /// In ar, this message translates to:

@@ -1015,8 +1015,6 @@
   "@openingDebt": { "description": "Marks a debt recorded without items, owed from before the app: 07's card badge, the invoice and statement PDFs, and 06's button" },
   "openingDebtTitle": "تسجيل مديونية قديمة",
   "@openingDebtTitle": { "description": "Title of the screen that records an old debt" },
-  "openingDebtAmount": "المبلغ",
-  "@openingDebtAmount": { "description": "The old debt's amount field" },
   "openingDebtSince": "تاريخ المديونية",
   "@openingDebtSince": { "description": "The old debt's date field" },
   "openingDebtHint": "بتتسجل على العميل في صفحة الديون، ومش بتتحسب في المبيعات ولا الأرباح",

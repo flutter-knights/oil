@@ -401,7 +401,6 @@
   "fieldPriceBelowCostOf": "Price is below cost — the cost is {cost} EGP",
   "openingDebt": "Old debt",
   "openingDebtTitle": "Record an old debt",
-  "openingDebtAmount": "Amount",
   "openingDebtSince": "Owed since",
   "openingDebtHint": "It goes on the customer's debts and is not counted in sales or profits",
   "openingDebtSaved": "Old debt saved",

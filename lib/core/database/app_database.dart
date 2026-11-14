@@ -24,6 +24,12 @@ part 'app_database.g.dart';
     Settings,
   ],
 )
+extension SaleLinesCheck on AppDatabase {
+  Expression<bool> hasLines() => existsQuery(
+    select(saleLines)..where((line) => line.saleId.equalsExp(sales.id)),
+  );
+}
+
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(executor ?? driftDatabase(name: 'oil'));

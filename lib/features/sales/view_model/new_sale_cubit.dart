@@ -9,6 +9,7 @@ import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/utils/money.dart';
 import '../../products/data/products_repository.dart';
 import '../data/sales_repository.dart';
+import '../model/customer.dart';
 import '../model/sale_draft.dart';
 import '../model/sale_line.dart';
 import 'new_sale_state.dart';
@@ -60,14 +61,14 @@ class NewSaleCubit extends Cubit<NewSaleState> {
     final input = {...state.input, field: text};
     var phoneFromMatch = field != SaleField.phone && state.phoneFromMatch;
     if (field == SaleField.customerName) {
-      final match = state.copyWith(input: input).match;
-      if (match != state.match) {
-        if (phoneFromMatch) input[SaleField.phone] = '';
-        final phone = match?.phone ?? '';
-        phoneFromMatch =
-            phone.isNotEmpty && (input[SaleField.phone] ?? '').trim().isEmpty;
-        if (phoneFromMatch) input[SaleField.phone] = phone;
-      }
+      final filled = phoneAfterMatch(
+        before: state.match,
+        after: state.copyWith(input: input).match,
+        phone: input[SaleField.phone] ?? '',
+        fromMatch: phoneFromMatch,
+      );
+      input[SaleField.phone] = filled.phone;
+      phoneFromMatch = filled.fromMatch;
     }
     emit(
       state.copyWith(

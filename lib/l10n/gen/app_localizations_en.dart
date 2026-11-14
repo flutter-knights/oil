@@ -1476,9 +1476,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openingDebtTitle => 'Record an old debt';
 
   @override
-  String get openingDebtAmount => 'Amount';
-
-  @override
   String get openingDebtSince => 'Owed since';
 
   @override

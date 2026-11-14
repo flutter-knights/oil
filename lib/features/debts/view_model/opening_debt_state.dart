@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 
 import '../../../core/error/failures.dart';
 import '../../../core/error/field_error.dart';
-import '../../../core/utils/search_text.dart';
 import '../../sales/model/customer.dart';
 
 enum OpeningDebtField { customerName, phone, plate, amount }
@@ -39,14 +38,7 @@ final class OpeningDebtState extends Equatable {
 
   String text(OpeningDebtField field) => (input[field] ?? '').trim();
 
-  Customer? get match {
-    final name = SearchText.fold(text(OpeningDebtField.customerName));
-    if (name.isEmpty) return null;
-    for (final customer in customers) {
-      if (SearchText.fold(customer.name) == name) return customer;
-    }
-    return null;
-  }
+  Customer? get match => customers.named(text(OpeningDebtField.customerName));
 
   bool get isBusy =>
       status == OpeningDebtStatus.inProgress ||

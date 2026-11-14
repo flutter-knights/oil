@@ -1509,9 +1509,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get openingDebtTitle => 'تسجيل مديونية قديمة';
 
   @override
-  String get openingDebtAmount => 'المبلغ';
-
-  @override
   String get openingDebtSince => 'تاريخ المديونية';
 
   @override
