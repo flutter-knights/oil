@@ -262,19 +262,14 @@ class _EditProductViewState extends State<EditProductView> {
                       FieldLabel(label: l10n.saleMode),
                       CustomSegmentedControl(
                         selected: state.saleMode,
-                        enabled: false,
                         segments: [
                           (SaleMode.whole, l10n.saleModeWhole),
                           (SaleMode.liter, l10n.saleModeLiter),
                           (SaleMode.both, l10n.saleModeBoth),
                         ],
-                        onSegmentChanged: (_) {},
-                      ),
-                      Text(
-                        l10n.lockedByHistory,
-                        style: TS.regular11.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
+                        onSegmentChanged: context
+                            .read<EditProductCubit>()
+                            .saleModeChanged,
                       ),
                     ],
                   ),

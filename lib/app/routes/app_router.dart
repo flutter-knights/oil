@@ -111,7 +111,13 @@ abstract final class AppRouter {
         pageBuilder: (context, state) => _page(
           state,
           BlocProvider(
-            create: (_) => sl<NewSaleCubit>()..start(),
+            create: (_) => sl<NewSaleCubit>()
+              ..start(
+                day: switch (state.extra) {
+                  final DateTime day => day,
+                  _ => null,
+                },
+              ),
             child: const NewSaleView(),
           ),
         ),

@@ -1,7 +1,7 @@
 appId: com.flutterknights.oil
 ---
 - runFlow: open_new_product.yaml
-- tapOn: "${MODE == 'whole' ? 'جركن بس' : MODE == 'liter' ? 'لتر بس' : 'الاتنين'}"
+- tapOn: "${MODE == 'whole' ? 'جركن بس' : MODE == 'liter' ? 'سايب بس' : 'الاتنين'}"
 - tapOn: 'الماركة[\s\S]*'
 - inputText: ${BRAND}
 - tapOn: 'اللزوجة[\s\S]*'

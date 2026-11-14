@@ -52,6 +52,6 @@ tags:
       PRICE: '300'
 - assertVisible: '[\s\S]*Mobil 5W-30[\s\S]*جركن \+ لتر[\s\S]*10 جراكن · 2.5 لتر سايب[\s\S]*جركن 950 · لتر 260'
 - assertVisible: '[\s\S]*Castrol GTX[\s\S]*جركن بس[\s\S]*1000 عبوة[\s\S]*عبوة 240'
-- assertVisible: '[\s\S]*Total 10W-40[\s\S]*لتر بس[\s\S]*4 جراكن · 0 لتر سايب[\s\S]*لتر 150'
+- assertVisible: '[\s\S]*Total 10W-40[\s\S]*سايب بس[\s\S]*4 جراكن · 0 لتر سايب[\s\S]*لتر 150'
 - assertVisible: 'فلتر زيت\nبالقطعة\nسعر وتكلفة متوسطين\n12 قطعة\nالقطعة 150'
 - assertVisible: '[\s\S]*زيت مستعمل[\s\S]*20 لتر · من غير مخزون[\s\S]*'

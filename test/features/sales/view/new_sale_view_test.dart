@@ -46,7 +46,10 @@ class _FakeNewSaleCubit extends Cubit<NewSaleState> implements NewSaleCubit {
   ProductsRepository get productsRepository => throw UnimplementedError();
 
   @override
-  Future<void> start() async {
+  DateTime Function() get now => throw UnimplementedError();
+
+  @override
+  Future<void> start({DateTime? day}) async {
     starts++;
   }
 
@@ -237,6 +240,20 @@ void main() {
     expect(find.text('3,090'), findsOneWidget);
     expect(find.text('وفّر 100 ج.م'), findsOneWidget);
     expect(find.text('حفظ وإصدار الفاتورة'), findsOneWidget);
+  });
+
+  testWidgets('a sale for another day names that day under the title', (
+    tester,
+  ) async {
+    await pump(tester, _ready.copyWith(day: DateTime(2026, 11, 12)));
+
+    expect(find.text('بتاريخ الخميس 12 نوفمبر 2026'), findsOneWidget);
+  });
+
+  testWidgets('a sale for today has no date under the title', (tester) async {
+    await pump(tester, _ready);
+
+    expect(find.textContaining('بتاريخ'), findsNothing);
   });
 
   testWidgets('a cash sale has no deferred panel and no discount lines', (

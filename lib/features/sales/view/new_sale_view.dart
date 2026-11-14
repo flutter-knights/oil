@@ -115,6 +115,12 @@ class _NewSaleViewState extends State<NewSaleView> {
         buildWhen: (previous, current) => previous.status != current.status,
         builder: (context, state) => AppScaffold(
           title: l10n.newSale,
+          subtitle: switch (state.day) {
+            final day? => l10n.newSaleOnDay(
+              AppFormat.date(day, context.locale),
+            ),
+            null => null,
+          },
           actions: [
             CustomElevatedButton(
               variant: ButtonVariant.text,

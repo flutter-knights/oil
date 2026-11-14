@@ -32,4 +32,4 @@ tags:
 - extendedWaitUntil:
     visible: 'اتحفظ المنتج'
     timeout: 5000
-- assertVisible: '[\s\S]*Total 10W-40[\s\S]*5 لتر[\s\S]*لتر بس[\s\S]*3 جراكن · 0 لتر سايب[\s\S]*لتر 100'
+- assertVisible: '[\s\S]*Total 10W-40[\s\S]*5 لتر[\s\S]*سايب بس[\s\S]*3 جراكن · 0 لتر سايب[\s\S]*لتر 100'

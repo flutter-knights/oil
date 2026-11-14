@@ -35,6 +35,7 @@ final class NewSaleState extends Equatable {
   final NewSaleStatus status;
   final Failure? failure;
   final int? savedId;
+  final DateTime? day;
 
   const NewSaleState({
     this.customers = const [],
@@ -49,6 +50,7 @@ final class NewSaleState extends Equatable {
     this.status = NewSaleStatus.loading,
     this.failure,
     this.savedId,
+    this.day,
   });
 
   String text(SaleField field) => (input[field] ?? '').trim();
@@ -106,6 +108,7 @@ final class NewSaleState extends Equatable {
     NewSaleStatus? status,
     Failure? Function()? failure,
     int? savedId,
+    DateTime? day,
   }) {
     return NewSaleState(
       customers: customers ?? this.customers,
@@ -120,6 +123,7 @@ final class NewSaleState extends Equatable {
       status: status ?? this.status,
       failure: failure == null ? this.failure : failure(),
       savedId: savedId ?? this.savedId,
+      day: day ?? this.day,
     );
   }
 
@@ -137,5 +141,6 @@ final class NewSaleState extends Equatable {
     status,
     failure,
     savedId,
+    day,
   ];
 }

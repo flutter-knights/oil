@@ -5,7 +5,7 @@ tags:
 ---
 - runFlow: ../../helpers/launch_clean.yaml
 - runFlow: ../../helpers/02-products-oil/open_new_product.yaml
-- tapOn: 'لتر بس'
+- tapOn: 'سايب بس'
 - extendedWaitUntil:
     notVisible: 'سعر الجركن[\s\S]*'
     timeout: 5000

@@ -374,6 +374,28 @@ void main() {
     expect(await db.select(db.paymentAllocations).get(), isEmpty);
   });
 
+  test('a dated sale and its down-payment land on that day', () async {
+    final mobil = await addProduct();
+    final day = DateTime(2026, 11, 12, 15, 40, 12);
+    final draft = debt([
+      sampleLine(product: mobil),
+    ], paidNow: const Money.pounds(100));
+
+    await source.add(
+      SaleDraft(
+        customerName: draft.customerName,
+        isDebt: true,
+        plate: draft.plate,
+        paidNow: draft.paidNow,
+        lines: draft.lines,
+        soldAt: day,
+      ),
+    );
+
+    expect((await db.select(db.sales).getSingle()).createdAt, day);
+    expect((await db.select(db.payments).getSingle()).createdAt, day);
+  });
+
   test('a failed save leaves nothing behind and the stock as it was', () async {
     final mobil = await addProduct();
     final draft = debt([

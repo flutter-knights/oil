@@ -30,7 +30,7 @@
   "productsEmpty": "No products yet",
   "noResults": "No results",
   "saleModeWhole": "Sealed only",
-  "saleModeLiter": "By the litre",
+  "saleModeLiter": "Loose only",
   "saleModeBothBadge": "Sealed + litre",
   "productAutoName": "{brandGrade} — {litres} L",
   "productIdentity": "{brand} · {grade} · {litres} L",
@@ -101,6 +101,7 @@
   "delete": "Delete",
   "expenseAction": "Expense",
   "newSale": "New sale",
+  "newSaleOnDay": "Dated {day}",
   "salesSearchHint": "Search by customer, invoice number or plate",
   "dayTotal": "Day total",
   "expensesMetric": "Expenses",
@@ -396,5 +397,6 @@
   "saleLinePieces": "{count, plural, =1{1 piece} other{{count} pieces}}",
   "fieldDuplicateName": "Another product has this name",
   "fieldCostAbovePrice": "Cost is higher than the selling price",
-  "fieldPriceBelowCost": "Price is below cost"
+  "fieldPriceBelowCost": "Price is below cost",
+  "fieldPriceBelowCostOf": "Price is below cost — the cost is {cost} EGP"
 }

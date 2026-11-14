@@ -46,6 +46,7 @@ class EditProductCubit extends Cubit<EditProductState> {
           EditProductState(
             status: EditProductStatus.editing,
             product: product,
+            saleMode: product.saleMode,
             input: input,
             initial: input,
             brands: {
@@ -64,6 +65,18 @@ class EditProductCubit extends Cubit<EditProductState> {
       state.copyWith(
         input: {...state.input, field: text},
         errors: state.errors.clearedBy(field),
+      ),
+    );
+  }
+
+  void saleModeChanged(SaleMode mode) {
+    if (state.saleMode == mode) return;
+    emit(
+      state.copyWith(
+        saleMode: mode,
+        errors: state.errors
+            .clearedBy(ProductField.wholePrice)
+            .clearedBy(ProductField.literPrice),
       ),
     );
   }
@@ -277,7 +290,7 @@ class EditProductCubit extends Cubit<EditProductState> {
       brand: brand!,
       grade: grade!,
       sizeMl: sizeMl!,
-      saleMode: product.saleMode,
+      saleMode: state.saleMode,
       cost: product.cost,
       wholePrice: wholePrice,
       literPrice: literPrice,

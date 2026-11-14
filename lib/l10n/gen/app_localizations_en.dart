@@ -101,7 +101,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saleModeWhole => 'Sealed only';
 
   @override
-  String get saleModeLiter => 'By the litre';
+  String get saleModeLiter => 'Loose only';
 
   @override
   String get saleModeBothBadge => 'Sealed + litre';
@@ -369,6 +369,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newSale => 'New sale';
+
+  @override
+  String newSaleOnDay(String day) {
+    return 'Dated $day';
+  }
 
   @override
   String get salesSearchHint => 'Search by customer, invoice number or plate';
@@ -1458,4 +1463,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldPriceBelowCost => 'Price is below cost';
+
+  @override
+  String fieldPriceBelowCostOf(String cost) {
+    return 'Price is below cost — the cost is $cost EGP';
+  }
 }

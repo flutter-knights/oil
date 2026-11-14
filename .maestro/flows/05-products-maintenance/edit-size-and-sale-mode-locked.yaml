@@ -38,7 +38,7 @@ tags:
 - assertVisible:
     text: 'جركن بس'
     selected: false
-- tapOn: 'لتر بس'
+- tapOn: 'سايب بس'
 - assertVisible:
     text: 'الاتنين'
     selected: true

@@ -281,7 +281,7 @@ abstract class AppLocalizations {
   /// Sale mode: sold only by the litre
   ///
   /// In ar, this message translates to:
-  /// **'لتر بس'**
+  /// **'سايب بس'**
   String get saleModeLiter;
 
   /// Product-row badge for a product sold both ways
@@ -703,6 +703,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بيع جديد'**
   String get newSale;
+
+  /// 03's subtitle when the sale is saved on a day the sales tab picked, not today
+  ///
+  /// In ar, this message translates to:
+  /// **'بتاريخ {day}'**
+  String newSaleOnDay(String day);
 
   /// Search field hint on the sales tab
   ///
@@ -2490,6 +2496,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'السعر أقل من التكلفة'**
   String get fieldPriceBelowCost;
+
+  /// Field error on the add-item sheet naming the unit's cost the agreed price went below
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر أقل من التكلفة — التكلفة {cost} ج.م'**
+  String fieldPriceBelowCostOf(String cost);
 }
 
 class _AppLocalizationsDelegate

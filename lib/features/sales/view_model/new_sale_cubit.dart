@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/failures.dart';
 import '../../../core/error/field_error.dart';
+import '../../../core/utils/day_clock.dart';
 import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/utils/money.dart';
 import '../../products/data/products_repository.dart';
@@ -15,12 +16,22 @@ import 'new_sale_state.dart';
 class NewSaleCubit extends Cubit<NewSaleState> {
   final SalesRepository repository;
   final ProductsRepository productsRepository;
+  final DateTime Function() now;
 
-  NewSaleCubit({required this.repository, required this.productsRepository})
-    : super(const NewSaleState());
+  NewSaleCubit({
+    required this.repository,
+    required this.productsRepository,
+    this.now = DateTime.now,
+  }) : super(const NewSaleState());
 
-  Future<void> start() async {
-    emit(state.copyWith(status: NewSaleStatus.loading, failure: () => null));
+  Future<void> start({DateTime? day}) async {
+    emit(
+      state.copyWith(
+        status: NewSaleStatus.loading,
+        failure: () => null,
+        day: day,
+      ),
+    );
     final (customers, products) = await (
       repository.getCustomers(),
       productsRepository.getAll(),
@@ -184,6 +195,10 @@ class NewSaleCubit extends Cubit<NewSaleState> {
       plate: state.isDebt ? plate : null,
       paidNow: state.isDebt ? state.paidNow : Money.zero,
       lines: state.lines,
+      soldAt: switch (state.day) {
+        final day? => atClockOn(day, now()),
+        null => null,
+      },
     );
   }
 }

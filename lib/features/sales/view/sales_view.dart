@@ -79,7 +79,14 @@ class _SalesViewState extends State<SalesView> {
             CustomElevatedButton(
               size: ButtonSize.compact,
               icon: AppIcons.add,
-              onPressed: () => context.push(AppRoutes.newSalePath),
+              onPressed: () {
+                cubit.refreshDay();
+                final SalesState(:day, :today) = cubit.state;
+                context.push(
+                  AppRoutes.newSalePath,
+                  extra: day == today ? null : day,
+                );
+              },
               child: Text(l10n.newSale),
             ),
           ],

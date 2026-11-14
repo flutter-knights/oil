@@ -79,6 +79,53 @@ void main() {
     expect(cubit.state.isDirty, isFalse);
   });
 
+  test('a product sold both ways can become sealed only', () async {
+    onGetAll([_seven]);
+    await cubit.load(7);
+
+    cubit.saleModeChanged(SaleMode.whole);
+    expect(cubit.state.isDirty, isTrue);
+    expect(cubit.state.shows(ProductField.literPrice), isFalse);
+    await cubit.submit();
+
+    final draft =
+        verify(() => repository.update(7, captureAny())).captured.single
+            as ProductDraft;
+    expect(draft.saleMode, SaleMode.whole);
+    expect(draft.literPrice, isNull);
+    expect(draft.wholePrice, const Money.pounds(950));
+  });
+
+  test('a sealed-only product sold loose too needs a litre price', () async {
+    onGetAll([sampleProduct(id: 7, saleMode: SaleMode.whole)]);
+    await cubit.load(7);
+
+    cubit.saleModeChanged(SaleMode.both);
+    await cubit.submit();
+
+    expect(cubit.state.errors[ProductField.literPrice], FieldError.required);
+    verifyNever(() => repository.update(any(), any()));
+
+    cubit.fieldChanged(ProductField.literPrice, '260');
+    await cubit.submit();
+
+    final draft =
+        verify(() => repository.update(7, captureAny())).captured.single
+            as ProductDraft;
+    expect(draft.saleMode, SaleMode.both);
+    expect(draft.literPrice, const Money.pounds(260));
+  });
+
+  test('switching back to the stored sale mode clears isDirty', () async {
+    onGetAll([_seven]);
+    await cubit.load(7);
+
+    cubit.saleModeChanged(SaleMode.liter);
+    cubit.saleModeChanged(SaleMode.both);
+
+    expect(cubit.state.isDirty, isFalse);
+  });
+
   test('isDirty flips once a field changes', () async {
     onGetAll([_seven]);
     await cubit.load(7);

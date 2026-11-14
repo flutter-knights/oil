@@ -4,7 +4,7 @@ appId: com.flutterknights.oil
     when:
       true: ${!!MODE}
     commands:
-      - tapOn: "${MODE == 'whole' ? 'جركن بس' : MODE == 'liter' ? 'لتر بس' : 'الاتنين'}"
+      - tapOn: "${MODE == 'whole' ? 'جركن بس' : MODE == 'liter' ? 'سايب بس' : 'الاتنين'}"
 - runFlow:
     when:
       true: ${!!NAME}

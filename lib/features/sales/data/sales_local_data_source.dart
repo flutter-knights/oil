@@ -195,7 +195,7 @@ class SalesLocalDataSource {
 
   Future<int> add(SaleDraft draft) {
     return db.transaction(() async {
-      final now = DateTime.now();
+      final now = draft.soldAt ?? DateTime.now();
       final customerId = await _customerId(draft);
       final saleId = await db
           .into(db.sales)

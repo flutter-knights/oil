@@ -26,7 +26,7 @@ tags:
       LITER_PRICE: '150'
       SEALED: '3'
       LOOSE: '1.5'
-- assertVisible: '.?Total 10W-40.? — 4 لتر\nلتر بس\n.?Total.? · .?10W-40.? · 4 لتر\n3 جراكن · 1.5 لتر سايب\nلتر 150'
+- assertVisible: '.?Total 10W-40.? — 4 لتر\nسايب بس\n.?Total.? · .?10W-40.? · 4 لتر\n3 جراكن · 1.5 لتر سايب\nلتر 150'
 - runFlow:
     file: ../../helpers/add_oil_product.yaml
     env:
@@ -39,4 +39,4 @@ tags:
       SEALED: '1'
 - assertVisible: '.?Mobil 5W-30.? — 4 لتر\nجركن \+ لتر\n.?Mobil.? · .?5W-30.? · 4 لتر\nجركن واحد · 0 لتر سايب\nجركن 950 · لتر 260'
 - assertVisible: '.?Shell HX7.? — 4 لتر\nجركن بس\n.?Shell.? · .?HX7.? · 4 لتر\n5 جراكن\nجركن 1,200'
-- assertVisible: '.?Total 10W-40.? — 4 لتر\nلتر بس\n.?Total.? · .?10W-40.? · 4 لتر\n3 جراكن · 1.5 لتر سايب\nلتر 150'
+- assertVisible: '.?Total 10W-40.? — 4 لتر\nسايب بس\n.?Total.? · .?10W-40.? · 4 لتر\n3 جراكن · 1.5 لتر سايب\nلتر 150'

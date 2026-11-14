@@ -530,6 +530,43 @@ void main() {
     );
   });
 
+  test(
+    'a sale opened for another day is dated that day at the clock',
+    () async {
+      when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
+      final dated = NewSaleCubit(
+        repository: repository,
+        productsRepository: productsRepository,
+        now: () => DateTime(2026, 11, 14, 15, 40, 12),
+      );
+      addTearDown(dated.close);
+      await dated.start(day: DateTime(2026, 11, 12));
+      dated
+        ..fieldChanged(SaleField.customerName, 'محمد فتحي')
+        ..addLine(sampleLine(product: mobil));
+
+      await dated.submit();
+
+      final draft =
+          verify(() => repository.add(captureAny())).captured.single
+              as SaleDraft;
+      expect(draft.soldAt, DateTime(2026, 11, 12, 15, 40, 12));
+    },
+  );
+
+  test('a sale opened for today leaves the time to the database', () async {
+    when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
+    await cubit.start();
+    typeName('محمد فتحي');
+    cubit.addLine(sampleLine(product: mobil));
+
+    await cubit.submit();
+
+    final draft =
+        verify(() => repository.add(captureAny())).captured.single as SaleDraft;
+    expect(draft.soldAt, isNull);
+  });
+
   test('saved arrives together with the id the database gave', () async {
     when(
       () => repository.add(any()),
