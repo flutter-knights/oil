@@ -14,6 +14,7 @@ import 'package:oil/features/sales/model/costed_sale.dart';
 import 'package:oil/features/sales/model/expense.dart';
 import 'package:oil/features/sales/model/expense_draft.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
+import 'package:oil/features/sales/model/opening_debt_draft.dart';
 import 'package:oil/features/sales/model/profit.dart';
 import 'package:oil/features/sales/model/sale_draft.dart';
 import 'package:oil/features/sales/model/sale_line.dart';
@@ -93,25 +94,6 @@ void main() {
         .insert(CustomersCompanion.insert(name: name, phone: Value(phone)));
   }
 
-  Future<int> addSaleAt(
-    DateTime createdAt,
-    int customerId, {
-    Money total = const Money.pounds(950),
-    bool isDebt = false,
-  }) {
-    return db
-        .into(db.sales)
-        .insert(
-          SalesCompanion.insert(
-            customerId: customerId,
-            createdAt: createdAt,
-            total: total.piasters,
-            isDebt: isDebt,
-            plate: Value(isDebt ? 'ق ط ر 1234' : null),
-          ),
-        );
-  }
-
   Future<void> addLineTo(
     int saleId,
     Product product, {
@@ -132,6 +114,28 @@ void main() {
             costSnapshot: cost.piasters,
           ),
         );
+  }
+
+  Future<int> addSaleAt(
+    DateTime createdAt,
+    int customerId, {
+    Money total = const Money.pounds(950),
+    bool isDebt = false,
+    bool itemized = true,
+  }) async {
+    final id = await db
+        .into(db.sales)
+        .insert(
+          SalesCompanion.insert(
+            customerId: customerId,
+            createdAt: createdAt,
+            total: total.piasters,
+            isDebt: isDebt,
+            plate: Value(isDebt ? 'ق ط ر 1234' : null),
+          ),
+        );
+    if (itemized) await addLineTo(id, await addProduct(), cost: Money.zero);
+    return id;
   }
 
   Future<void> allocate(int customerId, int saleId, Money amount) async {
@@ -435,14 +439,23 @@ void main() {
       final mobil = await addProduct();
       final mahmoud = await addCustomer('محمود حسن');
       final karim = await addCustomer('كريم');
-      final morning = await addSaleAt(DateTime(2026, 10, 8, 9), karim);
+      final morning = await addSaleAt(
+        DateTime(2026, 10, 8, 9),
+        karim,
+        itemized: false,
+      );
       final partial = await addSaleAt(
         DateTime(2026, 10, 8, 15, 40),
         mahmoud,
         total: const Money.pounds(3090),
         isDebt: true,
+        itemized: false,
       );
-      final sameSecond = await addSaleAt(DateTime(2026, 10, 8, 15, 40), karim);
+      final sameSecond = await addSaleAt(
+        DateTime(2026, 10, 8, 15, 40),
+        karim,
+        itemized: false,
+      );
       await addLineTo(morning, mobil);
       await addLineTo(partial, mobil);
       await addLineTo(partial, mobil);
@@ -926,7 +939,11 @@ void main() {
       () async {
         final mobil = await addProduct();
         final customer = await addCustomer('محمود حسن');
-        final litres = await addSaleAt(DateTime(2026, 9, 25, 10), customer);
+        final litres = await addSaleAt(
+          DateTime(2026, 9, 25, 10),
+          customer,
+          itemized: false,
+        );
         await addLineTo(
           litres,
           mobil,
@@ -934,7 +951,11 @@ void main() {
           qty: 3000,
           cost: const Money.pounds(205),
         );
-        final jerrycans = await addSaleAt(DateTime(2026, 9, 25, 9), customer);
+        final jerrycans = await addSaleAt(
+          DateTime(2026, 9, 25, 9),
+          customer,
+          itemized: false,
+        );
         await addLineTo(jerrycans, mobil, qty: 2, cost: const Money(82050));
 
         final costs = {
@@ -958,13 +979,18 @@ void main() {
         final mobil = await addProduct();
         final mahmoud = await addCustomer('محمود حسن');
         final karim = await addCustomer('كريم');
-        final morning = await addSaleAt(DateTime(2026, 9, 8, 9), karim);
+        final morning = await addSaleAt(
+          DateTime(2026, 9, 8, 9),
+          karim,
+          itemized: false,
+        );
         await addLineTo(morning, mobil);
         final partial = await addSaleAt(
           DateTime(2026, 9, 8, 15, 40),
           mahmoud,
           total: const Money.pounds(3090),
           isDebt: true,
+          itemized: false,
         );
         await addLineTo(partial, mobil, qty: 2);
         await addLineTo(
@@ -1557,6 +1583,74 @@ void main() {
         await markSaleVoided(db, voidedOther);
 
         expect((await source.voidPreview(target)).reopens, [other]);
+      },
+    );
+  });
+
+  group('old debts', () {
+    OpeningDebtDraft draft({int? customerId, String? plate}) =>
+        OpeningDebtDraft(
+          customerId: customerId,
+          customerName: 'حسن علي',
+          phone: '01098765432',
+          plate: plate,
+          amount: const Money.pounds(1500),
+          owedSince: DateTime(2026, 9, 20, 11),
+        );
+
+    test('an old debt adds its customer and one debt with no lines', () async {
+      final customerId = await source.addOpeningDebt(draft());
+
+      final customer = await db.select(db.customers).getSingle();
+      expect(customer.id, customerId);
+      expect(customer.phone, '01098765432');
+      final sale = await db.select(db.sales).getSingle();
+      expect(sale.createdAt, DateTime(2026, 9, 20, 11));
+      expect(sale.total, 150000);
+      expect(sale.isDebt, isTrue);
+      expect(sale.plate, '');
+      expect(await db.select(db.saleLines).get(), isEmpty);
+    });
+
+    test('an old debt goes on a customer already saved', () async {
+      final hassan = await addCustomer('حسن علي');
+
+      expect(await source.addOpeningDebt(draft(customerId: hassan)), hassan);
+      expect(await db.select(db.customers).get(), hasLength(1));
+    });
+
+    test(
+      'an old debt is no sale: not on the day, the period or the month',
+      () async {
+        final customerId = await source.addOpeningDebt(
+          draft(plate: 'ن ص ق 7310'),
+        );
+        await addSaleAt(DateTime(2026, 9, 20, 9), customerId);
+
+        expect(
+          await source.watchDay(DateTime(2026, 9, 20)).first,
+          hasLength(1),
+        );
+        expect(
+          await source.getPeriodSales(DateTime(2026, 9), DateTime(2026, 10)),
+          hasLength(1),
+        );
+        expect(await source.watchMonthCustomers(DateTime(2026, 9)).first, 1);
+      },
+    );
+
+    test(
+      'an old debt reads as one on its invoice, with no blank plate',
+      () async {
+        await source.addOpeningDebt(draft());
+        final saleId = (await db.select(db.sales).getSingle()).id;
+
+        final invoice = await source.getInvoice(saleId);
+
+        expect(invoice.isOpening, isTrue);
+        expect(invoice.plate, isNull);
+        expect(invoice.remaining, const Money.pounds(1500));
+        expect((await source.getCustomers()).single.plates, isEmpty);
       },
     );
   });

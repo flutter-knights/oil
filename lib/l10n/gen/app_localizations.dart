@@ -2502,6 +2502,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'السعر أقل من التكلفة — التكلفة {cost} ج.م'**
   String fieldPriceBelowCostOf(String cost);
+
+  /// Marks a debt recorded without items, owed from before the app: 07's card badge, the invoice and statement PDFs, and 06's button
+  ///
+  /// In ar, this message translates to:
+  /// **'مديونية قديمة'**
+  String get openingDebt;
+
+  /// Title of the screen that records an old debt
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل مديونية قديمة'**
+  String get openingDebtTitle;
+
+  /// The old debt's amount field
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get openingDebtAmount;
+
+  /// The old debt's date field
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ المديونية'**
+  String get openingDebtSince;
+
+  /// Caption under the old debt form explaining where it lands
+  ///
+  /// In ar, this message translates to:
+  /// **'بتتسجل على العميل في صفحة الديون، ومش بتتحسب في المبيعات ولا الأرباح'**
+  String get openingDebtHint;
+
+  /// Snackbar after an old debt is saved
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجلت المديونية'**
+  String get openingDebtSaved;
+
+  /// Tooltip/semantic label of a date field's button
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار التاريخ'**
+  String get pickDate;
 }
 
 class _AppLocalizationsDelegate

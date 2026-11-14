@@ -21,8 +21,10 @@ class Statement extends Equatable {
   Money get remaining =>
       open.fold(Money.zero, (sum, invoice) => sum + invoice.remaining);
 
-  List<String> get openPlates =>
-      {for (final invoice in open) invoice.plate}.toList();
+  List<String> get openPlates => {
+    for (final invoice in open)
+      if (invoice.plate.isNotEmpty) invoice.plate,
+  }.toList();
 
   List<DebtInvoice> openOn(String plate) => [
     for (final invoice in open)

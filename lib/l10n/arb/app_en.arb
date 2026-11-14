@@ -398,5 +398,12 @@
   "fieldDuplicateName": "Another product has this name",
   "fieldCostAbovePrice": "Cost is higher than the selling price",
   "fieldPriceBelowCost": "Price is below cost",
-  "fieldPriceBelowCostOf": "Price is below cost — the cost is {cost} EGP"
+  "fieldPriceBelowCostOf": "Price is below cost — the cost is {cost} EGP",
+  "openingDebt": "Old debt",
+  "openingDebtTitle": "Record an old debt",
+  "openingDebtAmount": "Amount",
+  "openingDebtSince": "Owed since",
+  "openingDebtHint": "It goes on the customer's debts and is not counted in sales or profits",
+  "openingDebtSaved": "Old debt saved",
+  "pickDate": "Pick a date"
 }

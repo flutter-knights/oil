@@ -134,6 +134,10 @@ pw.Widget _heading(AppLocalizations ar, Invoice invoice) {
         size: 9,
         color: pdfMuted,
       ),
+      if (invoice.isOpening) ...[
+        pw.SizedBox(width: 8),
+        pdfPiece(ar.openingDebt, size: 9, color: pdfMuted),
+      ],
       if (plate != null) ...[
         pw.SizedBox(width: 8),
         pdfPiece(ar.plateLabel(plate), size: 9, color: pdfMuted),

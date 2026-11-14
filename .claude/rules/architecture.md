@@ -46,6 +46,8 @@ View  ←→  ViewModel (Cubit)  →  Repository  →  LocalDataSource   →  Ap
   `payments` that sums or counts must filter it too, as must a Dart-side total over a list that keeps
   voided rows (`SalesLoaded.total`/`debtCount`); a list that shows rows (02's day, 07's history) keeps
   them and maps `isVoided`.
+  An old debt is a debt `sales` row with no lines: a read that counts sales (02's day, `_periodSales`,
+  `watchMonthCustomers`) skips it through `_hasLines` or an inner join on the lines; debts' ledger keeps it.
   `BackupLocalDataSource` also holds `File`s in `path_provider`'s temporary directory: a
   `VACUUM INTO` snapshot to upload, and a download to restore. A killed process never runs the
   repository's `finally`, so each new file first deletes every `oil_snapshot_*` and

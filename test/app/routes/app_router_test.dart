@@ -20,6 +20,7 @@ import 'package:oil/core/widgets/custom_numeric_input.dart';
 import 'package:oil/core/widgets/custom_text_input.dart';
 import 'package:oil/features/backup/view/widgets/backup_card.dart';
 import 'package:oil/features/backup/view_model/backup_cubit.dart';
+import 'package:oil/features/debts/view/opening_debt_view.dart';
 import 'package:oil/features/debts/data/debts_local_data_source.dart';
 import 'package:oil/features/debts/view/statement_view.dart';
 import 'package:oil/features/export/view/widgets/export_card.dart';
@@ -1010,4 +1011,30 @@ void main() {
 
     expect(find.byType(EditProductView), findsOneWidget);
   });
+
+  testWidgets(
+    '06 records an old debt and lands on that customer\'s statement',
+    (tester) async {
+      final router = await pumpRouter(tester);
+      router.go(AppRoutes.debtsPath);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('مديونية قديمة'));
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(find.byType(OpeningDebtView), findsOneWidget);
+
+      final fields = find.byType(EditableText);
+      await tester.enterText(fields.at(0), 'حسن علي');
+      await tester.enterText(fields.at(3), '1500');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('حفظ'));
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(StatementView), findsOneWidget);
+      expect(find.text('مديونية قديمة'), findsOneWidget);
+      expect(find.text('حسن علي'), findsWidgets);
+    },
+  );
 }

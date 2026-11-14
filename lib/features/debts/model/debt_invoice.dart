@@ -8,6 +8,7 @@ class DebtInvoice extends Equatable {
   final int id;
   final DateTime createdAt;
   final String plate;
+  final bool isOpening;
   final Money total;
   final Money paid;
   final LatestAllocation? latest;
@@ -16,6 +17,7 @@ class DebtInvoice extends Equatable {
     required this.id,
     required this.createdAt,
     required this.plate,
+    this.isOpening = false,
     required this.total,
     required this.paid,
     this.latest,
@@ -24,5 +26,13 @@ class DebtInvoice extends Equatable {
   Money get remaining => total - paid;
 
   @override
-  List<Object?> get props => [id, createdAt, plate, total, paid, latest];
+  List<Object?> get props => [
+    id,
+    createdAt,
+    plate,
+    isOpening,
+    total,
+    paid,
+    latest,
+  ];
 }

@@ -1501,4 +1501,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String fieldPriceBelowCostOf(String cost) {
     return 'السعر أقل من التكلفة — التكلفة $cost ج.م';
   }
+
+  @override
+  String get openingDebt => 'مديونية قديمة';
+
+  @override
+  String get openingDebtTitle => 'تسجيل مديونية قديمة';
+
+  @override
+  String get openingDebtAmount => 'المبلغ';
+
+  @override
+  String get openingDebtSince => 'تاريخ المديونية';
+
+  @override
+  String get openingDebtHint =>
+      'بتتسجل على العميل في صفحة الديون، ومش بتتحسب في المبيعات ولا الأرباح';
+
+  @override
+  String get openingDebtSaved => 'اتسجلت المديونية';
+
+  @override
+  String get pickDate => 'اختار التاريخ';
 }

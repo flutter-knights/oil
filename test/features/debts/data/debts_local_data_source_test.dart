@@ -18,8 +18,10 @@ import '../../../support/sales.dart';
 void main() {
   late AppDatabase db;
   late DebtsLocalDataSource source;
+  int? productId;
 
   setUp(() {
+    productId = null;
     db = testDatabase();
     source = DebtsLocalDataSource(db: db);
   });
@@ -44,8 +46,9 @@ void main() {
     int pounds = 500,
     bool isDebt = true,
     String plate = 'س ب ع 2190',
-  }) {
-    return db
+    bool opening = false,
+  }) async {
+    final saleId = await db
         .into(db.sales)
         .insert(
           SalesCompanion.insert(
@@ -57,6 +60,35 @@ void main() {
             plate: Value(isDebt ? plate : null),
           ),
         );
+    if (opening) return saleId;
+    productId ??= await db
+        .into(db.products)
+        .insert(
+          ProductsCompanion.insert(
+            brand: 'Mobil',
+            grade: '5W-30',
+            sizeMl: 4000,
+            saleMode: 'whole',
+            cost: 0,
+            sealedQty: 0,
+            looseMl: 0,
+            minSealed: 0,
+          ),
+        );
+    await db
+        .into(db.saleLines)
+        .insert(
+          SaleLinesCompanion.insert(
+            saleId: saleId,
+            productId: productId!,
+            unit: 'whole',
+            qty: 1,
+            listPrice: pounds * 100,
+            unitPrice: pounds * 100,
+            costSnapshot: 0,
+          ),
+        );
+    return saleId;
   }
 
   Future<int> pay(
@@ -913,5 +945,33 @@ void main() {
         throwsA(isA<InvoiceClosedFailure>()),
       );
     });
+  });
+
+  test('an old debt is an open invoice of its own, paid first', () async {
+    await addCustomer('حسن علي', id: 20);
+    final old = await addSale(
+      20,
+      DateTime(2026, 9, 1, 10),
+      pounds: 300,
+      plate: '',
+      opening: true,
+    );
+    final sale = await addSale(20, DateTime(2026, 9, 10, 10));
+
+    await source.addCollection(20, const Money.pounds(300));
+    final statement = await source.watchStatement(20).first;
+
+    expect(statement.open.single.id, sale);
+    expect(statement.open.single.isOpening, isFalse);
+    expect(statement.paidOff.single.id, old);
+    expect(statement.paidOff.single.isOpening, isTrue);
+    expect(statement.openPlates, ['س ب ع 2190']);
+  });
+
+  test('an old debt with no plate adds no car to filter by', () async {
+    await addCustomer('حسن علي', id: 20);
+    await addSale(20, DateTime(2026, 9, 1), plate: '', opening: true);
+
+    expect((await source.watchStatement(20).first).openPlates, isEmpty);
   });
 }

@@ -1468,4 +1468,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String fieldPriceBelowCostOf(String cost) {
     return 'Price is below cost — the cost is $cost EGP';
   }
+
+  @override
+  String get openingDebt => 'Old debt';
+
+  @override
+  String get openingDebtTitle => 'Record an old debt';
+
+  @override
+  String get openingDebtAmount => 'Amount';
+
+  @override
+  String get openingDebtSince => 'Owed since';
+
+  @override
+  String get openingDebtHint =>
+      'It goes on the customer\'s debts and is not counted in sales or profits';
+
+  @override
+  String get openingDebtSaved => 'Old debt saved';
+
+  @override
+  String get pickDate => 'Pick a date';
 }

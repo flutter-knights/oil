@@ -7,6 +7,7 @@ import '../model/customer.dart';
 import '../model/expense.dart';
 import '../model/expense_draft.dart';
 import '../model/invoice.dart';
+import '../model/opening_debt_draft.dart';
 import '../model/profit.dart';
 import '../model/sale_draft.dart';
 import '../model/sale_summary.dart';
@@ -67,6 +68,9 @@ class SalesRepository {
 
   Future<Either<Failure, int>> add(SaleDraft draft) =>
       guard(() => local.add(draft));
+
+  Future<Either<Failure, int>> addOpeningDebt(OpeningDebtDraft draft) =>
+      guard(() => local.addOpeningDebt(draft));
 
   Future<Either<Failure, int>> addExpense(ExpenseDraft draft) =>
       guard(() => local.addExpense(draft));

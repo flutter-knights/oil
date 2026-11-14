@@ -9,6 +9,7 @@ import '../model/expense.dart';
 import '../model/expense_draft.dart';
 import '../model/invoice.dart';
 import '../model/line_unit.dart';
+import '../model/opening_debt_draft.dart';
 import '../model/sale_draft.dart';
 import '../model/sale_line.dart';
 import '../model/sale_summary.dart';
@@ -35,7 +36,7 @@ class SalesLocalDataSource {
             innerJoin(customers, customers.id.equalsExp(sales.customerId)),
           ])
           ..addColumns([paid, lineCount])
-          ..where(_onDay(sales.createdAt, day))
+          ..where(_onDay(sales.createdAt, day) & _hasLines(sales))
           ..orderBy([
             OrderingTerm.desc(sales.createdAt),
             OrderingTerm.desc(sales.id),
@@ -61,7 +62,11 @@ class SalesLocalDataSource {
     final customers = sales.customerId.count(distinct: true);
     final query = db.selectOnly(sales)
       ..addColumns([customers])
-      ..where(_inMonth(sales.createdAt, month) & sales.voidedAt.isNull());
+      ..where(
+        _inMonth(sales.createdAt, month) &
+            sales.voidedAt.isNull() &
+            _hasLines(sales),
+      );
     return query.map((row) => row.read(customers) ?? 0).watchSingle();
   }
 
@@ -109,7 +114,11 @@ class SalesLocalDataSource {
     final used =
         await (db.selectOnly(sales)
               ..addColumns([sales.customerId, sales.plate, lastUsed])
-              ..where(sales.plate.isNotNull() & sales.voidedAt.isNull())
+              ..where(
+                sales.plate.isNotNull() &
+                    sales.plate.isNotValue('') &
+                    sales.voidedAt.isNull(),
+              )
               ..groupBy([sales.customerId, sales.plate])
               ..orderBy([OrderingTerm.desc(lastUsed)]))
             .get();
@@ -184,7 +193,7 @@ class SalesLocalDataSource {
       createdAt: sale.createdAt,
       customerName: customer.name,
       customerPhone: customer.phone,
-      plate: sale.plate,
+      plate: sale.plate == '' ? null : sale.plate,
       isDebt: sale.isDebt,
       total: Money(sale.total),
       paid: Money(saleRow.read(paid) ?? 0),
@@ -196,7 +205,11 @@ class SalesLocalDataSource {
   Future<int> add(SaleDraft draft) {
     return db.transaction(() async {
       final now = draft.soldAt ?? DateTime.now();
-      final customerId = await _customerId(draft);
+      final customerId = await _customerId(
+        draft.customerId,
+        draft.customerName,
+        draft.isDebt ? draft.phone : null,
+      );
       final saleId = await db
           .into(db.sales)
           .insert(
@@ -382,20 +395,35 @@ class SalesLocalDataSource {
     return (db.delete(db.expenses)..where((row) => row.id.equals(id))).go();
   }
 
-  Future<int> _customerId(SaleDraft draft) async {
-    final phone = draft.phone;
-    final savedPhone = draft.isDebt && phone != null && phone.isNotEmpty
-        ? phone
-        : null;
-    final id = draft.customerId;
+  Future<int> addOpeningDebt(OpeningDebtDraft draft) {
+    return db.transaction(() async {
+      final customerId = await _customerId(
+        draft.customerId,
+        draft.customerName,
+        draft.phone,
+      );
+      await db
+          .into(db.sales)
+          .insert(
+            SalesCompanion.insert(
+              customerId: customerId,
+              createdAt: draft.owedSince,
+              total: draft.amount.piasters,
+              isDebt: true,
+              plate: Value(draft.plate ?? ''),
+            ),
+          );
+      return customerId;
+    });
+  }
+
+  Future<int> _customerId(int? id, String name, String? phone) async {
+    final savedPhone = phone != null && phone.isNotEmpty ? phone : null;
     if (id == null) {
       return db
           .into(db.customers)
           .insert(
-            CustomersCompanion.insert(
-              name: draft.customerName,
-              phone: Value(savedPhone),
-            ),
+            CustomersCompanion.insert(name: name, phone: Value(savedPhone)),
           );
     }
     if (savedPhone != null) {
@@ -447,7 +475,7 @@ class SalesLocalDataSource {
               db.customers,
               db.customers.id.equalsExp(sales.customerId),
             ),
-            leftOuterJoin(lines, lines.saleId.equalsExp(sales.id)),
+            innerJoin(lines, lines.saleId.equalsExp(sales.id)),
           ])
           ..addColumns([paid])
           ..where(
@@ -517,6 +545,10 @@ class SalesLocalDataSource {
         ..where(allocations.saleId.equalsExp(db.sales.id)),
     );
   }
+
+  Expression<bool> _hasLines($SalesTable sales) => existsQuery(
+    db.select(db.saleLines)..where((line) => line.saleId.equalsExp(sales.id)),
+  );
 
   Expression<bool> _onDay(Expression<DateTime> column, DateTime day) =>
       _between(

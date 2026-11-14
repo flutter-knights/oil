@@ -1010,5 +1010,19 @@
   "@fieldPriceBelowCostOf": {
     "description": "Field error on the add-item sheet naming the unit's cost the agreed price went below",
     "placeholders": { "cost": { "type": "String", "example": "250" } }
-  }
+  },
+  "openingDebt": "مديونية قديمة",
+  "@openingDebt": { "description": "Marks a debt recorded without items, owed from before the app: 07's card badge, the invoice and statement PDFs, and 06's button" },
+  "openingDebtTitle": "تسجيل مديونية قديمة",
+  "@openingDebtTitle": { "description": "Title of the screen that records an old debt" },
+  "openingDebtAmount": "المبلغ",
+  "@openingDebtAmount": { "description": "The old debt's amount field" },
+  "openingDebtSince": "تاريخ المديونية",
+  "@openingDebtSince": { "description": "The old debt's date field" },
+  "openingDebtHint": "بتتسجل على العميل في صفحة الديون، ومش بتتحسب في المبيعات ولا الأرباح",
+  "@openingDebtHint": { "description": "Caption under the old debt form explaining where it lands" },
+  "openingDebtSaved": "اتسجلت المديونية",
+  "@openingDebtSaved": { "description": "Snackbar after an old debt is saved" },
+  "pickDate": "اختار التاريخ",
+  "@pickDate": { "description": "Tooltip/semantic label of a date field's button" }
 }

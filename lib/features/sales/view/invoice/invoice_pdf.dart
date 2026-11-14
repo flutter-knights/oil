@@ -43,7 +43,10 @@ Future<Uint8List> buildInvoicePdf(
         pdfPiece(ar.voidedBadge, bold: true, size: 12, color: pdfOwed),
       ],
       pw.SizedBox(height: 16),
-      pdfBand(ar),
+      if (invoice.isOpening)
+        pdfPiece(ar.openingDebt, bold: true, size: 12)
+      else
+        pdfBand(ar),
       for (final (index, line) in invoice.lines.indexed)
         pdfInseparable([
           if (index > 0)

@@ -12,6 +12,7 @@ import '../../../core/constants/locale_info.dart';
 import '../../../core/presentation/utils/enum_localization.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/app_search_bar.dart';
+import '../../../core/widgets/custom_elevated_button.dart';
 import '../../../core/widgets/custom_empty_view.dart';
 import '../../../core/widgets/custom_error_view.dart';
 import '../../../core/widgets/divided_list.dart';
@@ -30,6 +31,14 @@ class DebtsView extends StatelessWidget {
     final l10n = context.l10n;
     return AppScaffold(
       title: l10n.navDebts,
+      actions: [
+        CustomElevatedButton(
+          size: ButtonSize.compact,
+          icon: AppIcons.add,
+          onPressed: () => context.push(AppRoutes.openingDebtPath),
+          child: Text(l10n.openingDebt),
+        ),
+      ],
       body: BlocBuilder<DebtsCubit, DebtsState>(
         builder: (context, state) => switch (state) {
           DebtsLoading() => const Center(child: CircularProgressIndicator()),

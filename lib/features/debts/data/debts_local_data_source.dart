@@ -15,24 +15,29 @@ class DebtsLocalDataSource {
   const DebtsLocalDataSource({required this.db});
 
   Stream<List<Statement>> watchDebtors() {
-    return _ledger().watch().map(
+    final (query, itemized) = _ledger();
+    return query.watch().map(
       (rows) => [
-        for (final statement in _fold(rows))
+        for (final statement in _fold(rows, itemized))
           if (statement.remaining.piasters > 0) statement,
       ]..sort(_byDebtThenName),
     );
   }
 
-  Future<List<Statement>> getStatements() async =>
-      _fold(await _ledger().get())..sort(_byDebtThenName);
+  Future<List<Statement>> getStatements() async {
+    final (query, itemized) = _ledger();
+    return _fold(await query.get(), itemized)..sort(_byDebtThenName);
+  }
 
   Stream<Statement> watchStatement(int customerId) {
-    return _ledgerOf(customerId).watch().map((rows) => _fold(rows).single);
+    final (query, itemized) = _ledgerOf(customerId);
+    return query.watch().map((rows) => _fold(rows, itemized).single);
   }
 
   Future<List<int>> addCollection(int customerId, Money amount, {int? saleId}) {
     return db.transaction(() async {
-      final open = _fold(await _ledgerOf(customerId).get()).single.open;
+      final (query, itemized) = _ledgerOf(customerId);
+      final open = _fold(await query.get(), itemized).single.open;
       final allocations = saleId == null
           ? allocate(amount, open)
           : allocateTo(amount, saleId, open) ??
@@ -79,29 +84,42 @@ class DebtsLocalDataSource {
         .write(PaymentsCompanion(voidedAt: Value(DateTime.now())));
   }
 
-  JoinedSelectStatement _ledger() {
+  (JoinedSelectStatement, Expression<bool>) _ledger() {
     final customers = db.customers;
     final sales = db.sales;
     final allocations = db.paymentAllocations;
     final payments = db.payments;
-    return db.select(customers).join([
-      leftOuterJoin(
-        sales,
-        sales.customerId.equalsExp(customers.id) & sales.isDebt.equals(true),
-      ),
-      leftOuterJoin(allocations, allocations.saleId.equalsExp(sales.id)),
-      leftOuterJoin(payments, payments.id.equalsExp(allocations.paymentId)),
-    ])..orderBy([
-      OrderingTerm.asc(sales.createdAt),
-      OrderingTerm.asc(sales.id),
-      OrderingTerm.asc(allocations.id),
-    ]);
+    final itemized = existsQuery(
+      db.select(db.saleLines)..where((line) => line.saleId.equalsExp(sales.id)),
+    );
+    final query =
+        db.select(customers).join([
+            leftOuterJoin(
+              sales,
+              sales.customerId.equalsExp(customers.id) &
+                  sales.isDebt.equals(true),
+            ),
+            leftOuterJoin(allocations, allocations.saleId.equalsExp(sales.id)),
+            leftOuterJoin(
+              payments,
+              payments.id.equalsExp(allocations.paymentId),
+            ),
+          ])
+          ..orderBy([
+            OrderingTerm.asc(sales.createdAt),
+            OrderingTerm.asc(sales.id),
+            OrderingTerm.asc(allocations.id),
+          ])
+          ..addColumns([itemized]);
+    return (query, itemized);
   }
 
-  JoinedSelectStatement _ledgerOf(int customerId) =>
-      _ledger()..where(db.customers.id.equals(customerId));
+  (JoinedSelectStatement, Expression<bool>) _ledgerOf(int customerId) {
+    final (query, itemized) = _ledger();
+    return (query..where(db.customers.id.equals(customerId)), itemized);
+  }
 
-  List<Statement> _fold(List<TypedResult> rows) {
+  List<Statement> _fold(List<TypedResult> rows, Expression<bool> itemized) {
     final ledgers = <int, _Ledger>{};
     for (final row in rows) {
       final customer = row.readTable(db.customers);
@@ -114,6 +132,7 @@ class DebtsLocalDataSource {
       final sale = row.readTableOrNull(db.sales);
       if (sale == null) continue;
       if (sale.voidedAt == null) ledger.sales[sale.id] = sale;
+      if (row.read(itemized) == false) ledger.opening.add(sale.id);
       final allocation = row.readTableOrNull(db.paymentAllocations);
       final payment = row.readTableOrNull(db.payments);
       if (allocation == null || payment == null) continue;
@@ -130,6 +149,7 @@ class _Ledger {
   final latest = <int, ({Money amount, PaymentRow payment})>{};
   final payments = <int, PaymentRow>{};
   final splits = <int, List<Allocation>>{};
+  final opening = <int>{};
 
   _Ledger(this.customer);
 
@@ -179,6 +199,7 @@ class _Ledger {
       id: sale.id,
       createdAt: sale.createdAt,
       plate: sale.plate!,
+      isOpening: opening.contains(sale.id),
       total: Money(sale.total),
       paid: paid[sale.id] ?? Money.zero,
       latest: last == null
