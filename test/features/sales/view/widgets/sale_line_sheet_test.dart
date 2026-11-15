@@ -168,6 +168,35 @@ void main() {
     },
   );
 
+  testWidgets(
+    'a price below cost names the cost, per container and per litre',
+    (tester) async {
+      await open(tester);
+      await pick(tester, 'Mobil', mobilTitle);
+
+      await tester.enterText(field('سعر الجركن'), '800');
+      await tester.tap(find.text('إضافة للفاتورة'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('السعر أقل من التكلفة — التكلفة 820 ج.م'),
+        findsOneWidget,
+      );
+      expect(closed, isFalse);
+
+      await tester.tap(find.text('لتر'));
+      await tester.pumpAndSettle();
+      await tester.enterText(field('سعر اللتر'), '200');
+      await tester.tap(find.text('إضافة للفاتورة'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('السعر أقل من التكلفة — التكلفة 205 ج.م'),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('switching to litres prices the litre', (tester) async {
     await open(tester);
     await pick(tester, 'Mobil', mobilTitle);

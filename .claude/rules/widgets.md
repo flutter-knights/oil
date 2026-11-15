@@ -17,6 +17,10 @@ The one raw Material control a feature builds is 05's `Switch`, in two rows (use
 بالقطعة»), the app's only switches: `AppListTile`'s trailing control under `MergeSemantics`, so each
 row's label, hint and toggle are one stop. A kit switch joins on a second feature's switch.
 
+The old-debt form's date opens Material's own `showDatePicker` (today at most) from a tonal
+`CustomElevatedButton` with `AppIcons.calendar`; the kit has no date field until a second screen needs one.
+Its calendar draws Flutter's Arabic digits, not `AppFormat`'s Latin ones.
+
 ## Catalogue
 
 ### Scaffolding
@@ -34,7 +38,7 @@ row's label, hint and toggle are one stop. A kit switch joins on a second featur
 - **ContactPhoneButton** — the `suffix` of a phone field: opens the phone's contacts and writes the picked number, cleaned by `contactPhone`, over whatever the field holds; a closed picker, a failed one or an unmounted button changes nothing (`controller, pick`)
 - **CustomNumericInput** — normalises Arabic-Indic digits; a comma groups thousands, never a decimal point; a whole-number field (`allowDecimal: false`) groups thousands while it is typed and keeps the caret after the same digit; the number lays out left-to-right, aligned to the start (`label, controller, allowDecimal, prefix, suffix, suffixIcon, emphasized, …`)
 - **AppSearchBar** — owns the debounce (`onChanged, hintText, debounce`)
-- **AppAutocompleteField<T>** — normalises digits; filter options with `AppAutocompleteField.matches(option, query)`, which finds the query anywhere in the name and ignores case and Arabic spelling variants (`SearchText.fold`); Done keeps the typed text and hands it to `onSubmitted`; only a tap or the caller picks an option, as 03b picks an exactly typed barcode (`label, controller, optionsBuilder, displayString, onSelected, onSubmitted, isRequired, hint, helper, errorText, prefix, suffix`)
+- **AppAutocompleteField<T>** — normalises digits; filter options with `AppAutocompleteField.matches(option, query)`, which finds the query anywhere in the name and ignores case and Arabic spelling variants (`SearchText.fold`); Done keeps the typed text and hands it to `onSubmitted`; only a tap or the caller picks an option, as 03b picks an exactly typed barcode (`label, controller, optionsBuilder, displayString, onSelected, onSubmitted, isRequired, isOptional, hint, helper, errorText, prefix, suffix`)
 - **FieldLabel** — a field's label row (red star when required, the optional chip) above a control that is not a text field; `CustomTextInput` draws its own (`label, isRequired, isOptional`)
 - **ChoiceChips<T>** — quick-fill pills under a field, solid when selected; they wrap (`label, options, selected, onSelected`)
 - **CustomSegmentedControl<T>** — keyboard-focusable (`selected, segments, onSegmentChanged, compact`)

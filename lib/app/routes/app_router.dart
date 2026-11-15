@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/di/dependency_injection.dart';
 import '../../features/backup/view/widgets/backup_card.dart';
+import '../../features/debts/view/opening_debt_view.dart';
+import '../../features/debts/view_model/opening_debt_cubit.dart';
 import '../../features/debts/view/debts_view.dart';
 import '../../features/debts/view/statement_view.dart';
 import '../../features/debts/view_model/debts_cubit.dart';
@@ -111,7 +113,8 @@ abstract final class AppRouter {
         pageBuilder: (context, state) => _page(
           state,
           BlocProvider(
-            create: (_) => sl<NewSaleCubit>()..start(),
+            create: (_) =>
+                sl<NewSaleCubit>()..start(day: state.extra as DateTime?),
             child: const NewSaleView(),
           ),
         ),
@@ -130,6 +133,16 @@ abstract final class AppRouter {
             ),
           );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.openingDebtPath,
+        pageBuilder: (context, state) => _page(
+          state,
+          BlocProvider(
+            create: (_) => sl<OpeningDebtCubit>()..start(),
+            child: const OpeningDebtView(),
+          ),
+        ),
       ),
       GoRoute(
         path: AppRoutes.customerStatementPath,

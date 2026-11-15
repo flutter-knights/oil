@@ -63,7 +63,7 @@
   "@noResults": { "description": "A search that matches nothing" },
   "saleModeWhole": "جركن بس",
   "@saleModeWhole": { "description": "Sale mode: sold only as sealed containers" },
-  "saleModeLiter": "لتر بس",
+  "saleModeLiter": "سايب بس",
   "@saleModeLiter": { "description": "Sale mode: sold only by the litre" },
   "saleModeBothBadge": "جركن + لتر",
   "@saleModeBothBadge": { "description": "Product-row badge for a product sold both ways" },
@@ -237,6 +237,11 @@
   "expenseAction": "مصروف",
   "@expenseAction": { "description": "Sales tab action that opens the new-expense sheet" },
   "newSale": "بيع جديد",
+  "newSaleOnDay": "بتاريخ {day}",
+  "@newSaleOnDay": {
+    "description": "03's subtitle when the sale is saved on a day the sales tab picked, not today",
+    "placeholders": { "day": { "type": "String", "example": "الأربعاء 12 نوفمبر 2026" } }
+  },
   "@newSale": { "description": "Sales tab action and the new-sale screen title" },
   "salesSearchHint": "ابحث باسم العميل أو رقم الفاتورة أو اللوحة",
   "@salesSearchHint": { "description": "Search field hint on the sales tab" },
@@ -1000,5 +1005,22 @@
   "fieldCostAbovePrice": "التكلفة أعلى من سعر البيع",
   "@fieldCostAbovePrice": { "description": "Field error when a container's cost is above its jerrycan price or the same container sold by the litre: under the cost on new product and restock, under the price on edit product" },
   "fieldPriceBelowCost": "السعر أقل من التكلفة",
-  "@fieldPriceBelowCost": { "description": "Field error on the add-item sheet when the agreed price of a unit is below its cost" }
+  "@fieldPriceBelowCost": { "description": "Field error on the add-item sheet when the agreed price of a unit is below its cost" },
+  "fieldPriceBelowCostOf": "السعر أقل من التكلفة — التكلفة {cost} ج.م",
+  "@fieldPriceBelowCostOf": {
+    "description": "Field error on the add-item sheet naming the unit's cost the agreed price went below",
+    "placeholders": { "cost": { "type": "String", "example": "250" } }
+  },
+  "openingDebt": "مديونية قديمة",
+  "@openingDebt": { "description": "Marks a debt recorded without items, owed from before the app: 07's card badge, the invoice and statement PDFs, and 06's button" },
+  "openingDebtTitle": "تسجيل مديونية قديمة",
+  "@openingDebtTitle": { "description": "Title of the screen that records an old debt" },
+  "openingDebtSince": "تاريخ المديونية",
+  "@openingDebtSince": { "description": "The old debt's date field" },
+  "openingDebtHint": "بتتسجل على العميل في صفحة الديون، ومش بتتحسب في المبيعات ولا الأرباح",
+  "@openingDebtHint": { "description": "Caption under the old debt form explaining where it lands" },
+  "openingDebtSaved": "اتسجلت المديونية",
+  "@openingDebtSaved": { "description": "Snackbar after an old debt is saved" },
+  "voidOpeningDebt": "المديونية هتتشال من حساب العميل، ومش بتظهر في المبيعات.",
+  "@voidOpeningDebt": { "description": "Void sheet's last sentence for an old debt, which never shows on the sales tab" }
 }

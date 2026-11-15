@@ -44,6 +44,7 @@ void main() {
     bool hasDownPayment = false,
     bool hasCollections = false,
     List<int> reopens = const [],
+    bool isOpening = false,
   }) => when(() => repository.voidPreview(1065)).thenAnswer(
     (_) async => Right(
       VoidPreview(
@@ -51,6 +52,7 @@ void main() {
         hasDownPayment: hasDownPayment,
         hasCollections: hasCollections,
         reopens: reopens,
+        isOpening: isOpening,
       ),
     ),
   );
@@ -138,6 +140,20 @@ void main() {
     expect(find.text('المخزون مش هيتأثر.'), findsOneWidget);
     expect(find.text(_stock), findsNothing);
     expect(find.text(_downPayment), findsOneWidget);
+  });
+
+  testWidgets('an old debt says it leaves the account, with no stock line', (
+    tester,
+  ) async {
+    preview(takesStock: false, isOpening: true);
+    await open(tester);
+
+    expect(
+      find.text('المديونية هتتشال من حساب العميل، ومش بتظهر في المبيعات.'),
+      findsOneWidget,
+    );
+    expect(find.text('المخزون مش هيتأثر.'), findsNothing);
+    expect(find.text(_marked), findsNothing);
   });
 
   testWidgets('the sheet draws no drag handle', (tester) async {

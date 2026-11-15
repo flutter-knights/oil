@@ -1,21 +1,63 @@
 appId: com.flutterknights.oil
-name: Home - a sale priced below cost on 03b makes today a loss, and «الأرباح» shows the negative sales profit signed
+name: Home - 03b refuses a price below cost and names the cost; a sale at cost and an expense make today a loss, and «الأرباح» shows a zero sales profit
 tags:
   - expenses-profits-home
 ---
 - runFlow: ../../helpers/launch_clean.yaml
 - runFlow: ../../helpers/09-expenses-profits-home/add_shell.yaml
 - runFlow:
-    file: ../../helpers/09-expenses-profits-home/sell.yaml
+    file: ../../helpers/sale_start.yaml
     env:
       CUSTOMER: أحمد سعيد
-      PRICE: '600'
-- assertVisible: 'كاش 600 · آجل 0'
-- assertVisible: 'خسارة النهارده\n100 جنيه'
-- assertNotVisible: 'صافي ربح النهارده[\s\S]*'
+- tapOn: 'إضافة صنف'
+- extendedWaitUntil:
+    visible: 'إضافة للفاتورة'
+    timeout: 5000
+- tapOn: 'الصنف[\s\S]*'
+- inputText: Shell
+- waitForAnimationToEnd
+- tapOn:
+    text: '[\s\S]*Shell[\s\S]*'
+    below: 'الصنف, مطلوب'
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: 'مسح'
+    timeout: 5000
+- tapOn:
+    text: 'سعر (الجركن|العبوة)'
+    point: '95%,50%'
+- eraseText
+- inputText: '600'
+- tapOn: 'إضافة للفاتورة'
+- extendedWaitUntil:
+    visible: '[\s\S]*السعر أقل من التكلفة — التكلفة 700 ج.م[\s\S]*'
+    timeout: 5000
+- tapOn: 'ج.م'
+- eraseText
+- inputText: '700'
+- tapOn: 'إضافة للفاتورة'
+- extendedWaitUntil:
+    visible: 'الأصناف · 1'
+    timeout: 5000
+- tapOn: 'بيع جديد'
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- back
+- extendedWaitUntil:
+    visible: 'النهارده لحد دلوقتي'
+    timeout: 10000
+- assertVisible: 'كاش 700 · آجل 0'
+- runFlow:
+    file: ../../helpers/add_expense.yaml
+    env:
+      AMOUNT: '100'
 - runFlow: ../../helpers/09-expenses-profits-home/open_profits.yaml
 - assertVisible: 'خسارة\n100 جنيه'
-- assertVisible: 'المبيعات\n600 جنيه'
+- assertVisible: 'المبيعات\n700 جنيه'
 - assertVisible: 'التكلفة\n700 جنيه'
-- assertVisible: 'ربح المبيعات\n[\s\S]*-100 جنيه'
-- assertVisible: 'المصروفات\n0 جنيه'
+- assertVisible: 'ربح المبيعات\n0 جنيه'
+- assertVisible: 'المصروفات\n100 جنيه'
+- back
+- extendedWaitUntil:
+    visible: 'خسارة النهارده\n100 جنيه'
+    timeout: 5000
+- assertNotVisible: 'صافي ربح النهارده[\s\S]*'

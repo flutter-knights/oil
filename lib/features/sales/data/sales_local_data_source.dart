@@ -9,6 +9,7 @@ import '../model/expense.dart';
 import '../model/expense_draft.dart';
 import '../model/invoice.dart';
 import '../model/line_unit.dart';
+import '../model/opening_debt_draft.dart';
 import '../model/sale_draft.dart';
 import '../model/sale_line.dart';
 import '../model/sale_summary.dart';
@@ -35,7 +36,7 @@ class SalesLocalDataSource {
             innerJoin(customers, customers.id.equalsExp(sales.customerId)),
           ])
           ..addColumns([paid, lineCount])
-          ..where(_onDay(sales.createdAt, day))
+          ..where(_onDay(sales.createdAt, day) & lineCount.isBiggerThanValue(0))
           ..orderBy([
             OrderingTerm.desc(sales.createdAt),
             OrderingTerm.desc(sales.id),
@@ -61,7 +62,11 @@ class SalesLocalDataSource {
     final customers = sales.customerId.count(distinct: true);
     final query = db.selectOnly(sales)
       ..addColumns([customers])
-      ..where(_inMonth(sales.createdAt, month) & sales.voidedAt.isNull());
+      ..where(
+        _inMonth(sales.createdAt, month) &
+            sales.voidedAt.isNull() &
+            db.hasLines(),
+      );
     return query.map((row) => row.read(customers) ?? 0).watchSingle();
   }
 
@@ -109,7 +114,11 @@ class SalesLocalDataSource {
     final used =
         await (db.selectOnly(sales)
               ..addColumns([sales.customerId, sales.plate, lastUsed])
-              ..where(sales.plate.isNotNull() & sales.voidedAt.isNull())
+              ..where(
+                sales.plate.isNotNull() &
+                    sales.plate.isNotValue('') &
+                    sales.voidedAt.isNull(),
+              )
               ..groupBy([sales.customerId, sales.plate])
               ..orderBy([OrderingTerm.desc(lastUsed)]))
             .get();
@@ -184,7 +193,7 @@ class SalesLocalDataSource {
       createdAt: sale.createdAt,
       customerName: customer.name,
       customerPhone: customer.phone,
-      plate: sale.plate,
+      plate: sale.plate == '' ? null : sale.plate,
       isDebt: sale.isDebt,
       total: Money(sale.total),
       paid: Money(saleRow.read(paid) ?? 0),
@@ -195,8 +204,12 @@ class SalesLocalDataSource {
 
   Future<int> add(SaleDraft draft) {
     return db.transaction(() async {
-      final now = DateTime.now();
-      final customerId = await _customerId(draft);
+      final now = draft.soldAt ?? DateTime.now();
+      final customerId = await _customerId(
+        draft.customerId,
+        draft.customerName,
+        draft.isDebt ? draft.phone : null,
+      );
       final saleId = await db
           .into(db.sales)
           .insert(
@@ -256,7 +269,7 @@ class SalesLocalDataSource {
     final products = db.products;
     final allocations = db.paymentAllocations;
     final payments = db.payments;
-    final stockLines =
+    final usedOil =
         await (db.selectOnly(lines).join([
                 innerJoin(
                   products,
@@ -264,9 +277,9 @@ class SalesLocalDataSource {
                   useColumns: false,
                 ),
               ])
-              ..addColumns([lines.id])
-              ..where(lines.saleId.equals(id) & products.usedOil.equals(false))
-              ..limit(1))
+              ..addColumns([products.usedOil])
+              ..where(lines.saleId.equals(id)))
+            .map((row) => row.read(products.usedOil)!)
             .get();
     final live =
         await (db.selectOnly(allocations).join([
@@ -310,7 +323,8 @@ class SalesLocalDataSource {
               .map((row) => row.read(allocations.saleId)!)
               .get();
     return VoidPreview(
-      takesStock: stockLines.isNotEmpty,
+      isOpening: usedOil.isEmpty,
+      takesStock: usedOil.contains(false),
       hasDownPayment: live.any((payment) => payment.source == 'sale'),
       hasCollections: collections.isNotEmpty,
       reopens: reopens,
@@ -382,20 +396,35 @@ class SalesLocalDataSource {
     return (db.delete(db.expenses)..where((row) => row.id.equals(id))).go();
   }
 
-  Future<int> _customerId(SaleDraft draft) async {
-    final phone = draft.phone;
-    final savedPhone = draft.isDebt && phone != null && phone.isNotEmpty
-        ? phone
-        : null;
-    final id = draft.customerId;
+  Future<int> addOpeningDebt(OpeningDebtDraft draft) {
+    return db.transaction(() async {
+      final customerId = await _customerId(
+        draft.customerId,
+        draft.customerName,
+        draft.phone,
+      );
+      await db
+          .into(db.sales)
+          .insert(
+            SalesCompanion.insert(
+              customerId: customerId,
+              createdAt: draft.owedSince,
+              total: draft.amount.piasters,
+              isDebt: true,
+              plate: Value(draft.plate ?? ''),
+            ),
+          );
+      return customerId;
+    });
+  }
+
+  Future<int> _customerId(int? id, String name, String? phone) async {
+    final savedPhone = phone != null && phone.isNotEmpty ? phone : null;
     if (id == null) {
       return db
           .into(db.customers)
           .insert(
-            CustomersCompanion.insert(
-              name: draft.customerName,
-              phone: Value(savedPhone),
-            ),
+            CustomersCompanion.insert(name: name, phone: Value(savedPhone)),
           );
     }
     if (savedPhone != null) {
@@ -447,7 +476,7 @@ class SalesLocalDataSource {
               db.customers,
               db.customers.id.equalsExp(sales.customerId),
             ),
-            leftOuterJoin(lines, lines.saleId.equalsExp(sales.id)),
+            innerJoin(lines, lines.saleId.equalsExp(sales.id)),
           ])
           ..addColumns([paid])
           ..where(
@@ -465,12 +494,10 @@ class SalesLocalDataSource {
     final sales = <int, CostedSale>{};
     for (final row in rows) {
       final sale = row.readTable(db.sales);
-      final line = row.readTableOrNull(db.saleLines);
-      final cost = line == null
-          ? Money.zero
-          : LineUnit.values
-                .byName(line.unit)
-                .times(Money(line.costSnapshot), line.qty);
+      final line = row.readTable(db.saleLines);
+      final cost = LineUnit.values
+          .byName(line.unit)
+          .times(Money(line.costSnapshot), line.qty);
       sales[sale.id] = CostedSale(
         id: sale.id,
         createdAt: sale.createdAt,

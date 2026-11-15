@@ -4,7 +4,6 @@ import '../../../core/error/failures.dart';
 import '../../../core/error/field_error.dart';
 import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/utils/money.dart';
-import '../../../core/utils/search_text.dart';
 import '../../products/model/product.dart';
 import '../model/customer.dart';
 import '../model/sale_line.dart';
@@ -35,6 +34,7 @@ final class NewSaleState extends Equatable {
   final NewSaleStatus status;
   final Failure? failure;
   final int? savedId;
+  final DateTime? day;
 
   const NewSaleState({
     this.customers = const [],
@@ -49,18 +49,12 @@ final class NewSaleState extends Equatable {
     this.status = NewSaleStatus.loading,
     this.failure,
     this.savedId,
+    this.day,
   });
 
   String text(SaleField field) => (input[field] ?? '').trim();
 
-  Customer? get match {
-    final name = SearchText.fold(text(SaleField.customerName));
-    if (name.isEmpty) return null;
-    for (final customer in customers) {
-      if (SearchText.fold(customer.name) == name) return customer;
-    }
-    return null;
-  }
+  Customer? get match => customers.named(text(SaleField.customerName));
 
   Money get total => lines.fold(Money.zero, (sum, line) => sum + line.total);
 
@@ -106,6 +100,7 @@ final class NewSaleState extends Equatable {
     NewSaleStatus? status,
     Failure? Function()? failure,
     int? savedId,
+    DateTime? day,
   }) {
     return NewSaleState(
       customers: customers ?? this.customers,
@@ -120,6 +115,7 @@ final class NewSaleState extends Equatable {
       status: status ?? this.status,
       failure: failure == null ? this.failure : failure(),
       savedId: savedId ?? this.savedId,
+      day: day ?? this.day,
     );
   }
 
@@ -137,5 +133,6 @@ final class NewSaleState extends Equatable {
     status,
     failure,
     savedId,
+    day,
   ];
 }

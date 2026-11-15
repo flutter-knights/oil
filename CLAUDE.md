@@ -445,8 +445,10 @@ UPDATEs existing columns. Design/spec: `docs/superpowers/specs/2026-10-19-restoc
 `lib/features/products/view/edit_product_view.dart` and `EditProductCubit` over
 `ProductsRepository.getAll`/`update` (`update` writes only the editable columns — never `cost`, stock,
 `usedOil` or `stoppedAt`) and the existing `reactivate`, on `/edit-product` (product id in `extra`).
-Seeded from a real `Product`, dirty-gated, own-barcode excluded from the taken set. `sizeMl` and `saleMode`
-are read-only (referenced by old sale lines; `CustomSegmentedControl` gained an `enabled` flag). Stock and
+Seeded from a real `Product`, dirty-gated, own-barcode excluded from the taken set. `sizeMl` is read-only
+(`CustomSegmentedControl` gained an `enabled` flag). `saleMode` is editable (`saleModeChanged`, part of
+`isDirty`): a sale line stores its own unit, so no invoice depends on it; a loose remainder stays on the
+stock line after a switch to «جركن بس», for جرد to clear. «لتر بس» reads «سايب بس». Stock and
 cost are never edited here (توريد/جرد). Used oil edits name + container + سعر الجركن only. Design/spec:
 `docs/superpowers/specs/2026-10-19-edit-product-design.md` and the plan.
 
@@ -507,7 +509,31 @@ would push text below AA.
   each row matched to its invoice by id.
 Spec and plan: `docs/superpowers/specs/2026-10-20-corrections-design.md` and the matching plan.
 
+Old debts (مديونية قديمة), from 06's app-bar button to `/opening-debt` (`OpeningDebtView`, `OpeningDebtCubit` over
+`SalesRepository.getCustomers`/`addOpeningDebt`): a customer picked or typed as on 03 (a matched one brings
+their phone, a new one is created), an optional phone (ASCII digits) and plate (an `AppAutocompleteField` with the
+matched customer's earlier plates and their pills, as on 03), a whole-pound amount and a date (`showDatePicker`, today
+at most, `AppIcons.calendar`). It saves a debt `sales` row with **no lines**, plate `''` when none is typed,
+dated at that day's midnight, so it sorts before the same day's invoices and is paid first, then replaces itself with the customer's 07. There is no schema change, so an
+installed copy updates in place and old Drive copies still restore: "no lines" is the marker. A read that
+counts sales skips it (`_hasLines` in `watchDay`, `watchMonthCustomers`; `_periodSales` inner-joins the lines),
+so it is never a sale, a profit or a month customer; the debts ledger reads it like any debt and flags it
+(`DebtInvoice.isOpening`, `Invoice.isOpening`), so collections pay it oldest first. 07's card badges it
+«مديونية قديمة» and drops an empty plate (`openPlates` and `Customer.plates` skip `''`; `getInvoice` maps it to
+null); the invoice PDF prints «مديونية قديمة» in place of the column band, the statement PDF beside its number.
+08's «إلغاء الفاتورة» voids one typed wrong. A test that seeds a `sales` row by hand gives it a line, or it reads
+as an old debt. `beforeOpen` creates `sale_lines_sale_id` (`CREATE INDEX IF NOT EXISTS`), so the ledger's
+`EXISTS` stays fast; restore copies rows, so old and new Drive copies are unaffected. 08's void sheet says an old
+debt leaves the account (`VoidPreview.isOpening`), 07b's chips name it with its year, and the statement PDF drops
+the column band when every invoice on it is an old debt.
+
 Sale polish, inside `lib/features/sales/`:
+- 03b's below-cost error names the unit's cost (`fieldPriceBelowCostOf`, `SaleLine.unitCost`: per container, or per
+  litre on a litre line), composed in the sheet since `FieldError` carries no value.
+- The sales tab's «بيع جديد» on another day pushes `/new-sale` with that day in `extra` (`DateTime`; none for
+  today, and home passes none). `NewSaleCubit.start(day:)` keeps it, 03's subtitle reads «بتاريخ …», and
+  `SaleDraft.soldAt` (`atClockOn(day, now())`, `core/utils/day_clock.dart`, which `ExpenseCubit` shares) dates
+  the sale and its down-payment; null stays `DateTime.now()`.
 - 03b refuses an agreed price below the unit's cost (`FieldError.priceBelowCost`, `SaleLine.belowCost`): the cost
   is per container or per litre, equal is allowed, and a product already listed under its cost still sells at
   its list price (the check needs the price below both). Used oil costs 0, so it has no floor.

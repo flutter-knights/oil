@@ -55,3 +55,10 @@ current `main` with the current kit; the mockups are the spec for behaviour/IA, 
 `CustomSegmentedControl` gains an **`enabled`** flag (today `onSegmentChanged` is required) to render the
 locked `saleMode` read-only. `CustomTextInput`/`CustomNumericInput` already expose `enabled`, so the other
 locks are free. No new structural widget, no `--p-*`.
+
+## Revision 2026-11-14
+
+D2 holds for `sizeMl` only. `saleMode` is editable: a sale line stores its own `unit`, so changing how a
+product sells going forward touches no old invoice. The shop owner hit the lock on a product with no sales
+at all, where «مربوط بفواتير قديمة» was simply untrue. A loose remainder stays on the stock line after a
+switch to «جركن بس», for جرد to clear. «لتر بس» is renamed «سايب بس».

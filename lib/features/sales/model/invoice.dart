@@ -55,6 +55,8 @@ class Invoice extends Equatable {
     this.isVoided = false,
   });
 
+  bool get isOpening => lines.isEmpty;
+
   Money get remaining => isDebt && !isVoided ? total - paid : Money.zero;
 
   @override

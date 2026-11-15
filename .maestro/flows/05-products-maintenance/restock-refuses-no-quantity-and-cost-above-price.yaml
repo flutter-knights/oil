@@ -31,6 +31,7 @@ tags:
 - inputText: '2'
 - assertNotVisible: 'زوّد كمية أول'
 - assertVisible: '7 جراكن'
+- tapOn: 'توريد'
 - tapOn:
     text: 'سعر التوريد[\s\S]*'
     point: '95%,50%'

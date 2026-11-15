@@ -54,6 +54,7 @@ tags:
     notVisible: 'الفرق كبير شوية'
     timeout: 5000
 - assertNotVisible: 'اتظبط المخزون'
+- tapOn: 'جرد المخزون'
 - back
 - extendedWaitUntil:
     visible: 'ابحث بالاسم أو الماركة أو اللزوجة'

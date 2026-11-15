@@ -1,5 +1,5 @@
 appId: com.flutterknights.oil
-name: Used oil - 05 needs a name, a size above zero and a price
+name: Used products - 05 needs a name and a price above zero, and asks no size
 tags:
   - products-piece-usedoil
 ---
@@ -8,20 +8,19 @@ tags:
     file: ../../helpers/03-products-piece-usedoil/open_new_product.yaml
     env:
       KIND: used
+- assertNotVisible: 'الحجم[\s\S]*'
 - tapOn: 'حفظ المنتج'
 - extendedWaitUntil:
     visible: 'مطلوب'
     timeout: 5000
 - assertVisible: 'حفظ المنتج'
 - assertVisible:
-    text: 'زيت مستعمل[\s\S]*'
+    text: 'مستعمل \(هالك\)[\s\S]*'
     checked: true
 - tapOn: 'اسم المنتج[\s\S]*'
 - inputText: زيت محروق
-- tapOn: 'الحجم[\s\S]*'
+- tapOn: 'السعر[\s\S]*'
 - inputText: '0'
-- tapOn: 'سعر الجركن[\s\S]*'
-- inputText: '300'
 - tapOn: 'حفظ المنتج'
 - extendedWaitUntil:
     visible: '[\s\S]*رقم مش صحيح[\s\S]*'
@@ -29,13 +28,13 @@ tags:
 - assertNotVisible: 'مطلوب'
 - assertVisible: 'حفظ المنتج'
 - tapOn:
-    text: 'الحجم[\s\S]*'
+    text: 'السعر[\s\S]*'
     point: '95%,50%'
 - eraseText
-- inputText: '20'
+- inputText: '300'
 - assertNotVisible: '[\s\S]*رقم مش صحيح[\s\S]*'
 - tapOn: 'حفظ المنتج'
 - extendedWaitUntil:
     visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
     timeout: 5000
-- assertVisible: 'زيت محروق\nجركن بس\n20 لتر · من غير مخزون\nجركن 300'
+- assertVisible: 'زيت محروق\nبالقطعة\nهالك · من غير مخزون\nالقطعة 300'

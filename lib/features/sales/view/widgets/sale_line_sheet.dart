@@ -9,6 +9,7 @@ import '../../../../app/theme/color_scheme.dart';
 import '../../../../app/theme/typography_styles.dart';
 import '../../../../core/constants/locale_info.dart';
 import '../../../../core/di/dependency_injection.dart';
+import '../../../../core/error/field_error.dart';
 import '../../../../core/presentation/utils/barcode_scanning.dart';
 import '../../../../core/presentation/utils/enum_localization.dart';
 import '../../../../core/utils/app_format.dart';
@@ -326,7 +327,12 @@ class _SaleLineSheetState extends State<_SaleLineSheet> {
       allowDecimal: false,
       emphasized: true,
       suffix: l10n.currencySymbol,
-      errorText: state.errors[SaleLineField.price]?.localized(l10n),
+      errorText: switch ((state.errors[SaleLineField.price], state.line)) {
+        (FieldError.priceBelowCost, final line?) => l10n.fieldPriceBelowCostOf(
+          AppFormat.money(line.unitCost),
+        ),
+        (final error, _) => error?.localized(l10n),
+      },
     );
   }
 

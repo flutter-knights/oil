@@ -50,7 +50,7 @@ they cover. A flow calls helpers by a relative path, `../../helpers/<name>.yaml`
 | `go_tab` | `TAB`: home, sales, products, debts or settings | that tab |
 | `add_oil_product` | `BRAND` `GRADE` `SIZE` `COST` `SEALED`, `MODE` whole, liter or both (default), `WHOLE_PRICE` unless liter, `LITER_PRICE` unless whole; optional `NAME` `BARCODE` `LOOSE` `MIN` | 04, snackbar «اتحفظ المنتج» |
 | `add_piece_product` | `NAME` `COST` `PRICE` `COUNT`; optional `MIN` | 04 |
-| `add_used_oil` | `NAME` `SIZE` `PRICE`; once per database | 04 |
+| `add_used_oil` | `NAME` `PRICE`; a name no other used product or piece holds | 04 |
 | `add_expense` | `AMOUNT`; optional `NOTE` | 02, snackbar «اتسجل المصروف» |
 | `sale_start` | `CUSTOMER` | 03 with the customer typed |
 | `sale_add_line` | `QUERY` or `BARCODE`; optional `QTY` (1), `UNIT` whole or liter, `PRICE`, `SHORTAGE` add or stop | 03 with the line added, or 03c for `SHORTAGE: stop` |

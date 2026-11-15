@@ -12,7 +12,9 @@ import '../model/statement.dart';
 class DebtsLocalDataSource {
   final AppDatabase db;
 
-  const DebtsLocalDataSource({required this.db});
+  late final _itemized = db.hasLines();
+
+  DebtsLocalDataSource({required this.db});
 
   Stream<List<Statement>> watchDebtors() {
     return _ledger().watch().map(
@@ -85,17 +87,19 @@ class DebtsLocalDataSource {
     final allocations = db.paymentAllocations;
     final payments = db.payments;
     return db.select(customers).join([
-      leftOuterJoin(
-        sales,
-        sales.customerId.equalsExp(customers.id) & sales.isDebt.equals(true),
-      ),
-      leftOuterJoin(allocations, allocations.saleId.equalsExp(sales.id)),
-      leftOuterJoin(payments, payments.id.equalsExp(allocations.paymentId)),
-    ])..orderBy([
-      OrderingTerm.asc(sales.createdAt),
-      OrderingTerm.asc(sales.id),
-      OrderingTerm.asc(allocations.id),
-    ]);
+        leftOuterJoin(
+          sales,
+          sales.customerId.equalsExp(customers.id) & sales.isDebt.equals(true),
+        ),
+        leftOuterJoin(allocations, allocations.saleId.equalsExp(sales.id)),
+        leftOuterJoin(payments, payments.id.equalsExp(allocations.paymentId)),
+      ])
+      ..orderBy([
+        OrderingTerm.asc(sales.createdAt),
+        OrderingTerm.asc(sales.id),
+        OrderingTerm.asc(allocations.id),
+      ])
+      ..addColumns([_itemized]);
   }
 
   JoinedSelectStatement _ledgerOf(int customerId) =>
@@ -113,7 +117,10 @@ class DebtsLocalDataSource {
       );
       final sale = row.readTableOrNull(db.sales);
       if (sale == null) continue;
-      if (sale.voidedAt == null) ledger.sales[sale.id] = sale;
+      if (sale.voidedAt == null) {
+        ledger.sales[sale.id] = sale;
+        if (row.read(_itemized) == false) ledger.opening.add(sale.id);
+      }
       final allocation = row.readTableOrNull(db.paymentAllocations);
       final payment = row.readTableOrNull(db.payments);
       if (allocation == null || payment == null) continue;
@@ -130,6 +137,7 @@ class _Ledger {
   final latest = <int, ({Money amount, PaymentRow payment})>{};
   final payments = <int, PaymentRow>{};
   final splits = <int, List<Allocation>>{};
+  final opening = <int>{};
 
   _Ledger(this.customer);
 
@@ -179,6 +187,7 @@ class _Ledger {
       id: sale.id,
       createdAt: sale.createdAt,
       plate: sale.plate!,
+      isOpening: opening.contains(sale.id),
       total: Money(sale.total),
       paid: paid[sale.id] ?? Money.zero,
       latest: last == null

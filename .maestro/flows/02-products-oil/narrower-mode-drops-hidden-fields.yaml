@@ -40,7 +40,7 @@ tags:
       SEALED: '3'
       LOOSE: '1.5'
 - tapOn: 'منتج جديد'
-- tapOn: 'لتر بس'
+- tapOn: 'سايب بس'
 - extendedWaitUntil:
     notVisible: 'سعر الجركن[\s\S]*'
     timeout: 5000
@@ -49,4 +49,4 @@ tags:
 - extendedWaitUntil:
     visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
     timeout: 5000
-- assertVisible: '.?Total 10W-40.? — 4 لتر\nلتر بس\n.?Total.? · .?10W-40.? · 4 لتر\n3 جراكن · 1.5 لتر سايب\nلتر 150'
+- assertVisible: '.?Total 10W-40.? — 4 لتر\nسايب بس\n.?Total.? · .?10W-40.? · 4 لتر\n3 جراكن · 1.5 لتر سايب\nلتر 150'

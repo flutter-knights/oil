@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/constants/app_locales.dart';
+import 'package:oil/features/products/model/sale_mode.dart';
+import 'package:oil/features/products/model/product_draft.dart';
 import 'package:oil/features/products/model/product.dart';
 import 'package:oil/features/products/view/edit_product_view.dart';
 import 'package:oil/features/products/view_model/edit_product_cubit.dart';
@@ -78,6 +80,28 @@ void main() {
     await pump(tester, [sampleProduct(id: 7)]);
 
     expect(tester.widget<TextField>(field(l10n.size)).enabled, isFalse);
+  });
+
+  testWidgets('the sale mode switches and saves, with no history caption', (
+    tester,
+  ) async {
+    await pump(tester, [sampleProduct(id: 7)]);
+
+    expect(find.text(l10n.lockedByHistory), findsOneWidget);
+    expect(find.text(l10n.literPrice), findsOneWidget);
+    await tester.ensureVisible(find.text(l10n.saleModeWhole));
+    await tester.tap(find.text(l10n.saleModeWhole));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.literPrice), findsNothing);
+    await tester.tap(find.text(l10n.saveChanges));
+    await tester.pumpAndSettle();
+
+    final draft =
+        verify(() => repository.update(7, captureAny())).captured.single
+            as ProductDraft;
+    expect(draft.saleMode, SaleMode.whole);
+    expect(find.text('home'), findsOneWidget);
   });
 
   testWidgets('a stopped product shows the reactivate callout', (tester) async {

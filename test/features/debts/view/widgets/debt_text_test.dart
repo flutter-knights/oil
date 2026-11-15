@@ -160,6 +160,44 @@ void main() {
       );
     });
 
+    test('a paid-off old debt reads as one instead of a blank plate', () {
+      final paidOff = sampleDebtInvoice(
+        plate: '',
+        isOpening: true,
+        paid: const Money.pounds(500),
+      );
+
+      expect(
+        paidOff.paidOffSubtitle(ar, 'ar'),
+        '12 سبتمبر 2026 · مديونية قديمة',
+      );
+    });
+
+    test('a paid-off old debt keeps its plate after the mark', () {
+      final paidOff = sampleDebtInvoice(
+        isOpening: true,
+        paid: const Money.pounds(500),
+      );
+
+      expect(
+        paidOff.paidOffSubtitle(ar, 'ar'),
+        '12 سبتمبر 2026 · مديونية قديمة · لوحة \u2068س ب ع 2190\u2069',
+      );
+    });
+
+    test('an old debt\'s chip names it and its year', () {
+      final old = sampleDebtInvoice(
+        isOpening: true,
+        createdAt: DateTime(2025, 9, 20),
+        paid: Money.zero,
+      );
+
+      expect(
+        old.allocationSubtitle(ar, 'ar', sampleToday),
+        'مديونية قديمة · 20 سبتمبر 2025 · متبقي 500',
+      );
+    });
+
     test('a preview row reads the sale day and what it owes before paying', () {
       final [older, newer] = sampleStatement().open;
 

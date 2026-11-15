@@ -101,7 +101,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saleModeWhole => 'Sealed only';
 
   @override
-  String get saleModeLiter => 'By the litre';
+  String get saleModeLiter => 'Loose only';
 
   @override
   String get saleModeBothBadge => 'Sealed + litre';
@@ -369,6 +369,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newSale => 'New sale';
+
+  @override
+  String newSaleOnDay(String day) {
+    return 'Dated $day';
+  }
 
   @override
   String get salesSearchHint => 'Search by customer, invoice number or plate';
@@ -1458,4 +1463,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldPriceBelowCost => 'Price is below cost';
+
+  @override
+  String fieldPriceBelowCostOf(String cost) {
+    return 'Price is below cost — the cost is $cost EGP';
+  }
+
+  @override
+  String get openingDebt => 'Old debt';
+
+  @override
+  String get openingDebtTitle => 'Record an old debt';
+
+  @override
+  String get openingDebtSince => 'Owed since';
+
+  @override
+  String get openingDebtHint =>
+      'It goes on the customer\'s debts and is not counted in sales or profits';
+
+  @override
+  String get openingDebtSaved => 'Old debt saved';
+
+  @override
+  String get voidOpeningDebt =>
+      'The debt comes off the customer\'s account; it was never on the sales tab.';
 }

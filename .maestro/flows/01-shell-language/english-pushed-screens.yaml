@@ -17,9 +17,9 @@ tags:
     timeout: 5000
 - assertVisible: 'New product'
 - assertVisible: 'Sealed only'
-- assertVisible: 'By the litre'
+- assertVisible: 'Loose only'
 - assertVisible: 'Both'
-- assertVisible: 'Used oil[\s\S]*'
+- assertVisible: 'Used \(scrap\)\nUsed oil or filters[\s\S]*'
 - assertVisible: 'Sold by the piece[\s\S]*'
 - assertVisible: 'Product name, Optional[\s\S]*'
 - assertVisible: 'Brand, Required[\s\S]*'

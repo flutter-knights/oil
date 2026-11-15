@@ -24,6 +24,12 @@ part 'app_database.g.dart';
     Settings,
   ],
 )
+extension SaleLinesCheck on AppDatabase {
+  Expression<bool> hasLines() => existsQuery(
+    select(saleLines)..where((line) => line.saleId.equalsExp(sales.id)),
+  );
+}
+
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(executor ?? driftDatabase(name: 'oil'));
@@ -43,6 +49,11 @@ class AppDatabase extends _$AppDatabase {
         mode: InsertMode.insertOrIgnore,
       );
     },
-    beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
+    beforeOpen: (_) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS sale_lines_sale_id ON sale_lines (sale_id)',
+      );
+    },
   );
 }

@@ -113,10 +113,11 @@ class _VoidSaleBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.s8,
       children: [
-        Text(
-          preview.takesStock ? l10n.voidSaleStock : l10n.voidSaleNoStock,
-          style: style,
-        ),
+        if (!preview.isOpening)
+          Text(
+            preview.takesStock ? l10n.voidSaleStock : l10n.voidSaleNoStock,
+            style: style,
+          ),
         if (preview.hasDownPayment)
           Text(l10n.voidSaleDownPayment, style: style),
         if (preview.hasCollections)
@@ -126,7 +127,10 @@ class _VoidSaleBody extends StatelessWidget {
             l10n.voidSaleReopens(reopens.map(l10n.invoiceTitle).join(' · ')),
             style: TS.medium12.copyWith(color: AppTone.warning.colors.color),
           ),
-        Text(l10n.voidSaleMarked, style: style),
+        Text(
+          preview.isOpening ? l10n.voidOpeningDebt : l10n.voidSaleMarked,
+          style: style,
+        ),
       ],
     );
   }

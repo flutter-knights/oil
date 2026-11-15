@@ -69,5 +69,5 @@ tags:
       SEALED: '2'
       LOOSE: '7.5'
 - scrollUntilVisible:
-    element: '.?Mobil 5W-30.? — 20 لتر\nلتر بس\n.?Mobil.? · .?5W-30.? · 20 لتر\nجركنين · 7.5 لتر سايب\nلتر 90'
+    element: '.?Mobil 5W-30.? — 20 لتر\nسايب بس\n.?Mobil.? · .?5W-30.? · 20 لتر\nجركنين · 7.5 لتر سايب\nلتر 90'
     timeout: 10000

@@ -101,7 +101,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saleModeWhole => 'جركن بس';
 
   @override
-  String get saleModeLiter => 'لتر بس';
+  String get saleModeLiter => 'سايب بس';
 
   @override
   String get saleModeBothBadge => 'جركن + لتر';
@@ -379,6 +379,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get newSale => 'بيع جديد';
+
+  @override
+  String newSaleOnDay(String day) {
+    return 'بتاريخ $day';
+  }
 
   @override
   String get salesSearchHint => 'ابحث باسم العميل أو رقم الفاتورة أو اللوحة';
@@ -1491,4 +1496,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fieldPriceBelowCost => 'السعر أقل من التكلفة';
+
+  @override
+  String fieldPriceBelowCostOf(String cost) {
+    return 'السعر أقل من التكلفة — التكلفة $cost ج.م';
+  }
+
+  @override
+  String get openingDebt => 'مديونية قديمة';
+
+  @override
+  String get openingDebtTitle => 'تسجيل مديونية قديمة';
+
+  @override
+  String get openingDebtSince => 'تاريخ المديونية';
+
+  @override
+  String get openingDebtHint =>
+      'بتتسجل على العميل في صفحة الديون، ومش بتتحسب في المبيعات ولا الأرباح';
+
+  @override
+  String get openingDebtSaved => 'اتسجلت المديونية';
+
+  @override
+  String get voidOpeningDebt =>
+      'المديونية هتتشال من حساب العميل، ومش بتظهر في المبيعات.';
 }

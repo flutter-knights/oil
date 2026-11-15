@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/failures.dart';
 import '../../../core/error/field_error.dart';
+import '../../../core/utils/day_clock.dart';
 import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/utils/money.dart';
 import '../data/sales_repository.dart';
@@ -61,7 +62,7 @@ class ExpenseCubit extends Cubit<ExpenseState> {
     final expense = state.expense;
     final title = state.title.trim();
     final draft = ExpenseDraft(
-      spentAt: expense?.spentAt ?? _atNow(state.day),
+      spentAt: expense?.spentAt ?? atClockOn(state.day, now()),
       amount: Money.pounds(pounds),
       title: title.isEmpty ? null : title,
     );
@@ -79,18 +80,6 @@ class ExpenseCubit extends Cubit<ExpenseState> {
     await _write(
       () => repository.deleteExpense(expense.id),
       ExpenseStatus.deleted,
-    );
-  }
-
-  DateTime _atNow(DateTime day) {
-    final clock = now();
-    return DateTime(
-      day.year,
-      day.month,
-      day.day,
-      clock.hour,
-      clock.minute,
-      clock.second,
     );
   }
 
