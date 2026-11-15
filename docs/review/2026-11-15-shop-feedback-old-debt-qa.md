@@ -5,7 +5,7 @@ Runner: Maestro · Date: 2026-11-15
 
 ## First pass
 
-Groups 00, 01 and 05–09, 116 flows: 8 groups' worth of failures, 12 flows in all. 08 passed 10/10, and the new
+Groups 00, 01 and 05–09, 116 flows: 12 failed. 08 passed 10/10, and the new
 `old-debt-lands-on-statement-not-sales.yaml` passed in 07.
 
 ## Causes
