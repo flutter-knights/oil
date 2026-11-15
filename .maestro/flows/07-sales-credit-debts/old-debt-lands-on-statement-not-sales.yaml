@@ -1,0 +1,37 @@
+appId: com.flutterknights.oil
+name: Old debt - 06's button records an old debt on the customer's 07, never as a sale
+tags:
+  - sales-credit-debts
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: debts
+- tapOn: 'مديونية قديمة'
+- extendedWaitUntil:
+    visible: 'تسجيل مديونية قديمة'
+    timeout: 5000
+- tapOn: 'اسم العميل[\s\S]*'
+- inputText: حسن فتحي
+- tapOn: 'رقم اللوحة[\s\S]*'
+- inputText: ط ر 4411
+- tapOn: 'المبلغ[\s\S]*'
+- inputText: '1500'
+- hideKeyboard
+- tapOn: 'حفظ'
+- extendedWaitUntil:
+    visible: '1,500 جنيه'
+    timeout: 5000
+- assertVisible: '[\s\S]*حسن فتحي[\s\S]*'
+- assertVisible: '[\s\S]*مديونية قديمة[\s\S]*'
+- assertVisible: '[\s\S]*ط ر 4411[\s\S]*'
+- back
+- extendedWaitUntil:
+    visible: '[\s\S]*حسن فتحي[\s\S]*'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- assertNotVisible: '[\s\S]*حسن فتحي[\s\S]*'

@@ -6,7 +6,7 @@ tags:
 - runFlow: ../../helpers/launch_clean.yaml
 - runFlow: ../../helpers/03-products-piece-usedoil/open_new_product.yaml
 - extendedWaitUntil:
-    visible: 'زيت مستعمل\nمن غير مخزون[\s\S]*'
+    visible: 'مستعمل \(هالك\)\nزيت أو فلاتر مستعملة[\s\S]*'
     timeout: 5000
 - assertVisible:
     text: 'بيتباع بالقطعة\nزي الفلاتر[\s\S]*'
@@ -27,7 +27,7 @@ tags:
 - assertVisible: 'متوسط السعر, مطلوب[\s\S]*'
 - assertVisible: 'العدد, مطلوب[\s\S]*'
 - assertVisible: 'حد النقص[\s\S]*'
-- assertNotVisible: 'زيت مستعمل[\s\S]*'
+- assertNotVisible: 'مستعمل \(هالك\)[\s\S]*'
 - assertNotVisible: '[\s\S]*تلقائي[\s\S]*'
 - assertNotVisible: 'الباركود[\s\S]*'
 - assertNotVisible: 'الماركة[\s\S]*'
@@ -47,7 +47,7 @@ tags:
     text: 'بيتباع بالقطعة[\s\S]*'
     checked: false
 - assertVisible:
-    text: 'زيت مستعمل\nمن غير مخزون[\s\S]*'
+    text: 'مستعمل \(هالك\)\nزيت أو فلاتر مستعملة[\s\S]*'
     checked: false
 - assertVisible: 'اسم المنتج, اختياري[\s\S]*'
 - assertVisible: 'الماركة[\s\S]*'

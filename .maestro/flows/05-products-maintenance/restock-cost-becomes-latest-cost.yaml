@@ -25,6 +25,8 @@ tags:
 - assertVisible: '200'
 - tapOn: 'الكمية المضافة[\s\S]*'
 - inputText: '2'
+- assertVisible: '12 جركن'
+- tapOn: 'توريد'
 - tapOn:
     text: 'سعر التوريد[\s\S]*'
     point: '95%,50%'

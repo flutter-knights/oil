@@ -8,7 +8,6 @@ tags:
     file: ../../helpers/add_used_oil.yaml
     env:
       NAME: زيت مستعمل
-      SIZE: '20'
       PRICE: '300'
 - tapOn:
     text: 'زيت مستعمل\n[\s\S]*'

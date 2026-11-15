@@ -8,7 +8,6 @@ tags:
     file: ../../helpers/add_used_oil.yaml
     env:
       NAME: زيت محروق
-      SIZE: '20'
       PRICE: '300'
 - runFlow:
     file: ../../helpers/08-corrections-void/cash_sale.yaml
@@ -41,5 +40,5 @@ tags:
     env:
       TAB: products
 - extendedWaitUntil:
-    visible: 'زيت محروق\nجركن بس\n20 لتر · من غير مخزون\nجركن 300'
+    visible: 'زيت محروق\nبالقطعة\nهالك · من غير مخزون\nالقطعة 300'
     timeout: 5000

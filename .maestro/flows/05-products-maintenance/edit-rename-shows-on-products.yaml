@@ -45,8 +45,14 @@ tags:
     visible: 'حفظ التعديلات'
     timeout: 5000
 - assertVisible: 'زيت موبيل الذهبي'
-- tapOn: 'اسم المنتج[\s\S]*'
-- eraseText
+- repeat:
+    times: 2
+    commands:
+      - tapOn:
+          text: 'اسم المنتج[\s\S]*'
+          point: '5%,50%'
+      - eraseText
+- assertNotVisible: '[\s\S]*زيت موبيل الذهبي[\s\S]*'
 - tapOn: 'تعديل المنتج'
 - tapOn: 'حفظ التعديلات'
 - extendedWaitUntil:

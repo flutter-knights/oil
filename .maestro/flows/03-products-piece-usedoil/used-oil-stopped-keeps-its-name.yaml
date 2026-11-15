@@ -1,0 +1,43 @@
+appId: com.flutterknights.oil
+name: Used products - a stopped one keeps «مستعمل (هالك)» on 05 but still holds its name
+tags:
+  - products-piece-usedoil
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_used_oil.yaml
+    env:
+      NAME: زيت محروق
+      PRICE: '300'
+- tapOn: 'المنتجات'
+- longPressOn: 'زيت محروق\nبالقطعة[\s\S]*'
+- extendedWaitUntil:
+    visible: 'إيقاف'
+    timeout: 5000
+- assertVisible: 'تعديل المنتج'
+- assertNotVisible: 'توريد'
+- assertNotVisible: 'جرد المخزون'
+- runFlow: ../../helpers/03-products-piece-usedoil/stop_from_menu.yaml
+- assertNotVisible: 'زيت محروق\nبالقطعة[\s\S]*'
+- runFlow:
+    file: ../../helpers/03-products-piece-usedoil/open_new_product.yaml
+    env:
+      KIND: used
+- tapOn: 'اسم المنتج[\s\S]*'
+- inputText: زيت محروق
+- tapOn: 'السعر[\s\S]*'
+- inputText: '250'
+- tapOn: 'حفظ المنتج'
+- extendedWaitUntil:
+    visible: '[\s\S]*فيه صنف بنفس الاسم[\s\S]*'
+    timeout: 5000
+- assertVisible: 'حفظ المنتج'
+- assertNotVisible: '[\s\S]*في منتج موقوف بنفس البيانات[\s\S]*'
+- tapOn: 'منتج جديد'
+- waitForAnimationToEnd
+- back
+- extendedWaitUntil:
+    visible: 'ابحث بالاسم أو الماركة أو اللزوجة'
+    timeout: 5000
+- assertVisible: 'منتجات موقوفة\n1[\s\S]*'
+- assertNotVisible: 'زيت محروق\nبالقطعة[\s\S]*'

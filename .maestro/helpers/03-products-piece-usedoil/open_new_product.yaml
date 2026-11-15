@@ -25,11 +25,11 @@ appId: com.flutterknights.oil
       true: ${KIND == 'used'}
     commands:
       - extendedWaitUntil:
-          visible: 'زيت مستعمل\nمن غير مخزون[\s\S]*'
+          visible: 'مستعمل \(هالك\)\nزيت أو فلاتر مستعملة[\s\S]*'
           timeout: 5000
       - tapOn:
-          text: 'زيت مستعمل[\s\S]*'
+          text: 'مستعمل \(هالك\)[\s\S]*'
           point: '9%,50%'
       - assertVisible:
-          text: 'زيت مستعمل[\s\S]*'
+          text: 'مستعمل \(هالك\)[\s\S]*'
           checked: true

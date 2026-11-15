@@ -8,7 +8,6 @@ tags:
     file: ../../helpers/add_used_oil.yaml
     env:
       NAME: زيت محروق
-      SIZE: '20'
       PRICE: '300'
 - runFlow:
     file: ../../helpers/sale_start.yaml
@@ -21,11 +20,11 @@ tags:
       QTY: '3'
       PRICE: '350'
 - assertNotVisible: 'المخزون مش كفاية'
-- assertVisible: '[\s\S]*3 جراكن × 350[\s\S]*'
+- assertVisible: '[\s\S]*3 قطع × 350[\s\S]*'
 - runFlow: ../../helpers/sale_finish_cash.yaml
 - back
 - runFlow:
     file: ../../helpers/go_tab.yaml
     env:
       TAB: products
-- assertVisible: 'زيت محروق\nجركن بس\n20 لتر · من غير مخزون\nجركن 300'
+- assertVisible: 'زيت محروق\nبالقطعة\nهالك · من غير مخزون\nالقطعة 300'

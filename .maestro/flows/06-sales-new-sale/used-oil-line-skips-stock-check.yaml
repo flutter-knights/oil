@@ -8,7 +8,6 @@ tags:
     file: ../../helpers/add_used_oil.yaml
     env:
       NAME: زيت مستعمل
-      SIZE: '20'
       PRICE: '300'
 - runFlow:
     file: ../../helpers/sale_start.yaml
@@ -24,7 +23,7 @@ tags:
       QUERY: مستعمل
 - assertNotVisible: '[\s\S]*متاح: [\s\S]*'
 - assertNotVisible: 'نوع البيع'
-- assertVisible: 'سعر الجركن'
+- assertVisible: 'سعر القطعة'
 - tapOn: 'زوّد'
 - tapOn: 'زوّد'
 - assertVisible: '3, [\s\S]*زيت مستعمل[\s\S]*'
@@ -35,7 +34,7 @@ tags:
     timeout: 5000
 - assertNotVisible: '[\s\S]*المخزون مش كفاية[\s\S]*'
 - tapOn: 'بيع جديد'
-- assertVisible: '[\s\S]*زيت مستعمل[\s\S]*3 جراكن × 300[\s\S]*900[\s\S]*'
+- assertVisible: '[\s\S]*زيت مستعمل[\s\S]*3 قطع × 300[\s\S]*900[\s\S]*'
 - assertNotVisible: '[\s\S]*بعد البيع هيبقى[\s\S]*'
 - assertVisible: '900 جنيه'
 - runFlow: ../../helpers/sale_finish_cash.yaml
