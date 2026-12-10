@@ -44,6 +44,14 @@ reopens old invoices.
 08, its PDF and its buttons stay as they are. The seller sees the caption in WhatsApp's send preview
 before sending it. 07's statement PDF reads invoices through `getInvoice` too, and ignores `owed`.
 
+## Revision after review
+
+07's «كشف حساب كامل» reads every invoice through `getInvoice`, so `owed` now runs once per invoice, and
+`_paid()` scanned `payment_allocations` for each sale. `beforeOpen` now also creates
+`payment_allocations_sale_id` (`CREATE INDEX IF NOT EXISTS`, as `sale_lines_sale_id`): no schema change,
+and every `_paid()` and the debts ledger get faster too. On a 100-invoice debtor one `owed` read went from
+about 43 ms to 1 ms.
+
 ## Out
 
 A كشف حساب attached to 08's send, a balance on the invoice PDF, and the account total on 07's captions

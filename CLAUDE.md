@@ -526,8 +526,8 @@ so it is never a sale, a profit or a month customer; the debts ledger reads it l
 «مديونية قديمة» and drops an empty plate (`openPlates` and `Customer.plates` skip `''`; `getInvoice` maps it to
 null); the invoice PDF prints «مديونية قديمة» in place of the column band, the statement PDF beside its number.
 08's «إلغاء الفاتورة» voids one typed wrong. A test that seeds a `sales` row by hand gives it a line, or it reads
-as an old debt. `beforeOpen` creates `sale_lines_sale_id` (`CREATE INDEX IF NOT EXISTS`), so the ledger's
-`EXISTS` stays fast; restore copies rows, so old and new Drive copies are unaffected. 08's void sheet says an old
+as an old debt. `beforeOpen` creates `sale_lines_sale_id` and `payment_allocations_sale_id` (`CREATE INDEX IF NOT
+EXISTS`), so the ledger's `EXISTS` and every `_paid()` stay fast; restore copies rows, so old and new Drive copies are unaffected. 08's void sheet says an old
 debt leaves the account (`VoidPreview.isOpening`), 07b's chips name it with its year, and the statement PDF drops
 the column band when every invoice on it is an old debt.
 
