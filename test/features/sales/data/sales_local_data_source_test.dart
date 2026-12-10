@@ -1701,11 +1701,9 @@ void main() {
         await allocate(karim, first, const Money.pounds(400));
 
         expect((await source.getInvoice(first)).owed, const Money.pounds(1200));
-        expect(
-          (await source.getInvoice(second)).owed,
-          const Money.pounds(1200),
-        );
-        expect((await source.getInvoice(second)).owesOnOthers, isTrue);
+        final invoice = await source.getInvoice(second);
+        expect(invoice.owed, const Money.pounds(1200));
+        expect(invoice.owesOnOthers, isTrue);
       },
     );
 

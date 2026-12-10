@@ -54,7 +54,7 @@ class Invoice extends Equatable {
     required this.paid,
     required this.lines,
     this.isVoided = false,
-    this.owed = Money.zero,
+    required this.owed,
   });
 
   bool get isOpening => lines.isEmpty;

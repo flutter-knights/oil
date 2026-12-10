@@ -25,9 +25,7 @@ void main() {
   test('an invoice’s owed is what 06 and 07 say the customer owes', () async {
     final products = ProductsLocalDataSource(db: db);
     final productId = await products.add(sampleDraft());
-    final product = (await products.getAll()).singleWhere(
-      (each) => each.id == productId,
-    );
+    final product = (await products.getById(productId))!;
     final first = await sales.add(
       sampleSaleDraft(
         isDebt: true,
