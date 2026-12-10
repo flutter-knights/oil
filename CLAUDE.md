@@ -256,7 +256,11 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   (`core/utils/whatsapp.dart`) keeps the digits, drops a leading `00` and turns an 11-digit `01…`
   into `201…` for the `jid`, or null for WhatsApp's own picker; `Invoice.customerPhone` is the
   customer's current phone. Spec and plan:
-  `docs/superpowers/specs/2026-10-17-whatsapp-design.md` and the matching plan.
+  `docs/superpowers/specs/2026-10-17-whatsapp-design.md` and the matching plan. 08's caption ends
+  «وإجمالي اللي عليك لحد النهارده {owed} ج.م» when the customer owes on another invoice
+  (`Invoice.owesOnOthers`); `getInvoice` reads `Invoice.owed` from the customer's live آجل sales, old
+  debts included, and `owed_parity_test.dart` pins it to `Statement.remaining`. No screen or PDF changed.
+  Spec and plan: `docs/superpowers/specs/2026-12-10-invoice-account-total-design.md` and the matching plan.
 - `lib/features/home/` — the home tab (01): the blue hero with the shop's name and today's date,
   two quick actions («بيع جديد» pushes `/new-sale`, «تسجيل دفعة» goes to the debts tab), the debts
   and this month's customers, «أكتر ناس عليهم فلوس» (the top three debtors), «النهارده لحد دلوقتي»

@@ -1238,6 +1238,31 @@ abstract class AppLocalizations {
     String remaining,
   );
 
+  /// Caption of a cash invoice's PDF sent on WhatsApp to a customer who owes on other invoices, always Arabic: as whatsappInvoice, then everything they owe today
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م. وإجمالي اللي عليك لحد النهارده {owed} ج.م'**
+  String whatsappInvoiceOwed(
+    String name,
+    int number,
+    String shop,
+    String total,
+    String owed,
+  );
+
+  /// Caption of a آجل invoice's PDF sent on WhatsApp to a customer who owes on other invoices too, always Arabic: as whatsappDebtInvoice, then everything they owe today
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م، والباقي عليك {remaining} ج.م. وإجمالي اللي عليك لحد النهارده {owed} ج.م'**
+  String whatsappDebtInvoiceOwed(
+    String name,
+    int number,
+    String shop,
+    String total,
+    String remaining,
+    String owed,
+  );
+
   /// The statement PDF's closing total of every invoice (always Arabic)
   ///
   /// In ar, this message translates to:

@@ -508,6 +508,36 @@ void main() {
     },
   );
 
+  testWidgets(
+    'a customer who owes on other invoices reads the whole balance last',
+    (tester) async {
+      mockShare();
+      final sends = mockWhatsapp();
+      await pump(
+        tester,
+        cubitWith(
+          InvoiceLoaded(
+            invoice: sampleInvoice(
+              customerName: 'أحمد سعيد',
+              customerPhone: '01012345678',
+              owed: const Money.pounds(3340),
+            ),
+          ),
+        ),
+      );
+      await _raster(tester);
+
+      await tester.tap(find.text(_whatsapp));
+      await settleShare(tester, sends);
+
+      expect(
+        (sends.single.arguments as Map)['text'],
+        '${_debtCaption('زيوت التحرير')}. '
+        'وإجمالي اللي عليك لحد النهارده 3,340 ج.م',
+      );
+    },
+  );
+
   testWidgets('a cash invoice with a phone sends the cash caption', (
     tester,
   ) async {

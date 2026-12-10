@@ -53,15 +53,22 @@ extension InvoiceText on Invoice {
   String whatsappMessage(AppLocalizations ar, String shopName) {
     final name = AppFormat.isolate(customerName);
     final shop = AppFormat.isolate(shopName);
-    return isDebt
-        ? ar.whatsappDebtInvoice(
-            name,
-            id,
-            shop,
-            AppFormat.money(total),
-            AppFormat.money(remaining),
-          )
-        : ar.whatsappInvoice(name, id, shop, AppFormat.money(total));
+    final sum = AppFormat.money(total);
+    final left = AppFormat.money(remaining);
+    final all = AppFormat.money(owed);
+    return switch ((isDebt, owesOnOthers)) {
+      (true, true) => ar.whatsappDebtInvoiceOwed(
+        name,
+        id,
+        shop,
+        sum,
+        left,
+        all,
+      ),
+      (true, false) => ar.whatsappDebtInvoice(name, id, shop, sum, left),
+      (false, true) => ar.whatsappInvoiceOwed(name, id, shop, sum, all),
+      (false, false) => ar.whatsappInvoice(name, id, shop, sum),
+    };
   }
 }
 
