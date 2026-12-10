@@ -99,6 +99,20 @@ void main() {
         ),
       );
 
+  test('opening indexes the lines and allocations by their sale', () async {
+    final rows = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' "
+          "AND name IN ('sale_lines_sale_id', 'payment_allocations_sale_id')",
+        )
+        .get();
+
+    expect(rows.map((row) => row.read<String>('name')).toSet(), {
+      'sale_lines_sale_id',
+      'payment_allocations_sale_id',
+    });
+  });
+
   test('foreign keys are enforced', () async {
     final row = await db.customSelect('PRAGMA foreign_keys').getSingle();
 

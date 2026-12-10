@@ -742,6 +742,7 @@ void main() {
           createdAt: sale.createdAt,
           customerName: 'محمود حسن',
           plate: 'ق ط ر 1234',
+          owed: const Money.pounds(2090),
         ),
       );
       expect(invoice.remaining, const Money.pounds(2090));
@@ -1678,5 +1679,122 @@ void main() {
         expect((await source.getCustomers()).single.plates, isEmpty);
       },
     );
+  });
+
+  group('the customer’s balance', () {
+    test(
+      'owed sums what the customer still owes on every open invoice',
+      () async {
+        final karim = await addCustomer('كريم');
+        final first = await addSaleAt(
+          DateTime(2026, 10, 1),
+          karim,
+          total: const Money.pounds(1000),
+          isDebt: true,
+        );
+        final second = await addSaleAt(
+          DateTime(2026, 10, 5),
+          karim,
+          total: const Money.pounds(600),
+          isDebt: true,
+        );
+        await allocate(karim, first, const Money.pounds(400));
+
+        expect((await source.getInvoice(first)).owed, const Money.pounds(1200));
+        final invoice = await source.getInvoice(second);
+        expect(invoice.owed, const Money.pounds(1200));
+        expect(invoice.owesOnOthers, isTrue);
+      },
+    );
+
+    test(
+      'a cash sale of a customer who owes reads the whole balance',
+      () async {
+        final karim = await addCustomer('كريم');
+        await addSaleAt(
+          DateTime(2026, 10, 1),
+          karim,
+          total: const Money.pounds(1000),
+          isDebt: true,
+        );
+        final cash = await addSaleAt(
+          DateTime(2026, 10, 6),
+          karim,
+          total: const Money.pounds(300),
+        );
+
+        final invoice = await source.getInvoice(cash);
+        expect(invoice.remaining, Money.zero);
+        expect(invoice.owed, const Money.pounds(1000));
+        expect(invoice.owesOnOthers, isTrue);
+      },
+    );
+
+    test('a voided sale and a voided collection leave owed', () async {
+      final karim = await addCustomer('كريم');
+      final first = await addSaleAt(
+        DateTime(2026, 10, 1),
+        karim,
+        total: const Money.pounds(1000),
+        isDebt: true,
+      );
+      await allocate(karim, first, const Money.pounds(400));
+      final voided = await addSaleAt(
+        DateTime(2026, 10, 5),
+        karim,
+        total: const Money.pounds(700),
+        isDebt: true,
+      );
+      await markSaleVoided(db, voided);
+
+      expect((await source.getInvoice(first)).owed, const Money.pounds(600));
+
+      await markPaymentVoided(
+        db,
+        (await db.select(db.payments).getSingle()).id,
+      );
+
+      expect((await source.getInvoice(first)).owed, const Money.pounds(1000));
+    });
+
+    test('an old debt counts in owed', () async {
+      final karim = await addCustomer('كريم');
+      await addSaleAt(
+        DateTime(2026, 9, 1),
+        karim,
+        total: const Money.pounds(500),
+        isDebt: true,
+        itemized: false,
+      );
+      final sale = await addSaleAt(
+        DateTime(2026, 10, 5),
+        karim,
+        total: const Money.pounds(600),
+        isDebt: true,
+      );
+
+      expect((await source.getInvoice(sale)).owed, const Money.pounds(1100));
+    });
+
+    test('owed reads this customer only', () async {
+      final karim = await addCustomer('كريم');
+      final hassan = await addCustomer('حسن علي');
+      await addSaleAt(
+        DateTime(2026, 10, 1),
+        hassan,
+        total: const Money.pounds(900),
+        isDebt: true,
+      );
+      final sale = await addSaleAt(
+        DateTime(2026, 10, 5),
+        karim,
+        total: const Money.pounds(600),
+        isDebt: true,
+      );
+
+      final invoice = await source.getInvoice(sale);
+      expect(invoice.owed, const Money.pounds(600));
+      expect(invoice.owesOnOthers, isFalse);
+    });
   });
 }

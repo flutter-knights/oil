@@ -270,5 +270,52 @@ void main() {
         expect(message.contains('المدفوع'), isFalse);
       },
     );
+
+    test(
+      'a cash invoice of a customer who owes ends with the whole balance',
+      () {
+        expect(
+          sampleInvoice(
+            customerName: 'أحمد سعيد',
+            isDebt: false,
+            plate: null,
+            paid: Money.zero,
+            owed: const Money.pounds(1250),
+          ).whatsappMessage(ar, 'زيوت التحرير'),
+          '$head. وإجمالي اللي عليك لحد النهارده 1,250 ج.م',
+        );
+      },
+    );
+
+    test('a آجل invoice ends with the whole balance when others are open', () {
+      expect(
+        sampleInvoice(
+          customerName: 'أحمد سعيد',
+          owed: const Money.pounds(3340),
+        ).whatsappMessage(ar, 'زيوت التحرير'),
+        '$head، والباقي عليك 2,090 ج.م. '
+        'وإجمالي اللي عليك لحد النهارده 3,340 ج.م',
+      );
+    });
+
+    test('a paid-off آجل invoice still names what is owed elsewhere', () {
+      expect(
+        sampleInvoice(
+          customerName: 'أحمد سعيد',
+          paid: const Money.pounds(3090),
+          owed: const Money.pounds(500),
+        ).whatsappMessage(ar, 'زيوت التحرير'),
+        '$head، والباقي عليك 0 ج.م. وإجمالي اللي عليك لحد النهارده 500 ج.م',
+      );
+    });
+
+    test('a customer whose one debt is this invoice gets no total', () {
+      final message = sampleInvoice(
+        customerName: 'أحمد سعيد',
+        owed: const Money.pounds(2090),
+      ).whatsappMessage(ar, 'زيوت التحرير');
+
+      expect(message, '$head، والباقي عليك 2,090 ج.م');
+    });
   });
 }

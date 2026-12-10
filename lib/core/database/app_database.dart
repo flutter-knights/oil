@@ -54,6 +54,10 @@ class AppDatabase extends _$AppDatabase {
       await customStatement(
         'CREATE INDEX IF NOT EXISTS sale_lines_sale_id ON sale_lines (sale_id)',
       );
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS payment_allocations_sale_id '
+        'ON payment_allocations (sale_id)',
+      );
     },
   );
 }

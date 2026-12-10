@@ -140,6 +140,7 @@ Invoice sampleInvoice({
   Money paid = const Money.pounds(1000),
   List<InvoiceLine>? lines,
   bool isVoided = false,
+  Money owed = Money.zero,
 }) => Invoice(
   id: id,
   createdAt: createdAt ?? DateTime(2026, 9, 25, 15, 40),
@@ -150,6 +151,7 @@ Invoice sampleInvoice({
   total: total,
   paid: paid,
   isVoided: isVoided,
+  owed: owed,
   lines:
       lines ??
       [

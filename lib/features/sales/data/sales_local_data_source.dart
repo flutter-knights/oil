@@ -199,7 +199,27 @@ class SalesLocalDataSource {
       paid: Money(saleRow.read(paid) ?? 0),
       lines: invoiceLines,
       isVoided: sale.voidedAt != null,
+      owed: await _owed(sale.customerId),
     );
+  }
+
+  Future<Money> _owed(int customerId) async {
+    final sales = db.sales;
+    final paid = _paid();
+    final rows =
+        await (db.selectOnly(sales)
+              ..addColumns([sales.total, paid])
+              ..where(
+                sales.customerId.equals(customerId) &
+                    sales.isDebt.equals(true) &
+                    sales.voidedAt.isNull(),
+              ))
+            .get();
+    return rows.fold<Money>(Money.zero, (sum, row) {
+      final settled = row.read(paid) ?? 0;
+      final left = row.read(sales.total)! - settled;
+      return left > 0 ? sum + Money(left) : sum;
+    });
   }
 
   Future<int> add(SaleDraft draft) {

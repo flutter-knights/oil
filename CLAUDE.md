@@ -256,7 +256,11 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   (`core/utils/whatsapp.dart`) keeps the digits, drops a leading `00` and turns an 11-digit `01…`
   into `201…` for the `jid`, or null for WhatsApp's own picker; `Invoice.customerPhone` is the
   customer's current phone. Spec and plan:
-  `docs/superpowers/specs/2026-10-17-whatsapp-design.md` and the matching plan.
+  `docs/superpowers/specs/2026-10-17-whatsapp-design.md` and the matching plan. 08's caption ends
+  «وإجمالي اللي عليك لحد النهارده {owed} ج.م» when the customer owes on another invoice
+  (`Invoice.owesOnOthers`); `getInvoice` reads `Invoice.owed` from the customer's live آجل sales, old
+  debts included, and `owed_parity_test.dart` pins it to `Statement.remaining`. No screen or PDF changed.
+  Spec and plan: `docs/superpowers/specs/2026-12-10-invoice-account-total-design.md` and the matching plan.
 - `lib/features/home/` — the home tab (01): the blue hero with the shop's name and today's date,
   two quick actions («بيع جديد» pushes `/new-sale`, «تسجيل دفعة» goes to the debts tab), the debts
   and this month's customers, «أكتر ناس عليهم فلوس» (the top three debtors), «النهارده لحد دلوقتي»
@@ -522,8 +526,8 @@ so it is never a sale, a profit or a month customer; the debts ledger reads it l
 «مديونية قديمة» and drops an empty plate (`openPlates` and `Customer.plates` skip `''`; `getInvoice` maps it to
 null); the invoice PDF prints «مديونية قديمة» in place of the column band, the statement PDF beside its number.
 08's «إلغاء الفاتورة» voids one typed wrong. A test that seeds a `sales` row by hand gives it a line, or it reads
-as an old debt. `beforeOpen` creates `sale_lines_sale_id` (`CREATE INDEX IF NOT EXISTS`), so the ledger's
-`EXISTS` stays fast; restore copies rows, so old and new Drive copies are unaffected. 08's void sheet says an old
+as an old debt. `beforeOpen` creates `sale_lines_sale_id` and `payment_allocations_sale_id` (`CREATE INDEX IF NOT
+EXISTS`), so the ledger's `EXISTS` and every `_paid()` stay fast; restore copies rows, so old and new Drive copies are unaffected. 08's void sheet says an old
 debt leaves the account (`VoidPreview.isOpening`), 07b's chips name it with its year, and the statement PDF drops
 the column band when every invoice on it is an old debt.
 
