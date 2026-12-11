@@ -1583,11 +1583,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String reminderMore(String name) {
-    return 'Options for $name';
-  }
-
-  @override
   String get remindersNoPhone => 'No phone';
 
   @override

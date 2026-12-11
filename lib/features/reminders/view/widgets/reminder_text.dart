@@ -6,7 +6,7 @@ import '../../model/reminders.dart';
 const _daysInMonth = 30.44;
 
 extension ReminderText on Reminder {
-  int get months => (daysUntil(due, lastVisit) / _daysInMonth).round();
+  int get months => (daysUntil(due, since ?? lastVisit) / _daysInMonth).round();
 
   String message(AppLocalizations ar, String shopName) {
     final who = AppFormat.isolate(name);

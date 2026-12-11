@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/core/utils/app_format.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:oil/app/routes/app_routes.dart';
@@ -215,7 +216,10 @@ void main() {
 
     expect(find.text('Due for an oil change'), findsOneWidget);
     expect(find.text('View all'), findsOneWidget);
-    expect(find.byTooltip('Send to خالد منصور'), findsOneWidget);
+    expect(
+      find.byTooltip('Send to ${AppFormat.isolate('خالد منصور')}'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('«عرض الكل» pushes the whole list', (tester) async {
@@ -245,7 +249,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(cubit.calls, ['snoozed a']);
-    expect(find.text('خالد منصور هيرجع للقايمة بعد أسبوعين'), findsOneWidget);
+    expect(
+      find.text('${AppFormat.isolate('خالد منصور')} هيرجع للقايمة بعد أسبوعين'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('تراجع'));
     expect(cubit.calls, ['snoozed a', 'restore a']);
@@ -271,7 +278,9 @@ void main() {
     stubLauncher();
     final cubit = await pump(tester, _due([_hassan, _khaled]));
 
-    await tester.tap(find.byTooltip('ابعت لـ خالد منصور'));
+    await tester.tap(
+      find.byTooltip('ابعت لـ ${AppFormat.isolate('خالد منصور')}'),
+    );
     await waitForChannels(tester);
 
     expect(sends, hasLength(1));
@@ -283,7 +292,10 @@ void main() {
       allOf(contains('خالد منصور'), contains('زيوت التحرير')),
     );
     expect(cubit.calls, ['opened a']);
-    expect(find.text('فتحنا واتساب لـ خالد منصور'), findsOneWidget);
+    expect(
+      find.text('فتحنا واتساب لـ ${AppFormat.isolate('خالد منصور')}'),
+      findsOneWidget,
+    );
 
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.text('تراجع'));
@@ -298,7 +310,9 @@ void main() {
     stubLauncher(launches: false);
     final cubit = await pump(tester, _due([_khaled]));
 
-    await tester.tap(find.byTooltip('ابعت لـ خالد منصور'));
+    await tester.tap(
+      find.byTooltip('ابعت لـ ${AppFormat.isolate('خالد منصور')}'),
+    );
     await waitForChannels(tester);
 
     expect(cubit.calls, isEmpty);

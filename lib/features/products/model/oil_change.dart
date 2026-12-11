@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/utils/search_text.dart';
 import 'product.dart';
 
@@ -32,16 +33,15 @@ final _notEngine = RegExp(
   'gear|atf|dexron|hydraulic|grease|brake|coolant|differential|cvt|'
   'ناقل|جير|فتيس|هيدروليك|شحم|فرامل|ردياتير|ديفرنس',
 );
-final _winter = RegExp(r'(?<!\d)(\d{1,2})w');
-final _hot = RegExp(r'(?:w|sae)(\d{2,3})');
+final _winter = RegExp(r'(?<!\d)(\d{1,2})\s*w');
+final _hot = RegExp(r'(?:w|sae)[\s\p{Pd}]*(\d{2,3})', unicode: true);
 const _gearViscosity = 70;
 
 bool isEngineOil(OilLine line) {
   if (line.grade.trim().isEmpty || line.sizeMl == pieceSizeMl) return false;
-  final text = SearchText.fold(
-    '${line.brand} ${line.grade} ${line.name ?? ''}',
-  );
-  if (_notEngine.hasMatch(text)) return false;
+  final label = '${line.brand} ${line.grade} ${line.name ?? ''}';
+  if (_notEngine.hasMatch(SearchText.fold(label))) return false;
+  final text = _plain(label);
   final numbers = [
     _winter.firstMatch(text)?.group(1),
     for (final match in _hot.allMatches(text)) match.group(1),
@@ -50,6 +50,9 @@ bool isEngineOil(OilLine line) {
     (number) => (int.tryParse(number ?? '') ?? 0) < _gearViscosity,
   );
 }
+
+String _plain(String value) =>
+    DigitsInputFormatter.normalizeDigits(value).toLowerCase();
 
 int _ml(OilLine line) => line.byLiter ? line.qty : line.qty * line.sizeMl;
 
@@ -67,7 +70,7 @@ OilVisit? visitOf(Iterable<OilLine> lines) {
 
 int intervalMonths(String grade) {
   final winter = int.tryParse(
-    _winter.firstMatch(SearchText.fold(grade))?.group(1) ?? '',
+    _winter.firstMatch(_plain(grade))?.group(1) ?? '',
   );
   return switch (winter) {
     final w? when w <= 5 => 6,
@@ -114,18 +117,20 @@ OilEstimate nextChange({
   required DateTime last,
   required String grade,
   List<DateTime> earlier = const [],
+  DateTime? from,
 }) {
+  final anchor = from ?? last;
   final days = _ownGapDays([...earlier, last]);
   if (days == null) {
-    return (due: addMonths(last, intervalMonths(grade)), ownGap: false);
+    return (due: addMonths(anchor, intervalMonths(grade)), ownGap: false);
   }
   return (
     due: DateTime(
-      last.year,
-      last.month,
-      last.day + days,
-      last.hour,
-      last.minute,
+      anchor.year,
+      anchor.month,
+      anchor.day + days,
+      anchor.hour,
+      anchor.minute,
     ),
     ownGap: true,
   );

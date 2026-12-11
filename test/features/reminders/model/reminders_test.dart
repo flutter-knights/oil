@@ -273,6 +273,50 @@ void main() {
       expect(result.due, isEmpty);
     });
 
+    test(
+      'changed elsewhere counts the grade months from that day, not the gap',
+      () {
+        final first = DateTime(2026, 4, 1, 15);
+        final visits = [sale(at: first)];
+        final key = build(visits, start: DateTime(2026, 1, 1)).due.single.key;
+
+        final reminder = build(
+          visits,
+          start: DateTime(2026, 1, 1),
+          log: {key: entry(visitAt: first, clockFrom: DateTime(2026, 6, 12))},
+        ).due.single;
+
+        expect(reminder.ownGap, isFalse);
+        expect(reminder.due, DateTime(2026, 12, 12));
+        expect(reminder.status, OilStatus.due);
+        expect(reminder.lastVisit, first);
+        expect(reminder.since, DateTime(2026, 6, 12));
+      },
+    );
+
+    test('changed elsewhere keeps his own rhythm from two real visits', () {
+      final visits = [
+        sale(at: DateTime(2026, 1, 1, 15)),
+        sale(at: DateTime(2026, 4, 11, 15)),
+      ];
+      const key = '201012345678|ج ر 3306';
+
+      final reminder = build(
+        visits,
+        start: DateTime(2026, 1, 1),
+        log: {
+          key: entry(
+            visitAt: DateTime(2026, 4, 11, 15),
+            clockFrom: DateTime(2026, 6, 12),
+          ),
+        },
+      ).due.single;
+
+      expect(reminder.ownGap, isTrue);
+      expect(reminder.due, DateTime(2026, 6, 12 + 100));
+      expect(reminder.since, DateTime(2026, 6, 12));
+    });
+
     test('a log for another car is ignored', () {
       final result = build([sale()], log: {'nobody|': entry(stopped: true)});
 

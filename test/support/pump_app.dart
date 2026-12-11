@@ -103,7 +103,7 @@ Future<void> expectMeetsGuidelines(
 }
 
 Future<void> settleSnackBar(WidgetTester tester) async {
-  await tester.pump(const Duration(seconds: 3));
+  await tester.pump(const Duration(seconds: 16));
   await tester.pumpAndSettle();
 }
 

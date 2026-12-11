@@ -18,7 +18,7 @@ import '../../../../support/reminders.dart';
 
 final _today = DateTime(2026, 12, 12);
 
-const _words = {
+final _words = {
   'ar': (
     late: 'متأخر',
     due: 'معاده',
@@ -27,11 +27,11 @@ const _words = {
     remindedToday: 'اتفكّر النهارده',
     reminded: 'اتفكّر 9 ديسمبر',
     ownRhythm: 'على مرّاته',
-    every: 'غيّر من 4 شهور',
+    every: 'بيغيّر كل 4 شهور',
     lastChange: 'آخر تغيير 12 أغسطس',
     dueAround: 'المعاد يوم 12 ديسمبر تقريبًا',
     wasDueAround: 'المعاد كان يوم 6 ديسمبر تقريبًا',
-    send: 'ابعت لـ خالد منصور',
+    send: 'ابعت لـ ${AppFormat.isolate('خالد منصور')}',
   ),
   'en': (
     late: 'Late',
@@ -45,7 +45,7 @@ const _words = {
     lastChange: 'Last change 12 August',
     dueAround: 'Due about 12 December',
     wasDueAround: 'Was due about 6 December',
-    send: 'Send to خالد منصور',
+    send: 'Send to ${AppFormat.isolate('خالد منصور')}',
   ),
 };
 
@@ -410,34 +410,33 @@ void main() {
       });
 
       for (final textScale in [1.0, 1.3]) {
-        testWidgets(
-          'the longest row holds at 320 wide and ${textScale}x text',
-          (tester) async {
-            _smallScreen(tester);
-            final reminder = sampleReminder(
-              name: 'عبد الرحمن محمد عبد العظيم الشناوي',
-              ownGap: true,
-              status: OilStatus.late,
-              due: DateTime(2026, 12, 6, 15),
-              plate: 'ح د ر 3306',
-            );
+        testWidgets('the longest row holds at 320 wide and ${textScale}x text', (
+          tester,
+        ) async {
+          _smallScreen(tester);
+          final reminder = sampleReminder(
+            name: 'عبد الرحمن محمد عبد العظيم الشناوي',
+            ownGap: true,
+            status: OilStatus.late,
+            due: DateTime(2026, 12, 6, 15),
+            plate: 'ح د ر 3306',
+          );
 
-            await _pump(tester, reminder, locale: locale, textScale: textScale);
+          await _pump(tester, reminder, locale: locale, textScale: textScale);
 
-            expect(tester.takeException(), isNull);
-            expect(find.text(words.late), findsOneWidget);
-            expect(find.text(words.ownRhythm), findsOneWidget);
-            expect(
-              find.byTooltip(
-                locale == AppLocales.arabic
-                    ? 'ابعت لـ عبد الرحمن محمد عبد العظيم الشناوي'
-                    : 'Send to عبد الرحمن محمد عبد العظيم الشناوي',
-              ),
-              findsOneWidget,
-            );
-            await expectMeetsGuidelines(tester, contrast: true);
-          },
-        );
+          expect(tester.takeException(), isNull);
+          expect(find.text(words.late), findsOneWidget);
+          expect(find.text(words.ownRhythm), findsOneWidget);
+          expect(
+            find.byTooltip(
+              locale == AppLocales.arabic
+                  ? 'ابعت لـ ${AppFormat.isolate('عبد الرحمن محمد عبد العظيم الشناوي')}'
+                  : 'Send to ${AppFormat.isolate('عبد الرحمن محمد عبد العظيم الشناوي')}',
+            ),
+            findsOneWidget,
+          );
+          await expectMeetsGuidelines(tester, contrast: true);
+        });
 
         testWidgets(
           'a recent row and a no-phone row hold at 320 wide and ${textScale}x text',

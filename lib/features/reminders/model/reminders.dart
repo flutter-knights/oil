@@ -15,6 +15,7 @@ class Reminder extends Equatable {
   final String? phone;
   final String? plate;
   final DateTime lastVisit;
+  final DateTime? since;
   final DateTime due;
   final bool ownGap;
   final OilStatus status;
@@ -28,6 +29,7 @@ class Reminder extends Equatable {
     this.phone,
     this.plate,
     required this.lastVisit,
+    this.since,
     required this.due,
     required this.ownGap,
     required this.status,
@@ -47,6 +49,7 @@ class Reminder extends Equatable {
     phone,
     plate,
     lastVisit,
+    since,
     due,
     ownGap,
     status,
@@ -139,8 +142,10 @@ Reminder? _reminderFor(
   final snooze = entry?.snoozeUntil;
   if (snooze != null && daysUntil(snooze, today) > 0) return null;
   final clock = entry?.clockFrom;
+  final since = clock != null && clock.isAfter(last.at) ? clock : last.at;
   final estimate = nextChange(
-    last: clock != null && clock.isAfter(last.at) ? clock : last.at,
+    last: last.at,
+    from: since,
     grade: last.grade,
     earlier: [for (final visit in visits) visit.at],
   );
@@ -154,6 +159,7 @@ Reminder? _reminderFor(
     phone: last.phone,
     plate: plate,
     lastVisit: last.at,
+    since: since,
     due: estimate.due,
     ownGap: estimate.ownGap,
     status: status,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/core/utils/app_format.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:oil/app/theme/app_icons.dart';
 import 'package:oil/core/constants/app_locales.dart';
@@ -200,7 +201,10 @@ void main() {
       expect(find.text('معاده'), findsOneWidget);
       expect(find.text('مش هنقدر نبعتلهم من هنا'), findsOneWidget);
       expect(find.text('مجدي فتحي'), findsOneWidget);
-      expect(find.byTooltip('ابعت لـ مجدي فتحي'), findsNothing);
+      expect(
+        find.byTooltip('ابعت لـ ${AppFormat.isolate('مجدي فتحي')}'),
+        findsNothing,
+      );
       expect(find.text('اتفكّروا قريب'), findsOneWidget);
       expect(find.text('ظاهرين تاني بعد 14 يوم من التذكير'), findsOneWidget);
       expect(find.text('سامي حسين'), findsOneWidget);
@@ -288,7 +292,12 @@ void main() {
 
       expect(cubit.calls, ['snoozed a']);
       expect(find.text('فكّرني بعد أسبوعين'), findsNothing);
-      expect(find.text('خالد منصور هيرجع للقايمة بعد أسبوعين'), findsOneWidget);
+      expect(
+        find.text(
+          '${AppFormat.isolate('خالد منصور')} هيرجع للقايمة بعد أسبوعين',
+        ),
+        findsOneWidget,
+      );
 
       await tester.tap(find.text('تراجع'));
       await tester.pump();
@@ -345,7 +354,9 @@ void main() {
       final sends = mockWhatsapp();
       final cubit = await pump(tester, _full);
 
-      await tester.tap(find.byTooltip('ابعت لـ خالد منصور'));
+      await tester.tap(
+        find.byTooltip('ابعت لـ ${AppFormat.isolate('خالد منصور')}'),
+      );
       await waitForChannels(tester);
       await tester.pumpAndSettle();
 
@@ -356,7 +367,10 @@ void main() {
       expect(sent['text'], contains('خالد منصور'));
       expect(sent['text'], contains('زيوت التحرير'));
       expect(cubit.calls, ['opened a']);
-      expect(find.text('فتحنا واتساب لـ خالد منصور'), findsOneWidget);
+      expect(
+        find.text('فتحنا واتساب لـ ${AppFormat.isolate('خالد منصور')}'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.text('تراجع'));
       await tester.pump();
@@ -370,7 +384,9 @@ void main() {
     final sends = mockWhatsapp();
     final cubit = await pump(tester, _full);
 
-    await tester.tap(find.byTooltip('ابعت لـ سامي حسين'));
+    await tester.tap(
+      find.byTooltip('ابعت لـ ${AppFormat.isolate('سامي حسين')}'),
+    );
     await waitForChannels(tester);
 
     expect((sends.single.arguments as Map)['phone'], '201234567890');
@@ -385,12 +401,17 @@ void main() {
     final launches = stubLauncher(launches: false);
     final cubit = await pump(tester, _full);
 
-    await tester.tap(find.byTooltip('ابعت لـ خالد منصور'));
+    await tester.tap(
+      find.byTooltip('ابعت لـ ${AppFormat.isolate('خالد منصور')}'),
+    );
     await waitForChannels(tester);
 
     expect(launches, hasLength(1));
     expect(cubit.calls, isEmpty);
-    expect(find.text('فتحنا واتساب لـ خالد منصور'), findsNothing);
+    expect(
+      find.text('فتحنا واتساب لـ ${AppFormat.isolate('خالد منصور')}'),
+      findsNothing,
+    );
     expect(find.text(_genericError), findsOneWidget);
     await settleSnackBar(tester);
   });

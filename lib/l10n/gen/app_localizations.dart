@@ -2620,7 +2620,7 @@ abstract class AppLocalizations {
   /// Meta on a reminder row: how long this car goes between oil changes
   ///
   /// In ar, this message translates to:
-  /// **'غيّر من {months}'**
+  /// **'بيغيّر كل {months}'**
   String reminderEvery(String months);
 
   /// Chip on a reminder row whose interval comes from the customer's own past changes
@@ -2652,12 +2652,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ابعت لـ {name}'**
   String reminderSend(String name);
-
-  /// Tooltip of a reminder's options button
-  ///
-  /// In ar, this message translates to:
-  /// **'خيارات {name}'**
-  String reminderMore(String name);
 
   /// Header of the reminders list's section of customers with no phone number
   ///

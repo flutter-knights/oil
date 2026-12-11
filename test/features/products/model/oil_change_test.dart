@@ -25,6 +25,31 @@ void main() {
       }
     });
 
+    test('a product line ending in a digit does not borrow the viscosity', () {
+      for (final (brand, grade) in [
+        ('Shell', 'HX7 5W-30'),
+        ('Shell', 'HX6 5W-30'),
+        ('Shell Helix HX8', '5W-30'),
+        ('Shell', 'HX7 0W-20'),
+        ('Mobil', 'Quartz 9000 5W-40'),
+        ('Total', '8100 5W-30'),
+      ]) {
+        expect(
+          isEngineOil(line(brand: brand, grade: grade)),
+          isTrue,
+          reason: '$brand $grade',
+        );
+      }
+    });
+
+    test('a size typed after the grade does not extend its second number', () {
+      expect(
+        isEngineOil(line(grade: '5W-30', name: 'Mobil 5W-30 - 4 لتر')),
+        isTrue,
+      );
+      expect(isEngineOil(line(grade: '5W 30 4')), isTrue);
+    });
+
     test('a grade with no SAE number still counts', () {
       expect(isEngineOil(line(grade: 'Helix HX7')), isTrue);
       expect(isEngineOil(line(grade: 'SAE 40')), isTrue);
@@ -131,6 +156,15 @@ void main() {
       expect(intervalMonths('SAE 40'), 4);
     });
 
+    test('a product line ending in a digit does not change the months', () {
+      expect(intervalMonths('HX7 5W-30'), 6);
+      expect(intervalMonths('HX6 5W-30'), 6);
+      expect(intervalMonths('Quartz 9000 5W-40'), 6);
+      expect(intervalMonths('8100 5W-30'), 6);
+      expect(intervalMonths('Helix HX7 15W-40'), 3);
+      expect(intervalMonths('Helix HX7 10W-40'), 4);
+    });
+
     test('lower case, spaces and the Arabic digits still read', () {
       expect(intervalMonths('5w 30'), 6);
       expect(intervalMonths('١٥W-٤٠'), 3);
@@ -182,20 +216,20 @@ void main() {
       expect(next.due, DateTime(2026, 9, 1 + 92));
     });
 
-    test('the median of the last three gaps wins over an outlier', () {
+    test('only the last three gaps count, and their median wins', () {
       final next = nextChange(
-        last: DateTime(2026, 12, 1),
+        last: DateTime(2026, 8, 29 + 200),
         grade: '5W-30',
         earlier: [
           DateTime(2026, 1, 1),
-          DateTime(2026, 4, 1),
-          DateTime(2026, 7, 1),
-          DateTime(2026, 11, 1),
+          DateTime(2026, 1, 31),
+          DateTime(2026, 1, 31 + 100),
+          DateTime(2026, 5, 11 + 110),
         ],
       );
 
       expect(next.ownGap, isTrue);
-      expect(next.due, DateTime(2026, 12, 1 + 91));
+      expect(next.due, DateTime(2026, 8, 29 + 200 + 110));
     });
 
     test('a gap under 21 days is a repeat visit, not a rhythm', () {

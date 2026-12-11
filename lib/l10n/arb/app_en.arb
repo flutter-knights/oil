@@ -424,7 +424,6 @@
   "reminderDueAround": "Due about {date}",
   "reminderWasDueAround": "Was due about {date}",
   "reminderSend": "Send to {name}",
-  "reminderMore": "Options for {name}",
   "remindersNoPhone": "No phone",
   "remindersNoPhoneHint": "We cannot send to them from here",
   "remindersRecent": "Reminded lately",

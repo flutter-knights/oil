@@ -11,6 +11,7 @@ Reminder reminder({
   String name = 'خالد منصور',
   String? plate = 'ج ر 3306',
   DateTime? lastVisit,
+  DateTime? since,
   DateTime? due,
   int reminded = 0,
   OilStatus status = OilStatus.due,
@@ -21,6 +22,7 @@ Reminder reminder({
   phone: '01012345678',
   plate: plate,
   lastVisit: lastVisit ?? DateTime(2026, 8, 12, 15),
+  since: since,
   due: due ?? DateTime(2026, 12, 12, 15),
   ownGap: false,
   status: status,
@@ -89,6 +91,20 @@ void main() {
         4,
       );
     });
+
+    test(
+      'counts from the day the clock restarted, not from the last visit',
+      () {
+        expect(
+          reminder(
+            lastVisit: DateTime(2026, 4, 1),
+            since: DateTime(2026, 6, 12),
+            due: DateTime(2026, 12, 12),
+          ).months,
+          6,
+        );
+      },
+    );
 
     test('a rhythm of 103 days is about three months', () {
       expect(

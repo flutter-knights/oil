@@ -1595,7 +1595,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String reminderEvery(String months) {
-    return 'غيّر من $months';
+    return 'بيغيّر كل $months';
   }
 
   @override
@@ -1619,11 +1619,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String reminderSend(String name) {
     return 'ابعت لـ $name';
-  }
-
-  @override
-  String reminderMore(String name) {
-    return 'خيارات $name';
   }
 
   @override

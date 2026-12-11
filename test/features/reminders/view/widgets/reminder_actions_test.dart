@@ -121,8 +121,8 @@ void main() {
   group('sendReminder', () {
     for (final locale in testLocales) {
       final (opened, undo) = locale == AppLocales.arabic
-          ? ('فتحنا واتساب لـ خالد منصور', 'تراجع')
-          : ('Opened WhatsApp for خالد منصور', 'Undo');
+          ? ('فتحنا واتساب لـ ${AppFormat.isolate('خالد منصور')}', 'تراجع')
+          : ('Opened WhatsApp for ${AppFormat.isolate('خالد منصور')}', 'Undo');
 
       group(locale.languageCode, () {
         testWidgets('sends the Arabic first message to the normalised number', (
@@ -340,6 +340,70 @@ void main() {
       );
     }
 
+    testWidgets(
+      'a second tap while WhatsApp is opening sends and records once',
+      (tester) async {
+        final answer = Completer<bool>();
+        var sent = 0;
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(_whatsapp, (_) {
+          sent++;
+          return answer.future;
+        });
+        addTearDown(() => messenger.setMockMethodCallHandler(_whatsapp, null));
+        final cubit = _Cubit();
+        await tester.pumpWidget(
+          _host(cubit, (context) => sendReminder(context, sampleReminder())),
+        );
+
+        await tester.tap(find.text('افتح'));
+        await tester.pump();
+        await tester.tap(find.text('افتح'));
+        await tester.pump();
+        answer.complete(true);
+        await _settle(tester);
+
+        expect(sent, 1);
+        expect(cubit.calls, ['opened a']);
+        await settleSnackBar(tester);
+      },
+    );
+
+    testWidgets('a send can be tried again once the first one is over', (
+      tester,
+    ) async {
+      mockWhatsapp();
+      final cubit = _Cubit();
+      await tester.pumpWidget(
+        _host(cubit, (context) => sendReminder(context, sampleReminder())),
+      );
+
+      await _tapLauncher(tester);
+      await settleSnackBar(tester);
+      await _tapLauncher(tester);
+
+      expect(cubit.calls, ['opened a', 'opened a']);
+      await settleSnackBar(tester);
+    });
+
+    testWidgets('the undo is still there ten seconds after WhatsApp opened', (
+      tester,
+    ) async {
+      mockWhatsapp();
+      final cubit = _Cubit();
+      await tester.pumpWidget(
+        _host(cubit, (context) => sendReminder(context, sampleReminder())),
+      );
+      await _tapLauncher(tester);
+
+      await tester.pump(const Duration(seconds: 10));
+
+      expect(find.text('تراجع'), findsOneWidget);
+      await settleSnackBar(tester);
+      expect(find.text('تراجع'), findsNothing);
+    });
+
     testWidgets('a screen gone before WhatsApp answers records nothing', (
       tester,
     ) async {
@@ -374,22 +438,22 @@ void main() {
             isArabic ? 'غيّرها عند حد تاني' : 'Changed elsewhere',
             'elsewhere k1',
             isArabic
-                ? 'بدأنا العدّاد لـ خالد منصور من النهارده'
-                : 'Started the clock for خالد منصور from today',
+                ? 'بدأنا العدّاد لـ ${AppFormat.isolate('خالد منصور')} من النهارده'
+                : 'Started the clock for ${AppFormat.isolate('خالد منصور')} from today',
           ),
           (
             isArabic ? 'فكّرني بعد أسبوعين' : 'Remind me in two weeks',
             'snoozed k1',
             isArabic
-                ? 'خالد منصور هيرجع للقايمة بعد أسبوعين'
-                : 'خالد منصور is back on the list in two weeks',
+                ? '${AppFormat.isolate('خالد منصور')} هيرجع للقايمة بعد أسبوعين'
+                : '${AppFormat.isolate('خالد منصور')} is back on the list in two weeks',
           ),
           (
             isArabic ? 'العربية دي مش هترجع' : 'This car will not be back',
             'stopped k1',
             isArabic
-                ? 'بطّلنا نفكّر خالد منصور بالعربية دي'
-                : 'Stopped reminding خالد منصور about this car',
+                ? 'بطّلنا نفكّر ${AppFormat.isolate('خالد منصور')} بالعربية دي'
+                : 'Stopped reminding ${AppFormat.isolate('خالد منصور')} about this car',
           ),
         ]) {
           testWidgets('«$option» calls the cubit and says so, with an undo', (

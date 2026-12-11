@@ -43,7 +43,7 @@ class ReminderTile extends StatelessWidget {
     final dueLine = reminder.status == OilStatus.late
         ? l10n.reminderWasDueAround(AppFormat.dayMonth(reminder.due, locale))
         : l10n.reminderDueAround(AppFormat.dayMonth(reminder.due, locale));
-    final send = l10n.reminderSend(reminder.name);
+    final send = l10n.reminderSend(AppFormat.isolate(reminder.name));
     return MergeSemantics(
       child: Semantics(
         customSemanticsActions: {

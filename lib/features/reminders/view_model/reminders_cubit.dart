@@ -13,7 +13,7 @@ import 'reminders_state.dart';
 const _startedDaysBack = 30;
 const _readMonths = 12;
 const _keptMonths = 18;
-const _snoozeDays = 14;
+const snoozeDays = 14;
 
 class RemindersCubit extends HydratedCubit<RemindersState> {
   final SalesRepository repository;
@@ -71,7 +71,7 @@ class RemindersCubit extends HydratedCubit<RemindersState> {
       snoozeUntil: DateTime(
         state.today.year,
         state.today.month,
-        state.today.day + _snoozeDays,
+        state.today.day + snoozeDays,
       ),
     ),
   );
@@ -115,15 +115,16 @@ class RemindersCubit extends HydratedCubit<RemindersState> {
     _subscription?.cancel();
     _subscription = repository
         .watchOilSales(addMonths(state.today, -_readMonths))
-        .listen(
-          (result) => result.fold(
+        .listen((result) {
+          if (isClosed) return;
+          result.fold(
             (failure) => emit(state.copyWith(failure: () => failure)),
             (sales) {
               _sales = sales;
               emit(state.copyWith(failure: () => null, reminders: _build()));
             },
-          ),
-        );
+          );
+        });
   }
 
   Reminders _build({Map<String, ReminderEntry>? log, DateTime? today}) =>
