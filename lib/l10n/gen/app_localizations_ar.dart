@@ -1540,14 +1540,14 @@ class AppLocalizationsAr extends AppLocalizations {
     String name,
     String shop,
     String plate,
-    String month,
+    String date,
   ) {
-    return 'أهلًا يا $name، معاك $shop. آخر مرة غيّرنا زيت عربية $plate كانت في شهر $month، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.';
+    return 'أهلًا يا $name، معاك $shop. آخر مرة غيّرنا زيت عربية $plate كانت يوم $date، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.';
   }
 
   @override
-  String reminderMessageFirstNoPlate(String name, String shop, String month) {
-    return 'أهلًا يا $name، معاك $shop. آخر مرة غيّرنا زيت عربيتك كانت في شهر $month، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.';
+  String reminderMessageFirstNoPlate(String name, String shop, String date) {
+    return 'أهلًا يا $name، معاك $shop. آخر مرة غيّرنا زيت عربيتك كانت يوم $date، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.';
   }
 
   @override

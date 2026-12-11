@@ -408,8 +408,8 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     anything is due, and a tap pushes the list too; its app bar stays «مصروف» and «بيع جديد».
   - **Sending.** A row's green «واتساب» opens WhatsApp through `sendTextOnWhatsapp`
     (`core/presentation/utils/whatsapp_sending.dart`, the channel's `sendText`: an `ACTION_SEND text/plain`
-    with the `jid` extra, `wa.me` as the fallback) with an always-Arabic text (`ReminderText.message`, a month,
-    never a day), and calls `markSent` only once WhatsApp opened. A «تراجع» snackbar (`CustomSnackBar`'s
+    with the `jid` extra, `wa.me` as the fallback) with an always-Arabic text (`ReminderText.message`, the day of
+    the last change, «يوم 29 نوفمبر»), and calls `markSent` only once WhatsApp opened. A «تراجع» snackbar (`CustomSnackBar`'s
     `actionLabel`/`onAction`, whose 15 seconds run only while the app is resumed and start over on return)
     clears it, and `sending` in the state ignores a second tap meanwhile. A row with
     no phone offers «زوّد رقمه», which opens the sheet. A tap or a long press on a row opens its menu (a

@@ -2560,19 +2560,19 @@ abstract class AppLocalizations {
   /// First oil-change reminder sent on WhatsApp, always Arabic, for a car with a plate
   ///
   /// In ar, this message translates to:
-  /// **'أهلًا يا {name}، معاك {shop}. آخر مرة غيّرنا زيت عربية {plate} كانت في شهر {month}، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.'**
+  /// **'أهلًا يا {name}، معاك {shop}. آخر مرة غيّرنا زيت عربية {plate} كانت يوم {date}، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.'**
   String reminderMessageFirst(
     String name,
     String shop,
     String plate,
-    String month,
+    String date,
   );
 
   /// First oil-change reminder sent on WhatsApp, always Arabic, for a car with no plate
   ///
   /// In ar, this message translates to:
-  /// **'أهلًا يا {name}، معاك {shop}. آخر مرة غيّرنا زيت عربيتك كانت في شهر {month}، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.'**
-  String reminderMessageFirstNoPlate(String name, String shop, String month);
+  /// **'أهلًا يا {name}، معاك {shop}. آخر مرة غيّرنا زيت عربيتك كانت يوم {date}، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.'**
+  String reminderMessageFirstNoPlate(String name, String shop, String date);
 
   /// 03's switch row, shown when the lines make an oil change: set a reminder for the next one
   ///
