@@ -79,7 +79,7 @@ int intervalMonths(String grade) {
 
 DateTime addMonths(DateTime date, int months) {
   final index = date.month - 1 + months;
-  final year = date.year + index ~/ 12;
+  final year = date.year + (index / 12).floor();
   final month = index % 12 + 1;
   return DateTime(
     year,

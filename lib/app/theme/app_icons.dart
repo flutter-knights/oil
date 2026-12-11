@@ -29,6 +29,8 @@ abstract final class AppIcons {
     matchTextDirection: true,
   );
   static const IconData add = IconData(0xe13d, fontFamily: _family);
+  static const IconData phoneOff = IconData(0xe138, fontFamily: _family);
+  static const IconData clock = IconData(0xe087, fontFamily: _family);
   static const IconData droplet = IconData(0xe0b4, fontFamily: _family);
   static const IconData calendar = IconData(0xe063, fontFamily: _family);
   static const IconData remove = IconData(0xe11c, fontFamily: _family);

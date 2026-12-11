@@ -149,6 +149,12 @@ void main() {
       expect(addMonths(DateTime(2026, 11, 30), 3), DateTime(2027, 2, 28));
     });
 
+    test('goes back too, across a year', () {
+      expect(addMonths(DateTime(2026, 12, 12), -12), DateTime(2025, 12, 12));
+      expect(addMonths(DateTime(2026, 1, 31), -1), DateTime(2025, 12, 31));
+      expect(addMonths(DateTime(2026, 3, 31), -13), DateTime(2025, 2, 28));
+    });
+
     test('keeps the time of day across summer time', () {
       expect(
         addMonths(DateTime(2026, 4, 20, 10, 30), 6),

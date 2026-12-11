@@ -68,6 +68,49 @@ void main() {
         expect(find.text('تم'), findsNothing);
       });
 
+      testWidgets('an action runs once and closes the message', (tester) async {
+        var undone = 0;
+        await tester.pumpWidget(
+          _host(
+            locale,
+            (context) => CustomSnackBar.showSuccess(
+              context,
+              message: 'فتحنا واتساب',
+              actionLabel: 'تراجع',
+              onAction: () => undone++,
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('احفظ'));
+        await tester.pumpAndSettle();
+        expect(find.text('تراجع'), findsOneWidget);
+        await expectMeetsGuidelines(tester);
+
+        await tester.tap(find.text('تراجع'));
+        await tester.pumpAndSettle();
+
+        expect(undone, 1);
+        expect(find.text('فتحنا واتساب'), findsNothing);
+      });
+
+      testWidgets('a message with no action shows no action button', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          _host(
+            locale,
+            (context) => CustomSnackBar.showSuccess(context, message: 'تم'),
+          ),
+        );
+
+        await tester.tap(find.text('احفظ'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('تراجع'), findsNothing);
+        await settleSnackBar(tester);
+      });
+
       testWidgets('is announced as its own live region under a router', (
         tester,
       ) async {

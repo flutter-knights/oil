@@ -1508,4 +1508,185 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get voidOpeningDebt =>
       'The debt comes off the customer\'s account; it was never on the sales tab.';
+
+  @override
+  String get remindersTitle => 'Due for an oil change';
+
+  @override
+  String remindersSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count customers',
+      one: '1 customer',
+    );
+    return '$_temp0 · dates are approximate';
+  }
+
+  @override
+  String get reminderStatusLate => 'Late';
+
+  @override
+  String get reminderStatusDue => 'Due';
+
+  @override
+  String get reminderStatusSoon => 'Soon';
+
+  @override
+  String get reminderStatusNoPhone => 'No phone';
+
+  @override
+  String reminderStatusReminded(String date) {
+    return 'Reminded $date';
+  }
+
+  @override
+  String get reminderStatusRemindedToday => 'Reminded today';
+
+  @override
+  String reminderMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderEvery(String months) {
+    return 'Changes every $months';
+  }
+
+  @override
+  String get reminderOwnRhythm => 'His own rhythm';
+
+  @override
+  String reminderLastChange(String date) {
+    return 'Last change $date';
+  }
+
+  @override
+  String reminderDueAround(String date) {
+    return 'Due around $date';
+  }
+
+  @override
+  String reminderWasDueAround(String date) {
+    return 'Was due around $date';
+  }
+
+  @override
+  String reminderSend(String name) {
+    return 'Send to $name';
+  }
+
+  @override
+  String reminderMore(String name) {
+    return 'Options for $name';
+  }
+
+  @override
+  String get remindersNoPhone => 'No phone';
+
+  @override
+  String get remindersNoPhoneHint => 'We cannot send to them from here';
+
+  @override
+  String get remindersRecent => 'Reminded lately';
+
+  @override
+  String get remindersRecentHint =>
+      'Back on the list 14 days after the reminder';
+
+  @override
+  String remindersFrom(String date) {
+    return 'Showing from $date; older dates are hidden';
+  }
+
+  @override
+  String get remindersEmpty => 'Nobody is due now';
+
+  @override
+  String get remindersEmptyHint =>
+      'Anyone whose date is near will show up here';
+
+  @override
+  String get reminderExitElsewhere => 'Changed elsewhere';
+
+  @override
+  String get reminderExitElsewhereHint => 'Start the clock from today';
+
+  @override
+  String get reminderExitSnooze => 'Remind me in two weeks';
+
+  @override
+  String reminderExitSnoozeHint(String date) {
+    return 'Back on the list on $date';
+  }
+
+  @override
+  String get reminderExitStop => 'This car will not be back';
+
+  @override
+  String get reminderExitStopHint =>
+      'Stop reminding about it; his other car stays';
+
+  @override
+  String get reminderExitsNote =>
+      'Each choice applies at once, with an undo below.';
+
+  @override
+  String reminderOpened(String name) {
+    return 'Opened WhatsApp for $name';
+  }
+
+  @override
+  String reminderElsewhereDone(String name) {
+    return 'Started the clock for $name from today';
+  }
+
+  @override
+  String reminderSnoozedDone(String name) {
+    return '$name is back on the list in two weeks';
+  }
+
+  @override
+  String reminderStoppedDone(String name) {
+    return 'Stopped reminding $name about this car';
+  }
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String reminderMessageFirst(
+    String name,
+    String shop,
+    String plate,
+    String month,
+  ) {
+    return 'Hello $name, this is $shop. We last changed the oil of car $plate in $month; the next change is coming up. Visit us any time.';
+  }
+
+  @override
+  String reminderMessageFirstNoPlate(String name, String shop, String month) {
+    return 'Hello $name, this is $shop. We last changed your car\'s oil in $month; the next change is coming up. Visit us any time.';
+  }
+
+  @override
+  String reminderMessageSecond(
+    String name,
+    String shop,
+    String plate,
+    String month,
+  ) {
+    return 'Hello $name, a gentle reminder from $shop: the last oil change for car $plate was in $month. If you changed it elsewhere, tell us and we will stop reminding you.';
+  }
+
+  @override
+  String reminderMessageSecondNoPlate(String name, String shop, String month) {
+    return 'Hello $name, a gentle reminder from $shop: your car\'s last oil change was in $month. If you changed it elsewhere, tell us and we will stop reminding you.';
+  }
 }

@@ -15,12 +15,16 @@ abstract final class CustomSnackBar {
     BuildContext context, {
     required String message,
     Duration duration = const Duration(seconds: 3),
+    String? actionLabel,
+    VoidCallback? onAction,
   }) => _show(
     context,
     message: message,
     tone: AppTone.success,
     icon: AppIcons.success,
     duration: duration,
+    actionLabel: actionLabel,
+    onAction: onAction,
   );
 
   static void showError(
@@ -41,6 +45,8 @@ abstract final class CustomSnackBar {
     required AppTone tone,
     required IconData icon,
     required Duration duration,
+    String? actionLabel,
+    VoidCallback? onAction,
   }) {
     _current
       ?..remove()
@@ -52,6 +58,8 @@ abstract final class CustomSnackBar {
         tone: tone,
         icon: icon,
         duration: duration,
+        actionLabel: actionLabel,
+        onAction: onAction,
         onDismissed: () {
           if (!identical(_current, entry)) return;
           _current = null;
@@ -70,6 +78,8 @@ class _SnackBar extends StatefulWidget {
   final AppTone tone;
   final IconData icon;
   final Duration duration;
+  final String? actionLabel;
+  final VoidCallback? onAction;
   final VoidCallback onDismissed;
 
   const _SnackBar({
@@ -77,6 +87,8 @@ class _SnackBar extends StatefulWidget {
     required this.tone,
     required this.icon,
     required this.duration,
+    this.actionLabel,
+    this.onAction,
     required this.onDismissed,
   });
 
@@ -155,6 +167,21 @@ class _SnackBarState extends State<_SnackBar>
                         style: TS.semi14.copyWith(color: colors.onSolid),
                       ),
                     ),
+                    if (widget.actionLabel != null)
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          foregroundColor: colors.onSolid,
+                          minimumSize: const Size(48, 48),
+                        ),
+                        onPressed: () {
+                          widget.onAction?.call();
+                          _dismiss();
+                        },
+                        child: Text(
+                          widget.actionLabel!,
+                          style: TS.bold14.copyWith(color: colors.onSolid),
+                        ),
+                      ),
                     IconButton(
                       tooltip: MaterialLocalizations.of(
                         context,
