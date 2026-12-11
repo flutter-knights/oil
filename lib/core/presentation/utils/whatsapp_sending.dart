@@ -28,7 +28,11 @@ Future<void> sendOnWhatsapp(
     await directory.create(recursive: true);
     final file = File('${directory.path}/$fileName');
     await file.writeAsBytes(bytes);
-    if (!await _sendFile(file.path, text, whatsappNumber(phone))) {
+    if (!await _invoke('sendFile', {
+      'path': file.path,
+      'text': text,
+      'phone': whatsappNumber(phone),
+    })) {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path, mimeType: 'application/pdf')],
@@ -50,7 +54,7 @@ Future<bool> sendTextOnWhatsapp(
 }) async {
   final error = context.l10n.genericError;
   final number = whatsappNumber(phone);
-  var opened = await _sendText(text, number);
+  var opened = await _invoke('sendText', {'text': text, 'phone': number});
   if (!opened) {
     opened = await launchUrl(
       Uri.parse(
@@ -65,28 +69,9 @@ Future<bool> sendTextOnWhatsapp(
   return opened;
 }
 
-Future<bool> _sendText(String text, String? phone) async {
+Future<bool> _invoke(String method, Map<String, Object?> args) async {
   try {
-    return await _channel.invokeMethod<bool>('sendText', {
-          'text': text,
-          'phone': phone,
-        }) ??
-        false;
-  } on PlatformException {
-    return false;
-  } on MissingPluginException {
-    return false;
-  }
-}
-
-Future<bool> _sendFile(String path, String text, String? phone) async {
-  try {
-    return await _channel.invokeMethod<bool>('sendFile', {
-          'path': path,
-          'text': text,
-          'phone': phone,
-        }) ??
-        false;
+    return await _channel.invokeMethod<bool>(method, args) ?? false;
   } on PlatformException {
     return false;
   } on MissingPluginException {
