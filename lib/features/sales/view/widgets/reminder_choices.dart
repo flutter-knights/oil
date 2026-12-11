@@ -68,7 +68,7 @@ class ReminderChoices extends StatelessWidget {
               child: Text(
                 picked == null
                     ? l10n.reminderPickDay
-                    : AppFormat.dayMonth(picked, context.locale),
+                    : AppFormat.dayMonth(due ?? picked, context.locale),
               ),
             ),
           ),

@@ -178,15 +178,12 @@ class SalesLocalDataSource {
     final saleRow = await saleQuery.getSingle();
     final sale = saleRow.readTable(sales);
     final customer = saleRow.readTable(customers);
-    final (invoiceLines, reminder) = await (
-      lineQuery
-          .map(
-            (row) =>
-                _invoiceLine(row.readTable(lines), row.readTable(products)),
-          )
-          .get(),
-      _liveReminder(id),
-    ).wait;
+    final invoiceLines = await lineQuery
+        .map(
+          (row) => _invoiceLine(row.readTable(lines), row.readTable(products)),
+        )
+        .get();
+    final reminder = await _liveReminder(id);
     return Invoice(
       id: sale.id,
       customerId: sale.customerId,
@@ -302,18 +299,19 @@ class SalesLocalDataSource {
 
   Future<void> setReminder(int saleId, DateTime? remindOn, {String? phone}) {
     return db.transaction(() async {
-      final (sale, stored) = await (
-        (db.select(
-          db.sales,
-        )..where((row) => row.id.equals(saleId))).getSingle(),
-        _liveReminder(saleId),
-      ).wait;
+      final sale = await (db.select(
+        db.sales,
+      )..where((row) => row.id.equals(saleId))).getSingle();
       final typed = phone?.trim() ?? '';
       if (typed.isNotEmpty) await _setPhone(sale.customerId, typed);
+      if (sale.voidedAt != null) return;
+      final stored = await _liveReminder(saleId);
       if (remindOn == null) {
-        await (db.delete(
-          db.reminders,
-        )..where((row) => row.saleId.equals(saleId))).go();
+        if (stored != null) {
+          await (db.delete(
+            db.reminders,
+          )..where((row) => row.saleId.equals(saleId))).go();
+        }
         return;
       }
       if (stored != null && daysBetween(stored.remindOn, remindOn) == 0) return;

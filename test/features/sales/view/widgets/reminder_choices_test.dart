@@ -137,6 +137,21 @@ void main() {
         );
       });
 
+      testWidgets('a picked day outside the bounds names the clamped day', (
+        tester,
+      ) async {
+        await pump(tester, span: null, pickedDay: saleDay, stored: firstDay);
+
+        expect(
+          find.widgetWithText(
+            CustomElevatedButton,
+            AppFormat.dayMonth(firstDay, language),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text(AppFormat.dayMonth(saleDay, language)), findsNothing);
+      });
+
       testWidgets('the day button opens a calendar bounded by the sale', (
         tester,
       ) async {

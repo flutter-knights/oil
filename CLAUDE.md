@@ -377,9 +377,10 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     «شيل» removes it. No date or invoice number is
     compared, so a returning customer is never reminded of the old change and a fleet owner's other cars keep
     theirs. `SalesRepository.setReminder(saleId, remindOn, {phone})` does the same from 08 in one transaction:
-    a typed `phone` (trimmed, ignored when blank) goes on the sale's customer first, then null deletes the row,
-    an unchanged day on a live row writes nothing, and a new day clears `sent_at` so it can list again; a failed
-    reminder write rolls the phone back. `setSentAt(saleId, at)` writes `sent_at`, null clearing it.
+    a typed `phone` (trimmed, ignored when blank) goes on the sale's customer first; then a voided sale writes
+    nothing more (so it never clears a car), null deletes a live row and keeps a cleared one (so voiding its
+    clearer still brings it back), an unchanged day on a live row writes nothing, and a new day clears `sent_at`
+    so it can list again; a failed reminder write rolls the phone back. `setSentAt(saleId, at)` writes `sent_at`, null clearing it.
   - **08.** `getInvoice` reads `remindOn`, `sentAt` and `customerId`; `Invoice.oilVisit`, `isOilChange` and
     `oilGrade` are getters over its lines. A live
     oil-change invoice draws a row above the footer, «معاد التغيير الجاي» over «يوم … تقريبًا» (a subtitle,

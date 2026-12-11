@@ -10,6 +10,7 @@ import 'package:oil/features/products/data/products_local_data_source.dart';
 import 'package:oil/features/sales/data/sales_local_data_source.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/sales/model/reminder.dart';
+import 'package:oil/features/sales/model/sale_line.dart';
 import 'package:oil/features/sales/view_model/reminder_cubit.dart';
 import 'package:oil/features/sales/view_model/reminder_state.dart';
 
@@ -224,19 +225,49 @@ void main() {
       verify(() => repository.setReminder(1078, null)).called(1);
     });
 
+    Future<(AppDatabase, SalesLocalDataSource, SaleLine)> overDatabase() async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final products = ProductsLocalDataSource(db: db);
+      await products.add(sampleDraft());
+      final oil = sampleLine(product: (await products.getAll()).single);
+      return (db, SalesLocalDataSource(db: db), oil);
+    }
+
+    test(
+      'over the database, no reminder kept off on a cleared row writes nothing',
+      () async {
+        final (db, source, oil) = await overDatabase();
+        final first = await source.add(
+          sampleSaleDraft(lines: [oil], remindOn: DateTime(2026, 7, 10)),
+        );
+        await source.add(
+          sampleSaleDraft(
+            customerId: (await source.getInvoice(first)).customerId,
+            lines: [oil],
+          ),
+        );
+        final target = (await source.getInvoice(first)).reminderTarget!;
+        final saving = ReminderCubit(repository: SalesRepository(local: source))
+          ..start(target)
+          ..toggled(false);
+        addTearDown(saving.close);
+
+        await saving.save();
+
+        expect(saving.state.status, ReminderStatus.saved);
+        expect(
+          [for (final row in await db.select(db.reminders).get()) row.saleId],
+          [first],
+        );
+      },
+    );
+
     test(
       'over the database, a failed reminder write keeps no typed phone',
       () async {
-        final db = AppDatabase(NativeDatabase.memory());
-        addTearDown(db.close);
-        final products = ProductsLocalDataSource(db: db);
-        await products.add(sampleDraft());
-        final source = SalesLocalDataSource(db: db);
-        final saleId = await source.add(
-          sampleSaleDraft(
-            lines: [sampleLine(product: (await products.getAll()).single)],
-          ),
-        );
+        final (db, source, oil) = await overDatabase();
+        final saleId = await source.add(sampleSaleDraft(lines: [oil]));
         final target = (await source.getInvoice(saleId)).reminderTarget!;
         await db.customStatement(
           'CREATE TRIGGER no_reminders BEFORE INSERT ON reminders '

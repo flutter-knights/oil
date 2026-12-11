@@ -371,6 +371,34 @@ void main() {
       expect((await storedFor(newer)).clearedBy, first);
     });
 
+    test('a null date on a cleared row keeps it, and voiding its clearer '
+        'brings it back', () async {
+      final first = await sell(plate: plate, remindOn: due);
+      final clearer = await sell(plate: plate);
+
+      await source.setReminder(first, null);
+
+      expect(
+        [for (final row in await db.select(db.reminders).get()) row.saleId],
+        [first],
+      );
+
+      await source.voidSale(clearer);
+
+      expect((await streamed()).map((reminder) => reminder.saleId), [first]);
+    });
+
+    test('a voided sale’s date writes nothing and clears no car', () async {
+      final voided = await sell(plate: plate);
+      final current = await sell(plate: plate, remindOn: due);
+      await source.voidSale(voided);
+
+      await source.setReminder(voided, later);
+
+      expect(await unclearedSaleIds(), [current]);
+      expect((await streamed()).map((reminder) => reminder.saleId), [current]);
+    });
+
     test('an unchanged day does not skip a cleared row', () async {
       final first = await sell(plate: plate, remindOn: due);
       await sell(plate: plate, remindOn: later);
