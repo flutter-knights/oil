@@ -364,7 +364,9 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     plate empty), then the reminder is inserted; an oil change with the switch off clears them too. A reminder
     is live while `cleared_by` is null or names a voided sale (`_isLive`, which `watchReminders`, `getInvoice`,
     `_clearCar` and `setReminder` share), so voiding a mistaken oil change brings back what it cleared, and a
-    later oil change clears it again. A write resets `cleared_by`. No date or invoice number is
+    later oil change clears it again. A write resets `cleared_by`. Known limit: liveness reads only a row's own
+    clearer, so a mistaken oil change voided after a later oil change on the same car can bring back an older
+    reminder beside the current one; «شيل» removes it. No date or invoice number is
     compared, so a returning customer is never reminded of the old change and a fleet owner's other cars keep
     theirs. `SalesRepository.setReminder(saleId, remindOn)` does the same from 08 (null deletes the row, an
     unchanged day on a live row writes nothing, a new day clears `sent_at` so it can list again), `setCustomerPhone` writes
@@ -387,8 +389,9 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     injected clock and keeps an overdue one until it is sent or removed; `sendable` (a phone) lists first,
     oldest first, then `noPhone`. Home's `RemindersCard` shows `sendable` only: the count, the first three
     rows and «عرض الكل», which pushes `/oil-reminders` (`RemindersView`, no `extra`). With nothing to send the
-    card is hidden, so «من غير رقم» rows waiting on the list screen never pin it to home; the sales tab's
-    app bar always carries a droplet button, «معادهم للتغيير», that pushes the list too.
+    card is hidden, so «من غير رقم» rows waiting on the list screen never pin it to home. 02 draws a row under
+    its day navigator, «معادهم للتغيير» with the count of everything due (`due`, phone or not, a warning
+    badge), while anything is due, and a tap pushes the list too; its app bar stays «مصروف» and «بيع جديد».
   - **Sending.** A row's green «واتساب» opens WhatsApp through `sendTextOnWhatsapp`
     (`core/presentation/utils/whatsapp_sending.dart`, the channel's `sendText`: an `ACTION_SEND text/plain`
     with the `jid` extra, `wa.me` as the fallback) with an always-Arabic text (`ReminderText.message`, a month,

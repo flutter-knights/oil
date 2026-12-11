@@ -10,20 +10,24 @@ import '../../../app/theme/color_scheme.dart';
 import '../../../app/theme/typography_styles.dart';
 import '../../../core/constants/locale_info.dart';
 import '../../../core/presentation/utils/enum_localization.dart';
+import '../../../core/widgets/app_list_tile.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/app_search_bar.dart';
+import '../../../core/widgets/custom_badge.dart';
 import '../../../core/widgets/custom_elevated_button.dart';
 import '../../../core/widgets/custom_empty_view.dart';
 import '../../../core/widgets/custom_error_view.dart';
-import '../../../core/widgets/custom_icon_button.dart';
 import '../../../core/widgets/custom_snackbar.dart';
 import '../../../core/widgets/divided_list.dart';
 import '../../../core/widgets/metric_tile.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/scrollable_center.dart';
+import '../../../core/widgets/section_card.dart';
 import '../../../core/widgets/section_header.dart';
 import '../model/expense.dart';
 import '../model/sale_summary.dart';
+import '../view_model/reminders_cubit.dart';
+import '../view_model/reminders_state.dart';
 import '../view_model/sales_cubit.dart';
 import '../view_model/sales_state.dart';
 import 'widgets/day_navigator.dart';
@@ -63,11 +67,6 @@ class _SalesViewState extends State<SalesView> {
     return AppScaffold(
       title: l10n.navSales,
       actions: [
-        CustomIconButton(
-          icon: AppIcons.droplet,
-          tooltip: l10n.remindersTitle,
-          onTap: () => context.push(AppRoutes.oilRemindersPath),
-        ),
         Row(
           mainAxisSize: MainAxisSize.min,
           spacing: AppSpacing.s8,
@@ -129,6 +128,7 @@ class _SalesViewState extends State<SalesView> {
               ),
             ),
           ),
+          const _RemindersRow(),
           Expanded(
             child: BlocBuilder<SalesCubit, SalesState>(
               buildWhen: (previous, current) =>
@@ -153,6 +153,43 @@ class _SalesViewState extends State<SalesView> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _RemindersRow extends StatelessWidget {
+  const _RemindersRow();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<RemindersCubit, RemindersState>(
+      buildWhen: (previous, current) =>
+          previous.all != current.all || previous.today != current.today,
+      builder: (context, state) {
+        final due = state.due.length;
+        if (due == 0) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: AppSpacing.s16,
+            vertical: AppSpacing.s4,
+          ),
+          child: SectionCard(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: AppSpacing.s14,
+            ),
+            child: AppListTile(
+              leading: Icon(
+                AppIcons.droplet,
+                size: 20,
+                color: context.colorScheme.primary,
+              ),
+              title: context.l10n.remindersTitle,
+              badge: CustomBadge(text: '$due', tone: AppTone.warning),
+              onTap: () => context.push(AppRoutes.oilRemindersPath),
+            ),
+          ),
+        );
+      },
     );
   }
 }

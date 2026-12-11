@@ -102,7 +102,7 @@ both languages.
 | the last backup made, and the backup card's icon | `success` |
 | a voided sale or collection («ملغاة»), and the void sheets' header and confirm | `danger` |
 | a reminder's due badge when it is overdue | `danger` |
-| a reminder's due badge when it is due today, and the count on home's «معادهم للتغيير» card | `warning` |
+| a reminder's due badge when it is due today, and the count on home's «معادهم للتغيير» card and 02's row | `warning` |
 | a reminder's due badge while it is still ahead | `info` |
 
 ## Admission to `core/widgets/`

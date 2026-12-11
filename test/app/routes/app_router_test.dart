@@ -249,7 +249,7 @@ void main() {
 
       await tester.tap(navLabel('المبيعات'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('معادهم للتغيير'));
+      await tester.tap(find.text('معادهم للتغيير'));
       await tester.pump();
       await tester.pumpAndSettle();
 
