@@ -775,6 +775,17 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String whatsappInvoiceWithBalance(String owed) {
+    return 'الفاتورة ومعاها إجمالي حسابه ($owed ج.م)';
+  }
+
+  @override
+  String get whatsappInvoiceOnly => 'الفاتورة بس';
+
+  @override
+  String get invoiceAccountTotal => 'إجمالي حسابك لحد النهارده';
+
+  @override
   String get whatsappSendFull => 'كشف حساب كامل';
 
   @override

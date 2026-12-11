@@ -1303,6 +1303,24 @@ abstract class AppLocalizations {
     String amount,
   );
 
+  /// 08's WhatsApp sheet, shown when the customer owes on other invoices too: send the invoice PDF with one more total row, the customer's whole balance. WhatsApp drops a PDF's caption, so the balance goes on the PDF
+  ///
+  /// In ar, this message translates to:
+  /// **'الفاتورة ومعاها إجمالي حسابه ({owed} ج.م)'**
+  String whatsappInvoiceWithBalance(String owed);
+
+  /// 08's WhatsApp sheet: send the invoice PDF as previewed
+  ///
+  /// In ar, this message translates to:
+  /// **'الفاتورة بس'**
+  String get whatsappInvoiceOnly;
+
+  /// The invoice PDF's last total row when sent with the balance: everything the customer owes today, this invoice and older ones
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي حسابك لحد النهارده'**
+  String get invoiceAccountTotal;
+
   /// 07's WhatsApp sheet: a PDF of every invoice, paid-off ones too, and every payment
   ///
   /// In ar, this message translates to:
