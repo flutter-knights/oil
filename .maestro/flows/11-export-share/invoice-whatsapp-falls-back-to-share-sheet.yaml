@@ -19,7 +19,7 @@ tags:
 - runFlow:
     file: ../../helpers/11-export-share/share_sheet_back.yaml
     env:
-      MATCH: '(فاتورة 1[.]pdf|أهلًا يا.*فاتورتك رقم 1.*الإجمالي 900 ج.م)'
+      MATCH: '(فاتورة 1 - [0-9]{2}-[0-9]{2}-[0-9]{4}[.]pdf|أهلًا يا.*فاتورتك رقم 1.*الإجمالي 900 ج.م)'
       SHOT: invoice-whatsapp
 - extendedWaitUntil:
     visible:

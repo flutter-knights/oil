@@ -67,12 +67,12 @@ final _withPhone = InvoiceLoaded(
 );
 
 const _name = '\u2068أحمد سعيد\u2069';
+const _pdfName = 'فاتورة 1065 - 25-09-2026.pdf';
 
 String _cashCaption(String shop) =>
     'أهلًا يا $_name، دي فاتورتك رقم 1065 من \u2068$shop\u2069. الإجمالي 3,090 ج.م';
 
-String _debtCaption(String shop) =>
-    '${_cashCaption(shop)}، والباقي عليك 2,090 ج.م';
+String _debtCaption(String shop) => '${_cashCaption(shop)}، والباقي 2,090 ج.م';
 
 Future<Object?> _fromPlatform(
   String method,
@@ -460,7 +460,7 @@ void main() {
     },
   );
 
-  testWidgets('«مشاركة» shares the invoice as «فاتورة 1065.pdf»', (
+  testWidgets('«مشاركة» shares the invoice named with its number and date', (
     tester,
   ) async {
     await pump(tester, cubitWith(_loaded));
@@ -469,7 +469,7 @@ void main() {
     await tester.tap(find.byTooltip('مشاركة'));
     await tester.pump();
 
-    expect(lastCall('sharePdf'), containsPair('name', 'فاتورة 1065.pdf'));
+    expect(lastCall('sharePdf'), containsPair('name', _pdfName));
     expect(lastCall('sharePdf')['doc'], rastered().single);
     expect(find.text(_genericError), findsNothing);
   });
@@ -501,7 +501,7 @@ void main() {
       expect(sends, hasLength(1));
       expect(sends.single.method, 'sendFile');
       final args = sends.single.arguments as Map;
-      expect(args['path'], endsWith('/whatsapp/فاتورة 1065.pdf'));
+      expect(args['path'], endsWith('/whatsapp/$_pdfName'));
       expect(args['phone'], '201012345678');
       expect(args['text'], _debtCaption('زيوت التحرير'));
       expect(File(args['path'] as String).readAsBytesSync(), pdf);
@@ -596,7 +596,7 @@ void main() {
 
     expect(shares, hasLength(1));
     final paths = shares.single.arguments['paths'] as List;
-    expect(paths.single, endsWith('/whatsapp/فاتورة 1065.pdf'));
+    expect(paths.single, endsWith('/whatsapp/$_pdfName'));
     expect(shares.single.arguments['mimeTypes'], ['application/pdf']);
     expect(shares.single.arguments['text'], _debtCaption('زيوت التحرير'));
   });

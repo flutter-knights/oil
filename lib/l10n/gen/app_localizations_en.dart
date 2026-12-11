@@ -706,30 +706,12 @@ class AppLocalizationsEn extends AppLocalizations {
     String total,
     String remaining,
   ) {
-    return 'Hello $name, here is your invoice $number from $shop. Total $total EGP, and you still owe $remaining EGP';
+    return 'Hello $name, here is your invoice $number from $shop. Total $total EGP, and $remaining EGP remains';
   }
 
   @override
-  String whatsappInvoiceOwed(
-    String name,
-    int number,
-    String shop,
-    String total,
-    String owed,
-  ) {
-    return 'Hello $name, here is your invoice $number from $shop. Total $total EGP. Your total balance today is $owed EGP';
-  }
-
-  @override
-  String whatsappDebtInvoiceOwed(
-    String name,
-    int number,
-    String shop,
-    String total,
-    String remaining,
-    String owed,
-  ) {
-    return 'Hello $name, here is your invoice $number from $shop. Total $total EGP, and you still owe $remaining EGP. Your total balance today is $owed EGP';
+  String whatsappBalanceLine(String owed) {
+    return 'Your total balance today: $owed EGP';
   }
 
   @override

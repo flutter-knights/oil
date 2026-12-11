@@ -45,11 +45,16 @@ class _InvoiceViewState extends State<InvoiceView> {
 
   Future<Uint8List> _layout(PdfPageFormat _) => _pdf!;
 
-  String get _fileName =>
-      '${lookupAppLocalizations(const Locale('ar')).invoiceTitle(widget.id)}.pdf';
+  String _fileName(Invoice invoice) {
+    final title = lookupAppLocalizations(
+      const Locale('ar'),
+    ).invoiceTitle(widget.id);
+    return '$title - ${AppFormat.fileDate(invoice.createdAt)}.pdf';
+  }
 
-  void _share() => _attempt(
-    () async => Printing.sharePdf(bytes: await _pdf!, filename: _fileName),
+  void _share(Invoice invoice) => _attempt(
+    () async =>
+        Printing.sharePdf(bytes: await _pdf!, filename: _fileName(invoice)),
   );
 
   Future<void> _attempt(Future<bool> Function() action) async {
@@ -120,7 +125,7 @@ class _InvoiceViewState extends State<InvoiceView> {
     await sendOnWhatsapp(
       context,
       pdf: _pdf!,
-      fileName: _fileName,
+      fileName: _fileName(invoice),
       text: invoice.whatsappMessage(ar, shopName),
       phone: invoice.customerPhone,
     );
@@ -151,7 +156,7 @@ class _InvoiceViewState extends State<InvoiceView> {
                 icon: AppIcons.share,
                 tooltip: l10n.invoiceShare,
                 style: CustomIconButtonStyle.soft,
-                onTap: _sending ? null : _share,
+                onTap: _sending ? null : () => _share(live),
               ),
               CustomIconButton(
                 icon: AppIcons.delete,

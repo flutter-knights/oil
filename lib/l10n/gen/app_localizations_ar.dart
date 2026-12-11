@@ -728,30 +728,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String total,
     String remaining,
   ) {
-    return 'أهلًا يا $name، دي فاتورتك رقم $number من $shop. الإجمالي $total ج.م، والباقي عليك $remaining ج.م';
+    return 'أهلًا يا $name، دي فاتورتك رقم $number من $shop. الإجمالي $total ج.م، والباقي $remaining ج.م';
   }
 
   @override
-  String whatsappInvoiceOwed(
-    String name,
-    int number,
-    String shop,
-    String total,
-    String owed,
-  ) {
-    return 'أهلًا يا $name، دي فاتورتك رقم $number من $shop. الإجمالي $total ج.م. وإجمالي اللي عليك لحد النهارده $owed ج.م';
-  }
-
-  @override
-  String whatsappDebtInvoiceOwed(
-    String name,
-    int number,
-    String shop,
-    String total,
-    String remaining,
-    String owed,
-  ) {
-    return 'أهلًا يا $name، دي فاتورتك رقم $number من $shop. الإجمالي $total ج.م، والباقي عليك $remaining ج.م. وإجمالي اللي عليك لحد النهارده $owed ج.م';
+  String whatsappBalanceLine(String owed) {
+    return 'إجمالي حسابك لحد النهارده: $owed ج.م';
   }
 
   @override

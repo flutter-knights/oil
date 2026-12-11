@@ -54,21 +54,17 @@ extension InvoiceText on Invoice {
     final name = AppFormat.isolate(customerName);
     final shop = AppFormat.isolate(shopName);
     final sum = AppFormat.money(total);
-    final left = AppFormat.money(remaining);
-    final all = AppFormat.money(owed);
-    return switch ((isDebt, owesOnOthers)) {
-      (true, true) => ar.whatsappDebtInvoiceOwed(
-        name,
-        id,
-        shop,
-        sum,
-        left,
-        all,
-      ),
-      (true, false) => ar.whatsappDebtInvoice(name, id, shop, sum, left),
-      (false, true) => ar.whatsappInvoiceOwed(name, id, shop, sum, all),
-      (false, false) => ar.whatsappInvoice(name, id, shop, sum),
-    };
+    final text = isDebt
+        ? ar.whatsappDebtInvoice(
+            name,
+            id,
+            shop,
+            sum,
+            AppFormat.money(remaining),
+          )
+        : ar.whatsappInvoice(name, id, shop, sum);
+    if (!owesOnOthers) return text;
+    return '$text\n*${ar.whatsappBalanceLine(AppFormat.money(owed))}*';
   }
 }
 

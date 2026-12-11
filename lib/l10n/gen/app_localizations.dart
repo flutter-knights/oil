@@ -1229,7 +1229,7 @@ abstract class AppLocalizations {
   /// Caption of a آجل invoice's PDF sent on WhatsApp, always Arabic: as for cash, plus what remains
   ///
   /// In ar, this message translates to:
-  /// **'أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م، والباقي عليك {remaining} ج.م'**
+  /// **'أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م، والباقي {remaining} ج.م'**
   String whatsappDebtInvoice(
     String name,
     int number,
@@ -1238,30 +1238,11 @@ abstract class AppLocalizations {
     String remaining,
   );
 
-  /// Caption of a cash invoice's PDF sent on WhatsApp to a customer who owes on other invoices, always Arabic: as whatsappInvoice, then everything they owe today
+  /// The bold last line of an invoice caption on WhatsApp for a customer who owes on other invoices, always Arabic: everything they owe today
   ///
   /// In ar, this message translates to:
-  /// **'أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م. وإجمالي اللي عليك لحد النهارده {owed} ج.م'**
-  String whatsappInvoiceOwed(
-    String name,
-    int number,
-    String shop,
-    String total,
-    String owed,
-  );
-
-  /// Caption of a آجل invoice's PDF sent on WhatsApp to a customer who owes on other invoices too, always Arabic: as whatsappDebtInvoice, then everything they owe today
-  ///
-  /// In ar, this message translates to:
-  /// **'أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م، والباقي عليك {remaining} ج.م. وإجمالي اللي عليك لحد النهارده {owed} ج.م'**
-  String whatsappDebtInvoiceOwed(
-    String name,
-    int number,
-    String shop,
-    String total,
-    String remaining,
-    String owed,
-  );
+  /// **'إجمالي حسابك لحد النهارده: {owed} ج.م'**
+  String whatsappBalanceLine(String owed);
 
   /// The statement PDF's closing total of every invoice (always Arabic)
   ///
