@@ -2,7 +2,6 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/money.dart';
-import '../../products/model/oil_change.dart';
 import '../../products/model/product.dart';
 import '../model/costed_sale.dart';
 import '../model/customer.dart';
@@ -10,7 +9,6 @@ import '../model/expense.dart';
 import '../model/expense_draft.dart';
 import '../model/invoice.dart';
 import '../model/line_unit.dart';
-import '../model/oil_sale.dart';
 import '../model/opening_debt_draft.dart';
 import '../model/sale_draft.dart';
 import '../model/sale_line.dart';
@@ -100,12 +98,6 @@ class SalesLocalDataSource {
     final (query, paid) = _periodSales(start, end);
     return query.watch().map((rows) => _costed(rows, paid));
   }
-
-  Future<List<OilSale>> getOilSales(DateTime from) async =>
-      _oilSales(await _oilLines(from).get());
-
-  Stream<List<OilSale>> watchOilSales(DateTime from) =>
-      _oilLines(from).watch().map(_oilSales);
 
   Future<List<Expense>> getPeriodExpenses(DateTime start, DateTime end) =>
       _periodExpenses(start, end).get();
@@ -516,57 +508,6 @@ class SalesLocalDataSource {
             OrderingTerm.asc(lines.id),
           ]);
     return (query, paid);
-  }
-
-  JoinedSelectStatement _oilLines(DateTime from) {
-    final sales = db.sales;
-    final lines = db.saleLines;
-    return db.select(sales).join([
-        innerJoin(db.customers, db.customers.id.equalsExp(sales.customerId)),
-        innerJoin(lines, lines.saleId.equalsExp(sales.id)),
-        innerJoin(db.products, db.products.id.equalsExp(lines.productId)),
-      ])
-      ..where(
-        sales.createdAt.isBiggerOrEqualValue(from) & sales.voidedAt.isNull(),
-      )
-      ..orderBy([
-        OrderingTerm.asc(sales.createdAt),
-        OrderingTerm.asc(sales.id),
-        OrderingTerm.asc(lines.id),
-      ]);
-  }
-
-  List<OilSale> _oilSales(List<TypedResult> rows) {
-    final bySale = <int, List<TypedResult>>{};
-    for (final row in rows) {
-      bySale.putIfAbsent(row.readTable(db.sales).id, () => []).add(row);
-    }
-    return [for (final group in bySale.values) ?_oilSale(group)];
-  }
-
-  OilSale? _oilSale(List<TypedResult> rows) {
-    final visit = visitOf([
-      for (final row in rows)
-        (
-          brand: row.readTable(db.products).brand,
-          grade: row.readTable(db.products).grade,
-          name: row.readTable(db.products).name,
-          sizeMl: row.readTable(db.products).sizeMl,
-          byLiter: row.readTable(db.saleLines).unit == LineUnit.liter.name,
-          qty: row.readTable(db.saleLines).qty,
-        ),
-    ]);
-    if (visit == null) return null;
-    final sale = rows.first.readTable(db.sales);
-    final customer = rows.first.readTable(db.customers);
-    return OilSale(
-      customerId: customer.id,
-      customerName: customer.name,
-      phone: customer.phone,
-      plate: sale.plate,
-      at: sale.createdAt,
-      grade: visit.grade,
-    );
   }
 
   List<CostedSale> _costed(List<TypedResult> rows, Expression<int> paid) {

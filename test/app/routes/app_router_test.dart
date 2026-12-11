@@ -42,8 +42,6 @@ import 'package:oil/features/sales/view/new_sale_view.dart';
 import 'package:oil/features/sales/view/sales_view.dart';
 import 'package:oil/features/sales/view_model/new_sale_cubit.dart';
 import 'package:oil/features/sales/view_model/new_sale_state.dart';
-import 'package:oil/features/reminders/view/reminders_view.dart';
-import 'package:oil/features/reminders/view_model/reminders_cubit.dart';
 import 'package:oil/features/settings/view_model/settings_cubit.dart';
 
 import '../../support/dependencies.dart';
@@ -72,7 +70,6 @@ void main() {
           BlocProvider.value(value: sl<LocaleCubit>()),
           BlocProvider.value(value: sl<SettingsCubit>()),
           BlocProvider.value(value: sl<BackupCubit>()),
-          BlocProvider.value(value: sl<RemindersCubit>()),
         ],
         child: testRouterApp(router),
       ),
@@ -153,42 +150,6 @@ void main() {
       isA<MaterialPage<void>>(),
     );
     expect(find.text('النهارده'), findsOneWidget);
-  });
-
-  testWidgets(
-    '/oil-reminders covers the bar as a MaterialPage and back lands on home',
-    (tester) async {
-      final router = await pumpRouter(tester);
-
-      router.push(AppRoutes.oilRemindersPath);
-      await tester.pump();
-      await tester.pumpAndSettle();
-
-      expect(find.byType(RemindersView), findsOneWidget);
-      expect(find.byType(NavigationBar).hitTestable(), findsNothing);
-      expect(
-        ModalRoute.of(tester.element(find.byType(RemindersView)))!.settings,
-        isA<MaterialPage<void>>(),
-      );
-      expect(find.text('معادهم للتغيير'), findsOneWidget);
-      expect(find.text('محدش معاده دلوقتي'), findsOneWidget);
-
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-
-      expect(find.byType(RemindersView), findsNothing);
-      expect(find.byType(HomeView), findsOneWidget);
-    },
-  );
-
-  testWidgets('/oil-reminders opens straight from a go', (tester) async {
-    final router = await pumpRouter(tester);
-
-    router.go(AppRoutes.oilRemindersPath);
-    await tester.pumpAndSettle();
-
-    expect(find.byType(RemindersView), findsOneWidget);
-    expect(find.text('محدش معاده دلوقتي'), findsOneWidget);
   });
 
   testWidgets('settings opens the gallery in debug builds', (tester) async {

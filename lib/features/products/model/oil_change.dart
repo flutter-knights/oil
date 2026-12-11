@@ -13,21 +13,11 @@ typedef OilLine = ({
   int qty,
 });
 
-typedef OilVisit = ({String grade, int ml});
-
-typedef OilEstimate = ({DateTime due, bool ownGap});
-
-enum OilStatus { upcoming, soon, due, late, stale }
+typedef OilVisit = ({String brand, String grade, int ml});
 
 const minVisitMl = 3000;
 const maxVisitMl = 12000;
 const tradeContainerMl = 10000;
-const soonDays = 14;
-const staleDays = 90;
-const minRhythmDays = 21;
-const minGapDays = 60;
-const maxGapDays = 240;
-const gapsKept = 3;
 
 final _notEngine = RegExp(
   'gear|atf|dexron|hydraulic|grease|brake|coolant|differential|cvt|'
@@ -65,7 +55,7 @@ OilVisit? visitOf(Iterable<OilLine> lines) {
   final ml = engine.fold(0, (sum, line) => sum + _ml(line));
   if (ml < minVisitMl || ml > maxVisitMl) return null;
   final main = engine.reduce((a, b) => _ml(b) > _ml(a) ? b : a);
-  return (grade: main.grade, ml: ml);
+  return (brand: main.brand, grade: main.grade, ml: ml);
 }
 
 int intervalMonths(String grade) {
@@ -94,55 +84,4 @@ DateTime addMonths(DateTime date, int months) {
     date.millisecond,
     date.microsecond,
   );
-}
-
-DateTime _day(DateTime date) => DateTime.utc(date.year, date.month, date.day);
-
-int? _ownGapDays(Iterable<DateTime> visits) {
-  final days = ({for (final visit in visits) _day(visit)}.toList()..sort());
-  final gaps = [
-    for (var i = 1; i < days.length; i++)
-      days[i].difference(days[i - 1]).inDays,
-  ].where((gap) => gap >= minRhythmDays).toList();
-  if (gaps.isEmpty) return null;
-  final recent = gaps.sublist(max(0, gaps.length - gapsKept))..sort();
-  final middle = recent.length ~/ 2;
-  final median = recent.length.isOdd
-      ? recent[middle]
-      : ((recent[middle - 1] + recent[middle]) / 2).round();
-  return median.clamp(minGapDays, maxGapDays);
-}
-
-OilEstimate nextChange({
-  required DateTime last,
-  required String grade,
-  List<DateTime> earlier = const [],
-  DateTime? from,
-}) {
-  final anchor = from ?? last;
-  final days = _ownGapDays([...earlier, last]);
-  if (days == null) {
-    return (due: addMonths(anchor, intervalMonths(grade)), ownGap: false);
-  }
-  return (
-    due: DateTime(
-      anchor.year,
-      anchor.month,
-      anchor.day + days,
-      anchor.hour,
-      anchor.minute,
-    ),
-    ownGap: true,
-  );
-}
-
-int daysUntil(DateTime date, DateTime today) =>
-    _day(date).difference(_day(today)).inDays;
-
-OilStatus statusOn(DateTime due, DateTime today) {
-  final days = daysUntil(due, today);
-  if (days > soonDays) return OilStatus.upcoming;
-  if (days > 0) return OilStatus.soon;
-  if (days == 0) return OilStatus.due;
-  return days >= -staleDays ? OilStatus.late : OilStatus.stale;
 }

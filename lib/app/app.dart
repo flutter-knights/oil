@@ -7,7 +7,6 @@ import '../core/di/dependency_injection.dart';
 import '../core/presentation/manager/locale/locale_cubit.dart';
 import '../features/backup/view/widgets/backup_keep_alive.dart';
 import '../features/backup/view_model/backup_cubit.dart';
-import '../features/reminders/view_model/reminders_cubit.dart';
 import '../features/settings/view_model/settings_cubit.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'routes/app_router.dart';
@@ -23,7 +22,6 @@ class OilApp extends StatelessWidget {
         BlocProvider.value(value: sl<LocaleCubit>()),
         BlocProvider.value(value: sl<SettingsCubit>()),
         BlocProvider.value(value: sl<BackupCubit>()),
-        BlocProvider.value(value: sl<RemindersCubit>()),
       ],
       child: const _OilAppView(),
     );
@@ -44,13 +42,9 @@ class _OilAppViewState extends State<_OilAppView> {
   void initState() {
     super.initState();
     final backup = context.read<BackupCubit>();
-    final reminders = context.read<RemindersCubit>();
     _lifecycle = AppLifecycleListener(
       onPause: backup.appPaused,
-      onResume: () {
-        backup.appResumed();
-        reminders.refreshDay();
-      },
+      onResume: backup.appResumed,
     );
   }
 

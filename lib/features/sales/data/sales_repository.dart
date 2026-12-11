@@ -7,7 +7,6 @@ import '../model/customer.dart';
 import '../model/expense.dart';
 import '../model/expense_draft.dart';
 import '../model/invoice.dart';
-import '../model/oil_sale.dart';
 import '../model/opening_debt_draft.dart';
 import '../model/profit.dart';
 import '../model/sale_draft.dart';
@@ -51,9 +50,6 @@ class SalesRepository {
           expenses: await local.getPeriodExpenses(start, end),
         ),
       );
-
-  Stream<Either<Failure, List<OilSale>>> watchOilSales(DateTime from) =>
-      guardStream(() => local.watchOilSales(from));
 
   Future<Either<Failure, List<Customer>>> getCustomers() =>
       guard(local.getCustomers);

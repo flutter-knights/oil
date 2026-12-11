@@ -5,10 +5,8 @@ import 'invoice_state.dart';
 
 class InvoiceCubit extends Cubit<InvoiceState> {
   final SalesRepository repository;
-  final DateTime Function() now;
 
-  InvoiceCubit({required this.repository, this.now = DateTime.now})
-    : super(const InvoiceLoading());
+  InvoiceCubit({required this.repository}) : super(const InvoiceLoading());
 
   Future<void> load(int id) async {
     emit(const InvoiceLoading());
@@ -17,10 +15,7 @@ class InvoiceCubit extends Cubit<InvoiceState> {
     emit(
       result.fold(
         (failure) => InvoiceError(failure: failure),
-        (invoice) => InvoiceLoaded(
-          invoice: invoice,
-          nextChange: invoice.nextOilChange(now()),
-        ),
+        (invoice) => InvoiceLoaded(invoice: invoice),
       ),
     );
   }

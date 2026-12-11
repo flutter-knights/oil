@@ -12,7 +12,6 @@ import 'package:oil/features/backup/view_model/backup_cubit.dart';
 import 'package:oil/features/backup/view_model/backup_state.dart';
 import 'package:oil/features/home/view/home_view.dart';
 import 'package:oil/features/settings/model/shop_settings.dart';
-import 'package:oil/features/reminders/view_model/reminders_cubit.dart';
 import 'package:oil/features/settings/view_model/settings_cubit.dart';
 import 'package:oil/features/settings/view_model/settings_state.dart';
 
@@ -36,10 +35,6 @@ void main() {
 
   test('the backup cubit is registered as a shared singleton', () {
     expect(sl<BackupCubit>(), same(sl<BackupCubit>()));
-  });
-
-  test('the reminders cubit is registered as a shared singleton', () {
-    expect(sl<RemindersCubit>(), same(sl<RemindersCubit>()));
   });
 
   test('the database is one shared instance', () {

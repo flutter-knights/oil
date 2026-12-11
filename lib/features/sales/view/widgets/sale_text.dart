@@ -50,11 +50,7 @@ extension SaleLineText on SaleLine {
 }
 
 extension InvoiceText on Invoice {
-  String whatsappMessage(
-    AppLocalizations ar,
-    String shopName, {
-    DateTime? nextChange,
-  }) {
+  String whatsappMessage(AppLocalizations ar, String shopName) {
     final name = AppFormat.isolate(customerName);
     final shop = AppFormat.isolate(shopName);
     final sum = AppFormat.money(total);
@@ -67,13 +63,8 @@ extension InvoiceText on Invoice {
             AppFormat.money(remaining),
           )
         : ar.whatsappInvoice(name, id, shop, sum);
-    final balance = owesOnOthers
-        ? '\n*${ar.whatsappBalanceLine(AppFormat.money(owed))}*'
-        : '';
-    final change = nextChange == null
-        ? ''
-        : '\n${ar.whatsappNextChange(AppFormat.month(nextChange, 'ar'))}';
-    return '$text$balance$change';
+    if (!owesOnOthers) return text;
+    return '$text\n*${ar.whatsappBalanceLine(AppFormat.money(owed))}*';
   }
 }
 

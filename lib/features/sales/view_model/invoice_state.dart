@@ -16,12 +16,11 @@ final class InvoiceLoading extends InvoiceState {
 
 final class InvoiceLoaded extends InvoiceState {
   final Invoice invoice;
-  final DateTime? nextChange;
 
-  const InvoiceLoaded({required this.invoice, this.nextChange});
+  const InvoiceLoaded({required this.invoice});
 
   @override
-  List<Object?> get props => [invoice, nextChange];
+  List<Object?> get props => [invoice];
 }
 
 final class InvoiceError extends InvoiceState {

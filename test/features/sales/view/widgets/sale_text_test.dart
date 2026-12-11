@@ -318,53 +318,5 @@ void main() {
         );
       });
     });
-
-    group('the next oil change line', () {
-      final due = DateTime(2027, 3, 25);
-      final cash = sampleInvoice(
-        customerName: 'أحمد سعيد',
-        isDebt: false,
-        plate: null,
-        paid: Money.zero,
-      );
-
-      test('is a plain line under the invoice sentence', () {
-        expect(
-          cash.whatsappMessage(ar, 'زيوت التحرير', nextChange: due),
-          '$head\nمعاد تغيير الزيت الجاي في شهر مارس تقريبًا، نشوفك بالسلامة',
-        );
-      });
-
-      test('comes after the bold balance line', () {
-        final owing = sampleInvoice(
-          customerName: 'أحمد سعيد',
-          isDebt: false,
-          plate: null,
-          paid: Money.zero,
-          owed: const Money.pounds(1250),
-        );
-
-        expect(
-          owing.whatsappMessage(ar, 'زيوت التحرير', nextChange: due),
-          '$head\n*إجمالي حسابك لحد النهارده: 1,250 ج.م*'
-          '\nمعاد تغيير الزيت الجاي في شهر مارس تقريبًا، نشوفك بالسلامة',
-        );
-      });
-
-      test('names only the month, in Arabic, whatever the app language', () {
-        expect(
-          cash.whatsappMessage(
-            ar,
-            'زيوت التحرير',
-            nextChange: DateTime(2026, 12, 31),
-          ),
-          endsWith('في شهر ديسمبر تقريبًا، نشوفك بالسلامة'),
-        );
-      });
-
-      test('is left out when there is no date', () {
-        expect(cash.whatsappMessage(ar, 'زيوت التحرير'), head);
-      });
-    });
   });
 }

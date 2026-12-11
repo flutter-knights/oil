@@ -126,11 +126,12 @@ void main() {
 
     test('the grade comes from the line with the most litres', () {
       final visit = visitOf([
-        line(grade: '10W-40', sizeMl: 1000),
+        line(grade: '10W-40', sizeMl: 1000, brand: 'Shell'),
         line(grade: '5W-40', sizeMl: 4000),
       ]);
 
       expect(visit!.grade, '5W-40');
+      expect(visit.brand, 'Mobil');
       expect(visit.ml, 5000);
     });
 
@@ -193,136 +194,6 @@ void main() {
       expect(
         addMonths(DateTime(2026, 4, 20, 10, 30), 6),
         DateTime(2026, 10, 20, 10, 30),
-      );
-    });
-  });
-
-  group('nextChange', () {
-    test('with one visit the grade picks the months', () {
-      final next = nextChange(last: DateTime(2026, 6, 15), grade: '5W-30');
-
-      expect(next.due, DateTime(2026, 12, 15));
-      expect(next.ownGap, isFalse);
-    });
-
-    test('two visits use the gap between them', () {
-      final next = nextChange(
-        last: DateTime(2026, 9, 1),
-        grade: '5W-30',
-        earlier: [DateTime(2026, 6, 1)],
-      );
-
-      expect(next.ownGap, isTrue);
-      expect(next.due, DateTime(2026, 9, 1 + 92));
-    });
-
-    test('only the last three gaps count, and their median wins', () {
-      final next = nextChange(
-        last: DateTime(2026, 8, 29 + 200),
-        grade: '5W-30',
-        earlier: [
-          DateTime(2026, 1, 1),
-          DateTime(2026, 1, 31),
-          DateTime(2026, 1, 31 + 100),
-          DateTime(2026, 5, 11 + 110),
-        ],
-      );
-
-      expect(next.ownGap, isTrue);
-      expect(next.due, DateTime(2026, 8, 29 + 200 + 110));
-    });
-
-    test('a gap under 21 days is a repeat visit, not a rhythm', () {
-      final next = nextChange(
-        last: DateTime(2026, 6, 10),
-        grade: '10W-40',
-        earlier: [DateTime(2026, 6, 1)],
-      );
-
-      expect(next.ownGap, isFalse);
-      expect(next.due, DateTime(2026, 10, 10));
-    });
-
-    test('a short rhythm is kept at 60 days and a long one at 240', () {
-      expect(
-        nextChange(
-          last: DateTime(2026, 6, 1),
-          grade: '5W-30',
-          earlier: [DateTime(2026, 4, 20)],
-        ).due,
-        DateTime(2026, 6, 1 + 60),
-      );
-      expect(
-        nextChange(
-          last: DateTime(2026, 12, 1),
-          grade: '5W-30',
-          earlier: [DateTime(2026, 1, 1)],
-        ).due,
-        DateTime(2026, 12, 1 + 240),
-      );
-    });
-
-    test('the order of the earlier visits does not matter', () {
-      final a = nextChange(
-        last: DateTime(2026, 9, 1),
-        grade: '5W-30',
-        earlier: [DateTime(2026, 3, 1), DateTime(2026, 6, 1)],
-      );
-      final b = nextChange(
-        last: DateTime(2026, 9, 1),
-        grade: '5W-30',
-        earlier: [DateTime(2026, 6, 1), DateTime(2026, 3, 1)],
-      );
-
-      expect(a, b);
-    });
-
-    test('visits on the same day are one visit', () {
-      final next = nextChange(
-        last: DateTime(2026, 6, 15, 17),
-        grade: '5W-30',
-        earlier: [DateTime(2026, 6, 15, 9)],
-      );
-
-      expect(next.ownGap, isFalse);
-      expect(next.due, DateTime(2026, 12, 15, 17));
-    });
-  });
-
-  group('statusOn', () {
-    final due = DateTime(2026, 12, 20);
-
-    test('more than two weeks away is upcoming', () {
-      expect(statusOn(due, DateTime(2026, 12, 5)), OilStatus.upcoming);
-    });
-
-    test('from 14 days before it is soon', () {
-      expect(statusOn(due, DateTime(2026, 12, 6)), OilStatus.soon);
-      expect(statusOn(due, DateTime(2026, 12, 19)), OilStatus.soon);
-    });
-
-    test('on the day it is due, at any hour', () {
-      expect(statusOn(due, DateTime(2026, 12, 20, 23, 59)), OilStatus.due);
-      expect(
-        statusOn(DateTime(2026, 12, 20, 17), DateTime(2026, 12, 20, 8)),
-        OilStatus.due,
-      );
-    });
-
-    test('after the day it is late for 90 days, then stale', () {
-      expect(statusOn(due, DateTime(2026, 12, 21)), OilStatus.late);
-      expect(statusOn(due, DateTime(2027, 3, 20)), OilStatus.late);
-      expect(statusOn(due, DateTime(2027, 3, 21)), OilStatus.stale);
-    });
-
-    test('summer time does not move a day', () {
-      expect(
-        statusOn(DateTime(2026, 4, 24), DateTime(2026, 4, 25, 0, 30)),
-        OilStatus.late,
-      );
-      expect(
-        statusOn(DateTime(2026, 10, 30), DateTime(2026, 10, 30, 23)),
-        OilStatus.due,
       );
     });
   });

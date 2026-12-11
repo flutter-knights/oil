@@ -650,16 +650,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get invoiceDone => 'تمام';
 
   @override
-  String invoiceNextChange(String date) {
-    return 'معاد التغيير الجاي يوم $date تقريبًا';
-  }
-
-  @override
-  String invoiceNextChangeNote(String month) {
-    return 'العميل هيشوفها في الرسالة «شهر $month» من غير يوم';
-  }
-
-  @override
   String get invoiceNumber => 'فاتورة رقم';
 
   @override
@@ -744,11 +734,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String whatsappBalanceLine(String owed) {
     return 'إجمالي حسابك لحد النهارده: $owed ج.م';
-  }
-
-  @override
-  String whatsappNextChange(String month) {
-    return 'معاد تغيير الزيت الجاي في شهر $month تقريبًا، نشوفك بالسلامة';
   }
 
   @override
@@ -1543,153 +1528,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'المديونية هتتشال من حساب العميل، ومش بتظهر في المبيعات.';
 
   @override
-  String get remindersTitle => 'معادهم للتغيير';
-
-  @override
-  String remindersSummary(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count عميل',
-      many: '$count عميل',
-      few: '$count عملاء',
-      two: 'عميلين',
-      one: 'عميل واحد',
-    );
-    return '$_temp0 · المواعيد تقريبية';
-  }
-
-  @override
-  String get reminderStatusLate => 'متأخر';
-
-  @override
-  String get reminderStatusDue => 'معاده';
-
-  @override
-  String get reminderStatusSoon => 'قرّب';
-
-  @override
-  String get reminderStatusNoPhone => 'بدون تليفون';
-
-  @override
-  String reminderStatusReminded(String date) {
-    return 'اتفكّر $date';
-  }
-
-  @override
-  String get reminderStatusRemindedToday => 'اتفكّر النهارده';
-
-  @override
-  String reminderMonths(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count شهر',
-      many: '$count شهر',
-      few: '$count شهور',
-      two: 'شهرين',
-      one: 'شهر',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String reminderEvery(String months) {
-    return 'بيغيّر كل $months';
-  }
-
-  @override
-  String get reminderOwnRhythm => 'على مرّاته';
-
-  @override
-  String reminderLastChange(String date) {
-    return 'آخر تغيير $date';
-  }
-
-  @override
-  String reminderDueAround(String date) {
-    return 'المعاد يوم $date تقريبًا';
-  }
-
-  @override
-  String reminderWasDueAround(String date) {
-    return 'المعاد كان يوم $date تقريبًا';
-  }
-
-  @override
-  String reminderSend(String name) {
-    return 'ابعت لـ $name';
-  }
-
-  @override
-  String get remindersNoPhone => 'بدون تليفون';
-
-  @override
-  String get remindersNoPhoneHint => 'مش هنقدر نبعتلهم من هنا';
-
-  @override
-  String get remindersRecent => 'اتفكّروا قريب';
-
-  @override
-  String get remindersRecentHint => 'ظاهرين تاني بعد 14 يوم من التذكير';
-
-  @override
-  String remindersFrom(String date) {
-    return 'بنعرض من $date، اللي معاده قبل كده مش ظاهر';
-  }
-
-  @override
-  String get remindersEmpty => 'محدش معاده دلوقتي';
-
-  @override
-  String get remindersEmptyHint => 'لما يقرّب معاد حد هيظهر هنا';
-
-  @override
-  String get reminderExitElsewhere => 'غيّرها عند حد تاني';
-
-  @override
-  String get reminderExitElsewhereHint => 'نبدأ العدّاد من النهارده';
-
-  @override
-  String get reminderExitSnooze => 'فكّرني بعد أسبوعين';
-
-  @override
-  String reminderExitSnoozeHint(String date) {
-    return 'يرجع للقايمة يوم $date';
-  }
-
-  @override
-  String get reminderExitStop => 'العربية دي مش هترجع';
-
-  @override
-  String get reminderExitStopHint =>
-      'نبطّل نفكّره بيها، وعربيته التانية زي ما هي';
-
-  @override
-  String get reminderExitsNote =>
-      'كل اختيار بيتنفّذ فورًا، وبتلاقي «تراجع» تحت.';
-
-  @override
-  String reminderOpened(String name) {
-    return 'فتحنا واتساب لـ $name';
-  }
-
-  @override
-  String reminderElsewhereDone(String name) {
-    return 'بدأنا العدّاد لـ $name من النهارده';
-  }
-
-  @override
-  String reminderSnoozedDone(String name) {
-    return '$name هيرجع للقايمة بعد أسبوعين';
-  }
-
-  @override
-  String reminderStoppedDone(String name) {
-    return 'بطّلنا نفكّر $name بالعربية دي';
-  }
-
-  @override
   String get undo => 'تراجع';
 
   @override
@@ -1705,20 +1543,5 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String reminderMessageFirstNoPlate(String name, String shop, String month) {
     return 'أهلًا يا $name، معاك $shop. آخر مرة غيّرنا زيت عربيتك كانت في شهر $month، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.';
-  }
-
-  @override
-  String reminderMessageSecond(
-    String name,
-    String shop,
-    String plate,
-    String month,
-  ) {
-    return 'أهلًا يا $name، تذكير بسيط من $shop: آخر تغيير زيت لعربية $plate كان في شهر $month. لو غيّرته في مكان تاني، قولّنا ومش هنفكّرك تاني.';
-  }
-
-  @override
-  String reminderMessageSecondNoPlate(String name, String shop, String month) {
-    return 'أهلًا يا $name، تذكير بسيط من $shop: آخر تغيير زيت لعربيتك كان في شهر $month. لو غيّرته في مكان تاني، قولّنا ومش هنفكّرك تاني.';
   }
 }
