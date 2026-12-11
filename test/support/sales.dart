@@ -190,6 +190,7 @@ Reminder sampleReminder({
   String oilBrand = 'Castrol',
   String oilGrade = '10W-40',
   DateTime? remindOn,
+  DateTime? sentAt,
 }) => Reminder(
   saleId: saleId,
   customerId: customerId,
@@ -200,6 +201,7 @@ Reminder sampleReminder({
   oilBrand: oilBrand,
   oilGrade: oilGrade,
   remindOn: remindOn ?? DateTime(2026, 7, 10),
+  sentAt: sentAt,
 );
 
 ReminderTarget sampleReminderTarget({

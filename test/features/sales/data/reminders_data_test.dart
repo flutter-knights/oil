@@ -70,7 +70,8 @@ void main() {
     db.reminders,
   )..where((row) => row.saleId.equals(saleId))).getSingle();
 
-  Future<List<Reminder>> streamed() => source.watchReminders().first;
+  Future<List<Reminder>> streamed() =>
+      source.watchReminders(sentSince: DateTime(2000)).first;
 
   Future<void> givePhone(String phone) =>
       (db.update(db.customers)..where((row) => row.id.equals(customer))).write(
@@ -110,17 +111,16 @@ void main() {
       },
     );
 
-    test('an oil change without a day clears the same car’s unsent reminder, '
-        'not another car’s or a sent one', () async {
-      final sent = await sell(plate: plate, remindOn: due);
-      await source.setSentAt(sent, DateTime(2026, 7, 11));
+    test('an oil change without a day clears the same car’s reminders, '
+        'sent or not, and not another car’s', () async {
       final same = await sell(plate: plate, remindOn: due);
+      await source.setSentAt(same, DateTime(2026, 7, 11));
       final other = await sell(plate: otherPlate, remindOn: due);
-      expect(await unclearedSaleIds(), [sent, same, other]);
+      expect(await unclearedSaleIds(), [same, other]);
 
       await sell(plate: 'قطر1234');
 
-      expect(await unclearedSaleIds(), [sent, other]);
+      expect(await unclearedSaleIds(), [other]);
     });
 
     test('a day on a new sale replaces the same car’s unsent one', () async {
@@ -217,7 +217,7 @@ void main() {
       expect(newer, greaterThan(older));
     });
 
-    test('leaves another car’s reminder and a sent one', () async {
+    test('clears the car’s sent reminder and leaves another car’s', () async {
       final sent = await sell(plate: plate, remindOn: due);
       await source.setSentAt(sent, DateTime(2026, 7, 11));
       final other = await sell(plate: otherPlate, remindOn: due);
@@ -225,7 +225,7 @@ void main() {
 
       await source.setReminder(target, later);
 
-      expect(await unclearedSaleIds(), [sent, other, target]);
+      expect(await unclearedSaleIds(), [other, target]);
     });
 
     test('null deletes the sale’s reminder', () async {
@@ -244,20 +244,25 @@ void main() {
       expect(await db.select(db.reminders).get(), isEmpty);
     });
 
-    test(
-      'an unchanged date keeps sent_at and the car’s newer reminder',
-      () async {
-        final sent = await sell(plate: plate, remindOn: due);
-        await source.setSentAt(sent, DateTime(2026, 7, 11));
-        final newer = await sell(plate: plate, remindOn: later);
+    test('an unchanged date keeps sent_at', () async {
+      final sent = await sell(plate: plate, remindOn: due);
+      await source.setSentAt(sent, DateTime(2026, 7, 11));
 
-        await source.setReminder(sent, due);
+      await source.setReminder(sent, due);
 
-        expect(await unclearedSaleIds(), [sent, newer]);
-        expect((await storedFor(sent)).sentAt, DateTime(2026, 7, 11));
-        expect((await storedFor(sent)).remindOn, due);
-      },
-    );
+      expect(await unclearedSaleIds(), [sent]);
+      expect((await storedFor(sent)).sentAt, DateTime(2026, 7, 11));
+      expect((await storedFor(sent)).remindOn, due);
+    });
+
+    test('an oil change on the same car clears its sent reminder', () async {
+      final sent = await sell(plate: plate, remindOn: due);
+      await source.setSentAt(sent, DateTime(2026, 7, 11));
+
+      final newer = await sell(plate: plate, remindOn: later);
+
+      expect(await unclearedSaleIds(), [newer]);
+    });
 
     test('the same day at another hour is still unchanged', () async {
       final sent = await sell(plate: plate, remindOn: due);
@@ -411,32 +416,45 @@ void main() {
   });
 
   group('setSentAt', () {
-    test('a sent reminder leaves the stream and comes back unmarked', () async {
-      final id = await sell(plate: plate, remindOn: due);
-      expect((await streamed()).map((reminder) => reminder.saleId), [id]);
+    test(
+      'a sent reminder streams with its time from sentSince on and comes back unmarked',
+      () async {
+        final id = await sell(plate: plate, remindOn: due);
+        expect((await streamed()).single.sentAt, isNull);
 
-      await source.setSentAt(id, DateTime(2026, 7, 11, 9));
+        await source.setSentAt(id, DateTime(2026, 7, 11, 9));
 
-      expect(await streamed(), isEmpty);
-      expect((await storedFor(id)).sentAt, DateTime(2026, 7, 11, 9));
+        expect((await streamed()).single.sentAt, DateTime(2026, 7, 11, 9));
+        expect(
+          await source.watchReminders(sentSince: DateTime(2026, 7, 11)).first,
+          hasLength(1),
+        );
+        expect(
+          await source.watchReminders(sentSince: DateTime(2026, 7, 12)).first,
+          isEmpty,
+        );
 
-      await source.setSentAt(id, null);
+        await source.setSentAt(id, null);
 
-      expect((await streamed()).map((reminder) => reminder.saleId), [id]);
-      expect((await storedFor(id)).sentAt, isNull);
-    });
+        expect((await streamed()).single.sentAt, isNull);
+        expect((await storedFor(id)).sentAt, isNull);
+      },
+    );
 
     test('the stream follows the write', () async {
       final id = await sell(plate: plate, remindOn: due);
-      final seen = source.watchReminders().map(
-        (reminders) => reminders.map((reminder) => reminder.saleId).toList(),
-      );
+      final seen = source
+          .watchReminders(sentSince: DateTime(2000))
+          .map(
+            (reminders) =>
+                reminders.map((reminder) => reminder.sentAt).toList(),
+          );
 
       final expectation = expectLater(
         seen,
         emitsInOrder([
-          [id],
-          <int>[],
+          [null],
+          [DateTime(2026, 7, 11)],
         ]),
       );
       await source.setSentAt(id, DateTime(2026, 7, 11));

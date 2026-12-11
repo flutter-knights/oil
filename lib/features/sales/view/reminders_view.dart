@@ -33,6 +33,7 @@ class RemindersView extends StatelessWidget {
       builder: (context, state) {
         final sendable = state.sendable;
         final noPhone = state.noPhone;
+        final notified = state.notified;
         return AppScaffold(
           title: l10n.remindersTitle,
           body: switch (state) {
@@ -45,7 +46,7 @@ class RemindersView extends StatelessWidget {
             RemindersState(all: null) => const Center(
               child: CircularProgressIndicator(),
             ),
-            _ when state.due.isEmpty => ScrollableCenter(
+            _ when state.due.isEmpty && notified.isEmpty => ScrollableCenter(
               child: CustomEmptyView(
                 icon: AppIcons.droplet,
                 title: l10n.remindersEmpty,
@@ -81,6 +82,20 @@ class RemindersView extends StatelessWidget {
                       ),
                       children: [
                         for (final reminder in noPhone)
+                          reminderTile(context, state, reminder),
+                      ],
+                    ),
+                  if (notified.isNotEmpty)
+                    DividedList(
+                      header: SectionHeader(
+                        title: l10n.reminderNotified,
+                        badge: CustomBadge(
+                          text: '${notified.length}',
+                          tone: AppTone.neutral,
+                        ),
+                      ),
+                      children: [
+                        for (final reminder in notified)
                           reminderTile(context, state, reminder),
                       ],
                     ),

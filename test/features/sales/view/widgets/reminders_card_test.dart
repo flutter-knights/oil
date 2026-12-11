@@ -24,6 +24,7 @@ void main() {
     RemindersState state, {
     Locale locale = AppLocales.arabic,
     double textScale = 1,
+    bool settled = false,
   }) async {
     final cubit = FakeRemindersCubit(state);
     addTearDown(cubit.close);
@@ -31,7 +32,7 @@ void main() {
       testApp(
         BlocProvider<RemindersCubit>.value(
           value: cubit,
-          child: const RemindersCard(),
+          child: RemindersCard(settled: settled),
         ),
         locale: locale,
         textScale: textScale,
@@ -39,6 +40,42 @@ void main() {
     );
     return cubit;
   }
+
+  group('settled, at the end of home', () {
+    testWidgets('with nobody left to send, it lists the notified', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        remindersState([
+          dueReminder(1, sentDaysAgo: 0),
+          dueReminder(2, sentDaysAgo: 3),
+        ]),
+        settled: true,
+      );
+
+      expect(find.text('معادهم للتغيير'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
+      expect(find.text('تم التنبيه'), findsNWidgets(2));
+      await expectMeetsGuidelines(tester);
+    });
+
+    testWidgets('hidden while anyone is left to send', (tester) async {
+      await pump(
+        tester,
+        remindersState([dueReminder(1, sentDaysAgo: 0), dueReminder(2)]),
+        settled: true,
+      );
+
+      expect(find.byType(ReminderTile), findsNothing);
+    });
+
+    testWidgets('the top card hides once everyone is notified', (tester) async {
+      await pump(tester, remindersState([dueReminder(1, sentDaysAgo: 0)]));
+
+      expect(find.byType(ReminderTile), findsNothing);
+    });
+  });
 
   testWidgets('nothing loaded draws nothing', (tester) async {
     await pump(tester, RemindersState(today: remindersToday));

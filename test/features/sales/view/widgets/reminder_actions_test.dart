@@ -50,7 +50,9 @@ void main() {
 
   setUp(() async {
     repository = MockSalesRepository();
-    when(() => repository.watchReminders()).thenAnswer((_) => stream.stream);
+    when(
+      () => repository.watchReminders(sentSince: any(named: 'sentSince')),
+    ).thenAnswer((_) => stream.stream);
     stubReminderWrites(repository);
     await sl.reset();
     sl.registerFactory(() => ReminderCubit(repository: repository));

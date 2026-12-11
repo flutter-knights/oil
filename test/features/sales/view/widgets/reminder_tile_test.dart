@@ -66,6 +66,26 @@ void main() {
     await expectMeetsGuidelines(tester);
   });
 
+  testWidgets('a sent row reads «تم التنبيه» in place of its day', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      tile(
+        sampleReminder(
+          phone: '01012345678',
+          remindOn: DateTime(2026, 7, 9),
+          sentAt: DateTime(2026, 7, 10, 9),
+        ),
+        onAction: () {},
+      ),
+    );
+
+    expect(find.text('تم التنبيه'), findsOneWidget);
+    expect(find.text('المعاد عدّى من يوم'), findsNothing);
+    expect(find.text('واتساب'), findsOneWidget);
+    await expectMeetsGuidelines(tester);
+  });
+
   testWidgets('a row with no phone offers to add the number instead', (
     tester,
   ) async {

@@ -210,7 +210,9 @@ void main() {
     final stream = Stream<Either<Failure, List<Reminder>>>.value(
       Right([dueReminder(1)]),
     );
-    when(() => repository.watchReminders()).thenAnswer((_) => stream);
+    when(
+      () => repository.watchReminders(sentSince: any(named: 'sentSince')),
+    ).thenAnswer((_) => stream);
     real.watch();
     await tester.pump();
     await tester.pump();

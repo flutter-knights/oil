@@ -226,8 +226,10 @@ void main() {
   test('watchReminders passes reminders and turns errors into Lefts', () {
     final list = [sampleReminder(phone: '01012345678')];
     final reminders = StreamController<List<Reminder>>();
-    when(() => source.watchReminders()).thenAnswer((_) => reminders.stream);
-    final guarded = repository.watchReminders();
+    when(
+      () => source.watchReminders(sentSince: any(named: 'sentSince')),
+    ).thenAnswer((_) => reminders.stream);
+    final guarded = repository.watchReminders(sentSince: DateTime(2026));
     reminders
       ..add(list)
       ..addError(_sqlite)

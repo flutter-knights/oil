@@ -2688,6 +2688,12 @@ abstract class AppLocalizations {
   /// **'من غير رقم'**
   String get remindersNoPhone;
 
+  /// Badge on a reminder row sent on WhatsApp in the last week, and the title of the list's section of them
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التنبيه'**
+  String get reminderNotified;
+
   /// Empty state of the reminders list
   ///
   /// In ar, this message translates to:

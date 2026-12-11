@@ -325,7 +325,7 @@ class SalesLocalDataSource {
         .write(RemindersCompanion(sentAt: Value(at)));
   }
 
-  Stream<List<Reminder>> watchReminders() {
+  Stream<List<Reminder>> watchReminders({required DateTime sentSince}) {
     final reminders = db.reminders;
     final sales = db.sales;
     final lines = db.saleLines;
@@ -341,7 +341,8 @@ class SalesLocalDataSource {
           ])
           ..where(
             sales.id.equalsExp(reminders.saleId) &
-                reminders.sentAt.isNull() &
+                (reminders.sentAt.isNull() |
+                    reminders.sentAt.isBiggerOrEqualValue(sentSince)) &
                 reminders.clearedBy.isNull() &
                 sales.voidedAt.isNull(),
           )
@@ -383,6 +384,7 @@ class SalesLocalDataSource {
       oilBrand: visit?.brand ?? '',
       oilGrade: visit?.grade ?? '',
       remindOn: first.readTable(db.reminders).remindOn,
+      sentAt: first.readTable(db.reminders).sentAt,
     );
   }
 
@@ -404,7 +406,6 @@ class SalesLocalDataSource {
               innerJoin(sales, sales.id.equalsExp(reminders.saleId)),
             ])..where(
               sales.customerId.equals(customerId) &
-                  reminders.sentAt.isNull() &
                   reminders.saleId.isNotValue(by) &
                   reminders.clearedBy.isNull(),
             ))

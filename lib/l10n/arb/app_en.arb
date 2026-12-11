@@ -429,6 +429,7 @@
   "reminderSheetTitle": "Oil-change reminder",
   "remindersTitle": "Due for an oil change",
   "remindersNoPhone": "No phone number",
+  "reminderNotified": "Notified",
   "remindersEmpty": "Nobody is due now",
   "remindersEmptyHint": "Anyone whose date is near will show up here",
   "reminderAddPhone": "Add number",

@@ -370,7 +370,7 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     lines.
   - **One unsent reminder per car; the last write wins.** `add` writes the reminder in the sale's
     transaction. When `isOilChange`, `_clearCar` first sets `cleared_by` to the new sale on the same customer's
-    other live unsent reminders whose plate is the same car (`sameCar`: equal under `SearchText.fold`, or either
+    other live reminders, sent or not, whose plate is the same car (`sameCar`: equal under `SearchText.fold`, or either
     plate empty), then the reminder is inserted; an oil change with the switch off clears them too. A reminder
     is live while `cleared_by` is null (`watchReminders`, `getInvoice`, `_clearCar` and `setReminder` read only
     those), and `voidSale` empties `cleared_by` on the rows its sale cleared, in its transaction, so voiding a
@@ -396,17 +396,20 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     on screen until the new one lands, so no spinner flashes. The WhatsApp caption adds a line, «معاد
     تغيير الزيت الجاي يوم {day month} تقريبًا، نشوفك بالسلامة», when the reminder's day is today or later
     (`InvoiceText.whatsappMessage(today:)`); no setting turns it off.
-  - **The list.** `SalesRepository.watchReminders()` streams every unsent reminder of a live sale as
-    `Reminder` (sale, customer, name, phone, plate, the sale's day, the oil's brand and grade, `remindOn`).
+  - **The list.** `SalesRepository.watchReminders(sentSince:)` streams every unsent reminder of a live sale, and
+    every one sent since `sentSince`, as `Reminder` (sale, customer, name, phone, plate, the sale's day, the oil's
+    brand and grade, `remindOn`, `sentAt`); `watch()` passes a week before today.
     `RemindersCubit` is the fourth app-scoped Cubit, a plain Cubit over that stream (not hydrated), started by
     its registration in `sales_di.dart` and provided in `OilApp`, whose lifecycle listener calls its
     `refreshDay()` on resume beside backup's `appResumed()`. `due` keeps what is due within 3 days of an
     injected clock and keeps an overdue one until it is sent or removed, in the stream's order (the day, then
-    the sale; nothing re-sorts it); `sendable` (a phone) lists first, oldest first, then `noPhone`. Both
+    the sale; nothing re-sorts it); `sendable` (a phone) lists first, oldest first, then `noPhone`, then `notified`: those sent within
+    `notifiedDays` (7) of today, badged «تم التنبيه» (neutral) with «واتساب» still there to send again. Both
     screens build their rows with `reminderTile` (`reminder_actions.dart`). Home's `RemindersCard` shows
     `sendable` only: the count, the first three rows and «عرض الكل», which pushes `/oil-reminders`
     (`RemindersView`, no `extra`). With nothing to send the card is hidden, so «من غير رقم» rows waiting on the
-    list screen never pin it to home. 02 draws a row under its day navigator, «معادهم للتغيير» with the count
+    list screen never pin it to home; then `RemindersCard(settled: true)`, which the router passes as
+    `HomeView(settledRemindersCard:)` at the end of home, lists `notified` the same way, with a neutral count. 02 draws a row under its day navigator, «معادهم للتغيير» with the count
     of everything due (`due`, phone or not, a warning badge, through a `BlocSelector` on its length), while
     anything is due, and a tap pushes the list too; its app bar stays «مصروف» and «بيع جديد».
   - **Sending.** A row's green «واتساب» opens WhatsApp through `sendTextOnWhatsapp`
@@ -417,7 +420,8 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     clears it, and `sending` in the state ignores a second tap meanwhile. A row with
     no phone offers «زوّد رقمه», which opens the sheet. A tap or a long press on a row opens its menu (a
     keyboard cannot reach `onLongPress`): «غيّر المعاد» (the sheet) and «شيل» (deletes it, with «تراجع»
-    putting it back). A sent reminder is not listed again; the seller sets a new date on 08 to remind again.
+    putting it back). A sent reminder stays a week under «تم التنبيه», then leaves the list; it leaves at once
+    when the car's next oil change clears it.
     Badges: overdue danger, today warning, ahead info, the card's count warning.
   - `RemindersCubit`'s write intents (`markSent`, `unmarkSent`, `remove`, `restore`) return
     `Future<Failure?>`, not state: home's card and the list are mounted together, so a failure kept in state
