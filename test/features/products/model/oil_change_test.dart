@@ -68,6 +68,96 @@ void main() {
       expect(isEngineOil(line(grade: '5W-30', brand: 'Gear King')), isFalse);
     });
 
+    test('antifreeze and coolant words, spaced or not, are not engine oil', () {
+      for (final word in [
+        'antifreeze',
+        'anti-freeze',
+        'anti freeze',
+        'Anti Freeze',
+        'coolant',
+        'radiator',
+        'انتيفريز',
+        'انتي فريز',
+        'أنتي فريز',
+        'مانع تجمد',
+        'مياه رادياتير',
+        'مياه ردياتير',
+        'سائل تبريد',
+        'كولانت',
+      ]) {
+        expect(
+          isEngineOil(line(grade: 'G12', name: word)),
+          isFalse,
+          reason: word,
+        );
+        expect(
+          isEngineOil(line(grade: '5W-30', brand: word)),
+          isFalse,
+          reason: word,
+        );
+      }
+    });
+
+    test('transmission words, spaced or not, are not engine oil', () {
+      for (final word in [
+        'transmission',
+        'Automatic Transmission Fluid',
+        'transmax',
+        'Trans Max',
+        'Trans-Max',
+        'transaxle',
+        'ترانسميشن',
+        'ترانس ماكس',
+        'ناقل حركة',
+      ]) {
+        expect(
+          isEngineOil(line(grade: 'WS', name: word)),
+          isFalse,
+          reason: word,
+        );
+        expect(
+          isEngineOil(line(grade: '5W-30', brand: word)),
+          isFalse,
+          reason: word,
+        );
+      }
+    });
+
+    test('the antifreeze and transmission products sold in 4 L are not', () {
+      for (final (brand, grade, name) in [
+        ('Prestone', 'G12', 'Antifreeze'),
+        ('Prestone', 'G12', 'Anti-Freeze 4 L'),
+        ('Toyota', 'WS', 'Automatic Transmission Fluid'),
+        ('Castrol', 'Transmax', 'Dex III'),
+        ('Castrol', 'Transmax', null),
+        ('', 'G12', 'انتي فريز أخضر'),
+        ('', 'أحمر', 'مانع تجمد'),
+      ]) {
+        expect(
+          isEngineOil(line(brand: brand, grade: grade, name: name)),
+          isFalse,
+          reason: '$brand $grade $name',
+        );
+      }
+    });
+
+    test('real engine oils still are', () {
+      for (final (brand, grade, name) in [
+        ('Mobil', '5W-30', null),
+        ('Castrol', '10W-40', null),
+        ('Shell Helix', '20W-50', null),
+        ('', '15W-40', 'زيت موتور'),
+        ('Shell', 'HX7 5W-30', 'Helix'),
+        ('Total', 'Quartz 9000 5W-40', null),
+      ]) {
+        expect(
+          isEngineOil(line(brand: brand, grade: grade, name: name)),
+          isTrue,
+          reason: '$brand $grade $name',
+        );
+      }
+    });
+
     test(
       'used oil, pieces and filters store no grade, so they never count',
       () {
@@ -119,6 +209,30 @@ void main() {
         visitOf([
           line(grade: '80W-90', sizeMl: 4000),
           line(sizeMl: 1000, qty: 2),
+        ]),
+        isNull,
+      );
+    });
+
+    test('an antifreeze line beside an engine oil adds no litres', () {
+      final visit = visitOf([
+        line(),
+        line(brand: 'Prestone', grade: 'G12', name: 'Antifreeze'),
+      ]);
+
+      expect(visit!.ml, 4000);
+      expect(visit.grade, '5W-30');
+      expect(
+        visitOf([line(brand: 'Prestone', grade: 'G12', name: 'Antifreeze')]),
+        isNull,
+      );
+      expect(
+        visitOf([
+          line(
+            brand: 'Toyota',
+            grade: 'WS',
+            name: 'Automatic Transmission Fluid',
+          ),
         ]),
         isNull,
       );

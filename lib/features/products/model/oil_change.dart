@@ -21,7 +21,9 @@ const tradeContainerMl = 10000;
 
 final _notEngine = RegExp(
   'gear|atf|dexron|hydraulic|grease|brake|coolant|differential|cvt|'
-  'ناقل|جير|فتيس|هيدروليك|شحم|فرامل|ردياتير|ديفرنس',
+  'antifreeze|radiator|transmission|transmax|transaxle|'
+  'ناقل|جير|فتيس|هيدروليك|شحم|فرامل|ردياتير|رادياتير|ديفرنس|'
+  'انتيفريز|تجمد|تبريد|كولانت|ترانس',
 );
 final _winter = RegExp(r'(?<!\d)(\d{1,2})\s*w');
 final _hot = RegExp(r'(?:w|sae)[\s\p{Pd}]*(\d{2,3})', unicode: true);
