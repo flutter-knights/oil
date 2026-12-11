@@ -133,6 +133,7 @@ class NewSaleCubit extends Cubit<NewSaleState> {
 
   Future<void> submit() async {
     if (state.isBusy) return;
+    emit(state.copyWith(today: dateOnly(now())));
     final errors = <SaleField, FieldError>{};
     final draft = _validate(errors);
     if (draft == null) {

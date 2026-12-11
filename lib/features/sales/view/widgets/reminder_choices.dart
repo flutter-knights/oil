@@ -87,9 +87,14 @@ class ReminderChoices extends StatelessWidget {
   }
 
   Future<void> _pick(BuildContext context) async {
+    final wanted = remindOn ?? firstDay;
     final day = await showDatePicker(
       context: context,
-      initialDate: remindOn ?? firstDay,
+      initialDate: wanted.isBefore(firstDay)
+          ? firstDay
+          : wanted.isAfter(lastDay)
+          ? lastDay
+          : wanted,
       firstDate: firstDay,
       lastDate: lastDay,
     );

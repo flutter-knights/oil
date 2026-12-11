@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart' show Right, unit;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +18,7 @@ import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/app_format.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/core/widgets/app_list_tile.dart';
 import 'package:oil/core/widgets/callout_panel.dart';
 import 'package:oil/core/widgets/contact_phone_button.dart';
 import 'package:oil/core/widgets/custom_badge.dart';
@@ -49,6 +51,7 @@ class _FakeInvoiceCubit extends Cubit<InvoiceState> implements InvoiceCubit {
   _FakeInvoiceCubit(super.initialState);
 
   final loads = <int>[];
+  final refreshes = <int>[];
   InvoiceState? reloaded;
 
   @override
@@ -57,6 +60,13 @@ class _FakeInvoiceCubit extends Cubit<InvoiceState> implements InvoiceCubit {
   @override
   Future<void> load(int id) async {
     loads.add(id);
+    final next = reloaded;
+    if (next != null) emit(next);
+  }
+
+  @override
+  Future<void> refresh(int id) async {
+    refreshes.add(id);
     final next = reloaded;
     if (next != null) emit(next);
   }
@@ -409,7 +419,8 @@ void main() {
     const edit = 'تعديل';
     const sent = 'اتبعت';
     final due = DateTime(2027, 1, 25);
-    const dueLine = 'معاد التغيير الجاي: يوم 25 يناير تقريبًا';
+    const title = 'معاد التغيير الجاي';
+    const dueDay = 'يوم 25 يناير تقريبًا';
 
     late MockSalesRepository repository;
 
@@ -465,7 +476,8 @@ void main() {
       await pump(tester, cubitWith(_oil(remindOn: due)));
       await _raster(tester);
 
-      expect(find.text(dueLine), findsOneWidget);
+      expect(find.text(title), findsOneWidget);
+      expect(find.text(dueDay), findsOneWidget);
       expect(rowButton(edit), findsOneWidget);
       expect(find.text(none), findsNothing);
       expect(find.text(sent), findsNothing);
@@ -480,7 +492,7 @@ void main() {
       );
       await _raster(tester);
 
-      expect(find.text(dueLine), findsOneWidget);
+      expect(find.text(dueDay), findsOneWidget);
       expect(
         tester.widget<CustomBadge>(find.widgetWithText(CustomBadge, sent)).tone,
         AppTone.neutral,
@@ -494,7 +506,7 @@ void main() {
       await pump(tester, cubitWith(_oil(remindOn: due)));
       await _raster(tester);
 
-      final row = tester.getRect(find.text(dueLine));
+      final row = tester.getRect(find.text(dueDay));
       expect(
         row.bottom,
         lessThan(tester.getTopLeft(find.byType(FormFooter)).dy),
@@ -536,12 +548,10 @@ void main() {
       verify(
         () => repository.setReminder(1065, DateTime(2026, 12, 25)),
       ).called(1);
-      expect(cubit.loads, [1065]);
+      expect(cubit.loads, isEmpty);
+      expect(cubit.refreshes, [1065]);
       expect(find.text('تذكير تغيير الزيت'), findsNothing);
-      expect(
-        find.text('معاد التغيير الجاي: يوم 25 ديسمبر تقريبًا'),
-        findsOneWidget,
-      );
+      expect(find.text('يوم 25 ديسمبر تقريبًا'), findsOneWidget);
     });
 
     testWidgets('«ضيف تذكير» opens the sheet on, at the grade’s months', (
@@ -566,8 +576,9 @@ void main() {
       await _raster(tester);
 
       verify(() => repository.setReminder(1065, due)).called(1);
-      expect(cubit.loads, [1065]);
-      expect(find.text(dueLine), findsOneWidget);
+      expect(cubit.loads, isEmpty);
+      expect(cubit.refreshes, [1065]);
+      expect(find.text(dueDay), findsOneWidget);
     });
 
     testWidgets('closing the sheet unsaved leaves 08 as it was', (
@@ -583,8 +594,9 @@ void main() {
       await _raster(tester);
 
       expect(cubit.loads, isEmpty);
+      expect(cubit.refreshes, isEmpty);
       verifyNever(() => repository.setReminder(any(), any()));
-      expect(find.text(dueLine), findsOneWidget);
+      expect(find.text(dueDay), findsOneWidget);
     });
 
     testWidgets('a customer with no phone is asked for one in the sheet', (
@@ -680,6 +692,43 @@ void main() {
           await expectMeetsGuidelines(tester);
         },
       );
+
+      for (final sentAt in [null, DateTime(2026, 12, 20)]) {
+        testWidgets('lays the whole date out at 320 wide and 2x text, '
+            '${sentAt == null ? 'unsent' : 'sent'}, ${locale.languageCode}', (
+          tester,
+        ) async {
+          tester.view.physicalSize = const Size(320, 640);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+
+          await pump(
+            tester,
+            cubitWith(_oil(remindOn: due, sentAt: sentAt)),
+            locale: locale,
+            textScale: 2,
+          );
+          await _raster(tester);
+
+          final date = AppFormat.dayMonth(due, locale.languageCode);
+          final row = find.ancestor(
+            of: find.textContaining(date),
+            matching: find.byType(AppListTile),
+          );
+          final paragraphs = tester.renderObjectList<RenderParagraph>(
+            find.descendant(of: row, matching: find.byType(RichText)),
+          );
+          expect(paragraphs, isNotEmpty);
+          for (final paragraph in paragraphs) {
+            expect(
+              paragraph.didExceedMaxLines,
+              isFalse,
+              reason: paragraph.text.toPlainText(),
+            );
+          }
+          expect(tester.takeException(), isNull);
+        });
+      }
     }
   });
 

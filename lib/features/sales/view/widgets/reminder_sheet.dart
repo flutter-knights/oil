@@ -94,6 +94,8 @@ class _ReminderSheetState extends State<_ReminderSheet> {
               onPrimary: cubit.save,
               primaryLabel: l10n.reminderSave,
               isLoading: state.isBusy,
+              onSecondary: () => Navigator.of(context).pop(false),
+              secondaryLabel: l10n.goBack,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

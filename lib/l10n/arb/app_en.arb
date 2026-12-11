@@ -415,6 +415,8 @@
   "reminderSpanMonths": "{count, plural, =1{1 month} other{{count} months}}",
   "reminderPickDay": "Pick a day",
   "reminderDueLine": "Next oil change: around {date}",
+  "reminderNextTitle": "Next oil change",
+  "reminderDueDay": "Around {date}",
   "reminderNoPhone": "Without a number we can't send a reminder",
   "reminderNone": "No reminder",
   "reminderAdd": "Add a reminder",

@@ -2604,6 +2604,18 @@ abstract class AppLocalizations {
   /// **'معاد التغيير الجاي: يوم {date} تقريبًا'**
   String reminderDueLine(String date);
 
+  /// 08's reminder row title; the day sits under it (reminderDueDay)
+  ///
+  /// In ar, this message translates to:
+  /// **'معاد التغيير الجاي'**
+  String get reminderNextTitle;
+
+  /// 08's reminder row subtitle: the day the next oil change is estimated
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم {date} تقريبًا'**
+  String reminderDueDay(String date);
+
   /// Warning under a reminder's phone field (03, 08's sheet) while the phone is empty
   ///
   /// In ar, this message translates to:

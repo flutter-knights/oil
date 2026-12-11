@@ -86,7 +86,7 @@ class _InvoiceViewState extends State<InvoiceView> {
   Future<void> _remind(ReminderTarget target) async {
     final saved = await showReminderSheet(context, target);
     if (!mounted || !saved) return;
-    context.read<InvoiceCubit>().load(widget.id);
+    context.read<InvoiceCubit>().refresh(widget.id);
   }
 
   Widget _loadedBody(BuildContext context, Invoice invoice) {
@@ -239,10 +239,11 @@ class _ReminderRow extends StatelessWidget {
         horizontal: AppSpacing.s14,
       ),
       child: AppListTile(
-        title: due == null
-            ? l10n.reminderNone
-            : l10n.reminderDueLine(AppFormat.dayMonth(due, context.locale)),
-        badge: sent
+        title: due == null ? l10n.reminderNone : l10n.reminderNextTitle,
+        subtitle: due == null
+            ? null
+            : l10n.reminderDueDay(AppFormat.dayMonth(due, context.locale)),
+        meta: sent
             ? CustomBadge(text: l10n.reminderSent, tone: AppTone.neutral)
             : null,
         trailing: CustomElevatedButton(

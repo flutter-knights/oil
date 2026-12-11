@@ -11,6 +11,7 @@ import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/app_format.dart';
 import 'package:oil/core/widgets/app_bottom_sheet.dart';
 import 'package:oil/core/widgets/contact_phone_button.dart';
+import 'package:oil/core/widgets/custom_elevated_button.dart';
 import 'package:oil/core/widgets/custom_text_input.dart';
 import 'package:oil/features/sales/model/reminder.dart';
 import 'package:oil/features/sales/view/widgets/reminder_sheet.dart';
@@ -325,6 +326,42 @@ void main() {
       verifyNever(() => repository.setReminder(any(), any()));
     },
   );
+
+  testWidgets('«رجوع» closes the sheet unsaved, and waits while it saves', (
+    tester,
+  ) async {
+    await open(tester, _target());
+
+    await tester.tap(find.text('رجوع'));
+    await tester.pumpAndSettle();
+
+    expect(results, [false]);
+    expect(find.text('تذكير تغيير الزيت'), findsNothing);
+    verifyNever(() => repository.setReminder(any(), any()));
+
+    final gate = Completer<Either<Failure, Unit>>();
+    when(
+      () => repository.setReminder(any(), any()),
+    ).thenAnswer((_) => gate.future);
+    await tester.tap(find.text('افتح'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ'));
+    await tester.pump();
+
+    expect(
+      tester
+          .widget<CustomElevatedButton>(
+            find.widgetWithText(CustomElevatedButton, 'رجوع'),
+          )
+          .onPressed,
+      isNull,
+    );
+
+    gate.complete(const Right(unit));
+    await tester.pumpAndSettle();
+
+    expect(results, [false, true]);
+  });
 
   for (final locale in testLocales) {
     final l10n = lookupAppLocalizations(locale);

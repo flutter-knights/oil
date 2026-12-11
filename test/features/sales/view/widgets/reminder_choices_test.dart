@@ -24,6 +24,7 @@ void main() {
         bool on = true,
         ReminderSpan? span = ReminderSpan.fourMonths,
         DateTime? pickedDay,
+        DateTime? stored,
         ValueChanged<bool>? onToggled,
         ValueChanged<ReminderSpan>? onSpan,
         ValueChanged<DateTime>? onDayPicked,
@@ -36,7 +37,7 @@ void main() {
               onToggled: onToggled ?? (_) {},
               span: span,
               onSpan: onSpan ?? (_) {},
-              remindOn: pickedDay ?? remindOn,
+              remindOn: stored ?? pickedDay ?? remindOn,
               pickedDay: pickedDay,
               firstDay: firstDay,
               lastDay: lastDay,
@@ -166,6 +167,28 @@ void main() {
 
         expect(picked, DateTime(2027, 3, 20));
       });
+
+      for (final (side, stored, opensOn) in [
+        ('before', DateTime(2026, 11, 14), firstDay),
+        ('after', DateTime(2027, 12, 1), lastDay),
+      ]) {
+        testWidgets('a stored day $side the bounds opens on the nearest one', (
+          tester,
+        ) async {
+          await pump(tester, stored: stored);
+
+          await tester.tap(find.text(l10n.reminderPickDay));
+          await tester.pumpAndSettle();
+
+          expect(tester.takeException(), isNull);
+          expect(
+            tester
+                .widget<CalendarDatePicker>(find.byType(CalendarDatePicker))
+                .initialDate,
+            opensOn,
+          );
+        });
+      }
     });
   }
 }

@@ -1543,6 +1543,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get reminderNextTitle => 'Next oil change';
+
+  @override
+  String reminderDueDay(String date) {
+    return 'Around $date';
+  }
+
+  @override
   String get reminderNoPhone => 'Without a number we can\'t send a reminder';
 
   @override

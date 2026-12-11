@@ -10,6 +10,10 @@ class InvoiceCubit extends Cubit<InvoiceState> {
 
   Future<void> load(int id) async {
     emit(const InvoiceLoading());
+    await refresh(id);
+  }
+
+  Future<void> refresh(int id) async {
     final result = await repository.getInvoice(id);
     if (isClosed) return;
     emit(

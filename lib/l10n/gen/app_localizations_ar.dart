@@ -1580,6 +1580,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get reminderNextTitle => 'معاد التغيير الجاي';
+
+  @override
+  String reminderDueDay(String date) {
+    return 'يوم $date تقريبًا';
+  }
+
+  @override
   String get reminderNoPhone => 'من غير رقم مش هنقدر نبعتله تذكير';
 
   @override

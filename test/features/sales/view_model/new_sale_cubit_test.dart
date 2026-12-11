@@ -749,6 +749,32 @@ void main() {
       expect(back.state.remindOn, DateTime(2026, 11, 26));
     });
 
+    test('a 03 opened before midnight and saved after counts from the save '
+        'day', () async {
+      var clock = DateTime(2026, 11, 14, 23, 58);
+      final overnight = NewSaleCubit(
+        repository: repository,
+        productsRepository: productsRepository,
+        now: () => clock,
+      );
+      addTearDown(overnight.close);
+      await overnight.start();
+      overnight
+        ..fieldChanged(SaleField.customerName, 'محمد فتحي')
+        ..reminderToggled(true)
+        ..addLine(sampleLine(product: mobil))
+        ..reminderSpanPicked(ReminderSpan.twoWeeks);
+      expect(overnight.state.remindOn, DateTime(2026, 11, 28));
+
+      clock = DateTime(2026, 11, 15, 0, 2);
+      await overnight.submit();
+
+      final draft =
+          verify(() => repository.add(captureAny())).captured.last as SaleDraft;
+      expect(draft.remindOn, DateTime(2026, 11, 29));
+      expect(overnight.state.saleDay, DateTime(2026, 11, 15));
+    });
+
     test('there is no date before the cubit has started', () {
       final fresh = NewSaleCubit(
         repository: repository,
