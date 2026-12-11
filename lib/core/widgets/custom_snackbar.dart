@@ -108,26 +108,37 @@ class _SnackBarState extends State<_SnackBar>
     duration: const Duration(milliseconds: 250),
   )..forward();
   late final Animation<Offset> _position = _controller.drive(_slideIn);
-  late final Timer _timer;
+  late final AppLifecycleListener _lifecycle;
+  Timer? _timer;
   bool _dismissing = false;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer(widget.duration, _dismiss);
+    _lifecycle = AppLifecycleListener(onStateChange: _lifecycleChanged);
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (state == null || state == AppLifecycleState.resumed) _start();
   }
+
+  void _lifecycleChanged(AppLifecycleState state) {
+    _timer?.cancel();
+    if (state == AppLifecycleState.resumed && !_dismissing) _start();
+  }
+
+  void _start() => _timer = Timer(widget.duration, _dismiss);
 
   Future<void> _dismiss() async {
     if (_dismissing) return;
     _dismissing = true;
-    _timer.cancel();
+    _timer?.cancel();
     await _controller.reverse();
     if (mounted) widget.onDismissed();
   }
 
   @override
   void dispose() {
-    _timer.cancel();
+    _timer?.cancel();
+    _lifecycle.dispose();
     _controller.dispose();
     super.dispose();
   }

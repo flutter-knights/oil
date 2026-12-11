@@ -15,6 +15,7 @@ import '../../../core/widgets/app_search_bar.dart';
 import '../../../core/widgets/custom_elevated_button.dart';
 import '../../../core/widgets/custom_empty_view.dart';
 import '../../../core/widgets/custom_error_view.dart';
+import '../../../core/widgets/custom_icon_button.dart';
 import '../../../core/widgets/custom_snackbar.dart';
 import '../../../core/widgets/divided_list.dart';
 import '../../../core/widgets/metric_tile.dart';
@@ -62,6 +63,11 @@ class _SalesViewState extends State<SalesView> {
     return AppScaffold(
       title: l10n.navSales,
       actions: [
+        CustomIconButton(
+          icon: AppIcons.droplet,
+          tooltip: l10n.remindersTitle,
+          onTap: () => context.push(AppRoutes.oilRemindersPath),
+        ),
         Row(
           mainAxisSize: MainAxisSize.min,
           spacing: AppSpacing.s8,

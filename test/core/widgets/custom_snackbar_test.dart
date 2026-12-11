@@ -94,6 +94,58 @@ void main() {
         expect(find.text('فتحنا واتساب'), findsNothing);
       });
 
+      for (final shownAway in [false, true]) {
+        testWidgets(
+          'its time waits while the app is away and starts over on return'
+          '${shownAway ? ', shown while away' : ''}',
+          (tester) async {
+            var undone = 0;
+            await tester.pumpWidget(
+              _host(
+                locale,
+                (context) => CustomSnackBar.showSuccess(
+                  context,
+                  message: 'فتحنا واتساب',
+                  duration: const Duration(seconds: 15),
+                  actionLabel: 'تراجع',
+                  onAction: () => undone++,
+                ),
+              ),
+            );
+            void away() {
+              for (final state in [
+                AppLifecycleState.inactive,
+                AppLifecycleState.hidden,
+                AppLifecycleState.paused,
+              ]) {
+                tester.binding.handleAppLifecycleStateChanged(state);
+              }
+            }
+
+            if (shownAway) away();
+            await tester.tap(find.text('احفظ'));
+            await tester.pump();
+            if (!shownAway) away();
+            await tester.pump(const Duration(seconds: 20));
+            for (final state in [
+              AppLifecycleState.hidden,
+              AppLifecycleState.inactive,
+              AppLifecycleState.resumed,
+            ]) {
+              tester.binding.handleAppLifecycleStateChanged(state);
+            }
+            await tester.pump(const Duration(seconds: 14));
+
+            expect(find.text('تراجع'), findsOneWidget);
+            await tester.tap(find.text('تراجع'));
+            await tester.pumpAndSettle();
+
+            expect(undone, 1);
+            expect(find.text('فتحنا واتساب'), findsNothing);
+          },
+        );
+      }
+
       testWidgets('a message with no action shows no action button', (
         tester,
       ) async {

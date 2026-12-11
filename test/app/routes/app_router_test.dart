@@ -228,6 +228,37 @@ void main() {
     },
   );
 
+  testWidgets(
+    'a reminder with no phone, hidden from home, is reached from the sales tab',
+    (tester) async {
+      await pumpRouter(tester);
+      final products = sl<ProductsLocalDataSource>();
+      await products.add(sampleDraft());
+      final product = (await products.getAll()).single;
+      final today = DateTime.now();
+      await sl<SalesLocalDataSource>().add(
+        sampleSaleDraft(
+          customerName: 'أحمد سعيد',
+          lines: [sampleLine(product: product, qty: 1)],
+          isOilChange: true,
+          remindOn: DateTime(today.year, today.month, today.day + 1),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('معادهم للتغيير'), findsNothing);
+
+      await tester.tap(navLabel('المبيعات'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('معادهم للتغيير'));
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RemindersView), findsOneWidget);
+      expect(find.text('أحمد سعيد'), findsOneWidget);
+      expect(find.text('زوّد رقمه'), findsOneWidget);
+    },
+  );
+
   testWidgets('settings opens the gallery in debug builds', (tester) async {
     await pumpRouter(tester);
 
