@@ -1578,6 +1578,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remindersNoPhone => 'No phone number';
 
   @override
+  String get reminderNotified => 'Notified';
+
+  @override
   String get remindersEmpty => 'Nobody is due now';
 
   @override

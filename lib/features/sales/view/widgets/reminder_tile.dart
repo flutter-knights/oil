@@ -44,14 +44,19 @@ class ReminderTile extends StatelessWidget {
             ].join(' · '),
             meta: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: CustomBadge(
-                text: reminder.dueText(l10n, today),
-                tone: switch (days) {
-                  < 0 => AppTone.danger,
-                  0 => AppTone.warning,
-                  _ => AppTone.info,
-                },
-              ),
+              child: reminder.sentAt == null
+                  ? CustomBadge(
+                      text: reminder.dueText(l10n, today),
+                      tone: switch (days) {
+                        < 0 => AppTone.danger,
+                        0 => AppTone.warning,
+                        _ => AppTone.info,
+                      },
+                    )
+                  : CustomBadge(
+                      text: l10n.reminderNotified,
+                      tone: AppTone.neutral,
+                    ),
             ),
             showChevron: false,
             onTap: onMenu,

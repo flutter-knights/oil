@@ -128,6 +128,7 @@ class Reminder extends Equatable {
   final String oilBrand;
   final String oilGrade;
   final DateTime remindOn;
+  final DateTime? sentAt;
 
   const Reminder({
     required this.saleId,
@@ -139,6 +140,7 @@ class Reminder extends Equatable {
     required this.oilBrand,
     required this.oilGrade,
     required this.remindOn,
+    this.sentAt,
   });
 
   bool get canSend => phone != null;
@@ -163,5 +165,6 @@ class Reminder extends Equatable {
     oilBrand,
     oilGrade,
     remindOn,
+    sentAt,
   ];
 }

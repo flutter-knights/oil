@@ -4,6 +4,7 @@ import '../../../core/error/failures.dart';
 import '../model/reminder.dart';
 
 const _windowDays = 3;
+const notifiedDays = 7;
 
 final class RemindersState extends Equatable {
   final List<Reminder>? all;
@@ -20,7 +21,16 @@ final class RemindersState extends Equatable {
 
   List<Reminder> get due => [
     for (final reminder in all ?? const [])
-      if (daysBetween(today, reminder.remindOn) <= _windowDays) reminder,
+      if (reminder.sentAt == null &&
+          daysBetween(today, reminder.remindOn) <= _windowDays)
+        reminder,
+  ];
+
+  List<Reminder> get notified => [
+    for (final reminder in all ?? const [])
+      if (reminder.sentAt case final sent?
+          when daysBetween(sent, today) < notifiedDays)
+        reminder,
   ];
 
   List<Reminder> get sendable => [

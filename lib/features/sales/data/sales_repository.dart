@@ -70,8 +70,9 @@ class SalesRepository {
   Future<Either<Failure, int>> add(SaleDraft draft) =>
       guard(() => local.add(draft));
 
-  Stream<Either<Failure, List<Reminder>>> watchReminders() =>
-      guardStream(local.watchReminders);
+  Stream<Either<Failure, List<Reminder>>> watchReminders({
+    required DateTime sentSince,
+  }) => guardStream(() => local.watchReminders(sentSince: sentSince));
 
   Future<Either<Failure, Unit>> setReminder(
     int saleId,

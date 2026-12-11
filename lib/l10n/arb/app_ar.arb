@@ -1070,6 +1070,8 @@
   "remindersTitle": "معادهم للتغيير",
   "@remindersTitle": {"description": "Title of the oil-change reminders list and of home's card"},
   "remindersNoPhone": "من غير رقم",
+  "reminderNotified": "تم التنبيه",
+  "@reminderNotified": {"description": "Badge on a reminder row sent on WhatsApp in the last week, and the title of the list's section of them"},
   "@remindersNoPhone": {"description": "Header of the reminders list's rows whose customer has no phone number"},
   "remindersEmpty": "محدش معاده دلوقتي",
   "@remindersEmpty": {"description": "Empty state of the reminders list"},

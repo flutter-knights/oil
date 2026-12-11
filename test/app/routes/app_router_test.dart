@@ -196,7 +196,7 @@ void main() {
     'home shows the reminders card for a sendable reminder and «عرض الكل» opens the list',
     (tester) async {
       await pumpRouter(tester);
-      expect(find.byType(RemindersCard), findsOneWidget);
+      expect(find.byType(RemindersCard), findsNWidgets(2));
       expect(find.text('معادهم للتغيير'), findsNothing);
 
       final products = sl<ProductsLocalDataSource>();

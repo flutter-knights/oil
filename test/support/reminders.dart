@@ -15,11 +15,13 @@ Reminder dueReminder(
   String? phone = '01012345678',
   int days = 1,
   String? name,
+  int? sentDaysAgo,
 }) => sampleReminder(
   saleId: id,
   name: name ?? 'عميل $id',
   phone: phone,
   remindOn: DateTime(2026, 7, 10 + days),
+  sentAt: sentDaysAgo == null ? null : DateTime(2026, 7, 10 - sentDaysAgo, 11),
 );
 
 RemindersState remindersState(

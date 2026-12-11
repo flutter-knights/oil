@@ -184,7 +184,10 @@ abstract final class AppRouter {
             AppRoutes.homePath,
             BlocProvider(
               create: (_) => sl<HomeCubit>()..watch(),
-              child: const HomeView(remindersCard: RemindersCard()),
+              child: const HomeView(
+                remindersCard: RemindersCard(),
+                settledRemindersCard: RemindersCard(settled: true),
+              ),
             ),
           ),
           _branch(

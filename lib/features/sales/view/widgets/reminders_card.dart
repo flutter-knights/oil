@@ -17,7 +17,9 @@ import 'reminder_actions.dart';
 const _shown = 3;
 
 class RemindersCard extends StatelessWidget {
-  const RemindersCard({super.key});
+  final bool settled;
+
+  const RemindersCard({super.key, this.settled = false});
 
   @override
   Widget build(BuildContext context) {
@@ -29,15 +31,20 @@ class RemindersCard extends StatelessWidget {
           previous.sending != current.sending,
       builder: (context, state) {
         final sendable = state.sendable;
-        if (sendable.isEmpty) return const SizedBox.shrink();
+        final rows = settled
+            ? (sendable.isEmpty ? state.notified : const [])
+            : sendable;
+        if (rows.isEmpty) return const SizedBox.shrink();
         return Padding(
-          padding: const EdgeInsetsDirectional.only(top: AppSpacing.s12),
+          padding: EdgeInsetsDirectional.only(
+            top: settled ? 0 : AppSpacing.s12,
+          ),
           child: DividedList(
             header: SectionHeader(
               title: l10n.remindersTitle,
               badge: CustomBadge(
-                text: '${sendable.length}',
-                tone: AppTone.warning,
+                text: '${rows.length}',
+                tone: settled ? AppTone.neutral : AppTone.warning,
               ),
               trailing: CustomElevatedButton(
                 variant: ButtonVariant.text,
@@ -47,7 +54,7 @@ class RemindersCard extends StatelessWidget {
               ),
             ),
             children: [
-              for (final reminder in sendable.take(_shown))
+              for (final reminder in rows.take(_shown))
                 reminderTile(context, state, reminder),
             ],
           ),

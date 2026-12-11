@@ -24,7 +24,9 @@ void main() {
     repository = MockSalesRepository();
     stream = StreamController.broadcast();
     clock = DateTime(2026, 7, 10, 15, 30);
-    when(() => repository.watchReminders()).thenAnswer((_) => stream.stream);
+    when(
+      () => repository.watchReminders(sentSince: any(named: 'sentSince')),
+    ).thenAnswer((_) => stream.stream);
     stubReminderWrites(repository);
     cubit = RemindersCubit(repository: repository, now: () => clock);
   });
@@ -98,6 +100,35 @@ void main() {
 
       expect(ids(cubit.state.due), [1]);
     });
+  });
+
+  group('notified', () {
+    test('watch streams the sent ones from a week back', () async {
+      cubit.watch();
+
+      verify(
+        () => repository.watchReminders(sentSince: DateTime(2026, 7, 3)),
+      ).called(1);
+    });
+
+    test(
+      'a sent reminder leaves due and stays notified for seven days',
+      () async {
+        cubit.watch();
+        Reminder sent(int id, int daysAgo) => sampleReminder(
+          saleId: id,
+          phone: '01012345678',
+          remindOn: DateTime(2026, 7, 9),
+          sentAt: DateTime(2026, 7, 10 - daysAgo, 18),
+        );
+
+        await deliver([sent(1, 0), sent(2, 6), sent(3, 7), reminder(4, 0)]);
+
+        expect(ids(cubit.state.due), [4]);
+        expect(ids(cubit.state.sendable), [4]);
+        expect(ids(cubit.state.notified), [1, 2]);
+      },
+    );
   });
 
   group('order and groups', () {
@@ -196,7 +227,9 @@ void main() {
 
       expect(cubit.state.failure, isNull);
       expect(cubit.state.all, isNull);
-      verify(() => repository.watchReminders()).called(2);
+      verify(
+        () => repository.watchReminders(sentSince: any(named: 'sentSince')),
+      ).called(2);
     });
 
     test('close cancels the subscription', () async {

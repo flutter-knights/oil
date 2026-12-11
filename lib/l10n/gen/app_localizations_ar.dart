@@ -1615,6 +1615,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get remindersNoPhone => 'من غير رقم';
 
   @override
+  String get reminderNotified => 'تم التنبيه';
+
+  @override
   String get remindersEmpty => 'محدش معاده دلوقتي';
 
   @override

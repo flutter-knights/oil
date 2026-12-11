@@ -30,8 +30,9 @@ import 'widgets/top_debtors_card.dart';
 
 class HomeView extends StatefulWidget {
   final Widget? remindersCard;
+  final Widget? settledRemindersCard;
 
-  const HomeView({super.key, this.remindersCard});
+  const HomeView({super.key, this.remindersCard, this.settledRemindersCard});
 
   @override
   State<HomeView> createState() => _HomeViewState();
@@ -115,6 +116,7 @@ class _HomeViewState extends State<HomeView> {
                   HomeLoaded() => _HomeBody(
                     state: state,
                     remindersCard: widget.remindersCard,
+                    settledRemindersCard: widget.settledRemindersCard,
                   ),
                 },
               ),
@@ -129,8 +131,13 @@ class _HomeViewState extends State<HomeView> {
 class _HomeBody extends StatelessWidget {
   final HomeLoaded state;
   final Widget? remindersCard;
+  final Widget? settledRemindersCard;
 
-  const _HomeBody({required this.state, required this.remindersCard});
+  const _HomeBody({
+    required this.state,
+    required this.remindersCard,
+    required this.settledRemindersCard,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -267,6 +274,7 @@ class _HomeBody extends StatelessWidget {
               onTapProduct: (product) =>
                   context.push(AppRoutes.restockPath, extra: product.id),
             ),
+          ?settledRemindersCard,
         ],
       ),
     );

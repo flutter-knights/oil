@@ -75,7 +75,10 @@ void main() {
       await db
           .into(db.reminders)
           .insert(
-            RemindersCompanion.insert(saleId: 1, remindOn: DateTime(2027, 3, 1)),
+            RemindersCompanion.insert(
+              saleId: 1,
+              remindOn: DateTime(2027, 3, 1),
+            ),
           );
       final reminder = await db.select(db.reminders).getSingle();
       expect(reminder.saleId, 1);
