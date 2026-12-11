@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../core/error/failures.dart';
 import '../../../core/error/field_error.dart';
+import '../../../core/utils/day_clock.dart';
 import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/utils/money.dart';
 import '../../products/model/oil_change.dart';
@@ -38,9 +39,7 @@ final class NewSaleState extends Equatable {
   final int? savedId;
   final DateTime? day;
   final DateTime? today;
-  final bool reminderOn;
-  final ReminderSpan? reminderSpan;
-  final DateTime? reminderDay;
+  final ReminderPick reminder;
 
   const NewSaleState({
     this.customers = const [],
@@ -57,9 +56,7 @@ final class NewSaleState extends Equatable {
     this.savedId,
     this.day,
     this.today,
-    this.reminderOn = false,
-    this.reminderSpan,
-    this.reminderDay,
+    this.reminder = const ReminderPick(),
   });
 
   String text(SaleField field) => (input[field] ?? '').trim();
@@ -76,21 +73,21 @@ final class NewSaleState extends Equatable {
   OilVisit? get oilVisit => visitOf([for (final line in lines) line.oilLine]);
 
   DateTime? get saleDay => switch (day ?? today) {
-    final value? => DateTime(value.year, value.month, value.day),
+    final value? => dateOnly(value),
     null => null,
   };
 
-  ReminderSpan? get activeSpan {
-    final visit = oilVisit;
-    if (visit == null || reminderDay != null) return null;
-    return reminderSpan ?? ReminderSpan.forMonths(intervalMonths(visit.grade));
-  }
+  ReminderSpan? get activeSpan => switch (oilVisit) {
+    final visit? => reminder.activeSpan(visit.grade),
+    null => null,
+  };
 
-  DateTime? get remindOn {
-    final from = saleDay;
-    if (!reminderOn || oilVisit == null || from == null) return null;
-    return reminderDay ?? activeSpan?.dueFrom(from);
-  }
+  DateTime? get remindOn => remindFrom(saleDay);
+
+  DateTime? remindFrom(DateTime? from) => switch ((oilVisit, from)) {
+    (final visit?, final from?) => reminder.remindOn(from, visit.grade),
+    _ => null,
+  };
 
   bool get asksReminderPhone =>
       !isDebt && remindOn != null && (match?.phone ?? '').trim().isEmpty;
@@ -134,9 +131,7 @@ final class NewSaleState extends Equatable {
     int? savedId,
     DateTime? day,
     DateTime? today,
-    bool? reminderOn,
-    ReminderSpan? reminderSpan,
-    DateTime? Function()? reminderDay,
+    ReminderPick? reminder,
   }) {
     return NewSaleState(
       customers: customers ?? this.customers,
@@ -153,9 +148,7 @@ final class NewSaleState extends Equatable {
       savedId: savedId ?? this.savedId,
       day: day ?? this.day,
       today: today ?? this.today,
-      reminderOn: reminderOn ?? this.reminderOn,
-      reminderSpan: reminderSpan ?? this.reminderSpan,
-      reminderDay: reminderDay == null ? this.reminderDay : reminderDay(),
+      reminder: reminder ?? this.reminder,
     );
   }
 
@@ -175,8 +168,6 @@ final class NewSaleState extends Equatable {
     savedId,
     day,
     today,
-    reminderOn,
-    reminderSpan,
-    reminderDay,
+    reminder,
   ];
 }

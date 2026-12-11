@@ -208,7 +208,6 @@ void main() {
           customerName: 'أحمد سعيد',
           phone: '01012345678',
           lines: [sampleLine(product: product, qty: 1)],
-          isOilChange: true,
           remindOn: DateTime(today.year, today.month, today.day + 1),
         ),
       );
@@ -240,7 +239,6 @@ void main() {
         sampleSaleDraft(
           customerName: 'أحمد سعيد',
           lines: [sampleLine(product: product, qty: 1)],
-          isOilChange: true,
           remindOn: DateTime(today.year, today.month, today.day + 1),
         ),
       );

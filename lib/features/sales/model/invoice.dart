@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/utils/day_clock.dart';
 import '../../../core/utils/money.dart';
 import '../../products/model/oil_change.dart';
 import 'line_unit.dart';
@@ -56,10 +57,8 @@ class Invoice extends Equatable {
   final List<InvoiceLine> lines;
   final bool isVoided;
   final Money owed;
-  final bool isOilChange;
   final DateTime? remindOn;
   final DateTime? sentAt;
-  final String? oilGrade;
 
   const Invoice({
     required this.id,
@@ -74,10 +73,8 @@ class Invoice extends Equatable {
     required this.lines,
     this.isVoided = false,
     required this.owed,
-    this.isOilChange = false,
     this.remindOn,
     this.sentAt,
-    this.oilGrade,
   });
 
   bool get isOpening => lines.isEmpty;
@@ -86,16 +83,23 @@ class Invoice extends Equatable {
 
   bool get owesOnOthers => owed.compareTo(remaining) > 0;
 
-  ReminderTarget? get reminderTarget => isOilChange && !isVoided
-      ? ReminderTarget(
-          saleId: id,
-          customerId: customerId,
-          saleDay: DateTime(createdAt.year, createdAt.month, createdAt.day),
-          oilGrade: oilGrade ?? '',
-          remindOn: remindOn,
-          hasPhone: customerPhone?.trim().isNotEmpty ?? false,
-        )
-      : null;
+  OilVisit? get oilVisit => visitOf([for (final line in lines) line.oilLine]);
+
+  bool get isOilChange => oilVisit != null;
+
+  String? get oilGrade => oilVisit?.grade;
+
+  ReminderTarget? get reminderTarget => switch (oilVisit) {
+    final visit? when !isVoided => ReminderTarget(
+      saleId: id,
+      customerId: customerId,
+      saleDay: dateOnly(createdAt),
+      oilGrade: visit.grade,
+      remindOn: remindOn,
+      hasPhone: customerPhone?.trim().isNotEmpty ?? false,
+    ),
+    _ => null,
+  };
 
   @override
   List<Object?> get props => [
@@ -111,9 +115,7 @@ class Invoice extends Equatable {
     lines,
     isVoided,
     owed,
-    isOilChange,
     remindOn,
     sentAt,
-    oilGrade,
   ];
 }

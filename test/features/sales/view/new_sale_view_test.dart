@@ -814,8 +814,7 @@ void main() {
       final cubit = await pump(
         tester,
         _oilSale.copyWith(
-          reminderOn: true,
-          reminderSpan: ReminderSpan.twoMonths,
+          reminder: const ReminderPick(on: true, span: ReminderSpan.twoMonths),
         ),
       );
 
@@ -835,7 +834,10 @@ void main() {
     ) async {
       await pump(
         tester,
-        _oilSale.copyWith(day: DateTime(2026, 11, 12), reminderOn: true),
+        _oilSale.copyWith(
+          day: DateTime(2026, 11, 12),
+          reminder: const ReminderPick(on: true),
+        ),
       );
 
       await tapText(tester, 'اختار يوم');
@@ -850,7 +852,10 @@ void main() {
     testWidgets('a cash sale with no phone on file asks for one under it', (
       tester,
     ) async {
-      final cubit = await pump(tester, _oilSale.copyWith(reminderOn: true));
+      final cubit = await pump(
+        tester,
+        _oilSale.copyWith(reminder: const ReminderPick(on: true)),
+      );
 
       expect(find.text(_reminderNoPhone), findsOneWidget);
       expect(find.byType(ContactPhoneButton), findsOneWidget);
@@ -868,7 +873,7 @@ void main() {
       await pump(
         tester,
         _oilSale.copyWith(
-          reminderOn: true,
+          reminder: const ReminderPick(on: true),
           input: {
             SaleField.customerName: 'خالد سعيد',
             SaleField.phone: '01234567890',
@@ -886,7 +891,7 @@ void main() {
       await pump(
         tester,
         _oilSale.copyWith(
-          reminderOn: true,
+          reminder: const ReminderPick(on: true),
           input: {
             SaleField.customerName: 'محمد فتحي',
             SaleField.phone: '01012345678',
@@ -905,7 +910,7 @@ void main() {
         tester,
         _oilSale.copyWith(
           customers: [sampleCustomer(phone: '  ')],
-          reminderOn: true,
+          reminder: const ReminderPick(on: true),
           input: {SaleField.customerName: 'محمد فتحي'},
         ),
       );
@@ -919,7 +924,7 @@ void main() {
         final cubit = await pump(
           tester,
           _oilSale.copyWith(
-            reminderOn: true,
+            reminder: const ReminderPick(on: true),
             input: {
               SaleField.customerName: 'خالد سعيد',
               SaleField.phone: '01234567890',
@@ -970,8 +975,7 @@ void main() {
           await pump(
             tester,
             _oilSale.copyWith(
-              reminderOn: true,
-              reminderDay: () => DateTime(2027, 3, 20),
+              reminder: ReminderPick(on: true, day: DateTime(2027, 3, 20)),
             ),
             locale: locale,
             textScale: 1.3,
@@ -989,7 +993,7 @@ void main() {
     ) async {
       final cubit = await pump(
         tester,
-        _oilSale.copyWith(reminderOn: true),
+        _oilSale.copyWith(reminder: const ReminderPick(on: true)),
         picked: '01199887766',
       );
 

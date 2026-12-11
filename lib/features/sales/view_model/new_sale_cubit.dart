@@ -93,13 +93,14 @@ class NewSaleCubit extends Cubit<NewSaleState> {
     );
   }
 
-  void reminderToggled(bool on) => emit(state.copyWith(reminderOn: on));
+  void reminderToggled(bool on) =>
+      emit(state.copyWith(reminder: state.reminder.withOn(on)));
 
   void reminderSpanPicked(ReminderSpan span) =>
-      emit(state.copyWith(reminderSpan: span, reminderDay: () => null));
+      emit(state.copyWith(reminder: state.reminder.withSpan(span)));
 
   void reminderDayPicked(DateTime day) =>
-      emit(state.copyWith(reminderDay: () => dateOnly(day)));
+      emit(state.copyWith(reminder: state.reminder.withDay(day)));
 
   void addLine(SaleLine line) => _place(line, null);
 
@@ -199,6 +200,11 @@ class NewSaleCubit extends Cubit<NewSaleState> {
       }
     }
     if (errors.isNotEmpty) return null;
+    final clock = now();
+    final soldAt = switch (state.day) {
+      final day? => atClockOn(day, clock),
+      null => clock,
+    };
     return SaleDraft(
       customerId: state.match?.id,
       customerName: name,
@@ -209,12 +215,8 @@ class NewSaleCubit extends Cubit<NewSaleState> {
       plate: state.isDebt ? plate : null,
       paidNow: state.isDebt ? state.paidNow : Money.zero,
       lines: state.lines,
-      soldAt: switch (state.day) {
-        final day? => atClockOn(day, now()),
-        null => null,
-      },
-      remindOn: state.remindOn,
-      isOilChange: state.oilVisit != null,
+      soldAt: soldAt,
+      remindOn: state.remindFrom(dateOnly(soldAt)),
     );
   }
 }

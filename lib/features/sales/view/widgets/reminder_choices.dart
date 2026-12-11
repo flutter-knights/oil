@@ -20,8 +20,7 @@ class ReminderChoices extends StatelessWidget {
   final ValueChanged<ReminderSpan> onSpan;
   final DateTime? remindOn;
   final DateTime? pickedDay;
-  final DateTime firstDay;
-  final DateTime lastDay;
+  final DateTime saleDay;
   final ValueChanged<DateTime> onDayPicked;
 
   const ReminderChoices({
@@ -32,8 +31,7 @@ class ReminderChoices extends StatelessWidget {
     required this.onSpan,
     required this.remindOn,
     required this.pickedDay,
-    required this.firstDay,
-    required this.lastDay,
+    required this.saleDay,
     required this.onDayPicked,
   });
 
@@ -87,6 +85,8 @@ class ReminderChoices extends StatelessWidget {
   }
 
   Future<void> _pick(BuildContext context) async {
+    final firstDay = reminderFirstDay(saleDay);
+    final lastDay = reminderLastDay(saleDay);
     final wanted = remindOn ?? firstDay;
     final day = await showDatePicker(
       context: context,
@@ -101,12 +101,7 @@ class ReminderChoices extends StatelessWidget {
     if (day != null) onDayPicked(day);
   }
 
-  String _label(AppLocalizations l10n, ReminderSpan span) => switch (span) {
-    ReminderSpan.twoWeeks => l10n.reminderSpanTwoWeeks,
-    ReminderSpan.month => l10n.reminderSpanMonths(1),
-    ReminderSpan.twoMonths => l10n.reminderSpanMonths(2),
-    ReminderSpan.threeMonths => l10n.reminderSpanMonths(3),
-    ReminderSpan.fourMonths => l10n.reminderSpanMonths(4),
-    ReminderSpan.sixMonths => l10n.reminderSpanMonths(6),
-  };
+  String _label(AppLocalizations l10n, ReminderSpan span) => span.months == 0
+      ? l10n.reminderSpanTwoWeeks
+      : l10n.reminderSpanMonths(span.months);
 }

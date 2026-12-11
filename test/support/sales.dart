@@ -54,7 +54,6 @@ SaleDraft sampleSaleDraft({
   List<SaleLine>? lines,
   DateTime? soldAt,
   DateTime? remindOn,
-  bool isOilChange = false,
 }) => SaleDraft(
   customerId: customerId,
   customerName: customerName,
@@ -65,7 +64,6 @@ SaleDraft sampleSaleDraft({
   lines: lines ?? [sampleLine()],
   soldAt: soldAt,
   remindOn: remindOn,
-  isOilChange: isOilChange,
 );
 
 SaleSummary sampleSummary({
@@ -151,10 +149,8 @@ Invoice sampleInvoice({
   List<InvoiceLine>? lines,
   bool isVoided = false,
   Money owed = Money.zero,
-  bool isOilChange = false,
   DateTime? remindOn,
   DateTime? sentAt,
-  String? oilGrade,
 }) => Invoice(
   id: id,
   customerId: customerId,
@@ -167,10 +163,8 @@ Invoice sampleInvoice({
   paid: paid,
   isVoided: isVoided,
   owed: owed,
-  isOilChange: isOilChange,
   remindOn: remindOn,
   sentAt: sentAt,
-  oilGrade: oilGrade,
   lines:
       lines ??
       [

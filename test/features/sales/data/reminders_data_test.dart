@@ -4,8 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/core/database/app_database.dart';
 import 'package:oil/features/products/data/products_local_data_source.dart';
 import 'package:oil/features/products/model/product.dart';
+import 'package:oil/features/products/model/product_draft.dart';
 import 'package:oil/features/sales/data/sales_local_data_source.dart';
 import 'package:oil/features/sales/model/reminder.dart';
+import 'package:oil/features/sales/model/sale_line.dart';
 
 import '../../../support/products.dart';
 import '../../../support/sales.dart';
@@ -33,10 +35,16 @@ void main() {
   });
   tearDown(() => db.close());
 
+  Future<Product> stock(ProductDraft draft) async {
+    final products = ProductsLocalDataSource(db: db);
+    final id = await products.add(draft);
+    return (await products.getAll()).singleWhere((product) => product.id == id);
+  }
+
   Future<int> sell({
     String? plate,
     DateTime? remindOn,
-    bool isOilChange = true,
+    SaleLine? line,
     String? phone,
     DateTime? soldAt,
     int? customerId,
@@ -47,10 +55,9 @@ void main() {
       phone: phone,
       isDebt: plate != null,
       plate: plate,
-      lines: [sampleLine(product: mobil)],
+      lines: [line ?? sampleLine(product: mobil)],
       soldAt: soldAt,
       remindOn: remindOn,
-      isOilChange: isOilChange,
     ),
   );
 
@@ -92,7 +99,12 @@ void main() {
       () async {
         final first = await sell(plate: plate, remindOn: due);
 
-        await sell(plate: plate, isOilChange: false);
+        await sell(
+          plate: plate,
+          line: sampleLine(
+            product: await stock(sampleDraft(grade: 'ATF', sizeMl: 1000)),
+          ),
+        );
 
         expect(await unclearedSaleIds(), [first]);
       },
@@ -473,12 +485,8 @@ void main() {
     test(
       'a sale with several lines is one reminder from its main oil',
       () async {
-        final products = ProductsLocalDataSource(db: db);
-        final castrolId = await products.add(
+        final castrol = await stock(
           sampleDraft(brand: 'Castrol', grade: '10W-40', sizeMl: 1000),
-        );
-        final castrol = (await products.getAll()).singleWhere(
-          (product) => product.id == castrolId,
         );
         final id = await source.add(
           sampleSaleDraft(
@@ -491,7 +499,6 @@ void main() {
               sampleLine(product: castrol, qty: 2),
             ],
             remindOn: due,
-            isOilChange: true,
           ),
         );
 
@@ -563,13 +570,7 @@ void main() {
     });
 
     test('a sale that is not an oil change says so', () async {
-      final products = ProductsLocalDataSource(db: db);
-      final gearId = await products.add(
-        sampleDraft(brand: 'Mobil', grade: 'ATF', sizeMl: 1000),
-      );
-      final gear = (await products.getAll()).singleWhere(
-        (product) => product.id == gearId,
-      );
+      final gear = await stock(sampleDraft(grade: 'ATF', sizeMl: 1000));
       final id = await source.add(
         sampleSaleDraft(
           customerId: customer,

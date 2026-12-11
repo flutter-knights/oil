@@ -1,7 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/utils/day_clock.dart';
-import '../../products/model/oil_change.dart';
 import '../data/sales_repository.dart';
 import '../model/reminder.dart';
 import 'reminder_state.dart';
@@ -14,24 +12,27 @@ class ReminderCubit extends Cubit<ReminderState> {
   void start(ReminderTarget target) {
     final stored = target.remindOn;
     final chip = stored == null
-        ? ReminderSpan.forMonths(intervalMonths(target.oilGrade))
+        ? null
         : ReminderSpan.matching(target.saleDay, stored);
     emit(
       ReminderState(
         target: target,
-        span: chip,
-        day: chip == null ? stored : null,
+        pick: ReminderPick(
+          on: true,
+          span: chip,
+          day: chip == null ? stored : null,
+        ),
       ),
     );
   }
 
-  void toggled(bool on) => emit(state.copyWith(on: on));
+  void toggled(bool on) => emit(state.copyWith(pick: state.pick.withOn(on)));
 
   void spanPicked(ReminderSpan span) =>
-      emit(state.copyWith(span: span, day: () => null));
+      emit(state.copyWith(pick: state.pick.withSpan(span)));
 
   void dayPicked(DateTime day) =>
-      emit(state.copyWith(day: () => dateOnly(day)));
+      emit(state.copyWith(pick: state.pick.withDay(day)));
 
   void phoneChanged(String text) => emit(state.copyWith(phone: text));
 

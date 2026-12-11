@@ -7,32 +7,30 @@ enum ReminderStatus { editing, inProgress, saved, failed }
 
 final class ReminderState extends Equatable {
   final ReminderTarget? target;
-  final bool on;
-  final ReminderSpan? span;
-  final DateTime? day;
+  final ReminderPick pick;
   final String phone;
   final ReminderStatus status;
   final Failure? failure;
 
   const ReminderState({
     this.target,
-    this.on = true,
-    this.span,
-    this.day,
+    this.pick = const ReminderPick(on: true),
     this.phone = '',
     this.status = ReminderStatus.editing,
     this.failure,
   });
 
-  ReminderSpan? get activeSpan => day == null ? span : null;
+  ReminderSpan? get activeSpan => switch (target) {
+    final target? => pick.activeSpan(target.oilGrade),
+    null => null,
+  };
 
-  DateTime? get remindOn {
-    final saleDay = target?.saleDay;
-    if (!on || saleDay == null) return null;
-    return day ?? span?.dueFrom(saleDay);
-  }
+  DateTime? get remindOn => switch (target) {
+    final target? => pick.remindOn(target.saleDay, target.oilGrade),
+    null => null,
+  };
 
-  bool get needsPhone => target != null && !target!.hasPhone;
+  bool get needsPhone => target?.hasPhone == false;
 
   bool get isBusy => switch (status) {
     ReminderStatus.inProgress || ReminderStatus.saved => true,
@@ -40,18 +38,14 @@ final class ReminderState extends Equatable {
   };
 
   ReminderState copyWith({
-    bool? on,
-    ReminderSpan? span,
-    DateTime? Function()? day,
+    ReminderPick? pick,
     String? phone,
     ReminderStatus? status,
     Failure? Function()? failure,
   }) {
     return ReminderState(
       target: target,
-      on: on ?? this.on,
-      span: span ?? this.span,
-      day: day == null ? this.day : day(),
+      pick: pick ?? this.pick,
       phone: phone ?? this.phone,
       status: status ?? this.status,
       failure: failure == null ? this.failure : failure(),
@@ -59,5 +53,5 @@ final class ReminderState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [target, on, span, day, phone, status, failure];
+  List<Object?> get props => [target, pick, phone, status, failure];
 }

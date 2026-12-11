@@ -1,33 +1,34 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/utils/day_clock.dart';
 import '../../../core/utils/search_text.dart';
 import '../../products/model/oil_change.dart';
 
 enum ReminderSpan {
-  twoWeeks,
-  month,
-  twoMonths,
-  threeMonths,
-  fourMonths,
-  sixMonths;
+  twoWeeks(0),
+  month(1),
+  twoMonths(2),
+  threeMonths(3),
+  fourMonths(4),
+  sixMonths(6);
 
-  DateTime dueFrom(DateTime saleDay) {
-    final due = switch (this) {
-      twoWeeks => DateTime(saleDay.year, saleDay.month, saleDay.day + 14),
-      month => addMonths(saleDay, 1),
-      twoMonths => addMonths(saleDay, 2),
-      threeMonths => addMonths(saleDay, 3),
-      fourMonths => addMonths(saleDay, 4),
-      sixMonths => addMonths(saleDay, 6),
-    };
-    return DateTime(due.year, due.month, due.day);
-  }
+  final int months;
 
-  static ReminderSpan forMonths(int months) => switch (months) {
-    3 => threeMonths,
-    6 => sixMonths,
-    _ => fourMonths,
-  };
+  const ReminderSpan(this.months);
+
+  DateTime dueFrom(DateTime saleDay) => dateOnly(
+    months == 0
+        ? DateTime(saleDay.year, saleDay.month, saleDay.day + 14)
+        : addMonths(saleDay, months),
+  );
+
+  static ReminderSpan forMonths(int months) => values.firstWhere(
+    (span) => span.months == months,
+    orElse: () => fourMonths,
+  );
+
+  static ReminderSpan forGrade(String grade) =>
+      forMonths(intervalMonths(grade));
 
   static ReminderSpan? matching(DateTime saleDay, DateTime remindOn) {
     for (final span in values) {
@@ -48,6 +49,40 @@ DateTime reminderFirstDay(DateTime saleDay) =>
 
 DateTime reminderLastDay(DateTime saleDay) =>
     DateTime(saleDay.year + 1, saleDay.month, saleDay.day);
+
+class ReminderPick extends Equatable {
+  final bool on;
+  final ReminderSpan? span;
+  final DateTime? day;
+
+  const ReminderPick({this.on = false, this.span, this.day});
+
+  ReminderSpan? activeSpan(String grade) =>
+      day == null ? span ?? ReminderSpan.forGrade(grade) : null;
+
+  DateTime? remindOn(DateTime saleDay, String grade) {
+    if (!on) return null;
+    final picked = day;
+    if (picked == null) return activeSpan(grade)?.dueFrom(saleDay);
+    final first = reminderFirstDay(saleDay);
+    final last = reminderLastDay(saleDay);
+    return picked.isBefore(first)
+        ? first
+        : picked.isAfter(last)
+        ? last
+        : picked;
+  }
+
+  ReminderPick withOn(bool on) => ReminderPick(on: on, span: span, day: day);
+
+  ReminderPick withSpan(ReminderSpan span) => ReminderPick(on: on, span: span);
+
+  ReminderPick withDay(DateTime day) =>
+      ReminderPick(on: on, span: span, day: dateOnly(day));
+
+  @override
+  List<Object?> get props => [on, span, day];
+}
 
 bool sameCar(String? a, String? b) {
   final left = SearchText.fold(a ?? '');

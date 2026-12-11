@@ -39,6 +39,7 @@ void main() {
   final hassan = sampleCustomer(id: 2, name: 'حسن علي', phone: '01198765432');
   final mahmoud = sampleCustomer(id: 3, name: 'محمود عبد الله');
   final short = sampleLine(product: castrol, unit: LineUnit.liter, qty: 6000);
+  final clock = DateTime(2026, 11, 14, 15, 40, 12);
 
   late MockSalesRepository repository;
   late MockProductsRepository productsRepository;
@@ -59,6 +60,7 @@ void main() {
     cubit = NewSaleCubit(
       repository: repository,
       productsRepository: productsRepository,
+      now: () => clock,
     );
     statuses = [];
     cubit.stream.listen((state) => statuses.add(state.status));
@@ -284,7 +286,7 @@ void main() {
             isDebt: false,
             paidNow: Money.zero,
             lines: [line],
-            isOilChange: true,
+            soldAt: clock,
           ),
         ),
       ).called(1);
@@ -322,7 +324,7 @@ void main() {
             plate: 'ن ص ق 7310',
             paidNow: const Money.pounds(1000),
             lines: [line],
-            isOilChange: true,
+            soldAt: clock,
           ),
         ),
       ).called(1);
@@ -353,7 +355,7 @@ void main() {
             plate: 'ن ص ق 7310',
             paidNow: Money.zero,
             lines: [line],
-            isOilChange: true,
+            soldAt: clock,
           ),
         ),
       ).called(1);
@@ -559,7 +561,7 @@ void main() {
     },
   );
 
-  test('a sale opened for today leaves the time to the database', () async {
+  test('a sale opened for today is dated at the clock', () async {
     when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
     await cubit.start();
     typeName('محمد فتحي');
@@ -569,7 +571,7 @@ void main() {
 
     final draft =
         verify(() => repository.add(captureAny())).captured.single as SaleDraft;
-    expect(draft.soldAt, isNull);
+    expect(draft.soldAt, clock);
   });
 
   test('saved arrives together with the id the database gave', () async {
@@ -634,7 +636,7 @@ void main() {
       dated = NewSaleCubit(
         repository: repository,
         productsRepository: productsRepository,
-        now: () => DateTime(2026, 11, 14, 15, 40, 12),
+        now: () => clock,
       );
       addTearDown(dated.close);
       await dated.start();
@@ -650,7 +652,7 @@ void main() {
     test('is off by default, with no reminder in the draft', () async {
       dated.addLine(sampleLine(product: mobil));
 
-      expect(dated.state.reminderOn, isFalse);
+      expect(dated.state.reminder.on, isFalse);
       expect(dated.state.remindOn, isNull);
       final draft = await submitted();
       expect(draft.isOilChange, isTrue);
@@ -681,33 +683,21 @@ void main() {
       expect(dated.state.activeSpan, ReminderSpan.twoMonths);
     });
 
-    test('a picked day wins over the span, and a span picked after it', () {
+    test('the switch, a span and a day move the pick', () {
       dated
         ..reminderToggled(true)
         ..addLine(sampleLine(product: mobil))
         ..reminderSpanPicked(ReminderSpan.twoWeeks)
         ..reminderDayPicked(DateTime(2027, 3, 20, 9, 30));
 
-      expect(dated.state.remindOn, DateTime(2027, 3, 20));
-      expect(dated.state.activeSpan, isNull);
-
-      dated.reminderSpanPicked(ReminderSpan.month);
-
-      expect(dated.state.remindOn, DateTime(2026, 12, 14));
-      expect(dated.state.reminderDay, isNull);
-    });
-
-    test('turned off and on again it keeps the last choice', () {
-      dated
-        ..reminderToggled(true)
-        ..addLine(sampleLine(product: mobil))
-        ..reminderDayPicked(DateTime(2027, 3, 20))
-        ..reminderToggled(false);
-
-      expect(dated.state.remindOn, isNull);
-
-      dated.reminderToggled(true);
-
+      expect(
+        dated.state.reminder,
+        ReminderPick(
+          on: true,
+          span: ReminderSpan.twoWeeks,
+          day: DateTime(2027, 3, 20),
+        ),
+      );
       expect(dated.state.remindOn, DateTime(2027, 3, 20));
     });
 
@@ -773,6 +763,30 @@ void main() {
           verify(() => repository.add(captureAny())).captured.last as SaleDraft;
       expect(draft.remindOn, DateTime(2026, 11, 29));
       expect(overnight.state.saleDay, DateTime(2026, 11, 15));
+    });
+
+    test('a picked day the save reaches past midnight moves to the day after '
+        'the sale', () async {
+      var clock = DateTime(2026, 11, 14, 23, 58);
+      final overnight = NewSaleCubit(
+        repository: repository,
+        productsRepository: productsRepository,
+        now: () => clock,
+      );
+      addTearDown(overnight.close);
+      await overnight.start();
+      overnight
+        ..fieldChanged(SaleField.customerName, 'محمد فتحي')
+        ..reminderToggled(true)
+        ..addLine(sampleLine(product: mobil))
+        ..reminderDayPicked(DateTime(2026, 11, 15));
+
+      clock = DateTime(2026, 11, 15, 0, 2);
+      await overnight.submit();
+
+      final draft =
+          verify(() => repository.add(captureAny())).captured.last as SaleDraft;
+      expect(draft.remindOn, DateTime(2026, 11, 16));
     });
 
     test('there is no date before the cubit has started', () {

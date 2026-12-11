@@ -86,6 +86,68 @@ void main() {
     });
   });
 
+  group('ReminderSpan.forGrade', () {
+    test('follows the grade’s months, and four with no rule', () {
+      expect(ReminderSpan.forGrade('5W-30'), ReminderSpan.sixMonths);
+      expect(ReminderSpan.forGrade('10W-40'), ReminderSpan.fourMonths);
+      expect(ReminderSpan.forGrade('20W-50'), ReminderSpan.threeMonths);
+      expect(ReminderSpan.forGrade(''), ReminderSpan.fourMonths);
+    });
+  });
+
+  group('ReminderPick', () {
+    final saleDay = DateTime(2026, 11, 14);
+    const grade = '10W-40';
+
+    test('with nothing picked it follows the grade', () {
+      const pick = ReminderPick(on: true);
+
+      expect(pick.activeSpan(grade), ReminderSpan.fourMonths);
+      expect(pick.remindOn(saleDay, grade), DateTime(2027, 3, 14));
+    });
+
+    test('a picked span clears the picked day', () {
+      final pick = ReminderPick(
+        on: true,
+        day: DateTime(2027, 1, 2),
+      ).withSpan(ReminderSpan.twoMonths);
+
+      expect(pick.day, isNull);
+      expect(pick.activeSpan(grade), ReminderSpan.twoMonths);
+      expect(pick.remindOn(saleDay, grade), DateTime(2027, 1, 14));
+    });
+
+    test('a picked day deselects the span and drops the clock', () {
+      final pick = const ReminderPick(
+        on: true,
+      ).withSpan(ReminderSpan.twoWeeks).withDay(DateTime(2027, 3, 20, 9, 30));
+
+      expect(pick.activeSpan(grade), isNull);
+      expect(pick.day, DateTime(2027, 3, 20));
+      expect(pick.remindOn(saleDay, grade), DateTime(2027, 3, 20));
+    });
+
+    test('off has no date, and on again keeps the last choice', () {
+      final off = ReminderPick(
+        on: true,
+        day: DateTime(2027, 3, 20),
+      ).withOn(false);
+
+      expect(off.remindOn(saleDay, grade), isNull);
+      expect(off.withOn(true).remindOn(saleDay, grade), DateTime(2027, 3, 20));
+    });
+
+    test('a picked day outside the picker’s bounds is clamped into them', () {
+      DateTime? picked(DateTime day) =>
+          ReminderPick(on: true, day: day).remindOn(saleDay, grade);
+
+      expect(picked(saleDay), DateTime(2026, 11, 15));
+      expect(picked(DateTime(2026, 10, 1)), DateTime(2026, 11, 15));
+      expect(picked(DateTime(2027, 11, 14)), DateTime(2027, 11, 14));
+      expect(picked(DateTime(2028, 1, 1)), DateTime(2027, 11, 14));
+    });
+  });
+
   group('ReminderSpan.matching', () {
     final saleDay = DateTime(2026, 3, 10, 15, 40);
 
@@ -210,8 +272,7 @@ void main() {
         customerId: 7,
         customerPhone: '01012345678',
         createdAt: DateTime(2026, 3, 10, 15, 40),
-        isOilChange: true,
-        oilGrade: '5W-30',
+        lines: [sampleInvoiceLine()],
         remindOn: DateTime(2026, 7, 10),
       );
 
@@ -230,8 +291,7 @@ void main() {
 
     test('is null for a voided oil change', () {
       final invoice = sampleInvoice(
-        isOilChange: true,
-        oilGrade: '5W-30',
+        lines: [sampleInvoiceLine()],
         isVoided: true,
       );
 
@@ -242,8 +302,7 @@ void main() {
       for (final phone in [null, '', '  ']) {
         final invoice = sampleInvoice(
           customerPhone: phone,
-          isOilChange: true,
-          oilGrade: '5W-30',
+          lines: [sampleInvoiceLine()],
         );
 
         expect(invoice.reminderTarget!.hasPhone, isFalse, reason: '$phone');

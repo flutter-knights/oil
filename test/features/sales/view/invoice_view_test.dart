@@ -98,8 +98,13 @@ InvoiceLoaded _oil({
     isDebt: isDebt,
     plate: isDebt ? 'ن ص ق 7310' : null,
     paid: isDebt ? const Money.pounds(1000) : Money.zero,
-    isOilChange: true,
-    oilGrade: '10W-40',
+    lines: [
+      sampleInvoiceLine(
+        name: 'Castrol Magnatec 10W-40',
+        brand: 'Castrol',
+        grade: '10W-40',
+      ),
+    ],
     remindOn: remindOn,
     sentAt: sentAt,
     isVoided: isVoided,

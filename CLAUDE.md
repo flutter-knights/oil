@@ -349,16 +349,22 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   - **03.** When the lines are an oil change, a card between the lines and the payment draws the kit's
     `AppSwitchTile` (05's two rows use it too) «فكّرني بتغيير الزيت», **off by default**, so a walk-in under
     a stand-in name never adds one, and nothing is saved while it is off. Turned on, `ReminderChoices`
-    shows `ChoiceChips` of `ReminderSpan` (أسبوعين, شهر, شهرين, 3, 4 and 6 شهور), an «اختار يوم» button over
-    `showDatePicker` (the day after the sale's day to a year after it) and the date they make. The chip
-    starts at the grade's `intervalMonths` and follows the lines until the seller picks one; the span
-    counts from the sale's day (`NewSaleState.saleDay`, so a back-dated sale counts from its own day, and
-    `submit` reads today again, so a 03 left open past midnight counts from the day it saves). The
+    (given the sale's day, from which it bounds the calendar) shows `ChoiceChips` of `ReminderSpan`
+    (أسبوعين, شهر, شهرين, 3, 4 and 6 شهور, each carrying its `months`), an «اختار يوم» button over
+    `showDatePicker` (the day after the sale's day to a year after it) and the date they make. The switch,
+    chip and day are one `ReminderPick` (`sales/model/reminder.dart`), which `NewSaleState.reminder` and
+    `ReminderState.pick` each hold: `activeSpan(grade)` starts at `ReminderSpan.forGrade` and follows the
+    lines until the seller picks one, and `remindOn(saleDay, grade)` counts from the sale's day and clamps a
+    picked day into the calendar's bounds. A back-dated sale counts from its own day, and `submit` dates the
+    sale at one clock read (`soldAt` is always set) and counts the draft's date from it, so a 03 left open
+    past midnight counts from the day it saves and a day picked before midnight never lands on the sale's
+    own day. The
     card goes when the lines stop being an oil change. `asksReminderPhone` (a cash sale with a reminder
     set, whose matched customer has no phone or is new) adds `PhoneField` (`sales/view/widgets/`:
     `CustomTextInput` with `ContactPhoneButton`, optional, «من غير رقم مش هنقدر نبعتله تذكير»), the field
     the debt panel and 08's sheet use too, so there is never a second one. `SaleDraft` gains `remindOn` and
-    `isOilChange` and carries the phone when the sale is آجل or `asksReminderPhone`.
+    carries the phone when the sale is آجل or `asksReminderPhone`; its `isOilChange` is a getter over its
+    lines.
   - **One unsent reminder per car; the last write wins.** `add` writes the reminder in the sale's
     transaction. When `isOilChange`, `_clearCar` first sets `cleared_by` to the new sale on the same customer's
     other live unsent reminders whose plate is the same car (`sameCar`: equal under `SearchText.fold`, or either
@@ -374,12 +380,14 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     a typed `phone` (trimmed, ignored when blank) goes on the sale's customer first, then null deletes the row,
     an unchanged day on a live row writes nothing, and a new day clears `sent_at` so it can list again; a failed
     reminder write rolls the phone back. `setSentAt(saleId, at)` writes `sent_at`, null clearing it.
-  - **08.** `getInvoice` reads `Invoice.isOilChange`, `remindOn`, `sentAt`, `oilGrade` and `customerId`. A live
+  - **08.** `getInvoice` reads `remindOn`, `sentAt` and `customerId`; `Invoice.oilVisit`, `isOilChange` and
+    `oilGrade` are getters over its lines. A live
     oil-change invoice draws a row above the footer, «معاد التغيير الجاي» over «يوم … تقريبًا» (a subtitle,
     so no line cap cuts the date) with «تعديل», or «من غير تذكير» with «ضيف تذكير», and a neutral «اتبعت»
     badge under the day once sent; a voided invoice shows none. Both buttons open `showReminderSheet`
     (`ReminderCubit`, `ReminderTarget`): the same switch and choices as 03, preselected from the stored date,
-    the phone field when the customer has none, «حفظ», which writes nothing for an unchanged date, and
+    the phone field when the customer has none, «حفظ», which always calls `setReminder` (the data source
+    writes nothing for an unchanged date), and
     «رجوع», shut while it saves. A save refreshes 08 through `InvoiceCubit.refresh`, which keeps the invoice
     on screen until the new one lands, so no spinner flashes. The WhatsApp caption adds a line, «معاد
     تغيير الزيت الجاي يوم {day month} تقريبًا، نشوفك بالسلامة», when the reminder's day is today or later
@@ -627,7 +635,8 @@ Sale polish, inside `lib/features/sales/`:
 - The sales tab's «بيع جديد» on another day pushes `/new-sale` with that day in `extra` (`DateTime`; none for
   today, and home passes none). `NewSaleCubit.start(day:)` keeps it, 03's subtitle reads «بتاريخ …», and
   `SaleDraft.soldAt` (`atClockOn(day, now())`, `core/utils/day_clock.dart`, which `ExpenseCubit` shares) dates
-  the sale and its down-payment; null stays `DateTime.now()`.
+  the sale and its down-payment; for today 03 sends the clock itself, and the data source still reads a null
+  `soldAt` as `DateTime.now()`.
 - 03b refuses an agreed price below the unit's cost (`FieldError.priceBelowCost`, `SaleLine.belowCost`): the cost
   is per container or per litre, equal is allowed, and a product already listed under its cost still sells at
   its list price (the check needs the price below both). Used oil costs 0, so it has no floor.

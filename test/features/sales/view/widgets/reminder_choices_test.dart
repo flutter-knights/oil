@@ -10,6 +10,7 @@ import 'package:oil/l10n/gen/app_localizations.dart';
 import '../../../../support/pump_app.dart';
 
 void main() {
+  final saleDay = DateTime(2026, 11, 14);
   final firstDay = DateTime(2026, 11, 15);
   final lastDay = DateTime(2027, 11, 14);
   final remindOn = DateTime(2027, 3, 14);
@@ -39,8 +40,7 @@ void main() {
               onSpan: onSpan ?? (_) {},
               remindOn: stored ?? pickedDay ?? remindOn,
               pickedDay: pickedDay,
-              firstDay: firstDay,
-              lastDay: lastDay,
+              saleDay: saleDay,
               onDayPicked: onDayPicked ?? (_) {},
             ),
           ),

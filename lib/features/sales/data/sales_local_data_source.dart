@@ -187,7 +187,6 @@ class SalesLocalDataSource {
           .get(),
       _liveReminder(id),
     ).wait;
-    final visit = visitOf([for (final line in invoiceLines) line.oilLine]);
     return Invoice(
       id: sale.id,
       customerId: sale.customerId,
@@ -201,10 +200,8 @@ class SalesLocalDataSource {
       lines: invoiceLines,
       isVoided: sale.voidedAt != null,
       owed: await _owed(sale.customerId),
-      isOilChange: visit != null,
       remindOn: reminder?.remindOn,
       sentAt: reminder?.sentAt,
-      oilGrade: visit?.grade,
     );
   }
 

@@ -62,9 +62,9 @@ void main() {
     test('opens on, at the grade’s months, when nothing is set', () {
       cubit.start(_target(grade: '5W-30'));
 
-      expect(cubit.state.on, isTrue);
+      expect(cubit.state.pick.on, isTrue);
       expect(cubit.state.activeSpan, ReminderSpan.sixMonths);
-      expect(cubit.state.day, isNull);
+      expect(cubit.state.pick.day, isNull);
       expect(cubit.state.remindOn, DateTime(2026, 9, 10));
     });
 
@@ -78,9 +78,9 @@ void main() {
       for (final span in ReminderSpan.values) {
         cubit.start(_target(remindOn: span.dueFrom(_saleDay)));
 
-        expect(cubit.state.on, isTrue, reason: '$span');
+        expect(cubit.state.pick.on, isTrue, reason: '$span');
         expect(cubit.state.activeSpan, span, reason: '$span');
-        expect(cubit.state.day, isNull, reason: '$span');
+        expect(cubit.state.pick.day, isNull, reason: '$span');
         expect(cubit.state.remindOn, span.dueFrom(_saleDay), reason: '$span');
       }
     });
@@ -90,9 +90,9 @@ void main() {
 
       cubit.start(_target(remindOn: picked));
 
-      expect(cubit.state.on, isTrue);
+      expect(cubit.state.pick.on, isTrue);
       expect(cubit.state.activeSpan, isNull);
-      expect(cubit.state.day, picked);
+      expect(cubit.state.pick.day, picked);
       expect(cubit.state.remindOn, picked);
     });
 
@@ -105,37 +105,18 @@ void main() {
     });
   });
 
-  group('choices', () {
-    setUp(() => cubit.start(_target(remindOn: DateTime(2026, 5, 1))));
+  test('the switch, a span and a day move the pick', () {
+    cubit
+      ..start(_target(remindOn: DateTime(2026, 5, 1)))
+      ..spanPicked(ReminderSpan.twoMonths)
+      ..dayPicked(DateTime(2026, 8, 2, 14, 30))
+      ..toggled(false);
 
-    test('a picked span clears the picked day', () {
-      cubit.spanPicked(ReminderSpan.twoMonths);
-
-      expect(cubit.state.activeSpan, ReminderSpan.twoMonths);
-      expect(cubit.state.day, isNull);
-      expect(cubit.state.remindOn, DateTime(2026, 5, 10));
-    });
-
-    test('a picked day deselects the chips and drops the clock', () {
-      cubit.spanPicked(ReminderSpan.twoMonths);
-
-      cubit.dayPicked(DateTime(2026, 8, 2, 14, 30));
-
-      expect(cubit.state.activeSpan, isNull);
-      expect(cubit.state.day, DateTime(2026, 8, 2));
-      expect(cubit.state.remindOn, DateTime(2026, 8, 2));
-    });
-
-    test('the switch off has no date', () {
-      cubit.toggled(false);
-
-      expect(cubit.state.on, isFalse);
-      expect(cubit.state.remindOn, isNull);
-
-      cubit.toggled(true);
-
-      expect(cubit.state.remindOn, DateTime(2026, 5, 1));
-    });
+    expect(
+      cubit.state.pick,
+      ReminderPick(span: ReminderSpan.twoMonths, day: DateTime(2026, 8, 2)),
+    );
+    expect(cubit.state.remindOn, isNull);
   });
 
   group('save', () {

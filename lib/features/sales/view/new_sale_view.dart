@@ -28,7 +28,6 @@ import '../../../core/widgets/scrollable_center.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import '../model/reminder.dart';
 import '../model/sale_line.dart';
 import '../view_model/new_sale_cubit.dart';
 import '../view_model/new_sale_state.dart';
@@ -158,9 +157,7 @@ class _NewSaleViewState extends State<NewSaleView> {
           previous.isDebt != current.isDebt ||
           previous.lines != current.lines ||
           previous.errors != current.errors ||
-          previous.reminderOn != current.reminderOn ||
-          previous.reminderSpan != current.reminderSpan ||
-          previous.reminderDay != current.reminderDay,
+          previous.reminder != current.reminder,
       builder: (context, state) => SingleChildScrollView(
         padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
         child: Column(
@@ -239,14 +236,13 @@ class _NewSaleViewState extends State<NewSaleView> {
       spacing: AppSpacing.s12,
       children: [
         ReminderChoices(
-          on: state.reminderOn,
+          on: state.reminder.on,
           onToggled: cubit.reminderToggled,
           span: state.activeSpan,
           onSpan: cubit.reminderSpanPicked,
           remindOn: state.remindOn,
-          pickedDay: state.reminderDay,
-          firstDay: reminderFirstDay(from),
-          lastDay: reminderLastDay(from),
+          pickedDay: state.reminder.day,
+          saleDay: from,
           onDayPicked: cubit.reminderDayPicked,
         ),
         if (state.asksReminderPhone) _phone(l10n.reminderNoPhone),

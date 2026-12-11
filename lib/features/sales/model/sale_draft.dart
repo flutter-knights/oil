@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../core/utils/money.dart';
+import '../../products/model/oil_change.dart';
 import 'sale_line.dart';
 
 class SaleDraft extends Equatable {
@@ -13,7 +14,6 @@ class SaleDraft extends Equatable {
   final List<SaleLine> lines;
   final DateTime? soldAt;
   final DateTime? remindOn;
-  final bool isOilChange;
 
   const SaleDraft({
     this.customerId,
@@ -25,10 +25,12 @@ class SaleDraft extends Equatable {
     required this.lines,
     this.soldAt,
     this.remindOn,
-    this.isOilChange = false,
   });
 
   Money get total => lines.fold(Money.zero, (sum, line) => sum + line.total);
+
+  bool get isOilChange =>
+      visitOf([for (final line in lines) line.oilLine]) != null;
 
   @override
   List<Object?> get props => [
@@ -41,6 +43,5 @@ class SaleDraft extends Equatable {
     lines,
     soldAt,
     remindOn,
-    isOilChange,
   ];
 }

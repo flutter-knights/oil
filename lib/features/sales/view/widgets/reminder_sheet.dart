@@ -62,7 +62,6 @@ class _ReminderSheetState extends State<_ReminderSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final cubit = context.read<ReminderCubit>();
-    final saleDay = widget.target.saleDay;
     return BlocListener<ReminderCubit, ReminderState>(
       listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) {
@@ -80,10 +79,7 @@ class _ReminderSheetState extends State<_ReminderSheet> {
       },
       child: BlocBuilder<ReminderCubit, ReminderState>(
         buildWhen: (previous, current) =>
-            previous.on != current.on ||
-            previous.span != current.span ||
-            previous.day != current.day ||
-            previous.isBusy != current.isBusy,
+            previous.pick != current.pick || previous.isBusy != current.isBusy,
         builder: (context, state) => PopScope(
           canPop: !state.isBusy,
           child: AppBottomSheet(
@@ -102,14 +98,13 @@ class _ReminderSheetState extends State<_ReminderSheet> {
               spacing: AppSpacing.s12,
               children: [
                 ReminderChoices(
-                  on: state.on,
+                  on: state.pick.on,
                   onToggled: cubit.toggled,
                   span: state.activeSpan,
                   onSpan: cubit.spanPicked,
                   remindOn: state.remindOn,
-                  pickedDay: state.day,
-                  firstDay: reminderFirstDay(saleDay),
-                  lastDay: reminderLastDay(saleDay),
+                  pickedDay: state.pick.day,
+                  saleDay: widget.target.saleDay,
                   onDayPicked: cubit.dayPicked,
                 ),
                 if (state.needsPhone)

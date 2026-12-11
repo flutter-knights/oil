@@ -325,14 +325,24 @@ void main() {
     group('the next oil change line', () {
       const line =
           'معاد تغيير الزيت الجاي يوم 11 أكتوبر تقريبًا، نشوفك بالسلامة';
-      final cash = sampleInvoice(
+
+      Invoice oil({DateTime? remindOn, Money? owed}) => sampleInvoice(
         customerName: 'أحمد سعيد',
-        isDebt: false,
-        plate: null,
-        paid: Money.zero,
-        isOilChange: true,
-        remindOn: DateTime(2026, 10, 11),
+        isDebt: owed != null,
+        plate: owed == null ? null : 'ن ص ق 7310',
+        paid: owed == null ? Money.zero : const Money.pounds(1000),
+        owed: owed ?? Money.zero,
+        lines: [
+          sampleInvoiceLine(
+            name: 'Castrol Magnatec 10W-40',
+            brand: 'Castrol',
+            grade: '10W-40',
+          ),
+        ],
+        remindOn: remindOn,
       );
+
+      final cash = oil(remindOn: DateTime(2026, 10, 11));
 
       String message(Invoice invoice, {DateTime? today}) =>
           invoice.whatsappMessage(ar, 'زيوت التحرير', today: today ?? _today);
@@ -344,14 +354,7 @@ void main() {
       test('a reminder due today is still said, whatever the hour', () {
         expect(
           message(
-            sampleInvoice(
-              customerName: 'أحمد سعيد',
-              isDebt: false,
-              plate: null,
-              paid: Money.zero,
-              isOilChange: true,
-              remindOn: DateTime(2026, 9, 25),
-            ),
+            oil(remindOn: DateTime(2026, 9, 25)),
           ).endsWith('يوم 25 سبتمبر تقريبًا، نشوفك بالسلامة'),
           isTrue,
         );
@@ -362,26 +365,13 @@ void main() {
       });
 
       test('an invoice with no reminder adds nothing', () {
-        expect(
-          message(
-            sampleInvoice(
-              customerName: 'أحمد سعيد',
-              isDebt: false,
-              plate: null,
-              paid: Money.zero,
-              isOilChange: true,
-            ),
-          ),
-          head,
-        );
+        expect(message(oil()), head);
       });
 
       test('it follows the balance line and the آجل remainder', () {
-        final owing = sampleInvoice(
-          customerName: 'أحمد سعيد',
-          owed: const Money.pounds(3340),
-          isOilChange: true,
+        final owing = oil(
           remindOn: DateTime(2026, 10, 11),
+          owed: const Money.pounds(3340),
         );
 
         expect(
