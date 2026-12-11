@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>oil: payment reminders and the account total on invoices</title>
+<meta name="claude:search" content="A design write-up for an Arabic-first shop app: how to send payment reminders to customers who owe money over WhatsApp, four compared mockup directions, the chosen design with screens, and the shipped change that adds a customer's whole balance to the WhatsApp invoice message. Read it as a design decision record with phone screenshots.">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--blue:#1360d8;--green:#15803d;--greenbg:#e8f5ec;--amber:#b45309;--amberbg:#fff7e6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+.ar{unicode-bidi:isolate;font-family:"Noto Naskh Arabic","Segoe UI","Geeza Pro",serif}
+main{max-width:980px;margin:0 auto;padding:32px 20px 80px}
+nav{position:sticky;top:0;background:rgba(245,247,250,.96);border-bottom:1px solid var(--line);padding:10px 20px;z-index:5;display:flex;gap:16px;flex-wrap:wrap;font-size:.875rem}
+nav a{color:var(--blue);text-decoration:none}
+h1{font-size:1.9rem;margin:8px 0 12px}h2{font-size:1.4rem;margin:44px 0 10px;padding-top:8px;border-top:1px solid var(--line)}h3{font-size:1.05rem;margin:22px 0 6px}
+p,li{max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:1px 10px;background:var(--greenbg);color:var(--green)}
+.tag.warn{background:var(--amberbg);color:var(--amber)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eef2f7}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin:14px 0}
+.shots figure{margin:0}.shots img{width:100%;height:auto;border:1px solid var(--line);border-radius:12px;display:block;background:#fff}
+.shots figcaption{font-size:.8rem;color:var(--mute);margin-top:4px}
+.sheet img{width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+code{background:#eef2f7;border-radius:5px;padding:1px 5px;font-size:.88em}
+.msg{background:var(--greenbg);border-radius:12px;padding:10px 14px;direction:rtl;text-align:right;line-height:1.9}
+</style>
+</head>
+<body>
+<nav><a href="#top">Top</a><a href="#total">1. Account total (shipped)</a><a href="#reminder">2. Reminders (designed)</a><a href="#variants">Variants</a><a href="#final">Final design</a><a href="#build">How to build</a><a href="#decide">To decide</a></nav>
+<main id="top">
+<h1>Payment reminders and the account total on invoices</h1>
+<p>Two requests for the oil shop app. The second one is <strong>built and merged</strong>: an invoice sent on WhatsApp now ends with the customer's whole balance. The first one, a payment reminder, is <strong>designed but not built</strong>: four directions were compared, one was chosen, and the build plan is below. This page is private until you share it.</p>
+
+<h2 id="total">1. The customer's whole balance on every invoice (shipped, PR #48)</h2>
+<p><strong>Problem.</strong> A customer who owes on several invoices got each new invoice on WhatsApp with only that invoice's numbers. He never learned what he owes in all, unless the seller opened his statement and sent a second PDF.</p>
+<p><strong>Solution.</strong> The caption of the invoice message now ends with his total, whenever he owes on another invoice or an old debt. No new button, no new screen, no second PDF: it is one WhatsApp message, and the seller still sees it in WhatsApp before sending.</p>
+<div class="shots">
+<figure><img src="img/wa-before.png" alt="WhatsApp chat before: the invoice caption shows only this invoice's total and what remains on it" loading="lazy"><figcaption>Before: this invoice only</figcaption></figure>
+<figure><img src="img/wa-after.png" alt="WhatsApp chat after: the caption ends with the customer's whole balance in a green highlight" loading="lazy"><figcaption>After: ends with the whole balance</figcaption></figure>
+<figure><img src="img/wa-cash.png" alt="A cash invoice for a customer who owes also ends with the balance" loading="lazy"><figcaption>A cash sale to a debtor too</figcaption></figure>
+<figure><img src="img/wa-one-debt.png" alt="A customer whose only debt is this invoice gets the unchanged caption" loading="lazy"><figcaption>Only debt is this invoice: unchanged</figcaption></figure>
+</div>
+<div class="msg ar" lang="ar" dir="rtl">أهلًا يا أحمد سعيد، دي فاتورتك رقم 1065 من محل الجنزوري للزيوت. الإجمالي 3,090 ج.م، والباقي عليك 2,090 ج.م. <strong>وإجمالي اللي عليك لحد النهارده 6,840 ج.م</strong></div>
+<h3>Why this and not a كشف حساب attached</h3>
+<ul>
+<li>Sending two PDFs needs a native Android path nothing here can test, and adds a choice to every send to a debtor.</li>
+<li>Printing a balance on the invoice PDF would make two copies of one invoice disagree after the next payment.</li>
+<li>The full statement is still two taps away on the customer's page.</li>
+</ul>
+<h3>What was built and checked</h3>
+<ul>
+<li><code>getInvoice</code> reads the balance from the customer's live آجل sales (old debts included). A test compares it with the number on the debts tab after a real void of a sale and of a collection.</li>
+<li>A code review found one real cost: the full statement reads every invoice, and each read now sums the balance. An index on payments by invoice made that 43 ms into 1 ms on a 100-invoice debtor, with no schema change.</li>
+<li><code>flutter analyze</code> is clean and 2,027 tests pass; CI was green; merged as a squash.</li>
+</ul>
+
+<h2 id="reminder">2. The payment reminder (designed, not built)</h2>
+<p>The app already lists who owes and can send a statement PDF. It cannot do three things a reminder needs: remember <em>when</em> a customer was last reminded, know <em>who is due</em>, and send a plain text message (only PDFs go out today). It also cannot send on its own, on a schedule or to many people at once: WhatsApp needs the seller's tap on «إرسال», and the shop has no server. So the design makes reminding fast and honest, not automatic.</p>
+<h3>Prior art</h3>
+<p>Khatabook and OkCredit put a remind button on each customer's ledger and send from the shop owner's own phone. Vyapar and Tally rank who to chase by how old the debt is. The part that cannot be copied is the server-side auto-send and the payment links.</p>
+
+<h2 id="variants">Four directions compared</h2>
+<table>
+<tr><th>Variant</th><th>Idea</th><th>UX judge</th><th>Build cost</th><th>Total /40</th></tr>
+<tr><td>A. On the customer</td><td>A reminder entry on the customer's page; age and last reminder on the list rows</td><td>22/30</td><td>3–4 days</td><td>31</td></tr>
+<tr><td><strong>B. Triage on the list</strong></td><td>A «محتاجين تذكير» filter that counts who is due, with the rule shown in one line</td><td>24/30</td><td>5–6 days</td><td><strong>32</strong></td></tr>
+<tr><td>C. The reminder round</td><td>A queue screen, one debtor per card</td><td>23/30</td><td>about 8 days</td><td>29</td></tr>
+<tr><td>D. Ageing first</td><td>List grouped by debt age, plus a home card</td><td>21/30</td><td>7–8 days</td><td>27</td></tr>
+</table>
+<p>The two judges split. The UX judge chose B because it is the only one that answers «مين أفكّره؟» with a countable, explainable filter. The Flutter judge chose A because it is the cheapest and touches no shared widget. A is a subset of B's work, so the plan ships A's flow first and B's filter second, with nothing built twice.</p>
+<div class="sheet"><details><summary>Contact sheets of the four variants</summary>
+<img src="img/variant-a-sheet.png" alt="Variant A, all seven states" loading="lazy">
+<img src="img/variant-b-sheet.png" alt="Variant B, all seven states" loading="lazy">
+<img src="img/variant-c-sheet.png" alt="Variant C, all seven states" loading="lazy">
+<img src="img/variant-d-sheet.png" alt="Variant D, all seven states" loading="lazy">
+</details></div>
+<h3>Measured defects that the final design fixes</h3>
+<ul>
+<li>A: the «ج.م» was 7.5px on list rows; its snackbar said «اتبعت التذكير» although the app cannot know the message was sent.</li>
+<li>C and D: pills at 4.47:1 contrast (needs 4.5:1); D showed "due" by colour alone.</li>
+<li>B and D put a button inside a tappable row, which merges two actions for screen readers.</li>
+</ul>
+
+<h2 id="final">The final design: «فكّره»</h2>
+<p><strong>The customer's page.</strong> The WhatsApp icon moves from the app bar into the hero as a green «فكّره» beside «تسجيل دفعة», so the page keeps one WhatsApp control. It opens the existing send sheet with a new first row, «تذكير بالحساب»; the PDF choices stay below. A preview shows the message before WhatsApp opens. The hero adds «آخر تذكير …» and each open invoice shows its age.</p>
+<div class="shots">
+<figure><img src="img/final-statement.png" alt="Customer page with the tonal green فكّره button beside تسجيل دفعة" loading="lazy"><figcaption>Customer page: one WhatsApp control</figcaption></figure>
+<figure><img src="img/final-send-sheet.png" alt="Send sheet with a new first row: تذكير بالحساب" loading="lazy"><figcaption>Send sheet with the new first row</figcaption></figure>
+<figure><img src="img/final-composer.png" alt="Message preview bubble and the green افتح واتساب button" loading="lazy"><figcaption>Preview before WhatsApp opens</figcaption></figure>
+<figure><img src="img/final-no-phone.png" alt="No-phone case: WhatsApp will open its own contact picker" loading="lazy"><figcaption>No phone: says what will happen</figcaption></figure>
+<figure><img src="img/final-sent.png" alt="Back from WhatsApp: snackbar اتسجّل تذكير with an undo action" loading="lazy"><figcaption>Recorded on return, with «تراجع»</figcaption></figure>
+</div>
+<p><strong>The debts list.</strong> The order stays by amount. A «محتاجين تذكير (5)» filter shows who is due, with the rule in one line: the oldest invoice is 30+ days old and nobody reminded in the last 7 days. Every row gains its age and last reminder in words, never colour alone. In the second phase, due rows get a «فكّر» button outside the row's tap area.</p>
+<div class="shots">
+<figure><img src="img/final-list.png" alt="Debts list with filter chips and an age line on each row" loading="lazy"><figcaption>List: age and last reminder on every row</figcaption></figure>
+<figure><img src="img/final-due.png" alt="Due filter on with the rule line and a فكّر button per row" loading="lazy"><figcaption>The due filter (phase 2)</figcaption></figure>
+<figure><img src="img/final-due-empty.png" alt="Nobody is due: the rule in plain words and who is next" loading="lazy"><figcaption>Nobody due: shows who is next</figcaption></figure>
+</div>
+<h3>Rules the design follows</h3>
+<ul>
+<li>The message is picked by rule: the first reminder is light, later ones carry the oldest invoice's date. No tone switch, no shaming word.</li>
+<li>The reminder is recorded when WhatsApp opens, then confirmed on return. It never says «اتبعت»: the app cannot know «إرسال» was pressed.</li>
+<li>Days are counted by calendar date, because Egypt's summer time makes a plain time difference lose a day.</li>
+<li>The last-reminded date and the due rule are new; they are marked «مقترح» on screen.</li>
+</ul>
+<p>Measured on the final file: 0 contrast failures, 0 targets under 48px, 0 overflow, 0 Arabic-Indic digits, and it survives 1.3× text.</p>
+
+<h2 id="build">How to build it</h2>
+<table>
+<tr><th>Phase</th><th>What</th><th>Effort</th></tr>
+<tr><td>0. The floor</td><td>A text-only send on the Android channel; a <code>ReminderCubit</code> (hydrated, no database table) holding the last reminder per customer; the due rule as pure functions on <code>Statement</code></td><td>about 2 days</td></tr>
+<tr><td>1. The customer's page</td><td>«فكّره» in the hero, the new first row in the send sheet, the preview sheet, «آخر تذكير» on 07 and on each list row</td><td>about 2.5 days</td></tr>
+<tr><td>2. The list</td><td>The due filter and rule line, the age line, the «فكّر» button, the nobody-due state, a snackbar action in the kit</td><td>about 2 days</td></tr>
+<tr><td>Later, only if asked</td><td>The batch round (C), a home card (D), a setting for the 30 days</td><td>not planned</td></tr>
+</table>
+<p>Out of scope because they need a server, a new permission or a database change: sending on a schedule, sending to everyone at once, payment links, an InstaPay number, notifications.</p>
+
+<h2 id="decide">What you need to confirm</h2>
+<ol>
+<li>Is <strong>30 days</strong> overdue and <strong>7 days</strong> between reminders the right rule for this shop? It would be fixed in code first.</li>
+<li>Is it acceptable that the reminder log is lost if the app is reinstalled? The alternative is a database table, which means a migration and a change to Drive restore.</li>
+<li>Ship the customer-page reminder first and the list filter second, or both together?</li>
+<li>Should the shop's phone from Settings be appended to the message when it exists? The final design leaves it out.</li>
+</ol>
+<h3>Reported, not fixed</h3>
+<p>The earlier redesign mockups on the <code>design-audit</code> branch predate the contact picker, old debts and barcodes, so they are out of date next to the app as it is now. The design worktree's own copy of the app code is stale for the same reason, and every agent was told to read the main checkout instead.</p>
+<h3>Plugins and skills used</h3>
+<p>frontend-design, design:design-critique, design:accessibility-review, design:ux-copy, impeccable (critique), ux-ui-audit (Arabic/RTL probes), audit-suite UX and accessibility lenses, WCAG quick reference, flutter-build-responsive-layout, design:design-handoff, ponytail. Not used: Figma (not asked for), the ClickUp ticket flow (there was no ticket), UXKIN (not connected).</p>
+</main>
+</body>
+</html>

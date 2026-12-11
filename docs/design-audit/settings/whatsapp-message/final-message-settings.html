@@ -1,0 +1,410 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>settings/whatsapp-message — final</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ===== settings/whatsapp-message ===== */
+.appbar { flex: none; display: flex; align-items: center; min-height: 56px; padding: var(--s8) var(--s16); background: var(--c-card); border-bottom: 1px solid var(--c-outline-variant); }
+.appbar__title { font-size: 1.375rem; font-weight: 700; color: var(--c-on-surface); }
+.appbar__sub { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.page { padding: var(--s16); display: flex; flex-direction: column; gap: var(--s12); }
+.card { background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); overflow: hidden; }
+.row { display: flex; align-items: center; gap: var(--s12); padding: var(--s10) var(--s16); min-height: 56px; }
+.row + .row, .row + .hd, .hd + .row { border-top: 1px solid var(--c-outline-variant); }
+.row__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.row__t { font-size: 0.875rem; font-weight: 600; color: var(--c-on-surface); line-height: 1.5; }
+.row__s { font-size: 0.75rem; color: var(--c-on-surface-variant); line-height: 1.5; }
+.row__chev { flex: none; font-size: 18px; color: var(--c-on-surface-variant); }
+.row--off .row__t { color: var(--c-on-surface-variant); }
+.badge { flex: none; font-size: 0.6875rem; font-weight: 600; color: var(--c-info-ink); background: var(--c-primary-container); border-radius: var(--r-pill); padding: 2px var(--s8); }
+.seg { flex: none; display: flex; background: var(--c-surface); border: 1px solid var(--c-outline); border-radius: var(--r-segment); padding: 2px; }
+.seg span { padding: var(--s6) var(--s14); font-size: 0.75rem; font-weight: 600; border-radius: 6px; color: var(--c-on-surface-variant); min-height: 32px; display: flex; align-items: center; }
+.seg span.on { background: var(--c-primary); color: var(--c-on-primary); }
+.step { flex: none; display: flex; align-items: center; gap: var(--s8); direction: ltr; }
+.step b { min-width: 20px; text-align: center; font-size: 0.875rem; font-weight: 700; }
+.step i { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: var(--r-field); background: var(--c-primary-container); color: var(--c-primary-ink); font-size: 16px; }
+.hd { display: flex; align-items: center; gap: var(--s10); padding: var(--s12) var(--s16) var(--s4); }
+.hd__ic { flex: none; font-size: 20px; color: var(--c-success-ink); order: 2; margin-inline-start: auto; }
+.hd__main { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+.hd__t { font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); line-height: 1.5; }
+.hd__s { font-size: 0.75rem; color: var(--c-on-surface-variant); line-height: 1.5; }
+.hd + .row { border-top: 0; }
+.sw { flex: none; position: relative; width: 52px; height: 32px; border-radius: var(--r-pill); border: 2px solid var(--c-outline); background: var(--c-surface); }
+.sw::after { content: ""; position: absolute; top: 6px; inset-inline-start: 6px; width: 16px; height: 16px; border-radius: var(--r-pill); background: var(--c-outline); }
+.sw.on { border-color: var(--c-primary); background: var(--c-primary); }
+.sw.on::after { top: 2px; inset-inline-start: 22px; width: 24px; height: 24px; background: var(--c-on-primary); }
+.bk-t { font-size: 0.9375rem; font-weight: 700; }
+.bk-ok { font-size: 0.75rem; font-weight: 600; color: var(--c-success-ink); }
+.bk-hint { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.bk-btns { display: flex; gap: var(--s10); padding: var(--s4) var(--s16) var(--s16); }
+.nav { flex: none; display: flex; background: var(--c-card); border-top: 1px solid var(--c-outline-variant); min-height: 68px; }
+.nav__i { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s4); min-height: 64px; font-size: 0.6875rem; font-weight: 500; color: var(--c-on-surface-variant); }
+.nav__i .i { font-size: 22px; }
+.nav__i.on { color: var(--c-primary-ink); font-weight: 700; }
+.btn { flex: 1; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: var(--s6); border-radius: var(--r-button); font-family: var(--font); font-size: 0.9375rem; font-weight: 700; border: 1px solid transparent; padding: 0 var(--s16); text-align: center; }
+.btn--primary { background: var(--c-primary); color: var(--c-on-primary); }
+.btn--tonal { background: var(--c-primary-container); color: var(--c-primary-ink); }
+.btn--ghost { background: var(--c-card); color: var(--c-on-surface); border-color: var(--c-outline); }
+.btn--off { background: var(--c-outline-variant); color: var(--c-on-surface-variant); border-color: transparent; }
+.btn--ghost.btn--off { background: var(--c-card); border-color: var(--c-outline-variant); }
+.btn .i { font-size: 18px; }
+.btn--auto { flex: none; }
+.scrim { position: absolute; inset: 0; z-index: 5; background: var(--c-on-surface); opacity: .5; }
+.status-bar { position: relative; }
+.dim .status-bar::after { content: ""; position: absolute; inset: 0; background: var(--c-on-surface); opacity: .5; }
+.sheet { position: absolute; inset-inline: 0; bottom: 0; z-index: 6; background: var(--c-card); border-radius: var(--r-card) var(--r-card) 0 0; display: flex; flex-direction: column; }
+.handle { width: 40px; height: 4px; border-radius: var(--r-pill); background: var(--c-outline-variant); align-self: center; margin-top: var(--s12); }
+.shead { padding: var(--s14) var(--s20) 0; }
+.stitle { font-size: 1.125rem; font-weight: 700; line-height: 1.5; }
+.sbody { padding: var(--s20); display: flex; flex-direction: column; gap: var(--s12); }
+.sfoot { display: flex; gap: var(--s10); padding: 0 var(--s20) var(--s16); }
+.field { display: flex; flex-direction: column; gap: var(--s4); }
+.flabel { display: flex; align-items: center; gap: var(--s6); font-size: 0.75rem; font-weight: 500; color: var(--c-on-surface-variant); }
+.flabel .req { color: var(--c-danger-ink); font-weight: 700; }
+.inp { min-height: 48px; display: flex; align-items: center; padding: var(--s8) var(--s12); border: 1px solid var(--c-outline); border-radius: var(--r-field); background: var(--c-card); font-size: 0.875rem; font-weight: 500; line-height: 1.5; position: relative; }
+.inp--focus { border: 2px solid var(--c-primary); padding: calc(var(--s8) - 1px) calc(var(--s12) - 1px); }
+.inp--err { border: 2px solid var(--c-danger-solid); padding: calc(var(--s8) - 1px) calc(var(--s12) - 1px); }
+.caret { display: inline-block; width: 2px; height: 1.2em; background: var(--c-primary); margin-inline-start: 1px; vertical-align: text-bottom; }
+.inp--err .caret { background: var(--c-danger-solid); }
+.help { font-size: 0.75rem; color: var(--c-on-surface-variant); line-height: 1.5; padding-inline: var(--s12); }
+.help bdi, .err bdi { font-weight: 700; color: var(--c-on-surface); }
+.err { font-size: 0.75rem; font-weight: 500; color: var(--c-danger-ink); line-height: 1.5; padding-inline: var(--s12); }
+.err bdi { color: var(--c-danger-ink); }
+.ins { display: flex; }
+.pv { display: flex; flex-direction: column; gap: var(--s6); }
+.pv__l { font-size: 0.75rem; font-weight: 500; color: var(--c-on-surface-variant); }
+.pv__c { background: var(--c-surface); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); padding: var(--s12); display: flex; }
+.pv__empty { font-size: 0.75rem; color: var(--c-on-surface-variant); line-height: 1.5; }
+.bubble { align-self: flex-start; background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); border-start-start-radius: 4px; padding: var(--s6); display: flex; flex-direction: column; gap: var(--s4); }
+.bubble--pv { max-width: 100%; }
+.doc { display: flex; align-items: center; gap: var(--s10); background: var(--c-surface); border-radius: var(--r-field); padding: var(--s6) var(--s10); min-height: 44px; }
+.doc .pdf { width: 28px; height: 32px; border-radius: 4px; background: var(--c-danger-container); color: var(--c-danger-ink); display: grid; place-items: center; font-size: 0.6875rem; font-weight: 700; flex: none; }
+.doc .nm { font-size: 0.8125rem; font-weight: 600; min-width: 0; }
+.doc .nm span { display: block; font-size: 0.6875rem; font-weight: 400; color: var(--c-on-surface-variant); }
+.cap { font-size: 0.8125rem; line-height: 1.6; padding: 0 var(--s6); margin: 0; }
+.cap b { font-weight: 700; display: block; }
+.tm { float: inline-end; font-size: 0.6875rem; color: var(--c-on-surface-variant); margin-inline-start: var(--s8); line-height: 1.9; }
+.mhead { flex: none; padding: var(--s10) var(--s16); background: var(--c-card); border-bottom: 1px solid var(--c-outline-variant); display: flex; flex-direction: column; min-height: 56px; justify-content: center; }
+.msgs { flex: 1; min-height: 0; padding: var(--s10) var(--s12); display: flex; flex-direction: column; gap: var(--s10); }
+.case { display: flex; flex-direction: column; gap: var(--s4); }
+.case__l { display: flex; align-items: center; gap: var(--s6); font-size: 0.75rem; font-weight: 600; color: var(--c-on-surface); padding-inline: var(--s4); }
+.case__n { flex: none; width: 20px; height: 20px; border-radius: var(--r-pill); background: var(--c-primary-container); color: var(--c-primary-ink); display: grid; place-items: center; font-size: 0.6875rem; font-weight: 700; }
+.case__x { font-weight: 400; color: var(--c-on-surface-variant); }
+.msgs .bubble { max-width: 342px; align-self: stretch; }
+.dim .status-bar span { position: relative; z-index: 1; color: var(--c-on-primary); }
+.dim .home-indicator { background: var(--c-card); }
+.host .page { margin-top: -266px; }
+.btn--primary.btn--off { background: var(--c-surface); color: var(--c-on-surface-variant); border-color: var(--c-outline-variant); }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+            <section data-state="settings">
+<div class="appbar"><span class="appbar__title">الإعدادات</span></div>
+<div class="scroll"><div class="page">
+<div class="card"><div class="row"><div class="row__main"><span class="row__t">بيانات المحل</span><span class="row__s"><bdi>محل الجنزوري للزيوت</bdi> · <bdi dir="ltr">012 2345 6789</bdi></span></div><span class="badge">على الفاتورة</span><i class="i row__chev">&#xe06e;</i></div></div>
+<div class="card">
+  <div class="row"><span class="row__t" style="flex:1">اللغة</span><span class="seg"><span class="on">العربية</span><span>English</span></span></div>
+  <div class="row"><div class="row__main"><span class="row__t">العملة</span><span class="row__s">جنيه مصري · ج.م</span></div></div>
+  <div class="row"><div class="row__main"><span class="row__t">حد النقص الافتراضي</span><span class="row__s">للمنتجات الجديدة، بالجراكن</span></div><span class="step"><i class="i">&#xe11c;</i><b>3</b><i class="i">&#xe13d;</i></span></div>
+</div>
+<div class="card">
+  <div class="hd"><div class="hd__main"><span class="hd__t">رسالة الواتساب</span><span class="hd__s">السطر اللي بيقفل رسالة الفاتورة</span></div><i class="i hd__ic">&#xe116;</i></div>
+  
+<div class="row"><div class="row__main"><span class="row__t">إجمالي الحساب في فاتورة الكاش</span><span class="row__s">لما العميل عليه فلوس على فواتير تانية</span></div><span class="sw on" role="switch" aria-checked="true"></span></div>
+  
+<div class="row"><div class="row__main"><span class="row__t">إجمالي الحساب في فاتورة الآجل</span><span class="row__s">لما العميل عليه فلوس على فواتير تانية</span></div><span class="sw on" role="switch" aria-checked="true"></span></div>
+  <div class="row"><div class="row__main"><span class="row__t">نص السطر</span><span class="row__s">إجمالي حسابك لحد النهارده: <bdi dir="ltr">6,840</bdi> ج.م</span></div><i class="i row__chev">&#xe06e;</i></div>
+</div>
+<div class="card">
+  <div class="hd"><div class="hd__main"><span class="bk-t">النسخ الاحتياطي · Google Drive</span><span class="bk-ok">آخر نسخة: النهارده 2:14 م</span></div><i class="i hd__ic">&#xe088;</i></div>
+  <div class="row" style="min-height:0;border:0"><span class="bk-hint">بيحتفظ بآخر 3 نسخ، وبيكمّل لوحده أول ما النت يرجع</span></div>
+  <div class="bk-btns"><span class="btn btn--tonal">نسخ دلوقتي</span><span class="btn btn--ghost">استرجاع نسخة</span></div>
+</div></div></div>
+
+<nav class="nav">
+  <span class="nav__i"><i class="i">&#xe0f5;</i>الرئيسية</span><span class="nav__i"><i class="i">&#xe3d3;</i>المبيعات</span><span class="nav__i"><i class="i">&#xe129;</i>المنتجات</span><span class="nav__i"><i class="i">&#xe204;</i>المديونيات</span><span class="nav__i on"><i class="i">&#xe29a;</i>الإعدادات</span>
+</nav>
+      </section>
+      <section data-state="settings-off">
+<div class="appbar"><span class="appbar__title">الإعدادات</span></div>
+<div class="scroll"><div class="page">
+<div class="card"><div class="row"><div class="row__main"><span class="row__t">بيانات المحل</span><span class="row__s"><bdi>محل الجنزوري للزيوت</bdi> · <bdi dir="ltr">012 2345 6789</bdi></span></div><span class="badge">على الفاتورة</span><i class="i row__chev">&#xe06e;</i></div></div>
+<div class="card">
+  <div class="row"><span class="row__t" style="flex:1">اللغة</span><span class="seg"><span class="on">العربية</span><span>English</span></span></div>
+  <div class="row"><div class="row__main"><span class="row__t">العملة</span><span class="row__s">جنيه مصري · ج.م</span></div></div>
+  <div class="row"><div class="row__main"><span class="row__t">حد النقص الافتراضي</span><span class="row__s">للمنتجات الجديدة، بالجراكن</span></div><span class="step"><i class="i">&#xe11c;</i><b>3</b><i class="i">&#xe13d;</i></span></div>
+</div>
+<div class="card">
+  <div class="hd"><div class="hd__main"><span class="hd__t">رسالة الواتساب</span><span class="hd__s">السطر اللي بيقفل رسالة الفاتورة</span></div><i class="i hd__ic">&#xe116;</i></div>
+  
+<div class="row"><div class="row__main"><span class="row__t">إجمالي الحساب في فاتورة الكاش</span><span class="row__s">لما العميل عليه فلوس على فواتير تانية</span></div><span class="sw" role="switch" aria-checked="false"></span></div>
+  
+<div class="row"><div class="row__main"><span class="row__t">إجمالي الحساب في فاتورة الآجل</span><span class="row__s">لما العميل عليه فلوس على فواتير تانية</span></div><span class="sw" role="switch" aria-checked="false"></span></div>
+  <div class="row row--off" aria-disabled="true"><div class="row__main"><span class="row__t">نص السطر</span><span class="row__s">شغّل أي مفتاح من اللي فوق الأول</span></div></div>
+</div>
+<div class="card">
+  <div class="hd"><div class="hd__main"><span class="bk-t">النسخ الاحتياطي · Google Drive</span><span class="bk-ok">آخر نسخة: النهارده 2:14 م</span></div><i class="i hd__ic">&#xe088;</i></div>
+  <div class="row" style="min-height:0;border:0"><span class="bk-hint">بيحتفظ بآخر 3 نسخ، وبيكمّل لوحده أول ما النت يرجع</span></div>
+  <div class="bk-btns"><span class="btn btn--tonal">نسخ دلوقتي</span><span class="btn btn--ghost">استرجاع نسخة</span></div>
+</div></div></div>
+
+<nav class="nav">
+  <span class="nav__i"><i class="i">&#xe0f5;</i>الرئيسية</span><span class="nav__i"><i class="i">&#xe3d3;</i>المبيعات</span><span class="nav__i"><i class="i">&#xe129;</i>المنتجات</span><span class="nav__i"><i class="i">&#xe204;</i>المديونيات</span><span class="nav__i on"><i class="i">&#xe29a;</i>الإعدادات</span>
+</nav>
+      </section>
+      <section data-state="sheet"><div class="host" aria-hidden="true" style="display:flex;flex-direction:column;flex:1;min-height:0">
+<div class="appbar"><span class="appbar__title">الإعدادات</span></div>
+<div class="scroll"><div class="page">
+<div class="card"><div class="row"><div class="row__main"><span class="row__t">بيانات المحل</span><span class="row__s"><bdi>محل الجنزوري للزيوت</bdi> · <bdi dir="ltr">012 2345 6789</bdi></span></div><span class="badge">على الفاتورة</span><i class="i row__chev">&#xe06e;</i></div></div>
+<div class="card">
+  <div class="row"><span class="row__t" style="flex:1">اللغة</span><span class="seg"><span class="on">العربية</span><span>English</span></span></div>
+  <div class="row"><div class="row__main"><span class="row__t">العملة</span><span class="row__s">جنيه مصري · ج.م</span></div></div>
+  <div class="row"><div class="row__main"><span class="row__t">حد النقص الافتراضي</span><span class="row__s">للمنتجات الجديدة، بالجراكن</span></div><span class="step"><i class="i">&#xe11c;</i><b>3</b><i class="i">&#xe13d;</i></span></div>
+</div>
+<div class="card">
+  <div class="hd"><div class="hd__main"><span class="hd__t">رسالة الواتساب</span><span class="hd__s">السطر اللي بيقفل رسالة الفاتورة</span></div><i class="i hd__ic">&#xe116;</i></div>
+  
+<div class="row"><div class="row__main"><span class="row__t">إجمالي الحساب في فاتورة الكاش</span><span class="row__s">لما العميل عليه فلوس على فواتير تانية</span></div><span class="sw on" role="switch" aria-checked="true"></span></div>
+  
+<div class="row"><div class="row__main"><span class="row__t">إجمالي الحساب في فاتورة الآجل</span><span class="row__s">لما العميل عليه فلوس على فواتير تانية</span></div><span class="sw on" role="switch" aria-checked="true"></span></div>
+  <div class="row"><div class="row__main"><span class="row__t">نص السطر</span><span class="row__s">إجمالي حسابك لحد النهارده: <bdi dir="ltr">6,840</bdi> ج.م</span></div><i class="i row__chev">&#xe06e;</i></div>
+</div>
+<div class="card">
+  <div class="hd"><div class="hd__main"><span class="bk-t">النسخ الاحتياطي · Google Drive</span><span class="bk-ok">آخر نسخة: النهارده 2:14 م</span></div><i class="i hd__ic">&#xe088;</i></div>
+  <div class="row" style="min-height:0;border:0"><span class="bk-hint">بيحتفظ بآخر 3 نسخ، وبيكمّل لوحده أول ما النت يرجع</span></div>
+  <div class="bk-btns"><span class="btn btn--tonal">نسخ دلوقتي</span><span class="btn btn--ghost">استرجاع نسخة</span></div>
+</div></div></div>
+
+<nav class="nav">
+  <span class="nav__i"><i class="i">&#xe0f5;</i>الرئيسية</span><span class="nav__i"><i class="i">&#xe3d3;</i>المبيعات</span><span class="nav__i"><i class="i">&#xe129;</i>المنتجات</span><span class="nav__i"><i class="i">&#xe204;</i>المديونيات</span><span class="nav__i on"><i class="i">&#xe29a;</i>الإعدادات</span>
+</nav></div>
+<div class="scrim"></div>
+<aside class="sheet" role="dialog" aria-modal="true" aria-labelledby="st">
+  <div class="handle"></div>
+  <div class="shead"><span class="stitle" id="st">نص السطر</span></div>
+  <div class="sbody">
+    <div class="field">
+      <div class="flabel"><span>النص</span><span class="req">*</span></div>
+      <div class="inp inp--focus"><span>إجمالي حسابك لحد النهارده: <bdi dir="ltr">{owed}</bdi> ج.م<span class="caret"></span></span></div>
+      <span class="help">اكتب <bdi dir="ltr">{owed}</bdi> مكان المبلغ</span>
+    </div>
+    <div class="ins"><span class="btn btn--tonal btn--auto"><i class="i">&#xe13d;</i>إدراج المبلغ</span></div>
+    <div class="pv"><span class="pv__l">شكل السطر عند العميل</span><div class="pv__c"><div class="bubble bubble--pv"><p class="cap"><b><span class="tm"><bdi>3:40</bdi> م</span>إجمالي حسابك لحد النهارده: <bdi dir="ltr"><bdi dir="ltr">6,840</bdi></bdi> ج.م</b></p></div></div></div>
+  </div>
+  <div class="sfoot"><span class="btn btn--primary">حفظ</span><span class="btn btn--ghost btn--off">رجّع الأصلي</span></div>
+</aside>
+      </section>
+      <section data-state="sheet-error"><div class="host" aria-hidden="true" style="display:flex;flex-direction:column;flex:1;min-height:0">
+<div class="appbar"><span class="appbar__title">الإعدادات</span></div>
+<div class="scroll"><div class="page">
+<div class="card"><div class="row"><div class="row__main"><span class="row__t">بيانات المحل</span><span class="row__s"><bdi>محل الجنزوري للزيوت</bdi> · <bdi dir="ltr">012 2345 6789</bdi></span></div><span class="badge">على الفاتورة</span><i class="i row__chev">&#xe06e;</i></div></div>
+<div class="card">
+  <div class="row"><span class="row__t" style="flex:1">اللغة</span><span class="seg"><span class="on">العربية</span><span>English</span></span></div>
+  <div class="row"><div class="row__main"><span class="row__t">العملة</span><span class="row__s">جنيه مصري · ج.م</span></div></div>
+  <div class="row"><div class="row__main"><span class="row__t">حد النقص الافتراضي</span><span class="row__s">للمنتجات الجديدة، بالجراكن</span></div><span class="step"><i class="i">&#xe11c;</i><b>3</b><i class="i">&#xe13d;</i></span></div>
+</div>
+<div class="card">
+  <div class="hd"><div class="hd__main"><span class="hd__t">رسالة الواتساب</span><span class="hd__s">السطر اللي بيقفل رسالة الفاتورة</span></div><i class="i hd__ic">&#xe116;</i></div>
+  
+<div class="row"><div class="row__main"><span class="row__t">إجمالي الحساب في فاتورة الكاش</span><span class="row__s">لما العميل عليه فلوس على فواتير تانية</span></div><span class="sw on" role="switch" aria-checked="true"></span></div>
+  
+<div class="row"><div class="row__main"><span class="row__t">إجمالي الحساب في فاتورة الآجل</span><span class="row__s">لما العميل عليه فلوس على فواتير تانية</span></div><span class="sw on" role="switch" aria-checked="true"></span></div>
+  <div class="row"><div class="row__main"><span class="row__t">نص السطر</span><span class="row__s">إجمالي حسابك لحد النهارده: <bdi dir="ltr">6,840</bdi> ج.م</span></div><i class="i row__chev">&#xe06e;</i></div>
+</div>
+<div class="card">
+  <div class="hd"><div class="hd__main"><span class="bk-t">النسخ الاحتياطي · Google Drive</span><span class="bk-ok">آخر نسخة: النهارده 2:14 م</span></div><i class="i hd__ic">&#xe088;</i></div>
+  <div class="row" style="min-height:0;border:0"><span class="bk-hint">بيحتفظ بآخر 3 نسخ، وبيكمّل لوحده أول ما النت يرجع</span></div>
+  <div class="bk-btns"><span class="btn btn--tonal">نسخ دلوقتي</span><span class="btn btn--ghost">استرجاع نسخة</span></div>
+</div></div></div>
+
+<nav class="nav">
+  <span class="nav__i"><i class="i">&#xe0f5;</i>الرئيسية</span><span class="nav__i"><i class="i">&#xe3d3;</i>المبيعات</span><span class="nav__i"><i class="i">&#xe129;</i>المنتجات</span><span class="nav__i"><i class="i">&#xe204;</i>المديونيات</span><span class="nav__i on"><i class="i">&#xe29a;</i>الإعدادات</span>
+</nav></div>
+<div class="scrim"></div>
+<aside class="sheet" role="dialog" aria-modal="true" aria-labelledby="st">
+  <div class="handle"></div>
+  <div class="shead"><span class="stitle" id="st">نص السطر</span></div>
+  <div class="sbody">
+    <div class="field">
+      <div class="flabel"><span>النص</span><span class="req">*</span></div>
+      <div class="inp inp--err"><span>إجمالي حسابك لحد النهارده: ج.م<span class="caret"></span></span></div>
+      <span class="err">لازم يكون فيه <bdi dir="ltr">{owed}</bdi> عشان المبلغ يظهر</span>
+    </div>
+    <div class="ins"><span class="btn btn--tonal btn--auto"><i class="i">&#xe13d;</i>إدراج المبلغ</span></div>
+    <div class="pv"><span class="pv__l">شكل السطر عند العميل</span><div class="pv__c"><span class="pv__empty">المعاينة بتظهر أول ما تكتب <bdi dir="ltr">{owed}</bdi> في النص</span></div></div>
+  </div>
+  <div class="sfoot"><span class="btn btn--primary btn--off">حفظ</span><span class="btn btn--ghost">رجّع الأصلي</span></div>
+</aside>
+      </section>
+      <section data-state="sheet-custom"><div class="host" aria-hidden="true" style="display:flex;flex-direction:column;flex:1;min-height:0">
+<div class="appbar"><span class="appbar__title">الإعدادات</span></div>
+<div class="scroll"><div class="page">
+<div class="card"><div class="row"><div class="row__main"><span class="row__t">بيانات المحل</span><span class="row__s"><bdi>محل الجنزوري للزيوت</bdi> · <bdi dir="ltr">012 2345 6789</bdi></span></div><span class="badge">على الفاتورة</span><i class="i row__chev">&#xe06e;</i></div></div>
+<div class="card">
+  <div class="row"><span class="row__t" style="flex:1">اللغة</span><span class="seg"><span class="on">العربية</span><span>English</span></span></div>
+  <div class="row"><div class="row__main"><span class="row__t">العملة</span><span class="row__s">جنيه مصري · ج.م</span></div></div>
+  <div class="row"><div class="row__main"><span class="row__t">حد النقص الافتراضي</span><span class="row__s">للمنتجات الجديدة، بالجراكن</span></div><span class="step"><i class="i">&#xe11c;</i><b>3</b><i class="i">&#xe13d;</i></span></div>
+</div>
+<div class="card">
+  <div class="hd"><div class="hd__main"><span class="hd__t">رسالة الواتساب</span><span class="hd__s">السطر اللي بيقفل رسالة الفاتورة</span></div><i class="i hd__ic">&#xe116;</i></div>
+  
+<div class="row"><div class="row__main"><span class="row__t">إجمالي الحساب في فاتورة الكاش</span><span class="row__s">لما العميل عليه فلوس على فواتير تانية</span></div><span class="sw on" role="switch" aria-checked="true"></span></div>
+  
+<div class="row"><div class="row__main"><span class="row__t">إجمالي الحساب في فاتورة الآجل</span><span class="row__s">لما العميل عليه فلوس على فواتير تانية</span></div><span class="sw on" role="switch" aria-checked="true"></span></div>
+  <div class="row"><div class="row__main"><span class="row__t">نص السطر</span><span class="row__s">حسابك معانا لحد النهارده: <bdi dir="ltr">6,840</bdi> جنيه</span></div><i class="i row__chev">&#xe06e;</i></div>
+</div>
+<div class="card">
+  <div class="hd"><div class="hd__main"><span class="bk-t">النسخ الاحتياطي · Google Drive</span><span class="bk-ok">آخر نسخة: النهارده 2:14 م</span></div><i class="i hd__ic">&#xe088;</i></div>
+  <div class="row" style="min-height:0;border:0"><span class="bk-hint">بيحتفظ بآخر 3 نسخ، وبيكمّل لوحده أول ما النت يرجع</span></div>
+  <div class="bk-btns"><span class="btn btn--tonal">نسخ دلوقتي</span><span class="btn btn--ghost">استرجاع نسخة</span></div>
+</div></div></div>
+
+<nav class="nav">
+  <span class="nav__i"><i class="i">&#xe0f5;</i>الرئيسية</span><span class="nav__i"><i class="i">&#xe3d3;</i>المبيعات</span><span class="nav__i"><i class="i">&#xe129;</i>المنتجات</span><span class="nav__i"><i class="i">&#xe204;</i>المديونيات</span><span class="nav__i on"><i class="i">&#xe29a;</i>الإعدادات</span>
+</nav></div>
+<div class="scrim"></div>
+<aside class="sheet" role="dialog" aria-modal="true" aria-labelledby="st">
+  <div class="handle"></div>
+  <div class="shead"><span class="stitle" id="st">نص السطر</span></div>
+  <div class="sbody">
+    <div class="field">
+      <div class="flabel"><span>النص</span><span class="req">*</span></div>
+      <div class="inp inp--focus"><span>حسابك معانا لحد النهارده: <bdi dir="ltr">{owed}</bdi> جنيه<span class="caret"></span></span></div>
+      <span class="help">اكتب <bdi dir="ltr">{owed}</bdi> مكان المبلغ</span>
+    </div>
+    <div class="ins"><span class="btn btn--tonal btn--auto"><i class="i">&#xe13d;</i>إدراج المبلغ</span></div>
+    <div class="pv"><span class="pv__l">شكل السطر عند العميل</span><div class="pv__c"><div class="bubble bubble--pv"><p class="cap"><b><span class="tm"><bdi>3:40</bdi> م</span>حسابك معانا لحد النهارده: <bdi dir="ltr"><bdi dir="ltr">6,840</bdi></bdi> جنيه</b></p></div></div></div>
+  </div>
+  <div class="sfoot"><span class="btn btn--primary">حفظ</span><span class="btn btn--ghost">رجّع الأصلي</span></div>
+</aside>
+      </section>
+      <section data-state="messages">
+<div class="mhead"><span class="appbar__title" style="font-size:1.0625rem">الرسالة عند العميل</span><span class="appbar__sub">نفس الفاتورة 1065 في أربع حالات</span></div>
+<div class="msgs">
+
+<div class="case"><div class="case__l"><span class="case__n">1</span><span>كاش</span><span class="case__x">العميل عليه فلوس تانية</span></div>
+<div class="bubble"><div class="doc"><span class="pdf">PDF</span><span class="nm">فاتورة <bdi dir="ltr">1065 - 10-12-2026.pdf</bdi><span>PDF</span></span></div><p class="cap">أهلًا يا أحمد سعيد، دي فاتورتك رقم <bdi>1065</bdi> من محل الجنزوري للزيوت. الإجمالي <bdi dir="ltr">640</bdi> ج.م<b><span class="tm"><bdi>3:40</bdi> م</span>إجمالي حسابك لحد النهارده: <bdi dir="ltr">6,840</bdi> ج.م</b></p></div></div>
+
+<div class="case"><div class="case__l"><span class="case__n">2</span><span>آجل</span><span class="case__x">العميل عليه فلوس تانية</span></div>
+<div class="bubble"><div class="doc"><span class="pdf">PDF</span><span class="nm">فاتورة <bdi dir="ltr">1065 - 10-12-2026.pdf</bdi><span>PDF</span></span></div><p class="cap">أهلًا يا أحمد سعيد، دي فاتورتك رقم <bdi>1065</bdi> من محل الجنزوري للزيوت. الإجمالي <bdi dir="ltr">3,090</bdi> ج.م، والباقي <bdi dir="ltr">2,090</bdi> ج.م<b><span class="tm"><bdi>3:40</bdi> م</span>إجمالي حسابك لحد النهارده: <bdi dir="ltr">6,840</bdi> ج.م</b></p></div></div>
+
+<div class="case"><div class="case__l"><span class="case__n">3</span><span>كاش والمفتاح مقفول</span><span class="case__x">من الإعدادات</span></div>
+<div class="bubble"><div class="doc"><span class="pdf">PDF</span><span class="nm">فاتورة <bdi dir="ltr">1065 - 10-12-2026.pdf</bdi><span>PDF</span></span></div><p class="cap">أهلًا يا أحمد سعيد، دي فاتورتك رقم <bdi>1065</bdi> من محل الجنزوري للزيوت. الإجمالي <bdi dir="ltr">640</bdi> ج.م<span class="tm"><bdi>3:40</bdi> م</span></p></div></div>
+
+<div class="case"><div class="case__l"><span class="case__n">4</span><span>آجل</span><span class="case__x">العميل ماعليهوش غيرها</span></div>
+<div class="bubble"><div class="doc"><span class="pdf">PDF</span><span class="nm">فاتورة <bdi dir="ltr">1065 - 10-12-2026.pdf</bdi><span>PDF</span></span></div><p class="cap">أهلًا يا أحمد سعيد، دي فاتورتك رقم <bdi>1065</bdi> من محل الجنزوري للزيوت. الإجمالي <bdi dir="ltr">3,090</bdi> ج.م، والباقي <bdi dir="ltr">2,090</bdi> ج.م<span class="tm"><bdi>3:40</bdi> م</span></p></div></div>
+</div>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light'; document.querySelector('.device').classList.toggle('dim', state.startsWith('sheet'));
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>

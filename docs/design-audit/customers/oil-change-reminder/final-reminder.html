@@ -1,0 +1,414 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معادهم للتغيير — final, phase 1</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+@font-face { font-family: "FAB"; src: url("../../../../assets/fonts/fa-brands-400.ttf") format("truetype"); font-display: block; }
+.status-bar { display: none; }
+.wa { font-family: "FAB"; font-style: normal; font-weight: 400; line-height: 1; display: inline-block; }
+bdi, .ltr { unicode-bidi: isolate; }
+.sb { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; background: var(--c-card); color: var(--c-on-surface); }
+.sb.blue { background: var(--c-primary); color: var(--c-on-primary); }
+.sb.wa-g { background: var(--c-success-ink); color: var(--c-on-primary); }
+.sb.page { background: var(--c-surface); }
+
+.appbar { flex: none; display: flex; align-items: center; gap: var(--s4); min-height: 70px; padding: var(--s4) var(--s8); background: var(--c-card); border-bottom: 1px solid var(--c-outline-variant); }
+.appbar .ttl { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.appbar .ttl b { font-size: 1.125rem; font-weight: 700; line-height: 1.4; }
+.appbar .ttl span { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.hit { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border: 0; background: transparent; padding: 0; color: var(--c-on-surface); font-family: var(--font); }
+.hit .back { width: 34px; height: 34px; border: 1px solid var(--c-outline); border-radius: var(--r-button); display: grid; place-items: center; font-size: 18px; background: var(--c-card); }
+.hit .soft { width: 40px; height: 40px; border-radius: var(--r-button); display: grid; place-items: center; font-size: 20px; background: var(--c-primary-container); color: var(--c-primary-ink); }
+.hit .soft.neutral { background: var(--c-surface); color: var(--c-on-surface); }
+.hit .soft.danger { background: var(--c-danger-container); color: var(--c-danger-ink); }
+
+.hero { flex: none; background: var(--c-primary); color: var(--c-on-primary); padding: var(--s16) var(--s16) var(--s20); }
+.hero .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s8) var(--s12); }
+.hero .shop { font-size: 1.25rem; font-weight: 700; }
+.hero .date { font-size: 0.75rem; margin-top: var(--s2); }
+.bchip { flex: none; display: inline-flex; align-items: center; min-height: 48px; padding: 0; border: 0; background: transparent; font-family: var(--font); }
+.bchip .pill { display: inline-flex; align-items: center; gap: var(--s6); min-height: 28px; padding: var(--s4) var(--s12); border-radius: var(--r-pill); background: var(--c-card); color: var(--c-primary-ink); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+.bchip .pill .i { font-size: 15px; }
+
+.body { padding: var(--s12) var(--s16) var(--s16); display: flex; flex-direction: column; gap: var(--s12); }
+.card { background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); padding: var(--s4) var(--s14); }
+.card.flush { padding: 0; }
+.shead { display: flex; align-items: center; justify-content: space-between; gap: var(--s8); padding-top: var(--s10); min-height: 48px; }
+.shead .l { display: flex; align-items: center; gap: var(--s6); min-width: 0; }
+.shead b { font-size: 0.9375rem; font-weight: 700; }
+.cnt { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 var(--s6); border-radius: var(--r-pill); font-size: 0.75rem; font-weight: 700; background: var(--c-warning-container); color: var(--c-warning-ink); }
+.cnt.danger { background: var(--c-danger-container); color: var(--c-danger-ink); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s8); min-height: 48px; padding: 0 var(--s16); border: 0; border-radius: var(--r-button); background: var(--c-primary); color: var(--c-on-primary); font-family: var(--font); font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.btn.tonal { background: var(--c-primary-container); color: var(--c-primary-ink); }
+.btn.text { background: transparent; color: var(--c-primary-ink); padding: 0 var(--s12); }
+.btn.ghost { background: var(--c-card); color: var(--c-on-surface); border: 1px solid var(--c-outline); }
+.btn.green { background: var(--c-success-ink); color: var(--c-on-primary); }
+.btn.xl { min-height: 52px; font-size: 0.9375rem; }
+.btn.block { width: 100%; }
+.btn .i, .btn .wa { font-size: 18px; }
+.qa { display: flex; gap: var(--s10); }
+.qa .btn { flex: 1; }
+
+.tile2 { display: flex; flex-direction: column; gap: var(--s4); padding: var(--s14); }
+.tiles { display: flex; gap: var(--s10); }
+.tiles .card { flex: 1; padding: 0; }
+.tlabel { display: flex; align-items: center; gap: var(--s6); font-size: 0.8125rem; color: var(--c-on-surface-variant); }
+.tlabel .i { font-size: 16px; }
+.tval { font-size: 1.5rem; font-weight: 700; line-height: 1.25; }
+.tval.danger { color: var(--c-danger-ink); }
+.tval .cur { font-size: 0.75rem; font-weight: 600; color: inherit; margin-inline-start: var(--s2); }
+.tcap { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.tcap.danger { color: var(--c-danger-ink); }
+
+.tile { display: flex; align-items: center; gap: var(--s10); min-height: 56px; padding-block: var(--s8); }
+.tile + .tile { border-top: 1px solid var(--c-outline-variant); }
+.tbody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s4); }
+.t1 { display: flex; align-items: center; gap: var(--s8); flex-wrap: wrap; }
+.tname { font-size: 0.9375rem; font-weight: 600; }
+.t2 { display: flex; align-items: center; gap: var(--s8); flex-wrap: wrap; font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.t3 { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.t3 b { font-weight: 600; color: var(--c-on-surface); }
+.mv { flex: none; font-size: 0.9375rem; font-weight: 700; }
+.mv.danger { color: var(--c-danger-ink); }
+.mv .cur { font-size: 0.6875rem; font-weight: 600; margin-inline-start: var(--s2); }
+.chev { flex: none; color: var(--c-on-surface-variant); font-size: 18px; }
+
+.plate { display: inline-flex; align-items: center; min-height: 22px; padding: 0 var(--s8); border: 1px solid var(--c-outline); border-radius: var(--r-segment); background: var(--c-card); color: var(--c-on-surface); font-size: 0.75rem; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
+.bdg { flex: none; display: inline-flex; align-items: center; gap: var(--s4); min-height: 22px; padding: 0 var(--s8); border-radius: var(--r-pill); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+.bdg .i { font-size: 12px; }
+.bdg.soon { background: var(--c-warning-container); color: var(--c-warning-ink); border: 1px solid var(--c-warning-border); }
+.bdg.due { background: var(--c-primary-container); color: var(--c-primary-ink); }
+.bdg.late { background: var(--c-warning-ink); color: var(--c-on-primary); }
+.bdg.quiet { background: var(--c-surface); color: var(--c-on-surface-variant); border: 1px solid var(--c-outline-variant); }
+.bdg.neutral { background: var(--c-card); color: var(--c-on-surface-variant); border: 1px solid var(--c-outline); }
+.bdg.ok { background: var(--c-card); color: var(--c-on-surface-variant); border: 1px solid var(--c-outline-variant); }
+
+.send { flex: none; width: 48px; height: 48px; border: 0; border-radius: var(--r-button); display: grid; place-items: center; background: var(--c-success-container); color: var(--c-success-ink); font-size: 24px; }
+.send.again { background: var(--c-card); color: var(--c-on-surface-variant); border: 1px solid var(--c-outline); }
+.send.off { background: var(--c-surface); color: var(--c-on-surface-variant); border: 1px dashed var(--c-outline); font-size: 20px; }
+.tlink { flex: none; display: inline-flex; align-items: center; gap: var(--s4); min-height: 48px; padding: 0 var(--s8); color: var(--c-primary-ink); font-family: var(--font); font-size: 0.8125rem; font-weight: 600; background: transparent; border: 0; white-space: nowrap; }
+.tlink .i { font-size: 16px; }
+
+.sumline { font-size: 0.8125rem; color: var(--c-on-surface-variant); padding: 0 var(--s2); }
+.sumline b { color: var(--c-on-surface); font-weight: 600; }
+.chips { display: flex; gap: var(--s8); flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: var(--s6); min-height: 48px; padding: 0 var(--s14); border-radius: var(--r-pill); border: 1px solid var(--c-outline); background: var(--c-card); color: var(--c-on-surface); font-family: var(--font); font-size: 0.8125rem; font-weight: 600; }
+.chip.on { background: var(--c-primary-container); border-color: var(--c-primary-ink); color: var(--c-primary-ink); }
+.chip .n { font-size: 0.75rem; font-weight: 700; color: var(--c-on-surface-variant); }
+.chip.on .n { color: var(--c-primary-ink); }
+.gh { display: flex; align-items: center; gap: var(--s8); padding: var(--s12) var(--s2) var(--s4); font-size: 0.8125rem; font-weight: 700; color: var(--c-on-surface); }
+.gh span.s { font-weight: 400; color: var(--c-on-surface-variant); font-size: 0.75rem; }
+.nav { flex: none; display: flex; border-top: 1px solid var(--c-outline-variant); background: var(--c-card); }
+.nav a { flex: 1; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s4); color: var(--c-on-surface-variant); font-size: 0.6875rem; font-weight: 600; }
+.nav a .i { font-size: 22px; }
+.nav a.active { color: var(--c-primary-ink); }
+
+.callout { border: 1px solid var(--c-primary-050); background: var(--c-primary-container); border-radius: var(--r-button); padding: var(--s12); display: flex; flex-direction: column; gap: var(--s8); }
+.callout.warn { background: var(--c-warning-container); border-color: var(--c-warning-border); }
+.callout .ch { display: flex; align-items: center; gap: var(--s8); font-size: 0.8125rem; font-weight: 700; color: var(--c-primary-ink); }
+.callout.warn .ch { color: var(--c-warning-ink); }
+.callout .ch .i { font-size: 18px; }
+.callout p { margin: 0; font-size: 0.8125rem; line-height: 1.6; color: var(--c-on-surface); }
+.callout .acts { display: flex; gap: var(--s8); flex-wrap: wrap; }
+
+.fold { display: flex; align-items: center; gap: var(--s12); min-height: 64px; padding: var(--s10) var(--s14); }
+.fold .tbody b { font-size: 0.9375rem; font-weight: 600; }
+.fold .tbody span { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+
+.snack { position: absolute; inset-inline: var(--s12); bottom: 68px; min-height: 52px; display: flex; align-items: center; gap: var(--s8); padding: var(--s4) var(--s4) var(--s4) var(--s16); padding-inline-start: var(--s16); padding-inline-end: var(--s4); border-radius: var(--r-button); background: var(--c-on-surface); color: var(--c-on-primary); font-size: 0.8125rem; font-weight: 500; z-index: 3; }
+.snack span.t { flex: 1; line-height: 1.5; }
+.snack button { flex: none; min-height: 48px; padding: 0 var(--s12); border: 0; background: transparent; color: var(--c-primary-050); font-family: var(--font); font-size: 0.875rem; font-weight: 700; }
+
+.dim { opacity: 1; }
+.scrim { position: absolute; inset: 0; background: var(--c-on-surface); opacity: .45; z-index: 4; }
+.sheet { position: absolute; inset-inline: 0; bottom: 0; z-index: 5; background: var(--c-card); border-radius: 20px 20px 0 0; padding: var(--s8) var(--s16) var(--s16); display: flex; flex-direction: column; gap: var(--s8); }
+.grab { width: 40px; height: 4px; border-radius: var(--r-pill); background: var(--c-outline); align-self: center; margin-bottom: var(--s4); }
+.sh-head { display: flex; align-items: center; gap: var(--s10); padding-block: var(--s4); }
+.sh-head .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.sh-head .tt { display: flex; align-items: center; gap: var(--s8); flex-wrap: wrap; }
+.sh-head h2 { margin: 0; font-size: 1.0625rem; font-weight: 700; }
+.sh-head .tx > span { font-size: 0.75rem; color: var(--c-on-surface-variant); display: block; line-height: 1.6; }
+.opt { display: flex; align-items: center; gap: var(--s12); min-height: 60px; padding: var(--s8) 0; width: 100%; background: transparent; border: 0; border-top: 1px solid var(--c-outline-variant); font-family: var(--font); text-align: start; color: var(--c-on-surface); }
+.opt .tbody b { font-size: 0.9375rem; font-weight: 600; }
+.opt .tbody span { font-size: 0.75rem; color: var(--c-on-surface-variant); line-height: 1.5; }
+.opt .ic { flex: none; width: 24px; font-size: 20px; color: var(--c-on-surface-variant); text-align: center; }
+.opt .ic.wa { color: var(--c-success-ink); font-size: 22px; }
+.opt .ic.danger { color: var(--c-danger-ink); }
+.opt .tbody b.danger { color: var(--c-danger-ink); }
+.subchips { display: flex; gap: var(--s8); margin-top: var(--s6); }
+.subchips .chip { min-height: 48px; }
+
+.field { display: flex; flex-direction: column; gap: var(--s6); }
+.field label { font-size: 0.8125rem; font-weight: 600; }
+.input { min-height: 52px; border: 1px solid var(--c-outline); border-radius: var(--r-field); background: var(--c-card); display: flex; align-items: center; gap: var(--s8); padding: 0 var(--s14); font-size: 1rem; }
+.input .ph { color: var(--c-on-surface-variant); flex: 1; }
+.input .v { flex: 1; direction: ltr; text-align: end; }
+.input .i { font-size: 20px; color: var(--c-primary-ink); }
+.hint { font-size: 0.75rem; color: var(--c-on-surface-variant); line-height: 1.6; }
+
+.center { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s8); padding: var(--s20) var(--s16); text-align: center; }
+.center .ic40 { font-size: 40px; color: var(--c-on-surface-variant); }
+.center .e-ttl { font-size: 1.0625rem; font-weight: 700; }
+.center .e-body { font-size: 0.8125rem; color: var(--c-on-surface-variant); max-width: 290px; line-height: 1.7; }
+
+.step { flex: none; display: inline-flex; align-items: center; border: 1px solid var(--c-outline); border-radius: var(--r-button); background: var(--c-card); }
+.step button { width: 48px; height: 48px; border: 0; background: transparent; display: grid; place-items: center; color: var(--c-primary-ink); font-size: 20px; }
+.step b { min-width: 74px; text-align: center; font-size: 0.875rem; font-weight: 700; }
+.step b small { display: block; font-size: 0.6875rem; font-weight: 500; color: var(--c-on-surface-variant); }
+.rrow { display: flex; align-items: center; gap: var(--s10); padding-block: var(--s10); }
+.rrow.wrap { flex-wrap: wrap; row-gap: var(--s4); }
+.rrow .ex { flex-basis: 100%; font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.rrow + .rrow { border-top: 1px solid var(--c-outline-variant); }
+.rrow .tbody b { font-size: 0.9375rem; font-weight: 600; }
+.rrow .tbody span { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.prop { display: inline-flex; align-items: center; min-height: 20px; padding: 0 var(--s6); border-radius: var(--r-pill); background: var(--c-surface); border: 1px solid var(--c-outline-variant); color: var(--c-on-surface-variant); font-size: 0.6875rem; font-weight: 600; }
+.footer { flex: none; padding: var(--s10) var(--s16) var(--s12); background: var(--c-card); border-top: 1px solid var(--c-outline-variant); display: flex; flex-direction: column; gap: var(--s6); }
+.footer .cap { font-size: 0.75rem; color: var(--c-on-surface-variant); display: flex; align-items: center; gap: var(--s6); line-height: 1.5; }
+.footer .cap .i { font-size: 15px; color: var(--c-primary-ink); }
+.footer .row2 { display: flex; gap: var(--s10); }
+.footer .row2 .btn { flex: 1; }
+.s08 { display: flex; flex-direction: column; flex: none; }
+.pv { flex: none; background: var(--c-outline-variant); padding: var(--s12) var(--s16); }
+.paper { background: var(--c-card); border-radius: var(--s4); padding: var(--s14) var(--s16) var(--s12); display: flex; flex-direction: column; gap: var(--s10); font-size: 0.75rem; }
+.paper .ph { text-align: center; display: flex; flex-direction: column; gap: var(--s2); padding-bottom: var(--s10); border-bottom: 1px solid var(--c-outline-variant); }
+.paper .ph b { font-size: 1.0625rem; }
+.paper .ph span { font-size: 0.6875rem; color: var(--c-on-surface-variant); }
+.paper .kv { display: flex; justify-content: space-between; gap: var(--s12); }
+.paper .kv div { display: flex; flex-direction: column; gap: var(--s2); }
+.paper .kv small { font-size: 0.6875rem; color: var(--c-on-surface-variant); }
+.paper .kv b { font-size: 0.8125rem; font-weight: 600; }
+.paper table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+.paper th { background: var(--c-surface); color: var(--c-on-surface-variant); font-weight: 500; text-align: start; padding: var(--s6) var(--s8); font-size: 0.6875rem; }
+.paper td { padding: var(--s6) var(--s8); border-bottom: 1px solid var(--c-outline-variant); vertical-align: top; }
+.paper .tot { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--c-outline-variant); padding-top: var(--s10); }
+.paper .tot b { font-size: 1.0625rem; }
+.paper .tot .am { font-size: 1.25rem; font-weight: 700; }
+.paper .tot .am .cur { font-size: 0.6875rem; color: var(--c-on-surface-variant); margin-inline-start: var(--s2); }
+.paper .thx { text-align: center; color: var(--c-on-surface-variant); font-size: 0.6875rem; margin-top: auto; }
+.farewell { display: none; text-align: center; font-size: 0.75rem; color: var(--c-on-surface); padding: var(--s8) var(--s16) var(--s12); background: var(--c-outline-variant); margin-top: -1px; }
+.sepl { display: flex; align-items: center; gap: var(--s10); padding: var(--s14) var(--s16) var(--s10); font-size: 0.8125rem; font-weight: 700; color: var(--c-on-surface); }
+.sepl::before, .sepl::after { content: ""; flex: 1; border-top: 1px dashed var(--c-outline); }
+.chatframe { margin: 0 var(--s16) var(--s16); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); overflow: hidden; background: var(--c-surface); }
+.chat-bar { display: flex; align-items: center; gap: var(--s12); padding: var(--s8) var(--s12); background: var(--c-card); border-bottom: 1px solid var(--c-outline-variant); min-height: 56px; }
+.chat-bar .bk { width: 40px; height: 40px; display: grid; place-items: center; font-size: 22px; }
+.avatar { width: 40px; height: 40px; border-radius: var(--r-pill); background: var(--c-primary-container); color: var(--c-primary-ink); display: grid; place-items: center; font-weight: 700; font-size: 1rem; flex: none; }
+.who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.who b { font-size: 1rem; font-weight: 700; }
+.who span { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.chat { padding: var(--s12); display: flex; flex-direction: column; gap: var(--s10); }
+.day { align-self: center; font-size: 0.75rem; color: var(--c-on-surface-variant); background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-pill); padding: var(--s2) var(--s12); }
+.bubble { align-self: flex-start; max-width: 318px; background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); border-start-start-radius: 4px; padding: var(--s6); display: flex; flex-direction: column; gap: var(--s6); }
+.doc { display: flex; align-items: center; gap: var(--s10); background: var(--c-surface); border-radius: var(--r-field); padding: var(--s10); }
+.doc .pdf { width: 40px; height: 48px; border-radius: 6px; background: var(--c-danger-container); color: var(--c-danger-ink); display: grid; place-items: center; font-size: 0.6875rem; font-weight: 700; flex: none; }
+.doc .meta { display: flex; flex-direction: column; min-width: 0; }
+.doc .meta b { font-size: 0.875rem; font-weight: 600; }
+.doc .meta span { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.caption { margin: 0; font-size: 0.9375rem; line-height: 1.75; padding: 0 var(--s6); }
+.caption mark { background: var(--c-primary-container); color: var(--c-primary-ink); font-weight: 700; border-radius: 4px; padding: 0 var(--s2); }
+.bubble.out .time { color: var(--c-on-surface); }
+.time { align-self: flex-end; font-size: 0.6875rem; color: var(--c-on-surface-variant); padding: 0 var(--s6); }
+.tag { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--s6); font-size: 0.75rem; font-weight: 600; border-radius: var(--r-pill); padding: var(--s2) var(--s10); background: var(--c-primary-container); color: var(--c-primary-ink); }
+.wa-head { flex: none; display: flex; align-items: center; gap: var(--s8); min-height: 60px; padding: var(--s4) var(--s8); background: var(--c-success-ink); color: var(--c-on-primary); }
+.wa-head .bk { width: 48px; height: 48px; display: grid; place-items: center; font-size: 24px; }
+.wa-head .avatar { background: var(--c-card); color: var(--c-success-ink); }
+.wa-head .who span { color: var(--c-on-primary); }
+.wa-head .ic { width: 48px; height: 48px; display: grid; place-items: center; font-size: 20px; }
+.flag { flex: none; margin: var(--s10) var(--s12) 0; border: 1px dashed var(--c-outline); border-radius: var(--r-button); background: var(--c-card); padding: var(--s8) var(--s12); font-size: 0.75rem; line-height: 1.6; color: var(--c-on-surface-variant); display: flex; gap: var(--s8); align-items: flex-start; }
+.flag b { color: var(--c-on-surface); }
+.flag .i { font-size: 16px; color: var(--c-on-surface); margin-top: 3px; }
+.wa-chat { flex: 1; min-height: 0; overflow: hidden; padding: var(--s12); display: flex; flex-direction: column; gap: var(--s10); }
+.bubble.out { align-self: flex-end; background: var(--c-success-container); border-color: var(--c-success-container); border-start-start-radius: var(--r-card); border-start-end-radius: 4px; }
+.wa-comp { flex: none; display: flex; align-items: flex-end; gap: var(--s8); padding: var(--s8) var(--s10) var(--s10); background: var(--c-surface); }
+.wa-in { flex: 1; min-height: 52px; background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: 24px; padding: var(--s10) var(--s16); font-size: 0.9375rem; line-height: 1.75; }
+.wa-in .cur { display: inline-block; width: 2px; height: 1em; background: var(--c-success-ink); vertical-align: -2px; margin-inline-start: 2px; }
+.wa-snd { flex: none; width: 48px; height: 48px; border-radius: var(--r-pill); border: 0; background: var(--c-success-ink); color: var(--c-on-primary); display: grid; place-items: center; font-size: 20px; }
+
+.chevb { flex: none; width: 48px; height: 48px; margin-inline-end: calc(var(--s10) * -1); display: grid; place-items: center; border: 0; background: transparent; color: var(--c-on-surface-variant); font-size: 18px; padding: 0; }
+.tile.r { align-items: center; padding-block: var(--s10); }
+.tile.r .tbody { gap: var(--s4); }
+.tile.r .t3 b { font-weight: 400; color: var(--c-on-surface); }
+.tile.r .t4 b { font-weight: 600; color: var(--c-on-surface); }
+.t4 { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.tile.mute .tname { color: var(--c-on-surface-variant); }
+.tile.mute .plate { color: var(--c-on-surface-variant); }
+.tile.mute .t3 b, .tile.mute .t4 b { color: var(--c-on-surface-variant); }
+.tile.nop .tbody { padding-block: var(--s4); }
+.endline { text-align: center; font-size: 0.75rem; color: var(--c-on-surface-variant); padding: var(--s12) var(--s16) var(--s16); line-height: 1.7; }
+.gh .s { display: block; }
+.gh { flex-wrap: wrap; row-gap: var(--s2); }
+.sumline { padding-inline: var(--s2); }
+.invcall { display: flex; align-items: center; gap: var(--s12); margin: var(--s12) var(--s16) 0; padding: var(--s12) var(--s14); border-radius: var(--r-button); background: var(--c-primary-container); border: 1px solid var(--c-primary-050); }
+.invcall .ci { flex: none; width: 40px; height: 40px; border-radius: var(--r-pill); background: var(--c-card); color: var(--c-primary-ink); display: grid; place-items: center; font-size: 22px; }
+.invcall .ct { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+.invcall .ct b { font-size: 0.9375rem; font-weight: 700; color: var(--c-on-surface); line-height: 1.5; }
+.invcall .ct span { font-size: 0.75rem; color: var(--c-on-surface); line-height: 1.5; }
+.footer.solo { border-top: 0; background: var(--c-card); padding-top: var(--s12); }
+.sepl.s2 { padding-top: var(--s16); }
+.ctag { align-self: flex-start; font-size: 0.75rem; font-weight: 600; color: var(--c-on-surface); background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-pill); padding: var(--s2) var(--s12); margin: var(--s4) 0 0 0; }
+.chat .bubble + .ctag { margin-top: var(--s8); }
+.caption b { font-weight: 700; }
+.caption .ln { display: block; margin-top: var(--s6); }
+.flag b.big { display: block; font-size: 0.875rem; }
+.snack .t { font-size: 0.8125rem; }
+.sheet .note { font-size: 0.75rem; color: var(--c-on-surface-variant); padding-top: var(--s8); border-top: 1px solid var(--c-outline-variant); line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+        <div class="screen">
+      <section data-state="entry">
+<div class="sb blue"><span>5:40</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+<div class="hero"><div class="top"><div><div class="shop">محل الجنزوري للزيوت</div><div class="date">السبت 12 ديسمبر 2026</div></div><button class="bchip" aria-label="آخر نسخة 2:14 م، افتح النسخ الاحتياطي"><span class="pill"><i class="i" aria-hidden="true">&#xe088;</i>آخر نسخة 2:14 م</span></button></div></div>
+<div class="scroll"><div class="body">
+<div class="qa"><button class="btn xl">بيع جديد</button><button class="btn tonal xl">تسجيل دفعة</button></div>
+<div class="tiles"><div class="card"><div class="tile2"><span class="tlabel"><i class="i">&#xe204;</i>الديون المستحقة</span><span class="tval danger"><bdi>12,400</bdi><span class="cur">ج.م</span></span><span class="tcap danger">على 5 عملاء</span></div></div><div class="card"><div class="tile2"><span class="tlabel"><i class="i">&#xe1a4;</i>العملاء</span><span class="tval"><bdi>143</bdi></span><span class="tcap">الشهر ده</span></div></div></div>
+<div class="card" id="due-card"><div class="shead"><div class="l"><b>معادهم للتغيير</b><span class="cnt">4</span></div><button class="btn text">عرض الكل</button></div><div class="tile"><div class="tbody"><div class="t1"><span class="tname">حسن إبراهيم</span><span class="bdg late"><i class="i" aria-hidden="true">&#xe193;</i>متأخر</span></div><div class="t2"><span class="plate"><bdi>ص ع ف 8830</bdi></span><span>غيّر من 3 شهور</span></div></div><button class="send" aria-label="ابعت لـ حسن إبراهيم"><i class="wa" aria-hidden="true">&#xf232;</i></button></div><div class="tile"><div class="tbody"><div class="t1"><span class="tname">خالد منصور</span><span class="bdg due"><i class="i" aria-hidden="true">&#xe0b4;</i>معاده</span></div><div class="t2"><span class="plate"><bdi>ح د ر 3306</bdi></span><span>غيّر من 4 شهور</span></div></div><button class="send" aria-label="ابعت لـ خالد منصور"><i class="wa" aria-hidden="true">&#xf232;</i></button></div><div class="tile"><div class="tbody"><div class="t1"><span class="tname">مجدي فتحي</span><span class="bdg soon"><i class="i" aria-hidden="true">&#xe063;</i>قرّب</span></div><div class="t2"><span class="plate"><bdi>أ ن ر 1122</bdi></span><span>غيّر من 6 شهور</span></div></div><button class="send" aria-label="ابعت لـ مجدي فتحي، عربية أ ن ر 1122"><i class="wa" aria-hidden="true">&#xf232;</i></button></div></div>
+<div class="card"><div class="shead"><div class="l"><b>أكتر ناس عليهم فلوس</b></div></div>
+<div class="tile"><div class="tbody"><span class="tname">ورشة الحاج مجدي</span></div><span class="mv danger"><bdi>4,200</bdi><span class="cur">ج.م</span></span><i class="i chev">&#xe06e;</i></div>
+<div class="tile"><div class="tbody"><span class="tname">كراج النور</span></div><span class="mv danger"><bdi>3,100</bdi><span class="cur">ج.م</span></span><i class="i chev">&#xe06e;</i></div>
+<div class="tile"><div class="tbody"><span class="tname">محل البركة</span></div><span class="mv danger"><bdi>2,050</bdi><span class="cur">ج.م</span></span><i class="i chev">&#xe06e;</i></div></div>
+<div class="card"><div class="tile"><div class="tbody"><span class="tname">النهارده لحد دلوقتي</span><span class="t3">3 فواتير</span><span class="t3">كاش <bdi>1,850</bdi> · آجل <bdi>950</bdi></span></div><span class="mv"><bdi>2,800</bdi><span class="cur">ج.م</span></span></div>
+<div class="tile"><div class="tbody"><span class="tname">صافي ربح النهارده</span></div><span class="mv"><bdi>740</bdi><span class="cur">ج.م</span></span><i class="i chev">&#xe06e;</i></div>
+<div class="tile"><div class="tbody"><span class="tname">الشهر ده مقابل اللي فات</span><span class="t3">أكتر بـ <bdi>1,200</bdi> ج.م</span></div><span class="mv"><bdi>9,640</bdi><span class="cur">ج.م</span></span></div></div>
+<div class="card"><div class="shead"><div class="l"><b>قرب يخلص</b><span class="cnt danger">3</span></div><button class="btn text">عرض الكل</button></div>
+<div class="tile"><div class="tbody"><span class="tname"><bdi>Castrol GTX 20W-50</bdi> — 4 لتر</span><span class="t3">2 جركن مقفول</span></div><span class="bdg" style="background:var(--c-danger-container);color:var(--c-danger-ink)">الحد 3</span></div></div>
+</div></div>
+<nav class="nav"><a class="active"><i class="i">&#xe0f5;</i>الرئيسية</a><a class=""><i class="i">&#xe3d3;</i>المبيعات</a><a class=""><i class="i">&#xe129;</i>المنتجات</a><a class=""><i class="i">&#xe204;</i>المديونيات</a><a class=""><i class="i">&#xe29a;</i>الإعدادات</a></nav>
+
+      </section>
+      <section data-state="list">
+<div class="sb "><span>5:40</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div><div class="appbar"><button class="hit" aria-label="رجوع"><span class="back"><i class="i" aria-hidden="true">&#xe06f;</i></span></button><div class="ttl"><b>معادهم للتغيير</b><span>السبت 12 ديسمبر 2026</span></div></div><div class="scroll"><div class="body"><div class="sumline"><b>5 عملاء</b> · المواعيد تقريبية</div><div class="card"><div class="tile r "><div class="tbody"><div class="t1"><span class="tname">حسن إبراهيم</span><span class="bdg late"><i class="i" aria-hidden="true">&#xe193;</i>متأخر</span></div><div class="t2"><span class="plate"><bdi>ص ع ف 8830</bdi></span><span>غيّر من 3 شهور</span></div><div class="t3">آخر تغيير <b>6 سبتمبر</b></div><div class="t4">المعاد كان حوالين <b>6 ديسمبر</b></div></div><button class="send" aria-label="ابعت لـ حسن إبراهيم"><i class="wa" aria-hidden="true">&#xf232;</i></button><button class="chevb" aria-label="خيارات حسن إبراهيم"><i class="i" aria-hidden="true">&#xe06e;</i></button></div><div class="tile r "><div class="tbody"><div class="t1"><span class="tname">خالد منصور</span><span class="bdg due"><i class="i" aria-hidden="true">&#xe0b4;</i>معاده</span></div><div class="t2"><span class="plate"><bdi>ح د ر 3306</bdi></span><span>غيّر من 4 شهور</span></div><div class="t3">آخر تغيير <b>12 أغسطس</b></div><div class="t4">المعاد حوالين <b>12 ديسمبر</b> <span class="prop">على مرّاته</span></div></div><button class="send" aria-label="ابعت لـ خالد منصور"><i class="wa" aria-hidden="true">&#xf232;</i></button><button class="chevb" aria-label="خيارات خالد منصور"><i class="i" aria-hidden="true">&#xe06e;</i></button></div><div class="tile r "><div class="tbody"><div class="t1"><span class="tname">مجدي فتحي</span><span class="bdg soon"><i class="i" aria-hidden="true">&#xe063;</i>قرّب</span></div><div class="t2"><span class="plate"><bdi>أ ن ر 1122</bdi></span><span>غيّر من 6 شهور</span></div><div class="t3">آخر تغيير <b>15 يونيو</b></div><div class="t4">المعاد حوالين <b>15 ديسمبر</b></div></div><button class="send" aria-label="ابعت لـ مجدي فتحي، عربية أ ن ر 1122"><i class="wa" aria-hidden="true">&#xf232;</i></button><button class="chevb" aria-label="خيارات مجدي فتحي، عربية أ ن ر 1122"><i class="i" aria-hidden="true">&#xe06e;</i></button></div><div class="tile r "><div class="tbody"><div class="t1"><span class="tname">مجدي فتحي</span><span class="bdg soon"><i class="i" aria-hidden="true">&#xe063;</i>قرّب</span></div><div class="t2"><span class="plate"><bdi>ب ص ك 7745</bdi></span><span>غيّر من 3 شهور ونص</span></div><div class="t3">آخر تغيير <b>25 أغسطس</b></div><div class="t4">المعاد حوالين <b>25 ديسمبر</b></div></div><button class="send" aria-label="ابعت لـ مجدي فتحي، عربية ب ص ك 7745"><i class="wa" aria-hidden="true">&#xf232;</i></button><button class="chevb" aria-label="خيارات مجدي فتحي، عربية ب ص ك 7745"><i class="i" aria-hidden="true">&#xe06e;</i></button></div></div><div class="gh"><b>بدون تليفون</b><span class="s">مش هنقدر نبعتلهم من هنا</span></div><div class="card"><div class="tile r nop"><div class="tbody"><div class="t1"><span class="tname">سيد رمضان</span><span class="bdg nop"><i class="i" aria-hidden="true">&#xe138;</i>بدون تليفون</span></div><div class="t2"><span class="plate"><bdi>ط ر س 6009</bdi></span><span>غيّر من 3 شهور</span></div><div class="t3">آخر تغيير <b>2 سبتمبر</b></div><div class="t4">المعاد كان حوالين <b>2 ديسمبر</b></div></div><button class="chevb" aria-label="خيارات سيد رمضان"><i class="i" aria-hidden="true">&#xe06e;</i></button></div></div><div class="gh"><b>اتفكّروا قريب</b><span class="s">ظاهرين تاني بعد 14 يوم من التذكير</span></div><div class="card"><div class="tile r mute"><div class="tbody"><div class="t1"><span class="tname">منى عادل</span><span class="bdg ok"><i class="i" aria-hidden="true">&#xe06c;</i>اتفكّر 10 ديسمبر</span></div><div class="t2"><span class="plate"><bdi>ل م ن 4418</bdi></span><span>غيّر من 6 شهور</span></div><div class="t3">آخر تغيير <b>20 يونيو</b></div><div class="t4">المعاد حوالين <b>20 ديسمبر</b></div></div><button class="send again" aria-label="ابعت لـ منى عادل تاني"><i class="wa" aria-hidden="true">&#xf232;</i></button><button class="chevb" aria-label="خيارات منى عادل"><i class="i" aria-hidden="true">&#xe06e;</i></button></div></div><div class="endline">بنعرض من 1 ديسمبر، اللي معاده قبل كده مش ظاهر</div></div></div><nav class="nav"><a class="active"><i class="i">&#xe0f5;</i>الرئيسية</a><a class=""><i class="i">&#xe3d3;</i>المبيعات</a><a class=""><i class="i">&#xe129;</i>المنتجات</a><a class=""><i class="i">&#xe204;</i>المديونيات</a><a class=""><i class="i">&#xe29a;</i>الإعدادات</a></nav>
+      </section>
+      <section data-state="exits">
+<div class="sb "><span>5:40</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div><div class="appbar"><button class="hit" aria-label="رجوع"><span class="back"><i class="i" aria-hidden="true">&#xe06f;</i></span></button><div class="ttl"><b>معادهم للتغيير</b><span>السبت 12 ديسمبر 2026</span></div></div><div class="scroll"><div class="body"><div class="sumline"><b>5 عملاء</b> · المواعيد تقريبية</div><div class="card"><div class="tile r "><div class="tbody"><div class="t1"><span class="tname">حسن إبراهيم</span><span class="bdg late"><i class="i" aria-hidden="true">&#xe193;</i>متأخر</span></div><div class="t2"><span class="plate"><bdi>ص ع ف 8830</bdi></span><span>غيّر من 3 شهور</span></div><div class="t3">آخر تغيير <b>6 سبتمبر</b></div><div class="t4">المعاد كان حوالين <b>6 ديسمبر</b></div></div><button class="send" aria-label="ابعت لـ حسن إبراهيم"><i class="wa" aria-hidden="true">&#xf232;</i></button><button class="chevb" aria-label="خيارات حسن إبراهيم"><i class="i" aria-hidden="true">&#xe06e;</i></button></div><div class="tile r "><div class="tbody"><div class="t1"><span class="tname">خالد منصور</span><span class="bdg due"><i class="i" aria-hidden="true">&#xe0b4;</i>معاده</span></div><div class="t2"><span class="plate"><bdi>ح د ر 3306</bdi></span><span>غيّر من 4 شهور</span></div><div class="t3">آخر تغيير <b>12 أغسطس</b></div><div class="t4">المعاد حوالين <b>12 ديسمبر</b> <span class="prop">على مرّاته</span></div></div><button class="send" aria-label="ابعت لـ خالد منصور"><i class="wa" aria-hidden="true">&#xf232;</i></button><button class="chevb" aria-label="خيارات خالد منصور"><i class="i" aria-hidden="true">&#xe06e;</i></button></div><div class="tile r "><div class="tbody"><div class="t1"><span class="tname">مجدي فتحي</span><span class="bdg soon"><i class="i" aria-hidden="true">&#xe063;</i>قرّب</span></div><div class="t2"><span class="plate"><bdi>أ ن ر 1122</bdi></span><span>غيّر من 6 شهور</span></div><div class="t3">آخر تغيير <b>15 يونيو</b></div><div class="t4">المعاد حوالين <b>15 ديسمبر</b></div></div><button class="send" aria-label="ابعت لـ مجدي فتحي، عربية أ ن ر 1122"><i class="wa" aria-hidden="true">&#xf232;</i></button><button class="chevb" aria-label="خيارات مجدي فتحي، عربية أ ن ر 1122"><i class="i" aria-hidden="true">&#xe06e;</i></button></div><div class="tile r "><div class="tbody"><div class="t1"><span class="tname">مجدي فتحي</span><span class="bdg soon"><i class="i" aria-hidden="true">&#xe063;</i>قرّب</span></div><div class="t2"><span class="plate"><bdi>ب ص ك 7745</bdi></span><span>غيّر من 3 شهور ونص</span></div><div class="t3">آخر تغيير <b>25 أغسطس</b></div><div class="t4">المعاد حوالين <b>25 ديسمبر</b></div></div><button class="send" aria-label="ابعت لـ مجدي فتحي، عربية ب ص ك 7745"><i class="wa" aria-hidden="true">&#xf232;</i></button><button class="chevb" aria-label="خيارات مجدي فتحي، عربية ب ص ك 7745"><i class="i" aria-hidden="true">&#xe06e;</i></button></div></div><div class="gh"><b>بدون تليفون</b><span class="s">مش هنقدر نبعتلهم من هنا</span></div><div class="card"><div class="tile r nop"><div class="tbody"><div class="t1"><span class="tname">سيد رمضان</span><span class="bdg nop"><i class="i" aria-hidden="true">&#xe138;</i>بدون تليفون</span></div><div class="t2"><span class="plate"><bdi>ط ر س 6009</bdi></span><span>غيّر من 3 شهور</span></div><div class="t3">آخر تغيير <b>2 سبتمبر</b></div><div class="t4">المعاد كان حوالين <b>2 ديسمبر</b></div></div><button class="chevb" aria-label="خيارات سيد رمضان"><i class="i" aria-hidden="true">&#xe06e;</i></button></div></div><div class="gh"><b>اتفكّروا قريب</b><span class="s">ظاهرين تاني بعد 14 يوم من التذكير</span></div><div class="card"><div class="tile r mute"><div class="tbody"><div class="t1"><span class="tname">منى عادل</span><span class="bdg ok"><i class="i" aria-hidden="true">&#xe06c;</i>اتفكّر 10 ديسمبر</span></div><div class="t2"><span class="plate"><bdi>ل م ن 4418</bdi></span><span>غيّر من 6 شهور</span></div><div class="t3">آخر تغيير <b>20 يونيو</b></div><div class="t4">المعاد حوالين <b>20 ديسمبر</b></div></div><button class="send again" aria-label="ابعت لـ منى عادل تاني"><i class="wa" aria-hidden="true">&#xf232;</i></button><button class="chevb" aria-label="خيارات منى عادل"><i class="i" aria-hidden="true">&#xe06e;</i></button></div></div><div class="endline">بنعرض من 1 ديسمبر، اللي معاده قبل كده مش ظاهر</div></div></div><div class="scrim"></div><div class="sheet" role="dialog" aria-label="مجدي فتحي"><span class="grab"></span><div class="sh-head"><div class="tx"><div class="tt"><h2>مجدي فتحي</h2><span class="plate"><bdi>ب ص ك 7745</bdi></span></div><span><bdi>Shell Helix HX7 10W-40</bdi> · 4 لتر</span><span>آخر تغيير 25 أغسطس</span></div><button class="hit" aria-label="إغلاق"><span class="soft neutral"><i class="i" aria-hidden="true">&#xe1b2;</i></span></button></div><div style="display:flex;flex-direction:column"><button class="opt"><i class="i ic" aria-hidden="true">&#xe06c;</i><span class="tbody"><b>غيّرها عند حد تاني</b><span>نبدأ العدّاد من النهارده</span></span></button><button class="opt"><i class="i ic" aria-hidden="true">&#xe087;</i><span class="tbody"><b>فكّرني بعد أسبوعين</b><span>يرجع للقايمة يوم 26 ديسمبر</span></span></button><button class="opt"><i class="i ic" aria-hidden="true">&#xe1b2;</i><span class="tbody"><b>العربية دي مش هترجع</b><span>نبطّل نفكّره بيها، وعربيته التانية زي ما هي</span></span></button></div><div class="note">كل اختيار بيتنفّذ فورًا، وبتلاقي «تراجع» تحت.</div></div><nav class="nav"><a class="active"><i class="i">&#xe0f5;</i>الرئيسية</a><a class=""><i class="i">&#xe3d3;</i>المبيعات</a><a class=""><i class="i">&#xe129;</i>المنتجات</a><a class=""><i class="i">&#xe204;</i>المديونيات</a><a class=""><i class="i">&#xe29a;</i>الإعدادات</a></nav>
+      </section>
+      <section data-state="no-phone">
+<div class="sb "><span>5:40</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div><div class="appbar"><button class="hit" aria-label="رجوع"><span class="back"><i class="i" aria-hidden="true">&#xe06f;</i></span></button><div class="ttl"><b>معادهم للتغيير</b><span>السبت 12 ديسمبر 2026</span></div></div><div class="scroll" data-scrollto="end"><div class="body"><div class="sumline"><b>5 عملاء</b> · المواعيد تقريبية</div><div class="card"><div class="tile r "><div class="tbody"><div class="t1"><span class="tname">حسن إبراهيم</span><span class="bdg late"><i class="i" aria-hidden="true">&#xe193;</i>متأخر</span></div><div class="t2"><span class="plate"><bdi>ص ع ف 8830</bdi></span><span>غيّر من 3 شهور</span></div><div class="t3">آخر تغيير <b>6 سبتمبر</b></div><div class="t4">المعاد كان حوالين <b>6 ديسمبر</b></div></div><button class="send" aria-label="ابعت لـ حسن إبراهيم"><i class="wa" aria-hidden="true">&#xf232;</i></button><button class="chevb" aria-label="خيارات حسن إبراهيم"><i class="i" aria-hidden="true">&#xe06e;</i></button></div><div class="tile r "><div class="tbody"><div class="t1"><span class="tname">خالد منصور</span><span class="bdg due"><i class="i" aria-hidden="true">&#xe0b4;</i>معاده</span></div><div class="t2"><span class="plate"><bdi>ح د ر 3306</bdi></span><span>غيّر من 4 شهور</span></div><div class="t3">آخر تغيير <b>12 أغسطس</b></div><div class="t4">المعاد حوالين <b>12 ديسمبر</b> <span class="prop">على مرّاته</span></div></div><button class="send" aria-label="ابعت لـ خالد منصور"><i class="wa" aria-hidden="true">&#xf232;</i></button><button class="chevb" aria-label="خيارات خالد منصور"><i class="i" aria-hidden="true">&#xe06e;</i></button></div><div class="tile r "><div class="tbody"><div class="t1"><span class="tname">مجدي فتحي</span><span class="bdg soon"><i class="i" aria-hidden="true">&#xe063;</i>قرّب</span></div><div class="t2"><span class="plate"><bdi>أ ن ر 1122</bdi></span><span>غيّر من 6 شهور</span></div><div class="t3">آخر تغيير <b>15 يونيو</b></div><div class="t4">المعاد حوالين <b>15 ديسمبر</b></div></div><button class="send" aria-label="ابعت لـ مجدي فتحي، عربية أ ن ر 1122"><i class="wa" aria-hidden="true">&#xf232;</i></button><button class="chevb" aria-label="خيارات مجدي فتحي، عربية أ ن ر 1122"><i class="i" aria-hidden="true">&#xe06e;</i></button></div><div class="tile r "><div class="tbody"><div class="t1"><span class="tname">مجدي فتحي</span><span class="bdg soon"><i class="i" aria-hidden="true">&#xe063;</i>قرّب</span></div><div class="t2"><span class="plate"><bdi>ب ص ك 7745</bdi></span><span>غيّر من 3 شهور ونص</span></div><div class="t3">آخر تغيير <b>25 أغسطس</b></div><div class="t4">المعاد حوالين <b>25 ديسمبر</b></div></div><button class="send" aria-label="ابعت لـ مجدي فتحي، عربية ب ص ك 7745"><i class="wa" aria-hidden="true">&#xf232;</i></button><button class="chevb" aria-label="خيارات مجدي فتحي، عربية ب ص ك 7745"><i class="i" aria-hidden="true">&#xe06e;</i></button></div></div><div class="gh"><b>بدون تليفون</b><span class="s">مش هنقدر نبعتلهم من هنا</span></div><div class="card"><div class="tile r nop"><div class="tbody"><div class="t1"><span class="tname">سيد رمضان</span><span class="bdg nop"><i class="i" aria-hidden="true">&#xe138;</i>بدون تليفون</span></div><div class="t2"><span class="plate"><bdi>ط ر س 6009</bdi></span><span>غيّر من 3 شهور</span></div><div class="t3">آخر تغيير <b>2 سبتمبر</b></div><div class="t4">المعاد كان حوالين <b>2 ديسمبر</b></div></div><button class="chevb" aria-label="خيارات سيد رمضان"><i class="i" aria-hidden="true">&#xe06e;</i></button></div></div><div class="gh"><b>اتفكّروا قريب</b><span class="s">ظاهرين تاني بعد 14 يوم من التذكير</span></div><div class="card"><div class="tile r mute"><div class="tbody"><div class="t1"><span class="tname">منى عادل</span><span class="bdg ok"><i class="i" aria-hidden="true">&#xe06c;</i>اتفكّر 10 ديسمبر</span></div><div class="t2"><span class="plate"><bdi>ل م ن 4418</bdi></span><span>غيّر من 6 شهور</span></div><div class="t3">آخر تغيير <b>20 يونيو</b></div><div class="t4">المعاد حوالين <b>20 ديسمبر</b></div></div><button class="send again" aria-label="ابعت لـ منى عادل تاني"><i class="wa" aria-hidden="true">&#xf232;</i></button><button class="chevb" aria-label="خيارات منى عادل"><i class="i" aria-hidden="true">&#xe06e;</i></button></div></div><div class="endline">بنعرض من 1 ديسمبر، اللي معاده قبل كده مش ظاهر</div></div></div><nav class="nav"><a class="active"><i class="i">&#xe0f5;</i>الرئيسية</a><a class=""><i class="i">&#xe3d3;</i>المبيعات</a><a class=""><i class="i">&#xe129;</i>المنتجات</a><a class=""><i class="i">&#xe204;</i>المديونيات</a><a class=""><i class="i">&#xe29a;</i>الإعدادات</a></nav>
+      </section>
+      <section data-state="empty">
+<div class="sb "><span>5:40</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div><div class="appbar"><button class="hit" aria-label="رجوع"><span class="back"><i class="i" aria-hidden="true">&#xe06f;</i></span></button><div class="ttl"><b>معادهم للتغيير</b><span>السبت 12 ديسمبر 2026</span></div></div><div class="center"><i class="i ic40" aria-hidden="true">&#xe0b4;</i><div class="e-ttl">محدش معاده دلوقتي</div><div class="e-body">أقرب واحد <b>سامي حسين</b>، حوالين <b>8 يناير</b></div></div><nav class="nav"><a class="active"><i class="i">&#xe0f5;</i>الرئيسية</a><a class=""><i class="i">&#xe3d3;</i>المبيعات</a><a class=""><i class="i">&#xe129;</i>المنتجات</a><a class=""><i class="i">&#xe204;</i>المديونيات</a><a class=""><i class="i">&#xe29a;</i>الإعدادات</a></nav>
+      </section>
+      <section data-state="sent">
+<div class="sb "><span>5:40</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div><div class="appbar"><button class="hit" aria-label="رجوع"><span class="back"><i class="i" aria-hidden="true">&#xe06f;</i></span></button><div class="ttl"><b>معادهم للتغيير</b><span>السبت 12 ديسمبر 2026</span></div></div><div class="scroll"><div class="body"><div class="sumline"><b>5 عملاء</b> · المواعيد تقريبية</div><div class="card"><div class="tile r "><div class="tbody"><div class="t1"><span class="tname">حسن إبراهيم</span><span class="bdg late"><i class="i" aria-hidden="true">&#xe193;</i>متأخر</span></div><div class="t2"><span class="plate"><bdi>ص ع ف 8830</bdi></span><span>غيّر من 3 شهور</span></div><div class="t3">آخر تغيير <b>6 سبتمبر</b></div><div class="t4">المعاد كان حوالين <b>6 ديسمبر</b></div></div><button class="send" aria-label="ابعت لـ حسن إبراهيم"><i class="wa" aria-hidden="true">&#xf232;</i></button><button class="chevb" aria-label="خيارات حسن إبراهيم"><i class="i" aria-hidden="true">&#xe06e;</i></button></div><div class="tile r mute"><div class="tbody"><div class="t1"><span class="tname">خالد منصور</span><span class="bdg ok"><i class="i" aria-hidden="true">&#xe06c;</i>اتفكّر النهارده</span></div><div class="t2"><span class="plate"><bdi>ح د ر 3306</bdi></span><span>غيّر من 4 شهور</span></div><div class="t3">آخر تغيير <b>12 أغسطس</b></div><div class="t4">المعاد حوالين <b>12 ديسمبر</b> <span class="prop">على مرّاته</span></div></div><button class="send again" aria-label="ابعت لـ خالد منصور تاني"><i class="wa" aria-hidden="true">&#xf232;</i></button><button class="chevb" aria-label="خيارات خالد منصور"><i class="i" aria-hidden="true">&#xe06e;</i></button></div><div class="tile r "><div class="tbody"><div class="t1"><span class="tname">مجدي فتحي</span><span class="bdg soon"><i class="i" aria-hidden="true">&#xe063;</i>قرّب</span></div><div class="t2"><span class="plate"><bdi>أ ن ر 1122</bdi></span><span>غيّر من 6 شهور</span></div><div class="t3">آخر تغيير <b>15 يونيو</b></div><div class="t4">المعاد حوالين <b>15 ديسمبر</b></div></div><button class="send" aria-label="ابعت لـ مجدي فتحي، عربية أ ن ر 1122"><i class="wa" aria-hidden="true">&#xf232;</i></button><button class="chevb" aria-label="خيارات مجدي فتحي، عربية أ ن ر 1122"><i class="i" aria-hidden="true">&#xe06e;</i></button></div><div class="tile r "><div class="tbody"><div class="t1"><span class="tname">مجدي فتحي</span><span class="bdg soon"><i class="i" aria-hidden="true">&#xe063;</i>قرّب</span></div><div class="t2"><span class="plate"><bdi>ب ص ك 7745</bdi></span><span>غيّر من 3 شهور ونص</span></div><div class="t3">آخر تغيير <b>25 أغسطس</b></div><div class="t4">المعاد حوالين <b>25 ديسمبر</b></div></div><button class="send" aria-label="ابعت لـ مجدي فتحي، عربية ب ص ك 7745"><i class="wa" aria-hidden="true">&#xf232;</i></button><button class="chevb" aria-label="خيارات مجدي فتحي، عربية ب ص ك 7745"><i class="i" aria-hidden="true">&#xe06e;</i></button></div></div><div class="gh"><b>بدون تليفون</b><span class="s">مش هنقدر نبعتلهم من هنا</span></div><div class="card"><div class="tile r nop"><div class="tbody"><div class="t1"><span class="tname">سيد رمضان</span><span class="bdg nop"><i class="i" aria-hidden="true">&#xe138;</i>بدون تليفون</span></div><div class="t2"><span class="plate"><bdi>ط ر س 6009</bdi></span><span>غيّر من 3 شهور</span></div><div class="t3">آخر تغيير <b>2 سبتمبر</b></div><div class="t4">المعاد كان حوالين <b>2 ديسمبر</b></div></div><button class="chevb" aria-label="خيارات سيد رمضان"><i class="i" aria-hidden="true">&#xe06e;</i></button></div></div><div class="gh"><b>اتفكّروا قريب</b><span class="s">ظاهرين تاني بعد 14 يوم من التذكير</span></div><div class="card"><div class="tile r mute"><div class="tbody"><div class="t1"><span class="tname">منى عادل</span><span class="bdg ok"><i class="i" aria-hidden="true">&#xe06c;</i>اتفكّر 10 ديسمبر</span></div><div class="t2"><span class="plate"><bdi>ل م ن 4418</bdi></span><span>غيّر من 6 شهور</span></div><div class="t3">آخر تغيير <b>20 يونيو</b></div><div class="t4">المعاد حوالين <b>20 ديسمبر</b></div></div><button class="send again" aria-label="ابعت لـ منى عادل تاني"><i class="wa" aria-hidden="true">&#xf232;</i></button><button class="chevb" aria-label="خيارات منى عادل"><i class="i" aria-hidden="true">&#xe06e;</i></button></div></div><div class="endline">بنعرض من 1 ديسمبر، اللي معاده قبل كده مش ظاهر</div></div></div><div class="snack" role="status"><span class="t">فتحنا واتساب لـ <bdi>خالد منصور</bdi></span><button>تراجع</button></div><nav class="nav"><a class="active"><i class="i">&#xe0f5;</i>الرئيسية</a><a class=""><i class="i">&#xe3d3;</i>المبيعات</a><a class=""><i class="i">&#xe129;</i>المنتجات</a><a class=""><i class="i">&#xe204;</i>المديونيات</a><a class=""><i class="i">&#xe29a;</i>الإعدادات</a></nav>
+      </section>
+      <section data-state="reminder-chat">
+<div class="sb wa-g"><span>5:40</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div><div class="wa-head"><span class="bk i" aria-hidden="true">&#xe06f;</span><span class="avatar">خ</span><span class="who"><b>خالد منصور</b><span><bdi dir="ltr">010 1234 5678</bdi></span></span><span class="ic i" aria-hidden="true">&#xe133;</span><span class="ic i" aria-hidden="true">&#xe0b7;</span></div><div class="flag"><i class="i" aria-hidden="true">&#xe0f9;</i><span><b class="big">واتساب، مش التطبيق</b>النص جاهز في الخانة، ولسه محدش هيستلمه لحد ما تدوس إرسال.</span></div><div class="wa-chat"><span class="day">12 أغسطس</span><div class="bubble out"><div class="doc" style="background:var(--c-card)"><span class="pdf">PDF</span><span class="meta"><b>فاتورة <bdi dir="ltr">1013.pdf</bdi></b><span>صفحة واحدة · PDF</span></span></div><p class="caption">أهلًا يا خالد منصور، دي فاتورتك رقم <bdi>1013</bdi> من محل الجنزوري للزيوت. الإجمالي <bdi>640</bdi> ج.م</p><span class="time"><bdi>4:12</bdi> م</span></div></div><div class="wa-comp"><div class="wa-in">أهلًا يا <bdi>خالد منصور</bdi>، معاك محل الجنزوري للزيوت. آخر مرة غيّرنا زيت عربية <bdi>ح د ر 3306</bdi> كانت في شهر أغسطس، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.<span class="cur"></span></div><button class="wa-snd" aria-label="إرسال"><i class="i" aria-hidden="true">&#xe152;</i></button></div>
+      </section>
+      <section data-state="invoice">
+<div class="sb "><span>5:40</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div><div class="appbar"><button class="hit" aria-label="رجوع"><span class="back"><i class="i" aria-hidden="true">&#xe06f;</i></span></button><div class="ttl"><b>فاتورة 1065</b><span>معاينة</span></div><button class="hit" aria-label="مشاركة"><span class="soft"><i class="i" aria-hidden="true">&#xe156;</i></span></button><button class="hit" aria-label="إلغاء الفاتورة"><span class="soft danger"><i class="i" aria-hidden="true">&#xe18e;</i></span></button></div><div class="scroll"><div class="pv"><div class="paper"><div class="ph"><b>محل الجنزوري للزيوت</b><span><bdi dir="ltr">010 1234 5678</bdi> · شارع التحرير، الجيزة</span></div><div class="kv"><div><small>فاتورة رقم</small><b>#1065</b></div><div style="text-align:end"><small>التاريخ</small><b><bdi>12/12/2026</bdi></b></div></div><div class="kv"><div><small>العميل</small><b>أحمد سعيد</b></div></div><table><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody><tr><td><bdi>Mobil Super 5W-30</bdi> — 4 لتر</td><td>1 جركن</td><td><bdi>640</bdi></td><td><bdi>640</bdi></td></tr></tbody></table><div class="tot"><b>الإجمالي</b><span class="am"><bdi>640</bdi><span class="cur">ج.م</span></span></div><div class="kv"><div><small>طريقة الدفع</small><b>كاش</b></div></div><div class="thx">شكرًا لتعاملكم معنا</div></div></div><div class="invcall"><span class="ci"><i class="i" aria-hidden="true">&#xe0b4;</i></span><div class="ct"><b>التغيير الجاي حوالين 12 يونيو</b><span>العميل هيشوفها في الرسالة «شهر يونيو» من غير يوم</span></div></div><div class="footer solo"><div class="row2"><button class="btn green xl"><i class="wa" aria-hidden="true">&#xf232;</i>واتساب</button><button class="btn ghost xl">تمام</button></div></div><div class="sepl s2">اللي العميل هيستلمه على واتساب</div><div class="chatframe"><div class="chat-bar"><span class="bk i" aria-hidden="true">&#xe06f;</span><span class="avatar">ج</span><span class="who"><b>محل الجنزوري للزيوت</b><span>على واتساب</span></span></div><div class="chat"><span class="day">النهارده</span><span class="ctag">كاش ومفيش عليه حاجة تانية</span><div class="bubble"><div class="doc"><span class="pdf">PDF</span><span class="meta"><b>فاتورة <bdi dir="ltr">1065 - 12-12-2026.pdf</bdi></b><span>صفحة واحدة · PDF</span></span></div><p class="caption">أهلًا يا أحمد سعيد، دي فاتورتك رقم <bdi>1065</bdi> من محل الجنزوري للزيوت. الإجمالي <bdi>640</bdi> ج.م<span class="ln">التغيير الجاي حوالين شهر يونيو، نشوفك بالسلامة</span></p><span class="time"><bdi>5:41</bdi> م</span></div><span class="ctag">آجل وعليه فلوس من قبل</span><div class="bubble"><div class="doc"><span class="pdf">PDF</span><span class="meta"><b>فاتورة <bdi dir="ltr">1066 - 12-12-2026.pdf</bdi></b><span>صفحة واحدة · PDF</span></span></div><p class="caption">أهلًا يا حسن إبراهيم، دي فاتورتك رقم <bdi>1066</bdi> من محل الجنزوري للزيوت. الإجمالي <bdi>3,090</bdi> ج.م، والباقي <bdi>2,090</bdi> ج.م<span class="ln"><b>إجمالي حسابك لحد النهارده: <bdi>6,840</bdi> ج.م</b></span><span class="ln">التغيير الجاي حوالين شهر مارس، نشوفك بالسلامة</span></p><span class="time"><bdi>5:41</bdi> م</span></div><span class="ctag">تكملة لتر واحد، من غير تقدير</span><div class="bubble"><div class="doc"><span class="pdf">PDF</span><span class="meta"><b>فاتورة <bdi dir="ltr">1067 - 12-12-2026.pdf</bdi></b><span>صفحة واحدة · PDF</span></span></div><p class="caption">أهلًا يا محمد عبد الله، دي فاتورتك رقم <bdi>1067</bdi> من محل الجنزوري للزيوت. الإجمالي <bdi>195</bdi> ج.م</p><span class="time"><bdi>5:41</bdi> م</span></div></div></div></div>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const applyScroll = () => {
+    const sc = document.querySelector('[data-state].is-active .scroll[data-scrollto]');
+    if (sc) sc.scrollTop = sc.dataset.scrollto === 'end' ? sc.scrollHeight : 0;
+  };
+  document.fonts.ready.then(applyScroll);
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    applyScroll();
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>

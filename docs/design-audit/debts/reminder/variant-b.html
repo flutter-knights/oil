@@ -1,0 +1,800 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reminder — variant B «Triage on 06»</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+/* ---- reminder — variant B «Triage on 06» ---- */
+@font-face { font-family: "FAB"; src: url("../../../../assets/fonts/fa-brands-400.ttf") format("truetype"); font-display: block; }
+.wa { font-family: "FAB"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+bdi { unicode-bidi: isolate; }
+
+/* AppScaffold app bar */
+.appbar { flex: none; display: flex; align-items: center; gap: var(--s8); min-height: 56px; padding: var(--s4) var(--s16); background: var(--c-surface); }
+.appbar h1 { flex: 1; min-width: 0; margin: 0; font-size: 1.375rem; font-weight: 700; color: var(--c-on-surface); }
+.appbar .titles { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.appbar .titles h1 { font-size: 1.1875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.appbar .titles .sub { font-size: 0.75rem; font-weight: 500; color: var(--c-on-surface-variant); }
+.appbar.with-back { padding-inline: var(--s4) var(--s8); gap: var(--s2); }
+
+/* tap wrapper: 48px hit area around a smaller face (Material's padded tap target) */
+.tap { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 48px; padding: 0; border: 0; background: transparent; font-family: var(--font); cursor: pointer; }
+.face { display: inline-flex; align-items: center; justify-content: center; gap: var(--s6); white-space: nowrap; font-weight: 600; }
+
+/* CustomElevatedButton compact (filled) */
+.btn-compact .face { min-height: 36px; padding: 0 var(--s12); border-radius: var(--r-button); background: var(--c-primary); color: var(--c-on-primary); font-size: 0.8125rem; }
+.btn-compact .face .i { font-size: 18px; }
+
+/* CustomIconButton */
+.icobtn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--c-on-surface); cursor: pointer; }
+.icobtn .i { font-size: 22px; }
+.icobtn .face { width: 40px; height: 40px; border-radius: var(--r-pill); }
+.icobtn.wa-filled .face { background: var(--c-success-ink); color: var(--c-on-primary); }
+.icobtn.wa-filled .wa { font-size: 20px; }
+
+/* money frame */
+.money { display: inline-flex; align-items: baseline; gap: var(--s4); white-space: nowrap; }
+.money .amt { font-weight: 700; line-height: 1.15; color: var(--c-on-surface); }
+.money .cur { font-weight: 600; color: var(--c-on-surface-variant); }
+.money.danger .amt, .money.danger .cur { color: var(--c-danger-ink); }
+.money.xxl .amt { font-size: 1.875rem; } .money.xxl .cur { font-size: 0.9375rem; }
+.money.xl .amt { font-size: 1.75rem; } .money.xl .cur { font-size: 0.875rem; }
+.money.md .amt { font-size: 1.0625rem; } .money.md .cur { font-size: 0.6875rem; }
+.money.sm .amt { font-size: 0.875rem; } .money.sm .cur { font-size: 0.6875rem; }
+
+/* SectionCard hero (06) */
+.card { background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); }
+.hero { margin: var(--s4) var(--s16) var(--s12); padding: var(--s14) var(--s16); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s8); }
+.hcol { display: flex; flex-direction: column; gap: var(--s2); }
+.hcol.end { align-items: flex-end; }
+.lbl { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.count { font-size: 1.75rem; font-weight: 700; line-height: 1.15; }
+
+/* AppSearchBar */
+.search { display: flex; align-items: center; gap: var(--s8); min-height: 48px; margin: 0 var(--s16) var(--s4); padding: 0 var(--s12); background: var(--c-card); border: 1px solid var(--c-outline); border-radius: var(--r-field); color: var(--c-on-surface-variant); font-size: 0.875rem; }
+.search .i { font-size: 18px; }
+
+/* ChoiceChips — triage filter (wraps under large text) */
+.chips { display: flex; flex-wrap: wrap; column-gap: var(--s8); margin: 0 var(--s16); }
+.chip .face { min-height: 36px; padding: 0 var(--s12); border-radius: var(--r-pill); border: 1px solid var(--c-outline); background: var(--c-card); color: var(--c-on-surface); font-size: 0.8125rem; }
+.chip .n { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 20px; padding: 0 var(--s6); border-radius: var(--r-pill); background: var(--c-surface); color: var(--c-on-surface-variant); font-size: 0.6875rem; font-weight: 700; }
+.chip.due .n { background: var(--c-warning-container); color: var(--c-warning-ink); }
+.chip[aria-pressed="true"] .face { background: var(--c-primary); border-color: var(--c-primary); color: var(--c-on-primary); }
+.chip[aria-pressed="true"] .n { background: var(--c-card); color: var(--c-primary-ink); }
+
+/* caption under the chips: order (الكل) or the due rule */
+.caption { display: flex; align-items: flex-start; gap: var(--s6); margin: var(--s4) var(--s16) var(--s8); font-size: 0.75rem; line-height: 1.5; color: var(--c-on-surface-variant); }
+.caption .i { flex: none; font-size: 16px; margin-top: var(--s2); }
+.caption.rule { padding: var(--s8) var(--s10); border-radius: var(--r-field); background: var(--c-card); border: 1px solid var(--c-outline-variant); color: var(--c-on-surface); font-size: 0.8125rem; }
+.caption.rule .i { color: var(--c-primary); }
+
+/* DividedList of DebtorTile */
+.list { margin: 0 var(--s16) var(--s16); overflow: hidden; }
+.drow { display: flex; align-items: flex-start; gap: var(--s10); min-height: 64px; padding: var(--s10) var(--s14); border-top: 1px solid var(--c-outline-variant); }
+.drow:first-child { border-top: 0; }
+.drow .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.drow .l1 { display: flex; align-items: center; gap: var(--s6); min-width: 0; }
+.drow .name { min-width: 0; font-size: 0.9375rem; font-weight: 700; line-height: 1.45; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drow .sub { font-size: 0.75rem; line-height: 1.45; color: var(--c-on-surface-variant); }
+.drow .st { display: flex; flex-wrap: wrap; column-gap: var(--s10); row-gap: var(--s2); font-size: 0.75rem; line-height: 1.45; font-weight: 600; color: var(--c-on-surface-variant); }
+.drow .st span { display: inline-flex; align-items: center; gap: var(--s4); }
+.drow .st .i { font-size: 14px; }
+.st .old { color: var(--c-warning-ink); }
+.st .done { color: var(--c-success-ink); }
+.drow .trail { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: var(--s2); }
+
+/* CustomBadge */
+.badge { flex: none; display: inline-flex; align-items: center; gap: var(--s4); min-height: 20px; padding: 0 var(--s8); border-radius: var(--r-pill); font-size: 0.6875rem; font-weight: 600; white-space: nowrap; background: var(--c-surface); color: var(--c-on-surface-variant); border: 1px solid var(--c-outline-variant); }
+.badge.success { background: var(--c-success-container); color: var(--c-success-ink); border-color: var(--c-success-container); }
+.badge.warning { background: var(--c-warning-container); color: var(--c-warning-ink); border-color: var(--c-warning-border); }
+.badge .i { font-size: 12px; }
+
+/* «فكّر» — CustomElevatedButton compact, tonal, success tone */
+.remind .face { min-height: 36px; padding: 0 var(--s12); border-radius: var(--r-button); background: var(--c-success-container); color: var(--c-on-surface); font-size: 0.8125rem; }
+.remind .wa { font-size: 16px; color: var(--c-success-ink); }
+.remind.sent-ok { cursor: default; }
+.remind.sent-ok .face { background: transparent; color: var(--c-success-ink); padding: 0 var(--s4); }
+.remind.sent-ok .i { font-size: 16px; }
+
+/* bottom nav — CustomBottomNavBar */
+.nav { flex: none; display: flex; border-top: 1px solid var(--c-outline-variant); background: var(--c-card); }
+.nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s2); min-height: 60px; color: var(--c-on-surface-variant); font-size: 0.6875rem; font-weight: 500; text-decoration: none; }
+.nav a .i { font-size: 22px; }
+.nav a.on { color: var(--c-primary-ink); font-weight: 700; }
+.nav a.on .i { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 28px; border-radius: var(--r-pill); background: var(--c-primary-container); }
+
+/* CustomEmptyView */
+.empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s8); padding: var(--s20) var(--s20) var(--s12); }
+.empty .big { font-size: 40px; color: var(--c-success-ink); }
+.empty h2 { margin: 0; font-size: 1.0625rem; font-weight: 700; }
+.empty p { margin: 0; max-width: 300px; font-size: 0.8125rem; line-height: 1.6; color: var(--c-on-surface-variant); }
+.textbtn .face { min-height: 40px; padding: 0 var(--s12); color: var(--c-primary-ink); font-size: 0.875rem; }
+.next { margin: 0 var(--s16) var(--s16); }
+.next .hd { padding: var(--s10) var(--s14) 0; font-size: 0.75rem; font-weight: 600; color: var(--c-on-surface-variant); }
+
+/* 07 — statement hero with the reminder strip */
+.s-hero { margin: var(--s4) var(--s16) var(--s12); padding: var(--s14) var(--s16); display: flex; flex-direction: column; gap: var(--s12); }
+.s-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s8); }
+.s-ctx { display: flex; flex-direction: column; align-items: flex-end; font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.s-ctx .cnt { font-weight: 500; }
+.strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--s8); padding: var(--s4) var(--s4) var(--s4) var(--s12); border-radius: var(--r-field); background: var(--c-surface); }
+.strip .txt { display: flex; flex-direction: column; min-width: 0; padding-block: var(--s4); }
+.strip .t1 { font-size: 0.8125rem; font-weight: 700; }
+.strip .t2 { display: inline-flex; align-items: center; gap: var(--s4); font-size: 0.75rem; font-weight: 600; color: var(--c-warning-ink); }
+.strip .t2 .i { font-size: 14px; }
+.btn-xl { display: flex; align-items: center; justify-content: center; gap: var(--s8); width: 100%; min-height: 48px; border: 0; border-radius: var(--r-button); background: var(--c-primary); color: var(--c-on-primary); font-family: var(--font); font-size: 0.9375rem; font-weight: 700; cursor: pointer; }
+.btn-xl .i, .btn-xl .wa { font-size: 20px; }
+.btn-xl.success { background: var(--c-success-ink); }
+.rule-hint { font-size: 0.75rem; line-height: 1.5; text-align: center; color: var(--c-on-surface-variant); }
+.sec { margin: var(--s4) var(--s16) var(--s8); font-size: 0.9375rem; font-weight: 700; }
+.inv { display: flex; align-items: center; gap: var(--s10); min-height: 64px; padding: var(--s10) var(--s14); border-top: 1px solid var(--c-outline-variant); }
+.inv:first-child { border-top: 0; }
+.inv .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.inv .top { display: flex; align-items: center; gap: var(--s6); }
+.inv .id { font-size: 0.875rem; font-weight: 700; }
+.inv .meta { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.inv .rem { display: flex; flex-direction: column; align-items: flex-end; }
+.inv .rem .lbl { font-size: 0.6875rem; }
+.chev { flex: none; font-size: 18px; color: var(--c-on-surface-variant); }
+.track { height: 4px; border-radius: var(--r-pill); background: var(--c-outline-variant); overflow: hidden; margin-top: var(--s4); }
+.track span { display: block; height: 100%; background: var(--c-success-ink); }
+
+/* AppBottomSheet over a dimmed host */
+.scrim { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: flex-end; }
+.scrim::before { content: ""; position: absolute; inset: 0; background: var(--c-on-surface); opacity: .45; }
+.sheet { position: relative; display: flex; flex-direction: column; gap: var(--s12); max-height: 92%; padding: var(--s8) var(--s16) var(--s16); background: var(--c-card); border-radius: var(--r-card) var(--r-card) 0 0; }
+.handle { align-self: center; width: 36px; height: 4px; border-radius: var(--r-pill); background: var(--c-outline-variant); }
+.sh-head { display: flex; align-items: flex-start; gap: var(--s12); }
+.sh-ico { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-top: var(--s4); border-radius: var(--r-pill); background: var(--c-success-container); color: var(--c-success-ink); }
+.sh-ico .wa { font-size: 20px; }
+.sh-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s2); padding-top: var(--s4); }
+.sh-titles h2 { margin: 0; font-size: 1.0625rem; font-weight: 700; }
+.sh-titles .sub { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s10); row-gap: var(--s2); font-size: 0.8125rem; color: var(--c-on-surface-variant); }
+.sh-close .i { font-size: 20px; color: var(--c-on-surface-variant); }
+
+/* the message as the customer will see it */
+.preview { display: flex; flex-direction: column; gap: var(--s6); }
+.preview .cap { font-size: 0.75rem; font-weight: 600; color: var(--c-on-surface-variant); }
+.bubble { padding: var(--s12) var(--s14); border-radius: var(--r-card); border-start-start-radius: var(--r-segment); background: var(--c-success-container); font-size: 0.875rem; line-height: 1.75; }
+.bubble b { font-weight: 700; }
+.note { display: flex; align-items: flex-start; gap: var(--s6); font-size: 0.75rem; line-height: 1.5; color: var(--c-on-surface-variant); }
+.note .i { flex: none; font-size: 14px; margin-top: var(--s2); }
+
+/* CalloutPanel warning (no phone) */
+.callout { display: flex; gap: var(--s10); padding: var(--s10) var(--s12); border-radius: var(--r-field); background: var(--c-warning-container); border: 1px solid var(--c-warning-border); }
+.callout > .i { flex: none; font-size: 18px; color: var(--c-warning-ink); margin-top: var(--s2); }
+.callout .ct { display: flex; flex-direction: column; gap: var(--s2); font-size: 0.8125rem; line-height: 1.55; }
+.callout .ct b { color: var(--c-warning-ink); }
+.sh-foot { display: flex; flex-direction: column; gap: var(--s4); }
+.linkbtn .face { min-height: 40px; color: var(--c-primary-ink); font-size: 0.875rem; }
+.linkbtn { width: 100%; }
+
+/* CustomSnackBar.showSuccess (+ action) */
+.snack { position: absolute; inset-inline: var(--s12); bottom: 72px; z-index: 4; display: flex; align-items: center; gap: var(--s10); min-height: 48px; padding: var(--s4) var(--s4) var(--s4) var(--s14); border-radius: var(--r-field); background: var(--c-on-surface); color: var(--c-on-primary); font-size: 0.875rem; font-weight: 600; }
+.snack > .i { flex: none; font-size: 20px; color: var(--c-success-container); }
+.snack .msg { flex: 1; min-width: 0; line-height: 1.5; }
+.snack .undo .face { min-height: 36px; padding: 0 var(--s10); color: var(--c-primary-050); font-size: 0.875rem; font-weight: 700; }
+
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+      <section data-state="list">
+        <header class="appbar">
+          <h1>المديونيات</h1>
+          <button class="tap btn-compact"><span class="face"><i class="i">&#xe13d;</i>مديونية قديمة</span></button>
+        </header>
+        <div class="scroll">
+          <div class="card hero">
+            <div class="hcol"><span class="lbl">إجمالي الديون</span><span class="money xl danger"><span class="amt">35,920</span><span class="cur">ج.م</span></span></div>
+            <div class="hcol end"><span class="lbl">عدد العملاء</span><span class="count">8</span></div>
+          </div>
+          <div class="search"><i class="i">&#xe151;</i><span>ابحث بالاسم أو التليفون أو اللوحة</span></div>
+          <div class="chips" role="group" aria-label="فلتر"><button class="tap chip" aria-pressed="true"><span class="face">الكل<span class="n">8</span></span></button><button class="tap chip due" aria-pressed="false"><span class="face">محتاجين تذكير<span class="n">5</span></span></button><button class="tap chip" aria-pressed="false"><span class="face">اتفكّروا<span class="n">1</span></span></button></div>
+          <p class="caption">مرتبين من الأعلى مديونية</p>
+          <div class="card list">
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">ورشة الحاج مجدي</span></div>
+                <span class="sub"><bdi dir="ltr">010 2345 6789</bdi> · 3 فواتير</span>
+                <div class="st"><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 47 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">12,400</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر ورشة الحاج مجدي على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">كراج النور</span></div>
+                <span class="sub"><bdi dir="ltr">011 4567 8901</bdi> · فاتورتين</span>
+                <div class="st"><span class="done"><i class="i" aria-hidden="true">&#xe06c;</i>اتفكّر امبارح</span><span><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 38 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">8,750</span><span class="cur">ج.م</span></span></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">أحمد سيد</span></div>
+                <span class="sub"><bdi dir="ltr">010 5566 7788</bdi> · فاتورة واحدة</span>
+                <div class="st"><span><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 12 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">5,300</span><span class="cur">ج.م</span></span></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">محل البركة</span><span class="badge">بدون تليفون</span></div>
+                <span class="sub">فاتورتين</span>
+                <div class="st"><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 52 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">3,980</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر محل البركة على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">مركز صيانة الأمل</span></div>
+                <span class="sub"><bdi dir="ltr">012 3456 7890</bdi> · فاتورتين</span>
+                <div class="st"><span><i class="i" aria-hidden="true">&#xe06c;</i>اتفكّر من 9 أيام</span><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 64 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">2,640</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر مركز صيانة الأمل على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">حسن علي</span></div>
+                <span class="sub"><bdi dir="ltr">012 9988 7766</bdi> · فاتورة واحدة</span>
+                <div class="st"><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>مديونية قديمة من 120 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">1,500</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر حسن علي على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">عم سعيد التاكسي</span></div>
+                <span class="sub"><bdi dir="ltr">015 1122 3344</bdi> · فاتورة واحدة</span>
+                <div class="st"><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 35 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">900</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر عم سعيد التاكسي على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">كريم محمود</span></div>
+                <span class="sub"><bdi dir="ltr">011 2233 4455</bdi> · فاتورة واحدة</span>
+                <div class="st"><span><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 5 أيام</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">450</span><span class="cur">ج.م</span></span></div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#" class="on" aria-current="page"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+      <section data-state="due">
+        <header class="appbar">
+          <h1>المديونيات</h1>
+          <button class="tap btn-compact"><span class="face"><i class="i">&#xe13d;</i>مديونية قديمة</span></button>
+        </header>
+        <div class="scroll">
+          <div class="card hero">
+            <div class="hcol"><span class="lbl">إجمالي الديون</span><span class="money xl danger"><span class="amt">35,920</span><span class="cur">ج.م</span></span></div>
+            <div class="hcol end"><span class="lbl">عدد العملاء</span><span class="count">8</span></div>
+          </div>
+          <div class="search"><i class="i">&#xe151;</i><span>ابحث بالاسم أو التليفون أو اللوحة</span></div>
+          <div class="chips" role="group" aria-label="فلتر"><button class="tap chip" aria-pressed="false"><span class="face">الكل<span class="n">8</span></span></button><button class="tap chip due" aria-pressed="true"><span class="face">محتاجين تذكير<span class="n">5</span></span></button><button class="tap chip" aria-pressed="false"><span class="face">اتفكّروا<span class="n">1</span></span></button></div>
+          <p class="caption rule"><i class="i">&#xe0f9;</i><span>بيظهر هنا اللي أقدم فاتورة عليه عدّت <b>30 يوم</b>، ومحدش فكّره آخر <b>7 أيام</b>. مرتبين من الأعلى مديونية.</span></p>
+          <div class="card list">
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">ورشة الحاج مجدي</span></div>
+                <span class="sub"><bdi dir="ltr">010 2345 6789</bdi> · 3 فواتير</span>
+                <div class="st"><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 47 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">12,400</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر ورشة الحاج مجدي على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">محل البركة</span><span class="badge">بدون تليفون</span></div>
+                <span class="sub">فاتورتين</span>
+                <div class="st"><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 52 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">3,980</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر محل البركة على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">مركز صيانة الأمل</span></div>
+                <span class="sub"><bdi dir="ltr">012 3456 7890</bdi> · فاتورتين</span>
+                <div class="st"><span><i class="i" aria-hidden="true">&#xe06c;</i>اتفكّر من 9 أيام</span><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 64 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">2,640</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر مركز صيانة الأمل على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">حسن علي</span></div>
+                <span class="sub"><bdi dir="ltr">012 9988 7766</bdi> · فاتورة واحدة</span>
+                <div class="st"><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>مديونية قديمة من 120 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">1,500</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر حسن علي على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">عم سعيد التاكسي</span></div>
+                <span class="sub"><bdi dir="ltr">015 1122 3344</bdi> · فاتورة واحدة</span>
+                <div class="st"><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 35 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">900</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر عم سعيد التاكسي على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#" class="on" aria-current="page"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+      <section data-state="due-empty">
+        <header class="appbar">
+          <h1>المديونيات</h1>
+          <button class="tap btn-compact"><span class="face"><i class="i">&#xe13d;</i>مديونية قديمة</span></button>
+        </header>
+        <div class="scroll">
+          <div class="card hero">
+            <div class="hcol"><span class="lbl">إجمالي الديون</span><span class="money xl danger"><span class="amt">35,920</span><span class="cur">ج.م</span></span></div>
+            <div class="hcol end"><span class="lbl">عدد العملاء</span><span class="count">8</span></div>
+          </div>
+          <div class="search"><i class="i">&#xe151;</i><span>ابحث بالاسم أو التليفون أو اللوحة</span></div>
+          <div class="chips" role="group" aria-label="فلتر"><button class="tap chip" aria-pressed="false"><span class="face">الكل<span class="n">8</span></span></button><button class="tap chip due" aria-pressed="true"><span class="face">محتاجين تذكير<span class="n">0</span></span></button><button class="tap chip" aria-pressed="false"><span class="face">اتفكّروا<span class="n">6</span></span></button></div>
+          <div class="empty">
+            <i class="i big" aria-hidden="true">&#xe38e;</i>
+            <h2>مفيش حد محتاج تذكير دلوقتي</h2>
+            <p>العميل بيظهر هنا لما أقدم فاتورة عليه تعدّي 30 يوم، ومحدش يكون فكّره آخر 7 أيام.</p>
+            <button class="tap textbtn"><span class="face">اعرض الكل</span></button>
+          </div>
+          <div class="card next">
+            <div class="hd">أقرب حد هيحتاج تذكير</div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">كراج النور</span></div>
+                <span class="sub"><bdi dir="ltr">011 4567 8901</bdi> · فاتورتين</span>
+                <div class="st"><span><i class="i" aria-hidden="true">&#xe087;</i>يوم 16 ديسمبر، بعد 6 أيام</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">8,750</span><span class="cur">ج.م</span></span></div>
+            </div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#" class="on" aria-current="page"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+      <section data-state="statement">
+        <header class="appbar with-back">
+          <button class="icobtn" aria-label="رجوع"><i class="i">&#xe06f;</i></button>
+          <div class="titles"><h1>ورشة الحاج مجدي</h1><span class="sub"><bdi dir="ltr">010 2345 6789</bdi></span></div>
+          <button class="icobtn" aria-label="اتصال"><i class="i">&#xe133;</i></button>
+          <button class="icobtn wa-filled" aria-label="واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i></span></button>
+        </header>
+        <div class="scroll">
+          <div class="card s-hero">
+            <div class="s-top">
+              <div class="hcol"><span class="lbl">المتبقي عليه</span><span class="money xxl danger"><span class="amt">12,400</span><span class="cur">ج.م</span></span></div>
+              <div class="s-ctx"><span class="cnt">3 فواتير مفتوحة</span><span>آخر دفعة 15 نوفمبر</span></div>
+            </div>
+            <div class="strip">
+              <div class="txt"><span class="t1">لسه متفكّرش</span><span class="t2"><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 47 يوم</span></div>
+              <button class="tap remind" aria-label="فكّر ورشة الحاج مجدي على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button>
+            </div>
+            <button class="btn-xl"><i class="i">&#xe13d;</i>تسجيل دفعة</button>
+            <p class="rule-hint" style="margin:0">الدفعة بتتوزع تلقائي من الأقدم للأحدث، أو على فاتورة تختارها</p>
+          </div>
+          <h3 class="sec">الفواتير المفتوحة</h3>
+          <div class="card list">
+            <div class="inv" role="button" tabindex="0">
+              <div class="main">
+                <span class="id">فاتورة 1184</span>
+                <span class="meta">24 أكتوبر 2026 · لوحة <bdi>ن ج م 4521</bdi></span><div class="track" aria-hidden="true"><span style="width:19%"></span></div>
+              </div>
+              <div class="rem"><span class="lbl">المتبقي</span><span class="money sm danger"><span class="amt">5,000</span><span class="cur">ج.م</span></span></div>
+              <i class="i chev" aria-hidden="true">&#xe06e;</i>
+            </div>
+            <div class="inv" role="button" tabindex="0">
+              <div class="main">
+                <span class="id">فاتورة 1209</span>
+                <span class="meta">8 نوفمبر 2026 · لسه مفيش دفعات</span>
+              </div>
+              <div class="rem"><span class="lbl">المتبقي</span><span class="money sm danger"><span class="amt">4,150</span><span class="cur">ج.م</span></span></div>
+              <i class="i chev" aria-hidden="true">&#xe06e;</i>
+            </div>
+            <div class="inv" role="button" tabindex="0">
+              <div class="main">
+                <span class="id">فاتورة 1236</span>
+                <span class="meta">22 نوفمبر 2026 · لسه مفيش دفعات</span>
+              </div>
+              <div class="rem"><span class="lbl">المتبقي</span><span class="money sm danger"><span class="amt">3,250</span><span class="cur">ج.م</span></span></div>
+              <i class="i chev" aria-hidden="true">&#xe06e;</i>
+            </div>
+          </div>
+          <h3 class="sec">سجل الدفعات</h3>
+          <div class="card list">
+            <div class="inv"><div class="main"><span class="id"><bdi>1,200</bdi> ج.م · 15 نوفمبر</span><span class="meta">على فاتورة 1184</span></div><i class="i chev" aria-hidden="true">&#xe06e;</i></div>
+          </div>
+        </div>
+      </section>
+      <section data-state="composer">
+        <header class="appbar">
+          <h1>المديونيات</h1>
+          <button class="tap btn-compact"><span class="face"><i class="i">&#xe13d;</i>مديونية قديمة</span></button>
+        </header>
+        <div class="scroll">
+          <div class="card hero">
+            <div class="hcol"><span class="lbl">إجمالي الديون</span><span class="money xl danger"><span class="amt">35,920</span><span class="cur">ج.م</span></span></div>
+            <div class="hcol end"><span class="lbl">عدد العملاء</span><span class="count">8</span></div>
+          </div>
+          <div class="search"><i class="i">&#xe151;</i><span>ابحث بالاسم أو التليفون أو اللوحة</span></div>
+          <div class="chips" role="group" aria-label="فلتر"><button class="tap chip" aria-pressed="true"><span class="face">الكل<span class="n">8</span></span></button><button class="tap chip due" aria-pressed="false"><span class="face">محتاجين تذكير<span class="n">5</span></span></button><button class="tap chip" aria-pressed="false"><span class="face">اتفكّروا<span class="n">1</span></span></button></div>
+          <p class="caption">مرتبين من الأعلى مديونية</p>
+          <div class="card list">
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">ورشة الحاج مجدي</span></div>
+                <span class="sub"><bdi dir="ltr">010 2345 6789</bdi> · 3 فواتير</span>
+                <div class="st"><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 47 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">12,400</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر ورشة الحاج مجدي على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">كراج النور</span></div>
+                <span class="sub"><bdi dir="ltr">011 4567 8901</bdi> · فاتورتين</span>
+                <div class="st"><span class="done"><i class="i" aria-hidden="true">&#xe06c;</i>اتفكّر امبارح</span><span><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 38 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">8,750</span><span class="cur">ج.م</span></span></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">أحمد سيد</span></div>
+                <span class="sub"><bdi dir="ltr">010 5566 7788</bdi> · فاتورة واحدة</span>
+                <div class="st"><span><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 12 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">5,300</span><span class="cur">ج.م</span></span></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">محل البركة</span><span class="badge">بدون تليفون</span></div>
+                <span class="sub">فاتورتين</span>
+                <div class="st"><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 52 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">3,980</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر محل البركة على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">مركز صيانة الأمل</span></div>
+                <span class="sub"><bdi dir="ltr">012 3456 7890</bdi> · فاتورتين</span>
+                <div class="st"><span><i class="i" aria-hidden="true">&#xe06c;</i>اتفكّر من 9 أيام</span><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 64 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">2,640</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر مركز صيانة الأمل على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">حسن علي</span></div>
+                <span class="sub"><bdi dir="ltr">012 9988 7766</bdi> · فاتورة واحدة</span>
+                <div class="st"><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>مديونية قديمة من 120 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">1,500</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر حسن علي على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">عم سعيد التاكسي</span></div>
+                <span class="sub"><bdi dir="ltr">015 1122 3344</bdi> · فاتورة واحدة</span>
+                <div class="st"><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 35 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">900</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر عم سعيد التاكسي على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">كريم محمود</span></div>
+                <span class="sub"><bdi dir="ltr">011 2233 4455</bdi> · فاتورة واحدة</span>
+                <div class="st"><span><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 5 أيام</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">450</span><span class="cur">ج.م</span></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="scrim">
+          <div class="sheet" role="dialog" aria-modal="true" aria-label="تذكير بالفلوس">
+            <span class="handle" aria-hidden="true"></span>
+            <div class="sh-head">
+              <span class="sh-ico" aria-hidden="true"><i class="wa" aria-hidden="true">&#xf232;</i></span>
+              <div class="sh-titles"><h2>تذكير بالفلوس</h2><span class="sub"><span>ورشة الحاج مجدي</span><bdi dir="ltr">010 2345 6789</bdi></span></div>
+              <button class="icobtn sh-close" aria-label="قفل"><i class="i">&#xe1b2;</i></button>
+            </div>
+
+            <div class="preview">
+              <span class="cap">الرسالة اللي هتتبعت</span>
+              <div class="bubble">أهلًا يا ورشة الحاج مجدي، إزيك؟ بنفكّرك بس إن حسابك عندنا في محل الجنزوري للزيوت <b><bdi>12,400</bdi> ج.م</b>، وأقدم فاتورة من 24 أكتوبر. لما تعدّي علينا تبقى تسدّد. شكرًا ليك.</div>
+              <p class="note"><i class="i" aria-hidden="true">&#xe0f9;</i><span>بتتفتح في واتساب جاهزة، تقدر تعدّل فيها هناك، وانت اللي بتدوس إرسال.</span></p>
+            </div>
+            <div class="sh-foot">
+              <button class="btn-xl success"><i class="wa" aria-hidden="true">&#xf232;</i>افتح واتساب</button>
+              <button class="tap linkbtn"><span class="face"><i class="i" aria-hidden="true">&#xe0cc;</i>ابعت كشف الحساب PDF بدالها</span></button>
+            </div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#" class="on" aria-current="page"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+      <section data-state="no-phone">
+        <header class="appbar">
+          <h1>المديونيات</h1>
+          <button class="tap btn-compact"><span class="face"><i class="i">&#xe13d;</i>مديونية قديمة</span></button>
+        </header>
+        <div class="scroll">
+          <div class="card hero">
+            <div class="hcol"><span class="lbl">إجمالي الديون</span><span class="money xl danger"><span class="amt">35,920</span><span class="cur">ج.م</span></span></div>
+            <div class="hcol end"><span class="lbl">عدد العملاء</span><span class="count">8</span></div>
+          </div>
+          <div class="search"><i class="i">&#xe151;</i><span>ابحث بالاسم أو التليفون أو اللوحة</span></div>
+          <div class="chips" role="group" aria-label="فلتر"><button class="tap chip" aria-pressed="false"><span class="face">الكل<span class="n">8</span></span></button><button class="tap chip due" aria-pressed="true"><span class="face">محتاجين تذكير<span class="n">5</span></span></button><button class="tap chip" aria-pressed="false"><span class="face">اتفكّروا<span class="n">1</span></span></button></div>
+          <p class="caption rule"><i class="i">&#xe0f9;</i><span>بيظهر هنا اللي أقدم فاتورة عليه عدّت <b>30 يوم</b>، ومحدش فكّره آخر <b>7 أيام</b>. مرتبين من الأعلى مديونية.</span></p>
+          <div class="card list">
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">ورشة الحاج مجدي</span></div>
+                <span class="sub"><bdi dir="ltr">010 2345 6789</bdi> · 3 فواتير</span>
+                <div class="st"><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 47 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">12,400</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر ورشة الحاج مجدي على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">محل البركة</span><span class="badge">بدون تليفون</span></div>
+                <span class="sub">فاتورتين</span>
+                <div class="st"><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 52 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">3,980</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر محل البركة على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">مركز صيانة الأمل</span></div>
+                <span class="sub"><bdi dir="ltr">012 3456 7890</bdi> · فاتورتين</span>
+                <div class="st"><span><i class="i" aria-hidden="true">&#xe06c;</i>اتفكّر من 9 أيام</span><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 64 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">2,640</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر مركز صيانة الأمل على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">حسن علي</span></div>
+                <span class="sub"><bdi dir="ltr">012 9988 7766</bdi> · فاتورة واحدة</span>
+                <div class="st"><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>مديونية قديمة من 120 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">1,500</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر حسن علي على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">عم سعيد التاكسي</span></div>
+                <span class="sub"><bdi dir="ltr">015 1122 3344</bdi> · فاتورة واحدة</span>
+                <div class="st"><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 35 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">900</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر عم سعيد التاكسي على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+          </div>
+        </div>
+        <div class="scrim">
+          <div class="sheet" role="dialog" aria-modal="true" aria-label="تذكير بالفلوس">
+            <span class="handle" aria-hidden="true"></span>
+            <div class="sh-head">
+              <span class="sh-ico" aria-hidden="true"><i class="wa" aria-hidden="true">&#xf232;</i></span>
+              <div class="sh-titles"><h2>تذكير بالفلوس</h2><span class="sub"><span>محل البركة</span><span class="badge">بدون تليفون</span></span></div>
+              <button class="icobtn sh-close" aria-label="قفل"><i class="i">&#xe1b2;</i></button>
+            </div>
+            <div class="callout" role="note">
+              <i class="i" aria-hidden="true">&#xe193;</i>
+              <div class="ct"><b>مفيش تليفون متسجل لمحل البركة</b><span>واتساب هيفتح جهات الاتصال، اختار المحل منها وبعدين دوس إرسال.</span></div>
+            </div>
+            <div class="preview">
+              <span class="cap">الرسالة اللي هتتبعت</span>
+              <div class="bubble">أهلًا يا محل البركة، إزيك؟ بنفكّرك بس إن حسابك عندنا في محل الجنزوري للزيوت <b><bdi>3,980</bdi> ج.م</b>، وأقدم فاتورة من 19 أكتوبر. لما تعدّي علينا تبقى تسدّد. شكرًا ليك.</div>
+              <p class="note"><i class="i" aria-hidden="true">&#xe0f9;</i><span>بتتفتح في واتساب جاهزة، تقدر تعدّل فيها هناك، وانت اللي بتدوس إرسال.</span></p>
+            </div>
+            <div class="sh-foot">
+              <button class="btn-xl success"><i class="wa" aria-hidden="true">&#xf232;</i>افتح واتساب</button>
+              <button class="tap linkbtn"><span class="face"><i class="i" aria-hidden="true">&#xe0cc;</i>ابعت كشف الحساب PDF بدالها</span></button>
+            </div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#" class="on" aria-current="page"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+      <section data-state="sent">
+        <header class="appbar">
+          <h1>المديونيات</h1>
+          <button class="tap btn-compact"><span class="face"><i class="i">&#xe13d;</i>مديونية قديمة</span></button>
+        </header>
+        <div class="scroll">
+          <div class="card hero">
+            <div class="hcol"><span class="lbl">إجمالي الديون</span><span class="money xl danger"><span class="amt">35,920</span><span class="cur">ج.م</span></span></div>
+            <div class="hcol end"><span class="lbl">عدد العملاء</span><span class="count">8</span></div>
+          </div>
+          <div class="search"><i class="i">&#xe151;</i><span>ابحث بالاسم أو التليفون أو اللوحة</span></div>
+          <div class="chips" role="group" aria-label="فلتر"><button class="tap chip" aria-pressed="false"><span class="face">الكل<span class="n">8</span></span></button><button class="tap chip due" aria-pressed="true"><span class="face">محتاجين تذكير<span class="n">4</span></span></button><button class="tap chip" aria-pressed="false"><span class="face">اتفكّروا<span class="n">2</span></span></button></div>
+          <p class="caption rule"><i class="i">&#xe0f9;</i><span>بيظهر هنا اللي أقدم فاتورة عليه عدّت <b>30 يوم</b>، ومحدش فكّره آخر <b>7 أيام</b>. مرتبين من الأعلى مديونية.</span></p>
+          <div class="card list">
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">ورشة الحاج مجدي</span></div>
+                <span class="sub"><bdi dir="ltr">010 2345 6789</bdi> · 3 فواتير</span>
+                <div class="st"><span class="done"><i class="i" aria-hidden="true">&#xe06c;</i>اتفكّر النهارده</span><span><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 47 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">12,400</span><span class="cur">ج.م</span></span><span class="tap remind sent-ok" role="status"><span class="face"><i class="i" aria-hidden="true">&#xe06c;</i>اتبعت</span></span></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">محل البركة</span><span class="badge">بدون تليفون</span></div>
+                <span class="sub">فاتورتين</span>
+                <div class="st"><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 52 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">3,980</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر محل البركة على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">مركز صيانة الأمل</span></div>
+                <span class="sub"><bdi dir="ltr">012 3456 7890</bdi> · فاتورتين</span>
+                <div class="st"><span><i class="i" aria-hidden="true">&#xe06c;</i>اتفكّر من 9 أيام</span><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 64 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">2,640</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر مركز صيانة الأمل على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">حسن علي</span></div>
+                <span class="sub"><bdi dir="ltr">012 9988 7766</bdi> · فاتورة واحدة</span>
+                <div class="st"><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>مديونية قديمة من 120 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">1,500</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر حسن علي على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+            <div class="drow" role="button" tabindex="0">
+              <div class="body">
+                <div class="l1"><span class="name">عم سعيد التاكسي</span></div>
+                <span class="sub"><bdi dir="ltr">015 1122 3344</bdi> · فاتورة واحدة</span>
+                <div class="st"><span class="old"><i class="i" aria-hidden="true">&#xe087;</i>أقدم فاتورة من 35 يوم</span></div>
+              </div>
+              <div class="trail"><span class="money md danger"><span class="amt">900</span><span class="cur">ج.م</span></span><button class="tap remind" aria-label="فكّر عم سعيد التاكسي على واتساب"><span class="face"><i class="wa" aria-hidden="true">&#xf232;</i>فكّر</span></button></div>
+            </div>
+          </div>
+        </div>
+        <div class="snack" role="status">
+          <i class="i" aria-hidden="true">&#xe226;</i>
+          <span class="msg">اتسجل تذكير ورشة الحاج مجدي</span>
+          <button class="tap undo"><span class="face">تراجع</span></button>
+        </div>
+        <nav class="nav">
+          <a href="#"><i class="i">&#xe0f5;</i>الرئيسية</a>
+          <a href="#"><i class="i">&#xe3d3;</i>المبيعات</a>
+          <a href="#"><i class="i">&#xe129;</i>المنتجات</a>
+          <a href="#" class="on" aria-current="page"><i class="i">&#xe204;</i>المديونيات</a>
+          <a href="#"><i class="i">&#xe29a;</i>الإعدادات</a>
+        </nav>
+      </section>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>

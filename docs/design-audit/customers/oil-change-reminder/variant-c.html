@@ -1,0 +1,430 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>oil-change reminder - C by car</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("../../../../assets/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Lucide"; src: url("../../../../assets/fonts/Lucide.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* Code colours — AppColors / lightColorScheme. Oil is light-only (no dark theme). */
+  --c-primary: #1F6FEB;          /* blue600 */
+  --c-primary-ink: #1360D8;      /* blue700 — text/icons on tints & on the grey page */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E8F0FE;/* blue100 */
+  --c-primary-050: #D6E4FF;      /* blue050 */
+
+  --c-surface: #F5F7FA;          /* grey050 — the page */
+  --c-on-surface: #111827;       /* grey950 */
+  --c-on-surface-variant: #6B7280;/* grey500 */
+  --c-card: #FFFFFF;             /* surfaceContainer* = white */
+  --c-outline: #858C99;          /* grey400 — control boundaries */
+  --c-outline-variant: #E5E7EB;  /* grey200 — card borders, dividers */
+
+  /* Tones — AppTone.colors (.color = text/icon, .solid = fill, .container = tint) */
+  --c-success-ink: #15803D;      /* green700 */
+  --c-success-container: #E8F5EC;/* green050 */
+  --c-warning-ink: #B45309;      /* amber700 */
+  --c-warning-container: #FFF7E6;/* amber050 */
+  --c-warning-border: #F3D9A4;   /* amber200 */
+  --c-danger-ink: #C42020;       /* red700 */
+  --c-danger-solid: #DC2626;     /* red600 */
+  --c-danger-container: #FDECEC; /* red050 */
+  --c-danger-border: #F6C4C4;    /* red200 */
+  --c-info-ink: #1360D8;         /* blue700 */
+
+  /* Radii — AppRadii */
+  --r-segment: 8px;
+  --r-field: 10px;
+  --r-button: 12px;
+  --r-card: 14px;
+  --r-pill: 999px;
+
+  /* Spacing — AppSpacing */
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px;
+  --s12: 12px; --s14: 14px; --s16: 16px; --s20: 20px;
+
+  --font: "Cairo", sans-serif;
+  --safe-top: 32px;
+  --safe-bottom: 24px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: var(--font); font-synthesis: none; background: #d9dde4; color: var(--c-on-surface); -webkit-font-smoothing: antialiased; }
+.i { font-family: "Lucide"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+
+.stage { display: flex; gap: 32px; padding: 72px 32px 32px; flex-wrap: wrap; justify-content: center; }
+.device { width: 390px; height: 844px; background: var(--c-surface); border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #10141c, 0 20px 50px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.status-bar { height: var(--safe-top); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.8125rem; font-weight: 600; direction: ltr; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.home-indicator { height: var(--safe-bottom); flex: none; display: flex; align-items: center; justify-content: center; }
+.home-indicator::after { content: ""; width: 120px; height: 4px; border-radius: 3px; background: var(--c-on-surface); opacity: .55; }
+[data-state] { display: none; }
+[data-state].is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+
+.toolbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #10141c; color: #fff; font-size: 13px; direction: ltr; flex-wrap: wrap; }
+.toolbar button { font: inherit; background: #2a3140; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: #1F6FEB; }
+.toolbar .sep { width: 1px; height: 20px; background: #3a4150; margin: 0 4px; }
+
+body.render { background: var(--c-surface); }
+body.render .toolbar { display: none; }
+body.render .stage { padding: 0; gap: 0; display: block; }
+body.render .device { border-radius: 0; box-shadow: none; }
+body.render.full .device { height: auto; min-height: 844px; }
+body.render.full .screen, body.render.full .scroll { overflow: visible; }
+
+/* ---- screen CSS (variant C: by car) ---- */
+@font-face { font-family: "FAB"; src: url("../../../../assets/fonts/fa-brands-400.ttf") format("truetype"); font-display: block; }
+.wa { font-family: "FAB"; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+bdi, .ltr { unicode-bidi: isolate; }
+.plate { font-weight: 700; letter-spacing: 0; }
+.appbar { display: flex; align-items: center; gap: var(--s8); padding: var(--s8) var(--s12); min-height: 64px; background: var(--c-card); border-bottom: 1px solid var(--c-outline-variant); flex: none; }
+.appbar .t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.appbar .t b { font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
+.appbar .t span { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.back, .ibtn { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: var(--r-button); font-size: 22px; color: var(--c-on-surface); background: var(--c-card); border: 1px solid var(--c-outline-variant); }
+.ibtn { background: var(--c-surface); border-color: transparent; font-size: 20px; }
+.ibtn.pri { color: var(--c-primary-ink); background: var(--c-primary-container); }
+.btn { min-height: 48px; border-radius: var(--r-button); padding-inline: var(--s16); display: inline-flex; align-items: center; justify-content: center; gap: var(--s8); font-family: var(--font); font-size: 0.9375rem; font-weight: 600; border: 0; background: var(--c-primary); color: var(--c-on-primary); }
+.btn .i { font-size: 18px; } .btn .wa { font-size: 20px; }
+.btn.tonal { background: var(--c-primary-container); color: var(--c-primary-ink); }
+.btn.wa-t { background: var(--c-success-container); color: var(--c-success-ink); }
+.btn.wa-s { background: var(--c-success-ink); color: var(--c-on-primary); }
+.btn.line { background: var(--c-card); color: var(--c-on-surface); border: 1px solid var(--c-outline); }
+.btn.text { background: transparent; color: var(--c-primary-ink); padding-inline: var(--s12); }
+.btn.block { width: 100%; }
+.btn.xl { min-height: 52px; font-size: 1rem; }
+.badge { display: inline-flex; align-items: center; gap: var(--s4); font-size: 0.75rem; font-weight: 600; line-height: 1.4; border-radius: var(--r-pill); padding: var(--s2) var(--s10); border: 1px solid transparent; white-space: nowrap; }
+.badge .i { font-size: 12px; }
+.badge.warn { background: var(--c-warning-container); color: var(--c-warning-ink); border-color: var(--c-warning-border); }
+.badge.info { background: var(--c-primary-container); color: var(--c-primary-ink); }
+.badge.neu { background: var(--c-surface); color: var(--c-on-surface-variant); border-color: var(--c-outline-variant); }
+.badge.ok { background: var(--c-success-container); color: var(--c-success-ink); }
+.badge.count { background: var(--c-warning-ink); color: var(--c-on-primary); min-width: 22px; justify-content: center; }
+.card { background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); }
+.pad { padding: var(--s16); }
+.sh { display: flex; align-items: center; gap: var(--s8); padding: var(--s8) var(--s16); min-height: 48px; }
+.sh b { flex: 1; font-size: 0.9375rem; font-weight: 700; }
+.sh .btn.text { min-height: 40px; font-size: 0.8125rem; padding-inline: var(--s8); }
+.tile { display: flex; align-items: center; gap: var(--s12); padding: var(--s10) var(--s16); min-height: 56px; border-top: 1px solid var(--c-outline-variant); }
+.tile .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tile .tx b { font-size: 0.9375rem; font-weight: 600; }
+.tile .tx span { font-size: 0.75rem; color: var(--c-on-surface-variant); line-height: 1.5; }
+.money { font-weight: 700; font-size: 0.9375rem; white-space: nowrap; }
+.money small { font-size: 0.5625rem; margin-inline-start: 2px; color: var(--c-on-surface-variant); font-weight: 600; }
+.money.neg { color: var(--c-danger-ink); } .money.neg small { color: var(--c-danger-ink); }
+.nav { flex: none; display: flex; background: var(--c-card); border-top: 1px solid var(--c-outline-variant); min-height: 64px; }
+.nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s2); font-size: 0.6875rem; color: var(--c-on-surface-variant); }
+.nav a .i { font-size: 22px; } .nav a.on { color: var(--c-primary-ink); font-weight: 700; }
+.hero { background: var(--c-primary); color: var(--c-on-primary); padding: var(--s16) var(--s16) var(--s20); flex: none; }
+.hero .r1 { display: flex; align-items: center; justify-content: space-between; gap: var(--s12); }
+.hero b { font-size: 1.25rem; font-weight: 700; } .hero p { margin: var(--s2) 0 0; font-size: 0.75rem; }
+.chip-bk { display: inline-flex; align-items: center; gap: var(--s6); background: var(--c-primary-container); color: var(--c-primary-ink); border-radius: var(--r-pill); padding: var(--s4) var(--s12); font-size: 0.75rem; font-weight: 600; }
+.metric { flex: 1; padding: var(--s14) var(--s16); display: flex; flex-direction: column; gap: var(--s4); }
+.metric .l { font-size: 0.8125rem; color: var(--c-on-surface-variant); display: flex; align-items: center; gap: var(--s6); }
+.metric .v { font-size: 1.5rem; font-weight: 700; line-height: 1.3; }
+.metric .c { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.pill-due { display: inline-flex; align-items: center; gap: var(--s8); align-self: flex-start; min-height: 48px; padding-inline: var(--s14) var(--s12); border-radius: var(--r-pill); background: var(--c-warning-container); border: 1px solid var(--c-warning-border); color: var(--c-warning-ink); font-size: 0.875rem; font-weight: 700; }
+.pill-due .i { font-size: 18px; }
+.pill-due .n { background: var(--c-warning-ink); color: var(--c-on-primary); border-radius: var(--r-pill); min-width: 26px; height: 26px; display: grid; place-items: center; font-size: 0.8125rem; }
+.seg { display: flex; border: 1px solid var(--c-outline); border-radius: var(--r-segment); background: var(--c-card); overflow: hidden; margin: var(--s8) var(--s16) var(--s4); flex: none; }
+.seg a { flex: 1; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.8125rem; font-weight: 500; color: var(--c-on-surface); line-height: 1.3; }
+.seg a + a { border-inline-start: 1px solid var(--c-outline-variant); }
+.seg a b { font-size: 0.75rem; font-weight: 700; color: var(--c-on-surface-variant); }
+.seg a.on { background: var(--c-primary-container); color: var(--c-primary-ink); font-weight: 700; }
+.seg a.on b { color: var(--c-primary-ink); }
+.sum { padding: var(--s8) var(--s16) var(--s4); font-size: 0.8125rem; color: var(--c-on-surface-variant); display: flex; gap: var(--s8); align-items: center; flex-wrap: wrap; flex: none; }
+.sum b { color: var(--c-on-surface); font-weight: 700; }
+.car-row { display: flex; align-items: center; gap: var(--s4); padding: var(--s10) var(--s8) var(--s10) var(--s12); min-height: 96px; border-top: 1px solid var(--c-outline-variant); }
+.car-row:first-child { border-top: 0; }
+.car-row .bd { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s4); padding-inline-start: var(--s4); }
+.car-row .l1 { display: flex; align-items: center; gap: var(--s8); }
+.car-row .l1 .plate { font-size: 1rem; flex: 1; }
+.car-row .l2 { font-size: 0.8125rem; color: var(--c-on-surface-variant); line-height: 1.5; }
+.car-row .l3 { display: flex; justify-content: space-between; gap: var(--s8); font-size: 0.75rem; color: var(--c-on-surface); font-weight: 500; flex-wrap: wrap; }
+.car-row .l3 span:last-child { color: var(--c-on-surface-variant); font-weight: 400; }
+.car-row.done .l1 .plate, .car-row.done .l2 { color: var(--c-on-surface-variant); }
+.gauge { position: relative; height: 6px; border-radius: var(--r-pill); background: var(--c-outline-variant); margin-block: var(--s4) var(--s2); }
+.gauge .f { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: var(--r-pill); background: var(--c-primary); }
+.gauge.w .f { background: var(--c-warning-ink); }
+.gauge .k { position: absolute; top: -3px; bottom: -3px; width: 2px; inset-inline-start: 66.6%; background: var(--c-on-surface); border-radius: 1px; }
+.gauge.big { height: 10px; } .gauge.big .k { top: -4px; bottom: -4px; width: 3px; }
+.gk { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--c-on-surface-variant); margin-top: var(--s6); }
+.stepper { direction: ltr; display: inline-flex; align-items: center; gap: var(--s4); }
+.stepper .sb { width: 48px; height: 48px; border-radius: var(--r-button); border: 1px solid var(--c-outline); background: var(--c-card); display: grid; place-items: center; font-size: 20px; color: var(--c-on-surface); }
+.stepper .sv { direction: rtl; min-width: 84px; text-align: center; font-size: 0.9375rem; font-weight: 700; }
+.note-line { font-size: 0.75rem; color: var(--c-on-surface-variant); line-height: 1.6; }
+.callout { display: flex; gap: var(--s12); padding: var(--s12) var(--s14); border-radius: var(--r-card); border: 1px solid var(--c-outline-variant); background: var(--c-card); }
+.callout .ic { font-size: 20px; margin-top: 2px; }
+.callout b { display: block; font-size: 0.875rem; font-weight: 700; }
+.callout p { margin: var(--s2) 0 0; font-size: 0.8125rem; line-height: 1.6; color: var(--c-on-surface); }
+.callout.warn { background: var(--c-warning-container); border-color: var(--c-warning-border); } .callout.warn .ic, .callout.warn b { color: var(--c-warning-ink); }
+.callout.info { background: var(--c-primary-container); border-color: var(--c-primary-050); } .callout.info .ic, .callout.info b { color: var(--c-primary-ink); }
+.scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--c-on-surface) 45%, transparent); }
+.sheet { position: absolute; inset-inline: 0; bottom: 0; background: var(--c-card); border-radius: 20px 20px 0 0; padding: var(--s8) var(--s16) var(--s16); display: flex; flex-direction: column; gap: var(--s12); }
+.sheet .grab { align-self: center; width: 36px; height: 4px; border-radius: 2px; background: var(--c-outline-variant); }
+.sheet h3 { margin: 0; font-size: 1.0625rem; font-weight: 700; }
+.field { display: flex; align-items: center; border: 1px solid var(--c-outline); border-radius: var(--r-field); background: var(--c-card); min-height: 52px; padding-inline: var(--s14) var(--s4); gap: var(--s8); }
+.field .v { flex: 1; font-size: 1rem; direction: ltr; text-align: start; unicode-bidi: plaintext; }
+.field .v.ph { color: var(--c-on-surface-variant); }
+.lbl { font-size: 0.8125rem; font-weight: 600; margin-bottom: var(--s6); display: block; }
+.snack { position: absolute; inset-inline: var(--s12); bottom: var(--s12); background: var(--c-on-surface); color: var(--c-card); border-radius: var(--r-field); display: flex; align-items: center; gap: var(--s8); padding: var(--s4) var(--s4) var(--s4) var(--s16); min-height: 56px; font-size: 0.875rem; }
+.snack span { flex: 1; line-height: 1.5; }
+.snack a { min-height: 48px; padding-inline: var(--s12); display: flex; align-items: center; color: var(--c-primary-050); font-weight: 700; font-size: 0.875rem; }
+.footer { flex: none; background: var(--c-card); border-top: 1px solid var(--c-outline-variant); padding: var(--s12) var(--s16); display: flex; gap: var(--s10); flex-direction: column; }
+.footer .row2 { display: flex; gap: var(--s10); }
+.footer .row2 .btn { flex: 1; }
+.wa-screen-tag { align-self: center; display: inline-flex; gap: var(--s6); align-items: center; font-size: 0.75rem; font-weight: 700; padding: var(--s4) var(--s12); border-radius: var(--r-pill); border: 1px dashed var(--c-outline); background: var(--c-card); color: var(--c-on-surface); }
+.wa-head { background: var(--c-success-ink); color: var(--c-on-primary); display: flex; align-items: center; gap: var(--s10); padding: var(--s8) var(--s12); min-height: 64px; flex: none; }
+.wa-head .av { width: 40px; height: 40px; border-radius: var(--r-pill); background: var(--c-success-container); color: var(--c-success-ink); display: grid; place-items: center; font-weight: 700; }
+.wa-head .who { flex: 1; display: flex; flex-direction: column; } .wa-head .who b { font-size: 1rem; } .wa-head .who span { font-size: 0.75rem; }
+.wa-head .i { font-size: 22px; width: 44px; height: 48px; display: grid; place-items: center; }
+.wa-chat { flex: 1; min-height: 0; overflow: hidden; padding: var(--s12); display: flex; flex-direction: column; gap: var(--s10); background: var(--c-surface); }
+.wa-bar { flex: none; display: flex; align-items: flex-end; gap: var(--s8); padding: var(--s8) var(--s8) var(--s12); background: var(--c-surface); }
+.wa-in { flex: 1; background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: 22px; padding: var(--s12) var(--s16); font-size: 0.9375rem; line-height: 1.8; }
+.wa-send { width: 52px; height: 52px; border-radius: var(--r-pill); background: var(--c-success-ink); color: var(--c-on-primary); display: grid; place-items: center; font-size: 22px; flex: none; }
+.day { align-self: center; font-size: 0.75rem; color: var(--c-on-surface-variant); background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-pill); padding: var(--s2) var(--s12); }
+.bubble { align-self: flex-start; max-width: 310px; background: var(--c-card); border: 1px solid var(--c-outline-variant); border-radius: var(--r-card); border-start-start-radius: 4px; padding: var(--s6); display: flex; flex-direction: column; gap: var(--s6); }
+.doc { display: flex; align-items: center; gap: var(--s10); background: var(--c-surface); border-radius: var(--r-field); padding: var(--s10); }
+.doc .pdf { width: 40px; height: 48px; border-radius: 6px; background: var(--c-danger-container); color: var(--c-danger-ink); display: grid; place-items: center; font-size: 0.6875rem; font-weight: 700; flex: none; }
+.doc .meta { display: flex; flex-direction: column; min-width: 0; } .doc .meta b { font-size: 0.875rem; font-weight: 600; } .doc .meta span { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.caption { font-size: 0.9375rem; line-height: 1.75; padding: 0 var(--s6); margin: 0; }
+.caption mark { background: var(--c-success-container); color: var(--c-success-ink); font-weight: 700; border-radius: 4px; padding: 0 var(--s2); }
+.time { align-self: flex-end; font-size: 0.6875rem; color: var(--c-on-surface-variant); padding: 0 var(--s6); }
+.flag { border: 1px dashed var(--c-outline); border-radius: var(--r-card); background: var(--c-card); padding: var(--s10) var(--s12); font-size: 0.8125rem; line-height: 1.6; color: var(--c-on-surface-variant); }
+.flag b { color: var(--c-on-surface); }
+.paper { background: var(--c-card); border-radius: 6px; border: 1px solid var(--c-outline-variant); padding: var(--s14); display: flex; flex-direction: column; gap: var(--s8); font-size: 0.75rem; }
+.paper h4 { margin: 0; text-align: center; font-size: 0.9375rem; }
+.paper .ln { display: flex; justify-content: space-between; gap: var(--s8); padding-block: var(--s4); border-top: 1px solid var(--c-outline-variant); }
+.hist { display: flex; gap: var(--s12); padding: var(--s10) var(--s16); border-top: 1px solid var(--c-outline-variant); }
+.hist .dot { width: 10px; height: 10px; border-radius: var(--r-pill); background: var(--c-primary); margin-top: 8px; flex: none; }
+.hist .dot.est { background: var(--c-card); border: 2px solid var(--c-warning-ink); width: 12px; height: 12px; margin-top: 7px; }
+.hist .tx { flex: 1; display: flex; flex-direction: column; } .hist .tx b { font-size: 0.875rem; font-weight: 600; } .hist .tx span { font-size: 0.75rem; color: var(--c-on-surface-variant); line-height: 1.5; }
+.act { display: flex; align-items: center; gap: var(--s12); min-height: 56px; padding: var(--s8) var(--s16); border-top: 1px solid var(--c-outline-variant); }
+.act .i { font-size: 20px; color: var(--c-on-surface-variant); width: 24px; }
+.act .tx { flex: 1; display: flex; flex-direction: column; } .act .tx b { font-size: 0.875rem; font-weight: 600; } .act .tx span { font-size: 0.75rem; color: var(--c-on-surface-variant); }
+.rule-row { padding: var(--s12) var(--s16); border-top: 1px solid var(--c-outline-variant); display: flex; align-items: center; gap: var(--s10); }
+.rule-row .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s2); } .rule-row .tx b { font-size: 0.9375rem; font-weight: 600; display: flex; gap: var(--s8); align-items: center; flex-wrap: wrap; } .rule-row .tx span { font-size: 0.75rem; color: var(--c-on-surface-variant); line-height: 1.5; }
+.rule-row .stepper .sv { min-width: 58px; font-size: 0.875rem; }
+.empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: var(--s10); padding: var(--s20) var(--s20) 80px; }
+.empty .ring { width: 72px; height: 72px; border-radius: var(--r-pill); background: var(--c-primary-container); color: var(--c-primary-ink); display: grid; place-items: center; font-size: 32px; }
+.empty h2 { margin: 0; font-size: 1.125rem; font-weight: 700; } .empty p { margin: 0; font-size: 0.875rem; color: var(--c-on-surface-variant); line-height: 1.7; max-width: 290px; }
+.pg > * { flex: none; }
+.scroll.pg { padding: var(--s12) var(--s16) var(--s16); display: flex; flex-direction: column; gap: var(--s12); }
+.fold { display: flex; align-items: center; gap: var(--s12); min-height: 56px; padding: var(--s8) var(--s16); border-top: 1px solid var(--c-outline-variant); background: var(--c-card); }
+.fold .tx { flex: 1; font-size: 0.8125rem; line-height: 1.5; } .fold .tx b { display: block; font-size: 0.875rem; }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar"></div>
+<div class="stage">
+  <div class="device">
+    <div class="status-bar"><span>9:41</span><span>5G&nbsp;&nbsp;&#9646;&#9646;&#9646;&#9643;&nbsp;&nbsp;84%</span></div>
+    <div class="screen">
+<section data-state="entry">
+  <div class="hero"><div class="r1"><b>محل الجنزوري للزيوت</b><span class="chip-bk"><span class="i" style="font-size:14px">&#xe088;</span>آخر نسخة <bdi>2:14</bdi> م</span></div><p>الجمعة <bdi>11</bdi> ديسمبر <bdi>2026</bdi></p></div>
+  <div class="scroll pg">
+    <div style="display:flex;gap:10px"><span class="btn xl" style="flex:1">بيع جديد</span><span class="btn xl tonal" style="flex:1">تسجيل دفعة</span></div>
+    <div style="display:flex;gap:10px">
+      <div class="card metric"><span class="l"><span class="i" style="font-size:16px">&#xe204;</span>الديون المستحقة</span><span class="v" style="color:var(--c-danger-ink)"><bdi>12,400</bdi> <small style="font-size:.75rem;font-weight:600">ج.م</small></span><span class="c" style="color:var(--c-danger-ink)">على 5 عملاء</span></div>
+      <div class="card metric"><span class="l"><span class="i" style="font-size:16px">&#xe1a4;</span>العملاء</span><span class="v"><bdi>143</bdi></span><span class="c">الشهر ده</span></div>
+    </div>
+    <span class="pill-due"><span class="i">&#xe0b4;</span><span class="n"><bdi>5</bdi></span>عربيات معاد زيتها<span class="i" style="font-size:16px">&#xe06e;</span></span>
+    <div class="card">
+      <div class="sh"><b>أكتر ناس عليهم فلوس</b></div>
+      <div class="tile"><div class="tx"><b>أحمد سعيد</b></div><span class="money neg"><bdi>6,840</bdi><small>ج.م</small></span></div>
+      <div class="tile"><div class="tx"><b>ورشة الحاج مجدي</b></div><span class="money neg"><bdi>3,120</bdi><small>ج.م</small></span></div>
+      <div class="tile"><div class="tx"><b>كراج النور</b></div><span class="money neg"><bdi>1,250</bdi><small>ج.م</small></span></div>
+    </div>
+    <div class="card">
+      <div class="tile" style="border-top:0"><div class="tx"><b>النهارده لحد دلوقتي</b><span>7 فواتير</span><span>كاش <bdi>3,240</bdi> · آجل <bdi>1,090</bdi></span></div><span class="money"><bdi>4,330</bdi><small>ج.م</small></span></div>
+      <div class="tile"><div class="tx"><b>صافي ربح النهارده</b></div><span class="money"><bdi>1,180</bdi><small>ج.م</small></span></div>
+      <div class="tile"><div class="tx"><b>الشهر ده مقابل اللي فات</b><span>أكتر بـ <bdi>2,310</bdi> ج.م</span><span>الشهر اللي فات <bdi>14,870</bdi> ج.م</span></div><span class="money"><bdi>17,180</bdi><small>ج.م</small></span></div>
+    </div>
+    <div class="card">
+      <div class="sh"><b>قرب يخلص</b><span class="badge" style="background:var(--c-danger-container);color:var(--c-danger-ink);border-color:var(--c-danger-border)">3</span><span class="btn text">عرض الكل</span></div>
+      <div class="tile"><div class="tx"><b><bdi dir="ltr">Castrol GTX 20W-50</bdi> — 4 لتر</b><span style="color:var(--c-danger-ink)">0 جركن مقفول · سالب 2 لتر سايب</span></div><span class="badge" style="background:var(--c-danger-solid);color:var(--c-on-primary)">بالسالب</span></div>
+    </div>
+  </div>
+  <div class="nav"><a class="on"><i class="i">&#xe0f5;</i>الرئيسية</a><a><i class="i">&#xe3d3;</i>المبيعات</a><a><i class="i">&#xe129;</i>المنتجات</a><a><i class="i">&#xe204;</i>المديونيات</a><a><i class="i">&#xe29a;</i>الإعدادات</a></div>
+</section>
+
+<section data-state="list">
+  <div class="appbar"><span class="back i">&#xe06f;</span><div class="t"><b>تغيير الزيت</b><span>حسب العربية</span></div><span class="ibtn"><i class="i">&#xe29a;</i></span></div>
+  <div class="sum"><b><bdi>5</bdi> تقدر تفكّرهم</b><span class="badge neu"><i class="i">&#xe133;</i>1 بدون تليفون</span></div>
+  <div class="seg"><a class="on">معادها<b><bdi>6</bdi></b></a><a>لسه بدري<b><bdi>212</bdi></b></a><a>قديم<b><bdi>19</bdi></b></a></div>
+  <div class="scroll" style="padding:8px 16px 16px">
+    <div class="card" style="overflow:hidden"><div class="car-row"><div class="bd"><div class="l1"><span class="plate"><bdi>ح م و 9021</bdi></span><span class="badge warn">متأخر</span></div><div class="l2">ورشة الحاج مجدي · <bdi dir="ltr">Total Quartz 10W-40</bdi></div><div class="l3"><span>فات 3.5 من 2.5 شهر · حسب مرّاته</span><span>حوالين 6 نوفمبر</span></div><div class="gauge w"><i class="f" style="width:93%"></i><b class="k"></b></div></div><span class="ibtn" style="color:var(--c-success-ink);background:var(--c-success-container)"><i class="wa">&#xf232;</i></span><span class="i" style="font-size:18px;color:var(--c-outline);width:20px;text-align:center">&#xe06e;</span></div><div class="car-row"><div class="bd"><div class="l1"><span class="plate"><bdi>ص ط ع 8032</bdi></span><span class="badge warn">معاده</span></div><div class="l2">محمود عبد الله · <bdi dir="ltr">Mobil 1 0W-20</bdi></div><div class="l3"><span>فات 6.5 من 6 شهور</span><span>حوالين 2 ديسمبر</span></div><div class="gauge w"><i class="f" style="width:72%"></i><b class="k"></b></div></div><span class="ibtn" style="color:var(--c-success-ink);background:var(--c-success-container)"><i class="wa">&#xf232;</i></span><span class="i" style="font-size:18px;color:var(--c-outline);width:20px;text-align:center">&#xe06e;</span></div><div class="car-row"><div class="bd"><div class="l1"><span class="plate"><bdi>ق ه د 3516</bdi></span><span class="badge warn">معاده</span></div><div class="l2">سيد عبد الرحيم · <bdi dir="ltr">Shell HX7 10W-40</bdi></div><div class="l3"><span>فات 4 من 4 شهور</span><span>حوالين 8 ديسمبر</span></div><div class="gauge w"><i class="f" style="width:67%"></i><b class="k"></b></div></div><span class="btn tonal" style="min-width:48px;padding-inline:10px;font-size:.75rem"><i class="i">&#xe133;</i>زوّد رقمه</span><span class="i" style="font-size:18px;color:var(--c-outline);width:20px;text-align:center">&#xe06e;</span></div><div class="car-row"><div class="bd"><div class="l1"><span class="plate"><bdi>ن ر ل 4417</bdi></span><span class="badge warn">معاده</span></div><div class="l2">م. خالد فؤاد · <bdi dir="ltr">Castrol GTX 20W-50</bdi></div><div class="l3"><span>فات 3 من 3 شهور</span><span>حوالين 10 ديسمبر</span></div><div class="gauge w"><i class="f" style="width:67%"></i><b class="k"></b></div></div><span class="ibtn" style="color:var(--c-success-ink);background:var(--c-success-container)"><i class="wa">&#xf232;</i></span><span class="i" style="font-size:18px;color:var(--c-outline);width:20px;text-align:center">&#xe06e;</span></div><div class="car-row"><div class="bd"><div class="l1"><span class="plate"><bdi>ل ك م 5560</bdi></span><span class="badge warn">قرّب</span></div><div class="l2">محمود عبد الله · <bdi dir="ltr">Castrol GTX 15W-40</bdi></div><div class="l3"><span>فات 2.5 من 3 شهور</span><span>حوالين 20 ديسمبر</span></div><div class="gauge w"><i class="f" style="width:55%"></i><b class="k"></b></div></div><span class="ibtn" style="color:var(--c-success-ink);background:var(--c-success-container)"><i class="wa">&#xf232;</i></span><span class="i" style="font-size:18px;color:var(--c-outline);width:20px;text-align:center">&#xe06e;</span></div><div class="car-row"><div class="bd"><div class="l1"><span class="plate"><bdi>س ب ع 2190</bdi></span><span class="badge warn">قرّب</span></div><div class="l2">أحمد سعيد · <bdi dir="ltr">Mobil Super 5W-30</bdi></div><div class="l3"><span>فات 5.5 من 6 شهور</span><span>حوالين 24 ديسمبر</span></div><div class="gauge w"><i class="f" style="width:61%"></i><b class="k"></b></div></div><span class="ibtn" style="color:var(--c-success-ink);background:var(--c-success-container)"><i class="wa">&#xf232;</i></span><span class="i" style="font-size:18px;color:var(--c-outline);width:20px;text-align:center">&#xe06e;</span></div></div>
+    <p class="note-line" style="margin:12px 4px 0">مرتبة بالأقرب لمعاده. العربيات بتتحسب من فواتير الزيت لوحدها، مفيش حاجة تدخلها.</p>
+  </div>
+</section>
+<section data-state="invoice">
+  <div class="appbar"><span class="back i">&#xe06f;</span><div class="t"><b>فاتورة 1088</b><span>معاينة PDF · A5</span></div><span class="ibtn"><i class="i">&#xe156;</i></span><span class="ibtn" style="color:var(--c-danger-ink)"><i class="i">&#xe18e;</i></span></div>
+  <div class="scroll pg" style="background:var(--c-surface)">
+    <div class="card pad" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span class="i" style="font-size:22px;color:var(--c-primary-ink)">&#xe1d5;</span><div style="flex:1;min-width:0"><div class="plate" style="font-size:1.0625rem"><bdi>م ن ع 6128</bdi></div><div class="note-line">ياسر حسين · <bdi dir="ltr">Mobil Super 5W-30</bdi> 4 لتر</div></div><span class="badge info">النهارده</span></div>
+      <div class="gauge big" style="margin:6px 0 0"><i class="f" style="width:0"></i><b class="k"></b></div>
+      <div class="gk"><span>اتغيّر النهارده</span><span>التغيير الجاي حوالين <bdi>11</bdi> يونيو</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--c-outline-variant);padding-top:10px"><div><b style="font-size:.875rem">المدة للعربية دي</b><div class="note-line">تقدير عام لزيت 5W-30</div></div><div class="stepper"><span class="sb i">&#xe11c;</span><span class="sv"><bdi>6</bdi> شهور</span><span class="sb i">&#xe13d;</span></div></div>
+    </div>
+    <div class="paper" style="height:196px;overflow:hidden"><h4>محل الجنزوري للزيوت</h4><div class="ln"><span>العميل</span><b>ياسر حسين</b></div><div class="ln"><span>رقم اللوحة</span><b><bdi>م ن ع 6128</bdi></b></div><div class="ln"><span><bdi dir="ltr">Mobil Super 5W-30</bdi> · 1 عبوة</span><b><bdi>1,150</bdi></b></div><div class="ln"><span>فلتر زيت · 1 قطعة</span><b><bdi>180</bdi></b></div><div class="ln"><b>الإجمالي</b><b><bdi>1,330</bdi> ج.م</b></div></div>
+    <div class="flag"><b>مش جزء من الشاشة.</b> دي الرسالة اللي هتوصل ياسر حسين لما تدوس «واتساب».</div>
+    <div style="background:var(--c-surface);display:flex;flex-direction:column;gap:8px">
+      <span class="day">النهارده</span>
+      <div class="bubble">
+        <div class="doc"><span class="pdf">PDF</span><span class="meta"><b>فاتورة <bdi dir="ltr">1088.pdf</bdi></b><span>صفحة واحدة · PDF</span></span></div>
+        <p class="caption">أهلًا يا ياسر حسين، دي فاتورتك رقم <bdi>1088</bdi> من محل الجنزوري للزيوت. الإجمالي <bdi>1,330</bdi> ج.م، والباقي عليك <bdi>830</bdi> ج.م. <mark>زيت عربية <bdi>م ن ع 6128</bdi> اتغيّر النهارده، وتغييره الجاي تقريبًا حوالين يونيو.</mark></p>
+        <span class="time"><bdi>3:40</bdi> م</span>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><div class="row2"><span class="btn wa-s xl" style="flex:2"><i class="wa">&#xf232;</i>واتساب</span><span class="btn line xl">تمام</span></div></div>
+</section>
+
+<section data-state="reminder-chat">
+  <div class="wa-head"><span class="i">&#xe06f;</span><span class="av">أ</span><div class="who"><b>أحمد سعيد</b><span><bdi>010 1234 5678</bdi></span></div><span class="i">&#xe134;</span></div>
+  <div class="wa-chat">
+    <span class="wa-screen-tag"><i class="wa" style="font-size:14px;color:var(--c-success-ink)">&#xf232;</i>واتساب نفسه، مش التطبيق</span>
+    <span class="day"><bdi>24</bdi> يونيو</span>
+    <div class="bubble"><div class="doc"><span class="pdf">PDF</span><span class="meta"><b>فاتورة <bdi dir="ltr">0954.pdf</bdi></b><span>صفحة واحدة · PDF</span></span></div><p class="caption">أهلًا يا أحمد سعيد، دي فاتورتك رقم <bdi>954</bdi> من محل الجنزوري للزيوت. الإجمالي <bdi>1,150</bdi> ج.م. <mark>زيت عربية <bdi>س ب ع 2190</bdi> اتغيّر النهارده، وتغييره الجاي تقريبًا حوالين ديسمبر.</mark></p><span class="time"><bdi>11:20</bdi> ص</span></div>
+    <div class="flag" style="margin-top:auto"><b>اللي اتكتب جاهز في الخانة.</b> الرسالة بتبدأ باسمه وفيها اللوحة وتاريخ آخر تغيير، فلو الشات غلط هتلاحظ قبل الإرسال. أنت اللي بتدوس إرسال.</div>
+  </div>
+  <div class="wa-bar"><div class="wa-in">أهلًا يا أحمد سعيد، معاك محل الجنزوري للزيوت. آخر مرة غيّرنا زيت عربية <bdi>س ب ع 2190</bdi> كانت يوم <bdi>24</bdi> يونيو، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.</div><span class="wa-send i">&#xe152;</span></div>
+</section>
+<section data-state="sent">
+  <div class="appbar"><span class="back i">&#xe06f;</span><div class="t"><b>تغيير الزيت</b><span>حسب العربية</span></div><span class="ibtn"><i class="i">&#xe29a;</i></span></div>
+  <div class="sum"><b><bdi>4</bdi> تقدر تفكّرهم</b><span class="badge neu"><i class="i">&#xe133;</i>1 بدون تليفون</span></div><div class="seg"><a class="on">معادها<b><bdi>6</bdi></b></a><a class="">لسه بدري<b><bdi>212</bdi></b></a><a class="">قديم<b><bdi>19</bdi></b></a></div>
+  <div class="scroll" style="padding:8px 16px 88px">
+    <div class="card" style="overflow:hidden"><div class="car-row"><div class="bd"><div class="l1"><span class="plate"><bdi>ق ه د 3516</bdi></span><span class="badge warn">معاده</span></div><div class="l2">سيد عبد الرحيم · <bdi dir="ltr">Shell HX7 10W-40</bdi></div><div class="l3"><span>فات 4 من 4 شهور</span><span>حوالين 8 ديسمبر</span></div><div class="gauge w"><i class="f" style="width:67%"></i><b class="k"></b></div></div><span class="btn tonal" style="min-width:48px;padding-inline:10px;font-size:.75rem"><i class="i">&#xe133;</i>زوّد رقمه</span><span class="i" style="font-size:18px;color:var(--c-outline);width:20px;text-align:center">&#xe06e;</span></div><div class="car-row"><div class="bd"><div class="l1"><span class="plate"><bdi>ن ر ل 4417</bdi></span><span class="badge warn">معاده</span></div><div class="l2">م. خالد فؤاد · <bdi dir="ltr">Castrol GTX 20W-50</bdi></div><div class="l3"><span>فات 3 من 3 شهور</span><span>حوالين 10 ديسمبر</span></div><div class="gauge w"><i class="f" style="width:67%"></i><b class="k"></b></div></div><span class="ibtn" style="color:var(--c-success-ink);background:var(--c-success-container)"><i class="wa">&#xf232;</i></span><span class="i" style="font-size:18px;color:var(--c-outline);width:20px;text-align:center">&#xe06e;</span></div><div class="car-row"><div class="bd"><div class="l1"><span class="plate"><bdi>ل ك م 5560</bdi></span><span class="badge warn">قرّب</span></div><div class="l2">محمود عبد الله · <bdi dir="ltr">Castrol GTX 15W-40</bdi></div><div class="l3"><span>فات 2.5 من 3 شهور</span><span>حوالين 20 ديسمبر</span></div><div class="gauge w"><i class="f" style="width:55%"></i><b class="k"></b></div></div><span class="ibtn" style="color:var(--c-success-ink);background:var(--c-success-container)"><i class="wa">&#xf232;</i></span><span class="i" style="font-size:18px;color:var(--c-outline);width:20px;text-align:center">&#xe06e;</span></div></div>
+    <div class="sum" style="padding-inline:4px"><b>اتفكّروا</b><span>(<bdi>1</bdi>) بيرجعوا فوق بعد <bdi>14</bdi> يوم</span></div>
+    <div class="card" style="overflow:hidden"><div class="car-row done"><div class="bd"><div class="l1"><span class="plate"><bdi>س ب ع 2190</bdi></span><span class="badge neu">اتفكّر · النهارده</span></div><div class="l2">أحمد سعيد · <bdi dir="ltr">Mobil Super 5W-30</bdi></div><div class="l3"><span>فات 5.5 من 6 شهور</span><span>حوالين 24 ديسمبر</span></div><div class="gauge w"><i class="f" style="width:61%"></i><b class="k"></b></div></div><span class="ibtn"><i class="wa">&#xf232;</i></span><span class="i" style="font-size:18px;color:var(--c-outline);width:20px;text-align:center">&#xe06e;</span></div></div>
+  </div>
+  <div class="snack"><span>فتحنا واتساب لأحمد سعيد</span><a>تراجع</a></div>
+</section>
+<section data-state="no-phone">
+  <div class="appbar"><span class="back i">&#xe06f;</span><div class="t"><b>تغيير الزيت</b><span>حسب العربية</span></div><span class="ibtn"><i class="i">&#xe29a;</i></span></div>
+  <div class="sum"><b><bdi>5</bdi> تقدر تفكّرهم</b><span class="badge neu"><i class="i">&#xe133;</i>1 بدون تليفون</span></div><div class="seg"><a class="on">معادها<b><bdi>6</bdi></b></a><a class="">لسه بدري<b><bdi>212</bdi></b></a><a class="">قديم<b><bdi>19</bdi></b></a></div>
+  <div class="scroll" style="padding:8px 16px 16px"><div class="card" style="overflow:hidden"><div class="car-row"><div class="bd"><div class="l1"><span class="plate"><bdi>ق ه د 3516</bdi></span><span class="badge warn">معاده</span></div><div class="l2">سيد عبد الرحيم · <bdi dir="ltr">Shell HX7 10W-40</bdi></div><div class="l3"><span>فات 4 من 4 شهور</span><span>حوالين 8 ديسمبر</span></div><div class="gauge w"><i class="f" style="width:67%"></i><b class="k"></b></div></div><span class="btn tonal" style="min-width:48px;padding-inline:10px;font-size:.75rem"><i class="i">&#xe133;</i>زوّد رقمه</span><span class="i" style="font-size:18px;color:var(--c-outline);width:20px;text-align:center">&#xe06e;</span></div><div class="car-row"><div class="bd"><div class="l1"><span class="plate"><bdi>ن ر ل 4417</bdi></span><span class="badge warn">معاده</span></div><div class="l2">م. خالد فؤاد · <bdi dir="ltr">Castrol GTX 20W-50</bdi></div><div class="l3"><span>فات 3 من 3 شهور</span><span>حوالين 10 ديسمبر</span></div><div class="gauge w"><i class="f" style="width:67%"></i><b class="k"></b></div></div><span class="ibtn" style="color:var(--c-success-ink);background:var(--c-success-container)"><i class="wa">&#xf232;</i></span><span class="i" style="font-size:18px;color:var(--c-outline);width:20px;text-align:center">&#xe06e;</span></div><div class="car-row"><div class="bd"><div class="l1"><span class="plate"><bdi>ل ك م 5560</bdi></span><span class="badge warn">قرّب</span></div><div class="l2">محمود عبد الله · <bdi dir="ltr">Castrol GTX 15W-40</bdi></div><div class="l3"><span>فات 2.5 من 3 شهور</span><span>حوالين 20 ديسمبر</span></div><div class="gauge w"><i class="f" style="width:55%"></i><b class="k"></b></div></div><span class="ibtn" style="color:var(--c-success-ink);background:var(--c-success-container)"><i class="wa">&#xf232;</i></span><span class="i" style="font-size:18px;color:var(--c-outline);width:20px;text-align:center">&#xe06e;</span></div></div></div>
+  <div class="scrim"></div>
+  <div class="sheet">
+    <span class="grab"></span>
+    <h3>رقم سيد عبد الرحيم</h3>
+    <div class="note-line" style="margin-top:-6px"><bdi>ق ه د 3516</bdi> · <bdi dir="ltr">Shell Helix HX7 10W-40</bdi> · معاد زيتها حوالين <bdi>8</bdi> ديسمبر</div>
+    <div><span class="lbl">رقم التليفون</span><div class="field"><span class="v"><bdi>01223456789</bdi></span><span class="ibtn pri"><i class="i">&#xe09c;</i></span></div><div class="note-line" style="margin-top:6px">الرقم بيتحفظ على العميل، وبيظهر عند ديونه كمان.</div></div>
+    <span class="btn wa-s xl block"><i class="wa">&#xf232;</i>احفظ وافتح واتساب</span>
+    <span class="btn text block">لسه</span>
+  </div>
+</section>
+<section data-state="empty">
+  <div class="appbar"><span class="back i">&#xe06f;</span><div class="t"><b>تغيير الزيت</b><span>حسب العربية</span></div><span class="ibtn"><i class="i">&#xe29a;</i></span></div>
+  <div class="sum"><b>مفيش حد تفكّره النهارده</b></div><div class="seg"><a class="on">معادها<b><bdi>0</bdi></b></a><a class="">لسه بدري<b><bdi>212</bdi></b></a><a class="">قديم<b><bdi>19</bdi></b></a></div>
+  <div class="empty"><span class="ring i">&#xe0b4;</span><h2>مفيش عربية معاد زيتها</h2><p>أقرب عربية <bdi>ن ك ر 3390</bdi> حوالين <bdi>3</bdi> يناير. هتظهر هنا لما يقرّب معادها.</p><span class="btn tonal xl">شوف اللي لسه بدري (<bdi>212</bdi>)</span></div>
+</section>
+<section data-state="first-run">
+  <div class="appbar"><span class="back i">&#xe06f;</span><div class="t"><b>تغيير الزيت</b><span>أول مرة</span></div><span class="ibtn"><i class="i">&#xe29a;</i></span></div>
+  <div class="scroll pg" style="gap:12px">
+    <div class="card pad" style="display:flex;flex-direction:column;gap:10px">
+      <b style="font-size:1rem">جمّعنا العربيات من فواتيرك القديمة</b>
+      <div class="note-line" style="font-size:.8125rem"><bdi>300</bdi> عميل · <bdi>326</bdi> عربية</div>
+      <div class="tile" style="padding-inline:0"><div class="tx"><b>11 عربية معاد زيتها قرّب أو عدّى</b><span>منهم 9 تقدر تفكّرهم و2 بدون تليفون</span></div><span class="badge warn">هيظهروا</span></div>
+      <div class="tile" style="padding-inline:0"><div class="tx"><b>21 عربية لسه بدري</b><span>هيظهروا لما يقرّب معادهم</span></div><span class="badge info">مستنيين</span></div>
+      <div class="tile" style="padding-inline:0"><div class="tx"><b>294 عربية قديمة</b><span>معادهم فات من أكتر من 3 شهور</span></div><span class="badge neu">متطويين</span></div>
+      <div><span class="lbl">نبدأ من آخر</span><div class="seg" style="margin:0"><a class="on">3 شهور<b><bdi>11</bdi> عربية</b></a><a>6 شهور<b><bdi>48</bdi> عربية</b></a><a>سنة<b><bdi>140</bdi> عربية</b></a></div></div>
+      <span class="btn xl block">تمام، وريني الـ<bdi>11</bdi></span>
+      <span class="btn text block">ابدأ من النهارده وسيب القديم كله</span>
+    </div>
+    <div class="card" style="overflow:hidden"><div class="car-row"><div class="bd"><div class="l1"><span class="plate"><bdi>ح م و 9021</bdi></span><span class="badge warn">متأخر</span></div><div class="l2">ورشة الحاج مجدي · <bdi dir="ltr">Total Quartz 10W-40</bdi></div><div class="l3"><span>فات 3.5 من 2.5 شهر · حسب مرّاته</span><span>حوالين 6 نوفمبر</span></div><div class="gauge w"><i class="f" style="width:93%"></i><b class="k"></b></div></div><span class="ibtn" style="color:var(--c-success-ink);background:var(--c-success-container)"><i class="wa">&#xf232;</i></span><span class="i" style="font-size:18px;color:var(--c-outline);width:20px;text-align:center">&#xe06e;</span></div><div class="car-row"><div class="bd"><div class="l1"><span class="plate"><bdi>ص ط ع 8032</bdi></span><span class="badge warn">معاده</span></div><div class="l2">محمود عبد الله · <bdi dir="ltr">Mobil 1 0W-20</bdi></div><div class="l3"><span>فات 6.5 من 6 شهور</span><span>حوالين 2 ديسمبر</span></div><div class="gauge w"><i class="f" style="width:72%"></i><b class="k"></b></div></div><span class="ibtn" style="color:var(--c-success-ink);background:var(--c-success-container)"><i class="wa">&#xf232;</i></span><span class="i" style="font-size:18px;color:var(--c-outline);width:20px;text-align:center">&#xe06e;</span></div><div class="car-row"><div class="bd"><div class="l1"><span class="plate"><bdi>ق ه د 3516</bdi></span><span class="badge warn">معاده</span></div><div class="l2">سيد عبد الرحيم · <bdi dir="ltr">Shell HX7 10W-40</bdi></div><div class="l3"><span>فات 4 من 4 شهور</span><span>حوالين 8 ديسمبر</span></div><div class="gauge w"><i class="f" style="width:67%"></i><b class="k"></b></div></div><span class="btn tonal" style="min-width:48px;padding-inline:10px;font-size:.75rem"><i class="i">&#xe133;</i>زوّد رقمه</span><span class="i" style="font-size:18px;color:var(--c-outline);width:20px;text-align:center">&#xe06e;</span></div><div class="fold"><span class="i" style="font-size:20px;color:var(--c-on-surface-variant)">&#xe06d;</span><div class="tx"><b>294 عربية قديمة</b>معادها فات من أكتر من 3 شهور</div></div></div>
+    <p class="note-line" style="margin:0 4px">بنعرض أول 15 عربية بس، والباقي بيتعد تحتهم.</p>
+  </div>
+</section>
+<section data-state="rule">
+  <div class="appbar"><span class="back i">&#xe06f;</span><div class="t"><b>قاعدة التقدير</b><span>كل تعديل بيتحفظ لوحده</span></div></div>
+  <div class="scroll pg">
+    <div class="callout info"><i class="i ic">&#xe0f9;</i><div><b>دي أرقام مقترحة، عدّلها براحتك</b><p>التطبيق بيخمّن نوع الزيت من رقم اللزوجة في اسمه، فمش دايمًا مظبوط.</p></div></div>
+    <div class="card" style="overflow:hidden">
+      <div class="sh"><b>مدة التغيير حسب الزيت</b></div>
+      <div class="rule-row"><div class="tx"><b>سينثتيك <span class="badge info">مقترح</span></b><span><bdi dir="ltr">5W-30 · 5W-40 · 0W-20</bdi></span></div><div class="stepper"><span class="sb i">&#xe11c;</span><span class="sv"><bdi>6</bdi> شهور</span><span class="sb i">&#xe13d;</span></div></div>
+      <div class="rule-row"><div class="tx"><b>نص صناعي <span class="badge warn">معدّل</span></b><span><bdi dir="ltr">10W-30 · 10W-40</bdi></span><span>المقترح <bdi>4</bdi> شهور</span></div><div class="stepper"><span class="sb i">&#xe11c;</span><span class="sv"><bdi>5</bdi> شهور</span><span class="sb i">&#xe13d;</span></div></div>
+      <div class="rule-row"><div class="tx"><b>معدني <span class="badge info">مقترح</span></b><span><bdi dir="ltr">15W-40 · 20W-50</bdi></span></div><div class="stepper"><span class="sb i">&#xe11c;</span><span class="sv"><bdi>3</bdi> شهور</span><span class="sb i">&#xe13d;</span></div></div>
+      <div class="rule-row"><div class="tx"><b>من غير رقم لزوجة <span class="badge info">مقترح</span></b><span><bdi dir="ltr">Helix HX7 · GTX</bdi></span></div><div class="stepper"><span class="sb i">&#xe11c;</span><span class="sv"><bdi>4</bdi> شهور</span><span class="sb i">&#xe13d;</span></div></div>
+    </div>
+    <div class="card" style="overflow:hidden">
+      <div class="sh"><b>امتى تظهر العربية</b></div>
+      <div class="rule-row"><div class="tx"><b>تقرّب قبل المعاد بـ</b></div><div class="stepper"><span class="sb i">&#xe11c;</span><span class="sv"><bdi>14</bdi> يوم</span><span class="sb i">&#xe13d;</span></div></div>
+      <div class="rule-row"><div class="tx"><b>تبقى قديم بعد المعاد بـ</b></div><div class="stepper"><span class="sb i">&#xe11c;</span><span class="sv"><bdi>90</bdi> يوم</span><span class="sb i">&#xe13d;</span></div></div>
+      <div class="rule-row"><div class="tx"><b>تتحسب تغيير من</b><span>أقل من كده بتبقى تكملة مش تغيير</span></div><div class="stepper"><span class="sb i">&#xe11c;</span><span class="sv"><bdi>3</bdi> لتر</span><span class="sb i">&#xe13d;</span></div></div>
+    </div>
+    <div class="callout"><i class="i ic" style="color:var(--c-primary-ink)">&#xe0b4;</i><div><b>بعد زيارتين، العربية بتمشي على مرّاتها هي</b><p>لما عربية تغيّر زيتها عندك مرتين، التطبيق بيستخدم متوسط الفرق بين آخر مرتين بدل الأرقام دي. ورشة الحاج مجدي مثلًا بتغيّر كل <bdi>2.5</bdi> شهر بدل <bdi>4</bdi>. وتقدر تعدّل المدة لعربية واحدة من صفحتها.</p></div></div>
+    <span class="btn text block">رجّع كل المقترح</span>
+  </div>
+</section>
+
+<section data-state="car">
+  <div class="appbar"><span class="back i">&#xe06f;</span><div class="t"><b><bdi>ح م و 9021</bdi></b><span>ورشة الحاج مجدي</span></div><span class="badge warn">متأخر</span></div>
+  <div class="scroll pg">
+    <div class="card pad" style="display:flex;flex-direction:column;gap:6px">
+      <b style="font-size:1.0625rem">فات 3.5 من 2.5 شهر</b>
+      <div class="gauge big w" style="margin-top:10px"><i class="f" style="width:93%"></i><b class="k"></b></div>
+      <div class="gk"><span>آخر تغيير <bdi>21</bdi> أغسطس</span><span>المعاد حوالين <bdi>6</bdi> نوفمبر</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--c-outline-variant);padding-top:10px;margin-top:8px"><div><b style="font-size:.875rem">المدة للعربية دي</b><div class="note-line">حسب مرّاته، المقترح <bdi>4</bdi> شهور</div></div><div class="stepper"><span class="sb i">&#xe11c;</span><span class="sv"><bdi>2.5</bdi> شهر</span><span class="sb i">&#xe13d;</span></div></div>
+    </div>
+    <div class="card">
+      <div class="tile" style="border-top:0"><span class="i" style="font-size:20px;color:var(--c-on-surface-variant)">&#xe19f;</span><div class="tx"><b>ورشة الحاج مجدي</b><span><bdi>010 1234 5678</bdi></span></div><span class="ibtn pri"><i class="i">&#xe134;</i></span></div>
+      <div class="tile"><span class="i" style="font-size:20px;color:var(--c-on-surface-variant)">&#xe1d5;</span><div class="tx"><b>عربيته التانية <bdi>ص ك ن 3344</bdi></b><span>لسه بدري، باقي شهرين</span></div><span class="i" style="font-size:18px;color:var(--c-outline)">&#xe06e;</span></div>
+    </div>
+    <div class="card" style="overflow:hidden">
+      <div class="sh"><b>تغييرات الزيت</b></div>
+      <div class="hist"><span class="dot est"></span><div class="tx"><b>المعاد · حوالين <bdi>6</bdi> نوفمبر</b><span>تقدير مش تاريخ أكيد</span></div></div>
+      <div class="hist"><span class="dot"></span><div class="tx"><b><bdi>21</bdi> أغسطس <bdi>2026</bdi></b><span><bdi dir="ltr">Total Quartz 10W-40</bdi> · 4 لتر · بعد 2.5 شهر</span></div></div>
+      <div class="hist"><span class="dot"></span><div class="tx"><b><bdi>2</bdi> يونيو <bdi>2026</bdi></b><span><bdi dir="ltr">Total Quartz 10W-40</bdi> · 4 لتر · بعد 2.5 شهر</span></div></div>
+      <div class="hist"><span class="dot"></span><div class="tx"><b><bdi>14</bdi> مارس <bdi>2026</bdi></b><span><bdi dir="ltr">Castrol GTX 20W-50</bdi> · 4 لتر</span></div></div>
+    </div>
+    <div class="card" style="overflow:hidden">
+      <div class="sh"><b>لو رد عليك</b></div>
+      <div class="act"><i class="i">&#xe145;</i><div class="tx"><b>غيّرها في مكان تاني</b><span>المدة بتبدأ من النهارده</span></div></div>
+      <div class="act"><i class="i">&#xe087;</i><div class="tx"><b>افكّرني بعدين</b><span>أسبوعين أو شهر</span></div></div>
+      <div class="act"><i class="i">&#xe1b2;</i><div class="tx"><b>العربية اتباعت</b><span>نوقّف التذكير ليها</span></div></div>
+    </div>
+  </div>
+  <div class="footer"><span class="btn wa-s xl block"><i class="wa">&#xf232;</i>افتح واتساب</span></div>
+</section>
+
+<!--STATES-->
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const states = [...new Set([...document.querySelectorAll('[data-state]')].map((s) => s.dataset.state))];
+  const set = (state) => {
+    document.querySelectorAll('[data-state]').forEach((s) => s.classList.toggle('is-active', s.dataset.state === state));
+    document.documentElement.dataset.theme = 'light';
+    document.querySelectorAll('#toolbar [data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === state));
+  };
+  let state = q.get('state') || states[0];
+  if (q.has('render')) { document.body.classList.add('render'); if (q.has('full')) document.body.classList.add('full'); }
+  const tb = document.getElementById('toolbar');
+  tb.innerHTML = `<strong>${document.title}</strong><span class="sep"></span>` +
+    states.map((s) => `<button data-s="${s}">${s}</button>`).join('') +
+    `<span class="sep"></span><button data-ts="1">Aa 1×</button><button data-ts="1.3">Aa 1.3×</button>`;
+  tb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) state = b.dataset.s;
+    if (b.dataset.ts) document.documentElement.style.fontSize = `${16 * Number(b.dataset.ts)}px`;
+    set(state);
+  });
+  set(state);
+})();
+</script>
+</body>
+</html>
