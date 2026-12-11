@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +9,7 @@ import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/app_format.dart';
+import 'package:oil/core/widgets/app_bottom_sheet.dart';
 import 'package:oil/core/widgets/contact_phone_button.dart';
 import 'package:oil/core/widgets/custom_text_input.dart';
 import 'package:oil/features/sales/model/reminder.dart';
@@ -276,6 +279,39 @@ void main() {
 
     expect(results, [true]);
   });
+
+  testWidgets(
+    'while it saves the sheet cannot be dragged, backed or tapped away',
+    (tester) async {
+      final gate = Completer<Either<Failure, Unit>>();
+      when(
+        () => repository.setReminder(any(), any()),
+      ).thenAnswer((_) => gate.future);
+      await open(tester, _target());
+
+      expect(
+        tester.widget<BottomSheet>(find.byType(BottomSheet)).enableDrag,
+        isFalse,
+      );
+      expect(find.byType(SheetDragHandle), findsNothing);
+
+      await tester.tap(find.text('حفظ'));
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('تذكير تغيير الزيت'), findsOneWidget);
+      expect(results, isEmpty);
+
+      gate.complete(const Right(unit));
+      await tester.pumpAndSettle();
+
+      expect(results, [true]);
+      expect(find.text('تذكير تغيير الزيت'), findsNothing);
+    },
+  );
 
   testWidgets(
     'closing the sheet without saving returns false and writes none',

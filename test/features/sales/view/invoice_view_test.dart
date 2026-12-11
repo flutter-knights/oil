@@ -538,7 +538,10 @@ void main() {
       ).called(1);
       expect(cubit.loads, [1065]);
       expect(find.text('تذكير تغيير الزيت'), findsNothing);
-      expect(find.text('معاد التغيير الجاي: يوم 25 ديسمبر تقريبًا'), findsOneWidget);
+      expect(
+        find.text('معاد التغيير الجاي: يوم 25 ديسمبر تقريبًا'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('«ضيف تذكير» opens the sheet on, at the grade’s months', (

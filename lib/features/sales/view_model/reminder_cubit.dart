@@ -63,6 +63,7 @@ class ReminderCubit extends Cubit<ReminderState> {
       );
       if (written.isLeft()) return written;
     }
+    if (!state.changed) return const Right(unit);
     return repository.setReminder(target.saleId, state.remindOn);
   }
 }

@@ -222,6 +222,30 @@ void main() {
       expect(await db.select(db.reminders).get(), isEmpty);
     });
 
+    test(
+      'an unchanged date keeps sent_at and the car’s newer reminder',
+      () async {
+        final sent = await sell(plate: plate, remindOn: due);
+        await source.markSent(sent, DateTime(2026, 7, 11));
+        final newer = await sell(plate: plate, remindOn: later);
+
+        await source.setReminder(sent, due);
+
+        expect(await storedSaleIds(), [sent, newer]);
+        expect((await storedFor(sent)).sentAt, DateTime(2026, 7, 11));
+        expect((await storedFor(sent)).remindOn, due);
+      },
+    );
+
+    test('the same day at another hour is still unchanged', () async {
+      final sent = await sell(plate: plate, remindOn: due);
+      await source.markSent(sent, DateTime(2026, 7, 11));
+
+      await source.setReminder(sent, DateTime(2026, 7, 10, 18));
+
+      expect((await storedFor(sent)).sentAt, DateTime(2026, 7, 11));
+    });
+
     test('a new date clears sent_at and keeps one row', () async {
       final id = await sell(plate: plate, remindOn: due);
       await source.markSent(id, DateTime(2026, 7, 11));

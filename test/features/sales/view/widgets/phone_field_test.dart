@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/core/widgets/contact_phone_button.dart';
+import 'package:oil/core/widgets/custom_text_input.dart';
 import 'package:oil/features/sales/view/widgets/phone_field.dart';
 
 import '../../../../support/pump_app.dart';
@@ -48,6 +49,36 @@ void main() {
       await expectMeetsGuidelines(tester);
     });
   }
+
+  testWidgets('a filled field leaves no gap below it', (tester) async {
+    final controller = TextEditingController(text: '01012345678');
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      testApp(
+        SizedBox(
+          width: 328,
+          child: PhoneField(
+            controller: controller,
+            pick: () async => null,
+            warning: 'تحذير',
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      tester.getSize(find.byType(PhoneField)).height,
+      tester.getSize(find.byType(CustomTextInput)).height,
+    );
+
+    controller.clear();
+    await tester.pump();
+
+    expect(
+      tester.getSize(find.byType(PhoneField)).height,
+      greaterThan(tester.getSize(find.byType(CustomTextInput)).height),
+    );
+  });
 
   testWidgets('types left to right on the phone keyboard in ASCII digits', (
     tester,

@@ -22,6 +22,7 @@ Future<bool> showReminderSheet(
 }) async {
   final saved = await showAppBottomSheet<bool>(
     context: context,
+    enableDrag: false,
     builder: (_) => BlocProvider(
       create: (_) => sl<ReminderCubit>()..start(target),
       child: _ReminderSheet(target: target, pickPhone: pickPhone),
@@ -83,36 +84,40 @@ class _ReminderSheetState extends State<_ReminderSheet> {
             previous.span != current.span ||
             previous.day != current.day ||
             previous.isBusy != current.isBusy,
-        builder: (context, state) => AppBottomSheet(
-          title: l10n.reminderSheetTitle,
-          footer: FormFooter(
-            decorated: false,
-            onPrimary: cubit.save,
-            primaryLabel: l10n.reminderSave,
-            isLoading: state.isBusy,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.s12,
-            children: [
-              ReminderChoices(
-                on: state.on,
-                onToggled: cubit.toggled,
-                span: state.activeSpan,
-                onSpan: cubit.spanPicked,
-                remindOn: state.remindOn,
-                pickedDay: state.day,
-                firstDay: reminderFirstDay(saleDay),
-                lastDay: reminderLastDay(saleDay),
-                onDayPicked: cubit.dayPicked,
-              ),
-              if (state.needsPhone)
-                PhoneField(
-                  controller: _phone,
-                  pick: widget.pickPhone,
-                  warning: l10n.reminderNoPhone,
+        builder: (context, state) => PopScope(
+          canPop: !state.isBusy,
+          child: AppBottomSheet(
+            showHandle: false,
+            title: l10n.reminderSheetTitle,
+            footer: FormFooter(
+              decorated: false,
+              onPrimary: cubit.save,
+              primaryLabel: l10n.reminderSave,
+              isLoading: state.isBusy,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.s12,
+              children: [
+                ReminderChoices(
+                  on: state.on,
+                  onToggled: cubit.toggled,
+                  span: state.activeSpan,
+                  onSpan: cubit.spanPicked,
+                  remindOn: state.remindOn,
+                  pickedDay: state.day,
+                  firstDay: reminderFirstDay(saleDay),
+                  lastDay: reminderLastDay(saleDay),
+                  onDayPicked: cubit.dayPicked,
                 ),
-            ],
+                if (state.needsPhone)
+                  PhoneField(
+                    controller: _phone,
+                    pick: widget.pickPhone,
+                    warning: l10n.reminderNoPhone,
+                  ),
+              ],
+            ),
           ),
         ),
       ),

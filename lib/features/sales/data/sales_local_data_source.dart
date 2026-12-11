@@ -309,6 +309,10 @@ class SalesLocalDataSource {
         )..where((row) => row.saleId.equals(saleId))).go();
         return;
       }
+      final stored = await (db.select(
+        db.reminders,
+      )..where((row) => row.saleId.equals(saleId))).getSingleOrNull();
+      if (stored != null && daysBetween(stored.remindOn, remindOn) == 0) return;
       final sale = await (db.select(
         db.sales,
       )..where((row) => row.id.equals(saleId))).getSingle();

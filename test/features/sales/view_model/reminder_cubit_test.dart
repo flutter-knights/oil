@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -71,13 +73,15 @@ void main() {
       expect(cubit.state.activeSpan, ReminderSpan.fourMonths);
     });
 
-    test('a stored date a chip makes preselects that chip', () {
-      cubit.start(_target(remindOn: _fourMonths, grade: '5W-30'));
+    test('a stored date a chip makes preselects that chip, for each chip', () {
+      for (final span in ReminderSpan.values) {
+        cubit.start(_target(remindOn: span.dueFrom(_saleDay)));
 
-      expect(cubit.state.on, isTrue);
-      expect(cubit.state.activeSpan, ReminderSpan.fourMonths);
-      expect(cubit.state.day, isNull);
-      expect(cubit.state.remindOn, _fourMonths);
+        expect(cubit.state.on, isTrue, reason: '$span');
+        expect(cubit.state.activeSpan, span, reason: '$span');
+        expect(cubit.state.day, isNull, reason: '$span');
+        expect(cubit.state.remindOn, span.dueFrom(_saleDay), reason: '$span');
+      }
     });
 
     test('a stored date no chip makes becomes the picked day', () {
@@ -255,15 +259,80 @@ void main() {
       ]);
     });
 
+    test('an unchanged date writes nothing', () async {
+      cubit.start(_target(remindOn: _fourMonths));
+
+      await cubit.save();
+      await settle();
+
+      verifyNever(() => repository.setReminder(any(), any()));
+      expect(writes(), [ReminderStatus.inProgress, ReminderStatus.saved]);
+    });
+
+    test('an unchanged day picked by hand writes nothing', () async {
+      final picked = DateTime(2026, 5, 1);
+      cubit.start(_target(remindOn: picked));
+      cubit.dayPicked(DateTime(2026, 5, 1, 9));
+
+      await cubit.save();
+
+      verifyNever(() => repository.setReminder(any(), any()));
+    });
+
+    test('no reminder kept off writes nothing', () async {
+      cubit.start(_target());
+      cubit.toggled(false);
+
+      await cubit.save();
+
+      verifyNever(() => repository.setReminder(any(), any()));
+      expect(cubit.state.status, ReminderStatus.saved);
+    });
+
+    test('an unchanged date still writes a typed phone', () async {
+      cubit.start(_target(remindOn: _fourMonths, hasPhone: false));
+      cubit.phoneChanged('01012345678');
+
+      await cubit.save();
+
+      verify(() => repository.setCustomerPhone(7, '01012345678')).called(1);
+      verifyNever(() => repository.setReminder(any(), any()));
+    });
+
+    test('a changed date or the switch off on a stored one writes', () async {
+      cubit.start(_target(remindOn: _fourMonths));
+      cubit.spanPicked(ReminderSpan.threeMonths);
+
+      await cubit.save();
+
+      verify(
+        () => repository.setReminder(1078, DateTime(2026, 6, 10)),
+      ).called(1);
+
+      final dropped = ReminderCubit(repository: repository)
+        ..start(_target(remindOn: _fourMonths))
+        ..toggled(false);
+      addTearDown(dropped.close);
+
+      await dropped.save();
+
+      verify(() => repository.setReminder(1078, null)).called(1);
+    });
+
     test('a save that ends after the cubit closed emits nothing', () async {
+      final gate = Completer<Either<Failure, Unit>>();
+      when(
+        () => repository.setReminder(any(), any()),
+      ).thenAnswer((_) => gate.future);
       cubit.start(_target());
 
       final saving = cubit.save();
       await cubit.close();
-
+      gate.complete(const Right(unit));
       await saving;
+      await settle();
 
-      expect(cubit.isClosed, isTrue);
+      expect(writes(), [ReminderStatus.inProgress]);
     });
   });
 }

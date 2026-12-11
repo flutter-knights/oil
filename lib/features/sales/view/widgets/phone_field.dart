@@ -25,8 +25,8 @@ class PhoneField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.s12,
       children: [
         CustomTextInput(
           label: l10n.newSalePhone,
@@ -41,10 +41,15 @@ class PhoneField extends StatelessWidget {
         ValueListenableBuilder(
           valueListenable: controller,
           builder: (context, value, _) => value.text.trim().isEmpty
-              ? Text(
-                  warning,
-                  style: TS.regular12.copyWith(
-                    color: AppTone.warning.colors.color,
+              ? Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    top: AppSpacing.s12,
+                  ),
+                  child: Text(
+                    warning,
+                    style: TS.regular12.copyWith(
+                      color: AppTone.warning.colors.color,
+                    ),
                   ),
                 )
               : const SizedBox.shrink(),

@@ -32,6 +32,13 @@ final class ReminderState extends Equatable {
     return day ?? span?.dueFrom(saleDay);
   }
 
+  bool get changed {
+    final stored = target?.remindOn;
+    final next = remindOn;
+    if (stored == null || next == null) return stored != next;
+    return daysBetween(stored, next) != 0;
+  }
+
   bool get needsPhone => target != null && !target!.hasPhone;
 
   bool get isBusy => switch (status) {
