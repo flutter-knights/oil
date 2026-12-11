@@ -11,6 +11,7 @@ Future<Uint8List> buildInvoicePdf(
   Invoice invoice,
   AppLocalizations ar, {
   required ShopSettings? shop,
+  bool withBalance = false,
 }) async {
   final doc = await pdfDocument();
   final plate = invoice.plate;
@@ -63,6 +64,16 @@ Future<Uint8List> buildInvoicePdf(
             ar.newSaleRemaining,
             invoice.remaining,
             color: pdfOwed,
+          ),
+        ],
+        if (withBalance && invoice.owesOnOthers) ...[
+          pdfRule(),
+          pdfTotalRow(
+            ar,
+            ar.invoiceAccountTotal,
+            invoice.owed,
+            color: pdfOwed,
+            bold: true,
           ),
         ],
       ]),

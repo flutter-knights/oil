@@ -32,8 +32,14 @@ void main() {
   Future<({List<String> pages, List<String> streams, String drawing})> render(
     Invoice invoice, {
     ShopSettings? shop,
+    bool withBalance = false,
   }) async {
-    final pdf = await buildInvoicePdf(invoice, ar, shop: shop);
+    final pdf = await buildInvoicePdf(
+      invoice,
+      ar,
+      shop: shop,
+      withBalance: withBalance,
+    );
     final text = latin1.decode(pdf);
     expect(text, startsWith('%PDF-'));
     final streams = pdfStreams(pdf);
@@ -159,6 +165,28 @@ void main() {
       expect(pdfTextCount(voided.drawing), pdfTextCount(cash.drawing) + 1);
     },
   );
+
+  test(
+    'with the balance, a customer owing on other invoices gets the balance row',
+    () async {
+      final owing = sampleInvoice(owed: const Money.pounds(5000));
+      final plain = await render(owing);
+      final balanced = await render(owing, withBalance: true);
+
+      expect(balanced.pages, [_a5]);
+      expect(
+        pdfTextCount(balanced.drawing),
+        greaterThan(pdfTextCount(plain.drawing)),
+      );
+    },
+  );
+
+  test('with the balance, nothing owed elsewhere adds nothing', () async {
+    final plain = await render(sampleInvoice());
+    final balanced = await render(sampleInvoice(), withBalance: true);
+
+    expect(pdfTextCount(balanced.drawing), pdfTextCount(plain.drawing));
+  });
 
   test('a long invoice runs onto more A5 pages and draws its totals', () async {
     final pdf = await render(

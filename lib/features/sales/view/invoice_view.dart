@@ -32,6 +32,7 @@ import '../model/reminder.dart';
 import '../view_model/invoice_cubit.dart';
 import '../view_model/invoice_state.dart';
 import 'invoice/invoice_pdf.dart';
+import 'widgets/invoice_send_sheet.dart';
 import 'widgets/reminder_sheet.dart';
 import 'widgets/sale_text.dart';
 import 'widgets/void_sale_sheet.dart';
@@ -140,13 +141,19 @@ class _InvoiceViewState extends State<InvoiceView> {
   }
 
   Future<void> _send(Invoice invoice) async {
+    final withBalance = invoice.owesOnOthers
+        ? await showInvoiceSendSheet(context, owed: invoice.owed)
+        : false;
+    if (withBalance == null || !mounted) return;
     setState(() => _sending = true);
     final ar = lookupAppLocalizations(const Locale('ar'));
-    final shopName =
-        context.read<SettingsCubit>().state.settings?.shopName ?? ar.appTitle;
+    final shop = context.read<SettingsCubit>().state.settings;
+    final shopName = shop?.shopName ?? ar.appTitle;
     await sendOnWhatsapp(
       context,
-      pdf: _pdf!,
+      pdf: withBalance
+          ? buildInvoicePdf(invoice, ar, shop: shop, withBalance: true)
+          : _pdf!,
       fileName: _fileName(invoice),
       text: invoice.whatsappMessage(ar, shopName, today: DateTime.now()),
       phone: invoice.customerPhone,

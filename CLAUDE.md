@@ -265,7 +265,10 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   customer owes on another invoice (`Invoice.owesOnOthers`), cash or آجل, with no setting to turn it off or
   reword it; `getInvoice` reads `Invoice.owed` from the customer's live آجل sales, old debts
   included, and `owed_parity_test.dart` pins it to `Statement.remaining`. The PDF is named «فاتورة
-  {id} - {dd-MM-yyyy}.pdf». Spec and plan: `docs/superpowers/specs/2026-12-10-invoice-account-total-design.md`,
+  {id} - {dd-MM-yyyy}.pdf». WhatsApp drops a PDF's caption (checked on 2.26.48: every intent shape, only an image keeps it), so
+  08's «واتساب» asks first when the customer owes on another invoice (`showInvoiceSendSheet`): «الفاتورة ومعاها
+  إجمالي حسابه» sends a PDF built `withBalance`, whose last total row is «إجمالي حسابك لحد النهارده», and «الفاتورة
+  بس» sends the preview. Spec and plan: `docs/superpowers/specs/2026-12-10-invoice-account-total-design.md`,
   `docs/superpowers/specs/2026-12-11-invoice-message-polish-design.md` and the matching plans.
 - `lib/features/home/` — the home tab (01): the blue hero with the shop's name and today's date,
   two quick actions («بيع جديد» pushes `/new-sale`, «تسجيل دفعة» goes to the debts tab), the debts
