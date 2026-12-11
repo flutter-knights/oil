@@ -1033,5 +1033,17 @@
   "reminderMessageFirst": "أهلًا يا {name}، معاك {shop}. آخر مرة غيّرنا زيت عربية {plate} كانت في شهر {month}، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.",
   "@reminderMessageFirst": {"description": "First oil-change reminder sent on WhatsApp, always Arabic, for a car with a plate", "placeholders": {"name": {"type": "String", "example": "أحمد سعيد"}, "shop": {"type": "String", "example": "محل الجنزوري للزيوت"}, "plate": {"type": "String", "example": "ج ر 3306"}, "month": {"type": "String", "example": "أغسطس"}}},
   "reminderMessageFirstNoPlate": "أهلًا يا {name}، معاك {shop}. آخر مرة غيّرنا زيت عربيتك كانت في شهر {month}، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.",
-  "@reminderMessageFirstNoPlate": {"description": "First oil-change reminder sent on WhatsApp, always Arabic, for a car with no plate", "placeholders": {"name": {"type": "String", "example": "أحمد سعيد"}, "shop": {"type": "String", "example": "محل الجنزوري للزيوت"}, "month": {"type": "String", "example": "أغسطس"}}}
+  "@reminderMessageFirstNoPlate": {"description": "First oil-change reminder sent on WhatsApp, always Arabic, for a car with no plate", "placeholders": {"name": {"type": "String", "example": "أحمد سعيد"}, "shop": {"type": "String", "example": "محل الجنزوري للزيوت"}, "month": {"type": "String", "example": "أغسطس"}}},
+  "reminderSwitch": "فكّرني بتغيير الزيت",
+  "@reminderSwitch": {"description": "03's switch row, shown when the lines make an oil change: set a reminder for the next one"},
+  "reminderSpanTwoWeeks": "أسبوعين",
+  "@reminderSpanTwoWeeks": {"description": "Reminder choice: two weeks after the sale"},
+  "reminderSpanMonths": "{count, plural, =0{0 شهر} =1{شهر} =2{شهرين} few{{count} شهور} many{{count} شهر} other{{count} شهر}}",
+  "@reminderSpanMonths": {"description": "Reminder choice: that many months after the sale (1, 2, 3, 4 or 6)", "placeholders": {"count": {"type": "int", "example": "4"}}},
+  "reminderPickDay": "اختار يوم",
+  "@reminderPickDay": {"description": "Reminder button that opens the calendar, before a day is picked"},
+  "reminderDueLine": "معاد التغيير الجاي: يوم {date} تقريبًا",
+  "@reminderDueLine": {"description": "Line under the reminder choices: the day the next oil change is estimated", "placeholders": {"date": {"type": "String", "example": "11 أبريل"}}},
+  "reminderNoPhone": "من غير رقم مش هنقدر نبعتله تذكير",
+  "@reminderNoPhone": {"description": "Warning under 03's phone field for a reminder while the phone is empty"}
 }

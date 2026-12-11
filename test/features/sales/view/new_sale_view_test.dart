@@ -10,12 +10,14 @@ import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/error/field_error.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/core/widgets/contact_phone_button.dart';
 import 'package:oil/core/widgets/custom_text_input.dart';
 import 'package:oil/core/widgets/form_footer.dart';
 import 'package:oil/features/products/data/products_repository.dart';
 import 'package:oil/features/products/model/sale_mode.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
+import 'package:oil/features/sales/model/reminder.dart';
 import 'package:oil/features/sales/model/sale_line.dart';
 import 'package:oil/features/sales/view/new_sale_view.dart';
 import 'package:oil/features/sales/view_model/new_sale_cubit.dart';
@@ -34,6 +36,9 @@ class _FakeNewSaleCubit extends Cubit<NewSaleState> implements NewSaleCubit {
   final added = <SaleLine>[];
   final updated = <(int, SaleLine)>[];
   final removed = <int>[];
+  final toggles = <bool>[];
+  final spans = <ReminderSpan>[];
+  final days = <DateTime>[];
   var starts = 0;
   var submits = 0;
   var confirms = 0;
@@ -67,6 +72,15 @@ class _FakeNewSaleCubit extends Cubit<NewSaleState> implements NewSaleCubit {
 
   @override
   void removeLine(int index) => removed.add(index);
+
+  @override
+  void reminderToggled(bool on) => toggles.add(on);
+
+  @override
+  void reminderSpanPicked(ReminderSpan span) => spans.add(span);
+
+  @override
+  void reminderDayPicked(DateTime day) => days.add(day);
 
   @override
   void confirmShortage() {
@@ -123,6 +137,17 @@ final _ready = NewSaleState(
   products: [_mobil, _castrol],
   status: NewSaleStatus.editing,
 );
+final _oilSale = _ready.copyWith(
+  customers: [
+    sampleCustomer(phone: '01012345678'),
+    sampleCustomer(id: 2, name: 'خالد سعيد'),
+  ],
+  lines: [sampleLine(product: _mobil)],
+  today: DateTime(2026, 11, 14),
+  input: {SaleField.customerName: 'خالد سعيد'},
+);
+const _reminderSwitch = 'فكّرني بتغيير الزيت';
+const _reminderNoPhone = 'من غير رقم مش هنقدر نبعتله تذكير';
 
 void main() {
   setUpAll(loadAppFonts);
@@ -745,4 +770,224 @@ void main() {
       );
     }
   }
+
+  group('the oil-change reminder', () {
+    testWidgets(
+      'shows only with an oil change, between the lines and payment',
+      (tester) async {
+        final cubit = await pump(tester, _ready);
+
+        expect(find.text(_reminderSwitch), findsNothing);
+
+        cubit.push(_oilSale);
+        await tester.pumpAndSettle();
+
+        expect(find.text(_reminderSwitch), findsOneWidget);
+        final switchY = tester.getTopLeft(find.text(_reminderSwitch)).dy;
+        expect(
+          tester.getTopLeft(find.text('الأصناف · 1')).dy,
+          lessThan(switchY),
+        );
+        expect(
+          tester.getTopLeft(find.text('طريقة الدفع')).dy,
+          greaterThan(switchY),
+        );
+      },
+    );
+
+    testWidgets('the switch reaches the Cubit, and off shows no choices', (
+      tester,
+    ) async {
+      final cubit = await pump(tester, _oilSale);
+
+      expect(find.byType(ChoiceChip), findsNothing);
+      expect(find.text(_reminderNoPhone), findsNothing);
+
+      await tester.tap(find.byType(Switch));
+
+      expect(cubit.toggles, [true]);
+    });
+
+    testWidgets('on shows the choices from the state and reports a pick', (
+      tester,
+    ) async {
+      final cubit = await pump(
+        tester,
+        _oilSale.copyWith(
+          reminderOn: true,
+          reminderSpan: ReminderSpan.twoMonths,
+        ),
+      );
+
+      expect(find.byType(ChoiceChip), findsNWidgets(6));
+      expect(
+        find.text('معاد التغيير الجاي: يوم 14 يناير تقريبًا'),
+        findsOneWidget,
+      );
+
+      await tapText(tester, '3 شهور');
+
+      expect(cubit.spans, [ReminderSpan.threeMonths]);
+    });
+
+    testWidgets('a back-dated sale opens the calendar after its own day', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        _oilSale.copyWith(day: DateTime(2026, 11, 12), reminderOn: true),
+      );
+
+      await tapText(tester, 'اختار يوم');
+
+      final calendar = tester.widget<CalendarDatePicker>(
+        find.byType(CalendarDatePicker),
+      );
+      expect(calendar.firstDate, DateTime(2026, 11, 13));
+      expect(calendar.lastDate, DateTime(2027, 11, 12));
+    });
+
+    testWidgets('a cash sale with no phone on file asks for one under it', (
+      tester,
+    ) async {
+      final cubit = await pump(tester, _oilSale.copyWith(reminderOn: true));
+
+      expect(find.text(_reminderNoPhone), findsOneWidget);
+      expect(find.byType(ContactPhoneButton), findsOneWidget);
+      expect(find.text('من غير تليفون هيبقى صعب تتابع الدين'), findsNothing);
+
+      await tester.enterText(field('رقم التليفون'), '01234567890');
+      await tester.pumpAndSettle();
+
+      expect(cubit.fields, contains((SaleField.phone, '01234567890')));
+    });
+
+    testWidgets('the warning goes once a number is in the field', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        _oilSale.copyWith(
+          reminderOn: true,
+          input: {
+            SaleField.customerName: 'خالد سعيد',
+            SaleField.phone: '01234567890',
+          },
+        ),
+      );
+
+      expect(textOf(tester, 'رقم التليفون'), '01234567890');
+      expect(find.text(_reminderNoPhone), findsNothing);
+    });
+
+    testWidgets('a customer with a phone on file gets no field', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        _oilSale.copyWith(
+          reminderOn: true,
+          input: {
+            SaleField.customerName: 'محمد فتحي',
+            SaleField.phone: '01012345678',
+          },
+        ),
+      );
+
+      expect(find.byType(ContactPhoneButton), findsNothing);
+      expect(find.text('رقم التليفون'), findsNothing);
+    });
+
+    testWidgets('a customer whose phone is blank gets the field', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        _oilSale.copyWith(
+          customers: [sampleCustomer(phone: '  ')],
+          reminderOn: true,
+          input: {SaleField.customerName: 'محمد فتحي'},
+        ),
+      );
+
+      expect(find.text(_reminderNoPhone), findsOneWidget);
+    });
+
+    testWidgets('a deferred sale has the debt panel field only, kept across', (
+      tester,
+    ) async {
+      final cubit = await pump(
+        tester,
+        _oilSale.copyWith(
+          reminderOn: true,
+          input: {
+            SaleField.customerName: 'خالد سعيد',
+            SaleField.phone: '01234567890',
+          },
+        ),
+      );
+      expect(find.byType(ContactPhoneButton), findsOneWidget);
+
+      cubit.push(cubit.state.copyWith(isDebt: true));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ContactPhoneButton), findsOneWidget);
+      expect(find.text(_reminderNoPhone), findsNothing);
+      expect(textOf(tester, 'رقم التليفون'), '01234567890');
+
+      cubit.push(
+        cubit.state.copyWith(
+          isDebt: true,
+          input: {SaleField.customerName: 'خالد سعيد'},
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('من غير تليفون هيبقى صعب تتابع الدين'), findsOneWidget);
+      expect(find.text(_reminderNoPhone), findsNothing);
+      expect(find.byType(ContactPhoneButton), findsOneWidget);
+    });
+
+    for (final locale in testLocales) {
+      testWidgets(
+        'the section holds at 320 wide and 1.3x text, ${locale.languageCode}',
+        (tester) async {
+          tester.view.physicalSize = const Size(320, 640);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+
+          await pump(
+            tester,
+            _oilSale.copyWith(
+              reminderOn: true,
+              reminderDay: () => DateTime(2027, 3, 20),
+            ),
+            locale: locale,
+            textScale: 1.3,
+          );
+
+          expect(find.byType(ChoiceChip), findsNWidgets(6));
+          expect(find.byType(ContactPhoneButton), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+
+    testWidgets('a picked contact fills the reminder phone field', (
+      tester,
+    ) async {
+      final cubit = await pump(
+        tester,
+        _oilSale.copyWith(reminderOn: true),
+        picked: '01199887766',
+      );
+
+      await tester.ensureVisible(find.byType(ContactPhoneButton));
+      await tester.tap(find.byType(ContactPhoneButton));
+      await tester.pumpAndSettle();
+
+      expect(textOf(tester, 'رقم التليفون'), '01199887766');
+      expect(cubit.fields, contains((SaleField.phone, '01199887766')));
+    });
+  });
 }

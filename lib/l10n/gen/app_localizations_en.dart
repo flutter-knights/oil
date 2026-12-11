@@ -1511,4 +1511,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String reminderMessageFirstNoPlate(String name, String shop, String month) {
     return 'Hello $name, this is $shop. We last changed your car\'s oil in $month; the next change is coming up. Visit us any time.';
   }
+
+  @override
+  String get reminderSwitch => 'Remind me about the oil change';
+
+  @override
+  String get reminderSpanTwoWeeks => '2 weeks';
+
+  @override
+  String reminderSpanMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderPickDay => 'Pick a day';
+
+  @override
+  String reminderDueLine(String date) {
+    return 'Next oil change: around $date';
+  }
+
+  @override
+  String get reminderNoPhone => 'Without a number we can\'t send a reminder';
 }

@@ -2567,6 +2567,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أهلًا يا {name}، معاك {shop}. آخر مرة غيّرنا زيت عربيتك كانت في شهر {month}، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.'**
   String reminderMessageFirstNoPlate(String name, String shop, String month);
+
+  /// 03's switch row, shown when the lines make an oil change: set a reminder for the next one
+  ///
+  /// In ar, this message translates to:
+  /// **'فكّرني بتغيير الزيت'**
+  String get reminderSwitch;
+
+  /// Reminder choice: two weeks after the sale
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوعين'**
+  String get reminderSpanTwoWeeks;
+
+  /// Reminder choice: that many months after the sale (1, 2, 3, 4 or 6)
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{0 شهر} =1{شهر} =2{شهرين} few{{count} شهور} many{{count} شهر} other{{count} شهر}}'**
+  String reminderSpanMonths(int count);
+
+  /// Reminder button that opens the calendar, before a day is picked
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار يوم'**
+  String get reminderPickDay;
+
+  /// Line under the reminder choices: the day the next oil change is estimated
+  ///
+  /// In ar, this message translates to:
+  /// **'معاد التغيير الجاي: يوم {date} تقريبًا'**
+  String reminderDueLine(String date);
+
+  /// Warning under 03's phone field for a reminder while the phone is empty
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير رقم مش هنقدر نبعتله تذكير'**
+  String get reminderNoPhone;
 }
 
 class _AppLocalizationsDelegate

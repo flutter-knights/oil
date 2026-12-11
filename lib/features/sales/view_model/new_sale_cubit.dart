@@ -10,6 +10,7 @@ import '../../../core/utils/money.dart';
 import '../../products/data/products_repository.dart';
 import '../data/sales_repository.dart';
 import '../model/customer.dart';
+import '../model/reminder.dart';
 import '../model/sale_draft.dart';
 import '../model/sale_line.dart';
 import 'new_sale_state.dart';
@@ -31,6 +32,7 @@ class NewSaleCubit extends Cubit<NewSaleState> {
         status: NewSaleStatus.loading,
         failure: () => null,
         day: day,
+        today: dateOnly(now()),
       ),
     );
     final (customers, products) = await (
@@ -90,6 +92,14 @@ class NewSaleCubit extends Cubit<NewSaleState> {
       ),
     );
   }
+
+  void reminderToggled(bool on) => emit(state.copyWith(reminderOn: on));
+
+  void reminderSpanPicked(ReminderSpan span) =>
+      emit(state.copyWith(reminderSpan: span, reminderDay: () => null));
+
+  void reminderDayPicked(DateTime day) =>
+      emit(state.copyWith(reminderDay: () => dateOnly(day)));
 
   void addLine(SaleLine line) => _place(line, null);
 
@@ -188,10 +198,13 @@ class NewSaleCubit extends Cubit<NewSaleState> {
       }
     }
     if (errors.isNotEmpty) return null;
+    final remindOn = state.remindOn;
     return SaleDraft(
       customerId: state.match?.id,
       customerName: name,
-      phone: state.isDebt && phone.isNotEmpty ? phone : null,
+      phone: (state.isDebt || remindOn != null) && phone.isNotEmpty
+          ? phone
+          : null,
       isDebt: state.isDebt,
       plate: state.isDebt ? plate : null,
       paidNow: state.isDebt ? state.paidNow : Money.zero,
@@ -200,6 +213,8 @@ class NewSaleCubit extends Cubit<NewSaleState> {
         final day? => atClockOn(day, now()),
         null => null,
       },
+      remindOn: remindOn,
+      isOilChange: state.oilVisit != null,
     );
   }
 }

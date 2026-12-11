@@ -8,7 +8,9 @@ import 'package:oil/core/error/field_error.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/products/model/sale_mode.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
+import 'package:oil/features/sales/model/reminder.dart';
 import 'package:oil/features/sales/model/sale_draft.dart';
+import 'package:oil/features/sales/model/sale_line.dart';
 import 'package:oil/features/sales/model/stock.dart';
 import 'package:oil/features/sales/view_model/new_sale_cubit.dart';
 import 'package:oil/features/sales/view_model/new_sale_state.dart';
@@ -282,6 +284,7 @@ void main() {
             isDebt: false,
             paidNow: Money.zero,
             lines: [line],
+            isOilChange: true,
           ),
         ),
       ).called(1);
@@ -319,6 +322,7 @@ void main() {
             plate: 'ن ص ق 7310',
             paidNow: const Money.pounds(1000),
             lines: [line],
+            isOilChange: true,
           ),
         ),
       ).called(1);
@@ -349,6 +353,7 @@ void main() {
             plate: 'ن ص ق 7310',
             paidNow: Money.zero,
             lines: [line],
+            isOilChange: true,
           ),
         ),
       ).called(1);
@@ -611,4 +616,186 @@ void main() {
       expect(cubit.state.savedId, isNull);
     },
   );
+
+  group('reminder', () {
+    final shell = sampleProduct(
+      id: 5,
+      brand: 'Shell',
+      grade: '10W-40',
+      name: 'Shell Helix 10W-40',
+    );
+    late NewSaleCubit dated;
+
+    SaleLine litres(int ml) =>
+        sampleLine(product: castrol, unit: LineUnit.liter, qty: ml);
+
+    setUp(() async {
+      when(() => repository.add(any())).thenAnswer((_) async => const Right(1));
+      dated = NewSaleCubit(
+        repository: repository,
+        productsRepository: productsRepository,
+        now: () => DateTime(2026, 11, 14, 15, 40, 12),
+      );
+      addTearDown(dated.close);
+      await dated.start();
+      dated.fieldChanged(SaleField.customerName, 'محمد فتحي');
+    });
+
+    Future<SaleDraft> submitted() async {
+      await dated.submit();
+      return verify(() => repository.add(captureAny())).captured.last
+          as SaleDraft;
+    }
+
+    test('is off by default, with no reminder in the draft', () async {
+      dated.addLine(sampleLine(product: mobil));
+
+      expect(dated.state.reminderOn, isFalse);
+      expect(dated.state.remindOn, isNull);
+      final draft = await submitted();
+      expect(draft.isOilChange, isTrue);
+      expect(draft.remindOn, isNull);
+    });
+
+    test('on, it starts at the grade: 5W six months, 10W four, 20W three', () {
+      dated
+        ..reminderToggled(true)
+        ..addLine(sampleLine(product: mobil));
+      expect(dated.state.remindOn, DateTime(2027, 5, 14));
+
+      dated.updateLine(0, sampleLine(product: shell));
+      expect(dated.state.remindOn, DateTime(2027, 3, 14));
+
+      dated.updateLine(0, litres(4000));
+      expect(dated.state.remindOn, DateTime(2027, 2, 14));
+    });
+
+    test('a picked span stays when the lines change grade', () {
+      dated
+        ..reminderToggled(true)
+        ..addLine(sampleLine(product: mobil))
+        ..reminderSpanPicked(ReminderSpan.twoMonths)
+        ..updateLine(0, sampleLine(product: shell));
+
+      expect(dated.state.remindOn, DateTime(2027, 1, 14));
+      expect(dated.state.activeSpan, ReminderSpan.twoMonths);
+    });
+
+    test('a picked day wins over the span, and a span picked after it', () {
+      dated
+        ..reminderToggled(true)
+        ..addLine(sampleLine(product: mobil))
+        ..reminderSpanPicked(ReminderSpan.twoWeeks)
+        ..reminderDayPicked(DateTime(2027, 3, 20, 9, 30));
+
+      expect(dated.state.remindOn, DateTime(2027, 3, 20));
+      expect(dated.state.activeSpan, isNull);
+
+      dated.reminderSpanPicked(ReminderSpan.month);
+
+      expect(dated.state.remindOn, DateTime(2026, 12, 14));
+      expect(dated.state.reminderDay, isNull);
+    });
+
+    test('turned off and on again it keeps the last choice', () {
+      dated
+        ..reminderToggled(true)
+        ..addLine(sampleLine(product: mobil))
+        ..reminderDayPicked(DateTime(2027, 3, 20))
+        ..reminderToggled(false);
+
+      expect(dated.state.remindOn, isNull);
+
+      dated.reminderToggled(true);
+
+      expect(dated.state.remindOn, DateTime(2027, 3, 20));
+    });
+
+    test('losing the oil change drops the reminder from the draft', () async {
+      dated
+        ..reminderToggled(true)
+        ..addLine(sampleLine(product: mobil))
+        ..addLine(
+          sampleLine(
+            product: sampleProduct(id: 6, grade: '', brand: 'فلتر'),
+          ),
+        )
+        ..removeLine(0);
+
+      expect(dated.state.oilVisit, isNull);
+      expect(dated.state.remindOn, isNull);
+      final draft = await submitted();
+      expect(draft.isOilChange, isFalse);
+      expect(draft.remindOn, isNull);
+    });
+
+    test('a back-dated sale counts from its own day', () async {
+      final back = NewSaleCubit(
+        repository: repository,
+        productsRepository: productsRepository,
+        now: () => DateTime(2026, 11, 14, 15, 40, 12),
+      );
+      addTearDown(back.close);
+      await back.start(day: DateTime(2026, 11, 12, 18));
+      back
+        ..reminderToggled(true)
+        ..addLine(sampleLine(product: shell));
+
+      expect(back.state.saleDay, DateTime(2026, 11, 12));
+      expect(back.state.remindOn, DateTime(2027, 3, 12));
+
+      back.reminderSpanPicked(ReminderSpan.twoWeeks);
+
+      expect(back.state.remindOn, DateTime(2026, 11, 26));
+    });
+
+    test('there is no date before the cubit has started', () {
+      final fresh = NewSaleCubit(
+        repository: repository,
+        productsRepository: productsRepository,
+      );
+      addTearDown(fresh.close);
+      fresh
+        ..reminderToggled(true)
+        ..addLine(sampleLine(product: mobil));
+
+      expect(fresh.state.saleDay, isNull);
+      expect(fresh.state.remindOn, isNull);
+    });
+
+    test(
+      'the draft carries the typed phone on a cash sale with one set',
+      () async {
+        dated
+          ..fieldChanged(SaleField.phone, '01234567890')
+          ..addLine(sampleLine(product: mobil))
+          ..reminderToggled(true);
+
+        final draft = await submitted();
+
+        expect(draft.phone, '01234567890');
+        expect(draft.remindOn, DateTime(2027, 5, 14));
+      },
+    );
+
+    test('a cash sale with the reminder off sends no phone', () async {
+      dated
+        ..fieldChanged(SaleField.phone, '01234567890')
+        ..addLine(sampleLine(product: mobil));
+
+      expect((await submitted()).phone, isNull);
+    });
+
+    test('cash, آجل and cash again keeps the typed phone', () async {
+      dated
+        ..addLine(sampleLine(product: mobil))
+        ..reminderToggled(true)
+        ..fieldChanged(SaleField.phone, '01234567890')
+        ..paymentChanged(true)
+        ..paymentChanged(false);
+
+      expect(dated.state.text(SaleField.phone), '01234567890');
+      expect((await submitted()).phone, '01234567890');
+    });
+  });
 }

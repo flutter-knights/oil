@@ -1544,4 +1544,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String reminderMessageFirstNoPlate(String name, String shop, String month) {
     return 'أهلًا يا $name، معاك $shop. آخر مرة غيّرنا زيت عربيتك كانت في شهر $month، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.';
   }
+
+  @override
+  String get reminderSwitch => 'فكّرني بتغيير الزيت';
+
+  @override
+  String get reminderSpanTwoWeeks => 'أسبوعين';
+
+  @override
+  String reminderSpanMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شهر',
+      many: '$count شهر',
+      few: '$count شهور',
+      two: 'شهرين',
+      one: 'شهر',
+      zero: '0 شهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderPickDay => 'اختار يوم';
+
+  @override
+  String reminderDueLine(String date) {
+    return 'معاد التغيير الجاي: يوم $date تقريبًا';
+  }
+
+  @override
+  String get reminderNoPhone => 'من غير رقم مش هنقدر نبعتله تذكير';
 }
