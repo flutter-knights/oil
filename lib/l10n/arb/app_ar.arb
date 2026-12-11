@@ -679,26 +679,6 @@
     "placeholders": { "name": { "type": "String", "example": "محل الجنزوري للزيوت" }, "phone": { "type": "String", "example": "01000000000" } }
   },
   "settingsOnInvoice": "على الفاتورة",
-  "settingsMessage": "رسالة الواتساب",
-  "@settingsMessage": { "description": "Title of the settings card that controls the balance line of the invoice message sent on WhatsApp" },
-  "settingsMessageCash": "إجمالي الحساب في فاتورة الكاش",
-  "settingsMessageDebt": "إجمالي الحساب في فاتورة الآجل",
-  "settingsMessageHint": "لما العميل عليه فلوس على فواتير تانية",
-  "settingsMessageLine": "نص السطر",
-  "settingsMessageLineOff": "شغّل واحد من الاتنين الأول",
-  "messageLineHelper": "اكتب {tag} مكان المبلغ",
-  "@messageLineHelper": {
-    "description": "Helper under the balance line field: where the amount goes",
-    "placeholders": { "tag": { "type": "String", "example": "{owed}" } }
-  },
-  "messageLineInsert": "إدراج المبلغ",
-  "messageLineReset": "رجّع الأصلي",
-  "messageLinePreview": "شكل السطر",
-  "fieldMissingAmount": "لازم يكون فيه {tag} عشان المبلغ يظهر",
-  "@fieldMissingAmount": {
-    "description": "Error under the balance line field when the amount tag is missing",
-    "placeholders": { "tag": { "type": "String", "example": "{owed}" } }
-  },
   "@settingsOnInvoice": { "description": "Badge on the shop details row: these details print on every invoice" },
   "settingsCurrency": "العملة",
   "@settingsCurrency": { "description": "Label of the read-only currency row in settings" },

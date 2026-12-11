@@ -22,7 +22,6 @@ import '../../../core/widgets/custom_snackbar.dart';
 import '../../../core/widgets/form_footer.dart';
 import '../../../core/widgets/scrollable_center.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import '../../settings/view_model/message_settings_cubit.dart';
 import '../../settings/view_model/settings_cubit.dart';
 import '../model/invoice.dart';
 import '../view_model/invoice_cubit.dart';
@@ -127,11 +126,7 @@ class _InvoiceViewState extends State<InvoiceView> {
       context,
       pdf: _pdf!,
       fileName: _fileName(invoice),
-      text: invoice.whatsappMessage(
-        ar,
-        shopName,
-        message: context.read<MessageSettingsCubit>().state,
-      ),
+      text: invoice.whatsappMessage(ar, shopName),
       phone: invoice.customerPhone,
     );
     if (mounted) setState(() => _sending = false);

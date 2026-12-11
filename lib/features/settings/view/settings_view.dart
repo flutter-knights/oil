@@ -25,7 +25,6 @@ import '../../../core/widgets/scrollable_center.dart';
 import '../model/shop_settings.dart';
 import '../view_model/settings_cubit.dart';
 import '../view_model/settings_state.dart';
-import 'widgets/message_card.dart';
 import 'widgets/shop_sheet.dart';
 
 class SettingsView extends StatelessWidget {
@@ -170,8 +169,6 @@ class _SettingsBody extends StatelessWidget {
           const SizedBox(height: AppSpacing.s12),
           card,
         ],
-        const SizedBox(height: AppSpacing.s12),
-        const MessageCard(),
         if (kDebugMode) ...[
           const SizedBox(height: AppSpacing.s12),
           DividedList(

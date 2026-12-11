@@ -993,43 +993,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsOnInvoice => 'على الفاتورة';
 
   @override
-  String get settingsMessage => 'رسالة الواتساب';
-
-  @override
-  String get settingsMessageCash => 'إجمالي الحساب في فاتورة الكاش';
-
-  @override
-  String get settingsMessageDebt => 'إجمالي الحساب في فاتورة الآجل';
-
-  @override
-  String get settingsMessageHint => 'لما العميل عليه فلوس على فواتير تانية';
-
-  @override
-  String get settingsMessageLine => 'نص السطر';
-
-  @override
-  String get settingsMessageLineOff => 'شغّل واحد من الاتنين الأول';
-
-  @override
-  String messageLineHelper(String tag) {
-    return 'اكتب $tag مكان المبلغ';
-  }
-
-  @override
-  String get messageLineInsert => 'إدراج المبلغ';
-
-  @override
-  String get messageLineReset => 'رجّع الأصلي';
-
-  @override
-  String get messageLinePreview => 'شكل السطر';
-
-  @override
-  String fieldMissingAmount(String tag) {
-    return 'لازم يكون فيه $tag عشان المبلغ يظهر';
-  }
-
-  @override
   String get settingsCurrency => 'العملة';
 
   @override

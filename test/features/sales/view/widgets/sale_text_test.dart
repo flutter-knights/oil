@@ -6,7 +6,6 @@ import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
 import 'package:oil/features/sales/model/stock.dart';
 import 'package:oil/features/sales/view/widgets/sale_text.dart';
-import 'package:oil/features/settings/model/message_settings.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
 
 import '../../../../support/products.dart';
@@ -318,46 +317,6 @@ void main() {
           '$head، والباقي 0 ج.م\n*إجمالي حسابك لحد النهارده: 500 ج.م*',
         );
       });
-
-      test('the cash switch hides it on cash invoices only', () {
-        const message = MessageSettings(onCash: false);
-
-        expect(
-          cash.whatsappMessage(ar, 'زيوت التحرير', message: message),
-          head,
-        );
-        expect(
-          debt.whatsappMessage(ar, 'زيوت التحرير', message: message),
-          contains('3,340'),
-        );
-      });
-
-      test('the آجل switch hides it on آجل invoices only', () {
-        const message = MessageSettings(onDebt: false);
-
-        expect(
-          debt.whatsappMessage(ar, 'زيوت التحرير', message: message),
-          '$head، والباقي 2,090 ج.م',
-        );
-        expect(
-          cash.whatsappMessage(ar, 'زيوت التحرير', message: message),
-          contains('1,250'),
-        );
-      });
-
-      test(
-        'the owner\'s own line replaces the default and fills the amount',
-        () {
-          const message = MessageSettings(
-            balanceLine: 'حسابك معانا: {owed} جنيه',
-          );
-
-          expect(
-            cash.whatsappMessage(ar, 'زيوت التحرير', message: message),
-            '$head\n*حسابك معانا: 1,250 جنيه*',
-          );
-        },
-      );
     });
   });
 }

@@ -1,8 +1,6 @@
 import '../../../../core/utils/app_format.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../products/view/widgets/product_text.dart';
-import '../../../settings/model/message_settings.dart';
-import '../../../settings/view/widgets/message_text.dart';
 import '../../model/invoice.dart';
 import '../../model/line_unit.dart';
 import '../../model/sale_line.dart';
@@ -52,11 +50,7 @@ extension SaleLineText on SaleLine {
 }
 
 extension InvoiceText on Invoice {
-  String whatsappMessage(
-    AppLocalizations ar,
-    String shopName, {
-    MessageSettings message = const MessageSettings(),
-  }) {
+  String whatsappMessage(AppLocalizations ar, String shopName) {
     final name = AppFormat.isolate(customerName);
     final shop = AppFormat.isolate(shopName);
     final sum = AppFormat.money(total);
@@ -69,8 +63,8 @@ extension InvoiceText on Invoice {
             AppFormat.money(remaining),
           )
         : ar.whatsappInvoice(name, id, shop, sum);
-    if (!owesOnOthers || !message.showsFor(isDebt: isDebt)) return text;
-    return '$text\n*${message.line(ar, AppFormat.money(owed))}*';
+    if (!owesOnOthers) return text;
+    return '$text\n*${ar.whatsappBalanceLine(AppFormat.money(owed))}*';
   }
 }
 
