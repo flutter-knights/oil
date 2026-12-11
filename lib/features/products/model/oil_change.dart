@@ -131,8 +131,11 @@ OilEstimate nextChange({
   );
 }
 
+int daysUntil(DateTime date, DateTime today) =>
+    _day(date).difference(_day(today)).inDays;
+
 OilStatus statusOn(DateTime due, DateTime today) {
-  final days = _day(due).difference(_day(today)).inDays;
+  final days = daysUntil(due, today);
   if (days > soonDays) return OilStatus.upcoming;
   if (days > 0) return OilStatus.soon;
   if (days == 0) return OilStatus.due;
