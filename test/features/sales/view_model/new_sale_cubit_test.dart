@@ -767,6 +767,7 @@ void main() {
       'the draft carries the typed phone on a cash sale with one set',
       () async {
         dated
+          ..fieldChanged(SaleField.customerName, 'محمود عبد الله')
           ..fieldChanged(SaleField.phone, '01234567890')
           ..addLine(sampleLine(product: mobil))
           ..reminderToggled(true);
@@ -778,8 +779,45 @@ void main() {
       },
     );
 
+    test(
+      'a customer with a phone on file keeps it, whatever was typed before',
+      () async {
+        dated
+          ..fieldChanged(SaleField.customerName, 'كريم مصطفى')
+          ..fieldChanged(SaleField.phone, '01234567890')
+          ..addLine(sampleLine(product: mobil))
+          ..reminderToggled(true)
+          ..fieldChanged(SaleField.customerName, 'محمد فتحي');
+
+        expect(dated.state.match, mohamed);
+        expect(dated.state.asksReminderPhone, isFalse);
+        final draft = await submitted();
+
+        expect(draft.customerId, mohamed.id);
+        expect(draft.phone, isNull);
+        expect(draft.remindOn, DateTime(2027, 5, 14));
+      },
+    );
+
+    test('a customer with a phone on file is asked for none', () {
+      dated
+        ..addLine(sampleLine(product: mobil))
+        ..reminderToggled(true);
+
+      expect(dated.state.asksReminderPhone, isFalse);
+
+      dated.fieldChanged(SaleField.customerName, 'محمود عبد الله');
+
+      expect(dated.state.asksReminderPhone, isTrue);
+
+      dated.paymentChanged(true);
+
+      expect(dated.state.asksReminderPhone, isFalse);
+    });
+
     test('a cash sale with the reminder off sends no phone', () async {
       dated
+        ..fieldChanged(SaleField.customerName, 'محمود عبد الله')
         ..fieldChanged(SaleField.phone, '01234567890')
         ..addLine(sampleLine(product: mobil));
 
@@ -788,6 +826,7 @@ void main() {
 
     test('cash, آجل and cash again keeps the typed phone', () async {
       dated
+        ..fieldChanged(SaleField.customerName, 'محمود عبد الله')
         ..addLine(sampleLine(product: mobil))
         ..reminderToggled(true)
         ..fieldChanged(SaleField.phone, '01234567890')

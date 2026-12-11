@@ -43,6 +43,12 @@ int daysBetween(DateTime from, DateTime to) => DateTime.utc(
   to.day,
 ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
 
+DateTime reminderFirstDay(DateTime saleDay) =>
+    DateTime(saleDay.year, saleDay.month, saleDay.day + 1);
+
+DateTime reminderLastDay(DateTime saleDay) =>
+    DateTime(saleDay.year + 1, saleDay.month, saleDay.day);
+
 bool sameCar(String? a, String? b) {
   final left = SearchText.fold(a ?? '');
   final right = SearchText.fold(b ?? '');

@@ -913,40 +913,51 @@ void main() {
       expect(find.text(_reminderNoPhone), findsOneWidget);
     });
 
-    testWidgets('a deferred sale has the debt panel field only, kept across', (
-      tester,
-    ) async {
-      final cubit = await pump(
-        tester,
-        _oilSale.copyWith(
-          reminderOn: true,
-          input: {
-            SaleField.customerName: 'خالد سعيد',
-            SaleField.phone: '01234567890',
-          },
-        ),
-      );
-      expect(find.byType(ContactPhoneButton), findsOneWidget);
+    testWidgets(
+      'one phone field serves cash, آجل and cash, keeping the number',
+      (tester) async {
+        final cubit = await pump(
+          tester,
+          _oilSale.copyWith(
+            reminderOn: true,
+            input: {
+              SaleField.customerName: 'خالد سعيد',
+              SaleField.phone: '01234567890',
+            },
+          ),
+        );
+        expect(find.byType(ContactPhoneButton), findsOneWidget);
 
-      cubit.push(cubit.state.copyWith(isDebt: true));
-      await tester.pumpAndSettle();
+        cubit.push(cubit.state.copyWith(isDebt: true));
+        await tester.pumpAndSettle();
 
-      expect(find.byType(ContactPhoneButton), findsOneWidget);
-      expect(find.text(_reminderNoPhone), findsNothing);
-      expect(textOf(tester, 'رقم التليفون'), '01234567890');
+        expect(find.byType(ContactPhoneButton), findsOneWidget);
+        expect(find.text(_reminderNoPhone), findsNothing);
+        expect(textOf(tester, 'رقم التليفون'), '01234567890');
 
-      cubit.push(
-        cubit.state.copyWith(
-          isDebt: true,
-          input: {SaleField.customerName: 'خالد سعيد'},
-        ),
-      );
-      await tester.pumpAndSettle();
+        cubit.push(cubit.state.copyWith(isDebt: false));
+        await tester.pumpAndSettle();
 
-      expect(find.text('من غير تليفون هيبقى صعب تتابع الدين'), findsOneWidget);
-      expect(find.text(_reminderNoPhone), findsNothing);
-      expect(find.byType(ContactPhoneButton), findsOneWidget);
-    });
+        expect(find.byType(ContactPhoneButton), findsOneWidget);
+        expect(textOf(tester, 'رقم التليفون'), '01234567890');
+        expect(find.text(_reminderNoPhone), findsNothing);
+
+        cubit.push(
+          cubit.state.copyWith(
+            isDebt: true,
+            input: {SaleField.customerName: 'خالد سعيد'},
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('من غير تليفون هيبقى صعب تتابع الدين'),
+          findsOneWidget,
+        );
+        expect(find.text(_reminderNoPhone), findsNothing);
+        expect(find.byType(ContactPhoneButton), findsOneWidget);
+      },
+    );
 
     for (final locale in testLocales) {
       testWidgets(

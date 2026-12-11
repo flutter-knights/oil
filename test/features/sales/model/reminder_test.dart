@@ -111,6 +111,31 @@ void main() {
     });
   });
 
+  group('the picker bounds', () {
+    test('run from the day after the sale to a year after it', () {
+      final day = DateTime(2026, 11, 14, 15, 40);
+
+      expect(reminderFirstDay(day), DateTime(2026, 11, 15));
+      expect(reminderLastDay(day), DateTime(2027, 11, 14));
+    });
+
+    test('cross a month end, a year end and a leap day', () {
+      expect(reminderFirstDay(DateTime(2026, 11, 30)), DateTime(2026, 12, 1));
+      expect(reminderFirstDay(DateTime(2026, 12, 31)), DateTime(2027, 1, 1));
+      expect(reminderLastDay(DateTime(2028, 2, 29)), DateTime(2029, 3, 1));
+    });
+
+    test('hold every span from the sale day', () {
+      final day = DateTime(2026, 11, 14);
+
+      for (final span in ReminderSpan.values) {
+        final due = span.dueFrom(day);
+        expect(due.isBefore(reminderFirstDay(day)), isFalse);
+        expect(due.isAfter(reminderLastDay(day)), isFalse);
+      }
+    });
+  });
+
   group('daysBetween', () {
     test('counts calendar days whatever the clock', () {
       expect(daysBetween(DateTime(2026, 3, 10, 23), DateTime(2026, 3, 11)), 1);

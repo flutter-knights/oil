@@ -198,11 +198,10 @@ class NewSaleCubit extends Cubit<NewSaleState> {
       }
     }
     if (errors.isNotEmpty) return null;
-    final remindOn = state.remindOn;
     return SaleDraft(
       customerId: state.match?.id,
       customerName: name,
-      phone: (state.isDebt || remindOn != null) && phone.isNotEmpty
+      phone: (state.isDebt || state.asksReminderPhone) && phone.isNotEmpty
           ? phone
           : null,
       isDebt: state.isDebt,
@@ -213,7 +212,7 @@ class NewSaleCubit extends Cubit<NewSaleState> {
         final day? => atClockOn(day, now()),
         null => null,
       },
-      remindOn: remindOn,
+      remindOn: state.remindOn,
       isOilChange: state.oilVisit != null,
     );
   }

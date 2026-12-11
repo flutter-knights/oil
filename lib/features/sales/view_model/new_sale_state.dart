@@ -92,6 +92,9 @@ final class NewSaleState extends Equatable {
     return reminderDay ?? activeSpan?.dueFrom(from);
   }
 
+  bool get asksReminderPhone =>
+      !isDebt && remindOn != null && (match?.phone ?? '').trim().isEmpty;
+
   Money get paidNow => Money.pounds(
     DigitsInputFormatter.wholeNumber(text(SaleField.paidNow)) ?? 0,
   );

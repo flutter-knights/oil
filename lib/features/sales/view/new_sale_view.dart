@@ -31,6 +31,7 @@ import '../../../core/widgets/scrollable_center.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../model/reminder.dart';
 import '../model/sale_line.dart';
 import '../view_model/new_sale_cubit.dart';
 import '../view_model/new_sale_state.dart';
@@ -235,10 +236,6 @@ class _NewSaleViewState extends State<NewSaleView> {
     NewSaleCubit cubit,
     DateTime from,
   ) {
-    final needsPhone =
-        !state.isDebt &&
-        state.remindOn != null &&
-        (state.match?.phone ?? '').trim().isEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.s12,
@@ -250,11 +247,12 @@ class _NewSaleViewState extends State<NewSaleView> {
           onSpan: cubit.reminderSpanPicked,
           remindOn: state.remindOn,
           pickedDay: state.reminderDay,
-          firstDay: DateTime(from.year, from.month, from.day + 1),
-          lastDay: DateTime(from.year + 1, from.month, from.day),
+          firstDay: reminderFirstDay(from),
+          lastDay: reminderLastDay(from),
           onDayPicked: cubit.reminderDayPicked,
         ),
-        if (needsPhone) ..._phone(state, l10n, l10n.reminderNoPhone),
+        if (state.asksReminderPhone)
+          ..._phone(state, l10n, l10n.reminderNoPhone),
       ],
     );
   }
