@@ -12,6 +12,7 @@ import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/app_list_tile.dart';
 import '../../core/widgets/app_scaffold.dart';
 import '../../core/widgets/app_search_bar.dart';
+import '../../core/widgets/app_switch_tile.dart';
 import '../../core/widgets/callout_panel.dart';
 import '../../core/widgets/card_container.dart';
 import '../../core/widgets/choice_chips.dart';
@@ -95,6 +96,7 @@ class _GalleryBodyState extends State<_GalleryBody> {
   String _payment = 'cash';
   String _unit = 'whole';
   int _quantity = 2;
+  bool _reminder = true;
   int? _amount = 1000;
   int _navIndex = 0;
 
@@ -449,6 +451,12 @@ class _GalleryBodyState extends State<_GalleryBody> {
           _Section(
             title: 'Inputs',
             children: [
+              AppSwitchTile(
+                title: 'فكّرني بتغيير الزيت',
+                subtitle: 'تنبيه للعميل بعد المدة',
+                value: _reminder,
+                onChanged: (value) => setState(() => _reminder = value),
+              ),
               CustomTextInput(
                 label: 'اسم العميل',
                 controller: _customer,

@@ -13,9 +13,8 @@ and `lib/app/widgets/`. Design and reasoning:
 a raw `FilledButton`, `OutlinedButton`, `TextButton`, `IconButton`, `TextField`,
 `SegmentedButton`, `ChoiceChip`, `SnackBar` or `showModalBottomSheet` — the kit wraps each one.
 
-The one raw Material control a feature builds is 05's `Switch`, in two rows (used oil, and «بيتباع
-بالقطعة»), the app's only switches: `AppListTile`'s trailing control under `MergeSemantics`, so each
-row's label, hint and toggle are one stop. A kit switch joins on a second feature's switch.
+The kit has one raw Material control, `Switch`, and only `AppSwitchTile` builds it, so a feature draws a
+switch row through the tile (05's two rows, and 03's oil-change reminder).
 
 The old-debt form's date opens Material's own `showDatePicker` (today at most) from a tonal
 `CustomElevatedButton` with `AppIcons.calendar`; the kit has no date field until a second screen needs one.
@@ -43,6 +42,7 @@ Its calendar draws Flutter's Arabic digits, not `AppFormat`'s Latin ones.
 - **ChoiceChips<T>** — quick-fill pills under a field, solid when selected; they wrap (`label, options, selected, onSelected`)
 - **CustomSegmentedControl<T>** — keyboard-focusable (`selected, segments, onSegmentChanged, compact`)
 - **QuantityStepper** — buttons always left-to-right, the value in the page direction; `semanticLabel` names the line it changes; `framed` draws a field-shaped track as tall as `CustomSegmentedControl`'s that fills its slot, the buttons at its ends; `format` words a value for a stepper whose counts are not its numbers (03b's litres) (`semanticLabel, value, onChanged, min, max, unit, framed, format`)
+- **AppSwitchTile** — a switch row: `AppListTile`'s trailing `Switch` under `MergeSemantics`, so the label, hint and toggle are one stop; the switch is the tap target, not the row; a null `onChanged` disables it (`title, subtitle, value, onChanged`)
 
 ### Surfaces and data
 - **CardContainer** — not a semantics container, so its rows stay separate stops (`child, margin, onTap`) · **SectionCard** (`child, padding`) · **DividedList** — a header gets no divider under it (`header, children`)
@@ -57,7 +57,7 @@ Its calendar draws Flutter's Arabic digits, not `AppFormat`'s Latin ones.
 
 ### Feedback
 - **showAppBottomSheet · AppBottomSheet · SheetHeader · SheetDragHandle** — root navigator, below the status bar; `enableDrag: false` for a sheet that must not close mid-write (the void sheets), with `PopScope` for back and the barrier and `showHandle: false` so no grab bar promises a drag (`title, subtitle, icon, tone, headerAction, showClose, showHandle, footer, child`)
-- **CustomSnackBar.showSuccess · showError** — its own live-region node (`message, duration`)
+- **CustomSnackBar.showSuccess · showError** — its own live-region node (`message, duration, actionLabel, onAction`)
 - **CustomErrorView** (`message, onRetry, icon`) · **CustomEmptyView** (`title, message, icon, action`) · **ScrollableCenter** (`child, padding`)
 
 The debug-only gallery (Settings → "معرض المكونات", or `/gallery`) shows every one of them in
