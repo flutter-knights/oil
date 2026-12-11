@@ -158,14 +158,15 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   a background isolate whose errors arrive as `DriftRemoteException`, which only the experimental
   `package:drift/remote.dart` exports, so they surface as `UnknownFailure` (the same "try again"
   copy); `DatabaseFailure` is reached by Drift's client-side errors and in tests.
-- `lib/core/database/` — `AppDatabase` (Drift, schema 1) with eight tables: `products`,
-  `customers`, `sales`, `sale_lines`, `payments`, `payment_allocations`, `expenses` and
-  `settings`, whose one row (`CHECK (id = 1)`) `onCreate` seeds with «محل الجنزوري للزيوت» and a
+- `lib/core/database/` — `AppDatabase` (Drift, schema 2) with nine tables: `products`,
+  `customers`, `sales`, `sale_lines`, `payments`, `payment_allocations`, `expenses`, `settings` and
+  `reminders` (added by schema 2, the first `onUpgrade` step), whose one row (`CHECK (id = 1)`) `onCreate` seeds with «محل الجنزوري للزيوت» and a
   threshold of 3. Code generation is limited to this folder by `build.yaml`, and
   `app_database.g.dart` is committed.
-  `guardStream()` sits beside `guard()`. The app has real users: no change may lose their data, so a
-  new schema change needs a migration (`onUpgrade`) and a restore that still accepts older copies; the
-  lines below that say a phone "clears its app data once" describe how the earlier columns were added.
+  `guardStream()` sits beside `guard()`. The shop is live: a schema change is an `onUpgrade` step with a migration
+  test (`test/core/database/migration_test.dart`, over `test/fixtures/schema_v1.sql`), and restore
+  accepts every older copy; the lines below that say a phone "clears its app data once" describe how
+  the earlier columns were added, before the shop went live.
 - `lib/features/products/` — the Products tab (04) and new product (05) end to end: model, local
   data source, repository, `ProductsCubit`, `NewProductCubit`, views. Spec and plan:
   `docs/superpowers/specs/2026-10-04-data-layer-and-products-design.md` and the matching plan.
@@ -405,9 +406,9 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   `WAKE_LOCK` for `BackupService`, and asks for no notification permission. The README has the
   Google Cloud setup a phone needs.
 - Barcodes, inside `lib/features/products/` and `lib/features/sales/` (05, 03b): `products` gains a
-  nullable, unique `barcode` column, declared last, and `Product` and `ProductDraft` carry it. The
-  schema stays at version 1, so a phone that ran an older build clears its app data once, and a
-  Drive copy made before it fails restore's column check. 05's optional «الباركود» is text: left to
+  nullable, unique `barcode` column, declared last, and `Product` and `ProductDraft` carry it. It
+  was added before the shop went live, as a schema change now would not be: the shop is live, so a
+  schema change is an `onUpgrade` step with a migration test and restore accepts every older copy. 05's optional «الباركود» is text: left to
   right, ASCII digits, the number pad, never grouped. Its end button scans into it.
   `NewProductCubit.start()` keeps every product's barcode, stopped ones included, and a taken one is
   `FieldError.barcodeTaken` on save; a blank field saves null. Used oil's form hides the field,
@@ -504,9 +505,9 @@ the stop sheet, and `ProductsCubit.reactivate`.
 Used oil's list price stays as it was saved: the agreed price on 03b follows the market.
 
 Corrections (إلغاء فاتورة · إلغاء تحصيل · اختيار فاتورة) undo a mistaken sale or collection and direct a
-collection to one invoice. `sales` and `payments` gain a nullable `voidedAt`, declared last. The schema stays at
-version 1, so a phone that ran an older build clears its app data once, and a Drive copy made before it fails
-restore's column check. A void **flags**, never deletes, and every aggregate read excludes a flagged row —
+collection to one invoice. `sales` and `payments` gain a nullable `voidedAt`, declared last. They were added before the
+shop went live, as a schema change now would not be: the shop is live, so a schema change is an `onUpgrade`
+step with a migration test and restore accepts every older copy. A void **flags**, never deletes, and every aggregate read excludes a flagged row —
 `_paid()` (joins live payments only), `_periodSales` (profits, home, the export), `watchMonthCustomers`, and
 debts' `_fold`, which keeps a voided sale out of `open`/`paidOff` but still reads its allocations, so 07's
 history keeps every voided collection, even one whose only invoice was voided. 02's `watchDay` keeps a voided

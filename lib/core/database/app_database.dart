@@ -6,6 +6,7 @@ import 'tables/expenses_table.dart';
 import 'tables/payment_allocations_table.dart';
 import 'tables/payments_table.dart';
 import 'tables/products_table.dart';
+import 'tables/reminders_table.dart';
 import 'tables/sale_lines_table.dart';
 import 'tables/sales_table.dart';
 import 'tables/settings_table.dart';
@@ -22,20 +23,15 @@ part 'app_database.g.dart';
     PaymentAllocations,
     Expenses,
     Settings,
+    Reminders,
   ],
 )
-extension SaleLinesCheck on AppDatabase {
-  Expression<bool> hasLines() => existsQuery(
-    select(saleLines)..where((line) => line.saleId.equalsExp(sales.id)),
-  );
-}
-
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(executor ?? driftDatabase(name: 'oil'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -49,6 +45,9 @@ class AppDatabase extends _$AppDatabase {
         mode: InsertMode.insertOrIgnore,
       );
     },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.createTable(reminders);
+    },
     beforeOpen: (_) async {
       await customStatement('PRAGMA foreign_keys = ON');
       await customStatement(
@@ -59,5 +58,11 @@ class AppDatabase extends _$AppDatabase {
         'ON payment_allocations (sale_id)',
       );
     },
+  );
+}
+
+extension SaleLinesCheck on AppDatabase {
+  Expression<bool> hasLines() => existsQuery(
+    select(saleLines)..where((line) => line.saleId.equalsExp(sales.id)),
   );
 }
