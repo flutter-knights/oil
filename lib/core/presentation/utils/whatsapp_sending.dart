@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../constants/locale_info.dart';
 import '../../utils/whatsapp.dart';
@@ -39,6 +40,42 @@ Future<void> sendOnWhatsapp(
     if (context.mounted) {
       CustomSnackBar.showError(context, message: error);
     }
+  }
+}
+
+Future<bool> sendTextOnWhatsapp(
+  BuildContext context, {
+  required String text,
+  String? phone,
+}) async {
+  final error = context.l10n.genericError;
+  final number = whatsappNumber(phone);
+  var opened = await _sendText(text, number);
+  if (!opened) {
+    opened = await launchUrl(
+      Uri.parse(
+        'https://wa.me/${number ?? ''}?text=${Uri.encodeComponent(text)}',
+      ),
+      mode: LaunchMode.externalApplication,
+    ).catchError((_) => false);
+  }
+  if (!opened && context.mounted) {
+    CustomSnackBar.showError(context, message: error);
+  }
+  return opened;
+}
+
+Future<bool> _sendText(String text, String? phone) async {
+  try {
+    return await _channel.invokeMethod<bool>('sendText', {
+          'text': text,
+          'phone': phone,
+        }) ??
+        false;
+  } on PlatformException {
+    return false;
+  } on MissingPluginException {
+    return false;
   }
 }
 

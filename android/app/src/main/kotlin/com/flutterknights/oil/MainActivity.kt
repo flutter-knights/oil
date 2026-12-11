@@ -63,6 +63,14 @@ class MainActivity : FlutterActivity() {
                             )
                         }.getOrDefault(false),
                     )
+                    "sendText" -> result.success(
+                        runCatching {
+                            sendText(
+                                call.argument<String>("text")!!,
+                                call.argument<String>("phone"),
+                            )
+                        }.getOrDefault(false),
+                    )
                     else -> result.notImplemented()
                 }
             }
@@ -74,6 +82,16 @@ class MainActivity : FlutterActivity() {
             .putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(this, "$packageName.whatsapp", File(path)))
             .putExtra(Intent.EXTRA_TEXT, text)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        if (phone != null) intent.putExtra("jid", "$phone@s.whatsapp.net")
+        return listOf("com.whatsapp.w4b", "com.whatsapp").any { app ->
+            runCatching { startActivity(Intent(intent).setPackage(app)) }.isSuccess
+        }
+    }
+
+    private fun sendText(text: String, phone: String?): Boolean {
+        val intent = Intent(Intent.ACTION_SEND)
+            .setType("text/plain")
+            .putExtra(Intent.EXTRA_TEXT, text)
         if (phone != null) intent.putExtra("jid", "$phone@s.whatsapp.net")
         return listOf("com.whatsapp.w4b", "com.whatsapp").any { app ->
             runCatching { startActivity(Intent(intent).setPackage(app)) }.isSuccess
