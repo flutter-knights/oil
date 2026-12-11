@@ -50,6 +50,9 @@ class _FakeInvoiceCubit extends Cubit<InvoiceState> implements InvoiceCubit {
   SalesRepository get repository => throw UnimplementedError();
 
   @override
+  DateTime Function() get now => throw UnimplementedError();
+
+  @override
   Future<void> load(int id) async => loads.add(id);
 
   void push(InvoiceState state) => emit(state);
@@ -64,6 +67,14 @@ final _withPhone = InvoiceLoaded(
     customerName: 'أحمد سعيد',
     customerPhone: '01012345678',
   ),
+);
+
+final _withChange = InvoiceLoaded(
+  invoice: sampleInvoice(
+    customerName: 'أحمد سعيد',
+    customerPhone: '01012345678',
+  ),
+  nextChange: DateTime(2027, 6, 12),
 );
 
 const _name = '\u2068أحمد سعيد\u2069';
@@ -366,6 +377,61 @@ void main() {
     expect(find.byTooltip('إلغاء الفاتورة'), findsNothing);
     expect(find.byTooltip('مشاركة'), findsNothing);
     expect(find.byType(FormFooter), findsNothing);
+  });
+
+  testWidgets('an invoice with a next oil change says roughly when', (
+    tester,
+  ) async {
+    await pump(tester, cubitWith(_withChange));
+    await _raster(tester);
+
+    expect(find.text('التغيير الجاي حوالين 12 يونيو'), findsOneWidget);
+    expect(
+      find.text('العميل هيشوفها في الرسالة «شهر يونيو» من غير يوم'),
+      findsOneWidget,
+    );
+    expect(find.byIcon(AppIcons.droplet), findsOneWidget);
+    expect(find.byType(FormFooter), findsOneWidget);
+  });
+
+  testWidgets('an invoice with no engine oil shows no next change', (
+    tester,
+  ) async {
+    await pump(tester, cubitWith(_withPhone));
+    await _raster(tester);
+
+    expect(find.textContaining('التغيير الجاي'), findsNothing);
+    expect(find.byIcon(AppIcons.droplet), findsNothing);
+  });
+
+  testWidgets('the English screen quotes the Arabic month the customer reads', (
+    tester,
+  ) async {
+    await pump(tester, cubitWith(_withChange), locale: AppLocales.english);
+    await _raster(tester);
+
+    expect(find.text('Next oil change around 12 June'), findsOneWidget);
+    expect(
+      find.text('The customer reads "يونيو" in the message, with no day'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the next change ends the WhatsApp caption in its month', (
+    tester,
+  ) async {
+    mockShare();
+    final sends = mockWhatsapp();
+    await pump(tester, cubitWith(_withChange));
+    await _raster(tester);
+
+    await tester.tap(find.text(_whatsapp));
+    await settleShare(tester, sends);
+
+    expect(
+      (sends.single.arguments as Map)['text'],
+      '${_debtCaption('زيوت التحرير')}\nالتغيير الجاي حوالين شهر يونيو، نشوفك بالسلامة',
+    );
   });
 
   testWidgets('«تمام» leaves the invoice for the screen under it', (
@@ -674,7 +740,12 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
-      await pump(tester, cubitWith(_withPhone), locale: locale, textScale: 1.3);
+      await pump(
+        tester,
+        cubitWith(_withChange),
+        locale: locale,
+        textScale: 1.3,
+      );
       await _raster(tester);
 
       expect(find.byType(FormFooter), findsOneWidget);

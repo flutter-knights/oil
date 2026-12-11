@@ -42,6 +42,36 @@ void main() {
     verify(() => repository.getInvoice(1065)).called(1);
   });
 
+  test('names the next oil change from the clock it was given', () async {
+    final oilChange = sampleInvoice(lines: [sampleInvoiceLine(qty: 1)]);
+    when(
+      () => repository.getInvoice(1065),
+    ).thenAnswer((_) async => Right(oilChange));
+    final clocked = InvoiceCubit(
+      repository: repository,
+      now: () => DateTime(2026, 9, 26),
+    );
+    addTearDown(clocked.close);
+
+    await clocked.load(1065);
+
+    expect(
+      clocked.state,
+      InvoiceLoaded(
+        invoice: oilChange,
+        nextChange: DateTime(2027, 3, 25, 15, 40),
+      ),
+    );
+  });
+
+  test('an invoice with no engine oil has no next change', () async {
+    answer(Right(_invoice));
+
+    await cubit.load(1065);
+
+    expect((cubit.state as InvoiceLoaded).nextChange, isNull);
+  });
+
   test('a failed read shows the failure', () async {
     answer(const Left(DatabaseFailure('x')));
 

@@ -77,7 +77,11 @@ class _InvoiceViewState extends State<InvoiceView> {
     context.pop();
   }
 
-  Widget _loadedBody(BuildContext context, Invoice invoice) {
+  Widget _loadedBody(
+    BuildContext context,
+    Invoice invoice,
+    DateTime? nextChange,
+  ) {
     final l10n = context.l10n;
     final preview = Semantics(
       container: true,
@@ -101,23 +105,41 @@ class _InvoiceViewState extends State<InvoiceView> {
         ),
       ),
     );
-    if (!invoice.isVoided) return preview;
+    if (invoice.isVoided) {
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
+            child: CalloutPanel(
+              tone: AppTone.danger,
+              title: l10n.voidedBadge,
+              icon: AppIcons.delete,
+            ),
+          ),
+          Expanded(child: preview),
+        ],
+      );
+    }
+    if (nextChange == null) return preview;
     return Column(
       children: [
+        Expanded(child: preview),
         Padding(
           padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
           child: CalloutPanel(
-            tone: AppTone.danger,
-            title: l10n.voidedBadge,
-            icon: AppIcons.delete,
+            tone: AppTone.info,
+            title: l10n.invoiceNextChange(
+              AppFormat.dayMonth(nextChange, context.locale),
+            ),
+            icon: AppIcons.droplet,
+            body: l10n.invoiceNextChangeNote(AppFormat.month(nextChange, 'ar')),
           ),
         ),
-        Expanded(child: preview),
       ],
     );
   }
 
-  Future<void> _send(Invoice invoice) async {
+  Future<void> _send(Invoice invoice, DateTime? nextChange) async {
     setState(() => _sending = true);
     final ar = lookupAppLocalizations(const Locale('ar'));
     final shopName =
@@ -126,7 +148,7 @@ class _InvoiceViewState extends State<InvoiceView> {
       context,
       pdf: _pdf!,
       fileName: _fileName(invoice),
-      text: invoice.whatsappMessage(ar, shopName),
+      text: invoice.whatsappMessage(ar, shopName, nextChange: nextChange),
       phone: invoice.customerPhone,
     );
     if (mounted) setState(() => _sending = false);
@@ -147,6 +169,7 @@ class _InvoiceViewState extends State<InvoiceView> {
         final live = state is InvoiceLoaded && !state.invoice.isVoided
             ? state.invoice
             : null;
+        final nextChange = state is InvoiceLoaded ? state.nextChange : null;
         return AppScaffold(
           title: l10n.invoiceTitle(widget.id),
           subtitle: l10n.invoicePreview,
@@ -177,11 +200,15 @@ class _InvoiceViewState extends State<InvoiceView> {
                 onRetry: () => context.read<InvoiceCubit>().load(widget.id),
               ),
             ),
-            InvoiceLoaded(:final invoice) => _loadedBody(context, invoice),
+            InvoiceLoaded(:final invoice, :final nextChange) => _loadedBody(
+              context,
+              invoice,
+              nextChange,
+            ),
           },
           bottomBar: live != null
               ? FormFooter(
-                  onPrimary: () => _send(live),
+                  onPrimary: () => _send(live, nextChange),
                   primaryLabel: l10n.whatsapp,
                   primaryIcon: AppIcons.whatsapp,
                   primaryTone: AppTone.success,
