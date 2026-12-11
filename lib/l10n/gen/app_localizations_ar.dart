@@ -650,6 +650,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get invoiceDone => 'تمام';
 
   @override
+  String invoiceNextChange(String date) {
+    return 'التغيير الجاي حوالين $date';
+  }
+
+  @override
+  String invoiceNextChangeNote(String month) {
+    return 'العميل هيشوفها في الرسالة «شهر $month» من غير يوم';
+  }
+
+  @override
   String get invoiceNumber => 'فاتورة رقم';
 
   @override
@@ -734,6 +744,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String whatsappBalanceLine(String owed) {
     return 'إجمالي حسابك لحد النهارده: $owed ج.م';
+  }
+
+  @override
+  String whatsappNextChange(String month) {
+    return 'التغيير الجاي حوالين شهر $month، نشوفك بالسلامة';
   }
 
   @override

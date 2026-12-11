@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../core/utils/money.dart';
+import '../../products/model/oil_change.dart';
 import 'line_unit.dart';
 
 class InvoiceLine extends Equatable {
@@ -62,6 +63,27 @@ class Invoice extends Equatable {
   Money get remaining => isDebt && !isVoided ? total - paid : Money.zero;
 
   bool get owesOnOthers => owed.compareTo(remaining) > 0;
+
+  DateTime? nextOilChange(DateTime today) {
+    if (isVoided) return null;
+    final visit = visitOf([
+      for (final line in lines)
+        (
+          brand: line.brand,
+          grade: line.grade,
+          name: line.name,
+          sizeMl: line.sizeMl,
+          byLiter: line.unit == LineUnit.liter,
+          qty: line.qty,
+        ),
+    ]);
+    if (visit == null) return null;
+    final due = addMonths(createdAt, intervalMonths(visit.grade));
+    return switch (statusOn(due, today)) {
+      OilStatus.late || OilStatus.stale => null,
+      _ => due,
+    };
+  }
 
   @override
   List<Object?> get props => [

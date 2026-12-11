@@ -430,6 +430,16 @@
   "@invoiceShare": { "description": "Shares the invoice PDF" },
   "invoiceDone": "تمام",
   "@invoiceDone": { "description": "Leaves the invoice screen, beside the WhatsApp button" },
+  "invoiceNextChange": "التغيير الجاي حوالين {date}",
+  "@invoiceNextChange": {
+    "description": "Title of 08's callout when the invoice holds engine oil: roughly when it is due for its next change",
+    "placeholders": { "date": { "type": "String", "example": "12 يونيو" } }
+  },
+  "invoiceNextChangeNote": "العميل هيشوفها في الرسالة «شهر {month}» من غير يوم",
+  "@invoiceNextChangeNote": {
+    "description": "Line under 08's next-change callout: what the customer reads in the WhatsApp message",
+    "placeholders": { "month": { "type": "String", "example": "يونيو" } }
+  },
   "invoiceNumber": "فاتورة رقم",
   "@invoiceNumber": { "description": "Label above the invoice number on the printed invoice" },
   "invoiceDate": "التاريخ",
@@ -493,6 +503,11 @@
   "@whatsappBalanceLine": {
     "description": "The bold last line of an invoice caption on WhatsApp for a customer who owes on other invoices, always Arabic: everything they owe today",
     "placeholders": { "owed": { "type": "String", "example": "4,250" } }
+  },
+  "whatsappNextChange": "التغيير الجاي حوالين شهر {month}، نشوفك بالسلامة",
+  "@whatsappNextChange": {
+    "description": "The last line of an invoice caption on WhatsApp, always Arabic, when the invoice holds engine oil: roughly which month the next oil change falls in, never a day",
+    "placeholders": { "month": { "type": "String", "example": "مارس" } }
   },
   "statementTotalInvoices": "إجمالي الفواتير",
   "@statementTotalInvoices": { "description": "The statement PDF's closing total of every invoice (always Arabic)" },

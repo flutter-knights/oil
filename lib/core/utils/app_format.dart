@@ -7,6 +7,7 @@ abstract final class AppFormat {
   static const _datePattern = 'EEEE d MMMM y';
   static const _dayMonthPattern = 'd MMMM';
   static const _dayMonthYearPattern = 'd MMMM y';
+  static const _monthPattern = 'MMMM';
   static const _monthYearPattern = 'MMMM y';
   static const _timePattern = 'h:mm a';
   static const _numericDatePattern = 'dd/MM/yyyy';
@@ -37,6 +38,9 @@ abstract final class AppFormat {
 
   static String dayMonthYear(DateTime value, String languageCode) =>
       _latin(_dayMonthYearPattern, languageCode).format(value);
+
+  static String month(DateTime value, String languageCode) =>
+      _latin(_monthPattern, languageCode).format(value);
 
   static String monthYear(DateTime value, String languageCode) =>
       _latin(_monthYearPattern, languageCode).format(value);

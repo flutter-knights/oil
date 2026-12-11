@@ -1100,6 +1100,18 @@ abstract class AppLocalizations {
   /// **'تمام'**
   String get invoiceDone;
 
+  /// Title of 08's callout when the invoice holds engine oil: roughly when it is due for its next change
+  ///
+  /// In ar, this message translates to:
+  /// **'التغيير الجاي حوالين {date}'**
+  String invoiceNextChange(String date);
+
+  /// Line under 08's next-change callout: what the customer reads in the WhatsApp message
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل هيشوفها في الرسالة «شهر {month}» من غير يوم'**
+  String invoiceNextChangeNote(String month);
+
   /// Label above the invoice number on the printed invoice
   ///
   /// In ar, this message translates to:
@@ -1243,6 +1255,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إجمالي حسابك لحد النهارده: {owed} ج.م'**
   String whatsappBalanceLine(String owed);
+
+  /// The last line of an invoice caption on WhatsApp, always Arabic, when the invoice holds engine oil: roughly which month the next oil change falls in, never a day
+  ///
+  /// In ar, this message translates to:
+  /// **'التغيير الجاي حوالين شهر {month}، نشوفك بالسلامة'**
+  String whatsappNextChange(String month);
 
   /// The statement PDF's closing total of every invoice (always Arabic)
   ///

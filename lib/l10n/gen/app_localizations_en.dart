@@ -628,6 +628,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invoiceDone => 'Done';
 
   @override
+  String invoiceNextChange(String date) {
+    return 'Next oil change around $date';
+  }
+
+  @override
+  String invoiceNextChangeNote(String month) {
+    return 'The customer reads \"$month\" in the message, with no day';
+  }
+
+  @override
   String get invoiceNumber => 'Invoice no.';
 
   @override
@@ -712,6 +722,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String whatsappBalanceLine(String owed) {
     return 'Your total balance today: $owed EGP';
+  }
+
+  @override
+  String whatsappNextChange(String month) {
+    return 'Next oil change around $month, see you then';
   }
 
   @override

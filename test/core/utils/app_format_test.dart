@@ -84,6 +84,11 @@ void main() {
     expect(AppFormat.dayMonth(DateTime(2026, 9, 10), 'en'), '10 September');
   });
 
+  test('month gives the month name alone', () {
+    expect(AppFormat.month(DateTime(2027, 3, 25), 'ar'), 'مارس');
+    expect(AppFormat.month(DateTime(2027, 3, 25), 'en'), 'March');
+  });
+
   test('dayMonthYear adds the year, with no weekday and no comma', () {
     final sale = DateTime(2026, 9, 12, 10);
 
