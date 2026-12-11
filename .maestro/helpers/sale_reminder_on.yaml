@@ -1,0 +1,28 @@
+appId: com.flutterknights.oil
+---
+- scrollUntilVisible:
+    element: 'فكّرني بتغيير الزيت[\s\S]*'
+    centerElement: true
+- tapOn:
+    text: 'فكّرني بتغيير الزيت[\s\S]*'
+    point: '9%,50%'
+- extendedWaitUntil:
+    visible: 'معاد التغيير الجاي: يوم [\s\S]* تقريبًا'
+    timeout: 5000
+- runFlow:
+    when:
+      true: ${!!SPAN}
+    commands:
+      - tapOn: ${SPAN}
+- runFlow:
+    when:
+      true: ${!!PHONE}
+    commands:
+      - scrollUntilVisible:
+          element: 'رقم التليفون[\s\S]*'
+          centerElement: true
+      - tapOn:
+          text: 'رقم التليفون[\s\S]*'
+          point: '50%,50%'
+      - inputText: ${PHONE}
+      - tapOn: 'بيع جديد(\n[\s\S]*)?'

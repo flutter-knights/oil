@@ -38,6 +38,9 @@ about nine and a half minutes.
 - `config.yaml` runs `flows/**` only, so helpers never run on their own.
 - `helpers/` holds the reusable subflows, called with `runFlow` and `env`.
 - `flows/00-smoke/` holds `01_products`, `02_cash_sale`, `03_debt_sale` and `04_expense`.
+- `flows/14-oil-reminders/` covers the oil-change reminder: a sale with the switch on and its row on
+  08, the switch left off, «ضيف تذكير» from 08, and a back-dated reminder due today sent from home's
+  card, which opens `wa.me` in Chrome and leaves the list.
 
 New flows go in a numbered folder under `flows/`, one behaviour per file, tagged with the area
 they cover. A flow calls helpers by a relative path, `../../helpers/<name>.yaml`.
@@ -56,6 +59,7 @@ they cover. A flow calls helpers by a relative path, `../../helpers/<name>.yaml`
 | `sale_add_line` | `QUERY` or `BARCODE`; optional `QTY` (1), `UNIT` whole or liter, `PRICE`, `SHORTAGE` add or stop | 03 with the line added, or 03c for `SHORTAGE: stop` |
 | `sale_finish_cash` | none | 08 |
 | `sale_finish_debt` | optional `PLATE` (س ب ع 2190), `PHONE`, `DOWN` | 08 |
+| `sale_reminder_on` | optional `SPAN` (a chip such as أسبوعين), `PHONE` | 03 with the reminder on |
 
 Back from 08 returns to the tab 03 was opened from: home, when the sale began with `sale_start`.
 
@@ -70,5 +74,8 @@ Back from 08 returns to the tab 03 was opened from: home, when the sale began wi
   screen or sheet title instead.
 - Tap a number field at `point: '95%,50%'` before `eraseText`, or the caret lands at the start.
 - A switch row toggles only at `point: '9%,50%'`.
+- 03 on a past day merges its title with «بتاريخ …», so tap it as `'بيع جديد(\n[\s\S]*)?'`.
+- 08's reminder row exposes its title and its day as two nodes: match «معاد التغيير الجاي» and
+  `'يوم [\s\S]* تقريبًا'` separately.
 - After a list on the same screen grows, tap the screen title before tapping anything below it,
   or Maestro taps the old position.
