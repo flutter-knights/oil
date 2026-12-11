@@ -162,11 +162,9 @@ class _RemindersRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<RemindersCubit, RemindersState>(
-      buildWhen: (previous, current) =>
-          previous.all != current.all || previous.today != current.today,
-      builder: (context, state) {
-        final due = state.due.length;
+    return BlocSelector<RemindersCubit, RemindersState, int>(
+      selector: (state) => state.due.length,
+      builder: (context, due) {
         if (due == 0) return const SizedBox.shrink();
         return Padding(
           padding: const EdgeInsetsDirectional.symmetric(

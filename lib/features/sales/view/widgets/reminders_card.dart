@@ -13,7 +13,6 @@ import '../../../../core/widgets/section_header.dart';
 import '../../view_model/reminders_cubit.dart';
 import '../../view_model/reminders_state.dart';
 import 'reminder_actions.dart';
-import 'reminder_tile.dart';
 
 const _shown = 3;
 
@@ -49,14 +48,7 @@ class RemindersCard extends StatelessWidget {
             ),
             children: [
               for (final reminder in sendable.take(_shown))
-                ReminderTile(
-                  reminder: reminder,
-                  today: state.today,
-                  onMenu: () => openReminderMenu(context, reminder),
-                  onAction: state.sending.contains(reminder.saleId)
-                      ? null
-                      : () => sendReminder(context, reminder),
-                ),
+                reminderTile(context, state, reminder),
             ],
           ),
         );

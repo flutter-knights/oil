@@ -19,20 +19,19 @@ class RemindersCubit extends Cubit<RemindersState> {
 
   void watch() {
     final previous = _subscription;
-    emit(RemindersState(today: dateOnly(now()), sending: state.sending));
+    emit(
+      state.copyWith(
+        all: () => null,
+        today: dateOnly(now()),
+        failure: () => null,
+      ),
+    );
     _subscription = repository.watchReminders().listen((result) {
       if (isClosed) return;
-      result.fold(
-        (failure) => emit(
-          RemindersState(
-            all: state.all,
-            today: state.today,
-            failure: failure,
-            sending: state.sending,
-          ),
-        ),
-        (all) => emit(
-          RemindersState(all: all, today: state.today, sending: state.sending),
+      emit(
+        result.fold(
+          (failure) => state.copyWith(failure: () => failure),
+          (all) => state.copyWith(all: () => all, failure: () => null),
         ),
       );
     });

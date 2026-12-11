@@ -13,12 +13,9 @@ import '../../../core/widgets/custom_error_view.dart';
 import '../../../core/widgets/divided_list.dart';
 import '../../../core/widgets/scrollable_center.dart';
 import '../../../core/widgets/section_header.dart';
-import '../model/reminder.dart';
 import '../view_model/reminders_cubit.dart';
 import '../view_model/reminders_state.dart';
 import 'widgets/reminder_actions.dart';
-import 'widgets/reminder_sheet.dart';
-import 'widgets/reminder_tile.dart';
 
 class RemindersView extends StatelessWidget {
   const RemindersView({super.key});
@@ -36,16 +33,6 @@ class RemindersView extends StatelessWidget {
       builder: (context, state) {
         final sendable = state.sendable;
         final noPhone = state.noPhone;
-        Widget tile(Reminder reminder) => ReminderTile(
-          reminder: reminder,
-          today: state.today,
-          onMenu: () => openReminderMenu(context, reminder),
-          onAction: state.sending.contains(reminder.saleId)
-              ? null
-              : reminder.canSend
-              ? () => sendReminder(context, reminder)
-              : () => showReminderSheet(context, reminder.target),
-        );
         return AppScaffold(
           title: l10n.remindersTitle,
           body: switch (state) {
@@ -58,7 +45,7 @@ class RemindersView extends StatelessWidget {
             RemindersState(all: null) => const Center(
               child: CircularProgressIndicator(),
             ),
-            _ when sendable.isEmpty && noPhone.isEmpty => ScrollableCenter(
+            _ when state.due.isEmpty => ScrollableCenter(
               child: CustomEmptyView(
                 icon: AppIcons.droplet,
                 title: l10n.remindersEmpty,
@@ -77,7 +64,12 @@ class RemindersView extends StatelessWidget {
                 spacing: AppSpacing.s12,
                 children: [
                   if (sendable.isNotEmpty)
-                    DividedList(children: [for (final r in sendable) tile(r)]),
+                    DividedList(
+                      children: [
+                        for (final reminder in sendable)
+                          reminderTile(context, state, reminder),
+                      ],
+                    ),
                   if (noPhone.isNotEmpty)
                     DividedList(
                       header: SectionHeader(
@@ -87,7 +79,10 @@ class RemindersView extends StatelessWidget {
                           tone: AppTone.neutral,
                         ),
                       ),
-                      children: [for (final r in noPhone) tile(r)],
+                      children: [
+                        for (final reminder in noPhone)
+                          reminderTile(context, state, reminder),
+                      ],
                     ),
                 ],
               ),

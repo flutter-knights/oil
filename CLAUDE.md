@@ -397,12 +397,14 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     `RemindersCubit` is the fourth app-scoped Cubit, a plain Cubit over that stream (not hydrated), started by
     its registration in `sales_di.dart` and provided in `OilApp`, whose lifecycle listener calls its
     `refreshDay()` on resume beside backup's `appResumed()`. `due` keeps what is due within 3 days of an
-    injected clock and keeps an overdue one until it is sent or removed; `sendable` (a phone) lists first,
-    oldest first, then `noPhone`. Home's `RemindersCard` shows `sendable` only: the count, the first three
-    rows and «عرض الكل», which pushes `/oil-reminders` (`RemindersView`, no `extra`). With nothing to send the
-    card is hidden, so «من غير رقم» rows waiting on the list screen never pin it to home. 02 draws a row under
-    its day navigator, «معادهم للتغيير» with the count of everything due (`due`, phone or not, a warning
-    badge), while anything is due, and a tap pushes the list too; its app bar stays «مصروف» and «بيع جديد».
+    injected clock and keeps an overdue one until it is sent or removed, in the stream's order (the day, then
+    the sale; nothing re-sorts it); `sendable` (a phone) lists first, oldest first, then `noPhone`. Both
+    screens build their rows with `reminderTile` (`reminder_actions.dart`). Home's `RemindersCard` shows
+    `sendable` only: the count, the first three rows and «عرض الكل», which pushes `/oil-reminders`
+    (`RemindersView`, no `extra`). With nothing to send the card is hidden, so «من غير رقم» rows waiting on the
+    list screen never pin it to home. 02 draws a row under its day navigator, «معادهم للتغيير» with the count
+    of everything due (`due`, phone or not, a warning badge, through a `BlocSelector` on its length), while
+    anything is due, and a tap pushes the list too; its app bar stays «مصروف» and «بيع جديد».
   - **Sending.** A row's green «واتساب» opens WhatsApp through `sendTextOnWhatsapp`
     (`core/presentation/utils/whatsapp_sending.dart`, the channel's `sendText`: an `ACTION_SEND text/plain`
     with the `jid` extra, `wa.me` as the fallback) with an always-Arabic text (`ReminderText.message`, a month,

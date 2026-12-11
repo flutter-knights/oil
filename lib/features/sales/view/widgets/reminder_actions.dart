@@ -13,13 +13,30 @@ import '../../../../l10n/gen/app_localizations.dart';
 import '../../../settings/view_model/settings_cubit.dart';
 import '../../model/reminder.dart';
 import '../../view_model/reminders_cubit.dart';
+import '../../view_model/reminders_state.dart';
 import 'reminder_sheet.dart';
 import 'reminder_text.dart';
+import 'reminder_tile.dart';
 
 const _sendUndo = Duration(seconds: 15);
 const _removeUndo = Duration(seconds: 6);
 
 enum _Choice { change, remove }
+
+ReminderTile reminderTile(
+  BuildContext context,
+  RemindersState state,
+  Reminder reminder,
+) => ReminderTile(
+  reminder: reminder,
+  today: state.today,
+  onMenu: () => openReminderMenu(context, reminder),
+  onAction: state.sending.contains(reminder.saleId)
+      ? null
+      : reminder.canSend
+      ? () => sendReminder(context, reminder)
+      : () => showReminderSheet(context, reminder.target),
+);
 
 Future<void> sendReminder(BuildContext context, Reminder reminder) async {
   final cubit = context.read<RemindersCubit>();

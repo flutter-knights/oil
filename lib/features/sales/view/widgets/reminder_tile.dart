@@ -40,7 +40,7 @@ class ReminderTile extends StatelessWidget {
             subtitle: [
               if (oil.isNotEmpty) oil,
               l10n.invoiceTitle(reminder.saleId),
-              ?(plate == null ? null : AppFormat.isolate(plate)),
+              if (plate != null) AppFormat.isolate(plate),
             ].join(' · '),
             meta: Align(
               alignment: AlignmentDirectional.centerStart,
@@ -58,23 +58,14 @@ class ReminderTile extends StatelessWidget {
             onLongPress: onMenu,
           ),
         ),
-        if (reminder.canSend)
-          CustomElevatedButton(
-            variant: ButtonVariant.tonal,
-            size: ButtonSize.compact,
-            tone: AppTone.success,
-            icon: AppIcons.whatsapp,
-            onPressed: onAction,
-            child: Text(l10n.whatsapp),
-          )
-        else
-          CustomElevatedButton(
-            variant: ButtonVariant.tonal,
-            size: ButtonSize.compact,
-            icon: AppIcons.phone,
-            onPressed: onAction,
-            child: Text(l10n.reminderAddPhone),
-          ),
+        CustomElevatedButton(
+          variant: ButtonVariant.tonal,
+          size: ButtonSize.compact,
+          tone: reminder.canSend ? AppTone.success : null,
+          icon: reminder.canSend ? AppIcons.whatsapp : AppIcons.phone,
+          onPressed: onAction,
+          child: Text(reminder.canSend ? l10n.whatsapp : l10n.reminderAddPhone),
+        ),
       ],
     );
   }

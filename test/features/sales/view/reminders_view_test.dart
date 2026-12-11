@@ -96,13 +96,15 @@ void main() {
     await expectMeetsGuidelines(tester);
   });
 
-  testWidgets('the sendable rows come first, oldest due first', (tester) async {
+  testWidgets('the rows keep the stream’s order, oldest due first', (
+    tester,
+  ) async {
     await pump(
       tester,
       _state([
-        _reminder(1, days: 2),
         _reminder(2, days: -4),
         _reminder(3, days: 0),
+        _reminder(1, days: 2),
       ]),
     );
 
@@ -120,9 +122,9 @@ void main() {
     await pump(
       tester,
       _state([
+        _reminder(3, phone: null, days: -2),
         _reminder(1, phone: null, days: 0),
         _reminder(2),
-        _reminder(3, phone: null, days: -2),
       ]),
     );
 

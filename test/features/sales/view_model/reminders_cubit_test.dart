@@ -82,7 +82,7 @@ void main() {
     test('a reminder past its day stays until it is sent or dropped', () async {
       cubit.watch();
 
-      await deliver([reminder(1, -1), reminder(2, -60)]);
+      await deliver([reminder(2, -60), reminder(1, -1)]);
 
       expect(ids(cubit.state.due), [2, 1]);
     });
@@ -101,28 +101,20 @@ void main() {
   });
 
   group('order and groups', () {
-    test('a phone first, each group with the oldest due first', () async {
+    test('each group keeps the stream’s order, the oldest due first', () async {
       cubit.watch();
 
       await deliver([
-        reminder(1, 2, phone: null),
-        reminder(2, 1),
         reminder(3, -3, phone: null),
-        reminder(4, 0),
         reminder(5, -2),
+        reminder(4, 0),
+        reminder(2, 1),
+        reminder(1, 2, phone: null),
       ]);
 
-      expect(ids(cubit.state.due), [5, 4, 2, 3, 1]);
+      expect(ids(cubit.state.due), [3, 5, 4, 2, 1]);
       expect(ids(cubit.state.sendable), [5, 4, 2]);
       expect(ids(cubit.state.noPhone), [3, 1]);
-    });
-
-    test('the same day keeps the older sale first', () async {
-      cubit.watch();
-
-      await deliver([reminder(9, 1), reminder(4, 1)]);
-
-      expect(ids(cubit.state.due), [4, 9]);
     });
 
     test('rows outside the window are in neither group', () async {
