@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 
 import '../../../../app/theme/app_icons.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -42,40 +43,48 @@ class ReminderTile extends StatelessWidget {
     final dueLine = reminder.status == OilStatus.late
         ? l10n.reminderWasDueAround(AppFormat.dayMonth(reminder.due, locale))
         : l10n.reminderDueAround(AppFormat.dayMonth(reminder.due, locale));
+    final send = l10n.reminderSend(reminder.name);
     return MergeSemantics(
-      child: AppListTile(
-        title: reminder.name,
-        badge: _badge(l10n, locale),
-        subtitle: plate == null ? null : AppFormat.isolate(plate),
-        meta: Wrap(
-          spacing: AppSpacing.s8,
-          runSpacing: AppSpacing.s2,
-          children: [
-            Text(
-              l10n.reminderEvery(l10n.reminderMonths(reminder.months)),
-              style: caption,
-            ),
-            if (reminder.ownGap) Text(l10n.reminderOwnRhythm, style: caption),
-            Text(
-              l10n.reminderLastChange(
-                AppFormat.dayMonth(reminder.lastVisit, locale),
+      child: Semantics(
+        customSemanticsActions: {
+          if (reminder.canSend) CustomSemanticsAction(label: send): onSend,
+        },
+        child: AppListTile(
+          title: reminder.name,
+          badge: recent ? null : _badge(l10n, locale),
+          subtitle: plate == null ? null : AppFormat.isolate(plate),
+          meta: Wrap(
+            spacing: AppSpacing.s8,
+            runSpacing: AppSpacing.s2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (recent) _badge(l10n, locale),
+              Text(
+                l10n.reminderEvery(l10n.reminderMonths(reminder.months)),
+                style: caption,
               ),
-              style: caption,
-            ),
-            Text(dueLine, style: caption),
-          ],
+              if (reminder.ownGap) Text(l10n.reminderOwnRhythm, style: caption),
+              Text(
+                l10n.reminderLastChange(
+                  AppFormat.dayMonth(reminder.lastVisit, locale),
+                ),
+                style: caption,
+              ),
+              Text(dueLine, style: caption),
+            ],
+          ),
+          trailing: reminder.canSend
+              ? CustomIconButton(
+                  icon: AppIcons.whatsapp,
+                  tooltip: send,
+                  tone: AppTone.success,
+                  size: 48,
+                  onTap: onSend,
+                )
+              : null,
+          onTap: onMenu,
+          onLongPress: onMenu,
         ),
-        trailing: reminder.canSend
-            ? CustomIconButton(
-                icon: AppIcons.whatsapp,
-                tooltip: l10n.reminderSend(reminder.name),
-                tone: AppTone.success,
-                size: 48,
-                onTap: onSend,
-              )
-            : null,
-        onTap: onMenu,
-        onLongPress: onMenu,
       ),
     );
   }

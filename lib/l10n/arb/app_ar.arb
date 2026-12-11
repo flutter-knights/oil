@@ -430,7 +430,7 @@
   "@invoiceShare": { "description": "Shares the invoice PDF" },
   "invoiceDone": "تمام",
   "@invoiceDone": { "description": "Leaves the invoice screen, beside the WhatsApp button" },
-  "invoiceNextChange": "التغيير الجاي حوالين {date}",
+  "invoiceNextChange": "معاد التغيير الجاي يوم {date} تقريبًا",
   "@invoiceNextChange": {
     "description": "Title of 08's callout when the invoice holds engine oil: roughly when it is due for its next change",
     "placeholders": { "date": { "type": "String", "example": "12 يونيو" } }
@@ -504,7 +504,7 @@
     "description": "The bold last line of an invoice caption on WhatsApp for a customer who owes on other invoices, always Arabic: everything they owe today",
     "placeholders": { "owed": { "type": "String", "example": "4,250" } }
   },
-  "whatsappNextChange": "التغيير الجاي حوالين شهر {month}، نشوفك بالسلامة",
+  "whatsappNextChange": "معاد تغيير الزيت الجاي في شهر {month} تقريبًا، نشوفك بالسلامة",
   "@whatsappNextChange": {
     "description": "The last line of an invoice caption on WhatsApp, always Arabic, when the invoice holds engine oil: roughly which month the next oil change falls in, never a day",
     "placeholders": { "month": { "type": "String", "example": "مارس" } }
@@ -1067,9 +1067,9 @@
   "@reminderOwnRhythm": {"description": "Chip on a reminder row whose interval comes from the customer's own past changes"},
   "reminderLastChange": "آخر تغيير {date}",
   "@reminderLastChange": {"description": "Line on a reminder row: when the oil was last changed", "placeholders": {"date": {"type": "String", "example": "15 يونيو"}}},
-  "reminderDueAround": "المعاد حوالين {date}",
+  "reminderDueAround": "المعاد يوم {date} تقريبًا",
   "@reminderDueAround": {"description": "Line on a reminder row: the estimated date of the next change, still ahead", "placeholders": {"date": {"type": "String", "example": "15 ديسمبر"}}},
-  "reminderWasDueAround": "المعاد كان حوالين {date}",
+  "reminderWasDueAround": "المعاد كان يوم {date} تقريبًا",
   "@reminderWasDueAround": {"description": "Line on a reminder row: the estimated date of the next change, already passed", "placeholders": {"date": {"type": "String", "example": "6 ديسمبر"}}},
   "reminderSend": "ابعت لـ {name}",
   "@reminderSend": {"description": "Tooltip of a reminder's WhatsApp button", "placeholders": {"name": {"type": "String", "example": "خالد منصور"}}},

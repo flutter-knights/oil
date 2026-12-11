@@ -20,6 +20,7 @@ import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/scrollable_center.dart';
 import '../../backup/view_model/backup_cubit.dart';
 import '../../backup/view_model/backup_state.dart';
+import '../../reminders/view/widgets/reminders_card.dart';
 import '../../settings/view_model/settings_cubit.dart';
 import '../../settings/view_model/settings_state.dart';
 import '../view_model/home_cubit.dart';
@@ -171,32 +172,38 @@ class _HomeBody extends StatelessWidget {
               ],
             ),
           ),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.s10,
-              children: [
-                Expanded(
-                  child: MetricTile(
-                    large: true,
-                    icon: AppIcons.debts,
-                    label: l10n.homeDebts,
-                    money: state.debt,
-                    caption: l10n.homeDebtors(state.debtors),
-                    tone: state.debtors == 0 ? null : AppTone.danger,
-                  ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.s10,
+                  children: [
+                    Expanded(
+                      child: MetricTile(
+                        large: true,
+                        icon: AppIcons.debts,
+                        label: l10n.homeDebts,
+                        money: state.debt,
+                        caption: l10n.homeDebtors(state.debtors),
+                        tone: state.debtors == 0 ? null : AppTone.danger,
+                      ),
+                    ),
+                    Expanded(
+                      child: MetricTile(
+                        large: true,
+                        icon: AppIcons.customers,
+                        label: l10n.homeCustomers,
+                        value: '${state.customers}',
+                        caption: l10n.homeThisMonth,
+                      ),
+                    ),
+                  ],
                 ),
-                Expanded(
-                  child: MetricTile(
-                    large: true,
-                    icon: AppIcons.customers,
-                    label: l10n.homeCustomers,
-                    value: '${state.customers}',
-                    caption: l10n.homeThisMonth,
-                  ),
-                ),
-              ],
-            ),
+              ),
+              const RemindersCard(),
+            ],
           ),
           if (state.topDebtors.isNotEmpty)
             TopDebtorsCard(

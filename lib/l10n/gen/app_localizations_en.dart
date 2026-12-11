@@ -629,7 +629,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String invoiceNextChange(String date) {
-    return 'Next oil change around $date';
+    return 'Next oil change about $date';
   }
 
   @override
@@ -726,7 +726,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String whatsappNextChange(String month) {
-    return 'Next oil change around $month, see you then';
+    return 'Next oil change about $month, see you then';
   }
 
   @override
@@ -1569,12 +1569,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reminderDueAround(String date) {
-    return 'Due around $date';
+    return 'Due about $date';
   }
 
   @override
   String reminderWasDueAround(String date) {
-    return 'Was due around $date';
+    return 'Was due about $date';
   }
 
   @override

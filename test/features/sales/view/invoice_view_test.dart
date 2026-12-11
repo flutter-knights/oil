@@ -385,7 +385,10 @@ void main() {
     await pump(tester, cubitWith(_withChange));
     await _raster(tester);
 
-    expect(find.text('التغيير الجاي حوالين 12 يونيو'), findsOneWidget);
+    expect(
+      find.text('معاد التغيير الجاي يوم 12 يونيو تقريبًا'),
+      findsOneWidget,
+    );
     expect(
       find.text('العميل هيشوفها في الرسالة «شهر يونيو» من غير يوم'),
       findsOneWidget,
@@ -410,7 +413,7 @@ void main() {
     await pump(tester, cubitWith(_withChange), locale: AppLocales.english);
     await _raster(tester);
 
-    expect(find.text('Next oil change around 12 June'), findsOneWidget);
+    expect(find.text('Next oil change about 12 June'), findsOneWidget);
     expect(
       find.text('The customer reads "يونيو" in the message, with no day'),
       findsOneWidget,
@@ -430,7 +433,7 @@ void main() {
 
     expect(
       (sends.single.arguments as Map)['text'],
-      '${_debtCaption('زيوت التحرير')}\nالتغيير الجاي حوالين شهر يونيو، نشوفك بالسلامة',
+      '${_debtCaption('زيوت التحرير')}\nمعاد تغيير الزيت الجاي في شهر يونيو تقريبًا، نشوفك بالسلامة',
     );
   });
 

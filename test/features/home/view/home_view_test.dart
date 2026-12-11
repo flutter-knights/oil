@@ -14,6 +14,7 @@ import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/core/widgets/app_list_tile.dart';
 import 'package:oil/core/widgets/custom_elevated_button.dart';
+import 'package:oil/core/widgets/divided_list.dart';
 import 'package:oil/core/widgets/metric_tile.dart';
 import 'package:oil/features/backup/view_model/backup_cubit.dart';
 import 'package:oil/features/backup/view_model/backup_state.dart';
@@ -28,6 +29,10 @@ import 'package:oil/features/home/view_model/home_cubit.dart';
 import 'package:oil/features/home/view_model/home_state.dart';
 import 'package:oil/features/products/data/products_repository.dart';
 import 'package:oil/features/products/model/product.dart';
+import 'package:oil/features/reminders/model/reminders.dart';
+import 'package:oil/features/reminders/view/widgets/reminders_card.dart';
+import 'package:oil/features/reminders/view_model/reminders_cubit.dart';
+import 'package:oil/features/reminders/view_model/reminders_state.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/settings/view_model/settings_cubit.dart';
 import 'package:oil/features/settings/view_model/settings_state.dart';
@@ -36,6 +41,7 @@ import '../../../support/backup.dart';
 import '../../../support/debts.dart';
 import '../../../support/products.dart';
 import '../../../support/pump_app.dart';
+import '../../../support/reminders.dart';
 import '../../../support/settings.dart';
 
 class _FakeHomeCubit extends Cubit<HomeState> implements HomeCubit {
@@ -116,6 +122,12 @@ HomeLoaded _loaded({
   lastMonthNet: lastMonthNet,
 );
 
+RemindersState _remindersState([List<Reminder> due = const []]) =>
+    RemindersState(
+      today: sampleToday,
+      reminders: Reminders(due: due),
+    );
+
 Color? _colorOf(WidgetTester tester, String text) =>
     tester.widget<Text>(find.text(text)).style!.color;
 
@@ -127,11 +139,13 @@ void main() {
 
   late FakeSettingsCubit settingsCubit;
   late FakeBackupCubit backupCubit;
+  late FakeRemindersCubit remindersCubit;
 
   Future<_FakeHomeCubit> pump(
     WidgetTester tester,
     HomeState state, {
     SettingsState? settings,
+    RemindersState? reminders,
     Locale locale = AppLocales.arabic,
     double textScale = 1,
   }) async {
@@ -143,12 +157,15 @@ void main() {
     addTearDown(settingsCubit.close);
     backupCubit = FakeBackupCubit(BackupState(today: sampleToday));
     addTearDown(backupCubit.close);
+    remindersCubit = FakeRemindersCubit(reminders ?? _remindersState());
+    addTearDown(remindersCubit.close);
     await tester.pumpWidget(
       testApp(
         MultiBlocProvider(
           providers: [
             BlocProvider<SettingsCubit>.value(value: settingsCubit),
             BlocProvider<BackupCubit>.value(value: backupCubit),
+            BlocProvider<RemindersCubit>.value(value: remindersCubit),
             BlocProvider<HomeCubit>.value(value: cubit),
           ],
           child: const HomeView(),
@@ -174,6 +191,8 @@ void main() {
     addTearDown(settings.close);
     final backup = FakeBackupCubit(BackupState(today: sampleToday));
     addTearDown(backup.close);
+    final reminders = FakeRemindersCubit(_remindersState());
+    addTearDown(reminders.close);
     final router = GoRouter(
       routes: [
         GoRoute(
@@ -182,6 +201,7 @@ void main() {
             providers: [
               BlocProvider<SettingsCubit>.value(value: settings),
               BlocProvider<BackupCubit>.value(value: backup),
+              BlocProvider<RemindersCubit>.value(value: reminders),
               BlocProvider<HomeCubit>.value(value: cubit),
             ],
             child: const HomeView(),
@@ -711,6 +731,78 @@ void main() {
     expect(find.text('statement 7'), findsOneWidget);
   });
 
+  testWidgets('the reminders card sits between the tiles and the debtors', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      _loaded(
+        topDebtors: [sampleDebtor(id: 1, name: 'كريم فؤاد', pounds: 5200)],
+      ),
+      reminders: _remindersState([sampleReminder()]),
+    );
+
+    expect(find.byType(RemindersCard), findsOneWidget);
+    expect(find.text('معادهم للتغيير'), findsOneWidget);
+    expect(find.text('خالد منصور'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byType(RemindersCard)).dy,
+      greaterThanOrEqualTo(
+        tester.getBottomLeft(find.byType(MetricTile).first).dy,
+      ),
+    );
+    expect(
+      tester.getTopLeft(find.byType(TopDebtorsCard)).dy,
+      greaterThan(tester.getBottomLeft(find.byType(RemindersCard)).dy),
+    );
+  });
+
+  testWidgets('a hidden card adds no gap and a shown one adds one', (
+    tester,
+  ) async {
+    await pump(tester, _loaded());
+    final tilesBottom = tester.getBottomLeft(find.byType(MetricTile).first).dy;
+    final today = find.widgetWithText(AppListTile, 'النهارده لحد دلوقتي');
+    final hiddenGap = tester.getTopLeft(find.byType(DividedList).first).dy;
+
+    remindersCubit.push(_remindersState([sampleReminder()]));
+    await tester.pumpAndSettle();
+    final card = find.descendant(
+      of: find.byType(RemindersCard),
+      matching: find.byType(DividedList),
+    );
+
+    expect(today, findsOneWidget);
+    expect(hiddenGap - tilesBottom, AppSpacing.s12);
+    expect(tester.getTopLeft(card).dy - tilesBottom, AppSpacing.s12);
+    expect(
+      tester.getTopLeft(find.byType(DividedList).at(1)).dy -
+          tester.getBottomLeft(card).dy,
+      AppSpacing.s12,
+    );
+  });
+
+  testWidgets('the reminders card follows its cubit and never moves home', (
+    tester,
+  ) async {
+    await pump(tester, _loaded());
+    final tile = tester.widget(find.byType(MetricTile).first);
+
+    expect(find.text('معادهم للتغيير'), findsNothing);
+
+    remindersCubit.push(_remindersState([sampleReminder()]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('معادهم للتغيير'), findsOneWidget);
+    expect(tester.widget(find.byType(MetricTile).first), same(tile));
+
+    remindersCubit.push(_remindersState());
+    await tester.pumpAndSettle();
+
+    expect(find.text('معادهم للتغيير'), findsNothing);
+    expect(tester.widget(find.byType(MetricTile).first), same(tile));
+  });
+
   for (final (label, state, text) in [
     (
       'top debtors',
@@ -782,6 +874,10 @@ void main() {
             monthNet: const Money.pounds(654300),
             lastMonthNet: const Money.pounds(123400),
           ),
+          reminders: _remindersState([
+            sampleReminder(name: 'عبد الرحمن أبو العلا الشناوي'),
+            sampleReminder(key: 'b', name: 'خالد منصور', ownGap: true),
+          ]),
           locale: locale,
           textScale: 1.3,
         );

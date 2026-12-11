@@ -38,7 +38,9 @@ class CustomBadge extends StatelessWidget {
         spacing: AppSpacing.s4,
         children: [
           if (icon != null) Icon(icon, size: 12, color: foreground),
-          Text(text, style: TS.semi11.copyWith(color: foreground)),
+          Flexible(
+            child: Text(text, style: TS.semi11.copyWith(color: foreground)),
+          ),
         ],
       ),
     );

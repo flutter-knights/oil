@@ -27,6 +27,7 @@ import '../../features/products/view_model/products_cubit.dart';
 import '../../features/products/view_model/restock_cubit.dart';
 import '../../features/profits/view/profits_view.dart';
 import '../../features/profits/view_model/profits_cubit.dart';
+import '../../features/reminders/view/reminders_view.dart';
 import '../../features/sales/view/invoice_view.dart';
 import '../../features/sales/view/new_sale_view.dart';
 import '../../features/sales/view/sales_view.dart';
@@ -168,6 +169,10 @@ abstract final class AppRouter {
             child: const ProfitsView(),
           ),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.oilRemindersPath,
+        pageBuilder: (context, state) => _page(state, const RemindersView()),
       ),
       StatefulShellRoute.indexedStack(
         pageBuilder: (context, state, navigationShell) =>

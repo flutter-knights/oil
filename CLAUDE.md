@@ -99,7 +99,7 @@ lib/
   it. Views show `failure.localized(l10n)`, never `Failure.message`.
 - **DI**: GetIt (`sl`). Data sources and repositories are `registerLazySingleton`; Cubits are
   `registerFactory` (a fresh instance per screen), except the app-scoped `LocaleCubit`,
-  `SettingsCubit` and `BackupCubit`: `registerLazySingleton`, provided once in `OilApp`. A
+  `SettingsCubit`, `BackupCubit` and `RemindersCubit`: `registerLazySingleton`, provided once in `OilApp`. A
   stream-watching one is started by its registration (`..watch()`, `..start()`) with a
   `dispose:` that closes it. Each feature registers in its own `<feature>_di.dart`, called from
   `core/di/dependency_injection.dart`.
@@ -326,6 +326,33 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   «الإجمالي». Profits imports sales; the router and DI import profits' views, and home imports its
   `ProfitPeriod` for the month comparison. Spec and plan:
   `docs/superpowers/specs/2026-10-17-profits-design.md` and the matching plan.
+- `lib/features/reminders/` — «معادهم للتغيير» (oil-change reminders): it estimates when each customer's next
+  oil change is due from his invoices and lists who is due, so the seller can remind him on WhatsApp. No table and
+  no schema change. `SalesLocalDataSource.getOilSales`/`watchOilSales(from)` read every live sale with engine oil
+  as an `OilSale` (an old debt has no lines, so it never counts); the pure rules sit in
+  `products/model/oil_change.dart`: `isEngineOil` (a grade, not by the piece, no gear, ATF, hydraulic or grease
+  word, no SAE number of 70 or more), `visitOf` (the engine-oil lines of one invoice totalling 3–12 L, a container
+  line of 10 L or more skipped), `intervalMonths` by the winter number (0W and 5W 6 months, 10W 4, 15W to 25W 3,
+  none 4), `nextChange` (the customer's own median of his last three gaps, 60–240 days, once he has one),
+  `statusOn` (soon inside 14 days, due, late up to 90 days after, then stale and unlisted) and `addMonths`, which
+  uses the `DateTime` constructor like every date here. `buildReminders` (`model/reminders.dart`) folds the visits
+  per person (the digits of `whatsappNumber`, else the customer id) and per plate into `Reminders(due, noPhone,
+  recent)`. `RemindersCubit` is the fourth app-scoped Cubit, a `HydratedCubit` over `watchOilSales` (twelve months
+  back) holding `startedOn` (30 days before the first start, so old history never floods the list) and a per-car
+  `log` of `ReminderEntry` (count, openedAt, snoozeUntil, stopped, clockFrom) tied to the last visit, so a new
+  visit starts the car afresh; an entry older than 18 months drops, and losing the log on a reinstall only shows a
+  reminder again. The green button opens WhatsApp through `sendTextOnWhatsapp`
+  (`core/presentation/utils/whatsapp_sending.dart`, the channel's `sendText`: an `ACTION_SEND text/plain` with the
+  `jid` extra, `wa.me` as the fallback) with an always-Arabic text (`ReminderText.message`: a first reminder, a
+  gentler second after 14 days, never a third; a month, never a day or a distance) and logs it only once WhatsApp
+  opened. Every log change shows a «تراجع» snackbar (`CustomSnackBar` gained `actionLabel`/`onAction`). A row's sheet
+  offers «غيّرها عند حد تاني», «فكّرني بعد أسبوعين» and «العربية دي مش هترجع». Home's `RemindersCard` (hidden when
+  nobody is due) and `/oil-reminders` show the list. 08 shows an info callout «معاد التغيير الجاي يوم {date} تقريبًا» when its
+  own invoice holds a visit (`Invoice.nextOilChange`), and its WhatsApp caption then ends «معاد تغيير الزيت الجاي في شهر
+  {month} تقريبًا، نشوفك بالسلامة», with no setting to turn either off. Reminders imports sales, products and settings;
+  home imports its card; nothing else imports it. A cash sale stores no phone or plate, so until a later phase adds
+  them on 03 the list holds mostly customers with a saved phone (آجل ones). Spec and plan:
+  `docs/superpowers/specs/2026-12-11-oil-change-reminder-design.md` and the matching plan.
 - `excel_plus` 2.27.1 (imported `as xl`, only in `xlsx_writer.dart` and tests; `excel` conflicts
   with `pdf` over `xml`) and `share_plus` 13.3.1 (in `export_card.dart` and `whatsapp_sending.dart`)
   are dependencies.
@@ -434,7 +461,7 @@ selling one by the litre, are out (used-oil spec Out). A barcode on a piece,
 models under one filter type, and a computed average are out (filters spec Out). A barcode is read
 only on 05 and 03b: no screen adds one to an existing product, 04, the invoice and the export show
 none, and nothing looks one up online (barcode spec Out). WhatsApp sends from 07 and 08 only:
-nothing from 06, in bulk, on a schedule or without the seller's tap (WhatsApp spec, Revision Out).
+nothing from 06, in bulk, on a schedule or without the seller's tap (WhatsApp spec, Revision Out); the oil-change reminders add a text, never a file, and the same tap rule.
 Issue #3 built the kit and the shell, issue #6 the database and Products, issue #12 Sales, issue
 #14 the invoice, issue #16 Debts, issue #18 Home, issue #20 Settings, issue #22 the Excel export,
 issue #24 the Google Drive backup, issue #26 used oil, issue #27 the profits screen, issue #28

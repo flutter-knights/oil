@@ -28,9 +28,9 @@ The app has real users: nothing here changes the database, adds a column or touc
   what phase 2's capture on 03 will improve.
 - **D5. A at the sale.** `Invoice.nextOilChange(today)` reads only the invoice's own lines and date; null when
   it is voided, holds no visit, or the date is already past. `InvoiceCubit` takes a clock and puts the date in
-  `InvoiceLoaded.nextChange`; 08 shows a callout «التغيير الجاي حوالين {day month}» above the footer, and the
-  WhatsApp caption gets one more plain line after the balance line, «التغيير الجاي حوالين شهر {month}،
-  نشوفك بالسلامة», with the month alone (an estimate is never a day). No setting turns it off: the wording is
+  `InvoiceLoaded.nextChange`; 08 shows a callout «معاد التغيير الجاي يوم {day month} تقريبًا» above the footer, and the
+  WhatsApp caption gets one more plain line after the balance line, «معاد تغيير الزيت الجاي في شهر {month}
+  تقريبًا، نشوفك بالسلامة», with the month alone (an estimate is never a day). No setting turns it off: the wording is
   the default, as for the balance line. The PDF is unchanged.
 - **D6. B the list.** `lib/features/reminders/`: `RemindersCubit` (a `HydratedCubit`, app-scoped like
   `MessageSettingsCubit`, provided on home's branch and the route) holds `startedOn` and, per key, the log:

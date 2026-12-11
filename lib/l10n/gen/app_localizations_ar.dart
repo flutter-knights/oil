@@ -651,7 +651,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String invoiceNextChange(String date) {
-    return 'التغيير الجاي حوالين $date';
+    return 'معاد التغيير الجاي يوم $date تقريبًا';
   }
 
   @override
@@ -748,7 +748,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String whatsappNextChange(String month) {
-    return 'التغيير الجاي حوالين شهر $month، نشوفك بالسلامة';
+    return 'معاد تغيير الزيت الجاي في شهر $month تقريبًا، نشوفك بالسلامة';
   }
 
   @override
@@ -1608,12 +1608,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String reminderDueAround(String date) {
-    return 'المعاد حوالين $date';
+    return 'المعاد يوم $date تقريبًا';
   }
 
   @override
   String reminderWasDueAround(String date) {
-    return 'المعاد كان حوالين $date';
+    return 'المعاد كان يوم $date تقريبًا';
   }
 
   @override
