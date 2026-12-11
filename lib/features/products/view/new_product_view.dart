@@ -10,8 +10,8 @@ import '../../../core/presentation/utils/barcode_scanning.dart';
 import '../../../core/presentation/utils/enum_localization.dart';
 import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/widgets/app_autocomplete_field.dart';
-import '../../../core/widgets/app_list_tile.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/app_switch_tile.dart';
 import '../../../core/widgets/callout_panel.dart';
 import '../../../core/widgets/custom_elevated_button.dart';
 import '../../../core/widgets/custom_icon_button.dart';
@@ -301,15 +301,11 @@ class _NewProductViewState extends State<NewProductView> {
     ProductKind kind,
     String title,
     String hint,
-  ) => MergeSemantics(
-    child: AppListTile(
-      title: title,
-      subtitle: hint,
-      trailing: Switch(
-        value: state.kind == kind,
-        onChanged: (on) => cubit.kindChanged(on ? kind : ProductKind.oil),
-      ),
-    ),
+  ) => AppSwitchTile(
+    title: title,
+    subtitle: hint,
+    value: state.kind == kind,
+    onChanged: (on) => cubit.kindChanged(on ? kind : ProductKind.oil),
   );
 
   Widget _stock(NewProductState state, AppLocalizations l10n) {

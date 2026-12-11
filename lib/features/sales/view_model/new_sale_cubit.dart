@@ -10,6 +10,7 @@ import '../../../core/utils/money.dart';
 import '../../products/data/products_repository.dart';
 import '../data/sales_repository.dart';
 import '../model/customer.dart';
+import '../model/reminder.dart';
 import '../model/sale_draft.dart';
 import '../model/sale_line.dart';
 import 'new_sale_state.dart';
@@ -31,6 +32,7 @@ class NewSaleCubit extends Cubit<NewSaleState> {
         status: NewSaleStatus.loading,
         failure: () => null,
         day: day,
+        today: dateOnly(now()),
       ),
     );
     final (customers, products) = await (
@@ -91,6 +93,15 @@ class NewSaleCubit extends Cubit<NewSaleState> {
     );
   }
 
+  void reminderToggled(bool on) =>
+      emit(state.copyWith(reminder: state.reminder.withOn(on)));
+
+  void reminderSpanPicked(ReminderSpan span) =>
+      emit(state.copyWith(reminder: state.reminder.withSpan(span)));
+
+  void reminderDayPicked(DateTime day) =>
+      emit(state.copyWith(reminder: state.reminder.withDay(day)));
+
   void addLine(SaleLine line) => _place(line, null);
 
   void updateLine(int index, SaleLine line) => _place(line, index);
@@ -123,6 +134,7 @@ class NewSaleCubit extends Cubit<NewSaleState> {
 
   Future<void> submit() async {
     if (state.isBusy) return;
+    emit(state.copyWith(today: dateOnly(now())));
     final errors = <SaleField, FieldError>{};
     final draft = _validate(errors);
     if (draft == null) {
@@ -188,18 +200,23 @@ class NewSaleCubit extends Cubit<NewSaleState> {
       }
     }
     if (errors.isNotEmpty) return null;
+    final clock = now();
+    final soldAt = switch (state.day) {
+      final day? => atClockOn(day, clock),
+      null => clock,
+    };
     return SaleDraft(
       customerId: state.match?.id,
       customerName: name,
-      phone: state.isDebt && phone.isNotEmpty ? phone : null,
+      phone: (state.isDebt || state.asksReminderPhone) && phone.isNotEmpty
+          ? phone
+          : null,
       isDebt: state.isDebt,
       plate: state.isDebt ? plate : null,
       paidNow: state.isDebt ? state.paidNow : Money.zero,
       lines: state.lines,
-      soldAt: switch (state.day) {
-        final day? => atClockOn(day, now()),
-        null => null,
-      },
+      soldAt: soldAt,
+      remindOn: state.remindFrom(dateOnly(soldAt)),
     );
   }
 }

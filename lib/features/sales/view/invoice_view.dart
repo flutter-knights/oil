@@ -14,19 +14,25 @@ import '../../../core/constants/locale_info.dart';
 import '../../../core/presentation/utils/enum_localization.dart';
 import '../../../core/presentation/utils/whatsapp_sending.dart';
 import '../../../core/utils/app_format.dart';
+import '../../../core/widgets/app_list_tile.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/callout_panel.dart';
+import '../../../core/widgets/custom_badge.dart';
+import '../../../core/widgets/custom_elevated_button.dart';
 import '../../../core/widgets/custom_error_view.dart';
 import '../../../core/widgets/custom_icon_button.dart';
 import '../../../core/widgets/custom_snackbar.dart';
 import '../../../core/widgets/form_footer.dart';
 import '../../../core/widgets/scrollable_center.dart';
+import '../../../core/widgets/section_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../settings/view_model/settings_cubit.dart';
 import '../model/invoice.dart';
+import '../model/reminder.dart';
 import '../view_model/invoice_cubit.dart';
 import '../view_model/invoice_state.dart';
 import 'invoice/invoice_pdf.dart';
+import 'widgets/reminder_sheet.dart';
 import 'widgets/sale_text.dart';
 import 'widgets/void_sale_sheet.dart';
 
@@ -77,6 +83,12 @@ class _InvoiceViewState extends State<InvoiceView> {
     context.pop();
   }
 
+  Future<void> _remind(ReminderTarget target) async {
+    final saved = await showReminderSheet(context, target);
+    if (!mounted || !saved) return;
+    context.read<InvoiceCubit>().refresh(widget.id);
+  }
+
   Widget _loadedBody(BuildContext context, Invoice invoice) {
     final l10n = context.l10n;
     final preview = Semantics(
@@ -101,18 +113,28 @@ class _InvoiceViewState extends State<InvoiceView> {
         ),
       ),
     );
-    if (!invoice.isVoided) return preview;
+    final target = invoice.reminderTarget;
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
-          child: CalloutPanel(
-            tone: AppTone.danger,
-            title: l10n.voidedBadge,
-            icon: AppIcons.delete,
+        if (invoice.isVoided)
+          Padding(
+            padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
+            child: CalloutPanel(
+              tone: AppTone.danger,
+              title: l10n.voidedBadge,
+              icon: AppIcons.delete,
+            ),
           ),
-        ),
         Expanded(child: preview),
+        if (target != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
+            child: _ReminderRow(
+              remindOn: invoice.remindOn,
+              sent: invoice.sentAt != null,
+              onPressed: () => _remind(target),
+            ),
+          ),
       ],
     );
   }
@@ -126,7 +148,7 @@ class _InvoiceViewState extends State<InvoiceView> {
       context,
       pdf: _pdf!,
       fileName: _fileName(invoice),
-      text: invoice.whatsappMessage(ar, shopName),
+      text: invoice.whatsappMessage(ar, shopName, today: DateTime.now()),
       phone: invoice.customerPhone,
     );
     if (mounted) setState(() => _sending = false);
@@ -193,6 +215,44 @@ class _InvoiceViewState extends State<InvoiceView> {
               : null,
         );
       },
+    );
+  }
+}
+
+class _ReminderRow extends StatelessWidget {
+  final DateTime? remindOn;
+  final bool sent;
+  final VoidCallback onPressed;
+
+  const _ReminderRow({
+    required this.remindOn,
+    required this.sent,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final due = remindOn;
+    return SectionCard(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: AppSpacing.s14,
+      ),
+      child: AppListTile(
+        title: due == null ? l10n.reminderNone : l10n.reminderNextTitle,
+        subtitle: due == null
+            ? null
+            : l10n.reminderDueDay(AppFormat.dayMonth(due, context.locale)),
+        meta: sent
+            ? CustomBadge(text: l10n.reminderSent, tone: AppTone.neutral)
+            : null,
+        trailing: CustomElevatedButton(
+          variant: ButtonVariant.text,
+          size: ButtonSize.compact,
+          onPressed: onPressed,
+          child: Text(due == null ? l10n.reminderAdd : l10n.reminderEdit),
+        ),
+      ),
     );
   }
 }

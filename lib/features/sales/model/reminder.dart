@@ -1,0 +1,167 @@
+import 'package:equatable/equatable.dart';
+
+import '../../../core/utils/day_clock.dart';
+import '../../../core/utils/search_text.dart';
+import '../../products/model/oil_change.dart';
+
+enum ReminderSpan {
+  twoWeeks(0),
+  month(1),
+  twoMonths(2),
+  threeMonths(3),
+  fourMonths(4),
+  sixMonths(6);
+
+  final int months;
+
+  const ReminderSpan(this.months);
+
+  DateTime dueFrom(DateTime saleDay) => dateOnly(
+    months == 0
+        ? DateTime(saleDay.year, saleDay.month, saleDay.day + 14)
+        : addMonths(saleDay, months),
+  );
+
+  static ReminderSpan forMonths(int months) => values.firstWhere(
+    (span) => span.months == months,
+    orElse: () => fourMonths,
+  );
+
+  static ReminderSpan forGrade(String grade) =>
+      forMonths(intervalMonths(grade));
+
+  static ReminderSpan? matching(DateTime saleDay, DateTime remindOn) {
+    for (final span in values) {
+      if (daysBetween(span.dueFrom(saleDay), remindOn) == 0) return span;
+    }
+    return null;
+  }
+}
+
+int daysBetween(DateTime from, DateTime to) => DateTime.utc(
+  to.year,
+  to.month,
+  to.day,
+).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
+DateTime reminderFirstDay(DateTime saleDay) =>
+    DateTime(saleDay.year, saleDay.month, saleDay.day + 1);
+
+DateTime reminderLastDay(DateTime saleDay) =>
+    DateTime(saleDay.year + 1, saleDay.month, saleDay.day);
+
+class ReminderPick extends Equatable {
+  final bool on;
+  final ReminderSpan? span;
+  final DateTime? day;
+
+  const ReminderPick({this.on = false, this.span, this.day});
+
+  ReminderSpan? activeSpan(String grade) =>
+      day == null ? span ?? ReminderSpan.forGrade(grade) : null;
+
+  DateTime? remindOn(DateTime saleDay, String grade) {
+    if (!on) return null;
+    final picked = day;
+    if (picked == null) return activeSpan(grade)?.dueFrom(saleDay);
+    final first = reminderFirstDay(saleDay);
+    final last = reminderLastDay(saleDay);
+    return picked.isBefore(first)
+        ? first
+        : picked.isAfter(last)
+        ? last
+        : picked;
+  }
+
+  ReminderPick withOn(bool on) => ReminderPick(on: on, span: span, day: day);
+
+  ReminderPick withSpan(ReminderSpan span) => ReminderPick(on: on, span: span);
+
+  ReminderPick withDay(DateTime day) =>
+      ReminderPick(on: on, span: span, day: dateOnly(day));
+
+  @override
+  List<Object?> get props => [on, span, day];
+}
+
+bool sameCar(String? a, String? b) {
+  final left = SearchText.fold(a ?? '');
+  final right = SearchText.fold(b ?? '');
+  return left.isEmpty || right.isEmpty || left == right;
+}
+
+class ReminderTarget extends Equatable {
+  final int saleId;
+  final int customerId;
+  final DateTime saleDay;
+  final String oilGrade;
+  final DateTime? remindOn;
+  final bool hasPhone;
+
+  const ReminderTarget({
+    required this.saleId,
+    required this.customerId,
+    required this.saleDay,
+    required this.oilGrade,
+    this.remindOn,
+    required this.hasPhone,
+  });
+
+  @override
+  List<Object?> get props => [
+    saleId,
+    customerId,
+    saleDay,
+    oilGrade,
+    remindOn,
+    hasPhone,
+  ];
+}
+
+class Reminder extends Equatable {
+  final int saleId;
+  final int customerId;
+  final String name;
+  final String? phone;
+  final String? plate;
+  final DateTime saleDay;
+  final String oilBrand;
+  final String oilGrade;
+  final DateTime remindOn;
+
+  const Reminder({
+    required this.saleId,
+    required this.customerId,
+    required this.name,
+    this.phone,
+    this.plate,
+    required this.saleDay,
+    required this.oilBrand,
+    required this.oilGrade,
+    required this.remindOn,
+  });
+
+  bool get canSend => phone != null;
+
+  ReminderTarget get target => ReminderTarget(
+    saleId: saleId,
+    customerId: customerId,
+    saleDay: saleDay,
+    oilGrade: oilGrade,
+    remindOn: remindOn,
+    hasPhone: canSend,
+  );
+
+  @override
+  List<Object?> get props => [
+    saleId,
+    customerId,
+    name,
+    phone,
+    plate,
+    saleDay,
+    oilBrand,
+    oilGrade,
+    remindOn,
+  ];
+}

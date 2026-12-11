@@ -2,10 +2,13 @@ import 'package:equatable/equatable.dart';
 
 import '../../../core/error/failures.dart';
 import '../../../core/error/field_error.dart';
+import '../../../core/utils/day_clock.dart';
 import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/utils/money.dart';
+import '../../products/model/oil_change.dart';
 import '../../products/model/product.dart';
 import '../model/customer.dart';
+import '../model/reminder.dart';
 import '../model/sale_line.dart';
 import '../model/stock.dart';
 
@@ -35,6 +38,8 @@ final class NewSaleState extends Equatable {
   final Failure? failure;
   final int? savedId;
   final DateTime? day;
+  final DateTime? today;
+  final ReminderPick reminder;
 
   const NewSaleState({
     this.customers = const [],
@@ -50,6 +55,8 @@ final class NewSaleState extends Equatable {
     this.failure,
     this.savedId,
     this.day,
+    this.today,
+    this.reminder = const ReminderPick(),
   });
 
   String text(SaleField field) => (input[field] ?? '').trim();
@@ -62,6 +69,28 @@ final class NewSaleState extends Equatable {
       lines.fold(Money.zero, (sum, line) => sum + line.listTotal);
 
   Money get saving => listTotal - total;
+
+  OilVisit? get oilVisit => visitOf([for (final line in lines) line.oilLine]);
+
+  DateTime? get saleDay => switch (day ?? today) {
+    final value? => dateOnly(value),
+    null => null,
+  };
+
+  ReminderSpan? get activeSpan => switch (oilVisit) {
+    final visit? => reminder.activeSpan(visit.grade),
+    null => null,
+  };
+
+  DateTime? get remindOn => remindFrom(saleDay);
+
+  DateTime? remindFrom(DateTime? from) => switch ((oilVisit, from)) {
+    (final visit?, final from?) => reminder.remindOn(from, visit.grade),
+    _ => null,
+  };
+
+  bool get asksReminderPhone =>
+      !isDebt && remindOn != null && (match?.phone ?? '').trim().isEmpty;
 
   Money get paidNow => Money.pounds(
     DigitsInputFormatter.wholeNumber(text(SaleField.paidNow)) ?? 0,
@@ -101,6 +130,8 @@ final class NewSaleState extends Equatable {
     Failure? Function()? failure,
     int? savedId,
     DateTime? day,
+    DateTime? today,
+    ReminderPick? reminder,
   }) {
     return NewSaleState(
       customers: customers ?? this.customers,
@@ -116,6 +147,8 @@ final class NewSaleState extends Equatable {
       failure: failure == null ? this.failure : failure(),
       savedId: savedId ?? this.savedId,
       day: day ?? this.day,
+      today: today ?? this.today,
+      reminder: reminder ?? this.reminder,
     );
   }
 
@@ -134,5 +167,7 @@ final class NewSaleState extends Equatable {
     failure,
     savedId,
     day,
+    today,
+    reminder,
   ];
 }

@@ -13,6 +13,7 @@ import 'package:oil/features/sales/model/expense.dart';
 import 'package:oil/features/sales/model/expense_draft.dart';
 import 'package:oil/features/sales/model/invoice.dart';
 import 'package:oil/features/sales/model/profit.dart';
+import 'package:oil/features/sales/model/reminder.dart';
 import 'package:oil/features/sales/model/sale_summary.dart';
 import 'package:oil/features/sales/model/void_preview.dart';
 import 'package:sqlite3/common.dart' show SqliteException;
@@ -220,6 +221,55 @@ void main() {
     when(() => source.voidSale(1065)).thenThrow(_sqlite);
 
     expect(await repository.voidSale(1065), _failed<Unit>());
+  });
+
+  test('watchReminders passes reminders and turns errors into Lefts', () {
+    final list = [sampleReminder(phone: '01012345678')];
+    final reminders = StreamController<List<Reminder>>();
+    when(() => source.watchReminders()).thenAnswer((_) => reminders.stream);
+    final guarded = repository.watchReminders();
+    reminders
+      ..add(list)
+      ..addError(_sqlite)
+      ..close();
+
+    expect(
+      guarded,
+      emitsInOrder([
+        Right<Failure, List<Reminder>>(list),
+        _failed<List<Reminder>>(),
+        emitsDone,
+      ]),
+    );
+  });
+
+  test('the reminder writes return unit or a failure', () async {
+    final day = DateTime(2026, 7, 10);
+    when(
+      () => source.setReminder(1065, day, phone: '01012345678'),
+    ).thenAnswer((_) async {});
+    when(() => source.setSentAt(1065, day)).thenAnswer((_) async {});
+    when(() => source.setSentAt(1065, null)).thenAnswer((_) async {});
+
+    expect(
+      await repository.setReminder(1065, day, phone: '01012345678'),
+      Right<Failure, Unit>(unit),
+    );
+    expect(await repository.setSentAt(1065, day), Right<Failure, Unit>(unit));
+    expect(await repository.setSentAt(1065, null), Right<Failure, Unit>(unit));
+
+    when(
+      () => source.setReminder(1065, day, phone: '01012345678'),
+    ).thenThrow(_sqlite);
+    when(() => source.setSentAt(1065, day)).thenThrow(_sqlite);
+    when(() => source.setSentAt(1065, null)).thenThrow(_sqlite);
+
+    expect(
+      await repository.setReminder(1065, day, phone: '01012345678'),
+      _failed<Unit>(),
+    );
+    expect(await repository.setSentAt(1065, day), _failed<Unit>());
+    expect(await repository.setSentAt(1065, null), _failed<Unit>());
   });
 
   test(

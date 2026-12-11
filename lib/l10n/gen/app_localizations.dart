@@ -1244,6 +1244,12 @@ abstract class AppLocalizations {
   /// **'إجمالي حسابك لحد النهارده: {owed} ج.م'**
   String whatsappBalanceLine(String owed);
 
+  /// The last line of an oil-change invoice's caption on WhatsApp, always Arabic: the day of the reminder, when it is today or later
+  ///
+  /// In ar, this message translates to:
+  /// **'معاد تغيير الزيت الجاي يوم {date} تقريبًا، نشوفك بالسلامة'**
+  String whatsappNextChange(String date);
+
   /// The statement PDF's closing total of every invoice (always Arabic)
   ///
   /// In ar, this message translates to:
@@ -2544,6 +2550,191 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المديونية هتتشال من حساب العميل، ومش بتظهر في المبيعات.'**
   String get voidOpeningDebt;
+
+  /// Action on a snackbar that takes the last change back
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get undo;
+
+  /// First oil-change reminder sent on WhatsApp, always Arabic, for a car with a plate
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا يا {name}، معاك {shop}. آخر مرة غيّرنا زيت عربية {plate} كانت في شهر {month}، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.'**
+  String reminderMessageFirst(
+    String name,
+    String shop,
+    String plate,
+    String month,
+  );
+
+  /// First oil-change reminder sent on WhatsApp, always Arabic, for a car with no plate
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا يا {name}، معاك {shop}. آخر مرة غيّرنا زيت عربيتك كانت في شهر {month}، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.'**
+  String reminderMessageFirstNoPlate(String name, String shop, String month);
+
+  /// 03's switch row, shown when the lines make an oil change: set a reminder for the next one
+  ///
+  /// In ar, this message translates to:
+  /// **'فكّرني بتغيير الزيت'**
+  String get reminderSwitch;
+
+  /// Reminder choice: two weeks after the sale
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوعين'**
+  String get reminderSpanTwoWeeks;
+
+  /// Reminder choice: that many months after the sale (1, 2, 3, 4 or 6)
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{0 شهر} =1{شهر} =2{شهرين} few{{count} شهور} many{{count} شهر} other{{count} شهر}}'**
+  String reminderSpanMonths(int count);
+
+  /// Reminder button that opens the calendar, before a day is picked
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار يوم'**
+  String get reminderPickDay;
+
+  /// Line under the reminder choices: the day the next oil change is estimated
+  ///
+  /// In ar, this message translates to:
+  /// **'معاد التغيير الجاي: يوم {date} تقريبًا'**
+  String reminderDueLine(String date);
+
+  /// 08's reminder row title; the day sits under it (reminderDueDay)
+  ///
+  /// In ar, this message translates to:
+  /// **'معاد التغيير الجاي'**
+  String get reminderNextTitle;
+
+  /// 08's reminder row subtitle: the day the next oil change is estimated
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم {date} تقريبًا'**
+  String reminderDueDay(String date);
+
+  /// Warning under a reminder's phone field (03, 08's sheet) while the phone is empty
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير رقم مش هنقدر نبعتله تذكير'**
+  String get reminderNoPhone;
+
+  /// 08's row for an oil-change invoice that has no reminder
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير تذكير'**
+  String get reminderNone;
+
+  /// 08's button that opens the reminder sheet for an invoice with no reminder
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف تذكير'**
+  String get reminderAdd;
+
+  /// 08's button that opens the reminder sheet for an invoice that has a reminder
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get reminderEdit;
+
+  /// Neutral badge on 08's reminder row once the reminder was sent on WhatsApp
+  ///
+  /// In ar, this message translates to:
+  /// **'اتبعت'**
+  String get reminderSent;
+
+  /// The reminder sheet's save button
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get reminderSave;
+
+  /// The reminder sheet's title
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير تغيير الزيت'**
+  String get reminderSheetTitle;
+
+  /// Title of the oil-change reminders list and of home's card
+  ///
+  /// In ar, this message translates to:
+  /// **'معادهم للتغيير'**
+  String get remindersTitle;
+
+  /// Header of the reminders list's rows whose customer has no phone number
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير رقم'**
+  String get remindersNoPhone;
+
+  /// Empty state of the reminders list
+  ///
+  /// In ar, this message translates to:
+  /// **'محدش معاده دلوقتي'**
+  String get remindersEmpty;
+
+  /// Under the empty state of the reminders list
+  ///
+  /// In ar, this message translates to:
+  /// **'لما يقرّب معاد حد هيظهر هنا'**
+  String get remindersEmptyHint;
+
+  /// Button on a reminder row whose customer has no phone: opens the reminder sheet to add the number
+  ///
+  /// In ar, this message translates to:
+  /// **'زوّد رقمه'**
+  String get reminderAddPhone;
+
+  /// Option in a reminder row's menu: opens the reminder sheet to change the date
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر المعاد'**
+  String get reminderChange;
+
+  /// Option in a reminder row's menu: deletes the reminder
+  ///
+  /// In ar, this message translates to:
+  /// **'شيل'**
+  String get reminderRemove;
+
+  /// Badge on a reminder row whose day is today
+  ///
+  /// In ar, this message translates to:
+  /// **'المعاد النهارده'**
+  String get reminderDueToday;
+
+  /// Badge on a reminder row whose day is tomorrow
+  ///
+  /// In ar, this message translates to:
+  /// **'المعاد بكره'**
+  String get reminderDueTomorrow;
+
+  /// Badge on a reminder row whose day is still ahead, in days
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{المعاد النهارده} =1{المعاد بعد يوم} =2{المعاد بعد يومين} few{المعاد بعد {count} أيام} many{المعاد بعد {count} يوم} other{المعاد بعد {count} يوم}}'**
+  String reminderDueIn(int count);
+
+  /// Badge on a reminder row whose day has passed, in days
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{المعاد النهارده} =1{المعاد عدّى من يوم} =2{المعاد عدّى من يومين} few{المعاد عدّى من {count} أيام} many{المعاد عدّى من {count} يوم} other{المعاد عدّى من {count} يوم}}'**
+  String reminderOverdue(int count);
+
+  /// Snackbar after WhatsApp opened for a reminder, with an undo
+  ///
+  /// In ar, this message translates to:
+  /// **'فتحنا واتساب لـ {name}'**
+  String reminderOpened(String name);
+
+  /// Snackbar after a reminder was deleted, with an undo
+  ///
+  /// In ar, this message translates to:
+  /// **'شلنا تذكير {name}'**
+  String reminderRemoved(String name);
 }
 
 class _AppLocalizationsDelegate

@@ -1,7 +1,10 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/utils/day_clock.dart';
 import '../../../core/utils/money.dart';
+import '../../products/model/oil_change.dart';
 import 'line_unit.dart';
+import 'reminder.dart';
 
 class InvoiceLine extends Equatable {
   final String? name;
@@ -30,8 +33,20 @@ class InvoiceLine extends Equatable {
   List<Object?> get props => [name, brand, grade, sizeMl, unit, qty, unitPrice];
 }
 
+extension InvoiceLineOil on InvoiceLine {
+  OilLine get oilLine => (
+    brand: brand,
+    grade: grade,
+    name: name,
+    sizeMl: sizeMl,
+    byLiter: unit == LineUnit.liter,
+    qty: qty,
+  );
+}
+
 class Invoice extends Equatable {
   final int id;
+  final int customerId;
   final DateTime createdAt;
   final String customerName;
   final String? customerPhone;
@@ -42,9 +57,12 @@ class Invoice extends Equatable {
   final List<InvoiceLine> lines;
   final bool isVoided;
   final Money owed;
+  final DateTime? remindOn;
+  final DateTime? sentAt;
 
   const Invoice({
     required this.id,
+    required this.customerId,
     required this.createdAt,
     required this.customerName,
     this.customerPhone,
@@ -55,6 +73,8 @@ class Invoice extends Equatable {
     required this.lines,
     this.isVoided = false,
     required this.owed,
+    this.remindOn,
+    this.sentAt,
   });
 
   bool get isOpening => lines.isEmpty;
@@ -63,9 +83,28 @@ class Invoice extends Equatable {
 
   bool get owesOnOthers => owed.compareTo(remaining) > 0;
 
+  OilVisit? get oilVisit => visitOf([for (final line in lines) line.oilLine]);
+
+  bool get isOilChange => oilVisit != null;
+
+  String? get oilGrade => oilVisit?.grade;
+
+  ReminderTarget? get reminderTarget => switch (oilVisit) {
+    final visit? when !isVoided => ReminderTarget(
+      saleId: id,
+      customerId: customerId,
+      saleDay: dateOnly(createdAt),
+      oilGrade: visit.grade,
+      remindOn: remindOn,
+      hasPhone: customerPhone?.trim().isNotEmpty ?? false,
+    ),
+    _ => null,
+  };
+
   @override
   List<Object?> get props => [
     id,
+    customerId,
     createdAt,
     customerName,
     customerPhone,
@@ -76,5 +115,7 @@ class Invoice extends Equatable {
     lines,
     isVoided,
     owed,
+    remindOn,
+    sentAt,
   ];
 }

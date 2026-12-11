@@ -29,7 +29,9 @@ import '../../features/profits/view/profits_view.dart';
 import '../../features/profits/view_model/profits_cubit.dart';
 import '../../features/sales/view/invoice_view.dart';
 import '../../features/sales/view/new_sale_view.dart';
+import '../../features/sales/view/reminders_view.dart';
 import '../../features/sales/view/sales_view.dart';
+import '../../features/sales/view/widgets/reminders_card.dart';
 import '../../features/sales/view_model/invoice_cubit.dart';
 import '../../features/sales/view_model/new_sale_cubit.dart';
 import '../../features/sales/view_model/sales_cubit.dart';
@@ -169,6 +171,10 @@ abstract final class AppRouter {
           ),
         ),
       ),
+      GoRoute(
+        path: AppRoutes.oilRemindersPath,
+        pageBuilder: (context, state) => _page(state, const RemindersView()),
+      ),
       StatefulShellRoute.indexedStack(
         pageBuilder: (context, state, navigationShell) =>
             _page(state, MainNavScaffold(navigationShell: navigationShell)),
@@ -178,7 +184,7 @@ abstract final class AppRouter {
             AppRoutes.homePath,
             BlocProvider(
               create: (_) => sl<HomeCubit>()..watch(),
-              child: const HomeView(),
+              child: const HomeView(remindersCard: RemindersCard()),
             ),
           ),
           _branch(

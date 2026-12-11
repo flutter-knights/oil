@@ -8,6 +8,8 @@ import 'package:oil/features/sales/view_model/expense_cubit.dart';
 import 'package:oil/features/sales/view_model/invoice_cubit.dart';
 import 'package:oil/features/sales/view_model/new_sale_cubit.dart';
 import 'package:oil/features/sales/view_model/sale_line_cubit.dart';
+import 'package:oil/features/sales/view_model/reminder_cubit.dart';
+import 'package:oil/features/sales/view_model/reminders_cubit.dart';
 import 'package:oil/features/sales/view_model/sales_cubit.dart';
 import 'package:oil/features/sales/view_model/void_sale_cubit.dart';
 
@@ -90,6 +92,31 @@ void main() {
 
       expect(first, isNot(same(second)));
       expect(first.repository, same(sl<SalesRepository>()));
+    },
+  );
+
+  test(
+    'every reminder sheet gets its own ReminderCubit on the shared repository',
+    () {
+      final first = sl<ReminderCubit>();
+      final second = sl<ReminderCubit>();
+      addTearDown(first.close);
+      addTearDown(second.close);
+
+      expect(first, isNot(same(second)));
+      expect(first.repository, same(sl<SalesRepository>()));
+    },
+  );
+
+  test(
+    'one RemindersCubit on the shared repository, watching from its registration',
+    () async {
+      final cubit = sl<RemindersCubit>();
+
+      expect(cubit, same(sl<RemindersCubit>()));
+      expect(cubit.repository, same(sl<SalesRepository>()));
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.all, isEmpty);
     },
   );
 }

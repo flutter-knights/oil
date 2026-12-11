@@ -78,4 +78,31 @@ void main() {
     expect(states, [const InvoiceLoading()]);
     expect(cubit.state, const InvoiceLoading());
   });
+
+  test('refresh keeps the invoice until the new one lands', () async {
+    answer(Right(_invoice));
+    await cubit.load(1065);
+    await settle();
+    final updated = sampleInvoice(remindOn: DateTime(2027, 1, 25));
+    answer(Right(updated));
+    states.clear();
+
+    await cubit.refresh(1065);
+    await settle();
+
+    expect(states, [InvoiceLoaded(invoice: updated)]);
+  });
+
+  test('a failed refresh shows the failure', () async {
+    answer(Right(_invoice));
+    await cubit.load(1065);
+    answer(const Left(DatabaseFailure('x')));
+    await settle();
+    states.clear();
+
+    await cubit.refresh(1065);
+    await settle();
+
+    expect(states, [const InvoiceError(failure: DatabaseFailure('x'))]);
+  });
 }

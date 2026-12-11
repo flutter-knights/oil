@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../constants/locale_info.dart';
 import '../../utils/whatsapp.dart';
@@ -27,7 +28,11 @@ Future<void> sendOnWhatsapp(
     await directory.create(recursive: true);
     final file = File('${directory.path}/$fileName');
     await file.writeAsBytes(bytes);
-    if (!await _sendFile(file.path, text, whatsappNumber(phone))) {
+    if (!await _invoke('sendFile', {
+      'path': file.path,
+      'text': text,
+      'phone': whatsappNumber(phone),
+    })) {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path, mimeType: 'application/pdf')],
@@ -42,14 +47,31 @@ Future<void> sendOnWhatsapp(
   }
 }
 
-Future<bool> _sendFile(String path, String text, String? phone) async {
+Future<bool> sendTextOnWhatsapp(
+  BuildContext context, {
+  required String text,
+  String? phone,
+}) async {
+  final error = context.l10n.genericError;
+  final number = whatsappNumber(phone);
+  var opened = await _invoke('sendText', {'text': text, 'phone': number});
+  if (!opened) {
+    opened = await launchUrl(
+      Uri.parse(
+        'https://wa.me/${number ?? ''}?text=${Uri.encodeComponent(text)}',
+      ),
+      mode: LaunchMode.externalApplication,
+    ).catchError((_) => false);
+  }
+  if (!opened && context.mounted) {
+    CustomSnackBar.showError(context, message: error);
+  }
+  return opened;
+}
+
+Future<bool> _invoke(String method, Map<String, Object?> args) async {
   try {
-    return await _channel.invokeMethod<bool>('sendFile', {
-          'path': path,
-          'text': text,
-          'phone': phone,
-        }) ??
-        false;
+    return await _channel.invokeMethod<bool>(method, args) ?? false;
   } on PlatformException {
     return false;
   } on MissingPluginException {

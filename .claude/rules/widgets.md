@@ -13,13 +13,14 @@ and `lib/app/widgets/`. Design and reasoning:
 a raw `FilledButton`, `OutlinedButton`, `TextButton`, `IconButton`, `TextField`,
 `SegmentedButton`, `ChoiceChip`, `SnackBar` or `showModalBottomSheet` — the kit wraps each one.
 
-The one raw Material control a feature builds is 05's `Switch`, in two rows (used oil, and «بيتباع
-بالقطعة»), the app's only switches: `AppListTile`'s trailing control under `MergeSemantics`, so each
-row's label, hint and toggle are one stop. A kit switch joins on a second feature's switch.
+The kit has one raw Material control, `Switch`, and only `AppSwitchTile` builds it, so a feature draws a
+switch row through the tile (05's two rows, and 03's oil-change reminder).
 
-The old-debt form's date opens Material's own `showDatePicker` (today at most) from a tonal
-`CustomElevatedButton` with `AppIcons.calendar`; the kit has no date field until a second screen needs one.
-Its calendar draws Flutter's Arabic digits, not `AppFormat`'s Latin ones.
+Two screens open Material's own `showDatePicker` from a tonal `CustomElevatedButton` with
+`AppIcons.calendar`: the old-debt form's date (today at most) and `ReminderChoices`' «اختار يوم» (03 and
+08's reminder sheet: the day after the sale to a year on, opening on the stored day clamped into those
+bounds). The kit still has no date field: each caller is that kit button and one `showDatePicker` call. The
+calendar draws Flutter's Arabic digits, not `AppFormat`'s Latin ones.
 
 ## Catalogue
 
@@ -43,11 +44,12 @@ Its calendar draws Flutter's Arabic digits, not `AppFormat`'s Latin ones.
 - **ChoiceChips<T>** — quick-fill pills under a field, solid when selected; they wrap (`label, options, selected, onSelected`)
 - **CustomSegmentedControl<T>** — keyboard-focusable (`selected, segments, onSegmentChanged, compact`)
 - **QuantityStepper** — buttons always left-to-right, the value in the page direction; `semanticLabel` names the line it changes; `framed` draws a field-shaped track as tall as `CustomSegmentedControl`'s that fills its slot, the buttons at its ends; `format` words a value for a stepper whose counts are not its numbers (03b's litres) (`semanticLabel, value, onChanged, min, max, unit, framed, format`)
+- **AppSwitchTile** — a switch row: `AppListTile`'s trailing `Switch` under `MergeSemantics`, so the label, hint and toggle are one stop; the switch is the tap target, not the row; a null `onChanged` disables it (`title, subtitle, value, onChanged`)
 
 ### Surfaces and data
 - **CardContainer** — not a semantics container, so its rows stay separate stops (`child, margin, onTap`) · **SectionCard** (`child, padding`) · **DividedList** — a header gets no divider under it (`header, children`)
 - **SectionHeader** — a trailing control moves below the title under large text (`title, badge, trailing`)
-- **AppListTile** — `badge` ends the title line, `meta` is a third line the caller composes; a tappable row ends in a chevron unless `showChevron: false`, which keeps the tap and the button semantics; `onLongPress` is also a screen-reader action, but a keyboard cannot reach it (`title, subtitle, meta, badge, leading, trailing, onTap, onLongPress, showChevron`)
+- **AppListTile** — `badge` ends the title line, `meta` is a third line the caller composes; a tappable row ends in a chevron unless `showChevron: false`, which keeps the tap and the button semantics; `onLongPress` is also a screen-reader action, but a keyboard cannot reach it, so a row whose menu hangs on a long press opens the same menu on a tap, as the reminder rows do (`title, subtitle, meta, badge, leading, trailing, onTap, onLongPress, showChevron`)
 - **CustomBadge** (`text, tone, solid, icon`)
 - **MoneyText** (`amount, size: sm|md|lg|xl|xxl, tone, inlineStyle, symbol`)
 - **SummaryRow** — a sheet's computed total above its button, in a tone's container; one stop (`label, amount, tone, badge`)
@@ -57,7 +59,7 @@ Its calendar draws Flutter's Arabic digits, not `AppFormat`'s Latin ones.
 
 ### Feedback
 - **showAppBottomSheet · AppBottomSheet · SheetHeader · SheetDragHandle** — root navigator, below the status bar; `enableDrag: false` for a sheet that must not close mid-write (the void sheets), with `PopScope` for back and the barrier and `showHandle: false` so no grab bar promises a drag (`title, subtitle, icon, tone, headerAction, showClose, showHandle, footer, child`)
-- **CustomSnackBar.showSuccess · showError** — its own live-region node (`message, duration`)
+- **CustomSnackBar.showSuccess · showError** — its own live-region node; its time runs only while the app is resumed and starts over in full on resume, so an undo outlasts a trip to WhatsApp (`message, duration, actionLabel, onAction`)
 - **CustomErrorView** (`message, onRetry, icon`) · **CustomEmptyView** (`title, message, icon, action`) · **ScrollableCenter** (`child, padding`)
 
 The debug-only gallery (Settings → "معرض المكونات", or `/gallery`) shows every one of them in
@@ -91,20 +93,27 @@ both languages.
 | كاش, sale mode, "on the invoice" | `info` |
 | errors, negative stock, shortage threshold | `danger` |
 | an amount still owed (الباقي آجل, المتبقي, يفضل) | `danger` |
-| plate, optional, other meta | `neutral` |
+| plate, optional, other meta, «اتبعت» on a sent reminder, the count of «من غير رقم» reminders | `neutral` |
 | success feedback | `success` |
-| WhatsApp: 07's button, 08's «واتساب» and the send sheet's icon | `success` |
+| WhatsApp: 07's button, 08's «واتساب», the send sheet's icon and the reminder rows' «واتساب» | `success` |
 | a backup waiting for the internet (09's status line) | `warning` |
 | a backup that failed (09's status line) | `danger` |
 | a loss («خسارة» on the profits hero and home's row, a losing day's net) and the profits screen's expenses | `danger` |
 | the last backup made, and the backup card's icon | `success` |
 | a voided sale or collection («ملغاة»), and the void sheets' header and confirm | `danger` |
+| a reminder's due badge when it is overdue | `danger` |
+| a reminder's due badge when it is due today, and the count on home's «معادهم للتغيير» card and 02's row | `warning` |
+| a reminder's due badge while it is still ahead | `info` |
 
 ## Admission to `core/widgets/`
 
 A widget joins the kit when the design shows it in **two or more features** (03 and 03b are one
 feature). Otherwise it lives in `features/<f>/view/widgets/` and is promoted on its second real
 caller.
+
+`PhoneField` (`sales/view/widgets/`: 03's phone field and 08's reminder sheet, the phone input with its
+`ContactPhoneButton` and the warning that shows while it is empty) is feature-local for that reason: both
+callers are sales. A second feature that draws the same field is the moment to promote it.
 
 The row 7 audit (`docs/review/2026-10-03-row-7-widget-audit.md`) lists the kit parameters and
 feature-local widgets each feature still needs. Read its rows for a feature before building it.

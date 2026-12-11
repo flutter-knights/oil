@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/sales/model/invoice.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
 import 'package:oil/features/sales/model/stock.dart';
 import 'package:oil/features/sales/view/widgets/sale_text.dart';
@@ -10,6 +11,8 @@ import 'package:oil/l10n/gen/app_localizations.dart';
 
 import '../../../../support/products.dart';
 import '../../../../support/sales.dart';
+
+final _today = DateTime(2026, 9, 25, 16, 30);
 
 void main() {
   final ar = lookupAppLocalizations(const Locale('ar'));
@@ -243,7 +246,7 @@ void main() {
             isDebt: false,
             plate: null,
             paid: Money.zero,
-          ).whatsappMessage(ar, 'زيوت التحرير'),
+          ).whatsappMessage(ar, 'زيوت التحرير', today: _today),
           head,
         );
       },
@@ -253,7 +256,7 @@ void main() {
       expect(
         sampleInvoice(
           customerName: 'أحمد سعيد',
-        ).whatsappMessage(ar, 'زيوت التحرير'),
+        ).whatsappMessage(ar, 'زيوت التحرير', today: _today),
         '$head، والباقي 2,090 ج.م',
       );
     });
@@ -264,7 +267,7 @@ void main() {
         final message = sampleInvoice(
           customerName: 'أحمد سعيد',
           paid: const Money.pounds(3090),
-        ).whatsappMessage(ar, 'زيوت التحرير');
+        ).whatsappMessage(ar, 'زيوت التحرير', today: _today);
 
         expect(message, '$head، والباقي 0 ج.م');
         expect(message.contains('المدفوع'), isFalse);
@@ -275,7 +278,7 @@ void main() {
       final message = sampleInvoice(
         customerName: 'أحمد سعيد',
         owed: const Money.pounds(2090),
-      ).whatsappMessage(ar, 'زيوت التحرير');
+      ).whatsappMessage(ar, 'زيوت التحرير', today: _today);
 
       expect(message, '$head، والباقي 2,090 ج.م');
     });
@@ -295,14 +298,14 @@ void main() {
 
       test('a cash invoice of a customer who owes ends with it, in bold', () {
         expect(
-          cash.whatsappMessage(ar, 'زيوت التحرير'),
+          cash.whatsappMessage(ar, 'زيوت التحرير', today: _today),
           '$head\n*إجمالي حسابك لحد النهارده: 1,250 ج.م*',
         );
       });
 
       test('a آجل invoice ends with it when others are open', () {
         expect(
-          debt.whatsappMessage(ar, 'زيوت التحرير'),
+          debt.whatsappMessage(ar, 'زيوت التحرير', today: _today),
           '$head، والباقي 2,090 ج.م\n*إجمالي حسابك لحد النهارده: 3,340 ج.م*',
         );
       });
@@ -313,8 +316,67 @@ void main() {
             customerName: 'أحمد سعيد',
             paid: const Money.pounds(3090),
             owed: const Money.pounds(500),
-          ).whatsappMessage(ar, 'زيوت التحرير'),
+          ).whatsappMessage(ar, 'زيوت التحرير', today: _today),
           '$head، والباقي 0 ج.م\n*إجمالي حسابك لحد النهارده: 500 ج.م*',
+        );
+      });
+    });
+
+    group('the next oil change line', () {
+      const line =
+          'معاد تغيير الزيت الجاي يوم 11 أكتوبر تقريبًا، نشوفك بالسلامة';
+
+      Invoice oil({DateTime? remindOn, Money? owed}) => sampleInvoice(
+        customerName: 'أحمد سعيد',
+        isDebt: owed != null,
+        plate: owed == null ? null : 'ن ص ق 7310',
+        paid: owed == null ? Money.zero : const Money.pounds(1000),
+        owed: owed ?? Money.zero,
+        lines: [
+          sampleInvoiceLine(
+            name: 'Castrol Magnatec 10W-40',
+            brand: 'Castrol',
+            grade: '10W-40',
+          ),
+        ],
+        remindOn: remindOn,
+      );
+
+      final cash = oil(remindOn: DateTime(2026, 10, 11));
+
+      String message(Invoice invoice, {DateTime? today}) =>
+          invoice.whatsappMessage(ar, 'زيوت التحرير', today: today ?? _today);
+
+      test('a reminder ahead ends the caption with its day', () {
+        expect(message(cash), '$head\n$line');
+      });
+
+      test('a reminder due today is still said, whatever the hour', () {
+        expect(
+          message(
+            oil(remindOn: DateTime(2026, 9, 25)),
+          ).endsWith('يوم 25 سبتمبر تقريبًا، نشوفك بالسلامة'),
+          isTrue,
+        );
+      });
+
+      test('a day already past adds nothing', () {
+        expect(message(cash, today: DateTime(2026, 10, 12, 8)), head);
+      });
+
+      test('an invoice with no reminder adds nothing', () {
+        expect(message(oil()), head);
+      });
+
+      test('it follows the balance line and the آجل remainder', () {
+        final owing = oil(
+          remindOn: DateTime(2026, 10, 11),
+          owed: const Money.pounds(3340),
+        );
+
+        expect(
+          message(owing),
+          '$head، والباقي 2,090 ج.م\n*إجمالي حسابك لحد النهارده: 3,340 ج.م*\n$line',
         );
       });
     });

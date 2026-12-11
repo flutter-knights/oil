@@ -715,6 +715,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String whatsappNextChange(String date) {
+    return 'Your next oil change is around $date. See you then';
+  }
+
+  @override
   String get statementTotalInvoices => 'Invoices total';
 
   @override
@@ -1493,4 +1498,136 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get voidOpeningDebt =>
       'The debt comes off the customer\'s account; it was never on the sales tab.';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String reminderMessageFirst(
+    String name,
+    String shop,
+    String plate,
+    String month,
+  ) {
+    return 'Hello $name, this is $shop. We last changed the oil of car $plate in $month; the next change is coming up. Visit us any time.';
+  }
+
+  @override
+  String reminderMessageFirstNoPlate(String name, String shop, String month) {
+    return 'Hello $name, this is $shop. We last changed your car\'s oil in $month; the next change is coming up. Visit us any time.';
+  }
+
+  @override
+  String get reminderSwitch => 'Remind me about the oil change';
+
+  @override
+  String get reminderSpanTwoWeeks => '2 weeks';
+
+  @override
+  String reminderSpanMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderPickDay => 'Pick a day';
+
+  @override
+  String reminderDueLine(String date) {
+    return 'Next oil change: around $date';
+  }
+
+  @override
+  String get reminderNextTitle => 'Next oil change';
+
+  @override
+  String reminderDueDay(String date) {
+    return 'Around $date';
+  }
+
+  @override
+  String get reminderNoPhone => 'Without a number we can\'t send a reminder';
+
+  @override
+  String get reminderNone => 'No reminder';
+
+  @override
+  String get reminderAdd => 'Add a reminder';
+
+  @override
+  String get reminderEdit => 'Edit';
+
+  @override
+  String get reminderSent => 'Sent';
+
+  @override
+  String get reminderSave => 'Save';
+
+  @override
+  String get reminderSheetTitle => 'Oil-change reminder';
+
+  @override
+  String get remindersTitle => 'Due for an oil change';
+
+  @override
+  String get remindersNoPhone => 'No phone number';
+
+  @override
+  String get remindersEmpty => 'Nobody is due now';
+
+  @override
+  String get remindersEmptyHint =>
+      'Anyone whose date is near will show up here';
+
+  @override
+  String get reminderAddPhone => 'Add number';
+
+  @override
+  String get reminderChange => 'Change the date';
+
+  @override
+  String get reminderRemove => 'Remove';
+
+  @override
+  String get reminderDueToday => 'Due today';
+
+  @override
+  String get reminderDueTomorrow => 'Due tomorrow';
+
+  @override
+  String reminderDueIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Due in $count days',
+      one: 'Due in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Overdue by $count days',
+      one: 'Overdue by 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderOpened(String name) {
+    return 'Opened WhatsApp for $name';
+  }
+
+  @override
+  String reminderRemoved(String name) {
+    return 'Removed the reminder for $name';
+  }
 }

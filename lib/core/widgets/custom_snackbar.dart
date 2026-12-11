@@ -15,12 +15,16 @@ abstract final class CustomSnackBar {
     BuildContext context, {
     required String message,
     Duration duration = const Duration(seconds: 3),
+    String? actionLabel,
+    VoidCallback? onAction,
   }) => _show(
     context,
     message: message,
     tone: AppTone.success,
     icon: AppIcons.success,
     duration: duration,
+    actionLabel: actionLabel,
+    onAction: onAction,
   );
 
   static void showError(
@@ -41,6 +45,8 @@ abstract final class CustomSnackBar {
     required AppTone tone,
     required IconData icon,
     required Duration duration,
+    String? actionLabel,
+    VoidCallback? onAction,
   }) {
     _current
       ?..remove()
@@ -52,6 +58,8 @@ abstract final class CustomSnackBar {
         tone: tone,
         icon: icon,
         duration: duration,
+        actionLabel: actionLabel,
+        onAction: onAction,
         onDismissed: () {
           if (!identical(_current, entry)) return;
           _current = null;
@@ -70,6 +78,8 @@ class _SnackBar extends StatefulWidget {
   final AppTone tone;
   final IconData icon;
   final Duration duration;
+  final String? actionLabel;
+  final VoidCallback? onAction;
   final VoidCallback onDismissed;
 
   const _SnackBar({
@@ -77,6 +87,8 @@ class _SnackBar extends StatefulWidget {
     required this.tone,
     required this.icon,
     required this.duration,
+    this.actionLabel,
+    this.onAction,
     required this.onDismissed,
   });
 
@@ -96,26 +108,37 @@ class _SnackBarState extends State<_SnackBar>
     duration: const Duration(milliseconds: 250),
   )..forward();
   late final Animation<Offset> _position = _controller.drive(_slideIn);
-  late final Timer _timer;
+  late final AppLifecycleListener _lifecycle;
+  Timer? _timer;
   bool _dismissing = false;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer(widget.duration, _dismiss);
+    _lifecycle = AppLifecycleListener(onStateChange: _lifecycleChanged);
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (state == null || state == AppLifecycleState.resumed) _start();
   }
+
+  void _lifecycleChanged(AppLifecycleState state) {
+    _timer?.cancel();
+    if (state == AppLifecycleState.resumed && !_dismissing) _start();
+  }
+
+  void _start() => _timer = Timer(widget.duration, _dismiss);
 
   Future<void> _dismiss() async {
     if (_dismissing) return;
     _dismissing = true;
-    _timer.cancel();
+    _timer?.cancel();
     await _controller.reverse();
     if (mounted) widget.onDismissed();
   }
 
   @override
   void dispose() {
-    _timer.cancel();
+    _timer?.cancel();
+    _lifecycle.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -155,6 +178,21 @@ class _SnackBarState extends State<_SnackBar>
                         style: TS.semi14.copyWith(color: colors.onSolid),
                       ),
                     ),
+                    if (widget.actionLabel != null)
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          foregroundColor: colors.onSolid,
+                          minimumSize: const Size(48, 48),
+                        ),
+                        onPressed: () {
+                          widget.onAction?.call();
+                          _dismiss();
+                        },
+                        child: Text(
+                          widget.actionLabel!,
+                          style: TS.bold14.copyWith(color: colors.onSolid),
+                        ),
+                      ),
                     IconButton(
                       tooltip: MaterialLocalizations.of(
                         context,

@@ -12,19 +12,16 @@ import '../../../core/constants/locale_info.dart';
 import '../../../core/presentation/utils/contact_picking.dart';
 import '../../../core/presentation/utils/enum_localization.dart';
 import '../../../core/utils/app_format.dart';
-import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/app_autocomplete_field.dart';
 import '../../../core/widgets/choice_chips.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/callout_panel.dart';
-import '../../../core/widgets/contact_phone_button.dart';
 import '../../../core/widgets/custom_elevated_button.dart';
 import '../../../core/widgets/custom_error_view.dart';
 import '../../../core/widgets/custom_numeric_input.dart';
 import '../../../core/widgets/custom_segmented_control.dart';
 import '../../../core/widgets/custom_snackbar.dart';
-import '../../../core/widgets/custom_text_input.dart';
 import '../../../core/widgets/form_footer.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/scrollable_center.dart';
@@ -35,6 +32,8 @@ import '../model/sale_line.dart';
 import '../view_model/new_sale_cubit.dart';
 import '../view_model/new_sale_state.dart';
 import 'widgets/deferred_remainder_field.dart';
+import 'widgets/phone_field.dart';
+import 'widgets/reminder_choices.dart';
 import 'widgets/sale_line_card.dart';
 import 'widgets/sale_line_sheet.dart';
 import 'widgets/stock_shortage_sheet.dart';
@@ -157,7 +156,8 @@ class _NewSaleViewState extends State<NewSaleView> {
           previous.input != current.input ||
           previous.isDebt != current.isDebt ||
           previous.lines != current.lines ||
-          previous.errors != current.errors,
+          previous.errors != current.errors ||
+          previous.reminder != current.reminder,
       builder: (context, state) => SingleChildScrollView(
         padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
         child: Column(
@@ -166,6 +166,8 @@ class _NewSaleViewState extends State<NewSaleView> {
           children: [
             SectionCard(child: _customer(state, l10n, cubit)),
             SectionCard(child: _lines(state, l10n)),
+            if (state.saleDay case final from? when state.oilVisit != null)
+              SectionCard(child: _reminder(state, l10n, cubit, from)),
             SectionCard(child: _payment(state, l10n, cubit)),
           ],
         ),
@@ -219,6 +221,31 @@ class _NewSaleViewState extends State<NewSaleView> {
             shortage: state.shortageAt(index),
             onEdit: () => _openLine(initial: line, index: index),
           ),
+      ],
+    );
+  }
+
+  Widget _reminder(
+    NewSaleState state,
+    AppLocalizations l10n,
+    NewSaleCubit cubit,
+    DateTime from,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.s12,
+      children: [
+        ReminderChoices(
+          on: state.reminder.on,
+          onToggled: cubit.reminderToggled,
+          span: state.activeSpan,
+          onSpan: cubit.reminderSpanPicked,
+          remindOn: state.remindOn,
+          pickedDay: state.reminder.day,
+          saleDay: from,
+          onDayPicked: cubit.reminderDayPicked,
+        ),
+        if (state.asksReminderPhone) _phone(l10n.reminderNoPhone),
       ],
     );
   }
@@ -293,27 +320,16 @@ class _NewSaleViewState extends State<NewSaleView> {
             selected: state.text(SaleField.plate),
             onSelected: (plate) => _controller(SaleField.plate).text = plate,
           ),
-        CustomTextInput(
-          label: l10n.newSalePhone,
-          controller: _controller(SaleField.phone),
-          isOptional: true,
-          hint: l10n.newSalePhoneHint,
-          keyboardType: TextInputType.phone,
-          textDirection: TextDirection.ltr,
-          inputFormatters: [DigitsInputFormatter.asciiDigits],
-          suffix: ContactPhoneButton(
-            controller: _controller(SaleField.phone),
-            pick: widget.pickPhone,
-          ),
-        ),
-        if (state.text(SaleField.phone).isEmpty)
-          Text(
-            l10n.newSaleNoPhone,
-            style: TS.regular12.copyWith(color: AppTone.warning.colors.color),
-          ),
+        _phone(l10n.newSaleNoPhone),
       ],
     );
   }
+
+  Widget _phone(String warning) => PhoneField(
+    controller: _controller(SaleField.phone),
+    pick: widget.pickPhone,
+    warning: warning,
+  );
 
   Widget _footer(AppLocalizations l10n, NewSaleCubit cubit) {
     return BlocSelector<

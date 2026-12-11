@@ -9,6 +9,7 @@ import '../model/expense_draft.dart';
 import '../model/invoice.dart';
 import '../model/opening_debt_draft.dart';
 import '../model/profit.dart';
+import '../model/reminder.dart';
 import '../model/sale_draft.dart';
 import '../model/sale_summary.dart';
 import '../model/void_preview.dart';
@@ -68,6 +69,20 @@ class SalesRepository {
 
   Future<Either<Failure, int>> add(SaleDraft draft) =>
       guard(() => local.add(draft));
+
+  Stream<Either<Failure, List<Reminder>>> watchReminders() =>
+      guardStream(local.watchReminders);
+
+  Future<Either<Failure, Unit>> setReminder(
+    int saleId,
+    DateTime? remindOn, {
+    String? phone,
+  }) => guard(
+    () => local.setReminder(saleId, remindOn, phone: phone).then((_) => unit),
+  );
+
+  Future<Either<Failure, Unit>> setSentAt(int saleId, DateTime? at) =>
+      guard(() => local.setSentAt(saleId, at).then((_) => unit));
 
   Future<Either<Failure, int>> addOpeningDebt(OpeningDebtDraft draft) =>
       guard(() => local.addOpeningDebt(draft));

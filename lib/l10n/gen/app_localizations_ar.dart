@@ -737,6 +737,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String whatsappNextChange(String date) {
+    return 'معاد تغيير الزيت الجاي يوم $date تقريبًا، نشوفك بالسلامة';
+  }
+
+  @override
   String get statementTotalInvoices => 'إجمالي الفواتير';
 
   @override
@@ -1526,4 +1531,147 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get voidOpeningDebt =>
       'المديونية هتتشال من حساب العميل، ومش بتظهر في المبيعات.';
+
+  @override
+  String get undo => 'تراجع';
+
+  @override
+  String reminderMessageFirst(
+    String name,
+    String shop,
+    String plate,
+    String month,
+  ) {
+    return 'أهلًا يا $name، معاك $shop. آخر مرة غيّرنا زيت عربية $plate كانت في شهر $month، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.';
+  }
+
+  @override
+  String reminderMessageFirstNoPlate(String name, String shop, String month) {
+    return 'أهلًا يا $name، معاك $shop. آخر مرة غيّرنا زيت عربيتك كانت في شهر $month، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.';
+  }
+
+  @override
+  String get reminderSwitch => 'فكّرني بتغيير الزيت';
+
+  @override
+  String get reminderSpanTwoWeeks => 'أسبوعين';
+
+  @override
+  String reminderSpanMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شهر',
+      many: '$count شهر',
+      few: '$count شهور',
+      two: 'شهرين',
+      one: 'شهر',
+      zero: '0 شهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderPickDay => 'اختار يوم';
+
+  @override
+  String reminderDueLine(String date) {
+    return 'معاد التغيير الجاي: يوم $date تقريبًا';
+  }
+
+  @override
+  String get reminderNextTitle => 'معاد التغيير الجاي';
+
+  @override
+  String reminderDueDay(String date) {
+    return 'يوم $date تقريبًا';
+  }
+
+  @override
+  String get reminderNoPhone => 'من غير رقم مش هنقدر نبعتله تذكير';
+
+  @override
+  String get reminderNone => 'من غير تذكير';
+
+  @override
+  String get reminderAdd => 'ضيف تذكير';
+
+  @override
+  String get reminderEdit => 'تعديل';
+
+  @override
+  String get reminderSent => 'اتبعت';
+
+  @override
+  String get reminderSave => 'حفظ';
+
+  @override
+  String get reminderSheetTitle => 'تذكير تغيير الزيت';
+
+  @override
+  String get remindersTitle => 'معادهم للتغيير';
+
+  @override
+  String get remindersNoPhone => 'من غير رقم';
+
+  @override
+  String get remindersEmpty => 'محدش معاده دلوقتي';
+
+  @override
+  String get remindersEmptyHint => 'لما يقرّب معاد حد هيظهر هنا';
+
+  @override
+  String get reminderAddPhone => 'زوّد رقمه';
+
+  @override
+  String get reminderChange => 'غيّر المعاد';
+
+  @override
+  String get reminderRemove => 'شيل';
+
+  @override
+  String get reminderDueToday => 'المعاد النهارده';
+
+  @override
+  String get reminderDueTomorrow => 'المعاد بكره';
+
+  @override
+  String reminderDueIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'المعاد بعد $count يوم',
+      many: 'المعاد بعد $count يوم',
+      few: 'المعاد بعد $count أيام',
+      two: 'المعاد بعد يومين',
+      one: 'المعاد بعد يوم',
+      zero: 'المعاد النهارده',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'المعاد عدّى من $count يوم',
+      many: 'المعاد عدّى من $count يوم',
+      few: 'المعاد عدّى من $count أيام',
+      two: 'المعاد عدّى من يومين',
+      one: 'المعاد عدّى من يوم',
+      zero: 'المعاد النهارده',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderOpened(String name) {
+    return 'فتحنا واتساب لـ $name';
+  }
+
+  @override
+  String reminderRemoved(String name) {
+    return 'شلنا تذكير $name';
+  }
 }

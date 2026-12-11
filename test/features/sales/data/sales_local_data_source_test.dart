@@ -60,11 +60,10 @@ void main() {
       .singleWhere((row) => row.id == product.id)
       .stock;
 
-  SaleDraft cash(List<SaleLine> lines, {int? customerId, String? phone}) {
+  SaleDraft cash(List<SaleLine> lines, {int? customerId}) {
     return SaleDraft(
       customerId: customerId,
       customerName: 'محمود حسن',
-      phone: phone,
       isDebt: false,
       paidNow: Money.zero,
       lines: lines,
@@ -346,27 +345,24 @@ void main() {
     expect((await db.select(db.sales).getSingle()).customerId, known);
   });
 
-  test('a cash sale or an empty phone keeps the saved phone', () async {
-    final mobil = await addProduct();
-    final known = await addCustomer('محمود حسن', phone: '01012345678');
+  test(
+    'a draft without a phone or with an empty one keeps the saved phone',
+    () async {
+      final mobil = await addProduct();
+      final known = await addCustomer('محمود حسن', phone: '01012345678');
 
-    await source.add(
-      cash(
-        [sampleLine(product: mobil)],
-        customerId: known,
-        phone: '01198765432',
-      ),
-    );
-    await source.add(
-      debt(
-        [sampleLine(product: mobil)],
-        customerId: known,
-        phone: '',
-      ),
-    );
+      await source.add(cash([sampleLine(product: mobil)], customerId: known));
+      await source.add(
+        debt(
+          [sampleLine(product: mobil)],
+          customerId: known,
+          phone: '',
+        ),
+      );
 
-    expect((await db.select(db.customers).getSingle()).phone, '01012345678');
-  });
+      expect((await db.select(db.customers).getSingle()).phone, '01012345678');
+    },
+  );
 
   test('only a part-paid debt sale writes payment rows', () async {
     final mobil = await addProduct();
@@ -829,11 +825,7 @@ void main() {
       );
       final customer = await db.select(db.customers).getSingle();
       final cashSale = await source.add(
-        cash(
-          [sampleLine(product: mobil, qty: 1)],
-          customerId: customer.id,
-          phone: '01299999999',
-        ),
+        cash([sampleLine(product: mobil, qty: 1)], customerId: customer.id),
       );
 
       expect((await source.getInvoice(cashSale)).customerPhone, '01012345678');

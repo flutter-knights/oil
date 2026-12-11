@@ -82,4 +82,4 @@ appId: com.flutterknights.oil
       - extendedWaitUntil:
           visible: 'الأصناف · ${output.lines}'
           timeout: 5000
-      - tapOn: 'بيع جديد'
+      - tapOn: 'بيع جديد(\n[\s\S]*)?'

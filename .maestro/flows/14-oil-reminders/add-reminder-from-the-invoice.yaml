@@ -1,0 +1,41 @@
+appId: com.flutterknights.oil
+name: Reminders - «ضيف تذكير» on 08 saves a date and the row shows it
+tags:
+  - oil-reminders
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Castrol
+      GRADE: 10W-40
+      SIZE: '4'
+      MODE: whole
+      COST: '600'
+      WHOLE_PRICE: '850'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: محمود علي
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Castrol
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- scrollUntilVisible:
+    element: 'ضيف تذكير'
+- tapOn: 'ضيف تذكير'
+- extendedWaitUntil:
+    visible: 'تذكير تغيير الزيت'
+    timeout: 5000
+- assertVisible: 'معاد التغيير الجاي: يوم [\s\S]* تقريبًا'
+- tapOn: 'شهرين'
+- tapOn: 'حفظ'
+- extendedWaitUntil:
+    notVisible: 'تذكير تغيير الزيت'
+    timeout: 5000
+- scrollUntilVisible:
+    element: 'معاد التغيير الجاي'
+- assertVisible: 'يوم [\s\S]* تقريبًا'
+- assertVisible: 'تعديل'

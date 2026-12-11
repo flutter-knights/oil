@@ -1,0 +1,60 @@
+appId: com.flutterknights.oil
+name: Reminders - a reminder due today shows on home, «واتساب» opens WhatsApp and it leaves the list
+tags:
+  - oil-reminders
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobil
+      GRADE: 5W-30
+      SIZE: '4'
+      MODE: whole
+      COST: '700'
+      WHOLE_PRICE: '950'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- repeat:
+    times: 14
+    commands:
+      - tapOn: 'اليوم اللي قبله'
+- tapOn: 'بيع جديد(\n[\s\S]*)?'
+- extendedWaitUntil:
+    visible: 'حفظ وإصدار الفاتورة'
+    timeout: 5000
+- tapOn: 'اسم العميل[\s\S]*'
+- inputText: أحمد سعيد
+- tapOn: 'بيع جديد(\n[\s\S]*)?'
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Mobil
+- runFlow:
+    file: ../../helpers/sale_reminder_on.yaml
+    env:
+      SPAN: أسبوعين
+      PHONE: '01012345678'
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- back
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: home
+- scrollUntilVisible:
+    element: '[\s\S]*معادهم للتغيير[\s\S]*'
+- assertVisible: '[\s\S]*أحمد سعيد[\s\S]*'
+- assertVisible: '[\s\S]*المعاد النهارده[\s\S]*'
+- tapOn: 'واتساب'
+- extendedWaitUntil:
+    notVisible: 'تسجيل دفعة'
+    timeout: 15000
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: 'تسجيل دفعة'
+    timeout: 15000
+- assertNotVisible: '[\s\S]*معادهم للتغيير[\s\S]*'

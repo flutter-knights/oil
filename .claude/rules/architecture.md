@@ -112,6 +112,17 @@ Settings names no feature that reads it: `SettingsView` takes `extraCards`, draw
 the preferences card, and the router's settings branch passes `[const BackupCard(),
 BlocProvider(create: (_) => sl<ExportCubit>(), child: const ExportCard())]`.
 
+Oil-change reminders live inside sales: a reminder belongs to a sale, is written in the sale's
+transaction, and 08's sheet is the list's sheet, so a separate feature would import sales and be imported
+back. `SalesLocalDataSource`, `SalesRepository`, `RemindersCubit`, `RemindersView`, `RemindersCard` and
+`showReminderSheet` are sales'. Home does not import a sales view: `HomeView` takes the card through its
+constructor (`remindersCard`) and the router's home branch passes `RemindersCard()`, as
+`SettingsView(extraCards:)` takes backup's and export's. Outside sales, only the router (`RemindersView`,
+`RemindersCard`), `OilApp` (which provides the app-scoped `RemindersCubit`) and DI (`initSales()`) reach the
+reminder screens and Cubit. `SalesRepository` carries the reminder reads and writes beside the rest of sales',
+and the home, debts, profits and export Cubits still import it for their own reads; none calls a reminder
+method. The rules that say what an oil change is stay in `products/model/oil_change.dart`.
+
 Backup is read the same way: only the router (`BackupCard`), DI, `OilApp` (the provider, the
 lifecycle listener and `BackupKeepAlive` in `MaterialApp.router`'s builder) and home import it,
 and home imports only `BackupCubit` and `BackupState`, for its pill. `BackupKeepAlive` is the view
@@ -134,26 +145,44 @@ code generation.
   app pass `AppDatabase(NativeDatabase.memory())`, which `sl.reset()` closes
 - A ViewModel receives its repository through its constructor. Never call `sl<T>()` from
   inside a ViewModel or a widget's `build()` — resolve at the `BlocProvider` boundary.
-- App-scoped Cubits shared above the router (`LocaleCubit`, `SettingsCubit`, `BackupCubit`) are
-  `registerLazySingleton` and provided once in `OilApp` with `BlocProvider.value`.
+- App-scoped Cubits shared above the router (`LocaleCubit`, `SettingsCubit`, `BackupCubit`,
+  `RemindersCubit`) are `registerLazySingleton` and provided once in `OilApp` with `BlocProvider.value`.
   `SettingsCubit` is started by its registration (`..watch()`) and closed by its `dispose`;
   get_it disposes the last registered first, so `sl.reset()` closes it before the database.
   `BackupCubit`, a `HydratedCubit`, is started the same way (`..start()`) by `initBackup()`, which
   runs last, so `sl.reset()` closes it first. A test that mounts a reader without `OilApp`
   provides `FakeSettingsCubit` (`test/support/settings.dart`) and `FakeBackupCubit`
   (`test/support/backup.dart`) or, over the database, `sl<SettingsCubit>()` and
-  `sl<BackupCubit>()`.
+  `sl<BackupCubit>()`. `RemindersCubit` is started the same way (`..watch()`, in `initSales()`); a test
+  that mounts a reader provides `FakeRemindersCubit` (`test/support/reminders.dart`).
 - Route builders, shell branch builders and sheet launchers are the `BlocProvider` boundary where
-  `sl<T>()` may be called. A sheet launcher (`showExpenseSheet`, `showSaleLineSheet`) creates its
-  sheet's Cubit from `sl` in a `BlocProvider` and returns what the sheet pops with; the caller acts
-  on that result. Its test registers the factory itself (`sl.registerFactory`) or calls
-  `initTestDependencies()`.
+  `sl<T>()` may be called. A sheet launcher (`showExpenseSheet`, `showSaleLineSheet`,
+  `showReminderSheet`) creates its sheet's Cubit from `sl` in a `BlocProvider` and returns what the sheet
+  pops with; the caller acts on that result. Its test registers the factory itself
+  (`sl.registerFactory`) or calls `initTestDependencies()`.
 - A platform surface a view opens is a parameter defaulting to the real function, as
   `BackupLocalDataSource` takes `directory` and `BackupRemoteDataSource` `httpClient`: the barcode
   scanner reaches 05 as `NewProductView({this.scan = scanBarcode})` and 03b as
   `showSaleLineSheet(…, scan:)`, typed `BarcodeScan`; the contacts picker reaches 03 as
-  `NewSaleView({this.pickPhone = pickContactPhone})` and 09's sheet as `showShopSheet(…, pickPhone:)`,
-  typed `PhonePick`. Tests pass a fake; nothing registers it in `sl`.
+  `NewSaleView({this.pickPhone = pickContactPhone})`, 08's reminder sheet as
+  `showReminderSheet(…, pickPhone:)` and 09's sheet as `showShopSheet(…, pickPhone:)`, typed
+  `PhonePick`. Tests pass a fake; nothing registers it in `sl`.
+
+## Schema changes
+
+The shop is live, so no schema change may lose its data or ask it to clear the app. A change bumps
+`schemaVersion` in `AppDatabase` and adds:
+
+- an `onUpgrade` step in `AppDatabase.migration`, guarded by `from < n`; schema 2's only step creates
+  `reminders`;
+- a migration test in `test/core/database/migration_test.dart`, which builds a schema 1 database from
+  `test/fixtures/schema_v1.sql`, fills it, opens it with the new schema and asserts every row survives;
+- for a new table, an entry in `BackupLocalDataSource._addedIn` (table name to the version that added it),
+  so restore accepts a copy older than the table and leaves it empty. A copy newer than the app is still
+  `IncompatibleBackupFailure`.
+
+A new column on an existing table also changes restore's column check, which compares each table's column
+names with the copy's, so it needs restore handling of its own before it ships.
 
 ## Naming conventions
 

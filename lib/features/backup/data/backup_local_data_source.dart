@@ -17,6 +17,7 @@ class BackupLocalDataSource {
 
   static const _header = 'SQLite format 3\u0000';
   static const _prefixes = ['oil_snapshot_', 'oil_restore_'];
+  static const _addedIn = {'reminders': 2};
 
   Stream<void> watchChanges() => Stream.fromFuture(
     db.customSelect('SELECT 1').get(),
@@ -42,14 +43,13 @@ class BackupLocalDataSource {
     }
     await db.customStatement('ATTACH DATABASE ? AS backup', [file.path]);
     try {
-      await _check();
+      final copied = await _check();
       await db.transaction(() async {
         await db.customStatement('PRAGMA defer_foreign_keys = ON');
-        for (final table in db.allTables) {
+        for (final table in db.allTables.toList().reversed) {
           await db.customStatement('DELETE FROM main.${table.actualTableName}');
         }
-        for (final table in db.allTables) {
-          final name = table.actualTableName;
+        for (final name in copied) {
           await db.customStatement(
             'INSERT INTO main.$name SELECT * FROM backup.$name',
           );
@@ -70,9 +70,11 @@ class BackupLocalDataSource {
     if (await file.exists()) await file.delete();
   }
 
-  Future<void> _check() async {
-    final version = await _pragma('user_version');
-    if (version.single.read<int>('user_version') != db.schemaVersion) {
+  Future<List<String>> _check() async {
+    final version = (await _pragma(
+      'user_version',
+    )).single.read<int>('user_version');
+    if (version < 1 || version > db.schemaVersion) {
       throw const IncompatibleBackupFailure('The copy has another version.');
     }
     final integrity = await _pragma('quick_check');
@@ -82,11 +84,15 @@ class BackupLocalDataSource {
     if ((await _pragma('foreign_key_check')).isNotEmpty) {
       throw const InvalidBackupFailure('The copy has orphan rows.');
     }
+    final copied = <String>[];
     for (final table in db.allTables) {
       final name = table.actualTableName;
-      if (await _columns(name, 'backup') != await _columns(name, 'main')) {
+      final columns = await _columns(name, 'backup');
+      if (columns.isEmpty && version < (_addedIn[name] ?? 0)) continue;
+      if (columns != await _columns(name, 'main')) {
         throw const InvalidBackupFailure('The copy has other columns.');
       }
+      copied.add(name);
     }
     final settings = await db
         .customSelect('SELECT count(*) AS total FROM backup.settings')
@@ -94,6 +100,7 @@ class BackupLocalDataSource {
     if (settings.read<int>('total') != 1) {
       throw const InvalidBackupFailure('The copy lacks its one settings row.');
     }
+    return copied;
   }
 
   Future<List<QueryRow>> _pragma(String name) =>

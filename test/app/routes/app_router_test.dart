@@ -39,9 +39,12 @@ import 'package:oil/features/profits/view/profits_view.dart';
 import 'package:oil/features/sales/data/sales_local_data_source.dart';
 import 'package:oil/features/sales/view/invoice_view.dart';
 import 'package:oil/features/sales/view/new_sale_view.dart';
+import 'package:oil/features/sales/view/reminders_view.dart';
 import 'package:oil/features/sales/view/sales_view.dart';
+import 'package:oil/features/sales/view/widgets/reminders_card.dart';
 import 'package:oil/features/sales/view_model/new_sale_cubit.dart';
 import 'package:oil/features/sales/view_model/new_sale_state.dart';
+import 'package:oil/features/sales/view_model/reminders_cubit.dart';
 import 'package:oil/features/settings/view_model/settings_cubit.dart';
 
 import '../../support/dependencies.dart';
@@ -70,6 +73,7 @@ void main() {
           BlocProvider.value(value: sl<LocaleCubit>()),
           BlocProvider.value(value: sl<SettingsCubit>()),
           BlocProvider.value(value: sl<BackupCubit>()),
+          BlocProvider.value(value: sl<RemindersCubit>()),
         ],
         child: testRouterApp(router),
       ),
@@ -151,6 +155,107 @@ void main() {
     );
     expect(find.text('النهارده'), findsOneWidget);
   });
+
+  testWidgets(
+    '/oil-reminders covers the bar as a MaterialPage and back lands on home',
+    (tester) async {
+      final router = await pumpRouter(tester);
+
+      router.push(AppRoutes.oilRemindersPath);
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RemindersView), findsOneWidget);
+      expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+      expect(
+        ModalRoute.of(tester.element(find.byType(RemindersView)))!.settings,
+        isA<MaterialPage<void>>(),
+      );
+      expect(find.text('معادهم للتغيير'), findsOneWidget);
+      expect(find.text('محدش معاده دلوقتي'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RemindersView), findsNothing);
+      expect(find.byType(HomeView), findsOneWidget);
+    },
+  );
+
+  testWidgets('/oil-reminders opens straight from a go', (tester) async {
+    final router = await pumpRouter(tester);
+
+    router.go(AppRoutes.oilRemindersPath);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RemindersView), findsOneWidget);
+    expect(find.text('محدش معاده دلوقتي'), findsOneWidget);
+  });
+
+  testWidgets(
+    'home shows the reminders card for a sendable reminder and «عرض الكل» opens the list',
+    (tester) async {
+      await pumpRouter(tester);
+      expect(find.byType(RemindersCard), findsOneWidget);
+      expect(find.text('معادهم للتغيير'), findsNothing);
+
+      final products = sl<ProductsLocalDataSource>();
+      await products.add(sampleDraft());
+      final product = (await products.getAll()).single;
+      final today = DateTime.now();
+      await sl<SalesLocalDataSource>().add(
+        sampleSaleDraft(
+          customerName: 'أحمد سعيد',
+          phone: '01012345678',
+          lines: [sampleLine(product: product, qty: 1)],
+          remindOn: DateTime(today.year, today.month, today.day + 1),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('معادهم للتغيير'), findsOneWidget);
+      expect(find.text('المعاد بكره'), findsOneWidget);
+      expect(find.text('واتساب'), findsOneWidget);
+
+      await tester.tap(find.text('عرض الكل'));
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RemindersView), findsOneWidget);
+      expect(find.text('أحمد سعيد'), findsWidgets);
+      expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'a reminder with no phone, hidden from home, is reached from the sales tab',
+    (tester) async {
+      await pumpRouter(tester);
+      final products = sl<ProductsLocalDataSource>();
+      await products.add(sampleDraft());
+      final product = (await products.getAll()).single;
+      final today = DateTime.now();
+      await sl<SalesLocalDataSource>().add(
+        sampleSaleDraft(
+          customerName: 'أحمد سعيد',
+          lines: [sampleLine(product: product, qty: 1)],
+          remindOn: DateTime(today.year, today.month, today.day + 1),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('معادهم للتغيير'), findsNothing);
+
+      await tester.tap(navLabel('المبيعات'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('معادهم للتغيير'));
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RemindersView), findsOneWidget);
+      expect(find.text('أحمد سعيد'), findsOneWidget);
+      expect(find.text('زوّد رقمه'), findsOneWidget);
+    },
+  );
 
   testWidgets('settings opens the gallery in debug builds', (tester) async {
     await pumpRouter(tester);

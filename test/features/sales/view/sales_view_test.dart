@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -24,9 +25,12 @@ import 'package:oil/features/sales/view/widgets/sale_tile.dart';
 import 'package:oil/features/sales/view_model/expense_cubit.dart';
 import 'package:oil/features/sales/view_model/sales_cubit.dart';
 import 'package:oil/features/sales/view_model/sales_state.dart';
+import 'package:oil/features/sales/view_model/reminders_cubit.dart';
+import 'package:oil/features/sales/view_model/reminders_state.dart';
 import 'package:oil/features/sales/view_model/void_sale_cubit.dart';
 
 import '../../../support/pump_app.dart';
+import '../../../support/reminders.dart';
 import '../../../support/sales.dart';
 
 class _FakeSalesCubit extends Cubit<SalesState> implements SalesCubit {
@@ -120,8 +124,14 @@ Finder _field(String label) => find.descendant(
   matching: find.byType(TextField),
 );
 
+final _noPhoneDue = RemindersState(
+  all: [sampleReminder(remindOn: DateTime(2026, 9, 26))],
+  today: _today,
+);
+
 void main() {
   late MockSalesRepository repository;
+  late FakeRemindersCubit reminders;
 
   setUpAll(() async {
     await loadAppFonts();
@@ -142,9 +152,38 @@ void main() {
       ),
     );
     sl.registerFactory(() => VoidSaleCubit(repository: repository));
+    reminders = FakeRemindersCubit(
+      RemindersState(all: const [], today: _today),
+    );
+    addTearDown(reminders.close);
   });
 
   tearDown(() => sl.reset());
+
+  Widget salesView(SalesCubit cubit) => MultiBlocProvider(
+    providers: [
+      BlocProvider<SalesCubit>.value(value: cubit),
+      BlocProvider<RemindersCubit>.value(value: reminders),
+    ],
+    child: const SalesView(),
+  );
+
+  Future<void> pumpRouted(
+    WidgetTester tester,
+    String path,
+    GoRouterWidgetBuilder builder,
+  ) async {
+    final cubit = _FakeSalesCubit(_loaded());
+    addTearDown(cubit.close);
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (context, state) => salesView(cubit)),
+        GoRoute(path: path, builder: builder),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(testRouterApp(router));
+  }
 
   Future<_FakeSalesCubit> pump(
     WidgetTester tester,
@@ -156,7 +195,7 @@ void main() {
     addTearDown(cubit.close);
     await tester.pumpWidget(
       testApp(
-        BlocProvider<SalesCubit>.value(value: cubit, child: const SalesView()),
+        salesView(cubit),
         framed: false,
         locale: locale,
         textScale: textScale,
@@ -342,25 +381,11 @@ void main() {
   testWidgets('an invoice row opens its invoice and shows no chevron', (
     tester,
   ) async {
-    final cubit = _FakeSalesCubit(_loaded());
-    addTearDown(cubit.close);
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => BlocProvider<SalesCubit>.value(
-            value: cubit,
-            child: const SalesView(),
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.invoicePath,
-          builder: (context, state) => Text('invoice ${state.extra}'),
-        ),
-      ],
+    await pumpRouted(
+      tester,
+      AppRoutes.invoicePath,
+      (context, state) => Text('invoice ${state.extra}'),
     );
-    addTearDown(router.dispose);
-    await tester.pumpWidget(testRouterApp(router));
 
     expect(
       find.descendant(
@@ -380,6 +405,81 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SalesView), findsOneWidget);
+  });
+
+  group('the reminders row', () {
+    testWidgets('is hidden while nothing is due', (tester) async {
+      reminders.push(
+        RemindersState(
+          all: [sampleReminder(remindOn: DateTime(2026, 10, 10))],
+          today: _today,
+        ),
+      );
+      await pump(tester, _loaded());
+
+      expect(find.text('معادهم للتغيير'), findsNothing);
+    });
+
+    testWidgets('shows a due reminder with no phone and opens the list', (
+      tester,
+    ) async {
+      reminders.push(_noPhoneDue);
+      await pumpRouted(
+        tester,
+        AppRoutes.oilRemindersPath,
+        (context, state) => const Text('the list'),
+      );
+
+      expect(find.text('معادهم للتغيير'), findsOneWidget);
+      expect(find.text('1'), findsOneWidget);
+      expect(find.byIcon(AppIcons.forward), findsWidgets);
+      await expectMeetsGuidelines(tester);
+
+      await tester.tap(find.text('معادهم للتغيير'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('the list'), findsOneWidget);
+    });
+
+    for (final locale in testLocales) {
+      final title = locale == AppLocales.arabic ? 'المبيعات' : 'Sales';
+
+      testWidgets(
+        'leaves the title whole at 360 wide, ${locale.languageCode}',
+        (tester) async {
+          tester.view.physicalSize = const Size(360, 700);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          reminders.push(_noPhoneDue);
+
+          await pump(tester, _loaded(), locale: locale);
+
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.text(title),
+            ),
+          );
+          expect(paragraph.didExceedMaxLines, isFalse);
+          expect(find.byIcon(AppIcons.droplet), findsOneWidget);
+          await expectMeetsGuidelines(tester);
+        },
+      );
+
+      testWidgets('holds at 360 wide and 2x text, ${locale.languageCode}', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(360, 700);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        reminders.push(_noPhoneDue);
+
+        await pump(tester, _loaded(), locale: locale, textScale: 2);
+
+        expect(tester.takeException(), isNull);
+        expect(find.byIcon(AppIcons.droplet), findsOneWidget);
+      });
+    }
   });
 
   for (final locale in testLocales) {

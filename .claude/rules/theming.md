@@ -163,5 +163,5 @@ input decoration, navigation bar, bottom sheet and progress indicator. Every tex
 style. The theme owns colour, shape, padding and type; a kit widget picks variant, size and tone.
 A widget whose text has no theme slot (`TextField` input text) passes `style: TS.x` itself.
 
-There is no `switchTheme`: 05's two `Switch` rows (used oil, by the piece) draw Material 3's defaults
-over `lightColorScheme` until a frame draws a switch or another feature adds one.
+There is no `switchTheme`: every `AppSwitchTile` (05's two rows, 03's and 08's oil-change reminder) draws
+Material 3's defaults over `lightColorScheme` until a frame draws a switch differently.

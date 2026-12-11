@@ -1,6 +1,8 @@
+import 'package:dartz/dartz.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/database/app_database.dart';
+import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/products/model/product.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
@@ -9,6 +11,7 @@ import 'package:oil/features/sales/model/customer.dart';
 import 'package:oil/features/sales/model/expense.dart';
 import 'package:oil/features/sales/model/invoice.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
+import 'package:oil/features/sales/model/reminder.dart';
 import 'package:oil/features/sales/model/sale_draft.dart';
 import 'package:oil/features/sales/model/sale_line.dart';
 import 'package:oil/features/sales/model/sale_summary.dart';
@@ -49,6 +52,8 @@ SaleDraft sampleSaleDraft({
   String? plate,
   Money paidNow = Money.zero,
   List<SaleLine>? lines,
+  DateTime? soldAt,
+  DateTime? remindOn,
 }) => SaleDraft(
   customerId: customerId,
   customerName: customerName,
@@ -57,6 +62,8 @@ SaleDraft sampleSaleDraft({
   plate: plate,
   paidNow: paidNow,
   lines: lines ?? [sampleLine()],
+  soldAt: soldAt,
+  remindOn: remindOn,
 );
 
 SaleSummary sampleSummary({
@@ -131,6 +138,7 @@ InvoiceLine sampleInvoiceLine({
 
 Invoice sampleInvoice({
   int id = 1065,
+  int customerId = 1,
   DateTime? createdAt,
   String customerName = 'محمد فتحي',
   String? customerPhone,
@@ -141,8 +149,11 @@ Invoice sampleInvoice({
   List<InvoiceLine>? lines,
   bool isVoided = false,
   Money owed = Money.zero,
+  DateTime? remindOn,
+  DateTime? sentAt,
 }) => Invoice(
   id: id,
+  customerId: customerId,
   createdAt: createdAt ?? DateTime(2026, 9, 25, 15, 40),
   customerName: customerName,
   customerPhone: customerPhone,
@@ -152,6 +163,8 @@ Invoice sampleInvoice({
   paid: paid,
   isVoided: isVoided,
   owed: owed,
+  remindOn: remindOn,
+  sentAt: sentAt,
   lines:
       lines ??
       [
@@ -167,7 +180,54 @@ Invoice sampleInvoice({
       ],
 );
 
+Reminder sampleReminder({
+  int saleId = 1078,
+  int customerId = 1,
+  String name = 'أحمد سعيد',
+  String? phone,
+  String? plate = 'ق ط ر 1234',
+  DateTime? saleDay,
+  String oilBrand = 'Castrol',
+  String oilGrade = '10W-40',
+  DateTime? remindOn,
+}) => Reminder(
+  saleId: saleId,
+  customerId: customerId,
+  name: name,
+  phone: phone,
+  plate: plate,
+  saleDay: saleDay ?? DateTime(2026, 3, 10),
+  oilBrand: oilBrand,
+  oilGrade: oilGrade,
+  remindOn: remindOn ?? DateTime(2026, 7, 10),
+);
+
+ReminderTarget sampleReminderTarget({
+  String oilGrade = '10W-40',
+  DateTime? remindOn,
+  bool hasPhone = true,
+}) => ReminderTarget(
+  saleId: 1078,
+  customerId: 7,
+  saleDay: DateTime(2026, 3, 10),
+  oilGrade: oilGrade,
+  remindOn: remindOn,
+  hasPhone: hasPhone,
+);
+
 class MockSalesRepository extends Mock implements SalesRepository {}
+
+void stubReminderWrites(
+  MockSalesRepository repository, [
+  Either<Failure, Unit> result = const Right(unit),
+]) {
+  when(
+    () => repository.setReminder(any(), any(), phone: any(named: 'phone')),
+  ).thenAnswer((_) async => result);
+  when(
+    () => repository.setSentAt(any(), any()),
+  ).thenAnswer((_) async => result);
+}
 
 Future<void> markSaleVoided(AppDatabase db, int id) =>
     (db.update(db.sales)..where((row) => row.id.equals(id))).write(

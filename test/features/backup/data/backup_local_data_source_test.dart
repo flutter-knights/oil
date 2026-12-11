@@ -133,6 +133,12 @@ Future<List<String>> _schemas(AppDatabase database) async => [
     row.read<String>('name'),
 ];
 
+Future<int> _addReminder(AppDatabase database, int saleId) => database
+    .into(database.reminders)
+    .insert(
+      RemindersCompanion.insert(saleId: saleId, remindOn: DateTime(2027, 2, 1)),
+    );
+
 void _edit(File file, List<String> statements) {
   final database = sqlite3.open(file.path);
   statements.forEach(database.execute);
@@ -163,6 +169,26 @@ void main() {
     return copy;
   }
 
+  File versionOneCopy([List<String> extra = const []]) {
+    final file = File('${temp.path}/v1.sqlite');
+    _edit(file, [
+      File('test/fixtures/schema_v1.sql').readAsStringSync(),
+      'PRAGMA user_version = 1',
+      "INSERT INTO products (id, brand, grade, size_ml, sale_mode, cost, "
+          "sealed_qty, loose_ml, min_sealed) "
+          "VALUES (1, 'Castrol', '10W-40', 4000, 'both', 70000, 4, 0, 3)",
+      "INSERT INTO customers (id, name) VALUES (1, 'محمد فتحي')",
+      "INSERT INTO sales (id, customer_id, created_at, total, is_debt) "
+          "VALUES (1, 1, 1790000000, 70000, 0)",
+      "INSERT INTO sale_lines (id, sale_id, product_id, unit, qty, "
+          "list_price, unit_price, cost_snapshot) "
+          "VALUES (1, 1, 1, 'whole', 1, 70000, 70000, 60000)",
+      "INSERT INTO settings (id, shop_name) VALUES (1, 'محل قديم')",
+      ...extra,
+    ]);
+    return file;
+  }
+
   Future<void> expectRefused(File copy, Matcher failure) async {
     for (var i = 0; i < 3; i++) {
       await _addSale(db, 1);
@@ -177,7 +203,7 @@ void main() {
     expect(await _schemas(db), ['main']);
   }
 
-  test('a snapshot holds the rows and user_version 1, in a new file each '
+  test('a snapshot holds the rows and user_version 2, in a new file each '
       'time that replaces the one before', () async {
     await _seed(db);
 
@@ -191,8 +217,8 @@ void main() {
     final copy = AppDatabase(NativeDatabase(second));
     addTearDown(copy.close);
     final version = await copy.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 1);
-    expect(source.schemaVersion, 1);
+    expect(version.read<int>('user_version'), 2);
+    expect(source.schemaVersion, 2);
     expect(await _rows(copy), await _rows(db));
   });
 
@@ -300,6 +326,7 @@ void main() {
       'payments': 1,
       'payment_allocations': 1,
       'expenses': 1,
+      'reminders': 0,
     });
     expect(await _addSale(db, 1), 6);
   });
@@ -310,10 +337,68 @@ void main() {
     await expectRefused(copy, isA<InvalidBackupFailure>());
   });
 
-  test('a copy from another schema version is refused', () async {
-    final copy = await brokenCopy(['PRAGMA user_version = 2']);
+  test('refuses a copy from a newer version', () async {
+    final copy = await brokenCopy(['PRAGMA user_version = 3']);
 
     await expectRefused(copy, isA<IncompatibleBackupFailure>());
+  });
+
+  test('refuses a copy with no version', () async {
+    final copy = await brokenCopy(['PRAGMA user_version = 0']);
+
+    await expectRefused(copy, isA<IncompatibleBackupFailure>());
+  });
+
+  test('restores a version 1 copy and leaves reminders empty', () async {
+    await _seed(db);
+    await _addReminder(db, 2);
+    final copy = versionOneCopy();
+    final sales = StreamIterator(db.select(db.sales).watch());
+    addTearDown(sales.cancel);
+    expect(await sales.moveNext(), isTrue);
+    expect(sales.current, hasLength(2));
+
+    await source.restore(copy);
+
+    final rows = await _rows(db);
+    expect(rows['reminders'], isEmpty);
+    expect(rows['sales'], hasLength(1));
+    expect(rows['customers']!.single['name'], 'محمد فتحي');
+    expect(rows['settings']!.single['shop_name'], 'محل قديم');
+    expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
+    expect(await _schemas(db), ['main']);
+    expect(await sales.moveNext(), isTrue);
+    expect(sales.current, hasLength(1));
+    expect(await _addReminder(db, 1), 2);
+  });
+
+  test('a version 2 copy brings its reminders back', () async {
+    await _seed(db);
+    await _addReminder(db, 2);
+    final copy = await source.snapshot();
+    final rows = await _rows(db);
+    await db.reminders.deleteAll();
+    await _addReminder(db, 1);
+    await _addReminder(db, 2);
+
+    await source.restore(copy);
+
+    expect(rows['reminders'], hasLength(1));
+    expect(await _rows(db), rows);
+  });
+
+  test('a version 1 copy with other columns is still refused', () async {
+    await _seed(db);
+    final copy = versionOneCopy(['ALTER TABLE customers DROP COLUMN phone']);
+
+    await expectRefused(copy, isA<InvalidBackupFailure>());
+  });
+
+  test('a version 1 copy missing a table it should have is refused', () async {
+    await _seed(db);
+    final copy = versionOneCopy(['DROP TABLE expenses']);
+
+    await expectRefused(copy, isA<InvalidBackupFailure>());
   });
 
   test('a copy breaking a CHECK is refused', () async {

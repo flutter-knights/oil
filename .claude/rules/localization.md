@@ -179,7 +179,11 @@ for the snapshots («المخزون_25-09-2026.xlsx»; a file name cannot hold �
 
 07's and 08's WhatsApp messages are the caption under the PDF, customer-facing, so they are always
 Arabic too: the send handler takes `lookupAppLocalizations(const Locale('ar'))` whatever the app's
-language, and `StatementText.whatsappMessage` and `InvoiceText.whatsappMessage` build the text.
+language, and `StatementText.whatsappMessage` and `InvoiceText.whatsappMessage` build the text. The
+oil-change reminder's message is the same: `ReminderText.message` (`sales/view/widgets/reminder_text.dart`)
+takes the Arabic `AppLocalizations` from `sendReminder`, and 08's caption adds its reminder line,
+`whatsappNextChange`, through `InvoiceText.whatsappMessage`. The reminder names the month of the last
+change, never a day or a distance; 08's line gives the due day, always with «تقريبًا».
 
 - They never pass through `pdfText`. WhatsApp draws with the phone's own fonts, so nothing is
   missing, and `pdfText` would spell «الجنزوري» «الجنزورى».
