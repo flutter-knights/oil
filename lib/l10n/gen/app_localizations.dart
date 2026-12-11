@@ -1303,6 +1303,24 @@ abstract class AppLocalizations {
     String amount,
   );
 
+  /// 08's WhatsApp sheet, shown when the customer owes on other invoices too: send the invoice PDF with one more total row, the customer's whole balance. WhatsApp drops a PDF's caption, so the balance goes on the PDF
+  ///
+  /// In ar, this message translates to:
+  /// **'الفاتورة ومعاها إجمالي حسابه ({owed} ج.م)'**
+  String whatsappInvoiceWithBalance(String owed);
+
+  /// 08's WhatsApp sheet: send the invoice PDF as previewed
+  ///
+  /// In ar, this message translates to:
+  /// **'الفاتورة بس'**
+  String get whatsappInvoiceOnly;
+
+  /// The invoice PDF's last total row when sent with the balance: everything the customer owes today, this invoice and older ones
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي حسابك لحد النهارده'**
+  String get invoiceAccountTotal;
+
   /// 07's WhatsApp sheet: a PDF of every invoice, paid-off ones too, and every payment
   ///
   /// In ar, this message translates to:
@@ -2560,19 +2578,19 @@ abstract class AppLocalizations {
   /// First oil-change reminder sent on WhatsApp, always Arabic, for a car with a plate
   ///
   /// In ar, this message translates to:
-  /// **'أهلًا يا {name}، معاك {shop}. آخر مرة غيّرنا زيت عربية {plate} كانت في شهر {month}، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.'**
+  /// **'أهلًا يا {name}، معاك {shop}. آخر مرة غيّرنا زيت عربية {plate} كانت يوم {date}، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.'**
   String reminderMessageFirst(
     String name,
     String shop,
     String plate,
-    String month,
+    String date,
   );
 
   /// First oil-change reminder sent on WhatsApp, always Arabic, for a car with no plate
   ///
   /// In ar, this message translates to:
-  /// **'أهلًا يا {name}، معاك {shop}. آخر مرة غيّرنا زيت عربيتك كانت في شهر {month}، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.'**
-  String reminderMessageFirstNoPlate(String name, String shop, String month);
+  /// **'أهلًا يا {name}، معاك {shop}. آخر مرة غيّرنا زيت عربيتك كانت يوم {date}، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.'**
+  String reminderMessageFirstNoPlate(String name, String shop, String date);
 
   /// 03's switch row, shown when the lines make an oil change: set a reminder for the next one
   ///

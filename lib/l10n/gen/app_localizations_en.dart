@@ -753,6 +753,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String whatsappInvoiceWithBalance(String owed) {
+    return 'The invoice with their whole balance ($owed EGP)';
+  }
+
+  @override
+  String get whatsappInvoiceOnly => 'The invoice only';
+
+  @override
+  String get invoiceAccountTotal => 'Your balance today';
+
+  @override
   String get whatsappSendFull => 'Full statement';
 
   @override
@@ -1507,14 +1518,14 @@ class AppLocalizationsEn extends AppLocalizations {
     String name,
     String shop,
     String plate,
-    String month,
+    String date,
   ) {
-    return 'Hello $name, this is $shop. We last changed the oil of car $plate in $month; the next change is coming up. Visit us any time.';
+    return 'Hello $name, this is $shop. We last changed the oil of car $plate on $date; the next change is coming up. Visit us any time.';
   }
 
   @override
-  String reminderMessageFirstNoPlate(String name, String shop, String month) {
-    return 'Hello $name, this is $shop. We last changed your car\'s oil in $month; the next change is coming up. Visit us any time.';
+  String reminderMessageFirstNoPlate(String name, String shop, String date) {
+    return 'Hello $name, this is $shop. We last changed your car\'s oil on $date; the next change is coming up. Visit us any time.';
   }
 
   @override

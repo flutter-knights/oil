@@ -182,8 +182,8 @@ Arabic too: the send handler takes `lookupAppLocalizations(const Locale('ar'))` 
 language, and `StatementText.whatsappMessage` and `InvoiceText.whatsappMessage` build the text. The
 oil-change reminder's message is the same: `ReminderText.message` (`sales/view/widgets/reminder_text.dart`)
 takes the Arabic `AppLocalizations` from `sendReminder`, and 08's caption adds its reminder line,
-`whatsappNextChange`, through `InvoiceText.whatsappMessage`. The reminder names the month of the last
-change, never a day or a distance; 08's line gives the due day, always with «تقريبًا».
+`whatsappNextChange`, through `InvoiceText.whatsappMessage`. The reminder names the day of the last
+change («يوم 29 نوفمبر», `AppFormat.dayMonth`), never a distance; 08's line gives the due day, always with «تقريبًا».
 
 - They never pass through `pdfText`. WhatsApp draws with the phone's own fonts, so nothing is
   missing, and `pdfText` would spell «الجنزوري» «الجنزورى».

@@ -775,6 +775,17 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String whatsappInvoiceWithBalance(String owed) {
+    return 'الفاتورة ومعاها إجمالي حسابه ($owed ج.م)';
+  }
+
+  @override
+  String get whatsappInvoiceOnly => 'الفاتورة بس';
+
+  @override
+  String get invoiceAccountTotal => 'إجمالي حسابك لحد النهارده';
+
+  @override
   String get whatsappSendFull => 'كشف حساب كامل';
 
   @override
@@ -1540,14 +1551,14 @@ class AppLocalizationsAr extends AppLocalizations {
     String name,
     String shop,
     String plate,
-    String month,
+    String date,
   ) {
-    return 'أهلًا يا $name، معاك $shop. آخر مرة غيّرنا زيت عربية $plate كانت في شهر $month، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.';
+    return 'أهلًا يا $name، معاك $shop. آخر مرة غيّرنا زيت عربية $plate كانت يوم $date، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.';
   }
 
   @override
-  String reminderMessageFirstNoPlate(String name, String shop, String month) {
-    return 'أهلًا يا $name، معاك $shop. آخر مرة غيّرنا زيت عربيتك كانت في شهر $month، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.';
+  String reminderMessageFirstNoPlate(String name, String shop, String date) {
+    return 'أهلًا يا $name، معاك $shop. آخر مرة غيّرنا زيت عربيتك كانت يوم $date، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.';
   }
 
   @override

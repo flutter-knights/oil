@@ -81,6 +81,17 @@ final _withPhone = InvoiceLoaded(
   ),
 );
 
+final _owing = InvoiceLoaded(
+  invoice: sampleInvoice(
+    customerName: 'أحمد سعيد',
+    customerPhone: '01012345678',
+    owed: const Money.pounds(5000),
+  ),
+);
+
+const _withBalance = 'الفاتورة ومعاها إجمالي حسابه (5,000 ج.م)';
+const _invoiceOnly = 'الفاتورة بس';
+
 InvoiceLoaded _oil({
   DateTime? remindOn,
   DateTime? sentAt,
@@ -875,6 +886,67 @@ void main() {
       expect(File(args['path'] as String).readAsBytesSync(), pdf);
     },
   );
+
+  group('a customer owing on other invoices', () {
+    testWidgets('«واتساب» asks first, and «الفاتورة بس» sends the preview', (
+      tester,
+    ) async {
+      mockShare();
+      final sends = mockWhatsapp();
+      await pump(tester, cubitWith(_owing));
+      await _raster(tester);
+      final pdf = rastered().single;
+
+      await tester.tap(find.text(_whatsapp));
+      await _raster(tester);
+
+      expect(find.text(_withBalance), findsOneWidget);
+      expect(sends, isEmpty);
+
+      await tester.tap(find.text(_invoiceOnly));
+      await settleShare(tester, sends);
+
+      final args = sends.single.arguments as Map;
+      expect(File(args['path'] as String).readAsBytesSync(), pdf);
+    });
+
+    testWidgets('the balance sends a PDF with more on it than the preview', (
+      tester,
+    ) async {
+      mockShare();
+      final sends = mockWhatsapp();
+      await pump(tester, cubitWith(_owing));
+      await _raster(tester);
+      final pdf = rastered().single;
+
+      await tester.tap(find.text(_whatsapp));
+      await _raster(tester);
+      await tester.tap(find.text(_withBalance));
+      await settleShare(tester, sends);
+
+      final args = sends.single.arguments as Map;
+      expect(args['path'], endsWith('/whatsapp/$_pdfName'));
+      final sent = File(args['path'] as String).readAsBytesSync();
+      expect(sent, isNot(pdf));
+      expect(String.fromCharCodes(sent.take(5)), '%PDF-');
+    });
+
+    testWidgets('closing the question sends nothing', (tester) async {
+      mockShare();
+      final sends = mockWhatsapp();
+      await pump(tester, cubitWith(_owing));
+      await _raster(tester);
+
+      await tester.tap(find.text(_whatsapp));
+      await _raster(tester);
+      await tester.binding.handlePopRoute();
+      await _raster(tester);
+
+      expect(find.text(_withBalance), findsNothing);
+      expect(sends, isEmpty);
+      expect(find.text(_whatsapp), findsOneWidget);
+    });
+  });
 
   testWidgets('a cash invoice with a phone sends the cash caption', (
     tester,
