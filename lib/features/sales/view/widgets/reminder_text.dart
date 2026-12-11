@@ -16,11 +16,11 @@ extension ReminderText on Reminder {
   String message(AppLocalizations ar, String shopName) {
     final who = AppFormat.isolate(name);
     final shop = AppFormat.isolate(shopName);
-    final month = AppFormat.month(saleDay, 'ar');
+    final date = AppFormat.dayMonth(saleDay, 'ar');
     final car = plateText;
     return car == null
-        ? ar.reminderMessageFirstNoPlate(who, shop, month)
-        : ar.reminderMessageFirst(who, shop, AppFormat.isolate(car), month);
+        ? ar.reminderMessageFirstNoPlate(who, shop, date)
+        : ar.reminderMessageFirst(who, shop, AppFormat.isolate(car), date);
   }
 
   String dueText(AppLocalizations l10n, DateTime today) {

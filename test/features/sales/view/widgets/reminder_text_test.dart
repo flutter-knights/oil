@@ -73,7 +73,7 @@ void main() {
       expect(
         text,
         'أهلًا يا ${AppFormat.isolate('أحمد سعيد')}، معاك ${AppFormat.isolate(shop)}. '
-        'آخر مرة غيّرنا زيت عربية ${AppFormat.isolate('ق ط ر 1234')} كانت في شهر مارس، '
+        'آخر مرة غيّرنا زيت عربية ${AppFormat.isolate('ق ط ر 1234')} كانت يوم 10 مارس، '
         'ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.',
       );
     });
@@ -84,7 +84,7 @@ void main() {
       expect(
         text,
         'أهلًا يا ${AppFormat.isolate('أحمد سعيد')}، معاك ${AppFormat.isolate(shop)}. '
-        'آخر مرة غيّرنا زيت عربيتك كانت في شهر مارس، '
+        'آخر مرة غيّرنا زيت عربيتك كانت يوم 10 مارس، '
         'ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.',
       );
     });
@@ -95,12 +95,12 @@ void main() {
       expect(blank, sampleReminder(plate: null).message(ar, shop));
     });
 
-    test('the month is the sale’s, in Arabic', () {
+    test('the day is the sale’s, with its Arabic month', () {
       final text = sampleReminder(
-        saleDay: DateTime(2026, 8, 12),
+        saleDay: DateTime(2026, 11, 29),
       ).message(ar, shop);
 
-      expect(text, contains('في شهر أغسطس'));
+      expect(text, contains('كانت يوم 29 نوفمبر،'));
     });
   });
 
