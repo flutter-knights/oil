@@ -1229,7 +1229,7 @@ abstract class AppLocalizations {
   /// Caption of a آجل invoice's PDF sent on WhatsApp, always Arabic: as for cash, plus what remains
   ///
   /// In ar, this message translates to:
-  /// **'أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م، والباقي عليك {remaining} ج.م'**
+  /// **'أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م، والباقي {remaining} ج.م'**
   String whatsappDebtInvoice(
     String name,
     int number,
@@ -1238,30 +1238,11 @@ abstract class AppLocalizations {
     String remaining,
   );
 
-  /// Caption of a cash invoice's PDF sent on WhatsApp to a customer who owes on other invoices, always Arabic: as whatsappInvoice, then everything they owe today
+  /// The bold last line of an invoice caption on WhatsApp for a customer who owes on other invoices, always Arabic: everything they owe today
   ///
   /// In ar, this message translates to:
-  /// **'أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م. وإجمالي اللي عليك لحد النهارده {owed} ج.م'**
-  String whatsappInvoiceOwed(
-    String name,
-    int number,
-    String shop,
-    String total,
-    String owed,
-  );
-
-  /// Caption of a آجل invoice's PDF sent on WhatsApp to a customer who owes on other invoices too, always Arabic: as whatsappDebtInvoice, then everything they owe today
-  ///
-  /// In ar, this message translates to:
-  /// **'أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م، والباقي عليك {remaining} ج.م. وإجمالي اللي عليك لحد النهارده {owed} ج.م'**
-  String whatsappDebtInvoiceOwed(
-    String name,
-    int number,
-    String shop,
-    String total,
-    String remaining,
-    String owed,
-  );
+  /// **'إجمالي حسابك لحد النهارده: {owed} ج.م'**
+  String whatsappBalanceLine(String owed);
 
   /// The statement PDF's closing total of every invoice (always Arabic)
   ///
@@ -1609,6 +1590,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'على الفاتورة'**
   String get settingsOnInvoice;
+
+  /// Title of the settings card that controls the balance line of the invoice message sent on WhatsApp
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة الواتساب'**
+  String get settingsMessage;
+
+  /// No description provided for @settingsMessageCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الحساب في فاتورة الكاش'**
+  String get settingsMessageCash;
+
+  /// No description provided for @settingsMessageDebt.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الحساب في فاتورة الآجل'**
+  String get settingsMessageDebt;
+
+  /// No description provided for @settingsMessageHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'لما العميل عليه فلوس على فواتير تانية'**
+  String get settingsMessageHint;
+
+  /// No description provided for @settingsMessageLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص السطر'**
+  String get settingsMessageLine;
+
+  /// No description provided for @settingsMessageLineOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّل واحد من الاتنين الأول'**
+  String get settingsMessageLineOff;
+
+  /// Helper under the balance line field: where the amount goes
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب {tag} مكان المبلغ'**
+  String messageLineHelper(String tag);
+
+  /// No description provided for @messageLineInsert.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدراج المبلغ'**
+  String get messageLineInsert;
+
+  /// No description provided for @messageLineReset.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجّع الأصلي'**
+  String get messageLineReset;
+
+  /// No description provided for @messageLinePreview.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكل السطر'**
+  String get messageLinePreview;
+
+  /// Error under the balance line field when the amount tag is missing
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم يكون فيه {tag} عشان المبلغ يظهر'**
+  String fieldMissingAmount(String tag);
 
   /// Label of the read-only currency row in settings
   ///

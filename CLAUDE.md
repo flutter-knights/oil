@@ -99,7 +99,7 @@ lib/
   it. Views show `failure.localized(l10n)`, never `Failure.message`.
 - **DI**: GetIt (`sl`). Data sources and repositories are `registerLazySingleton`; Cubits are
   `registerFactory` (a fresh instance per screen), except the app-scoped `LocaleCubit`,
-  `SettingsCubit` and `BackupCubit`: `registerLazySingleton`, provided once in `OilApp`. A
+  `SettingsCubit`, `MessageSettingsCubit` and `BackupCubit`: `registerLazySingleton`, provided once in `OilApp`. A
   stream-watching one is started by its registration (`..watch()`, `..start()`) with a
   `dispose:` that closes it. Each feature registers in its own `<feature>_di.dart`, called from
   `core/di/dependency_injection.dart`.
@@ -163,8 +163,9 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   `settings`, whose one row (`CHECK (id = 1)`) `onCreate` seeds with «محل الجنزوري للزيوت» and a
   threshold of 3. Code generation is limited to this folder by `build.yaml`, and
   `app_database.g.dart` is committed.
-  `guardStream()` sits beside `guard()`. The schema stays at version 1 until the first release, so a
-  phone that ran an older build needs its app data cleared once.
+  `guardStream()` sits beside `guard()`. The app has real users: no change may lose their data, so a
+  new schema change needs a migration (`onUpgrade`) and a restore that still accepts older copies; the
+  lines below that say a phone "clears its app data once" describe how the earlier columns were added.
 - `lib/features/products/` — the Products tab (04) and new product (05) end to end: model, local
   data source, repository, `ProductsCubit`, `NewProductCubit`, views. Spec and plan:
   `docs/superpowers/specs/2026-10-04-data-layer-and-products-design.md` and the matching plan.
@@ -257,10 +258,12 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   into `201…` for the `jid`, or null for WhatsApp's own picker; `Invoice.customerPhone` is the
   customer's current phone. Spec and plan:
   `docs/superpowers/specs/2026-10-17-whatsapp-design.md` and the matching plan. 08's caption ends
-  «وإجمالي اللي عليك لحد النهارده {owed} ج.م» when the customer owes on another invoice
-  (`Invoice.owesOnOthers`); `getInvoice` reads `Invoice.owed` from the customer's live آجل sales, old
-  debts included, and `owed_parity_test.dart` pins it to `Statement.remaining`. No screen or PDF changed.
-  Spec and plan: `docs/superpowers/specs/2026-12-10-invoice-account-total-design.md` and the matching plan.
+  with a bold line of its own, «إجمالي حسابك لحد النهارده: {owed} ج.م» (WhatsApp bolds `*…*`), when the
+  customer owes on another invoice (`Invoice.owesOnOthers`) and the owner's setting allows it for that
+  kind of invoice; `getInvoice` reads `Invoice.owed` from the customer's live آجل sales, old debts
+  included, and `owed_parity_test.dart` pins it to `Statement.remaining`. The PDF is named «فاتورة
+  {id} - {dd-MM-yyyy}.pdf». Spec and plan: `docs/superpowers/specs/2026-12-10-invoice-account-total-design.md`,
+  `docs/superpowers/specs/2026-12-11-message-settings-design.md` and the matching plans.
 - `lib/features/home/` — the home tab (01): the blue hero with the shop's name and today's date,
   two quick actions («بيع جديد» pushes `/new-sale`, «تسجيل دفعة» goes to the debts tab), the debts
   and this month's customers, «أكتر ناس عليهم فلوس» (the top three debtors), «النهارده لحد دلوقتي»
@@ -293,7 +296,10 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   registration and provided in `OilApp`, so 09, home's hero, the invoice header and the WhatsApp
   messages on 07 and 08 read one stream. New product (05) seeds «حد النقص» from
   `SettingsRepository.get()` while the field is
-  untouched. Settings imports no other feature: `SettingsView(extraCards:)` draws a list of cards
+  untouched. 09's «رسالة الواتساب» card (`MessageCard`, `showMessageLineSheet`) holds two switches, the
+  balance line on cash invoices and on آجل invoices, and the line's wording, whose `{owed}` takes the
+  amount; they live in `MessageSettingsCubit`, a `HydratedCubit<MessageSettings>` (app-scoped), not in
+  the database, so no schema changed and a reinstall brings the defaults back. Settings imports no other feature: `SettingsView(extraCards:)` draws a list of cards
   after the preferences card, which the router's settings branch fills with backup's card, then
   export's. Spec and plan: `docs/superpowers/specs/2026-10-09-settings-design.md` and the
   matching plan.

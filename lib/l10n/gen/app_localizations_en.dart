@@ -706,30 +706,12 @@ class AppLocalizationsEn extends AppLocalizations {
     String total,
     String remaining,
   ) {
-    return 'Hello $name, here is your invoice $number from $shop. Total $total EGP, and you still owe $remaining EGP';
+    return 'Hello $name, here is your invoice $number from $shop. Total $total EGP, and $remaining EGP remains';
   }
 
   @override
-  String whatsappInvoiceOwed(
-    String name,
-    int number,
-    String shop,
-    String total,
-    String owed,
-  ) {
-    return 'Hello $name, here is your invoice $number from $shop. Total $total EGP. Your total balance today is $owed EGP';
-  }
-
-  @override
-  String whatsappDebtInvoiceOwed(
-    String name,
-    int number,
-    String shop,
-    String total,
-    String remaining,
-    String owed,
-  ) {
-    return 'Hello $name, here is your invoice $number from $shop. Total $total EGP, and you still owe $remaining EGP. Your total balance today is $owed EGP';
+  String whatsappBalanceLine(String owed) {
+    return 'Your total balance today: $owed EGP';
   }
 
   @override
@@ -977,6 +959,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsOnInvoice => 'On invoices';
+
+  @override
+  String get settingsMessage => 'WhatsApp message';
+
+  @override
+  String get settingsMessageCash => 'Total balance on cash invoices';
+
+  @override
+  String get settingsMessageDebt => 'Total balance on credit invoices';
+
+  @override
+  String get settingsMessageHint => 'When the customer owes on other invoices';
+
+  @override
+  String get settingsMessageLine => 'Line text';
+
+  @override
+  String get settingsMessageLineOff => 'Turn one of the two on first';
+
+  @override
+  String messageLineHelper(String tag) {
+    return 'Write $tag where the amount goes';
+  }
+
+  @override
+  String get messageLineInsert => 'Insert the amount';
+
+  @override
+  String get messageLineReset => 'Back to the original';
+
+  @override
+  String get messageLinePreview => 'How the line looks';
+
+  @override
+  String fieldMissingAmount(String tag) {
+    return 'It needs $tag so the amount shows';
+  }
 
   @override
   String get settingsCurrency => 'Currency';

@@ -728,30 +728,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String total,
     String remaining,
   ) {
-    return 'أهلًا يا $name، دي فاتورتك رقم $number من $shop. الإجمالي $total ج.م، والباقي عليك $remaining ج.م';
+    return 'أهلًا يا $name، دي فاتورتك رقم $number من $shop. الإجمالي $total ج.م، والباقي $remaining ج.م';
   }
 
   @override
-  String whatsappInvoiceOwed(
-    String name,
-    int number,
-    String shop,
-    String total,
-    String owed,
-  ) {
-    return 'أهلًا يا $name، دي فاتورتك رقم $number من $shop. الإجمالي $total ج.م. وإجمالي اللي عليك لحد النهارده $owed ج.م';
-  }
-
-  @override
-  String whatsappDebtInvoiceOwed(
-    String name,
-    int number,
-    String shop,
-    String total,
-    String remaining,
-    String owed,
-  ) {
-    return 'أهلًا يا $name، دي فاتورتك رقم $number من $shop. الإجمالي $total ج.م، والباقي عليك $remaining ج.م. وإجمالي اللي عليك لحد النهارده $owed ج.م';
+  String whatsappBalanceLine(String owed) {
+    return 'إجمالي حسابك لحد النهارده: $owed ج.م';
   }
 
   @override
@@ -1009,6 +991,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsOnInvoice => 'على الفاتورة';
+
+  @override
+  String get settingsMessage => 'رسالة الواتساب';
+
+  @override
+  String get settingsMessageCash => 'إجمالي الحساب في فاتورة الكاش';
+
+  @override
+  String get settingsMessageDebt => 'إجمالي الحساب في فاتورة الآجل';
+
+  @override
+  String get settingsMessageHint => 'لما العميل عليه فلوس على فواتير تانية';
+
+  @override
+  String get settingsMessageLine => 'نص السطر';
+
+  @override
+  String get settingsMessageLineOff => 'شغّل واحد من الاتنين الأول';
+
+  @override
+  String messageLineHelper(String tag) {
+    return 'اكتب $tag مكان المبلغ';
+  }
+
+  @override
+  String get messageLineInsert => 'إدراج المبلغ';
+
+  @override
+  String get messageLineReset => 'رجّع الأصلي';
+
+  @override
+  String get messageLinePreview => 'شكل السطر';
+
+  @override
+  String fieldMissingAmount(String tag) {
+    return 'لازم يكون فيه $tag عشان المبلغ يظهر';
+  }
 
   @override
   String get settingsCurrency => 'العملة';

@@ -4,6 +4,7 @@ import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/features/settings/data/settings_local_data_source.dart';
 import 'package:oil/features/settings/data/settings_repository.dart';
 import 'package:oil/features/settings/model/shop_settings.dart';
+import 'package:oil/features/settings/view_model/message_settings_cubit.dart';
 import 'package:oil/features/settings/view_model/settings_cubit.dart';
 import 'package:oil/features/settings/view_model/settings_state.dart';
 import 'package:oil/features/settings/view_model/shop_cubit.dart';
@@ -41,6 +42,14 @@ void main() {
       );
     },
   );
+
+  test('one MessageSettingsCubit is shared and a reset closes it', () async {
+    final cubit = sl<MessageSettingsCubit>();
+
+    expect(cubit, same(sl<MessageSettingsCubit>()));
+    await sl.reset();
+    expect(cubit.isClosed, isTrue);
+  });
 
   test('a reset closes the SettingsCubit', () async {
     final cubit = sl<SettingsCubit>();

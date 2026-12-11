@@ -42,6 +42,7 @@ import 'package:oil/features/sales/view/new_sale_view.dart';
 import 'package:oil/features/sales/view/sales_view.dart';
 import 'package:oil/features/sales/view_model/new_sale_cubit.dart';
 import 'package:oil/features/sales/view_model/new_sale_state.dart';
+import 'package:oil/features/settings/view_model/message_settings_cubit.dart';
 import 'package:oil/features/settings/view_model/settings_cubit.dart';
 
 import '../../support/dependencies.dart';
@@ -69,6 +70,7 @@ void main() {
         providers: [
           BlocProvider.value(value: sl<LocaleCubit>()),
           BlocProvider.value(value: sl<SettingsCubit>()),
+          BlocProvider.value(value: sl<MessageSettingsCubit>()),
           BlocProvider.value(value: sl<BackupCubit>()),
         ],
         child: testRouterApp(router),
@@ -157,7 +159,7 @@ void main() {
 
     await tester.tap(navLabel('الإعدادات'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('معرض المكونات', skipOffstage: false));
+    await tester.scrollUntilVisible(find.text('معرض المكونات'), 300);
     await tester.pumpAndSettle();
     await tester.tap(find.text('معرض المكونات'));
     await tester.pump();

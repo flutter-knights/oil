@@ -6,6 +6,7 @@ import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
 import 'package:oil/features/sales/model/stock.dart';
 import 'package:oil/features/sales/view/widgets/sale_text.dart';
+import 'package:oil/features/settings/model/message_settings.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
 
 import '../../../../support/products.dart';
@@ -254,7 +255,7 @@ void main() {
         sampleInvoice(
           customerName: 'أحمد سعيد',
         ).whatsappMessage(ar, 'زيوت التحرير'),
-        '$head، والباقي عليك 2,090 ج.م',
+        '$head، والباقي 2,090 ج.م',
       );
     });
 
@@ -266,56 +267,97 @@ void main() {
           paid: const Money.pounds(3090),
         ).whatsappMessage(ar, 'زيوت التحرير');
 
-        expect(message, '$head، والباقي عليك 0 ج.م');
+        expect(message, '$head، والباقي 0 ج.م');
         expect(message.contains('المدفوع'), isFalse);
       },
     );
 
-    test(
-      'a cash invoice of a customer who owes ends with the whole balance',
-      () {
-        expect(
-          sampleInvoice(
-            customerName: 'أحمد سعيد',
-            isDebt: false,
-            plate: null,
-            paid: Money.zero,
-            owed: const Money.pounds(1250),
-          ).whatsappMessage(ar, 'زيوت التحرير'),
-          '$head. وإجمالي اللي عليك لحد النهارده 1,250 ج.م',
-        );
-      },
-    );
-
-    test('a آجل invoice ends with the whole balance when others are open', () {
-      expect(
-        sampleInvoice(
-          customerName: 'أحمد سعيد',
-          owed: const Money.pounds(3340),
-        ).whatsappMessage(ar, 'زيوت التحرير'),
-        '$head، والباقي عليك 2,090 ج.م. '
-        'وإجمالي اللي عليك لحد النهارده 3,340 ج.م',
-      );
-    });
-
-    test('a paid-off آجل invoice still names what is owed elsewhere', () {
-      expect(
-        sampleInvoice(
-          customerName: 'أحمد سعيد',
-          paid: const Money.pounds(3090),
-          owed: const Money.pounds(500),
-        ).whatsappMessage(ar, 'زيوت التحرير'),
-        '$head، والباقي عليك 0 ج.م. وإجمالي اللي عليك لحد النهارده 500 ج.م',
-      );
-    });
-
-    test('a customer whose one debt is this invoice gets no total', () {
+    test('a customer whose one debt is this invoice gets no balance line', () {
       final message = sampleInvoice(
         customerName: 'أحمد سعيد',
         owed: const Money.pounds(2090),
       ).whatsappMessage(ar, 'زيوت التحرير');
 
-      expect(message, '$head، والباقي عليك 2,090 ج.م');
+      expect(message, '$head، والباقي 2,090 ج.م');
+    });
+
+    group('the balance line', () {
+      final cash = sampleInvoice(
+        customerName: 'أحمد سعيد',
+        isDebt: false,
+        plate: null,
+        paid: Money.zero,
+        owed: const Money.pounds(1250),
+      );
+      final debt = sampleInvoice(
+        customerName: 'أحمد سعيد',
+        owed: const Money.pounds(3340),
+      );
+
+      test('a cash invoice of a customer who owes ends with it, in bold', () {
+        expect(
+          cash.whatsappMessage(ar, 'زيوت التحرير'),
+          '$head\n*إجمالي حسابك لحد النهارده: 1,250 ج.م*',
+        );
+      });
+
+      test('a آجل invoice ends with it when others are open', () {
+        expect(
+          debt.whatsappMessage(ar, 'زيوت التحرير'),
+          '$head، والباقي 2,090 ج.م\n*إجمالي حسابك لحد النهارده: 3,340 ج.م*',
+        );
+      });
+
+      test('a paid-off آجل invoice still names what is owed elsewhere', () {
+        expect(
+          sampleInvoice(
+            customerName: 'أحمد سعيد',
+            paid: const Money.pounds(3090),
+            owed: const Money.pounds(500),
+          ).whatsappMessage(ar, 'زيوت التحرير'),
+          '$head، والباقي 0 ج.م\n*إجمالي حسابك لحد النهارده: 500 ج.م*',
+        );
+      });
+
+      test('the cash switch hides it on cash invoices only', () {
+        const message = MessageSettings(onCash: false);
+
+        expect(
+          cash.whatsappMessage(ar, 'زيوت التحرير', message: message),
+          head,
+        );
+        expect(
+          debt.whatsappMessage(ar, 'زيوت التحرير', message: message),
+          contains('3,340'),
+        );
+      });
+
+      test('the آجل switch hides it on آجل invoices only', () {
+        const message = MessageSettings(onDebt: false);
+
+        expect(
+          debt.whatsappMessage(ar, 'زيوت التحرير', message: message),
+          '$head، والباقي 2,090 ج.م',
+        );
+        expect(
+          cash.whatsappMessage(ar, 'زيوت التحرير', message: message),
+          contains('1,250'),
+        );
+      });
+
+      test(
+        'the owner\'s own line replaces the default and fills the amount',
+        () {
+          const message = MessageSettings(
+            balanceLine: 'حسابك معانا: {owed} جنيه',
+          );
+
+          expect(
+            cash.whatsappMessage(ar, 'زيوت التحرير', message: message),
+            '$head\n*حسابك معانا: 1,250 جنيه*',
+          );
+        },
+      );
     });
   });
 }

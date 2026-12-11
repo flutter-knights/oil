@@ -16,6 +16,8 @@ import 'package:oil/core/widgets/custom_badge.dart';
 import 'package:oil/core/widgets/divided_list.dart';
 import 'package:oil/core/widgets/quantity_stepper.dart';
 import 'package:oil/features/settings/view/settings_view.dart';
+import 'package:oil/features/settings/view/widgets/message_card.dart';
+import 'package:oil/features/settings/view_model/message_settings_cubit.dart';
 import 'package:oil/features/settings/view_model/settings_cubit.dart';
 import 'package:oil/features/settings/view_model/settings_state.dart';
 import 'package:oil/features/settings/view_model/shop_cubit.dart';
@@ -44,6 +46,8 @@ SettingsLoaded _loaded({
 );
 
 Finder get _preferences => find.byType(DividedList).at(1);
+
+Finder get _message => find.byType(MessageCard);
 
 Finder get _gallery => find.widgetWithText(DividedList, 'معرض المكونات');
 
@@ -92,11 +96,14 @@ void main() {
     addTearDown(locales.close);
     final cubit = FakeSettingsCubit(state);
     addTearDown(cubit.close);
+    final messages = MessageSettingsCubit();
+    addTearDown(messages.close);
     await tester.pumpWidget(
       MultiBlocProvider(
         providers: [
           BlocProvider.value(value: locales),
           BlocProvider<SettingsCubit>.value(value: cubit),
+          BlocProvider.value(value: messages),
         ],
         child: testApp(
           SettingsView(extraCards: extraCards),
@@ -275,8 +282,11 @@ void main() {
   });
 
   testWidgets(
-    'the extra cards show once settings load, in order, between the preferences and the gallery row',
+    'the extra cards show once settings load, in order, between the preferences and the WhatsApp card',
     (tester) async {
+      tester.view.physicalSize = const Size(800, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final cubit = await pump(
         tester,
         const SettingsLoading(),
@@ -296,19 +306,30 @@ void main() {
       final second = tester.getRect(find.byKey(_secondKey));
       expect(first.top, tester.getRect(_preferences).bottom + AppSpacing.s12);
       expect(second.top, first.bottom + AppSpacing.s12);
-      expect(tester.getRect(_gallery).top, second.bottom + AppSpacing.s12);
+      expect(tester.getRect(_message).top, second.bottom + AppSpacing.s12);
+      expect(
+        tester.getRect(_gallery).top,
+        tester.getRect(_message).bottom + AppSpacing.s12,
+      );
     },
   );
 
   testWidgets('without extra cards the gallery row follows the preferences', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await pump(tester, _loaded());
 
-    expect(find.byType(DividedList), findsNWidgets(3));
+    expect(find.byType(DividedList), findsNWidgets(4));
+    expect(
+      tester.getRect(_message).top,
+      tester.getRect(_preferences).bottom + AppSpacing.s12,
+    );
     expect(
       tester.getRect(_gallery).top,
-      tester.getRect(_preferences).bottom + AppSpacing.s12,
+      tester.getRect(_message).bottom + AppSpacing.s12,
     );
   });
 

@@ -484,20 +484,15 @@
     "description": "Caption of a cash invoice's PDF sent on WhatsApp, always Arabic: a greeting, the number, the shop, the total",
     "placeholders": { "name": { "type": "String", "example": "أحمد سعيد" }, "number": { "type": "int" }, "shop": { "type": "String", "example": "محل الجنزوري للزيوت" }, "total": { "type": "String", "example": "1,300" } }
   },
-  "whatsappDebtInvoice": "أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م، والباقي عليك {remaining} ج.م",
+  "whatsappDebtInvoice": "أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م، والباقي {remaining} ج.م",
   "@whatsappDebtInvoice": {
     "description": "Caption of a آجل invoice's PDF sent on WhatsApp, always Arabic: as for cash, plus what remains",
     "placeholders": { "name": { "type": "String", "example": "أحمد سعيد" }, "number": { "type": "int" }, "shop": { "type": "String", "example": "محل الجنزوري للزيوت" }, "total": { "type": "String", "example": "1,300" }, "remaining": { "type": "String", "example": "1,300" } }
   },
-  "whatsappInvoiceOwed": "أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م. وإجمالي اللي عليك لحد النهارده {owed} ج.م",
-  "@whatsappInvoiceOwed": {
-    "description": "Caption of a cash invoice's PDF sent on WhatsApp to a customer who owes on other invoices, always Arabic: as whatsappInvoice, then everything they owe today",
-    "placeholders": { "name": { "type": "String", "example": "أحمد سعيد" }, "number": { "type": "int" }, "shop": { "type": "String", "example": "محل الجنزوري للزيوت" }, "total": { "type": "String", "example": "1,300" }, "owed": { "type": "String", "example": "4,250" } }
-  },
-  "whatsappDebtInvoiceOwed": "أهلًا يا {name}، دي فاتورتك رقم {number} من {shop}. الإجمالي {total} ج.م، والباقي عليك {remaining} ج.م. وإجمالي اللي عليك لحد النهارده {owed} ج.م",
-  "@whatsappDebtInvoiceOwed": {
-    "description": "Caption of a آجل invoice's PDF sent on WhatsApp to a customer who owes on other invoices too, always Arabic: as whatsappDebtInvoice, then everything they owe today",
-    "placeholders": { "name": { "type": "String", "example": "أحمد سعيد" }, "number": { "type": "int" }, "shop": { "type": "String", "example": "محل الجنزوري للزيوت" }, "total": { "type": "String", "example": "1,300" }, "remaining": { "type": "String", "example": "1,300" }, "owed": { "type": "String", "example": "4,250" } }
+  "whatsappBalanceLine": "إجمالي حسابك لحد النهارده: {owed} ج.م",
+  "@whatsappBalanceLine": {
+    "description": "The bold last line of an invoice caption on WhatsApp for a customer who owes on other invoices, always Arabic: everything they owe today",
+    "placeholders": { "owed": { "type": "String", "example": "4,250" } }
   },
   "statementTotalInvoices": "إجمالي الفواتير",
   "@statementTotalInvoices": { "description": "The statement PDF's closing total of every invoice (always Arabic)" },
@@ -684,6 +679,26 @@
     "placeholders": { "name": { "type": "String", "example": "محل الجنزوري للزيوت" }, "phone": { "type": "String", "example": "01000000000" } }
   },
   "settingsOnInvoice": "على الفاتورة",
+  "settingsMessage": "رسالة الواتساب",
+  "@settingsMessage": { "description": "Title of the settings card that controls the balance line of the invoice message sent on WhatsApp" },
+  "settingsMessageCash": "إجمالي الحساب في فاتورة الكاش",
+  "settingsMessageDebt": "إجمالي الحساب في فاتورة الآجل",
+  "settingsMessageHint": "لما العميل عليه فلوس على فواتير تانية",
+  "settingsMessageLine": "نص السطر",
+  "settingsMessageLineOff": "شغّل واحد من الاتنين الأول",
+  "messageLineHelper": "اكتب {tag} مكان المبلغ",
+  "@messageLineHelper": {
+    "description": "Helper under the balance line field: where the amount goes",
+    "placeholders": { "tag": { "type": "String", "example": "{owed}" } }
+  },
+  "messageLineInsert": "إدراج المبلغ",
+  "messageLineReset": "رجّع الأصلي",
+  "messageLinePreview": "شكل السطر",
+  "fieldMissingAmount": "لازم يكون فيه {tag} عشان المبلغ يظهر",
+  "@fieldMissingAmount": {
+    "description": "Error under the balance line field when the amount tag is missing",
+    "placeholders": { "tag": { "type": "String", "example": "{owed}" } }
+  },
   "@settingsOnInvoice": { "description": "Badge on the shop details row: these details print on every invoice" },
   "settingsCurrency": "العملة",
   "@settingsCurrency": { "description": "Label of the read-only currency row in settings" },

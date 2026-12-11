@@ -28,6 +28,7 @@ import 'package:oil/features/sales/view_model/invoice_cubit.dart';
 import 'package:oil/features/sales/view_model/invoice_state.dart';
 import 'package:oil/features/sales/view_model/void_sale_cubit.dart';
 import 'package:oil/features/settings/model/shop_settings.dart';
+import 'package:oil/features/settings/view_model/message_settings_cubit.dart';
 import 'package:oil/features/settings/view_model/settings_cubit.dart';
 import 'package:oil/features/settings/view_model/settings_state.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
@@ -39,6 +40,7 @@ import '../../../support/pdf.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/sales.dart';
 import '../../../support/settings.dart';
+import '../../../support/hydrated_storage_stub.dart';
 import '../../../support/whatsapp.dart';
 
 class _FakeInvoiceCubit extends Cubit<InvoiceState> implements InvoiceCubit {
@@ -67,12 +69,12 @@ final _withPhone = InvoiceLoaded(
 );
 
 const _name = '\u2068أحمد سعيد\u2069';
+const _pdfName = 'فاتورة 1065 - 25-09-2026.pdf';
 
 String _cashCaption(String shop) =>
     'أهلًا يا $_name، دي فاتورتك رقم 1065 من \u2068$shop\u2069. الإجمالي 3,090 ج.م';
 
-String _debtCaption(String shop) =>
-    '${_cashCaption(shop)}، والباقي عليك 2,090 ج.م';
+String _debtCaption(String shop) => '${_cashCaption(shop)}، والباقي 2,090 ج.م';
 
 Future<Object?> _fromPlatform(
   String method,
@@ -113,6 +115,7 @@ void main() {
   late List<MethodCall> calls;
   late bool shareFails;
   late FakeSettingsCubit settings;
+  late MessageSettingsCubit messages;
 
   setUpAll(() async {
     await loadAppFonts();
@@ -122,8 +125,11 @@ void main() {
   setUp(() {
     calls = [];
     shareFails = false;
+    installHydratedStorageStub();
     settings = FakeSettingsCubit(SettingsLoaded(settings: sampleSettings()));
     addTearDown(settings.close);
+    messages = MessageSettingsCubit();
+    addTearDown(messages.close);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_channel, (call) async {
           calls.add(call);
@@ -168,6 +174,7 @@ void main() {
       MultiBlocProvider(
         providers: [
           BlocProvider<SettingsCubit>.value(value: settings),
+          BlocProvider<MessageSettingsCubit>.value(value: messages),
           BlocProvider<InvoiceCubit>.value(value: cubit),
         ],
         child: const InvoiceView(id: 1065),
@@ -292,6 +299,7 @@ void main() {
             builder: (context, state) => MultiBlocProvider(
               providers: [
                 BlocProvider<SettingsCubit>.value(value: settings),
+                BlocProvider<MessageSettingsCubit>.value(value: messages),
                 BlocProvider<InvoiceCubit>.value(value: cubit),
               ],
               child: const InvoiceView(id: 1065),
@@ -380,6 +388,7 @@ void main() {
           builder: (context, state) => MultiBlocProvider(
             providers: [
               BlocProvider<SettingsCubit>.value(value: settings),
+              BlocProvider<MessageSettingsCubit>.value(value: messages),
               BlocProvider<InvoiceCubit>.value(value: cubit),
             ],
             child: const InvoiceView(id: 1065),
@@ -460,7 +469,7 @@ void main() {
     },
   );
 
-  testWidgets('«مشاركة» shares the invoice as «فاتورة 1065.pdf»', (
+  testWidgets('«مشاركة» shares the invoice named with its number and date', (
     tester,
   ) async {
     await pump(tester, cubitWith(_loaded));
@@ -469,7 +478,7 @@ void main() {
     await tester.tap(find.byTooltip('مشاركة'));
     await tester.pump();
 
-    expect(lastCall('sharePdf'), containsPair('name', 'فاتورة 1065.pdf'));
+    expect(lastCall('sharePdf'), containsPair('name', _pdfName));
     expect(lastCall('sharePdf')['doc'], rastered().single);
     expect(find.text(_genericError), findsNothing);
   });
@@ -501,7 +510,7 @@ void main() {
       expect(sends, hasLength(1));
       expect(sends.single.method, 'sendFile');
       final args = sends.single.arguments as Map;
-      expect(args['path'], endsWith('/whatsapp/فاتورة 1065.pdf'));
+      expect(args['path'], endsWith('/whatsapp/$_pdfName'));
       expect(args['phone'], '201012345678');
       expect(args['text'], _debtCaption('زيوت التحرير'));
       expect(File(args['path'] as String).readAsBytesSync(), pdf);
@@ -527,6 +536,63 @@ void main() {
         ),
       ),
     );
+    await _raster(tester);
+
+    await tester.tap(find.text(_whatsapp));
+    await settleShare(tester, sends);
+
+    expect(
+      (sends.single.arguments as Map)['text'],
+      _cashCaption('زيوت التحرير'),
+    );
+  });
+
+  testWidgets(
+    'the owner\'s switches and line shape the balance line of the caption',
+    (tester) async {
+      mockShare();
+      final sends = mockWhatsapp();
+      final owing = InvoiceLoaded(
+        invoice: sampleInvoice(
+          customerName: 'أحمد سعيد',
+          isDebt: false,
+          plate: null,
+          paid: Money.zero,
+          customerPhone: '01012345678',
+          owed: const Money.pounds(1250),
+        ),
+      );
+      messages.lineSaved('حسابك معانا: {owed} جنيه');
+      await pump(tester, cubitWith(owing));
+      await _raster(tester);
+
+      await tester.tap(find.text(_whatsapp));
+      await settleShare(tester, sends);
+
+      expect(
+        (sends.single.arguments as Map)['text'],
+        '${_cashCaption('زيوت التحرير')}\n*حسابك معانا: 1,250 جنيه*',
+      );
+    },
+  );
+
+  testWidgets('a switched-off line leaves the caption at the totals', (
+    tester,
+  ) async {
+    mockShare();
+    final sends = mockWhatsapp();
+    final owing = InvoiceLoaded(
+      invoice: sampleInvoice(
+        customerName: 'أحمد سعيد',
+        isDebt: false,
+        plate: null,
+        paid: Money.zero,
+        customerPhone: '01012345678',
+        owed: const Money.pounds(1250),
+      ),
+    );
+    messages.cashChanged(false);
+    await pump(tester, cubitWith(owing));
     await _raster(tester);
 
     await tester.tap(find.text(_whatsapp));
@@ -596,7 +662,7 @@ void main() {
 
     expect(shares, hasLength(1));
     final paths = shares.single.arguments['paths'] as List;
-    expect(paths.single, endsWith('/whatsapp/فاتورة 1065.pdf'));
+    expect(paths.single, endsWith('/whatsapp/$_pdfName'));
     expect(shares.single.arguments['mimeTypes'], ['application/pdf']);
     expect(shares.single.arguments['text'], _debtCaption('زيوت التحرير'));
   });
