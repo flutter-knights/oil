@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -25,9 +24,6 @@ import '../../../../support/pump_app.dart';
 import '../../../../support/sales.dart';
 import '../../../../support/settings.dart';
 import '../../../../support/whatsapp.dart';
-
-const _launcher = MethodChannel('plugins.flutter.io/url_launcher');
-const _whatsapp = MethodChannel('com.flutterknights.oil/whatsapp');
 
 final _clock = DateTime(2026, 7, 10, 15, 30);
 
@@ -54,27 +50,15 @@ void main() {
 
   setUp(() async {
     repository = MockSalesRepository();
-    stream = StreamController();
     when(() => repository.watchReminders()).thenAnswer((_) => stream.stream);
     stubReminderWrites(repository);
-    cubit = RemindersCubit(repository: repository, now: () => _clock)..watch();
     await sl.reset();
     sl.registerFactory(() => ReminderCubit(repository: repository));
   });
 
-  tearDown(() async {
-    await cubit.close();
-    unawaited(stream.close());
-    await sl.reset();
-  });
+  tearDown(() => sl.reset());
 
-  Future<void> settle(WidgetTester tester) async {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 50)),
-    );
-    await tester.pump();
-    await tester.pumpAndSettle();
-  }
+  Future<void> settle(WidgetTester tester) => tester.pumpAndSettle();
 
   Future<void> pumpCard(
     WidgetTester tester, {
@@ -86,6 +70,10 @@ void main() {
       settings ?? SettingsLoaded(settings: sampleSettings()),
     );
     addTearDown(settingsCubit.close);
+    stream = StreamController();
+    addTearDown(() => unawaited(stream.close()));
+    cubit = RemindersCubit(repository: repository, now: () => _clock)..watch();
+    addTearDown(cubit.close);
     await tester.pumpWidget(
       MultiBlocProvider(
         providers: [
@@ -95,11 +83,7 @@ void main() {
         child: testApp(const RemindersCard(), locale: locale),
       ),
     );
-    stream.add(
-      Right([
-        ...(rows ?? [_reminder]),
-      ]),
-    );
+    stream.add(Right(rows ?? [_reminder]));
     await settle(tester);
   }
 
@@ -110,13 +94,6 @@ void main() {
       stream.add(const Right([]));
       return const Right(unit);
     });
-  }
-
-  void launcherRefuses() {
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(_launcher, (call) async => false);
-    addTearDown(() => messenger.setMockMethodCallHandler(_launcher, null));
   }
 
   group('«واتساب»', () {
@@ -189,15 +166,8 @@ void main() {
     testWidgets('a double tap opens WhatsApp once and marks it once', (
       tester,
     ) async {
-      final sends = <MethodCall>[];
       final gate = Completer<bool>();
-      final messenger =
-          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-      messenger.setMockMethodCallHandler(_whatsapp, (call) {
-        sends.add(call);
-        return gate.future;
-      });
-      addTearDown(() => messenger.setMockMethodCallHandler(_whatsapp, null));
+      final sends = mockWhatsapp(reply: gate.future);
       await pumpCard(tester);
 
       await tester.tap(find.text('واتساب'));
@@ -220,7 +190,7 @@ void main() {
       tester,
     ) async {
       final sends = mockWhatsapp(reply: false);
-      launcherRefuses();
+      mockLauncher(launches: false);
       await pumpCard(tester);
 
       await tester.tap(find.text('واتساب'));
@@ -236,7 +206,7 @@ void main() {
 
     testWidgets('after a refused open the button works again', (tester) async {
       final sends = mockWhatsapp(reply: false);
-      launcherRefuses();
+      mockLauncher(launches: false);
       await pumpCard(tester);
       await tester.tap(find.text('واتساب'));
       await settle(tester);

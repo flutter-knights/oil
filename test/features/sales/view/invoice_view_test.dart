@@ -58,11 +58,7 @@ class _FakeInvoiceCubit extends Cubit<InvoiceState> implements InvoiceCubit {
   SalesRepository get repository => throw UnimplementedError();
 
   @override
-  Future<void> load(int id) async {
-    loads.add(id);
-    final next = reloaded;
-    if (next != null) emit(next);
-  }
+  Future<void> load(int id) async => loads.add(id);
 
   @override
   Future<void> refresh(int id) async {

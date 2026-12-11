@@ -1,9 +1,31 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
+import 'package:oil/features/sales/model/reminder.dart';
 import 'package:oil/features/sales/view_model/reminders_cubit.dart';
 import 'package:oil/features/sales/view_model/reminders_state.dart';
 
+import 'sales.dart';
+
 export 'sales.dart' show sampleReminder;
+
+final remindersToday = DateTime(2026, 7, 10);
+
+Reminder dueReminder(
+  int id, {
+  String? phone = '01012345678',
+  int days = 1,
+  String? name,
+}) => sampleReminder(
+  saleId: id,
+  name: name ?? 'عميل $id',
+  phone: phone,
+  remindOn: DateTime(2026, 7, 10 + days),
+);
+
+RemindersState remindersState(
+  List<Reminder> all, {
+  Set<int> sending = const {},
+}) => RemindersState(all: all, today: remindersToday, sending: sending);
 
 class FakeRemindersCubit extends Cubit<RemindersState>
     implements RemindersCubit {

@@ -19,19 +19,6 @@ import '../../../support/sales.dart';
 final _saleDay = DateTime(2026, 3, 10);
 final _fourMonths = DateTime(2026, 7, 10);
 
-ReminderTarget _target({
-  String grade = '10W-40',
-  DateTime? remindOn,
-  bool hasPhone = true,
-}) => ReminderTarget(
-  saleId: 1078,
-  customerId: 7,
-  saleDay: _saleDay,
-  oilGrade: grade,
-  remindOn: remindOn,
-  hasPhone: hasPhone,
-);
-
 void main() {
   late MockSalesRepository repository;
   late ReminderCubit cubit;
@@ -60,7 +47,7 @@ void main() {
 
   group('start', () {
     test('opens on, at the grade’s months, when nothing is set', () {
-      cubit.start(_target(grade: '5W-30'));
+      cubit.start(sampleReminderTarget(oilGrade: '5W-30'));
 
       expect(cubit.state.pick.on, isTrue);
       expect(cubit.state.activeSpan, ReminderSpan.sixMonths);
@@ -69,14 +56,14 @@ void main() {
     });
 
     test('a grade with no rule opens on four months', () {
-      cubit.start(_target(grade: ''));
+      cubit.start(sampleReminderTarget(oilGrade: ''));
 
       expect(cubit.state.activeSpan, ReminderSpan.fourMonths);
     });
 
     test('a stored date a chip makes preselects that chip, for each chip', () {
       for (final span in ReminderSpan.values) {
-        cubit.start(_target(remindOn: span.dueFrom(_saleDay)));
+        cubit.start(sampleReminderTarget(remindOn: span.dueFrom(_saleDay)));
 
         expect(cubit.state.pick.on, isTrue, reason: '$span');
         expect(cubit.state.activeSpan, span, reason: '$span');
@@ -88,7 +75,7 @@ void main() {
     test('a stored date no chip makes becomes the picked day', () {
       final picked = DateTime(2026, 5, 1);
 
-      cubit.start(_target(remindOn: picked));
+      cubit.start(sampleReminderTarget(remindOn: picked));
 
       expect(cubit.state.pick.on, isTrue);
       expect(cubit.state.activeSpan, isNull);
@@ -97,17 +84,17 @@ void main() {
     });
 
     test('a phone-less customer asks for a number, one with a phone not', () {
-      cubit.start(_target(hasPhone: false));
+      cubit.start(sampleReminderTarget(hasPhone: false));
       expect(cubit.state.needsPhone, isTrue);
 
-      cubit.start(_target());
+      cubit.start(sampleReminderTarget());
       expect(cubit.state.needsPhone, isFalse);
     });
   });
 
   test('the switch, a span and a day move the pick', () {
     cubit
-      ..start(_target(remindOn: DateTime(2026, 5, 1)))
+      ..start(sampleReminderTarget(remindOn: DateTime(2026, 5, 1)))
       ..spanPicked(ReminderSpan.twoMonths)
       ..dayPicked(DateTime(2026, 8, 2, 14, 30))
       ..toggled(false);
@@ -121,7 +108,7 @@ void main() {
 
   group('save', () {
     test('writes the chosen date for the sale and saves', () async {
-      cubit.start(_target(grade: '5W-30'));
+      cubit.start(sampleReminderTarget(oilGrade: '5W-30'));
       cubit.spanPicked(ReminderSpan.fourMonths);
 
       await cubit.save();
@@ -132,7 +119,7 @@ void main() {
     });
 
     test('a picked day is what is written', () async {
-      cubit.start(_target());
+      cubit.start(sampleReminderTarget());
       cubit.dayPicked(DateTime(2026, 8, 2));
 
       await cubit.save();
@@ -143,7 +130,7 @@ void main() {
     });
 
     test('the switch off saves null, which drops the reminder', () async {
-      cubit.start(_target(remindOn: _fourMonths));
+      cubit.start(sampleReminderTarget(remindOn: _fourMonths));
       cubit.toggled(false);
 
       await cubit.save();
@@ -152,7 +139,7 @@ void main() {
     });
 
     test('a typed phone goes with the reminder', () async {
-      cubit.start(_target(hasPhone: false));
+      cubit.start(sampleReminderTarget(hasPhone: false));
       cubit.phoneChanged(' 01012345678 ');
 
       await cubit.save();
@@ -163,7 +150,7 @@ void main() {
     });
 
     test('a customer who has a phone keeps it whatever is typed', () async {
-      cubit.start(_target());
+      cubit.start(sampleReminderTarget());
       cubit.phoneChanged('01099999999');
 
       await cubit.save();
@@ -173,7 +160,7 @@ void main() {
 
     test('a failed write emits failed with the failure', () async {
       stubReminderWrites(repository, const Left(DatabaseFailure('y')));
-      cubit.start(_target());
+      cubit.start(sampleReminderTarget());
 
       await cubit.save();
       await settle();
@@ -184,7 +171,7 @@ void main() {
     });
 
     test('a second save while one runs does nothing', () async {
-      cubit.start(_target());
+      cubit.start(sampleReminderTarget());
 
       await Future.wait([cubit.save(), cubit.save()]);
 
@@ -193,7 +180,7 @@ void main() {
 
     test('a repeated failure still reaches the listener', () async {
       stubReminderWrites(repository, const Left(DatabaseFailure('y')));
-      cubit.start(_target());
+      cubit.start(sampleReminderTarget());
 
       await cubit.save();
       await cubit.save();
@@ -208,7 +195,7 @@ void main() {
     });
 
     test('an unchanged date goes to the data, which keeps it', () async {
-      cubit.start(_target(remindOn: _fourMonths));
+      cubit.start(sampleReminderTarget(remindOn: _fourMonths));
 
       await cubit.save();
       await settle();
@@ -218,7 +205,7 @@ void main() {
     });
 
     test('a changed date or the switch off on a stored one writes', () async {
-      cubit.start(_target(remindOn: _fourMonths));
+      cubit.start(sampleReminderTarget(remindOn: _fourMonths));
       cubit.spanPicked(ReminderSpan.threeMonths);
 
       await cubit.save();
@@ -228,7 +215,7 @@ void main() {
       ).called(1);
 
       final dropped = ReminderCubit(repository: repository)
-        ..start(_target(remindOn: _fourMonths))
+        ..start(sampleReminderTarget(remindOn: _fourMonths))
         ..toggled(false);
       addTearDown(dropped.close);
 
@@ -272,7 +259,7 @@ void main() {
       when(
         () => repository.setReminder(any(), any(), phone: any(named: 'phone')),
       ).thenAnswer((_) => gate.future);
-      cubit.start(_target());
+      cubit.start(sampleReminderTarget());
 
       final saving = cubit.save();
       await cubit.close();

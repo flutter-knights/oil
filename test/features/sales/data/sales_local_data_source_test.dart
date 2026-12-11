@@ -60,11 +60,10 @@ void main() {
       .singleWhere((row) => row.id == product.id)
       .stock;
 
-  SaleDraft cash(List<SaleLine> lines, {int? customerId, String? phone}) {
+  SaleDraft cash(List<SaleLine> lines, {int? customerId}) {
     return SaleDraft(
       customerId: customerId,
       customerName: 'محمود حسن',
-      phone: phone,
       isDebt: false,
       paidNow: Money.zero,
       lines: lines,

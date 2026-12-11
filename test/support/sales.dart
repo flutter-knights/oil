@@ -202,6 +202,19 @@ Reminder sampleReminder({
   remindOn: remindOn ?? DateTime(2026, 7, 10),
 );
 
+ReminderTarget sampleReminderTarget({
+  String oilGrade = '10W-40',
+  DateTime? remindOn,
+  bool hasPhone = true,
+}) => ReminderTarget(
+  saleId: 1078,
+  customerId: 7,
+  saleDay: DateTime(2026, 3, 10),
+  oilGrade: oilGrade,
+  remindOn: remindOn,
+  hasPhone: hasPhone,
+);
+
 class MockSalesRepository extends Mock implements SalesRepository {}
 
 void stubReminderWrites(

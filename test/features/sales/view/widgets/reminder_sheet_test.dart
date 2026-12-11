@@ -21,21 +21,7 @@ import 'package:oil/l10n/gen/app_localizations.dart';
 import '../../../../support/pump_app.dart';
 import '../../../../support/sales.dart';
 
-final _saleDay = DateTime(2026, 3, 10);
 final _fourMonths = DateTime(2026, 7, 10);
-
-ReminderTarget _target({
-  String grade = '10W-40',
-  DateTime? remindOn,
-  bool hasPhone = true,
-}) => ReminderTarget(
-  saleId: 1078,
-  customerId: 7,
-  saleDay: _saleDay,
-  oilGrade: grade,
-  remindOn: remindOn,
-  hasPhone: hasPhone,
-);
 
 Finder _phoneField() => find.descendant(
   of: find.byType(CustomTextInput),
@@ -97,7 +83,7 @@ void main() {
   testWidgets('opens on, at the grade’s months, with the day it makes', (
     tester,
   ) async {
-    await open(tester, _target(grade: '5W-30'));
+    await open(tester, sampleReminderTarget(oilGrade: '5W-30'));
 
     expect(find.text('تذكير تغيير الزيت'), findsOneWidget);
     expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
@@ -115,7 +101,7 @@ void main() {
   testWidgets('a stored date a chip makes preselects that chip', (
     tester,
   ) async {
-    await open(tester, _target(remindOn: _fourMonths));
+    await open(tester, sampleReminderTarget(remindOn: _fourMonths));
 
     expect(_selected(tester, '4 شهور'), isTrue);
     expect(find.text('اختار يوم'), findsOneWidget);
@@ -124,7 +110,7 @@ void main() {
   testWidgets('a stored date no chip makes shows on the day button', (
     tester,
   ) async {
-    await open(tester, _target(remindOn: DateTime(2026, 5, 1)));
+    await open(tester, sampleReminderTarget(remindOn: DateTime(2026, 5, 1)));
 
     for (final label in ['أسبوعين', 'شهر', 'شهرين', '3 شهور', '4 شهور']) {
       expect(_selected(tester, label), isFalse, reason: label);
@@ -136,7 +122,7 @@ void main() {
   testWidgets('«حفظ» writes the date for the sale and returns true', (
     tester,
   ) async {
-    await open(tester, _target(grade: '5W-30'));
+    await open(tester, sampleReminderTarget(oilGrade: '5W-30'));
 
     await tester.tap(find.text('3 شهور'));
     await tester.pump();
@@ -149,7 +135,7 @@ void main() {
   });
 
   testWidgets('the switch off saves no date', (tester) async {
-    await open(tester, _target(remindOn: _fourMonths));
+    await open(tester, sampleReminderTarget(remindOn: _fourMonths));
 
     await tester.tap(find.byType(Switch));
     await tester.pump();
@@ -166,7 +152,7 @@ void main() {
   testWidgets('the calendar runs from the day after the sale to a year on', (
     tester,
   ) async {
-    await open(tester, _target());
+    await open(tester, sampleReminderTarget());
 
     await tester.tap(find.text('اختار يوم'));
     await tester.pumpAndSettle();
@@ -179,7 +165,7 @@ void main() {
   });
 
   testWidgets('a picked day is what «حفظ» writes', (tester) async {
-    await open(tester, _target(), locale: AppLocales.english);
+    await open(tester, sampleReminderTarget(), locale: AppLocales.english);
 
     await tester.tap(find.text('Pick a day'));
     await tester.pumpAndSettle();
@@ -200,7 +186,7 @@ void main() {
     testWidgets('a customer without one is asked for it, with a warning', (
       tester,
     ) async {
-      await open(tester, _target(hasPhone: false));
+      await open(tester, sampleReminderTarget(hasPhone: false));
 
       expect(find.text('رقم التليفون'), findsOneWidget);
       expect(find.byType(ContactPhoneButton), findsOneWidget);
@@ -213,7 +199,7 @@ void main() {
     });
 
     testWidgets('a typed number is written with the reminder', (tester) async {
-      await open(tester, _target(hasPhone: false));
+      await open(tester, sampleReminderTarget(hasPhone: false));
 
       await tester.enterText(_phoneField(), '٠١٠١٢٣٤٥٦٧٨');
       await tester.tap(find.text('حفظ'));
@@ -226,7 +212,11 @@ void main() {
     });
 
     testWidgets('a picked contact fills the field', (tester) async {
-      await open(tester, _target(hasPhone: false), picked: '01199887766');
+      await open(
+        tester,
+        sampleReminderTarget(hasPhone: false),
+        picked: '01199887766',
+      );
 
       await tester.tap(find.byType(ContactPhoneButton));
       await tester.pumpAndSettle();
@@ -239,7 +229,7 @@ void main() {
     });
 
     testWidgets('a customer who has one sees no field', (tester) async {
-      await open(tester, _target());
+      await open(tester, sampleReminderTarget());
 
       expect(find.byType(CustomTextInput), findsNothing);
       expect(find.byType(ContactPhoneButton), findsNothing);
@@ -252,7 +242,7 @@ void main() {
     when(
       () => repository.setReminder(any(), any()),
     ).thenAnswer((_) async => const Left(DatabaseFailure('x')));
-    await open(tester, _target());
+    await open(tester, sampleReminderTarget());
 
     await tester.tap(find.text('حفظ'));
     await tester.pump();
@@ -279,7 +269,7 @@ void main() {
       when(
         () => repository.setReminder(any(), any()),
       ).thenAnswer((_) => gate.future);
-      await open(tester, _target());
+      await open(tester, sampleReminderTarget());
 
       expect(
         tester.widget<BottomSheet>(find.byType(BottomSheet)).enableDrag,
@@ -308,7 +298,7 @@ void main() {
   testWidgets(
     'closing the sheet without saving returns false and writes none',
     (tester) async {
-      await open(tester, _target());
+      await open(tester, sampleReminderTarget());
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -323,7 +313,7 @@ void main() {
   testWidgets('«رجوع» closes the sheet unsaved, and waits while it saves', (
     tester,
   ) async {
-    await open(tester, _target());
+    await open(tester, sampleReminderTarget());
 
     await tester.tap(find.text('رجوع'));
     await tester.pumpAndSettle();
@@ -370,7 +360,7 @@ void main() {
 
         await open(
           tester,
-          _target(hasPhone: false, remindOn: DateTime(2026, 5, 1)),
+          sampleReminderTarget(hasPhone: false, remindOn: DateTime(2026, 5, 1)),
           locale: locale,
           textScale: 1.3,
         );

@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:oil/app/routes/app_routes.dart';
 import 'package:oil/core/constants/app_locales.dart';
-import 'package:oil/features/sales/model/reminder.dart';
 import 'package:oil/features/sales/view/widgets/reminder_tile.dart';
 import 'package:oil/features/sales/view/widgets/reminders_card.dart';
 import 'package:oil/features/sales/view_model/reminders_cubit.dart';
@@ -13,19 +12,6 @@ import 'package:oil/features/sales/view_model/reminders_state.dart';
 
 import '../../../../support/pump_app.dart';
 import '../../../../support/reminders.dart';
-
-final _today = DateTime(2026, 7, 10);
-
-RemindersState _state(List<Reminder> all, {Set<int> sending = const {}}) =>
-    RemindersState(all: all, today: _today, sending: sending);
-
-Reminder _reminder(int id, {String? phone = '01012345678', int days = 1}) =>
-    sampleReminder(
-      saleId: id,
-      name: 'عميل $id',
-      phone: phone,
-      remindOn: DateTime(2026, 7, 10 + days),
-    );
 
 void main() {
   setUpAll(() async {
@@ -55,7 +41,7 @@ void main() {
   }
 
   testWidgets('nothing loaded draws nothing', (tester) async {
-    await pump(tester, RemindersState(today: _today));
+    await pump(tester, RemindersState(today: remindersToday));
 
     expect(find.byType(ReminderTile), findsNothing);
     expect(find.text('معادهم للتغيير'), findsNothing);
@@ -64,14 +50,14 @@ void main() {
   testWidgets('only rows without a phone leave the card hidden', (
     tester,
   ) async {
-    await pump(tester, _state([_reminder(1, phone: null)]));
+    await pump(tester, remindersState([dueReminder(1, phone: null)]));
 
     expect(find.byType(ReminderTile), findsNothing);
     expect(find.text('معادهم للتغيير'), findsNothing);
   });
 
   testWidgets('rows beyond the window leave it hidden too', (tester) async {
-    await pump(tester, _state([_reminder(1, days: 4)]));
+    await pump(tester, remindersState([dueReminder(1, days: 4)]));
 
     expect(find.text('معادهم للتغيير'), findsNothing);
   });
@@ -79,7 +65,10 @@ void main() {
   testWidgets('the sendable rows show with their count and «واتساب»', (
     tester,
   ) async {
-    await pump(tester, _state([_reminder(1), _reminder(2, days: 2)]));
+    await pump(
+      tester,
+      remindersState([dueReminder(1), dueReminder(2, days: 2)]),
+    );
 
     expect(find.text('معادهم للتغيير'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
@@ -92,7 +81,7 @@ void main() {
   testWidgets('a no-phone row is never drawn, nor counted', (tester) async {
     await pump(
       tester,
-      _state([_reminder(1), _reminder(2, phone: null, days: 0)]),
+      remindersState([dueReminder(1), dueReminder(2, phone: null, days: 0)]),
     );
 
     expect(find.byType(ReminderTile), findsOneWidget);
@@ -106,7 +95,9 @@ void main() {
   ) async {
     await pump(
       tester,
-      _state([for (var id = 1; id <= 5; id++) _reminder(id, days: id - 1)]),
+      remindersState([
+        for (var id = 1; id <= 5; id++) dueReminder(id, days: id - 1),
+      ]),
     );
 
     expect(find.byType(ReminderTile), findsNWidgets(3));
@@ -117,7 +108,10 @@ void main() {
   });
 
   testWidgets('a row in flight has its button disabled', (tester) async {
-    await pump(tester, _state([_reminder(1), _reminder(2)], sending: {1}));
+    await pump(
+      tester,
+      remindersState([dueReminder(1), dueReminder(2)], sending: {1}),
+    );
 
     final buttons = tester
         .widgetList<ReminderTile>(find.byType(ReminderTile))
@@ -127,21 +121,21 @@ void main() {
   });
 
   testWidgets('the card follows its cubit', (tester) async {
-    final cubit = await pump(tester, _state([_reminder(1)]));
+    final cubit = await pump(tester, remindersState([dueReminder(1)]));
     expect(find.byType(ReminderTile), findsOneWidget);
 
-    cubit.push(_state([]));
+    cubit.push(remindersState([]));
     await tester.pumpAndSettle();
     expect(find.byType(ReminderTile), findsNothing);
     expect(find.text('معادهم للتغيير'), findsNothing);
 
-    cubit.push(_state([_reminder(1), _reminder(2)]));
+    cubit.push(remindersState([dueReminder(1), dueReminder(2)]));
     await tester.pumpAndSettle();
     expect(find.byType(ReminderTile), findsNWidgets(2));
   });
 
   testWidgets('«عرض الكل» pushes the list screen', (tester) async {
-    final cubit = FakeRemindersCubit(_state([_reminder(1)]));
+    final cubit = FakeRemindersCubit(remindersState([dueReminder(1)]));
     addTearDown(cubit.close);
     final router = GoRouter(
       routes: [
@@ -175,14 +169,14 @@ void main() {
     ) async {
       await pump(
         tester,
-        _state([
+        remindersState([
           sampleReminder(
             saleId: 1,
             name: 'عبد الرحمن أبو العلا الشناوي',
             phone: '01012345678',
             remindOn: DateTime(2026, 7, 5),
           ),
-          _reminder(2),
+          dueReminder(2),
         ]),
         locale: locale,
         textScale: 1.3,

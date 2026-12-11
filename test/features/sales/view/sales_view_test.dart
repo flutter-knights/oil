@@ -160,6 +160,31 @@ void main() {
 
   tearDown(() => sl.reset());
 
+  Widget salesView(SalesCubit cubit) => MultiBlocProvider(
+    providers: [
+      BlocProvider<SalesCubit>.value(value: cubit),
+      BlocProvider<RemindersCubit>.value(value: reminders),
+    ],
+    child: const SalesView(),
+  );
+
+  Future<void> pumpRouted(
+    WidgetTester tester,
+    String path,
+    GoRouterWidgetBuilder builder,
+  ) async {
+    final cubit = _FakeSalesCubit(_loaded());
+    addTearDown(cubit.close);
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (context, state) => salesView(cubit)),
+        GoRoute(path: path, builder: builder),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(testRouterApp(router));
+  }
+
   Future<_FakeSalesCubit> pump(
     WidgetTester tester,
     SalesState state, {
@@ -170,13 +195,7 @@ void main() {
     addTearDown(cubit.close);
     await tester.pumpWidget(
       testApp(
-        MultiBlocProvider(
-          providers: [
-            BlocProvider<SalesCubit>.value(value: cubit),
-            BlocProvider<RemindersCubit>.value(value: reminders),
-          ],
-          child: const SalesView(),
-        ),
+        salesView(cubit),
         framed: false,
         locale: locale,
         textScale: textScale,
@@ -362,28 +381,11 @@ void main() {
   testWidgets('an invoice row opens its invoice and shows no chevron', (
     tester,
   ) async {
-    final cubit = _FakeSalesCubit(_loaded());
-    addTearDown(cubit.close);
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => MultiBlocProvider(
-            providers: [
-              BlocProvider<SalesCubit>.value(value: cubit),
-              BlocProvider<RemindersCubit>.value(value: reminders),
-            ],
-            child: const SalesView(),
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.invoicePath,
-          builder: (context, state) => Text('invoice ${state.extra}'),
-        ),
-      ],
+    await pumpRouted(
+      tester,
+      AppRoutes.invoicePath,
+      (context, state) => Text('invoice ${state.extra}'),
     );
-    addTearDown(router.dispose);
-    await tester.pumpWidget(testRouterApp(router));
 
     expect(
       find.descendant(
@@ -422,28 +424,11 @@ void main() {
       tester,
     ) async {
       reminders.push(_noPhoneDue);
-      final cubit = _FakeSalesCubit(_loaded());
-      addTearDown(cubit.close);
-      final router = GoRouter(
-        routes: [
-          GoRoute(
-            path: '/',
-            builder: (context, state) => MultiBlocProvider(
-              providers: [
-                BlocProvider<SalesCubit>.value(value: cubit),
-                BlocProvider<RemindersCubit>.value(value: reminders),
-              ],
-              child: const SalesView(),
-            ),
-          ),
-          GoRoute(
-            path: AppRoutes.oilRemindersPath,
-            builder: (context, state) => const Text('the list'),
-          ),
-        ],
+      await pumpRouted(
+        tester,
+        AppRoutes.oilRemindersPath,
+        (context, state) => const Text('the list'),
       );
-      addTearDown(router.dispose);
-      await tester.pumpWidget(testRouterApp(router));
 
       expect(find.text('معادهم للتغيير'), findsOneWidget);
       expect(find.text('1'), findsOneWidget);

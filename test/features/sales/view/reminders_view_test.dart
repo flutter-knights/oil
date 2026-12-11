@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -26,23 +25,7 @@ import '../../../support/pump_app.dart';
 import '../../../support/reminders.dart';
 import '../../../support/sales.dart';
 import '../../../support/settings.dart';
-
-final _today = DateTime(2026, 7, 10);
-
-Reminder _reminder(
-  int id, {
-  String? phone = '01012345678',
-  int days = 1,
-  String? name,
-}) => sampleReminder(
-  saleId: id,
-  name: name ?? 'عميل $id',
-  phone: phone,
-  remindOn: DateTime(2026, 7, 10 + days),
-);
-
-RemindersState _state(List<Reminder> all) =>
-    RemindersState(all: all, today: _today);
+import '../../../support/whatsapp.dart';
 
 void main() {
   setUpAll(() async {
@@ -80,14 +63,14 @@ void main() {
   }
 
   testWidgets('loading shows a spinner under the title', (tester) async {
-    await pump(tester, RemindersState(today: _today));
+    await pump(tester, RemindersState(today: remindersToday));
 
     expect(find.text('معادهم للتغيير'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
   testWidgets('nothing due shows the empty view', (tester) async {
-    await pump(tester, _state([_reminder(1, days: 9)]));
+    await pump(tester, remindersState([dueReminder(1, days: 9)]));
 
     expect(find.byType(CustomEmptyView), findsOneWidget);
     expect(find.text('محدش معاده دلوقتي'), findsOneWidget);
@@ -101,10 +84,10 @@ void main() {
   ) async {
     await pump(
       tester,
-      _state([
-        _reminder(2, days: -4),
-        _reminder(3, days: 0),
-        _reminder(1, days: 2),
+      remindersState([
+        dueReminder(2, days: -4),
+        dueReminder(3, days: 0),
+        dueReminder(1, days: 2),
       ]),
     );
 
@@ -121,10 +104,10 @@ void main() {
   testWidgets('rows with no number sit under their own header', (tester) async {
     await pump(
       tester,
-      _state([
-        _reminder(3, phone: null, days: -2),
-        _reminder(1, phone: null, days: 0),
-        _reminder(2),
+      remindersState([
+        dueReminder(3, phone: null, days: -2),
+        dueReminder(1, phone: null, days: 0),
+        dueReminder(2),
       ]),
     );
 
@@ -145,7 +128,7 @@ void main() {
   testWidgets(
     'only rows with no number still list, with no phone group first',
     (tester) async {
-      await pump(tester, _state([_reminder(1, phone: null)]));
+      await pump(tester, remindersState([dueReminder(1, phone: null)]));
 
       expect(find.text('من غير رقم'), findsOneWidget);
       expect(find.text('زوّد رقمه'), findsOneWidget);
@@ -156,7 +139,10 @@ void main() {
   testWidgets('a failure shows the error with a retry', (tester) async {
     final cubit = await pump(
       tester,
-      RemindersState(today: _today, failure: const DatabaseFailure('x')),
+      RemindersState(
+        today: remindersToday,
+        failure: const DatabaseFailure('x'),
+      ),
     );
 
     expect(find.byType(CustomErrorView), findsOneWidget);
@@ -168,14 +154,14 @@ void main() {
   });
 
   testWidgets('the screen follows its cubit', (tester) async {
-    final cubit = await pump(tester, _state([_reminder(1)]));
+    final cubit = await pump(tester, remindersState([dueReminder(1)]));
     expect(find.byType(ReminderTile), findsOneWidget);
 
-    cubit.push(_state([]));
+    cubit.push(remindersState([]));
     await tester.pumpAndSettle();
     expect(find.byType(CustomEmptyView), findsOneWidget);
 
-    cubit.push(_state([_reminder(1), _reminder(2)]));
+    cubit.push(remindersState([dueReminder(1), dueReminder(2)]));
     await tester.pumpAndSettle();
     expect(find.byType(ReminderTile), findsNWidgets(2));
   });
@@ -187,7 +173,7 @@ void main() {
     await sl.reset();
     sl.registerFactory(() => ReminderCubit(repository: repository));
     addTearDown(sl.reset);
-    await pump(tester, _state([_reminder(1, phone: null)]));
+    await pump(tester, remindersState([dueReminder(1, phone: null)]));
 
     await tester.tap(find.text('زوّد رقمه'));
     await tester.pumpAndSettle();
@@ -198,27 +184,15 @@ void main() {
   testWidgets('a send from the screen opens WhatsApp once and marks it', (
     tester,
   ) async {
-    final sends = <MethodCall>[];
     final gate = Completer<bool>();
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(
-      const MethodChannel('com.flutterknights.oil/whatsapp'),
-      (call) {
-        sends.add(call);
-        return gate.future;
-      },
-    );
-    addTearDown(
-      () => messenger.setMockMethodCallHandler(
-        const MethodChannel('com.flutterknights.oil/whatsapp'),
-        null,
-      ),
-    );
+    final sends = mockWhatsapp(reply: gate.future);
     final repository = MockSalesRepository();
     registerFallbackValue(DateTime(2026));
     stubReminderWrites(repository);
-    final real = RemindersCubit(repository: repository, now: () => _today);
+    final real = RemindersCubit(
+      repository: repository,
+      now: () => remindersToday,
+    );
     addTearDown(real.close);
     final settings = FakeSettingsCubit(
       SettingsLoaded(settings: sampleSettings()),
@@ -234,7 +208,7 @@ void main() {
       ),
     );
     final stream = Stream<Either<Failure, List<Reminder>>>.value(
-      Right([_reminder(1)]),
+      Right([dueReminder(1)]),
     );
     when(() => repository.watchReminders()).thenAnswer((_) => stream);
     real.watch();
@@ -251,7 +225,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(sends, hasLength(1));
-    verify(() => repository.setSentAt(1, _today)).called(1);
+    verify(() => repository.setSentAt(1, remindersToday)).called(1);
     await settleSnackBar(tester);
   });
 
@@ -261,9 +235,9 @@ void main() {
     ) async {
       await pump(
         tester,
-        _state([
-          _reminder(1, name: 'عبد الرحمن أبو العلا الشناوي', days: -5),
-          _reminder(2, phone: null),
+        remindersState([
+          dueReminder(1, name: 'عبد الرحمن أبو العلا الشناوي', days: -5),
+          dueReminder(2, phone: null),
         ]),
         locale: locale,
         textScale: 1.3,

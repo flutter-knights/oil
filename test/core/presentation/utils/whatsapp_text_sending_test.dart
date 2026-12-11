@@ -5,24 +5,11 @@ import 'package:oil/core/presentation/utils/whatsapp_sending.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/whatsapp.dart';
 
-const _launcher = MethodChannel('plugins.flutter.io/url_launcher');
 const _genericError = 'حصلت مشكلة، حاول تاني';
 const _text = 'أهلًا يا أحمد، معاك محل الجنزوري للزيوت';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
-  List<MethodCall> stubLauncher({bool launches = true}) {
-    final calls = <MethodCall>[];
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(_launcher, (call) async {
-      calls.add(call);
-      return launches;
-    });
-    addTearDown(() => messenger.setMockMethodCallHandler(_launcher, null));
-    return calls;
-  }
 
   Future<bool?> tapSend(
     WidgetTester tester, {
@@ -50,7 +37,7 @@ void main() {
     'a true reply sends the text to the channel and opens nothing else',
     (tester) async {
       final sends = mockWhatsapp();
-      final launches = stubLauncher();
+      final launches = mockLauncher();
 
       final opened = await tapSend(tester);
 
@@ -64,7 +51,7 @@ void main() {
 
   testWidgets('no phone lets WhatsApp pick the chat', (tester) async {
     final sends = mockWhatsapp();
-    stubLauncher();
+    mockLauncher();
 
     await tapSend(tester, phone: null);
 
@@ -83,7 +70,7 @@ void main() {
       tester,
     ) async {
       mock();
-      final launches = stubLauncher();
+      final launches = mockLauncher();
 
       final opened = await tapSend(tester);
 
@@ -98,7 +85,7 @@ void main() {
 
   testWidgets('the link has no number when there is no phone', (tester) async {
     mockWhatsapp(reply: false);
-    final launches = stubLauncher();
+    final launches = mockLauncher();
 
     await tapSend(tester, phone: null);
 
@@ -112,7 +99,7 @@ void main() {
     tester,
   ) async {
     mockWhatsapp(reply: false);
-    stubLauncher(launches: false);
+    mockLauncher(launches: false);
 
     final opened = await tapSend(tester);
 
