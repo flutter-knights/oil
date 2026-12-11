@@ -80,6 +80,7 @@ void main() {
       final reminder = await db.select(db.reminders).getSingle();
       expect(reminder.saleId, 1);
       expect(reminder.sentAt, isNull);
+      expect(reminder.clearedBy, isNull);
     },
   );
 

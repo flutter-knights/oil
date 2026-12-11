@@ -54,9 +54,10 @@ void main() {
     ),
   );
 
-  Future<List<int>> storedSaleIds() async =>
-      [for (final row in await db.select(db.reminders).get()) row.saleId]
-        ..sort();
+  Future<List<int>> unclearedSaleIds() async => [
+    for (final row in await db.select(db.reminders).get())
+      if (row.clearedBy == null) row.saleId,
+  ]..sort();
 
   Future<ReminderRow> storedFor(int saleId) => (db.select(
     db.reminders,
@@ -85,7 +86,7 @@ void main() {
 
         await sell(plate: plate, isOilChange: false);
 
-        expect(await storedSaleIds(), [first]);
+        expect(await unclearedSaleIds(), [first]);
       },
     );
 
@@ -95,20 +96,21 @@ void main() {
       await source.markSent(sent, DateTime(2026, 7, 11));
       final same = await sell(plate: plate, remindOn: due);
       final other = await sell(plate: otherPlate, remindOn: due);
-      expect(await storedSaleIds(), [sent, same, other]);
+      expect(await unclearedSaleIds(), [sent, same, other]);
 
       await sell(plate: 'قطر1234');
 
-      expect(await storedSaleIds(), [sent, other]);
+      expect(await unclearedSaleIds(), [sent, other]);
     });
 
     test('a day on a new sale replaces the same car’s unsent one', () async {
-      await sell(plate: plate, remindOn: due);
+      final older = await sell(plate: plate, remindOn: due);
 
       final newer = await sell(plate: 'قطر1234', remindOn: later);
 
-      final row = await db.select(db.reminders).getSingle();
+      final row = (await streamed()).single;
       expect((row.saleId, row.remindOn), (newer, later));
+      expect((await storedFor(older)).clearedBy, newer);
     });
 
     test(
@@ -116,11 +118,11 @@ void main() {
       () async {
         final first = await sell(plate: plate, remindOn: due);
         final second = await sell(plate: otherPlate, remindOn: due);
-        expect(await storedSaleIds(), [first, second]);
+        expect(await unclearedSaleIds(), [first, second]);
 
         await sell();
 
-        expect(await storedSaleIds(), isEmpty);
+        expect(await unclearedSaleIds(), isEmpty);
       },
     );
 
@@ -136,7 +138,7 @@ void main() {
 
       await sell(plate: plate);
 
-      expect(await storedSaleIds(), [theirs]);
+      expect(await unclearedSaleIds(), [theirs]);
     });
 
     test(
@@ -190,7 +192,7 @@ void main() {
 
       await source.setReminder(older, later);
 
-      expect(await storedSaleIds(), [older]);
+      expect(await unclearedSaleIds(), [older]);
       expect((await storedFor(older)).remindOn, later);
       expect(newer, greaterThan(older));
     });
@@ -203,7 +205,7 @@ void main() {
 
       await source.setReminder(target, later);
 
-      expect(await storedSaleIds(), [sent, other, target]);
+      expect(await unclearedSaleIds(), [sent, other, target]);
     });
 
     test('null deletes the sale’s reminder', () async {
@@ -231,7 +233,7 @@ void main() {
 
         await source.setReminder(sent, due);
 
-        expect(await storedSaleIds(), [sent, newer]);
+        expect(await unclearedSaleIds(), [sent, newer]);
         expect((await storedFor(sent)).sentAt, DateTime(2026, 7, 11));
         expect((await storedFor(sent)).remindOn, due);
       },
@@ -254,6 +256,64 @@ void main() {
 
       final row = await db.select(db.reminders).getSingle();
       expect((row.saleId, row.remindOn, row.sentAt), (id, later, null));
+    });
+  });
+
+  group('a void brings back what its sale cleared', () {
+    test('voiding the clearing sale streams the old reminder again', () async {
+      final first = await sell(plate: plate, remindOn: due);
+      final mistake = await sell();
+      expect(await streamed(), isEmpty);
+
+      await source.voidSale(mistake);
+
+      expect((await streamed()).map((reminder) => reminder.saleId), [first]);
+    });
+
+    test('a later oil change clears it again', () async {
+      final first = await sell(plate: plate, remindOn: due);
+      await source.voidSale(await sell());
+      expect((await streamed()).map((reminder) => reminder.saleId), [first]);
+
+      await sell(plate: plate);
+
+      expect(await streamed(), isEmpty);
+    });
+
+    test('08 shows no reminder while a live sale cleared it, '
+        'and shows it again once that sale is voided', () async {
+      final first = await sell(plate: plate, remindOn: due);
+      final mistake = await sell();
+      expect((await source.getInvoice(first)).remindOn, isNull);
+
+      await source.voidSale(mistake);
+
+      expect((await source.getInvoice(first)).remindOn, due);
+    });
+
+    test('setReminder on a cleared row writes it back', () async {
+      final first = await sell(plate: plate, remindOn: due);
+      final newer = await sell(plate: plate, remindOn: later);
+
+      await source.setReminder(first, DateTime(2026, 9, 1));
+
+      final reminder = (await streamed()).single;
+      expect(
+        (reminder.saleId, reminder.remindOn),
+        (first, DateTime(2026, 9, 1)),
+      );
+      expect((await storedFor(first)).clearedBy, isNull);
+      expect((await storedFor(newer)).clearedBy, first);
+    });
+
+    test('an unchanged day does not skip a cleared row', () async {
+      final first = await sell(plate: plate, remindOn: due);
+      await sell(plate: plate, remindOn: later);
+
+      await source.setReminder(first, due);
+
+      expect((await streamed()).map((reminder) => reminder.saleId), [first]);
+      expect((await source.getInvoice(first)).remindOn, due);
     });
   });
 
