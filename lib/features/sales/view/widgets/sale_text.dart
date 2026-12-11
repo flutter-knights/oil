@@ -3,6 +3,7 @@ import '../../../../l10n/gen/app_localizations.dart';
 import '../../../products/view/widgets/product_text.dart';
 import '../../model/invoice.dart';
 import '../../model/line_unit.dart';
+import '../../model/reminder.dart';
 import '../../model/sale_line.dart';
 import '../../model/sale_summary.dart';
 import '../../model/stock.dart';
@@ -50,7 +51,11 @@ extension SaleLineText on SaleLine {
 }
 
 extension InvoiceText on Invoice {
-  String whatsappMessage(AppLocalizations ar, String shopName) {
+  String whatsappMessage(
+    AppLocalizations ar,
+    String shopName, {
+    required DateTime today,
+  }) {
     final name = AppFormat.isolate(customerName);
     final shop = AppFormat.isolate(shopName);
     final sum = AppFormat.money(total);
@@ -63,8 +68,13 @@ extension InvoiceText on Invoice {
             AppFormat.money(remaining),
           )
         : ar.whatsappInvoice(name, id, shop, sum);
-    if (!owesOnOthers) return text;
-    return '$text\n*${ar.whatsappBalanceLine(AppFormat.money(owed))}*';
+    final lines = [
+      text,
+      if (owesOnOthers) '*${ar.whatsappBalanceLine(AppFormat.money(owed))}*',
+      if (remindOn case final day? when daysBetween(today, day) >= 0)
+        ar.whatsappNextChange(AppFormat.dayMonth(day, 'ar')),
+    ];
+    return lines.join('\n');
   }
 }
 

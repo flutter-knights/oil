@@ -1244,6 +1244,12 @@ abstract class AppLocalizations {
   /// **'إجمالي حسابك لحد النهارده: {owed} ج.م'**
   String whatsappBalanceLine(String owed);
 
+  /// The last line of an oil-change invoice's caption on WhatsApp, always Arabic: the day of the reminder, when it is today or later
+  ///
+  /// In ar, this message translates to:
+  /// **'معاد تغيير الزيت الجاي يوم {date} تقريبًا، نشوفك بالسلامة'**
+  String whatsappNextChange(String date);
+
   /// The statement PDF's closing total of every invoice (always Arabic)
   ///
   /// In ar, this message translates to:
@@ -2598,11 +2604,47 @@ abstract class AppLocalizations {
   /// **'معاد التغيير الجاي: يوم {date} تقريبًا'**
   String reminderDueLine(String date);
 
-  /// Warning under 03's phone field for a reminder while the phone is empty
+  /// Warning under a reminder's phone field (03, 08's sheet) while the phone is empty
   ///
   /// In ar, this message translates to:
   /// **'من غير رقم مش هنقدر نبعتله تذكير'**
   String get reminderNoPhone;
+
+  /// 08's row for an oil-change invoice that has no reminder
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير تذكير'**
+  String get reminderNone;
+
+  /// 08's button that opens the reminder sheet for an invoice with no reminder
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف تذكير'**
+  String get reminderAdd;
+
+  /// 08's button that opens the reminder sheet for an invoice that has a reminder
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get reminderEdit;
+
+  /// Neutral badge on 08's reminder row once the reminder was sent on WhatsApp
+  ///
+  /// In ar, this message translates to:
+  /// **'اتبعت'**
+  String get reminderSent;
+
+  /// The reminder sheet's save button
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get reminderSave;
+
+  /// The reminder sheet's title
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير تغيير الزيت'**
+  String get reminderSheetTitle;
 }
 
 class _AppLocalizationsDelegate

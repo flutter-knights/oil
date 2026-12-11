@@ -494,6 +494,11 @@
     "description": "The bold last line of an invoice caption on WhatsApp for a customer who owes on other invoices, always Arabic: everything they owe today",
     "placeholders": { "owed": { "type": "String", "example": "4,250" } }
   },
+  "whatsappNextChange": "معاد تغيير الزيت الجاي يوم {date} تقريبًا، نشوفك بالسلامة",
+  "@whatsappNextChange": {
+    "description": "The last line of an oil-change invoice's caption on WhatsApp, always Arabic: the day of the reminder, when it is today or later",
+    "placeholders": { "date": { "type": "String", "example": "11 أبريل" } }
+  },
   "statementTotalInvoices": "إجمالي الفواتير",
   "@statementTotalInvoices": { "description": "The statement PDF's closing total of every invoice (always Arabic)" },
   "statementTotalPaid": "إجمالي المدفوع",
@@ -1045,5 +1050,17 @@
   "reminderDueLine": "معاد التغيير الجاي: يوم {date} تقريبًا",
   "@reminderDueLine": {"description": "Line under the reminder choices: the day the next oil change is estimated", "placeholders": {"date": {"type": "String", "example": "11 أبريل"}}},
   "reminderNoPhone": "من غير رقم مش هنقدر نبعتله تذكير",
-  "@reminderNoPhone": {"description": "Warning under 03's phone field for a reminder while the phone is empty"}
+  "@reminderNoPhone": {"description": "Warning under a reminder's phone field (03, 08's sheet) while the phone is empty"},
+  "reminderNone": "من غير تذكير",
+  "@reminderNone": {"description": "08's row for an oil-change invoice that has no reminder"},
+  "reminderAdd": "ضيف تذكير",
+  "@reminderAdd": {"description": "08's button that opens the reminder sheet for an invoice with no reminder"},
+  "reminderEdit": "تعديل",
+  "@reminderEdit": {"description": "08's button that opens the reminder sheet for an invoice that has a reminder"},
+  "reminderSent": "اتبعت",
+  "@reminderSent": {"description": "Neutral badge on 08's reminder row once the reminder was sent on WhatsApp"},
+  "reminderSave": "حفظ",
+  "@reminderSave": {"description": "The reminder sheet's save button"},
+  "reminderSheetTitle": "تذكير تغيير الزيت",
+  "@reminderSheetTitle": {"description": "The reminder sheet's title"}
 }

@@ -15,8 +15,11 @@ import 'package:oil/app/theme/color_scheme.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/error/failures.dart';
+import 'package:oil/core/utils/app_format.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/core/widgets/callout_panel.dart';
+import 'package:oil/core/widgets/contact_phone_button.dart';
+import 'package:oil/core/widgets/custom_badge.dart';
 import 'package:oil/core/widgets/custom_elevated_button.dart';
 import 'package:oil/core/widgets/custom_icon_button.dart';
 import 'package:oil/core/widgets/form_footer.dart';
@@ -26,6 +29,7 @@ import 'package:oil/features/sales/view/invoice/invoice_pdf.dart';
 import 'package:oil/features/sales/view/invoice_view.dart';
 import 'package:oil/features/sales/view_model/invoice_cubit.dart';
 import 'package:oil/features/sales/view_model/invoice_state.dart';
+import 'package:oil/features/sales/view_model/reminder_cubit.dart';
 import 'package:oil/features/sales/view_model/void_sale_cubit.dart';
 import 'package:oil/features/settings/model/shop_settings.dart';
 import 'package:oil/features/settings/view_model/settings_cubit.dart';
@@ -45,12 +49,17 @@ class _FakeInvoiceCubit extends Cubit<InvoiceState> implements InvoiceCubit {
   _FakeInvoiceCubit(super.initialState);
 
   final loads = <int>[];
+  InvoiceState? reloaded;
 
   @override
   SalesRepository get repository => throw UnimplementedError();
 
   @override
-  Future<void> load(int id) async => loads.add(id);
+  Future<void> load(int id) async {
+    loads.add(id);
+    final next = reloaded;
+    if (next != null) emit(next);
+  }
 
   void push(InvoiceState state) => emit(state);
 }
@@ -65,6 +74,32 @@ final _withPhone = InvoiceLoaded(
     customerPhone: '01012345678',
   ),
 );
+
+InvoiceLoaded _oil({
+  DateTime? remindOn,
+  DateTime? sentAt,
+  bool isVoided = false,
+  String? phone,
+  bool isDebt = false,
+}) => InvoiceLoaded(
+  invoice: sampleInvoice(
+    customerName: 'أحمد سعيد',
+    customerPhone: phone,
+    isDebt: isDebt,
+    plate: isDebt ? 'ن ص ق 7310' : null,
+    paid: isDebt ? const Money.pounds(1000) : Money.zero,
+    isOilChange: true,
+    oilGrade: '10W-40',
+    remindOn: remindOn,
+    sentAt: sentAt,
+    isVoided: isVoided,
+  ),
+);
+
+DateTime _daysFromNow(int days) {
+  final now = DateTime.now();
+  return DateTime(now.year, now.month, now.day + days);
+}
 
 const _name = '\u2068أحمد سعيد\u2069';
 const _pdfName = 'فاتورة 1065 - 25-09-2026.pdf';
@@ -366,6 +401,283 @@ void main() {
     expect(find.byTooltip('إلغاء الفاتورة'), findsNothing);
     expect(find.byTooltip('مشاركة'), findsNothing);
     expect(find.byType(FormFooter), findsNothing);
+  });
+
+  group('the reminder row', () {
+    const none = 'من غير تذكير';
+    const add = 'ضيف تذكير';
+    const edit = 'تعديل';
+    const sent = 'اتبعت';
+    final due = DateTime(2027, 1, 25);
+    const dueLine = 'معاد التغيير الجاي: يوم 25 يناير تقريبًا';
+
+    late MockSalesRepository repository;
+
+    setUp(() async {
+      repository = MockSalesRepository();
+      when(
+        () => repository.setReminder(any(), any()),
+      ).thenAnswer((_) async => const Right(unit));
+      when(
+        () => repository.setCustomerPhone(any(), any()),
+      ).thenAnswer((_) async => const Right(unit));
+      await sl.reset();
+      sl.registerFactory(() => ReminderCubit(repository: repository));
+    });
+
+    tearDown(() => sl.reset());
+
+    Finder rowButton(String label) =>
+        find.widgetWithText(CustomElevatedButton, label);
+
+    testWidgets('an invoice that is not an oil change has none', (
+      tester,
+    ) async {
+      await pump(tester, cubitWith(_loaded));
+      await _raster(tester);
+
+      expect(find.text(none), findsNothing);
+      expect(find.text(add), findsNothing);
+      expect(find.text(edit), findsNothing);
+      expect(find.textContaining('معاد التغيير'), findsNothing);
+    });
+
+    testWidgets('a voided oil change has none', (tester) async {
+      await pump(tester, cubitWith(_oil(remindOn: due, isVoided: true)));
+      await _raster(tester);
+
+      expect(find.text(none), findsNothing);
+      expect(find.text(edit), findsNothing);
+      expect(find.textContaining('معاد التغيير'), findsNothing);
+    });
+
+    testWidgets('an oil change with none offers «ضيف تذكير»', (tester) async {
+      await pump(tester, cubitWith(_oil()));
+      await _raster(tester);
+
+      expect(find.text(none), findsOneWidget);
+      expect(rowButton(add), findsOneWidget);
+      expect(find.text(edit), findsNothing);
+      expect(find.text(sent), findsNothing);
+    });
+
+    testWidgets('a reminder shows its day and offers «تعديل»', (tester) async {
+      await pump(tester, cubitWith(_oil(remindOn: due)));
+      await _raster(tester);
+
+      expect(find.text(dueLine), findsOneWidget);
+      expect(rowButton(edit), findsOneWidget);
+      expect(find.text(none), findsNothing);
+      expect(find.text(sent), findsNothing);
+    });
+
+    testWidgets('a sent reminder wears a neutral «اتبعت» badge', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        cubitWith(_oil(remindOn: due, sentAt: DateTime(2026, 12, 20))),
+      );
+      await _raster(tester);
+
+      expect(find.text(dueLine), findsOneWidget);
+      expect(
+        tester.widget<CustomBadge>(find.widgetWithText(CustomBadge, sent)).tone,
+        AppTone.neutral,
+      );
+      expect(rowButton(edit), findsOneWidget);
+    });
+
+    testWidgets('the row sits above the footer, below the preview', (
+      tester,
+    ) async {
+      await pump(tester, cubitWith(_oil(remindOn: due)));
+      await _raster(tester);
+
+      final row = tester.getRect(find.text(dueLine));
+      expect(
+        row.bottom,
+        lessThan(tester.getTopLeft(find.byType(FormFooter)).dy),
+      );
+      expect(row.top, greaterThan(tester.getRect(find.byType(PdfPreview)).top));
+    });
+
+    testWidgets('«تعديل» opens the sheet on the stored date', (tester) async {
+      await pump(tester, cubitWith(_oil(remindOn: due)));
+      await _raster(tester);
+
+      await tester.tap(rowButton(edit));
+      await _raster(tester);
+
+      expect(find.text('تذكير تغيير الزيت'), findsOneWidget);
+      expect(
+        tester
+            .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '4 شهور'))
+            .selected,
+        isTrue,
+      );
+    });
+
+    testWidgets('a save reloads 08, which then shows the new date', (
+      tester,
+    ) async {
+      final cubit = cubitWith(_oil(remindOn: due))
+        ..reloaded = _oil(remindOn: DateTime(2026, 12, 25));
+      await pump(tester, cubit);
+      await _raster(tester);
+
+      await tester.tap(rowButton(edit));
+      await _raster(tester);
+      await tester.tap(find.text('3 شهور'));
+      await tester.pump();
+      await tester.tap(find.text('حفظ'));
+      await _raster(tester);
+
+      verify(
+        () => repository.setReminder(1065, DateTime(2026, 12, 25)),
+      ).called(1);
+      expect(cubit.loads, [1065]);
+      expect(find.text('تذكير تغيير الزيت'), findsNothing);
+      expect(find.text('معاد التغيير الجاي: يوم 25 ديسمبر تقريبًا'), findsOneWidget);
+    });
+
+    testWidgets('«ضيف تذكير» opens the sheet on, at the grade’s months', (
+      tester,
+    ) async {
+      final cubit = cubitWith(_oil())..reloaded = _oil(remindOn: due);
+      await pump(tester, cubit);
+      await _raster(tester);
+
+      await tester.tap(rowButton(add));
+      await _raster(tester);
+
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+      expect(
+        tester
+            .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '4 شهور'))
+            .selected,
+        isTrue,
+      );
+
+      await tester.tap(find.text('حفظ'));
+      await _raster(tester);
+
+      verify(() => repository.setReminder(1065, due)).called(1);
+      expect(cubit.loads, [1065]);
+      expect(find.text(dueLine), findsOneWidget);
+    });
+
+    testWidgets('closing the sheet unsaved leaves 08 as it was', (
+      tester,
+    ) async {
+      final cubit = cubitWith(_oil(remindOn: due));
+      await pump(tester, cubit);
+      await _raster(tester);
+
+      await tester.tap(rowButton(edit));
+      await _raster(tester);
+      await tester.binding.handlePopRoute();
+      await _raster(tester);
+
+      expect(cubit.loads, isEmpty);
+      verifyNever(() => repository.setReminder(any(), any()));
+      expect(find.text(dueLine), findsOneWidget);
+    });
+
+    testWidgets('a customer with no phone is asked for one in the sheet', (
+      tester,
+    ) async {
+      await pump(tester, cubitWith(_oil(remindOn: due)));
+      await _raster(tester);
+
+      await tester.tap(rowButton(edit));
+      await _raster(tester);
+
+      expect(find.byType(ContactPhoneButton), findsOneWidget);
+    });
+
+    testWidgets('a customer with a phone is not', (tester) async {
+      await pump(tester, cubitWith(_oil(remindOn: due, phone: '01012345678')));
+      await _raster(tester);
+
+      await tester.tap(rowButton(edit));
+      await _raster(tester);
+
+      expect(find.byType(ContactPhoneButton), findsNothing);
+    });
+
+    group('the WhatsApp caption', () {
+      Future<String> caption(WidgetTester tester, InvoiceLoaded loaded) async {
+        mockShare();
+        final sends = mockWhatsapp();
+        await pump(tester, cubitWith(loaded));
+        await _raster(tester);
+        await tester.tap(find.text(_whatsapp));
+        await settleShare(tester, sends);
+        return (sends.single.arguments as Map)['text'] as String;
+      }
+
+      testWidgets('names a reminder today or later', (tester) async {
+        final ahead = _daysFromNow(20);
+        final text = await caption(
+          tester,
+          _oil(remindOn: ahead, phone: '01012345678'),
+        );
+
+        expect(
+          text,
+          '${_cashCaption('زيوت التحرير')}\n'
+          'معاد تغيير الزيت الجاي يوم ${AppFormat.dayMonth(ahead, 'ar')} تقريبًا، نشوفك بالسلامة',
+        );
+      });
+
+      testWidgets('names one due today', (tester) async {
+        final text = await caption(
+          tester,
+          _oil(remindOn: _daysFromNow(0), phone: '01012345678'),
+        );
+
+        expect(text, contains('معاد تغيير الزيت الجاي يوم'));
+      });
+
+      testWidgets('leaves a past date out', (tester) async {
+        final text = await caption(
+          tester,
+          _oil(remindOn: _daysFromNow(-1), phone: '01012345678'),
+        );
+
+        expect(text, _cashCaption('زيوت التحرير'));
+      });
+
+      testWidgets('leaves it out when there is no reminder', (tester) async {
+        final text = await caption(tester, _oil(phone: '01012345678'));
+
+        expect(text, _cashCaption('زيوت التحرير'));
+      });
+    });
+
+    for (final locale in testLocales) {
+      testWidgets(
+        'holds at 320 wide and 1.3x text with a sent reminder, ${locale.languageCode}',
+        (tester) async {
+          tester.view.physicalSize = const Size(320, 640);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+
+          await pump(
+            tester,
+            cubitWith(_oil(remindOn: due, sentAt: DateTime(2026, 12, 20))),
+            locale: locale,
+            textScale: 1.3,
+          );
+          await _raster(tester);
+
+          expect(tester.takeException(), isNull);
+          expect(find.byType(CustomBadge), findsOneWidget);
+          await expectMeetsGuidelines(tester);
+        },
+      );
+    }
   });
 
   testWidgets('«تمام» leaves the invoice for the screen under it', (

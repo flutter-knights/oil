@@ -228,6 +228,16 @@ void main() {
       );
     });
 
+    test('is null for a voided oil change', () {
+      final invoice = sampleInvoice(
+        isOilChange: true,
+        oilGrade: '5W-30',
+        isVoided: true,
+      );
+
+      expect(invoice.reminderTarget, isNull);
+    });
+
     test('has no phone when the customer has none or a blank one', () {
       for (final phone in [null, '', '  ']) {
         final invoice = sampleInvoice(

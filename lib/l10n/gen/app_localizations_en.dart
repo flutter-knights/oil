@@ -715,6 +715,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String whatsappNextChange(String date) {
+    return 'Your next oil change is around $date. See you then';
+  }
+
+  @override
   String get statementTotalInvoices => 'Invoices total';
 
   @override
@@ -1539,4 +1544,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderNoPhone => 'Without a number we can\'t send a reminder';
+
+  @override
+  String get reminderNone => 'No reminder';
+
+  @override
+  String get reminderAdd => 'Add a reminder';
+
+  @override
+  String get reminderEdit => 'Edit';
+
+  @override
+  String get reminderSent => 'Sent';
+
+  @override
+  String get reminderSave => 'Save';
+
+  @override
+  String get reminderSheetTitle => 'Oil-change reminder';
 }

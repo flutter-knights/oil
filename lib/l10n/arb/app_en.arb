@@ -190,6 +190,7 @@
   "whatsappInvoice": "Hello {name}, here is your invoice {number} from {shop}. Total {total} EGP",
   "whatsappDebtInvoice": "Hello {name}, here is your invoice {number} from {shop}. Total {total} EGP, and {remaining} EGP remains",
   "whatsappBalanceLine": "Your total balance today: {owed} EGP",
+  "whatsappNextChange": "Your next oil change is around {date}. See you then",
   "statementTotalInvoices": "Invoices total",
   "statementTotalPaid": "Total paid",
   "statementTotalRemaining": "Total left to pay",
@@ -414,5 +415,11 @@
   "reminderSpanMonths": "{count, plural, =1{1 month} other{{count} months}}",
   "reminderPickDay": "Pick a day",
   "reminderDueLine": "Next oil change: around {date}",
-  "reminderNoPhone": "Without a number we can't send a reminder"
+  "reminderNoPhone": "Without a number we can't send a reminder",
+  "reminderNone": "No reminder",
+  "reminderAdd": "Add a reminder",
+  "reminderEdit": "Edit",
+  "reminderSent": "Sent",
+  "reminderSave": "Save",
+  "reminderSheetTitle": "Oil-change reminder"
 }

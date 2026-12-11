@@ -8,6 +8,7 @@ import 'package:oil/features/sales/view_model/expense_cubit.dart';
 import 'package:oil/features/sales/view_model/invoice_cubit.dart';
 import 'package:oil/features/sales/view_model/new_sale_cubit.dart';
 import 'package:oil/features/sales/view_model/sale_line_cubit.dart';
+import 'package:oil/features/sales/view_model/reminder_cubit.dart';
 import 'package:oil/features/sales/view_model/sales_cubit.dart';
 import 'package:oil/features/sales/view_model/void_sale_cubit.dart';
 
@@ -85,6 +86,19 @@ void main() {
     () {
       final first = sl<VoidSaleCubit>();
       final second = sl<VoidSaleCubit>();
+      addTearDown(first.close);
+      addTearDown(second.close);
+
+      expect(first, isNot(same(second)));
+      expect(first.repository, same(sl<SalesRepository>()));
+    },
+  );
+
+  test(
+    'every reminder sheet gets its own ReminderCubit on the shared repository',
+    () {
+      final first = sl<ReminderCubit>();
+      final second = sl<ReminderCubit>();
       addTearDown(first.close);
       addTearDown(second.close);
 

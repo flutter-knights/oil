@@ -86,7 +86,7 @@ class Invoice extends Equatable {
 
   bool get owesOnOthers => owed.compareTo(remaining) > 0;
 
-  ReminderTarget? get reminderTarget => isOilChange
+  ReminderTarget? get reminderTarget => isOilChange && !isVoided
       ? ReminderTarget(
           saleId: id,
           customerId: customerId,
