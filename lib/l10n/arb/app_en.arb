@@ -184,6 +184,7 @@
   "noPhone": "No phone",
   "statementTitle": "Statement",
   "callCustomer": "Call",
+  "whatsappCaptionCopied": "The message is copied; paste it under the file in WhatsApp",
   "whatsapp": "WhatsApp",
   "whatsappStatement": "Hello {name}, here is your statement at {shop}. You owe {amount} EGP",
   "whatsappStatementSettled": "Hello {name}, here is your statement at {shop}. Your account is settled",

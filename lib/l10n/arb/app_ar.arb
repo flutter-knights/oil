@@ -467,6 +467,8 @@
   "@statementTitle": { "description": "Title of the customer statement until the customer's name loads" },
   "callCustomer": "اتصال",
   "@callCustomer": { "description": "Tooltip of the statement's button that dials the customer" },
+  "whatsappCaptionCopied": "الرسالة اتنسخت، الزقها تحت الملف في واتساب",
+  "@whatsappCaptionCopied": { "description": "Snackbar after a PDF is sent to WhatsApp: WhatsApp drops the caption of a document, so the caption is on the clipboard to paste under the file" },
   "whatsapp": "واتساب",
   "@whatsapp": { "description": "The WhatsApp button: the tooltip of 07's app-bar button and the label of 08's footer button" },
   "whatsappStatement": "أهلًا يا {name}، ده كشف حسابك عند {shop}. المتبقي عليك {amount} ج.م",

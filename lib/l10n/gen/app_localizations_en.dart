@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -679,6 +680,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get callCustomer => 'Call';
+
+  @override
+  String get whatsappCaptionCopied =>
+      'The message is copied; paste it under the file in WhatsApp';
 
   @override
   String get whatsapp => 'WhatsApp';

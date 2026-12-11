@@ -1202,6 +1202,12 @@ abstract class AppLocalizations {
   /// **'اتصال'**
   String get callCustomer;
 
+  /// Snackbar after a PDF is sent to WhatsApp: WhatsApp drops the caption of a document, so the caption is on the clipboard to paste under the file
+  ///
+  /// In ar, this message translates to:
+  /// **'الرسالة اتنسخت، الزقها تحت الملف في واتساب'**
+  String get whatsappCaptionCopied;
+
   /// The WhatsApp button: the tooltip of 07's app-bar button and the label of 08's footer button
   ///
   /// In ar, this message translates to:

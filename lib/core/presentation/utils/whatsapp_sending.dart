@@ -20,6 +20,7 @@ Future<void> sendOnWhatsapp(
   String? phone,
 }) async {
   final error = context.l10n.genericError;
+  final copied = context.l10n.whatsappCaptionCopied;
   try {
     final bytes = await pdf;
     final directory = Directory(
@@ -28,6 +29,14 @@ Future<void> sendOnWhatsapp(
     await directory.create(recursive: true);
     final file = File('${directory.path}/$fileName');
     await file.writeAsBytes(bytes);
+    await Clipboard.setData(ClipboardData(text: text)).catchError((_) {});
+    if (context.mounted) {
+      CustomSnackBar.showSuccess(
+        context,
+        message: copied,
+        duration: const Duration(seconds: 8),
+      );
+    }
     if (!await _invoke('sendFile', {
       'path': file.path,
       'text': text,
