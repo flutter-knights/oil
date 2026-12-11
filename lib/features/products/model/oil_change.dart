@@ -26,22 +26,13 @@ final _notEngine = RegExp(
   'انتيفريز|تجمد|تبريد|كولانت|ترانس',
 );
 final _winter = RegExp(r'(?<!\d)(\d{1,2})\s*w');
-final _hot = RegExp(r'(?:w|sae)[\s\p{Pd}]*(\d{2,3})', unicode: true);
-const _gearViscosity = 70;
 
-bool isEngineOil(OilLine line) {
-  if (line.grade.trim().isEmpty || line.sizeMl == pieceSizeMl) return false;
-  final label = '${line.brand} ${line.grade} ${line.name ?? ''}';
-  if (_notEngine.hasMatch(SearchText.fold(label))) return false;
-  final text = _plain(label);
-  final numbers = [
-    _winter.firstMatch(text)?.group(1),
-    for (final match in _hot.allMatches(text)) match.group(1),
-  ];
-  return numbers.every(
-    (number) => (int.tryParse(number ?? '') ?? 0) < _gearViscosity,
-  );
-}
+bool isEngineOil(OilLine line) =>
+    line.grade.trim().isNotEmpty &&
+    line.sizeMl != pieceSizeMl &&
+    !_notEngine.hasMatch(
+      SearchText.fold('${line.brand} ${line.grade} ${line.name ?? ''}'),
+    );
 
 String _plain(String value) =>
     DigitsInputFormatter.normalizeDigits(value).toLowerCase();

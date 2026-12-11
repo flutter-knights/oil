@@ -334,7 +334,7 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   change, when the next one is due; 08 and its WhatsApp caption show the date, and a list says who is due and
   opens WhatsApp with a reminder. Nothing is guessed from history. An oil change is a sale whose lines
   `visitOf` (`products/model/oil_change.dart`) reads as a visit: engine-oil lines (`isEngineOil`: a grade, not
-  by the piece, no gear, ATF, hydraulic or grease word, none of the similar non-engine fluids (transmission, brake, coolant or antifreeze, …), no SAE number of 70 or more) totalling 3–12 L, a
+  by the piece, no gear, ATF, hydraulic or grease word, none of the similar non-engine fluids (transmission, brake, coolant or antifreeze, …); any viscosity, with or without a W, gear grades included) totalling 3–12 L, a
   container line of 10 L or more skipped. `intervalMonths` gives a grade's default by its winter number (0W
   and 5W 6 months, 10W 4, 15W to 25W 3, none 4); `addMonths` and `ReminderSpan.dueFrom`
   (`sales/model/reminder.dart`) use the `DateTime` constructor like every date here.

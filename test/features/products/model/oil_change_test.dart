@@ -25,45 +25,28 @@ void main() {
       }
     });
 
-    test('a product line ending in a digit does not borrow the viscosity', () {
-      for (final (brand, grade) in [
-        ('Shell', 'HX7 5W-30'),
-        ('Shell', 'HX6 5W-30'),
-        ('Shell Helix HX8', '5W-30'),
-        ('Shell', 'HX7 0W-20'),
-        ('Mobil', 'Quartz 9000 5W-40'),
-        ('Total', '8100 5W-30'),
+    test('any grade counts, with a W or without one', () {
+      for (final grade in [
+        'Helix HX7',
+        'SAE 40',
+        '20-50',
+        '20/50',
+        '5 30',
+        '40',
+        'سوبر',
+        '75W-90',
+        '80W-90',
+        '85W-140',
+        'SAE 90',
       ]) {
-        expect(
-          isEngineOil(line(brand: brand, grade: grade)),
-          isTrue,
-          reason: '$brand $grade',
-        );
-      }
-    });
-
-    test('a size typed after the grade does not extend its second number', () {
-      expect(
-        isEngineOil(line(grade: '5W-30', name: 'Mobil 5W-30 - 4 لتر')),
-        isTrue,
-      );
-      expect(isEngineOil(line(grade: '5W 30 4')), isTrue);
-    });
-
-    test('a grade with no SAE number still counts', () {
-      expect(isEngineOil(line(grade: 'Helix HX7')), isTrue);
-      expect(isEngineOil(line(grade: 'SAE 40')), isTrue);
-    });
-
-    test('gear viscosities are not engine oil', () {
-      for (final grade in ['75W-90', '80W-90', '85W-140', 'SAE 90']) {
-        expect(isEngineOil(line(grade: grade)), isFalse, reason: grade);
+        expect(isEngineOil(line(grade: grade)), isTrue, reason: grade);
       }
     });
 
     test('a gear, ATF or hydraulic word in the grade or brand is not', () {
       expect(isEngineOil(line(grade: 'ATF Dexron III')), isFalse);
       expect(isEngineOil(line(grade: 'جير 80W')), isFalse);
+      expect(isEngineOil(line(grade: '80W-90', brand: 'Gear King')), isFalse);
       expect(isEngineOil(line(grade: 'هيدروليك 46')), isFalse);
       expect(isEngineOil(line(grade: '5W-30', brand: 'Gear King')), isFalse);
     });
@@ -207,7 +190,7 @@ void main() {
     test('non-engine lines do not count toward the litres', () {
       expect(
         visitOf([
-          line(grade: '80W-90', sizeMl: 4000),
+          line(grade: 'ATF Dexron III', sizeMl: 4000),
           line(sizeMl: 1000, qty: 2),
         ]),
         isNull,
