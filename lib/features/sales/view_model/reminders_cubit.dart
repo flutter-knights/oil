@@ -56,10 +56,10 @@ class RemindersCubit extends Cubit<RemindersState> {
   }
 
   Future<Failure?> markSent(Reminder reminder) =>
-      _write(repository.markSent(reminder.saleId, now()));
+      _write(repository.setSentAt(reminder.saleId, now()));
 
   Future<Failure?> unmarkSent(Reminder reminder) =>
-      _write(repository.unmarkSent(reminder.saleId));
+      _write(repository.setSentAt(reminder.saleId, null));
 
   Future<Failure?> remove(Reminder reminder) =>
       _write(repository.setReminder(reminder.saleId, null));

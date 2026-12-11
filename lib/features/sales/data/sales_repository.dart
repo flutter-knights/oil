@@ -73,19 +73,16 @@ class SalesRepository {
   Stream<Either<Failure, List<Reminder>>> watchReminders() =>
       guardStream(local.watchReminders);
 
-  Future<Either<Failure, Unit>> setReminder(int saleId, DateTime? remindOn) =>
-      guard(() => local.setReminder(saleId, remindOn).then((_) => unit));
+  Future<Either<Failure, Unit>> setReminder(
+    int saleId,
+    DateTime? remindOn, {
+    String? phone,
+  }) => guard(
+    () => local.setReminder(saleId, remindOn, phone: phone).then((_) => unit),
+  );
 
-  Future<Either<Failure, Unit>> setCustomerPhone(
-    int customerId,
-    String phone,
-  ) => guard(() => local.setCustomerPhone(customerId, phone).then((_) => unit));
-
-  Future<Either<Failure, Unit>> markSent(int saleId, DateTime at) =>
-      guard(() => local.markSent(saleId, at).then((_) => unit));
-
-  Future<Either<Failure, Unit>> unmarkSent(int saleId) =>
-      guard(() => local.unmarkSent(saleId).then((_) => unit));
+  Future<Either<Failure, Unit>> setSentAt(int saleId, DateTime? at) =>
+      guard(() => local.setSentAt(saleId, at).then((_) => unit));
 
   Future<Either<Failure, int>> addOpeningDebt(OpeningDebtDraft draft) =>
       guard(() => local.addOpeningDebt(draft));

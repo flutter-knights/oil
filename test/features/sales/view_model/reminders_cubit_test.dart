@@ -25,15 +25,7 @@ void main() {
     stream = StreamController.broadcast();
     clock = DateTime(2026, 7, 10, 15, 30);
     when(() => repository.watchReminders()).thenAnswer((_) => stream.stream);
-    when(
-      () => repository.markSent(any(), any()),
-    ).thenAnswer((_) async => const Right(unit));
-    when(
-      () => repository.unmarkSent(any()),
-    ).thenAnswer((_) async => const Right(unit));
-    when(
-      () => repository.setReminder(any(), any()),
-    ).thenAnswer((_) async => const Right(unit));
+    stubReminderWrites(repository);
     cubit = RemindersCubit(repository: repository, now: () => clock);
   });
 
@@ -232,13 +224,13 @@ void main() {
       final failure = await cubit.markSent(sample);
 
       expect(failure, isNull);
-      verify(() => repository.markSent(7, clock)).called(1);
+      verify(() => repository.setSentAt(7, clock)).called(1);
     });
 
     test('unmarkSent clears the sale', () async {
       expect(await cubit.unmarkSent(sample), isNull);
 
-      verify(() => repository.unmarkSent(7)).called(1);
+      verify(() => repository.setSentAt(7, null)).called(1);
     });
 
     test('remove deletes the reminder with a null date', () async {
@@ -255,15 +247,7 @@ void main() {
 
     test('a failed write answers its failure', () async {
       const failure = DatabaseFailure('x');
-      when(
-        () => repository.markSent(any(), any()),
-      ).thenAnswer((_) async => const Left(failure));
-      when(
-        () => repository.unmarkSent(any()),
-      ).thenAnswer((_) async => const Left(failure));
-      when(
-        () => repository.setReminder(any(), any()),
-      ).thenAnswer((_) async => const Left(failure));
+      stubReminderWrites(repository, const Left(failure));
 
       expect(await cubit.markSent(sample), failure);
       expect(await cubit.unmarkSent(sample), failure);

@@ -46,7 +46,7 @@ class BackupLocalDataSource {
       final copied = await _check();
       await db.transaction(() async {
         await db.customStatement('PRAGMA defer_foreign_keys = ON');
-        for (final table in db.allTables) {
+        for (final table in db.allTables.toList().reversed) {
           await db.customStatement('DELETE FROM main.${table.actualTableName}');
         }
         for (final name in copied) {
@@ -84,20 +84,12 @@ class BackupLocalDataSource {
     if ((await _pragma('foreign_key_check')).isNotEmpty) {
       throw const InvalidBackupFailure('The copy has orphan rows.');
     }
-    final present = {
-      for (final row
-          in await db
-              .customSelect(
-                "SELECT name FROM backup.sqlite_master WHERE type = 'table'",
-              )
-              .get())
-        row.read<String>('name'),
-    };
     final copied = <String>[];
     for (final table in db.allTables) {
       final name = table.actualTableName;
-      if (!present.contains(name) && version < (_addedIn[name] ?? 0)) continue;
-      if (await _columns(name, 'backup') != await _columns(name, 'main')) {
+      final columns = await _columns(name, 'backup');
+      if (columns.isEmpty && version < (_addedIn[name] ?? 0)) continue;
+      if (columns != await _columns(name, 'main')) {
         throw const InvalidBackupFailure('The copy has other columns.');
       }
       copied.add(name);

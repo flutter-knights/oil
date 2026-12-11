@@ -426,12 +426,7 @@ void main() {
 
     setUp(() async {
       repository = MockSalesRepository();
-      when(
-        () => repository.setReminder(any(), any()),
-      ).thenAnswer((_) async => const Right(unit));
-      when(
-        () => repository.setCustomerPhone(any(), any()),
-      ).thenAnswer((_) async => const Right(unit));
+      stubReminderWrites(repository);
       await sl.reset();
       sl.registerFactory(() => ReminderCubit(repository: repository));
     });
@@ -546,7 +541,11 @@ void main() {
       await _raster(tester);
 
       verify(
-        () => repository.setReminder(1065, DateTime(2026, 12, 25)),
+        () => repository.setReminder(
+          1065,
+          DateTime(2026, 12, 25),
+          phone: any(named: 'phone'),
+        ),
       ).called(1);
       expect(cubit.loads, isEmpty);
       expect(cubit.refreshes, [1065]);
@@ -575,7 +574,9 @@ void main() {
       await tester.tap(find.text('حفظ'));
       await _raster(tester);
 
-      verify(() => repository.setReminder(1065, due)).called(1);
+      verify(
+        () => repository.setReminder(1065, due, phone: any(named: 'phone')),
+      ).called(1);
       expect(cubit.loads, isEmpty);
       expect(cubit.refreshes, [1065]);
       expect(find.text(dueDay), findsOneWidget);
@@ -595,7 +596,9 @@ void main() {
 
       expect(cubit.loads, isEmpty);
       expect(cubit.refreshes, isEmpty);
-      verifyNever(() => repository.setReminder(any(), any()));
+      verifyNever(
+        () => repository.setReminder(any(), any(), phone: any(named: 'phone')),
+      );
       expect(find.text(dueDay), findsOneWidget);
     });
 

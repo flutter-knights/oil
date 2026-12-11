@@ -1,7 +1,5 @@
-import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/error/failures.dart';
 import '../../../core/utils/day_clock.dart';
 import '../../products/model/oil_change.dart';
 import '../data/sales_repository.dart';
@@ -41,7 +39,11 @@ class ReminderCubit extends Cubit<ReminderState> {
     final target = state.target;
     if (target == null || state.isBusy) return;
     emit(state.copyWith(status: ReminderStatus.inProgress));
-    final result = await _write(target);
+    final result = await repository.setReminder(
+      target.saleId,
+      state.remindOn,
+      phone: state.needsPhone ? state.phone : null,
+    );
     if (isClosed) return;
     emit(
       result.fold(
@@ -52,18 +54,5 @@ class ReminderCubit extends Cubit<ReminderState> {
         (_) => state.copyWith(status: ReminderStatus.saved),
       ),
     );
-  }
-
-  Future<Either<Failure, Unit>> _write(ReminderTarget target) async {
-    final phone = state.phone.trim();
-    if (!target.hasPhone && phone.isNotEmpty) {
-      final written = await repository.setCustomerPhone(
-        target.customerId,
-        phone,
-      );
-      if (written.isLeft()) return written;
-    }
-    if (!state.changed) return const Right(unit);
-    return repository.setReminder(target.saleId, state.remindOn);
   }
 }

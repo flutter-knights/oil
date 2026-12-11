@@ -1,13 +1,19 @@
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:oil/core/database/app_database.dart';
 import 'package:oil/core/error/failures.dart';
+import 'package:oil/features/products/data/products_local_data_source.dart';
+import 'package:oil/features/sales/data/sales_local_data_source.dart';
+import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/sales/model/reminder.dart';
 import 'package:oil/features/sales/view_model/reminder_cubit.dart';
 import 'package:oil/features/sales/view_model/reminder_state.dart';
 
+import '../../../support/products.dart';
 import '../../../support/sales.dart';
 
 final _saleDay = DateTime(2026, 3, 10);
@@ -40,12 +46,7 @@ void main() {
     cubit = ReminderCubit(repository: repository);
     statuses = [];
     cubit.stream.listen((state) => statuses.add(state.status));
-    when(
-      () => repository.setReminder(any(), any()),
-    ).thenAnswer((_) async => const Right(unit));
-    when(
-      () => repository.setCustomerPhone(any(), any()),
-    ).thenAnswer((_) async => const Right(unit));
+    stubReminderWrites(repository);
   });
 
   tearDown(() => cubit.close());
@@ -146,7 +147,6 @@ void main() {
       await settle();
 
       verify(() => repository.setReminder(1078, _fourMonths)).called(1);
-      verifyNever(() => repository.setCustomerPhone(any(), any()));
       expect(writes(), [ReminderStatus.inProgress, ReminderStatus.saved]);
     });
 
@@ -170,26 +170,15 @@ void main() {
       verify(() => repository.setReminder(1078, null)).called(1);
     });
 
-    test('a typed phone is written before the reminder', () async {
+    test('a typed phone goes with the reminder', () async {
       cubit.start(_target(hasPhone: false));
       cubit.phoneChanged(' 01012345678 ');
 
       await cubit.save();
 
-      verifyInOrder([
-        () => repository.setCustomerPhone(7, '01012345678'),
-        () => repository.setReminder(1078, any()),
-      ]);
-    });
-
-    test('a blank phone is not written', () async {
-      cubit.start(_target(hasPhone: false));
-      cubit.phoneChanged('   ');
-
-      await cubit.save();
-
-      verifyNever(() => repository.setCustomerPhone(any(), any()));
-      verify(() => repository.setReminder(1078, any())).called(1);
+      verify(
+        () => repository.setReminder(1078, _fourMonths, phone: ' 01012345678 '),
+      ).called(1);
     });
 
     test('a customer who has a phone keeps it whatever is typed', () async {
@@ -198,31 +187,11 @@ void main() {
 
       await cubit.save();
 
-      verifyNever(() => repository.setCustomerPhone(any(), any()));
+      verify(() => repository.setReminder(1078, _fourMonths)).called(1);
     });
 
-    test(
-      'a failed phone write fails the save and writes no reminder',
-      () async {
-        when(
-          () => repository.setCustomerPhone(any(), any()),
-        ).thenAnswer((_) async => const Left(DatabaseFailure('x')));
-        cubit.start(_target(hasPhone: false));
-        cubit.phoneChanged('01012345678');
-
-        await cubit.save();
-        await settle();
-
-        verifyNever(() => repository.setReminder(any(), any()));
-        expect(writes(), [ReminderStatus.inProgress, ReminderStatus.failed]);
-        expect(cubit.state.failure, const DatabaseFailure('x'));
-      },
-    );
-
-    test('a failed reminder write emits failed with the failure', () async {
-      when(
-        () => repository.setReminder(any(), any()),
-      ).thenAnswer((_) async => const Left(DatabaseFailure('y')));
+    test('a failed write emits failed with the failure', () async {
+      stubReminderWrites(repository, const Left(DatabaseFailure('y')));
       cubit.start(_target());
 
       await cubit.save();
@@ -242,9 +211,7 @@ void main() {
     });
 
     test('a repeated failure still reaches the listener', () async {
-      when(
-        () => repository.setReminder(any(), any()),
-      ).thenAnswer((_) async => const Left(DatabaseFailure('y')));
+      stubReminderWrites(repository, const Left(DatabaseFailure('y')));
       cubit.start(_target());
 
       await cubit.save();
@@ -259,44 +226,14 @@ void main() {
       ]);
     });
 
-    test('an unchanged date writes nothing', () async {
+    test('an unchanged date goes to the data, which keeps it', () async {
       cubit.start(_target(remindOn: _fourMonths));
 
       await cubit.save();
       await settle();
 
-      verifyNever(() => repository.setReminder(any(), any()));
+      verify(() => repository.setReminder(1078, _fourMonths)).called(1);
       expect(writes(), [ReminderStatus.inProgress, ReminderStatus.saved]);
-    });
-
-    test('an unchanged day picked by hand writes nothing', () async {
-      final picked = DateTime(2026, 5, 1);
-      cubit.start(_target(remindOn: picked));
-      cubit.dayPicked(DateTime(2026, 5, 1, 9));
-
-      await cubit.save();
-
-      verifyNever(() => repository.setReminder(any(), any()));
-    });
-
-    test('no reminder kept off writes nothing', () async {
-      cubit.start(_target());
-      cubit.toggled(false);
-
-      await cubit.save();
-
-      verifyNever(() => repository.setReminder(any(), any()));
-      expect(cubit.state.status, ReminderStatus.saved);
-    });
-
-    test('an unchanged date still writes a typed phone', () async {
-      cubit.start(_target(remindOn: _fourMonths, hasPhone: false));
-      cubit.phoneChanged('01012345678');
-
-      await cubit.save();
-
-      verify(() => repository.setCustomerPhone(7, '01012345678')).called(1);
-      verifyNever(() => repository.setReminder(any(), any()));
     });
 
     test('a changed date or the switch off on a stored one writes', () async {
@@ -319,10 +256,40 @@ void main() {
       verify(() => repository.setReminder(1078, null)).called(1);
     });
 
+    test(
+      'over the database, a failed reminder write keeps no typed phone',
+      () async {
+        final db = AppDatabase(NativeDatabase.memory());
+        addTearDown(db.close);
+        final products = ProductsLocalDataSource(db: db);
+        await products.add(sampleDraft());
+        final source = SalesLocalDataSource(db: db);
+        final saleId = await source.add(
+          sampleSaleDraft(
+            lines: [sampleLine(product: (await products.getAll()).single)],
+          ),
+        );
+        final target = (await source.getInvoice(saleId)).reminderTarget!;
+        await db.customStatement(
+          'CREATE TRIGGER no_reminders BEFORE INSERT ON reminders '
+          "BEGIN SELECT RAISE(ABORT, 'full'); END",
+        );
+        final saving = ReminderCubit(repository: SalesRepository(local: source))
+          ..start(target)
+          ..phoneChanged('01012345678');
+        addTearDown(saving.close);
+
+        await saving.save();
+
+        expect(saving.state.status, ReminderStatus.failed);
+        expect((await db.select(db.customers).getSingle()).phone, isNull);
+      },
+    );
+
     test('a save that ends after the cubit closed emits nothing', () async {
       final gate = Completer<Either<Failure, Unit>>();
       when(
-        () => repository.setReminder(any(), any()),
+        () => repository.setReminder(any(), any(), phone: any(named: 'phone')),
       ).thenAnswer((_) => gate.future);
       cubit.start(_target());
 

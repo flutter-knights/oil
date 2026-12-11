@@ -245,33 +245,31 @@ void main() {
 
   test('the reminder writes return unit or a failure', () async {
     final day = DateTime(2026, 7, 10);
-    when(() => source.setReminder(1065, day)).thenAnswer((_) async {});
     when(
-      () => source.setCustomerPhone(7, '01012345678'),
+      () => source.setReminder(1065, day, phone: '01012345678'),
     ).thenAnswer((_) async {});
-    when(() => source.markSent(1065, day)).thenAnswer((_) async {});
-    when(() => source.unmarkSent(1065)).thenAnswer((_) async {});
+    when(() => source.setSentAt(1065, day)).thenAnswer((_) async {});
+    when(() => source.setSentAt(1065, null)).thenAnswer((_) async {});
 
-    expect(await repository.setReminder(1065, day), Right<Failure, Unit>(unit));
     expect(
-      await repository.setCustomerPhone(7, '01012345678'),
+      await repository.setReminder(1065, day, phone: '01012345678'),
       Right<Failure, Unit>(unit),
     );
-    expect(await repository.markSent(1065, day), Right<Failure, Unit>(unit));
-    expect(await repository.unmarkSent(1065), Right<Failure, Unit>(unit));
+    expect(await repository.setSentAt(1065, day), Right<Failure, Unit>(unit));
+    expect(await repository.setSentAt(1065, null), Right<Failure, Unit>(unit));
 
-    when(() => source.setReminder(1065, day)).thenThrow(_sqlite);
-    when(() => source.setCustomerPhone(7, '01012345678')).thenThrow(_sqlite);
-    when(() => source.markSent(1065, day)).thenThrow(_sqlite);
-    when(() => source.unmarkSent(1065)).thenThrow(_sqlite);
+    when(
+      () => source.setReminder(1065, day, phone: '01012345678'),
+    ).thenThrow(_sqlite);
+    when(() => source.setSentAt(1065, day)).thenThrow(_sqlite);
+    when(() => source.setSentAt(1065, null)).thenThrow(_sqlite);
 
-    expect(await repository.setReminder(1065, day), _failed<Unit>());
     expect(
-      await repository.setCustomerPhone(7, '01012345678'),
+      await repository.setReminder(1065, day, phone: '01012345678'),
       _failed<Unit>(),
     );
-    expect(await repository.markSent(1065, day), _failed<Unit>());
-    expect(await repository.unmarkSent(1065), _failed<Unit>());
+    expect(await repository.setSentAt(1065, day), _failed<Unit>());
+    expect(await repository.setSentAt(1065, null), _failed<Unit>());
   });
 
   test(

@@ -1,6 +1,8 @@
+import 'package:dartz/dartz.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/database/app_database.dart';
+import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/products/model/product.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
@@ -207,6 +209,18 @@ Reminder sampleReminder({
 );
 
 class MockSalesRepository extends Mock implements SalesRepository {}
+
+void stubReminderWrites(
+  MockSalesRepository repository, [
+  Either<Failure, Unit> result = const Right(unit),
+]) {
+  when(
+    () => repository.setReminder(any(), any(), phone: any(named: 'phone')),
+  ).thenAnswer((_) async => result);
+  when(
+    () => repository.setSentAt(any(), any()),
+  ).thenAnswer((_) async => result);
+}
 
 Future<void> markSaleVoided(AppDatabase db, int id) =>
     (db.update(db.sales)..where((row) => row.id.equals(id))).write(

@@ -56,15 +56,7 @@ void main() {
     repository = MockSalesRepository();
     stream = StreamController();
     when(() => repository.watchReminders()).thenAnswer((_) => stream.stream);
-    when(
-      () => repository.markSent(any(), any()),
-    ).thenAnswer((_) async => const Right(unit));
-    when(
-      () => repository.unmarkSent(any()),
-    ).thenAnswer((_) async => const Right(unit));
-    when(
-      () => repository.setReminder(any(), any()),
-    ).thenAnswer((_) async => const Right(unit));
+    stubReminderWrites(repository);
     cubit = RemindersCubit(repository: repository, now: () => _clock)..watch();
     await sl.reset();
     sl.registerFactory(() => ReminderCubit(repository: repository));
@@ -112,7 +104,9 @@ void main() {
   }
 
   void rowLeavesOnWrite() {
-    when(() => repository.markSent(any(), any())).thenAnswer((_) async {
+    when(() => repository.setSentAt(any(), any(that: isNotNull))).thenAnswer((
+      _,
+    ) async {
       stream.add(const Right([]));
       return const Right(unit);
     });
@@ -169,7 +163,7 @@ void main() {
       await tester.tap(find.text('واتساب'));
       await settle(tester);
 
-      verify(() => repository.markSent(1078, _clock)).called(1);
+      verify(() => repository.setSentAt(1078, _clock)).called(1);
       expect(find.text(_opened('أحمد سعيد')), findsOneWidget);
       expect(find.text('تراجع'), findsOneWidget);
       await expectMeetsGuidelines(tester);
@@ -218,7 +212,7 @@ void main() {
       await settle(tester);
 
       expect(sends, hasLength(1));
-      verify(() => repository.markSent(any(), any())).called(1);
+      verify(() => repository.setSentAt(any(), any(that: isNotNull))).called(1);
       await settleSnackBar(tester);
     });
 
@@ -233,7 +227,7 @@ void main() {
       await settle(tester);
 
       expect(sends, hasLength(1));
-      verifyNever(() => repository.markSent(any(), any()));
+      verifyNever(() => repository.setSentAt(any(), any()));
       expect(find.text(ar.genericError), findsOneWidget);
       expect(find.text('تراجع'), findsNothing);
       expect(find.byType(ReminderTile), findsOneWidget);
@@ -260,7 +254,7 @@ void main() {
     ) async {
       mockWhatsapp();
       when(
-        () => repository.markSent(any(), any()),
+        () => repository.setSentAt(any(), any(that: isNotNull)),
       ).thenAnswer((_) async => const Left(_failure));
       await pumpCard(tester);
 
@@ -289,7 +283,7 @@ void main() {
       await tester.tap(find.text('تراجع'));
       await settle(tester);
 
-      verify(() => repository.unmarkSent(1078)).called(1);
+      verify(() => repository.setSentAt(1078, null)).called(1);
       expect(find.text(_opened('أحمد سعيد')), findsNothing);
       await settleSnackBar(tester);
     });
@@ -298,7 +292,7 @@ void main() {
       mockWhatsapp();
       rowLeavesOnWrite();
       when(
-        () => repository.unmarkSent(any()),
+        () => repository.setSentAt(any(), null),
       ).thenAnswer((_) async => const Left(_failure));
       await pumpCard(tester);
       await tester.tap(find.text('واتساب'));

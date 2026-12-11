@@ -57,12 +57,7 @@ void main() {
 
   setUp(() async {
     repository = MockSalesRepository();
-    when(
-      () => repository.setReminder(any(), any()),
-    ).thenAnswer((_) async => const Right(unit));
-    when(
-      () => repository.setCustomerPhone(any(), any()),
-    ).thenAnswer((_) async => const Right(unit));
+    stubReminderWrites(repository);
     results = [];
     await sl.reset();
     sl.registerFactory(() => ReminderCubit(repository: repository));
@@ -149,7 +144,6 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(() => repository.setReminder(1078, DateTime(2026, 6, 10))).called(1);
-    verifyNever(() => repository.setCustomerPhone(any(), any()));
     expect(results, [true]);
     expect(find.text('تذكير تغيير الزيت'), findsNothing);
   });
@@ -218,19 +212,16 @@ void main() {
       expect(find.text('من غير رقم مش هنقدر نبعتله تذكير'), findsNothing);
     });
 
-    testWidgets('a typed number is written before the reminder', (
-      tester,
-    ) async {
+    testWidgets('a typed number is written with the reminder', (tester) async {
       await open(tester, _target(hasPhone: false));
 
       await tester.enterText(_phoneField(), '٠١٠١٢٣٤٥٦٧٨');
       await tester.tap(find.text('حفظ'));
       await tester.pumpAndSettle();
 
-      verifyInOrder([
-        () => repository.setCustomerPhone(7, '01012345678'),
-        () => repository.setReminder(1078, _fourMonths),
-      ]);
+      verify(
+        () => repository.setReminder(1078, _fourMonths, phone: '01012345678'),
+      ).called(1);
       expect(results, [true]);
     });
 
@@ -323,7 +314,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(results, [false]);
-      verifyNever(() => repository.setReminder(any(), any()));
+      verifyNever(
+        () => repository.setReminder(any(), any(), phone: any(named: 'phone')),
+      );
     },
   );
 
@@ -337,7 +330,9 @@ void main() {
 
     expect(results, [false]);
     expect(find.text('تذكير تغيير الزيت'), findsNothing);
-    verifyNever(() => repository.setReminder(any(), any()));
+    verifyNever(
+      () => repository.setReminder(any(), any(), phone: any(named: 'phone')),
+    );
 
     final gate = Completer<Either<Failure, Unit>>();
     when(

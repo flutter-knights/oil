@@ -65,6 +65,14 @@ void main() {
 
   Future<List<Reminder>> streamed() => source.watchReminders().first;
 
+  Future<void> givePhone(String phone) =>
+      (db.update(db.customers)..where((row) => row.id.equals(customer))).write(
+        CustomersCompanion(phone: Value(phone)),
+      );
+
+  Future<String?> phoneOnFile() async =>
+      (await db.select(db.customers).getSingle()).phone;
+
   group('writing with the sale', () {
     test('a sale with a day writes one reminder', () async {
       final id = await sell(plate: plate, remindOn: due);
@@ -93,7 +101,7 @@ void main() {
     test('an oil change without a day clears the same car’s unsent reminder, '
         'not another car’s or a sent one', () async {
       final sent = await sell(plate: plate, remindOn: due);
-      await source.markSent(sent, DateTime(2026, 7, 11));
+      await source.setSentAt(sent, DateTime(2026, 7, 11));
       final same = await sell(plate: plate, remindOn: due);
       final other = await sell(plate: otherPlate, remindOn: due);
       expect(await unclearedSaleIds(), [sent, same, other]);
@@ -167,7 +175,7 @@ void main() {
     });
 
     test('a draft without a phone keeps the saved one', () async {
-      await source.setCustomerPhone(customer, '01012345678');
+      await givePhone('01012345678');
 
       await sell(plate: plate);
       await sell(phone: '', plate: otherPlate);
@@ -199,7 +207,7 @@ void main() {
 
     test('leaves another car’s reminder and a sent one', () async {
       final sent = await sell(plate: plate, remindOn: due);
-      await source.markSent(sent, DateTime(2026, 7, 11));
+      await source.setSentAt(sent, DateTime(2026, 7, 11));
       final other = await sell(plate: otherPlate, remindOn: due);
       final target = await sell(plate: plate);
 
@@ -228,7 +236,7 @@ void main() {
       'an unchanged date keeps sent_at and the car’s newer reminder',
       () async {
         final sent = await sell(plate: plate, remindOn: due);
-        await source.markSent(sent, DateTime(2026, 7, 11));
+        await source.setSentAt(sent, DateTime(2026, 7, 11));
         final newer = await sell(plate: plate, remindOn: later);
 
         await source.setReminder(sent, due);
@@ -241,7 +249,7 @@ void main() {
 
     test('the same day at another hour is still unchanged', () async {
       final sent = await sell(plate: plate, remindOn: due);
-      await source.markSent(sent, DateTime(2026, 7, 11));
+      await source.setSentAt(sent, DateTime(2026, 7, 11));
 
       await source.setReminder(sent, DateTime(2026, 7, 10, 18));
 
@@ -250,13 +258,48 @@ void main() {
 
     test('a new date clears sent_at and keeps one row', () async {
       final id = await sell(plate: plate, remindOn: due);
-      await source.markSent(id, DateTime(2026, 7, 11));
+      await source.setSentAt(id, DateTime(2026, 7, 11));
 
       await source.setReminder(id, later);
 
       final row = await db.select(db.reminders).getSingle();
       expect((row.saleId, row.remindOn, row.sentAt), (id, later, null));
     });
+
+    test('a typed phone goes on the sale’s customer, trimmed', () async {
+      final id = await sell(plate: plate);
+
+      await source.setReminder(id, due, phone: ' 01012345678 ');
+
+      expect(await phoneOnFile(), '01012345678');
+      expect((await storedFor(id)).remindOn, due);
+    });
+
+    test('a blank phone writes none', () async {
+      final id = await sell(plate: plate);
+
+      await source.setReminder(id, due, phone: '   ');
+
+      expect(await phoneOnFile(), isNull);
+    });
+
+    test(
+      'an unchanged day or no reminder still writes a typed phone',
+      () async {
+        final id = await sell(plate: plate, remindOn: due);
+        await source.setSentAt(id, DateTime(2026, 7, 11));
+
+        await source.setReminder(id, due, phone: '01012345678');
+
+        expect(await phoneOnFile(), '01012345678');
+        expect((await storedFor(id)).sentAt, DateTime(2026, 7, 11));
+
+        final other = await sell(plate: otherPlate);
+        await source.setReminder(other, null, phone: '01198765432');
+
+        expect(await phoneOnFile(), '01198765432');
+      },
+    );
   });
 
   group('a void brings back what its sale cleared', () {
@@ -268,6 +311,16 @@ void main() {
       await source.voidSale(mistake);
 
       expect((await streamed()).map((reminder) => reminder.saleId), [first]);
+    });
+
+    test('a void empties cleared_by on what its sale cleared', () async {
+      final first = await sell(plate: plate, remindOn: due);
+      final mistake = await sell();
+      expect((await storedFor(first)).clearedBy, mistake);
+
+      await source.voidSale(mistake);
+
+      expect((await storedFor(first)).clearedBy, isNull);
     });
 
     test('a later oil change clears it again', () async {
@@ -317,25 +370,17 @@ void main() {
     });
   });
 
-  group('setCustomerPhone', () {
-    test('writes the phone', () async {
-      await source.setCustomerPhone(customer, '01012345678');
-
-      expect((await db.select(db.customers).getSingle()).phone, '01012345678');
-    });
-  });
-
-  group('markSent and unmarkSent', () {
+  group('setSentAt', () {
     test('a sent reminder leaves the stream and comes back unmarked', () async {
       final id = await sell(plate: plate, remindOn: due);
       expect((await streamed()).map((reminder) => reminder.saleId), [id]);
 
-      await source.markSent(id, DateTime(2026, 7, 11, 9));
+      await source.setSentAt(id, DateTime(2026, 7, 11, 9));
 
       expect(await streamed(), isEmpty);
       expect((await storedFor(id)).sentAt, DateTime(2026, 7, 11, 9));
 
-      await source.unmarkSent(id);
+      await source.setSentAt(id, null);
 
       expect((await streamed()).map((reminder) => reminder.saleId), [id]);
       expect((await storedFor(id)).sentAt, isNull);
@@ -354,14 +399,14 @@ void main() {
           <int>[],
         ]),
       );
-      await source.markSent(id, DateTime(2026, 7, 11));
+      await source.setSentAt(id, DateTime(2026, 7, 11));
       await expectation;
     });
   });
 
   group('watchReminders', () {
     test('lists a reminder with its customer, car, sale day and oil', () async {
-      await source.setCustomerPhone(customer, '01012345678');
+      await givePhone('01012345678');
       final id = await sell(
         plate: plate,
         remindOn: due,
@@ -389,7 +434,7 @@ void main() {
       expect((await streamed()).single.phone, isNull);
       expect((await streamed()).single.canSend, isFalse);
 
-      await source.setCustomerPhone(customer, '  ');
+      await givePhone('  ');
 
       expect((await streamed()).single.phone, isNull);
     });
@@ -501,7 +546,7 @@ void main() {
 
     test('carries when the reminder was sent', () async {
       final id = await sell(plate: plate, remindOn: due);
-      await source.markSent(id, DateTime(2026, 7, 11, 9));
+      await source.setSentAt(id, DateTime(2026, 7, 11, 9));
 
       final invoice = await source.getInvoice(id);
 
@@ -556,7 +601,7 @@ void main() {
     });
 
     test('its target is built from the invoice', () async {
-      await source.setCustomerPhone(customer, '01012345678');
+      await givePhone('01012345678');
       final id = await sell(
         plate: plate,
         remindOn: due,

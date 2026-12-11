@@ -215,9 +215,7 @@ void main() {
     );
     final repository = MockSalesRepository();
     registerFallbackValue(DateTime(2026));
-    when(
-      () => repository.markSent(any(), any()),
-    ).thenAnswer((_) async => const Right(unit));
+    stubReminderWrites(repository);
     final real = RemindersCubit(repository: repository, now: () => _today);
     addTearDown(real.close);
     final settings = FakeSettingsCubit(
@@ -251,7 +249,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(sends, hasLength(1));
-    verify(() => repository.markSent(1, _today)).called(1);
+    verify(() => repository.setSentAt(1, _today)).called(1);
     await settleSnackBar(tester);
   });
 

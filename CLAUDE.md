@@ -344,7 +344,8 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     copy and leaves `reminders` empty (`BackupLocalDataSource._addedIn`); a version-2 copy brings its rows
     back. A void flags the sale, so its reminder stays in the table and leaves the list. A nullable
     `cleared_by` (declared last, referencing `sales`) names the oil change that cleared the row; schema 2 had
-    not shipped, so it joined the table's own definition.
+    not shipped, so it joined the table's own definition. Restore empties the tables children first
+    (`allTables` reversed), so no sale's delete scans `reminders` for the unindexed `cleared_by`.
   - **03.** When the lines are an oil change, a card between the lines and the payment draws the kit's
     `AppSwitchTile` (05's two rows use it too) «فكّرني بتغيير الزيت», **off by default**, so a walk-in under
     a stand-in name never adds one, and nothing is saved while it is off. Turned on, `ReminderChoices`
@@ -362,15 +363,17 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     transaction. When `isOilChange`, `_clearCar` first sets `cleared_by` to the new sale on the same customer's
     other live unsent reminders whose plate is the same car (`sameCar`: equal under `SearchText.fold`, or either
     plate empty), then the reminder is inserted; an oil change with the switch off clears them too. A reminder
-    is live while `cleared_by` is null or names a voided sale (`_isLive`, which `watchReminders`, `getInvoice`,
-    `_clearCar` and `setReminder` share), so voiding a mistaken oil change brings back what it cleared, and a
-    later oil change clears it again. A write resets `cleared_by`. Known limit: liveness reads only a row's own
-    clearer, so a mistaken oil change voided after a later oil change on the same car can bring back an older
-    reminder beside the current one; «شيل» removes it. No date or invoice number is
+    is live while `cleared_by` is null (`watchReminders`, `getInvoice`, `_clearCar` and `setReminder` read only
+    those), and `voidSale` empties `cleared_by` on the rows its sale cleared, in its transaction, so voiding a
+    mistaken oil change brings back what it cleared, and a later oil change clears it again. A write resets
+    `cleared_by`. Known limit: a void restores only the rows that sale cleared itself, so a mistaken oil change
+    voided after a later oil change on the same car can bring back an older reminder beside the current one;
+    «شيل» removes it. No date or invoice number is
     compared, so a returning customer is never reminded of the old change and a fleet owner's other cars keep
-    theirs. `SalesRepository.setReminder(saleId, remindOn)` does the same from 08 (null deletes the row, an
-    unchanged day on a live row writes nothing, a new day clears `sent_at` so it can list again), `setCustomerPhone` writes
-    the customer's phone, and `markSent`/`unmarkSent` write `sent_at`.
+    theirs. `SalesRepository.setReminder(saleId, remindOn, {phone})` does the same from 08 in one transaction:
+    a typed `phone` (trimmed, ignored when blank) goes on the sale's customer first, then null deletes the row,
+    an unchanged day on a live row writes nothing, and a new day clears `sent_at` so it can list again; a failed
+    reminder write rolls the phone back. `setSentAt(saleId, at)` writes `sent_at`, null clearing it.
   - **08.** `getInvoice` reads `Invoice.isOilChange`, `remindOn`, `sentAt`, `oilGrade` and `customerId`. A live
     oil-change invoice draws a row above the footer, «معاد التغيير الجاي» over «يوم … تقريبًا» (a subtitle,
     so no line cap cuts the date) with «تعديل», or «من غير تذكير» with «ضيف تذكير», and a neutral «اتبعت»
