@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../core/utils/money.dart';
+import '../../products/model/oil_change.dart';
 import '../../products/model/product.dart';
 import 'line_unit.dart';
 
@@ -39,4 +40,15 @@ class SaleLine extends Equatable {
 
   @override
   List<Object?> get props => [product, unit, qty, listPrice, unitPrice];
+}
+
+extension SaleLineOil on SaleLine {
+  OilLine get oilLine => (
+    brand: product.brand,
+    grade: product.grade,
+    name: product.name,
+    sizeMl: product.sizeMl,
+    byLiter: unit == LineUnit.liter,
+    qty: qty,
+  );
 }

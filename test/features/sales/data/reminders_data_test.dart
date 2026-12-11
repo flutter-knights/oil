@@ -1,0 +1,497 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/core/database/app_database.dart';
+import 'package:oil/features/products/data/products_local_data_source.dart';
+import 'package:oil/features/products/model/product.dart';
+import 'package:oil/features/sales/data/sales_local_data_source.dart';
+import 'package:oil/features/sales/model/reminder.dart';
+
+import '../../../support/products.dart';
+import '../../../support/sales.dart';
+
+void main() {
+  late AppDatabase db;
+  late SalesLocalDataSource source;
+  late Product mobil;
+  late int customer;
+
+  const plate = 'ق ط ر 1234';
+  const otherPlate = 'ن ص ق 7310';
+  final due = DateTime(2026, 7, 10);
+  final later = DateTime(2026, 8, 10);
+
+  setUp(() async {
+    db = AppDatabase(NativeDatabase.memory());
+    source = SalesLocalDataSource(db: db);
+    final products = ProductsLocalDataSource(db: db);
+    await products.add(sampleDraft());
+    mobil = (await products.getAll()).single;
+    customer = await db
+        .into(db.customers)
+        .insert(CustomersCompanion.insert(name: 'أحمد سعيد'));
+  });
+  tearDown(() => db.close());
+
+  Future<int> sell({
+    String? plate,
+    DateTime? remindOn,
+    bool isOilChange = true,
+    String? phone,
+    DateTime? soldAt,
+    int? customerId,
+  }) => source.add(
+    sampleSaleDraft(
+      customerId: customerId ?? customer,
+      customerName: 'أحمد سعيد',
+      phone: phone,
+      isDebt: plate != null,
+      plate: plate,
+      lines: [sampleLine(product: mobil)],
+      soldAt: soldAt,
+      remindOn: remindOn,
+      isOilChange: isOilChange,
+    ),
+  );
+
+  Future<List<int>> storedSaleIds() async =>
+      [for (final row in await db.select(db.reminders).get()) row.saleId]
+        ..sort();
+
+  Future<ReminderRow> storedFor(int saleId) => (db.select(
+    db.reminders,
+  )..where((row) => row.saleId.equals(saleId))).getSingle();
+
+  Future<List<Reminder>> streamed() => source.watchReminders().first;
+
+  group('writing with the sale', () {
+    test('a sale with a day writes one reminder', () async {
+      final id = await sell(plate: plate, remindOn: due);
+
+      final row = await db.select(db.reminders).getSingle();
+      expect((row.saleId, row.remindOn, row.sentAt), (id, due, null));
+    });
+
+    test('an oil change without a day writes none', () async {
+      await sell(plate: plate);
+
+      expect(await db.select(db.reminders).get(), isEmpty);
+    });
+
+    test(
+      'a sale that is not an oil change leaves the car’s reminder',
+      () async {
+        final first = await sell(plate: plate, remindOn: due);
+
+        await sell(plate: plate, isOilChange: false);
+
+        expect(await storedSaleIds(), [first]);
+      },
+    );
+
+    test('an oil change without a day clears the same car’s unsent reminder, '
+        'not another car’s or a sent one', () async {
+      final sent = await sell(plate: plate, remindOn: due);
+      await source.markSent(sent, DateTime(2026, 7, 11));
+      final same = await sell(plate: plate, remindOn: due);
+      final other = await sell(plate: otherPlate, remindOn: due);
+      expect(await storedSaleIds(), [sent, same, other]);
+
+      await sell(plate: 'قطر1234');
+
+      expect(await storedSaleIds(), [sent, other]);
+    });
+
+    test('a day on a new sale replaces the same car’s unsent one', () async {
+      await sell(plate: plate, remindOn: due);
+
+      final newer = await sell(plate: 'قطر1234', remindOn: later);
+
+      final row = await db.select(db.reminders).getSingle();
+      expect((row.saleId, row.remindOn), (newer, later));
+    });
+
+    test(
+      'a sale without a plate clears every unsent one of the customer',
+      () async {
+        final first = await sell(plate: plate, remindOn: due);
+        final second = await sell(plate: otherPlate, remindOn: due);
+        expect(await storedSaleIds(), [first, second]);
+
+        await sell();
+
+        expect(await storedSaleIds(), isEmpty);
+      },
+    );
+
+    test('another customer’s reminder stays', () async {
+      final stranger = await db
+          .into(db.customers)
+          .insert(CustomersCompanion.insert(name: 'حسن علي'));
+      final theirs = await sell(
+        plate: plate,
+        remindOn: due,
+        customerId: stranger,
+      );
+
+      await sell(plate: plate);
+
+      expect(await storedSaleIds(), [theirs]);
+    });
+
+    test(
+      'a cash sale with a phone in the draft writes it on the customer',
+      () async {
+        await sell(phone: '01012345678', remindOn: due);
+
+        final row = await db.select(db.customers).getSingle();
+        expect(row.phone, '01012345678');
+      },
+    );
+
+    test('a cash sale for a new customer saves the phone', () async {
+      await source.add(
+        sampleSaleDraft(
+          customerName: 'حسن علي',
+          phone: '01198765432',
+          lines: [sampleLine(product: mobil)],
+        ),
+      );
+
+      final added = await (db.select(
+        db.customers,
+      )..where((row) => row.name.equals('حسن علي'))).getSingle();
+      expect(added.phone, '01198765432');
+    });
+
+    test('a draft without a phone keeps the saved one', () async {
+      await source.setCustomerPhone(customer, '01012345678');
+
+      await sell(plate: plate);
+      await sell(phone: '', plate: otherPlate);
+
+      final row = await db.select(db.customers).getSingle();
+      expect(row.phone, '01012345678');
+    });
+  });
+
+  group('setReminder', () {
+    test('writes the day', () async {
+      final id = await sell(plate: plate);
+
+      await source.setReminder(id, due);
+
+      expect((await storedFor(id)).remindOn, due);
+    });
+
+    test('replaces the same car’s newer unsent reminder', () async {
+      final older = await sell(plate: plate);
+      final newer = await sell(plate: 'قطر1234', remindOn: due);
+
+      await source.setReminder(older, later);
+
+      expect(await storedSaleIds(), [older]);
+      expect((await storedFor(older)).remindOn, later);
+      expect(newer, greaterThan(older));
+    });
+
+    test('leaves another car’s reminder and a sent one', () async {
+      final sent = await sell(plate: plate, remindOn: due);
+      await source.markSent(sent, DateTime(2026, 7, 11));
+      final other = await sell(plate: otherPlate, remindOn: due);
+      final target = await sell(plate: plate);
+
+      await source.setReminder(target, later);
+
+      expect(await storedSaleIds(), [sent, other, target]);
+    });
+
+    test('null deletes the sale’s reminder', () async {
+      final id = await sell(plate: plate, remindOn: due);
+
+      await source.setReminder(id, null);
+
+      expect(await db.select(db.reminders).get(), isEmpty);
+    });
+
+    test('null on a sale with none is a no-op', () async {
+      final id = await sell(plate: plate);
+
+      await source.setReminder(id, null);
+
+      expect(await db.select(db.reminders).get(), isEmpty);
+    });
+
+    test('a new date clears sent_at and keeps one row', () async {
+      final id = await sell(plate: plate, remindOn: due);
+      await source.markSent(id, DateTime(2026, 7, 11));
+
+      await source.setReminder(id, later);
+
+      final row = await db.select(db.reminders).getSingle();
+      expect((row.saleId, row.remindOn, row.sentAt), (id, later, null));
+    });
+  });
+
+  group('setCustomerPhone', () {
+    test('writes the phone', () async {
+      await source.setCustomerPhone(customer, '01012345678');
+
+      expect((await db.select(db.customers).getSingle()).phone, '01012345678');
+    });
+  });
+
+  group('markSent and unmarkSent', () {
+    test('a sent reminder leaves the stream and comes back unmarked', () async {
+      final id = await sell(plate: plate, remindOn: due);
+      expect((await streamed()).map((reminder) => reminder.saleId), [id]);
+
+      await source.markSent(id, DateTime(2026, 7, 11, 9));
+
+      expect(await streamed(), isEmpty);
+      expect((await storedFor(id)).sentAt, DateTime(2026, 7, 11, 9));
+
+      await source.unmarkSent(id);
+
+      expect((await streamed()).map((reminder) => reminder.saleId), [id]);
+      expect((await storedFor(id)).sentAt, isNull);
+    });
+
+    test('the stream follows the write', () async {
+      final id = await sell(plate: plate, remindOn: due);
+      final seen = source.watchReminders().map(
+        (reminders) => reminders.map((reminder) => reminder.saleId).toList(),
+      );
+
+      final expectation = expectLater(
+        seen,
+        emitsInOrder([
+          [id],
+          <int>[],
+        ]),
+      );
+      await source.markSent(id, DateTime(2026, 7, 11));
+      await expectation;
+    });
+  });
+
+  group('watchReminders', () {
+    test('lists a reminder with its customer, car, sale day and oil', () async {
+      await source.setCustomerPhone(customer, '01012345678');
+      final id = await sell(
+        plate: plate,
+        remindOn: due,
+        soldAt: DateTime(2026, 3, 10, 15, 40),
+      );
+
+      expect(await streamed(), [
+        Reminder(
+          saleId: id,
+          customerId: customer,
+          name: 'أحمد سعيد',
+          phone: '01012345678',
+          plate: plate,
+          saleDay: DateTime(2026, 3, 10),
+          oilBrand: 'Mobil',
+          oilGrade: '5W-30',
+          remindOn: due,
+        ),
+      ]);
+    });
+
+    test('a customer with no or a blank phone has none to send to', () async {
+      await sell(plate: plate, remindOn: due);
+
+      expect((await streamed()).single.phone, isNull);
+      expect((await streamed()).single.canSend, isFalse);
+
+      await source.setCustomerPhone(customer, '  ');
+
+      expect((await streamed()).single.phone, isNull);
+    });
+
+    test('a sale without a plate has none', () async {
+      await sell(remindOn: due);
+
+      expect((await streamed()).single.plate, isNull);
+    });
+
+    test('is ordered by the day, then the sale', () async {
+      final other = await db
+          .into(db.customers)
+          .insert(CustomersCompanion.insert(name: 'حسن علي'));
+      final third = await sell(plate: plate, remindOn: later);
+      final first = await sell(
+        plate: otherPlate,
+        remindOn: due,
+        customerId: other,
+      );
+      final second = await sell(
+        plate: 'ع ب د 5555',
+        remindOn: due,
+        customerId: await db
+            .into(db.customers)
+            .insert(CustomersCompanion.insert(name: 'محمود علي')),
+      );
+
+      expect((await streamed()).map((reminder) => reminder.saleId), [
+        first,
+        second,
+        third,
+      ]);
+    });
+
+    test(
+      'a sale with several lines is one reminder from its main oil',
+      () async {
+        final products = ProductsLocalDataSource(db: db);
+        final castrolId = await products.add(
+          sampleDraft(brand: 'Castrol', grade: '10W-40', sizeMl: 1000),
+        );
+        final castrol = (await products.getAll()).singleWhere(
+          (product) => product.id == castrolId,
+        );
+        final id = await source.add(
+          sampleSaleDraft(
+            customerId: customer,
+            customerName: 'أحمد سعيد',
+            isDebt: true,
+            plate: plate,
+            lines: [
+              sampleLine(product: mobil, qty: 1),
+              sampleLine(product: castrol, qty: 2),
+            ],
+            remindOn: due,
+            isOilChange: true,
+          ),
+        );
+
+        final reminders = await streamed();
+        expect(reminders.map((reminder) => reminder.saleId), [id]);
+        expect(
+          (reminders.single.oilBrand, reminders.single.oilGrade),
+          ('Mobil', '5W-30'),
+        );
+      },
+    );
+
+    test('a voided sale’s reminder never streams', () async {
+      final id = await sell(plate: plate, remindOn: due);
+      await markSaleVoided(db, id);
+
+      expect(await streamed(), isEmpty);
+      expect((await storedFor(id)).saleId, id);
+    });
+
+    test('a sale whose lines no longer make a visit still streams', () async {
+      await sell(plate: plate, remindOn: due);
+      await (db.update(db.products)..where((row) => row.id.equals(mobil.id)))
+          .write(const ProductsCompanion(grade: Value('ATF')));
+
+      final reminder = (await streamed()).single;
+      expect((reminder.oilBrand, reminder.oilGrade), ('', ''));
+    });
+
+    test('a back-dated sale whose day is already past still streams', () async {
+      final id = await sell(
+        plate: plate,
+        remindOn: DateTime(2026, 1, 15),
+        soldAt: DateTime(2025, 11, 1, 10),
+      );
+
+      expect((await streamed()).map((reminder) => reminder.saleId), [id]);
+    });
+  });
+
+  group('getInvoice', () {
+    test('carries the customer, the oil change and the reminder', () async {
+      final id = await sell(plate: plate, remindOn: due);
+
+      final invoice = await source.getInvoice(id);
+
+      expect(invoice.customerId, customer);
+      expect(invoice.isOilChange, isTrue);
+      expect(invoice.oilGrade, '5W-30');
+      expect((invoice.remindOn, invoice.sentAt), (due, null));
+    });
+
+    test('carries when the reminder was sent', () async {
+      final id = await sell(plate: plate, remindOn: due);
+      await source.markSent(id, DateTime(2026, 7, 11, 9));
+
+      final invoice = await source.getInvoice(id);
+
+      expect(invoice.sentAt, DateTime(2026, 7, 11, 9));
+    });
+
+    test('an oil change with no reminder has none', () async {
+      final id = await sell(plate: plate);
+
+      final invoice = await source.getInvoice(id);
+
+      expect(invoice.isOilChange, isTrue);
+      expect((invoice.remindOn, invoice.sentAt), (null, null));
+    });
+
+    test('a sale that is not an oil change says so', () async {
+      final products = ProductsLocalDataSource(db: db);
+      final gearId = await products.add(
+        sampleDraft(brand: 'Mobil', grade: 'ATF', sizeMl: 1000),
+      );
+      final gear = (await products.getAll()).singleWhere(
+        (product) => product.id == gearId,
+      );
+      final id = await source.add(
+        sampleSaleDraft(
+          customerId: customer,
+          customerName: 'أحمد سعيد',
+          lines: [sampleLine(product: gear)],
+        ),
+      );
+
+      final invoice = await source.getInvoice(id);
+
+      expect((invoice.isOilChange, invoice.oilGrade), (false, null));
+      expect(invoice.reminderTarget, isNull);
+    });
+
+    test('an old debt is not an oil change', () async {
+      final id = await db
+          .into(db.sales)
+          .insert(
+            SalesCompanion.insert(
+              customerId: customer,
+              createdAt: DateTime(2026, 1, 5),
+              total: 50000,
+              isDebt: true,
+              plate: const Value(''),
+            ),
+          );
+
+      expect((await source.getInvoice(id)).isOilChange, isFalse);
+    });
+
+    test('its target is built from the invoice', () async {
+      await source.setCustomerPhone(customer, '01012345678');
+      final id = await sell(
+        plate: plate,
+        remindOn: due,
+        soldAt: DateTime(2026, 3, 10, 15, 40),
+      );
+
+      final target = (await source.getInvoice(id)).reminderTarget;
+
+      expect(
+        target,
+        ReminderTarget(
+          saleId: id,
+          customerId: customer,
+          saleDay: DateTime(2026, 3, 10),
+          oilGrade: '5W-30',
+          remindOn: due,
+          hasPhone: true,
+        ),
+      );
+    });
+  });
+}

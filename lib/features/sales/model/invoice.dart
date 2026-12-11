@@ -1,7 +1,9 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../core/utils/money.dart';
+import '../../products/model/oil_change.dart';
 import 'line_unit.dart';
+import 'reminder.dart';
 
 class InvoiceLine extends Equatable {
   final String? name;
@@ -30,8 +32,20 @@ class InvoiceLine extends Equatable {
   List<Object?> get props => [name, brand, grade, sizeMl, unit, qty, unitPrice];
 }
 
+extension InvoiceLineOil on InvoiceLine {
+  OilLine get oilLine => (
+    brand: brand,
+    grade: grade,
+    name: name,
+    sizeMl: sizeMl,
+    byLiter: unit == LineUnit.liter,
+    qty: qty,
+  );
+}
+
 class Invoice extends Equatable {
   final int id;
+  final int customerId;
   final DateTime createdAt;
   final String customerName;
   final String? customerPhone;
@@ -42,9 +56,14 @@ class Invoice extends Equatable {
   final List<InvoiceLine> lines;
   final bool isVoided;
   final Money owed;
+  final bool isOilChange;
+  final DateTime? remindOn;
+  final DateTime? sentAt;
+  final String? oilGrade;
 
   const Invoice({
     required this.id,
+    required this.customerId,
     required this.createdAt,
     required this.customerName,
     this.customerPhone,
@@ -55,6 +74,10 @@ class Invoice extends Equatable {
     required this.lines,
     this.isVoided = false,
     required this.owed,
+    this.isOilChange = false,
+    this.remindOn,
+    this.sentAt,
+    this.oilGrade,
   });
 
   bool get isOpening => lines.isEmpty;
@@ -63,9 +86,21 @@ class Invoice extends Equatable {
 
   bool get owesOnOthers => owed.compareTo(remaining) > 0;
 
+  ReminderTarget? get reminderTarget => isOilChange
+      ? ReminderTarget(
+          saleId: id,
+          customerId: customerId,
+          saleDay: DateTime(createdAt.year, createdAt.month, createdAt.day),
+          oilGrade: oilGrade ?? '',
+          remindOn: remindOn,
+          hasPhone: customerPhone?.trim().isNotEmpty ?? false,
+        )
+      : null;
+
   @override
   List<Object?> get props => [
     id,
+    customerId,
     createdAt,
     customerName,
     customerPhone,
@@ -76,5 +111,9 @@ class Invoice extends Equatable {
     lines,
     isVoided,
     owed,
+    isOilChange,
+    remindOn,
+    sentAt,
+    oilGrade,
   ];
 }

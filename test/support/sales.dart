@@ -9,6 +9,7 @@ import 'package:oil/features/sales/model/customer.dart';
 import 'package:oil/features/sales/model/expense.dart';
 import 'package:oil/features/sales/model/invoice.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
+import 'package:oil/features/sales/model/reminder.dart';
 import 'package:oil/features/sales/model/sale_draft.dart';
 import 'package:oil/features/sales/model/sale_line.dart';
 import 'package:oil/features/sales/model/sale_summary.dart';
@@ -49,6 +50,9 @@ SaleDraft sampleSaleDraft({
   String? plate,
   Money paidNow = Money.zero,
   List<SaleLine>? lines,
+  DateTime? soldAt,
+  DateTime? remindOn,
+  bool isOilChange = false,
 }) => SaleDraft(
   customerId: customerId,
   customerName: customerName,
@@ -57,6 +61,9 @@ SaleDraft sampleSaleDraft({
   plate: plate,
   paidNow: paidNow,
   lines: lines ?? [sampleLine()],
+  soldAt: soldAt,
+  remindOn: remindOn,
+  isOilChange: isOilChange,
 );
 
 SaleSummary sampleSummary({
@@ -131,6 +138,7 @@ InvoiceLine sampleInvoiceLine({
 
 Invoice sampleInvoice({
   int id = 1065,
+  int customerId = 1,
   DateTime? createdAt,
   String customerName = 'محمد فتحي',
   String? customerPhone,
@@ -141,8 +149,13 @@ Invoice sampleInvoice({
   List<InvoiceLine>? lines,
   bool isVoided = false,
   Money owed = Money.zero,
+  bool isOilChange = false,
+  DateTime? remindOn,
+  DateTime? sentAt,
+  String? oilGrade,
 }) => Invoice(
   id: id,
+  customerId: customerId,
   createdAt: createdAt ?? DateTime(2026, 9, 25, 15, 40),
   customerName: customerName,
   customerPhone: customerPhone,
@@ -152,6 +165,10 @@ Invoice sampleInvoice({
   paid: paid,
   isVoided: isVoided,
   owed: owed,
+  isOilChange: isOilChange,
+  remindOn: remindOn,
+  sentAt: sentAt,
+  oilGrade: oilGrade,
   lines:
       lines ??
       [
@@ -165,6 +182,28 @@ Invoice sampleInvoice({
           unitPrice: const Money.pounds(215),
         ),
       ],
+);
+
+Reminder sampleReminder({
+  int saleId = 1078,
+  int customerId = 1,
+  String name = 'أحمد سعيد',
+  String? phone,
+  String? plate = 'ق ط ر 1234',
+  DateTime? saleDay,
+  String oilBrand = 'Castrol',
+  String oilGrade = '10W-40',
+  DateTime? remindOn,
+}) => Reminder(
+  saleId: saleId,
+  customerId: customerId,
+  name: name,
+  phone: phone,
+  plate: plate,
+  saleDay: saleDay ?? DateTime(2026, 3, 10),
+  oilBrand: oilBrand,
+  oilGrade: oilGrade,
+  remindOn: remindOn ?? DateTime(2026, 7, 10),
 );
 
 class MockSalesRepository extends Mock implements SalesRepository {}

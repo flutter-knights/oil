@@ -12,6 +12,8 @@ class SaleDraft extends Equatable {
   final Money paidNow;
   final List<SaleLine> lines;
   final DateTime? soldAt;
+  final DateTime? remindOn;
+  final bool isOilChange;
 
   const SaleDraft({
     this.customerId,
@@ -22,6 +24,8 @@ class SaleDraft extends Equatable {
     required this.paidNow,
     required this.lines,
     this.soldAt,
+    this.remindOn,
+    this.isOilChange = false,
   });
 
   Money get total => lines.fold(Money.zero, (sum, line) => sum + line.total);
@@ -36,5 +40,7 @@ class SaleDraft extends Equatable {
     paidNow,
     lines,
     soldAt,
+    remindOn,
+    isOilChange,
   ];
 }
