@@ -1,5 +1,8 @@
 # The account total on an invoice sent on WhatsApp
 
+The wording of the caption was revised the next day: see `2026-12-11-invoice-message-polish-design.md` (a bold
+line of its own, no «عليك», one new string instead of two).
+
 The shop owner (10 December): a customer who owes on several invoices gets each new invoice on WhatsApp
 with only that invoice's numbers. He never learns what he owes in all, unless the seller opens 07 and
 sends a كشف حساب too. At the end of the invoice's message he should read his whole balance.
