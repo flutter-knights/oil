@@ -153,6 +153,15 @@ returned or threw. A double tap shares once. `StatementCubit.send(full:)` has th
 
 `Failure.localized(AppLocalizations)` lives in `core/presentation/utils/enum_localization.dart`.
 
+**The one exception to "a failure lives in state"** is `RemindersCubit`'s writes. It is app-scoped, and
+home's `RemindersCard` and `RemindersView` (pushed over the shell, which stays mounted) use it at the same
+time, so a write failure kept in state would be shown on both screens. Its write intents (`markSent`,
+`unmarkSent`, `remove`, `restore`) return `Future<Failure?>` instead: null on success, the `Failure`
+otherwise, and the widget that called the intent shows it (`reminder_actions.dart`). Do not copy the shape
+for a Cubit one screen owns. The sheet that edits a reminder (`ReminderCubit`) is such a Cubit and uses the
+status form: `editing`, `inProgress`, `saved` and `failed`, where `isBusy` holds for `saved` too, so the
+sheet stays shut while it pops.
+
 ## ViewModel-to-ViewModel communication after writes
 
 Local-first list Cubits subscribe to a repository `Stream`, so a write anywhere refreshes them
@@ -247,6 +256,14 @@ PDF's header share one stream. `SettingsLoaded` carries a write
 status for the threshold stepper, as `ProductsLoaded` does: a step emits `inProgress`, then
 `idle` or `failed` with the failure, and a stream emission keeps the held status. The stream
 redraws the stepper's value; nothing is optimistic.
+
+`RemindersCubit` is app-scoped too, a plain Cubit over `SalesRepository.watchReminders()`: its registration
+starts it (`..watch()`), and `OilApp`'s lifecycle listener calls `refreshDay()` on resume beside backup's
+`appResumed()`. `RemindersState` holds the stream's list (`all`, null until it delivers), `today` from an
+injected clock, the stream's `failure` (read failures only, retried with `watch()`) and `sending`, the sale
+ids whose WhatsApp is opening (`beginSend` returns false for one already in it). What is due, what can be
+sent and what has no phone are getters over those fields, so `refreshDay()` moves `today` and nothing else
+and a stream emission keeps `sending`. Its writes are the exception above.
 
 `BackupCubit` is app-scoped too, and a `HydratedCubit`: `lastBackupAt`, `linked`, `pending` and
 `health` survive a restart (a state stored before `health` reads `ok`). Its registration calls `start()`, which subscribes to the database's changes;

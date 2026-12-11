@@ -47,7 +47,7 @@ Its calendar draws Flutter's Arabic digits, not `AppFormat`'s Latin ones.
 ### Surfaces and data
 - **CardContainer** — not a semantics container, so its rows stay separate stops (`child, margin, onTap`) · **SectionCard** (`child, padding`) · **DividedList** — a header gets no divider under it (`header, children`)
 - **SectionHeader** — a trailing control moves below the title under large text (`title, badge, trailing`)
-- **AppListTile** — `badge` ends the title line, `meta` is a third line the caller composes; a tappable row ends in a chevron unless `showChevron: false`, which keeps the tap and the button semantics; `onLongPress` is also a screen-reader action, but a keyboard cannot reach it (`title, subtitle, meta, badge, leading, trailing, onTap, onLongPress, showChevron`)
+- **AppListTile** — `badge` ends the title line, `meta` is a third line the caller composes; a tappable row ends in a chevron unless `showChevron: false`, which keeps the tap and the button semantics; `onLongPress` is also a screen-reader action, but a keyboard cannot reach it, so a row whose menu hangs on a long press opens the same menu on a tap, as the reminder rows do (`title, subtitle, meta, badge, leading, trailing, onTap, onLongPress, showChevron`)
 - **CustomBadge** (`text, tone, solid, icon`)
 - **MoneyText** (`amount, size: sm|md|lg|xl|xxl, tone, inlineStyle, symbol`)
 - **SummaryRow** — a sheet's computed total above its button, in a tone's container; one stop (`label, amount, tone, badge`)
@@ -91,7 +91,7 @@ both languages.
 | كاش, sale mode, "on the invoice" | `info` |
 | errors, negative stock, shortage threshold | `danger` |
 | an amount still owed (الباقي آجل, المتبقي, يفضل) | `danger` |
-| plate, optional, other meta | `neutral` |
+| plate, optional, other meta, «اتبعت» on a sent reminder, the count of «من غير رقم» reminders | `neutral` |
 | success feedback | `success` |
 | WhatsApp: 07's button, 08's «واتساب» and the send sheet's icon | `success` |
 | a backup waiting for the internet (09's status line) | `warning` |
@@ -99,12 +99,19 @@ both languages.
 | a loss («خسارة» on the profits hero and home's row, a losing day's net) and the profits screen's expenses | `danger` |
 | the last backup made, and the backup card's icon | `success` |
 | a voided sale or collection («ملغاة»), and the void sheets' header and confirm | `danger` |
+| a reminder's due badge when it is overdue | `danger` |
+| a reminder's due badge when it is due today, and the count on home's «معادهم للتغيير» card | `warning` |
+| a reminder's due badge while it is still ahead | `info` |
 
 ## Admission to `core/widgets/`
 
 A widget joins the kit when the design shows it in **two or more features** (03 and 03b are one
 feature). Otherwise it lives in `features/<f>/view/widgets/` and is promoted on its second real
 caller.
+
+`PhoneField` (`sales/view/widgets/`: 03's phone field and 08's reminder sheet, the phone input with its
+`ContactPhoneButton` and the warning that shows while it is empty) is feature-local for that reason: both
+callers are sales. A second feature that draws the same field is the moment to promote it.
 
 The row 7 audit (`docs/review/2026-10-03-row-7-widget-audit.md`) lists the kit parameters and
 feature-local widgets each feature still needs. Read its rows for a feature before building it.

@@ -13,7 +13,8 @@ Re-ported from wakil's `routing-and-navigation.md` now that oil has a shell.
   for a fresh router with fresh navigator keys.
 - `StatefulShellRoute.indexedStack` holds five branches in logical order: home, sales,
   products, debts, settings. `MainNavScaffold` renders it.
-- Full-screen flows (new sale, new product, restock, edit product, recount, customer statement, old debt, invoice, profits) and `/gallery`
+- Full-screen flows (new sale, new product, restock, edit product, recount, customer statement, old debt,
+  invoice, profits, oil reminders) and `/gallery`
   are top-level `GoRoute`s beside the shell, so they render on the root navigator and cover the
   bar. Their `BlocProvider`s live in their page builders.
 - The barcode scanner is the one full-screen surface that is not a route. `scanBarcode(context)`
@@ -50,7 +51,9 @@ when a root flow is pushed over it. `test/app/routes/app_router_test.dart` pins 
   `redirect: (context, state) => state.extra is int ? null : AppRoutes.salesPath`. A `go`
   lands on that tab; a `push` stacks the tab's page over the current branch, so callers always
   pass the `int`.
-- `/profits` takes no `extra`; home's profit row pushes it.
+- `/profits` takes no `extra`; home's profit row pushes it. `/oil-reminders` takes none either: «عرض الكل»
+  on home's reminders card pushes it, and the list reads the app-scoped `RemindersCubit`, so there is
+  nothing to pass.
 - `/new-sale` takes an optional `DateTime` in `extra`: the sales tab passes the day it shows when that is
   not today, so the sale is dated that day. `/opening-debt` takes none; 06's app-bar button pushes it,
   and a save replaces it with `/customer-statement`.
