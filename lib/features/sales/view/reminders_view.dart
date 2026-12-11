@@ -1,0 +1,100 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../app/theme/app_icons.dart';
+import '../../../app/theme/app_spacing.dart';
+import '../../../app/theme/app_tone.dart';
+import '../../../core/constants/locale_info.dart';
+import '../../../core/presentation/utils/enum_localization.dart';
+import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/custom_badge.dart';
+import '../../../core/widgets/custom_empty_view.dart';
+import '../../../core/widgets/custom_error_view.dart';
+import '../../../core/widgets/divided_list.dart';
+import '../../../core/widgets/scrollable_center.dart';
+import '../../../core/widgets/section_header.dart';
+import '../model/reminder.dart';
+import '../view_model/reminders_cubit.dart';
+import '../view_model/reminders_state.dart';
+import 'widgets/reminder_actions.dart';
+import 'widgets/reminder_sheet.dart';
+import 'widgets/reminder_tile.dart';
+
+class RemindersView extends StatelessWidget {
+  const RemindersView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final cubit = context.read<RemindersCubit>();
+    return BlocBuilder<RemindersCubit, RemindersState>(
+      buildWhen: (previous, current) =>
+          previous.all != current.all ||
+          previous.today != current.today ||
+          previous.failure != current.failure ||
+          previous.sending != current.sending,
+      builder: (context, state) {
+        final sendable = state.sendable;
+        final noPhone = state.noPhone;
+        Widget tile(Reminder reminder) => ReminderTile(
+          reminder: reminder,
+          today: state.today,
+          onMenu: () => openReminderMenu(context, reminder),
+          onAction: state.sending.contains(reminder.saleId)
+              ? null
+              : reminder.canSend
+              ? () => sendReminder(context, reminder)
+              : () => showReminderSheet(context, reminder.target),
+        );
+        return AppScaffold(
+          title: l10n.remindersTitle,
+          body: switch (state) {
+            RemindersState(:final failure?) => ScrollableCenter(
+              child: CustomErrorView(
+                message: failure.localized(l10n),
+                onRetry: cubit.watch,
+              ),
+            ),
+            RemindersState(all: null) => const Center(
+              child: CircularProgressIndicator(),
+            ),
+            _ when sendable.isEmpty && noPhone.isEmpty => ScrollableCenter(
+              child: CustomEmptyView(
+                icon: AppIcons.droplet,
+                title: l10n.remindersEmpty,
+                message: l10n.remindersEmptyHint,
+              ),
+            ),
+            _ => SingleChildScrollView(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.s16,
+                AppSpacing.s12,
+                AppSpacing.s16,
+                AppSpacing.s16,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpacing.s12,
+                children: [
+                  if (sendable.isNotEmpty)
+                    DividedList(children: [for (final r in sendable) tile(r)]),
+                  if (noPhone.isNotEmpty)
+                    DividedList(
+                      header: SectionHeader(
+                        title: l10n.remindersNoPhone,
+                        badge: CustomBadge(
+                          text: '${noPhone.length}',
+                          tone: AppTone.neutral,
+                        ),
+                      ),
+                      children: [for (final r in noPhone) tile(r)],
+                    ),
+                ],
+              ),
+            ),
+          },
+        );
+      },
+    );
+  }
+}

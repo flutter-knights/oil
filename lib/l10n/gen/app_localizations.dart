@@ -2645,6 +2645,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تذكير تغيير الزيت'**
   String get reminderSheetTitle;
+
+  /// Title of the oil-change reminders list and of home's card
+  ///
+  /// In ar, this message translates to:
+  /// **'معادهم للتغيير'**
+  String get remindersTitle;
+
+  /// Header of the reminders list's rows whose customer has no phone number
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير رقم'**
+  String get remindersNoPhone;
+
+  /// Empty state of the reminders list
+  ///
+  /// In ar, this message translates to:
+  /// **'محدش معاده دلوقتي'**
+  String get remindersEmpty;
+
+  /// Under the empty state of the reminders list
+  ///
+  /// In ar, this message translates to:
+  /// **'لما يقرّب معاد حد هيظهر هنا'**
+  String get remindersEmptyHint;
+
+  /// Button on a reminder row whose customer has no phone: opens the reminder sheet to add the number
+  ///
+  /// In ar, this message translates to:
+  /// **'زوّد رقمه'**
+  String get reminderAddPhone;
+
+  /// Option in a reminder row's menu: opens the reminder sheet to change the date
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر المعاد'**
+  String get reminderChange;
+
+  /// Option in a reminder row's menu: deletes the reminder
+  ///
+  /// In ar, this message translates to:
+  /// **'شيل'**
+  String get reminderRemove;
+
+  /// Badge on a reminder row whose day is today
+  ///
+  /// In ar, this message translates to:
+  /// **'المعاد النهارده'**
+  String get reminderDueToday;
+
+  /// Badge on a reminder row whose day is tomorrow
+  ///
+  /// In ar, this message translates to:
+  /// **'المعاد بكره'**
+  String get reminderDueTomorrow;
+
+  /// Badge on a reminder row whose day is still ahead, in days
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{المعاد النهارده} =1{المعاد بعد يوم} =2{المعاد بعد يومين} few{المعاد بعد {count} أيام} many{المعاد بعد {count} يوم} other{المعاد بعد {count} يوم}}'**
+  String reminderDueIn(int count);
+
+  /// Badge on a reminder row whose day has passed, in days
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{المعاد النهارده} =1{المعاد عدّى من يوم} =2{المعاد عدّى من يومين} few{المعاد عدّى من {count} أيام} many{المعاد عدّى من {count} يوم} other{المعاد عدّى من {count} يوم}}'**
+  String reminderOverdue(int count);
+
+  /// Snackbar after WhatsApp opened for a reminder, with an undo
+  ///
+  /// In ar, this message translates to:
+  /// **'فتحنا واتساب لـ {name}'**
+  String reminderOpened(String name);
+
+  /// Snackbar after a reminder was deleted, with an undo
+  ///
+  /// In ar, this message translates to:
+  /// **'شلنا تذكير {name}'**
+  String reminderRemoved(String name);
 }
 
 class _AppLocalizationsDelegate

@@ -1562,4 +1562,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderSheetTitle => 'Oil-change reminder';
+
+  @override
+  String get remindersTitle => 'Due for an oil change';
+
+  @override
+  String get remindersNoPhone => 'No phone number';
+
+  @override
+  String get remindersEmpty => 'Nobody is due now';
+
+  @override
+  String get remindersEmptyHint =>
+      'Anyone whose date is near will show up here';
+
+  @override
+  String get reminderAddPhone => 'Add number';
+
+  @override
+  String get reminderChange => 'Change the date';
+
+  @override
+  String get reminderRemove => 'Remove';
+
+  @override
+  String get reminderDueToday => 'Due today';
+
+  @override
+  String get reminderDueTomorrow => 'Due tomorrow';
+
+  @override
+  String reminderDueIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Due in $count days',
+      one: 'Due in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Overdue by $count days',
+      one: 'Overdue by 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderOpened(String name) {
+    return 'Opened WhatsApp for $name';
+  }
+
+  @override
+  String reminderRemoved(String name) {
+    return 'Removed the reminder for $name';
+  }
 }

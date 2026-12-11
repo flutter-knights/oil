@@ -1599,4 +1599,71 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reminderSheetTitle => 'تذكير تغيير الزيت';
+
+  @override
+  String get remindersTitle => 'معادهم للتغيير';
+
+  @override
+  String get remindersNoPhone => 'من غير رقم';
+
+  @override
+  String get remindersEmpty => 'محدش معاده دلوقتي';
+
+  @override
+  String get remindersEmptyHint => 'لما يقرّب معاد حد هيظهر هنا';
+
+  @override
+  String get reminderAddPhone => 'زوّد رقمه';
+
+  @override
+  String get reminderChange => 'غيّر المعاد';
+
+  @override
+  String get reminderRemove => 'شيل';
+
+  @override
+  String get reminderDueToday => 'المعاد النهارده';
+
+  @override
+  String get reminderDueTomorrow => 'المعاد بكره';
+
+  @override
+  String reminderDueIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'المعاد بعد $count يوم',
+      many: 'المعاد بعد $count يوم',
+      few: 'المعاد بعد $count أيام',
+      two: 'المعاد بعد يومين',
+      one: 'المعاد بعد يوم',
+      zero: 'المعاد النهارده',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'المعاد عدّى من $count يوم',
+      many: 'المعاد عدّى من $count يوم',
+      few: 'المعاد عدّى من $count أيام',
+      two: 'المعاد عدّى من يومين',
+      one: 'المعاد عدّى من يوم',
+      zero: 'المعاد النهارده',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderOpened(String name) {
+    return 'فتحنا واتساب لـ $name';
+  }
+
+  @override
+  String reminderRemoved(String name) {
+    return 'شلنا تذكير $name';
+  }
 }

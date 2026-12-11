@@ -29,7 +29,9 @@ import 'widgets/low_stock_card.dart';
 import 'widgets/top_debtors_card.dart';
 
 class HomeView extends StatefulWidget {
-  const HomeView({super.key});
+  final Widget? remindersCard;
+
+  const HomeView({super.key, this.remindersCard});
 
   @override
   State<HomeView> createState() => _HomeViewState();
@@ -110,7 +112,10 @@ class _HomeViewState extends State<HomeView> {
                       onRetry: cubit.watch,
                     ),
                   ),
-                  HomeLoaded() => _HomeBody(state: state),
+                  HomeLoaded() => _HomeBody(
+                    state: state,
+                    remindersCard: widget.remindersCard,
+                  ),
                 },
               ),
             ),
@@ -123,8 +128,9 @@ class _HomeViewState extends State<HomeView> {
 
 class _HomeBody extends StatelessWidget {
   final HomeLoaded state;
+  final Widget? remindersCard;
 
-  const _HomeBody({required this.state});
+  const _HomeBody({required this.state, required this.remindersCard});
 
   @override
   Widget build(BuildContext context) {
@@ -171,32 +177,38 @@ class _HomeBody extends StatelessWidget {
               ],
             ),
           ),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.s10,
-              children: [
-                Expanded(
-                  child: MetricTile(
-                    large: true,
-                    icon: AppIcons.debts,
-                    label: l10n.homeDebts,
-                    money: state.debt,
-                    caption: l10n.homeDebtors(state.debtors),
-                    tone: state.debtors == 0 ? null : AppTone.danger,
-                  ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.s10,
+                  children: [
+                    Expanded(
+                      child: MetricTile(
+                        large: true,
+                        icon: AppIcons.debts,
+                        label: l10n.homeDebts,
+                        money: state.debt,
+                        caption: l10n.homeDebtors(state.debtors),
+                        tone: state.debtors == 0 ? null : AppTone.danger,
+                      ),
+                    ),
+                    Expanded(
+                      child: MetricTile(
+                        large: true,
+                        icon: AppIcons.customers,
+                        label: l10n.homeCustomers,
+                        value: '${state.customers}',
+                        caption: l10n.homeThisMonth,
+                      ),
+                    ),
+                  ],
                 ),
-                Expanded(
-                  child: MetricTile(
-                    large: true,
-                    icon: AppIcons.customers,
-                    label: l10n.homeCustomers,
-                    value: '${state.customers}',
-                    caption: l10n.homeThisMonth,
-                  ),
-                ),
-              ],
-            ),
+              ),
+              ?remindersCard,
+            ],
           ),
           if (state.topDebtors.isNotEmpty)
             TopDebtorsCard(

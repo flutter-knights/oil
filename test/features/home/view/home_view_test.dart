@@ -14,6 +14,7 @@ import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/core/widgets/app_list_tile.dart';
 import 'package:oil/core/widgets/custom_elevated_button.dart';
+import 'package:oil/core/widgets/divided_list.dart';
 import 'package:oil/core/widgets/metric_tile.dart';
 import 'package:oil/features/backup/view_model/backup_cubit.dart';
 import 'package:oil/features/backup/view_model/backup_state.dart';
@@ -132,6 +133,7 @@ void main() {
     WidgetTester tester,
     HomeState state, {
     SettingsState? settings,
+    Widget? remindersCard,
     Locale locale = AppLocales.arabic,
     double textScale = 1,
   }) async {
@@ -151,7 +153,7 @@ void main() {
             BlocProvider<BackupCubit>.value(value: backupCubit),
             BlocProvider<HomeCubit>.value(value: cubit),
           ],
-          child: const HomeView(),
+          child: HomeView(remindersCard: remindersCard),
         ),
         framed: false,
         locale: locale,
@@ -709,6 +711,59 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('statement 7'), findsOneWidget);
+  });
+
+  group('the reminders card', () {
+    const card = Text('the reminders card');
+
+    testWidgets('home draws the card it is given under the metric tiles', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        _loaded(
+          topDebtors: [sampleDebtor(id: 1, name: 'كريم فؤاد', pounds: 5200)],
+        ),
+        remindersCard: card,
+      );
+
+      expect(find.text('the reminders card'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('the reminders card')).dy,
+        greaterThanOrEqualTo(
+          tester.getBottomLeft(find.byType(MetricTile).first).dy,
+        ),
+      );
+      expect(
+        tester.getTopLeft(find.byType(TopDebtorsCard)).dy,
+        greaterThan(tester.getBottomLeft(find.text('the reminders card')).dy),
+      );
+    });
+
+    testWidgets('no card is drawn when none is given', (tester) async {
+      await pump(tester, _loaded());
+
+      expect(find.text('the reminders card'), findsNothing);
+    });
+
+    testWidgets('a card that draws nothing adds no gap', (tester) async {
+      await pump(tester, _loaded());
+      final withoutCard = tester.getTopLeft(find.byType(DividedList).first).dy;
+
+      await pump(tester, _loaded(), remindersCard: const SizedBox.shrink());
+
+      expect(tester.getTopLeft(find.byType(DividedList).first).dy, withoutCard);
+    });
+
+    testWidgets('the card is not rebuilt when home reloads', (tester) async {
+      final cubit = await pump(tester, _loaded(), remindersCard: card);
+      final shown = tester.widget(find.text('the reminders card'));
+
+      cubit.push(_loaded(debt: const Money.pounds(900), debtors: 2));
+      await tester.pumpAndSettle();
+
+      expect(tester.widget(find.text('the reminders card')), same(shown));
+    });
   });
 
   for (final (label, state, text) in [

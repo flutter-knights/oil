@@ -11,12 +11,15 @@ import 'package:oil/core/presentation/manager/locale/locale_cubit.dart';
 import 'package:oil/features/backup/view_model/backup_cubit.dart';
 import 'package:oil/features/backup/view_model/backup_state.dart';
 import 'package:oil/features/home/view/home_view.dart';
+import 'package:oil/features/sales/view_model/reminders_cubit.dart';
+import 'package:oil/features/sales/view_model/reminders_state.dart';
 import 'package:oil/features/settings/model/shop_settings.dart';
 import 'package:oil/features/settings/view_model/settings_cubit.dart';
 import 'package:oil/features/settings/view_model/settings_state.dart';
 
 import '../support/backup.dart';
 import '../support/dependencies.dart';
+import '../support/reminders.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -35,6 +38,10 @@ void main() {
 
   test('the backup cubit is registered as a shared singleton', () {
     expect(sl<BackupCubit>(), same(sl<BackupCubit>()));
+  });
+
+  test('the reminders cubit is registered as a shared singleton', () {
+    expect(sl<RemindersCubit>(), same(sl<RemindersCubit>()));
   });
 
   test('the database is one shared instance', () {
@@ -111,6 +118,47 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      expect(backup.calls, ['appPaused', 'appResumed']);
+    },
+  );
+
+  testWidgets(
+    'the app provides the reminders cubit and refreshes its day on resume, beside the backup',
+    (tester) async {
+      final backup = FakeBackupCubit(
+        BackupState(today: DateTime(2026, 10, 10)),
+      );
+      addTearDown(backup.close);
+      await sl.unregister<BackupCubit>();
+      sl.registerSingleton<BackupCubit>(backup);
+      final reminders = FakeRemindersCubit(
+        RemindersState(today: DateTime(2026, 10, 10)),
+      );
+      addTearDown(reminders.close);
+      await sl.unregister<RemindersCubit>();
+      sl.registerSingleton<RemindersCubit>(reminders);
+
+      await tester.pumpWidget(const OilApp());
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.element(find.byType(HomeView)).read<RemindersCubit>(),
+        same(reminders),
+      );
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      expect(reminders.calls, isNot(contains('refreshDay')));
+      expect(backup.calls, ['appPaused']);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      expect(
+        reminders.calls.where((call) => call == 'refreshDay'),
+        hasLength(1),
+      );
       expect(backup.calls, ['appPaused', 'appResumed']);
     },
   );
