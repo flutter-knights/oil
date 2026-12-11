@@ -137,7 +137,8 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   `.claude/rules/widgets.md`.
 - `lib/app/routes/` — the 5-tab shell (all five tabs are live), `/new-product`, `/new-sale`,
   `/invoice` (the sale id in `extra`), `/customer-statement` (the customer id in `extra`),
-  `/profits`, and the debug-only gallery at `/gallery`. See `.claude/rules/routing-and-navigation.md`.
+  `/restock`, `/edit-product` and `/recount` (the product id in `extra`), `/opening-debt`, `/profits`,
+  `/oil-reminders`, and the debug-only gallery at `/gallery`. See `.claude/rules/routing-and-navigation.md`.
 - `lib/core/utils/money.dart`, `digits_input_formatter.dart` and `search_text.dart`; beside
   `lib/core/presentation/utils/enum_localization.dart`, `relative_day.dart` (`relativeDay`:
   «النهارده», «امبارح», else the day and month), `url_launching.dart` (`launchExternalUri`) and
@@ -341,33 +342,41 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     unique and referencing `sales`, `remind_on` (the due day at local midnight) and a nullable `sent_at`.
     Schema 2 creates it in the first `onUpgrade` step and nothing else changes. Restore accepts a version-1
     copy and leaves `reminders` empty (`BackupLocalDataSource._addedIn`); a version-2 copy brings its rows
-    back. A void flags the sale, so its reminder stays in the table and leaves the list.
+    back. A void flags the sale, so its reminder stays in the table and leaves the list. A nullable
+    `cleared_by` (declared last, referencing `sales`) names the oil change that cleared the row; schema 2 had
+    not shipped, so it joined the table's own definition.
   - **03.** When the lines are an oil change, a card between the lines and the payment draws the kit's
     `AppSwitchTile` (05's two rows use it too) «فكّرني بتغيير الزيت», **off by default**, so a walk-in under
     a stand-in name never adds one, and nothing is saved while it is off. Turned on, `ReminderChoices`
     shows `ChoiceChips` of `ReminderSpan` (أسبوعين, شهر, شهرين, 3, 4 and 6 شهور), an «اختار يوم» button over
     `showDatePicker` (the day after the sale's day to a year after it) and the date they make. The chip
     starts at the grade's `intervalMonths` and follows the lines until the seller picks one; the span
-    counts from the sale's day (`NewSaleState.saleDay`, so a back-dated sale counts from its own day). The
+    counts from the sale's day (`NewSaleState.saleDay`, so a back-dated sale counts from its own day, and
+    `submit` reads today again, so a 03 left open past midnight counts from the day it saves). The
     card goes when the lines stop being an oil change. `asksReminderPhone` (a cash sale with a reminder
     set, whose matched customer has no phone or is new) adds `PhoneField` (`sales/view/widgets/`:
     `CustomTextInput` with `ContactPhoneButton`, optional, «من غير رقم مش هنقدر نبعتله تذكير»), the field
     the debt panel and 08's sheet use too, so there is never a second one. `SaleDraft` gains `remindOn` and
     `isOilChange` and carries the phone when the sale is آجل or `asksReminderPhone`.
   - **One unsent reminder per car; the last write wins.** `add` writes the reminder in the sale's
-    transaction. When `isOilChange`, `_clearCar` first deletes the same customer's other unsent reminders
-    whose plate is the same car (`sameCar`: equal under `SearchText.fold`, or either plate empty), then the
-    reminder is inserted; an oil change with the switch off clears them too. No date or invoice number is
+    transaction. When `isOilChange`, `_clearCar` first sets `cleared_by` to the new sale on the same customer's
+    other live unsent reminders whose plate is the same car (`sameCar`: equal under `SearchText.fold`, or either
+    plate empty), then the reminder is inserted; an oil change with the switch off clears them too. A reminder
+    is live while `cleared_by` is null or names a voided sale (`_isLive`, which `watchReminders`, `getInvoice`,
+    `_clearCar` and `setReminder` share), so voiding a mistaken oil change brings back what it cleared, and a
+    later oil change clears it again. A write resets `cleared_by`. No date or invoice number is
     compared, so a returning customer is never reminded of the old change and a fleet owner's other cars keep
     theirs. `SalesRepository.setReminder(saleId, remindOn)` does the same from 08 (null deletes the row, an
-    unchanged day writes nothing, a new day clears `sent_at` so it can list again), `setCustomerPhone` writes
+    unchanged day on a live row writes nothing, a new day clears `sent_at` so it can list again), `setCustomerPhone` writes
     the customer's phone, and `markSent`/`unmarkSent` write `sent_at`.
   - **08.** `getInvoice` reads `Invoice.isOilChange`, `remindOn`, `sentAt`, `oilGrade` and `customerId`. A live
-    oil-change invoice draws a row above the footer, «معاد التغيير الجاي: يوم … تقريبًا» with «تعديل» or «من
-    غير تذكير» with «ضيف تذكير», and a neutral «اتبعت» badge once sent; a voided invoice shows none. Both
-    buttons open `showReminderSheet` (`ReminderCubit`, `ReminderTarget`): the same switch and choices as 03,
-    preselected from the stored date, the phone field when the customer has none, and «حفظ», which writes
-    nothing for an unchanged date; the screen reloads after a save. The WhatsApp caption adds a line, «معاد
+    oil-change invoice draws a row above the footer, «معاد التغيير الجاي» over «يوم … تقريبًا» (a subtitle,
+    so no line cap cuts the date) with «تعديل», or «من غير تذكير» with «ضيف تذكير», and a neutral «اتبعت»
+    badge under the day once sent; a voided invoice shows none. Both buttons open `showReminderSheet`
+    (`ReminderCubit`, `ReminderTarget`): the same switch and choices as 03, preselected from the stored date,
+    the phone field when the customer has none, «حفظ», which writes nothing for an unchanged date, and
+    «رجوع», shut while it saves. A save refreshes 08 through `InvoiceCubit.refresh`, which keeps the invoice
+    on screen until the new one lands, so no spinner flashes. The WhatsApp caption adds a line, «معاد
     تغيير الزيت الجاي يوم {day month} تقريبًا، نشوفك بالسلامة», when the reminder's day is today or later
     (`InvoiceText.whatsappMessage(today:)`); no setting turns it off.
   - **The list.** `SalesRepository.watchReminders()` streams every unsent reminder of a live sale as
@@ -378,12 +387,14 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     injected clock and keeps an overdue one until it is sent or removed; `sendable` (a phone) lists first,
     oldest first, then `noPhone`. Home's `RemindersCard` shows `sendable` only: the count, the first three
     rows and «عرض الكل», which pushes `/oil-reminders` (`RemindersView`, no `extra`). With nothing to send the
-    card is hidden, so «من غير رقم» rows waiting on the list screen never pin it to home.
+    card is hidden, so «من غير رقم» rows waiting on the list screen never pin it to home; the sales tab's
+    app bar always carries a droplet button, «معادهم للتغيير», that pushes the list too.
   - **Sending.** A row's green «واتساب» opens WhatsApp through `sendTextOnWhatsapp`
     (`core/presentation/utils/whatsapp_sending.dart`, the channel's `sendText`: an `ACTION_SEND text/plain`
     with the `jid` extra, `wa.me` as the fallback) with an always-Arabic text (`ReminderText.message`, a month,
     never a day), and calls `markSent` only once WhatsApp opened. A «تراجع» snackbar (`CustomSnackBar`'s
-    `actionLabel`/`onAction`) clears it, and `sending` in the state ignores a second tap meanwhile. A row with
+    `actionLabel`/`onAction`, whose 15 seconds run only while the app is resumed and start over on return)
+    clears it, and `sending` in the state ignores a second tap meanwhile. A row with
     no phone offers «زوّد رقمه», which opens the sheet. A tap or a long press on a row opens its menu (a
     keyboard cannot reach `onLongPress`): «غيّر المعاد» (the sheet) and «شيل» (deletes it, with «تراجع»
     putting it back). A sent reminder is not listed again; the seller sets a new date on 08 to remind again.
@@ -501,8 +512,8 @@ archive of voided sales are out (corrections spec Out); editing a payment waits 
 selling one by the litre, are out (used-oil spec Out). A barcode on a piece,
 models under one filter type, and a computed average are out (filters spec Out). A barcode is read
 only on 05 and 03b: no screen adds one to an existing product, 04, the invoice and the export show
-none, and nothing looks one up online (barcode spec Out). WhatsApp sends from 07, 08 and the
-reminder list only: nothing from 06, in bulk, on a schedule or without the seller's tap (WhatsApp spec,
+none, and nothing looks one up online (barcode spec Out). WhatsApp sends from 07, 08, the
+reminder list and home's reminders card only: nothing from 06, in bulk, on a schedule or without the seller's tap (WhatsApp spec,
 Revision Out). The oil-change reminder has no kilometres, no notification, no second reminder for one
 change and no send without the seller's tap, and a sale with no oil change gets none (reminder spec
 Non-goals).

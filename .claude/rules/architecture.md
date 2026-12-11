@@ -117,9 +117,11 @@ transaction, and 08's sheet is the list's sheet, so a separate feature would imp
 back. `SalesLocalDataSource`, `SalesRepository`, `RemindersCubit`, `RemindersView`, `RemindersCard` and
 `showReminderSheet` are sales'. Home does not import a sales view: `HomeView` takes the card through its
 constructor (`remindersCard`) and the router's home branch passes `RemindersCard()`, as
-`SettingsView(extraCards:)` takes backup's and export's. Only the router, `OilApp` (which provides the
-app-scoped `RemindersCubit`) and DI import them; the rules that say what an oil change is stay in
-`products/model/oil_change.dart`.
+`SettingsView(extraCards:)` takes backup's and export's. Outside sales, only the router (`RemindersView`,
+`RemindersCard`), `OilApp` (which provides the app-scoped `RemindersCubit`) and DI (`initSales()`) reach the
+reminder screens and Cubit. `SalesRepository` carries the reminder reads and writes beside the rest of sales',
+and the home, debts, profits and export Cubits still import it for their own reads; none calls a reminder
+method. The rules that say what an oil change is stay in `products/model/oil_change.dart`.
 
 Backup is read the same way: only the router (`BackupCard`), DI, `OilApp` (the provider, the
 lifecycle listener and `BackupKeepAlive` in `MaterialApp.router`'s builder) and home import it,

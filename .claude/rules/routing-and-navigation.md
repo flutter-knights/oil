@@ -52,8 +52,9 @@ when a root flow is pushed over it. `test/app/routes/app_router_test.dart` pins 
   lands on that tab; a `push` stacks the tab's page over the current branch, so callers always
   pass the `int`.
 - `/profits` takes no `extra`; home's profit row pushes it. `/oil-reminders` takes none either: «عرض الكل»
-  on home's reminders card pushes it, and the list reads the app-scoped `RemindersCubit`, so there is
-  nothing to pass.
+  on home's reminders card and the sales tab's app-bar droplet button («معادهم للتغيير», always there, so
+  a list holding only «من غير رقم» rows, which home's card hides, is still reached) push it, and the list
+  reads the app-scoped `RemindersCubit`, so there is nothing to pass.
 - `/new-sale` takes an optional `DateTime` in `extra`: the sales tab passes the day it shows when that is
   not today, so the sale is dated that day. `/opening-debt` takes none; 06's app-bar button pushes it,
   and a save replaces it with `/customer-statement`.

@@ -16,9 +16,11 @@ a raw `FilledButton`, `OutlinedButton`, `TextButton`, `IconButton`, `TextField`,
 The kit has one raw Material control, `Switch`, and only `AppSwitchTile` builds it, so a feature draws a
 switch row through the tile (05's two rows, and 03's oil-change reminder).
 
-The old-debt form's date opens Material's own `showDatePicker` (today at most) from a tonal
-`CustomElevatedButton` with `AppIcons.calendar`; the kit has no date field until a second screen needs one.
-Its calendar draws Flutter's Arabic digits, not `AppFormat`'s Latin ones.
+Two screens open Material's own `showDatePicker` from a tonal `CustomElevatedButton` with
+`AppIcons.calendar`: the old-debt form's date (today at most) and `ReminderChoices`' «اختار يوم» (03 and
+08's reminder sheet: the day after the sale to a year on, opening on the stored day clamped into those
+bounds). The kit still has no date field: each caller is that kit button and one `showDatePicker` call. The
+calendar draws Flutter's Arabic digits, not `AppFormat`'s Latin ones.
 
 ## Catalogue
 
@@ -57,7 +59,7 @@ Its calendar draws Flutter's Arabic digits, not `AppFormat`'s Latin ones.
 
 ### Feedback
 - **showAppBottomSheet · AppBottomSheet · SheetHeader · SheetDragHandle** — root navigator, below the status bar; `enableDrag: false` for a sheet that must not close mid-write (the void sheets), with `PopScope` for back and the barrier and `showHandle: false` so no grab bar promises a drag (`title, subtitle, icon, tone, headerAction, showClose, showHandle, footer, child`)
-- **CustomSnackBar.showSuccess · showError** — its own live-region node (`message, duration, actionLabel, onAction`)
+- **CustomSnackBar.showSuccess · showError** — its own live-region node; its time runs only while the app is resumed and starts over in full on resume, so an undo outlasts a trip to WhatsApp (`message, duration, actionLabel, onAction`)
 - **CustomErrorView** (`message, onRetry, icon`) · **CustomEmptyView** (`title, message, icon, action`) · **ScrollableCenter** (`child, padding`)
 
 The debug-only gallery (Settings → "معرض المكونات", or `/gallery`) shows every one of them in
@@ -93,7 +95,7 @@ both languages.
 | an amount still owed (الباقي آجل, المتبقي, يفضل) | `danger` |
 | plate, optional, other meta, «اتبعت» on a sent reminder, the count of «من غير رقم» reminders | `neutral` |
 | success feedback | `success` |
-| WhatsApp: 07's button, 08's «واتساب» and the send sheet's icon | `success` |
+| WhatsApp: 07's button, 08's «واتساب», the send sheet's icon and the reminder rows' «واتساب» | `success` |
 | a backup waiting for the internet (09's status line) | `warning` |
 | a backup that failed (09's status line) | `danger` |
 | a loss («خسارة» on the profits hero and home's row, a losing day's net) and the profits screen's expenses | `danger` |
