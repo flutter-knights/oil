@@ -753,6 +753,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String whatsappInvoiceWithBalance(String owed) {
+    return 'The invoice with their whole balance ($owed EGP)';
+  }
+
+  @override
+  String get whatsappInvoiceOnly => 'The invoice only';
+
+  @override
+  String get invoiceAccountTotal => 'Your balance today';
+
+  @override
   String get whatsappSendFull => 'Full statement';
 
   @override
