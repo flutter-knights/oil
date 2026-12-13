@@ -10,6 +10,7 @@ class ReminderDraft extends Equatable {
   final OilKind kind;
   final DateTime changedOn;
   final DateTime remindOn;
+  final DateTime? sentAt;
 
   const ReminderDraft({
     this.customerId,
@@ -19,6 +20,7 @@ class ReminderDraft extends Equatable {
     required this.kind,
     required this.changedOn,
     required this.remindOn,
+    this.sentAt,
   });
 
   @override
@@ -30,5 +32,6 @@ class ReminderDraft extends Equatable {
     kind,
     changedOn,
     remindOn,
+    sentAt,
   ];
 }

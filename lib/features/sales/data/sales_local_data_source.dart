@@ -322,6 +322,7 @@ class SalesLocalDataSource {
     OilKind kind,
     DateTime? remindOn, {
     String? phone,
+    DateTime? sentAt,
   }) {
     return db.transaction(() async {
       final sale = await (db.select(
@@ -348,6 +349,7 @@ class SalesLocalDataSource {
         customerId: sale.customerId,
         plate: sale.plate,
         changedOn: dateOnly(sale.createdAt),
+        sentAt: sentAt,
       );
     });
   }
@@ -368,6 +370,7 @@ class SalesLocalDataSource {
               kind: Value(draft.kind.name),
               changedOn: draft.changedOn,
               remindOn: draft.remindOn,
+              sentAt: Value(draft.sentAt),
             ),
           );
       final replaced = [
@@ -532,6 +535,7 @@ class SalesLocalDataSource {
     required int customerId,
     required String? plate,
     required DateTime changedOn,
+    DateTime? sentAt,
   }) {
     return db
         .into(db.reminders)
@@ -543,11 +547,12 @@ class SalesLocalDataSource {
             kind: Value(kind.name),
             changedOn: changedOn,
             remindOn: remindOn,
+            sentAt: Value(sentAt),
           ),
           onConflict: DoUpdate(
             (_) => RemindersCompanion(
               remindOn: Value(remindOn),
-              sentAt: const Value(null),
+              sentAt: Value(sentAt),
               clearedBy: const Value(null),
               replacedBy: const Value(null),
             ),

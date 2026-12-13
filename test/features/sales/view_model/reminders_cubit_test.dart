@@ -247,8 +247,17 @@ void main() {
   });
 
   group('writes', () {
-    final sample = sampleReminder(id: 3, saleId: 7, kind: OilKind.gearbox);
-    final own = sampleReminder(id: 4, saleId: null);
+    final sample = sampleReminder(
+      id: 3,
+      saleId: 7,
+      kind: OilKind.gearbox,
+      sentAt: DateTime(2026, 7, 9, 18),
+    );
+    final own = sampleReminder(
+      id: 4,
+      saleId: null,
+      sentAt: DateTime(2026, 7, 9, 18),
+    );
 
     test('markSent and unmarkSent write by reminder id', () async {
       expect(await cubit.markSent(sample), isNull);
@@ -267,12 +276,18 @@ void main() {
     });
 
     test(
-      'restore puts a sale-backed reminder back through setReminder with its kind',
+      'restore puts a sale-backed reminder back through setReminder with its '
+      'kind and its sent day',
       () async {
         expect(await cubit.restore(sample), isNull);
 
         verify(
-          () => repository.setReminder(7, OilKind.gearbox, sample.remindOn),
+          () => repository.setReminder(
+            7,
+            OilKind.gearbox,
+            sample.remindOn,
+            sentAt: sample.sentAt,
+          ),
         ).called(1);
         verifyNever(() => repository.addReminder(any()));
       },
@@ -282,6 +297,7 @@ void main() {
       expect(await cubit.restore(own), isNull);
 
       verify(() => repository.addReminder(own.draft)).called(1);
+      expect(own.draft.sentAt, own.sentAt);
       verifyNever(() => repository.setReminder(any(), any(), any()));
     });
 

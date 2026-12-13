@@ -179,6 +179,7 @@ class Reminder extends Equatable {
     kind: kind,
     changedOn: changedOn,
     remindOn: remindOn,
+    sentAt: sentAt,
   );
 
   @override

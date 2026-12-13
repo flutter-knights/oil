@@ -78,6 +78,7 @@ class RemindersCubit extends Cubit<RemindersState> {
           saleId,
           reminder.kind,
           reminder.remindOn,
+          sentAt: reminder.sentAt,
         ),
         null => repository.addReminder(reminder.draft),
       });

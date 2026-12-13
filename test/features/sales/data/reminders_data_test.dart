@@ -7,8 +7,10 @@ import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/products/model/product.dart';
 import 'package:oil/features/products/model/product_draft.dart';
 import 'package:oil/features/sales/data/sales_local_data_source.dart';
+import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/sales/model/reminder.dart';
 import 'package:oil/features/sales/model/sale_line.dart';
+import 'package:oil/features/sales/view_model/reminders_cubit.dart';
 
 import '../../../support/products.dart';
 import '../../../support/sales.dart';
@@ -1170,6 +1172,38 @@ void main() {
         OilKind.engine,
         OilKind.gearbox,
       ]);
+    });
+  });
+
+  group('«شيل» then «تراجع»', () {
+    final sent = DateTime(2026, 7, 9, 18);
+
+    Future<void> removeThenRestore(int id) async {
+      final cubit = RemindersCubit(
+        repository: SalesRepository(local: source),
+        now: () => DateTime(2026, 7, 10, 12),
+      )..watch();
+      addTearDown(cubit.close);
+      await source.setSentAt(id, sent);
+      final reminder = (await streamed()).singleWhere((r) => r.id == id);
+
+      expect(await cubit.remove(reminder), isNull);
+      expect(await cubit.restore(reminder), isNull);
+
+      await pumpEventQueue();
+
+      expect(cubit.state.all, hasLength(1));
+      expect(cubit.state.notified.single.sentAt, sent);
+      expect(cubit.state.sendable, isEmpty);
+    }
+
+    test('keeps a sent sale-backed reminder sent', () async {
+      final saleId = await sell(plate: plate, remindOn: due);
+      await removeThenRestore(await reminderOf(saleId));
+    });
+
+    test('keeps a sent own-oil reminder sent', () async {
+      await removeThenRestore(await ownOil());
     });
   });
 }

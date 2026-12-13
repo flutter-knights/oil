@@ -264,8 +264,13 @@ void stubReminderWrites(
   Either<Failure, Unit> result = const Right(unit),
 ]) {
   when(
-    () =>
-        repository.setReminder(any(), any(), any(), phone: any(named: 'phone')),
+    () => repository.setReminder(
+      any(),
+      any(),
+      any(),
+      phone: any(named: 'phone'),
+      sentAt: any(named: 'sentAt'),
+    ),
   ).thenAnswer((_) async => result);
   when(
     () => repository.setSentAt(any(), any()),

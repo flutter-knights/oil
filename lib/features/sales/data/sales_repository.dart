@@ -81,9 +81,10 @@ class SalesRepository {
     OilKind kind,
     DateTime? remindOn, {
     String? phone,
+    DateTime? sentAt,
   }) => guard(
     () => local
-        .setReminder(saleId, kind, remindOn, phone: phone)
+        .setReminder(saleId, kind, remindOn, phone: phone, sentAt: sentAt)
         .then((_) => unit),
   );
 
