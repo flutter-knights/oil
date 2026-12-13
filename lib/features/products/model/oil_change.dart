@@ -27,8 +27,9 @@ final _gearWord = RegExp(
   'ناقل|جير|فتيس|ديفرنس|ترانس',
 );
 final _otherFluid = RegExp(
-  'hydraulic|grease|brake|coolant|antifreeze|radiator|'
-  'هيدروليك|شحم|فرامل|ردياتير|رادياتير|انتيفريز|تجمد|تبريد|كولانت',
+  'hydraulic|grease|brake|coolant|antifreeze|radiator|steering|'
+  'هيدروليك|شحم|فرامل|ردياتير|رادياتير|انتيفريز|تجمد|تبريد|كولانت|'
+  'باور|دركسيون|دريكسيون',
 );
 final _winter = RegExp(r'(?<!\d)(\d{1,2})\s*w');
 final _number = RegExp(r'(?<!\d)\d{2,3}(?!\d)');
@@ -39,10 +40,16 @@ String _plain(String value) =>
 String _folded(OilLine line) =>
     SearchText.fold('${line.brand} ${line.grade} ${line.name ?? ''}');
 
-bool _isGearGrade(String grade) => _number.allMatches(_plain(grade)).any((m) {
-  final number = int.parse(m.group(0)!);
-  return number >= _minGearGrade && number <= _maxGearGrade;
-});
+bool _isGearGrade(String grade) {
+  final plain = _plain(grade);
+  if (_winter.firstMatch(plain) case final winter?) {
+    return int.parse(winter.group(1)!) >= _minGearGrade;
+  }
+  return _number.allMatches(plain).any((m) {
+    final number = int.parse(m.group(0)!);
+    return number >= _minGearGrade && number <= _maxGearGrade;
+  });
+}
 
 bool isGearOil(OilLine line) {
   if (line.sizeMl == pieceSizeMl) return false;

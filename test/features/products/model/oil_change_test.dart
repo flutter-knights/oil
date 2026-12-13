@@ -83,6 +83,42 @@ void main() {
       }
     });
 
+    test('an engine grade with an approval code is engine oil', () {
+      for (final grade in ['5W-30 MB 229.5', '5W-30 B71 2290']) {
+        expect(isEngineOil(line(grade: grade)), isTrue, reason: grade);
+        expect(isGearOil(line(grade: grade)), isFalse, reason: grade);
+      }
+    });
+
+    test('a winter number from 70 or a bare number from 70 to 250 is gear', () {
+      for (final (grade, gear) in [
+        ('70W-90', true),
+        ('69W-90', false),
+        ('SAE 70', true),
+        ('SAE 69', false),
+        ('SAE 250', true),
+        ('SAE 251', false),
+        ('٨٠W-٩٠', true),
+      ]) {
+        expect(isGearOil(line(grade: grade)), gear, reason: grade);
+        expect(isEngineOil(line(grade: grade)), !gear, reason: grade);
+      }
+    });
+
+    test('power-steering fluid is neither, ATF or not', () {
+      for (final (grade, name) in [
+        ('Dexron II ATF', 'باور'),
+        ('ATF', 'Power Steering'),
+        ('Dexron III', 'زيت دركسيون'),
+        ('ATF', 'دريكسيون'),
+      ]) {
+        final fluid = line(grade: grade, name: name, sizeMl: 1000);
+        expect(isGearOil(fluid), isFalse, reason: '$grade $name');
+        expect(isEngineOil(fluid), isFalse, reason: '$grade $name');
+        expect(visitOf([fluid], kind: OilKind.gearbox), isNull);
+      }
+    });
+
     test('pieces and used oil are never gear oil', () {
       expect(
         isGearOil(line(grade: '', brand: '', name: 'فلتر فتيس', sizeMl: 0)),
