@@ -67,6 +67,29 @@ void main() {
     expect(cubit.state.match, isNull);
   });
 
+  test('the preset customer is kept over another whose name folds alike, '
+      'until the name is edited', () async {
+    when(() => repository.getCustomers()).thenAnswer(
+      (_) async => Right([
+        sampleCustomer(id: 4, name: 'احمد سعيد', phone: '01012345678'),
+        sampleCustomer(id: 7, name: 'أحمد سعيد', phone: '01198765432'),
+      ]),
+    );
+
+    await cubit.start(customerId: 7);
+
+    expect(cubit.state.match?.id, 7);
+    expect(cubit.state.text(NewReminderField.phone), '01198765432');
+
+    await cubit.submit();
+
+    expect(saved().customerId, 7);
+
+    cubit.fieldChanged(NewReminderField.customerName, 'احمد سعيد');
+
+    expect(cubit.state.match?.id, 4);
+  });
+
   test(
     'engine starts four months from the change day, gearbox a year',
     () async {

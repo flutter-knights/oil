@@ -12,7 +12,6 @@ import 'new_reminder_state.dart';
 class NewReminderCubit extends Cubit<NewReminderState> {
   final SalesRepository repository;
   final DateTime Function() now;
-  int? _customerId;
 
   NewReminderCubit({required this.repository, this.now = DateTime.now})
     : super(NewReminderState(changedOn: dateOnly(now())));
@@ -23,9 +22,12 @@ class NewReminderCubit extends Cubit<NewReminderState> {
       DateTime(today.year - 1, today.month, today.day);
 
   Future<void> start({int? customerId}) async {
-    _customerId ??= customerId;
     emit(
-      state.copyWith(status: NewReminderStatus.loading, failure: () => null),
+      state.copyWith(
+        presetId: customerId,
+        status: NewReminderStatus.loading,
+        failure: () => null,
+      ),
     );
     final result = await repository.getCustomers();
     if (isClosed) return;
@@ -44,7 +46,7 @@ class NewReminderCubit extends Cubit<NewReminderState> {
           ),
         );
         final preset = customers
-            .where((customer) => customer.id == _customerId)
+            .where((customer) => customer.id == state.presetId)
             .firstOrNull;
         if (preset != null) {
           fieldChanged(NewReminderField.customerName, preset.name);

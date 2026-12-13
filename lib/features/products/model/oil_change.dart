@@ -11,6 +11,7 @@ typedef OilLine = ({
   int sizeMl,
   bool byLiter,
   int qty,
+  bool usedOil,
 });
 
 typedef OilVisit = ({String brand, String grade, int ml});
@@ -28,8 +29,9 @@ final _gearWord = RegExp(
 );
 final _otherFluid = RegExp(
   'hydraulic|grease|brake|coolant|antifreeze|radiator|steering|'
+  'iso|vg|compressor|industrial|'
   'هيدروليك|شحم|فرامل|ردياتير|رادياتير|انتيفريز|تجمد|تبريد|كولانت|'
-  'باور|دركسيون|دريكسيون',
+  'باور|دركسيون|دريكسيون|كمبروسر|كومبروسر|كمبريسور|ضاغط|صناعي',
 );
 final _winter = RegExp(r'(?<!\d)(\d{1,2})\s*w');
 final _number = RegExp(r'(?<!\d)\d{2,3}(?!\d)');
@@ -52,7 +54,7 @@ bool _isGearGrade(String grade) {
 }
 
 bool isGearOil(OilLine line) {
-  if (line.sizeMl == pieceSizeMl) return false;
+  if (line.usedOil || line.sizeMl == pieceSizeMl) return false;
   if (line.grade.trim().isEmpty && (line.name ?? '').trim().isEmpty) {
     return false;
   }
@@ -62,7 +64,9 @@ bool isGearOil(OilLine line) {
 }
 
 bool isEngineOil(OilLine line) {
-  if (line.grade.trim().isEmpty || line.sizeMl == pieceSizeMl) return false;
+  if (line.usedOil || line.grade.trim().isEmpty || line.sizeMl == pieceSizeMl) {
+    return false;
+  }
   final folded = _folded(line);
   return !_gearWord.hasMatch(folded) &&
       !_otherFluid.hasMatch(folded) &&

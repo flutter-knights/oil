@@ -50,5 +50,6 @@ extension SaleLineOil on SaleLine {
     sizeMl: product.sizeMl,
     byLiter: unit == LineUnit.liter,
     qty: qty,
+    usedOil: product.usedOil,
   );
 }

@@ -8,6 +8,7 @@ OilLine line({
   int sizeMl = 4000,
   bool byLiter = false,
   int qty = 1,
+  bool usedOil = false,
 }) => (
   brand: brand,
   grade: grade,
@@ -15,6 +16,7 @@ OilLine line({
   sizeMl: sizeMl,
   byLiter: byLiter,
   qty: qty,
+  usedOil: usedOil,
 );
 
 void main() {
@@ -73,6 +75,28 @@ void main() {
       }
     });
 
+    test('ISO VG, compressor and industrial oils are neither', () {
+      for (final (grade, name) in [
+        ('ISO 100', null),
+        ('VG 220', null),
+        ('ISO VG 68', null),
+        ('100', 'Compressor Oil'),
+        ('150', 'زيت كمبروسر'),
+        ('220', 'Industrial'),
+        ('90', 'زيت صناعي'),
+      ]) {
+        final fluid = line(brand: '', grade: grade, name: name, sizeMl: 20000);
+        expect(isGearOil(fluid), isFalse, reason: '$grade $name');
+        expect(isEngineOil(fluid), isFalse, reason: '$grade $name');
+        expect(visitOf([fluid], kind: OilKind.gearbox), isNull);
+      }
+      expect(isGearOil(line(grade: '75W-90')), isTrue);
+      expect(
+        isGearOil(line(brand: 'Castrol', grade: 'Syntrax 75W-90')),
+        isTrue,
+      );
+    });
+
     test('an engine product line number is not a gear grade', () {
       for (final (brand, grade) in [
         ('Total', 'Quartz 9000 5W-40'),
@@ -124,6 +148,25 @@ void main() {
         isGearOil(line(grade: '', brand: '', name: 'فلتر فتيس', sizeMl: 0)),
         isFalse,
       );
+    });
+
+    test('an older used product, its size kept, is neither kind', () {
+      for (final (grade, name) in [
+        ('', 'زيت فتيس مستعمل'),
+        ('80W-90', 'هالك'),
+        ('20W-50', 'زيت موتور مستعمل'),
+      ]) {
+        final used = line(
+          brand: '',
+          grade: grade,
+          name: name,
+          sizeMl: 20000,
+          usedOil: true,
+        );
+        expect(isGearOil(used), isFalse, reason: '$grade $name');
+        expect(isEngineOil(used), isFalse, reason: '$grade $name');
+        expect(visitsOf([used]), isEmpty, reason: '$grade $name');
+      }
     });
 
     test('a gear, ATF or hydraulic word in the grade or brand is not', () {

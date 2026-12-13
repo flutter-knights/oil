@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/day_clock.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/utils/search_text.dart';
 import '../../products/model/oil_change.dart';
 import '../../products/model/product.dart';
 import '../model/costed_sale.dart';
@@ -219,6 +220,7 @@ class SalesLocalDataSource {
     unit: LineUnit.values.byName(line.unit),
     qty: line.qty,
     unitPrice: Money(line.unitPrice),
+    usedOil: product.usedOil,
   );
 
   Future<Money> _owed(int customerId) async {
@@ -375,7 +377,8 @@ class SalesLocalDataSource {
           );
       final replaced = [
         for (final row in await _liveOnCar(customerId, draft.plate, draft.kind))
-          if (row.id != id) row.id,
+          if (row.id != id && (!_blank(draft.plate) || _blank(row.plate)))
+            row.id,
       ];
       if (replaced.isNotEmpty) {
         await (db.update(db.reminders)..where((row) => row.id.isIn(replaced)))
@@ -495,6 +498,8 @@ class SalesLocalDataSource {
                 _live(row),
           ))
           .getSingleOrNull();
+
+  bool _blank(String? plate) => SearchText.fold(plate ?? '').isEmpty;
 
   Future<List<ReminderRow>> _liveOnCar(
     int customerId,

@@ -131,6 +131,7 @@ class AppDatabase extends _$AppDatabase {
         sizeMl: product.sizeMl,
         byLiter: line.unit == 'liter',
         qty: line.qty,
+        usedOil: product.usedOil,
       ));
     }
     for (final MapEntry(key: id, value: oil) in lines.entries) {

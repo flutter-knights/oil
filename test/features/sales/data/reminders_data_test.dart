@@ -2,10 +2,12 @@ import 'package:drift/drift.dart' show BooleanExpressionOperators, Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/core/database/app_database.dart';
+import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/products/data/products_local_data_source.dart';
 import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/products/model/product.dart';
 import 'package:oil/features/products/model/product_draft.dart';
+import 'package:oil/features/products/model/sale_mode.dart';
 import 'package:oil/features/sales/data/sales_local_data_source.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/sales/model/reminder.dart';
@@ -494,6 +496,18 @@ void main() {
       final id = await ownOil();
 
       expect(await liveIds(), [gearbox, otherCar, theirs, id]);
+    });
+
+    test('with no plate it replaces only the customer’s plateless reminders of '
+        'its kind, never a car’s', () async {
+      final sold = await reminderOf(await sell(plate: plate, remindOn: due));
+      final otherCar = await ownOil(plate: otherPlate);
+      final plateless = await ownOil(plate: null);
+
+      final id = await ownOil(plate: ' ');
+
+      expect(await liveIds(), [sold, otherCar, id]);
+      expect((await byId(plateless)).replacedBy, id);
     });
 
     test('two own-oil reminders of different customers both insert', () async {
@@ -1095,6 +1109,33 @@ void main() {
       expect(invoice.visits.keys, [OilKind.engine]);
       expect(invoice.reminders, isEmpty);
     });
+
+    test(
+      'an older used product with a gear word is not an oil change',
+      () async {
+        final used = await stock(
+          const ProductDraft(
+            name: 'زيت فتيس مستعمل',
+            brand: '',
+            grade: '',
+            sizeMl: 20000,
+            saleMode: SaleMode.whole,
+            cost: Money.zero,
+            wholePrice: Money.pounds(300),
+            sealedQty: 0,
+            looseMl: 0,
+            minSealed: 0,
+            usedOil: true,
+          ),
+        );
+        final id = await sell(line: sampleLine(product: used, qty: 1));
+
+        final invoice = await source.getInvoice(id);
+
+        expect(invoice.lines.single.usedOil, isTrue);
+        expect(invoice.visits, isEmpty);
+      },
+    );
 
     test('a sale that is not an oil change says so', () async {
       final coolant = await stock(

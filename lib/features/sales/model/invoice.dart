@@ -15,6 +15,7 @@ class InvoiceLine extends Equatable {
   final LineUnit unit;
   final int qty;
   final Money unitPrice;
+  final bool usedOil;
 
   const InvoiceLine({
     required this.productId,
@@ -25,6 +26,7 @@ class InvoiceLine extends Equatable {
     required this.unit,
     required this.qty,
     required this.unitPrice,
+    this.usedOil = false,
   });
 
   int get count => unit.count(qty);
@@ -41,6 +43,7 @@ class InvoiceLine extends Equatable {
     unit,
     qty,
     unitPrice,
+    usedOil,
   ];
 }
 
@@ -71,6 +74,7 @@ List<PrintedLine> printedLines(List<InvoiceLine> lines) {
               unit: first.line.unit,
               qty: first.line.qty + line.qty,
               unitPrice: first.line.unitPrice,
+              usedOil: first.line.usedOil,
             ),
             total: first.total + line.total,
           );
@@ -86,6 +90,7 @@ extension InvoiceLineOil on InvoiceLine {
     sizeMl: sizeMl,
     byLiter: unit == LineUnit.liter,
     qty: qty,
+    usedOil: usedOil,
   );
 }
 

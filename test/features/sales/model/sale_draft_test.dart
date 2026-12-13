@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
+import 'package:oil/features/sales/model/sale_line.dart';
 
 import '../../../support/products.dart';
 import '../../../support/sales.dart';
@@ -38,5 +39,15 @@ void main() {
     ]);
     final topUp = sampleLine(product: sampleProduct(sizeMl: 1000), qty: 1);
     expect(sampleSaleDraft(lines: [topUp]).visits, isEmpty);
+  });
+
+  test('an older used product with a gear word makes no visit', () {
+    final used = sampleLine(
+      product: sampleUsedOil(name: 'زيت فتيس مستعمل'),
+      qty: 1,
+    );
+
+    expect(used.oilLine.usedOil, isTrue);
+    expect(sampleSaleDraft(lines: [used]).visits, isEmpty);
   });
 }

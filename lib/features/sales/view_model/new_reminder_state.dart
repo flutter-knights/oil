@@ -19,6 +19,7 @@ enum NewReminderStatus {
 
 final class NewReminderState extends Equatable {
   final List<Customer> customers;
+  final int? presetId;
   final Map<NewReminderField, String> input;
   final OilKind kind;
   final DateTime changedOn;
@@ -30,6 +31,7 @@ final class NewReminderState extends Equatable {
 
   const NewReminderState({
     this.customers = const [],
+    this.presetId,
     this.input = const {},
     this.kind = OilKind.engine,
     required this.changedOn,
@@ -42,7 +44,14 @@ final class NewReminderState extends Equatable {
 
   String text(NewReminderField field) => (input[field] ?? '').trim();
 
-  Customer? get match => customers.named(text(NewReminderField.customerName));
+  Customer? get match {
+    final name = text(NewReminderField.customerName);
+    final preset = customers
+        .where((customer) => customer.id == presetId)
+        .firstOrNull;
+    if (preset != null && preset.name.trim() == name) return preset;
+    return customers.named(name);
+  }
 
   ReminderSpan? get activeSpan => pick.activeSpan('', kind: kind);
 
@@ -54,6 +63,7 @@ final class NewReminderState extends Equatable {
 
   NewReminderState copyWith({
     List<Customer>? customers,
+    int? presetId,
     Map<NewReminderField, String>? input,
     OilKind? kind,
     DateTime? changedOn,
@@ -65,6 +75,7 @@ final class NewReminderState extends Equatable {
   }) {
     return NewReminderState(
       customers: customers ?? this.customers,
+      presetId: presetId ?? this.presetId,
       input: input ?? this.input,
       kind: kind ?? this.kind,
       changedOn: changedOn ?? this.changedOn,
@@ -79,6 +90,7 @@ final class NewReminderState extends Equatable {
   @override
   List<Object?> get props => [
     customers,
+    presetId,
     input,
     kind,
     changedOn,
