@@ -238,6 +238,16 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   (`printing` draws the preview and «مشاركة»). Every string reaches the PDF through `pdfText` — see
   `.claude/rules/localization.md`. Spec and plan: `docs/superpowers/specs/2026-10-08-invoice-design.md`
   and the matching plan.
+  Every PDF that prints sale lines (`buildInvoicePdf`, the preview and `withBalance` alike, and
+  `buildStatementPdf` for each invoice) prints `printedLines(invoice.lines)` (`sales/model/invoice.dart`):
+  lines with the same `productId`, `LineUnit` and agreed `unitPrice` become one `PrintedLine` where the first
+  of them was, their `qty` added (7 L + 0.5 L → «7.5 لتر», filter + filter → «2 قطعة») and their `total` the
+  sum of the lines' own totals, never recomputed from the merged quantity, since a litre line rounds to whole
+  pounds (¼ L + ¼ L at 145 ج.م is 36 + 36 = 72, not 73), so the rows still add up to `sales.total`.
+  `pdfLineRow` takes a `PrintedLine` and prints its `total`. Lines at another price, unit or product stay
+  apart, and nothing merges across invoices. 03, 08's screen, `Invoice.lines`, the WhatsApp caption and the
+  stored sale keep every line apart. Spec and plan:
+  `docs/superpowers/specs/2026-12-13-invoice-pdf-merged-lines-design.md` and the matching plan.
 - `pdf` 3.13.1 and `printing` 5.15.1 are dependencies. `printing` does not export its platform
   interface, so tests mock its method channel, `net.nfet.printing`.
 - `lib/features/debts/` — the debts tab (06), the customer statement (07, 07c) and the payment
@@ -286,15 +296,18 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     `payments`, `remaining`, `split(amount)` for the oldest-first preview). `watchAccounts()` (sorted by what
     is owed, then name) and `watchAccount(id)` read it, so the list and the page cannot disagree.
   - **Opening balance.** Entered with a new supplier, as an amount and the day it was owed since: a
-    `supplier_invoices` row with `is_opening = 1` stored at that day's midnight (`dateOnly`), so it sorts first
-    and is paid first. There is no "no lines" marker: the column says so.
+    `supplier_invoices` row with `is_opening = 1` stored at that day's midnight (`dateOnly`), so it sorts before
+    the same day's invoices and is paid before them; an invoice back-dated before it is older and is paid
+    first. There is no "no lines" marker: the column says so. Its void sheet reads «إلغاء المديونية القديمة»,
+    and once paid off its row under «فواتير خالصة» reads «المديونية القديمة».
   - **Paid now.** An invoice saved with «دفعت كام دلوقتي» above 0 writes one `source = 'invoice'` payment,
     allocated whole to it, in the same transaction. `voidPayment` touches only `source = 'payment'`, so a
     paid-now is never voided alone: it is voided with its invoice.
   - **Voids.** `voidInvoice` flags the invoice and every live payment allocated to it, whole, in one
     transaction, so a payment that also paid another invoice re-opens it; the voided invoice leaves the
-    lists and its payments stay in the history marked «ملغاة». `voidPayment` re-opens what it paid. Each
-    void sheet says every consequence in its own sentence before it happens.
+    lists and its payments stay in the history marked «ملغاة», as its sheet says. `voidPayment` re-opens what it
+    paid. Each void sheet says every consequence in its own sentence before it happens. The list's app-bar
+    «مورد جديد» is disabled until the list has loaded, so `NewSupplierCubit` always has the taken names.
   - **Payments.** Oldest first only. `allocateOldestFirst` (`core/utils/allocation.dart`, over `(id,
     remaining)` records) is shared with debts' `allocate()` and never copied.
   - **Wiring.** Seven factory Cubits (`SuppliersCubit`, `SupplierCubit`, `NewSupplierCubit`,
@@ -374,8 +387,10 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   engine lines (`isEngineOil`: a grade, not by the piece, no gear, ATF, hydraulic or grease word, none of the
   similar non-engine fluids (transmission, brake, coolant or antifreeze, …), no gear grade; any engine
   viscosity, with or without a W) totalling 2 L or more (`minVisitMl`), or gear lines (`isGearOil`: not by the
-  piece, a grade or a name, a gear word, or a grade holding a number from 70 to 250 with or without a W, never
-  a hydraulic, grease, brake or coolant line) totalling 1 L or more (`minGearVisitMl`). Neither has an upper
+  piece, a grade or a name, a gear word, or a gear grade: a winter number of 70 or more when the grade has a W
+  (75W-90, so an approval code such as «5W-30 MB 229.5» stays engine), else a number from 70 to 250 (SAE 90,
+  80-90, 140); never a hydraulic, grease, brake, coolant or power-steering line, so a 1 L ATF bottle named for
+  the steering («باور», «دركسيون») is neither kind) totalling 1 L or more (`minGearVisitMl`). Neither has an upper
   limit and no container line is skipped, since a trailer takes 20–40 L from a drum; `visitsOf` returns both
   kinds a sale makes. `intervalMonths` gives an engine grade's default by its winter number (0W and 5W 6
   months, 10W 4, 15W to 25W 3, none 4) and a gearbox 12 months always; `addMonths` and
@@ -392,12 +407,15 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     Schema 2 created the table; schema 3's `from < 3` step rebuilds it with `alterTable`, filling `customer_id`,
     `plate` and `changed_on` from the row's sale, `kind` as engine and `replaced_by` empty, then
     `dateReminderChanges()` sets each `changed_on` to the sale's local midnight in Dart, so a sale made at 23:30
-    keeps its own day. Every row keeps its id, `remind_on`, `sent_at` and `cleared_by`; a schema 1 database
+    keeps its own day, and `kindReminders()` sets `kind` to gearbox on a row whose sale's lines make a gearbox
+    visit and no engine visit (1.0.4 counted every grade as engine, so an 80W-90 sale could carry an engine
+    reminder); a sale with both visits keeps its engine row. Every row keeps its id, `remind_on`, `sent_at` and `cleared_by`; a schema 1 database
     gets the new shape from schema 2's `createTable`. `test/fixtures/schema_v2.sql` sits beside the v1 fixture
     and the migration test checks 1 → 3 and 2 → 3. Restore accepts a version-1 copy and leaves `reminders`
     empty (`BackupLocalDataSource._addedIn`); a version-2 copy, whose `reminders` has the old columns
-    (`_remindersV2`), comes back through one `INSERT … SELECT` over `backup.sales` (`_remindersFromV2`), and any
-    other column mismatch is still refused. A void flags the sale, so its reminder stays in the table and
+    (`_remindersV2`), comes back through one `INSERT … SELECT` over `backup.sales` (`_remindersFromV2`), then
+    `dateReminderChanges()` sets each `changed_on` to its local midnight and `kindReminders()` re-kinds the rows,
+    in the same transaction, and any other column mismatch is still refused. A void flags the sale, so its reminder stays in the table and
     leaves the list. Restore empties the tables children first (`allTables` reversed), so no sale's delete scans
     `reminders` for the unindexed `cleared_by`.
   - **03.** For each kind whose `visitOf` the lines make, engine first, a card between the lines and the payment
@@ -417,7 +435,7 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     own day. A card goes when the lines stop being a visit of its kind. `asksReminderPhone` (a cash sale with a
     reminder on for any kind, whose matched customer has no phone or is new) adds `PhoneField`
     (`sales/view/widgets/`: `CustomTextInput` with `ContactPhoneButton`, optional, «من غير رقم مش هنقدر نبعتله
-    تذكير»), the field the debt panel and 08's sheet use too, so there is never a second one. `SaleDraft`
+    تذكير») under the last card whose switch is on, the field the debt panel and 08's sheet use too, so there is never a second one. `SaleDraft`
     carries `remindOn` as a map by kind and the phone when the sale is آجل or `asksReminderPhone`; its `visits`
     is a getter over its lines.
   - **One live reminder per car and kind; the last write wins.** A reminder is **live** while `cleared_by` and
@@ -507,7 +525,8 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     and leaves a sale's other reminder alone. A row with
     no phone offers «زوّد رقمه», which opens the sheet. A tap or a long press on a row opens its menu (a
     keyboard cannot reach `onLongPress`): «غيّر المعاد» (the sheet) and «شيل» (deletes it, with «تراجع»
-    putting it back). The list's writes (`markSent`, `unmarkSent`, `remove`, `restore`) are keyed by the
+    putting it back with its `sent_at`, through `setReminder(…, sentAt:)` or `ReminderDraft.sentAt`, so a
+    sent one stays under «تم التنبيه»). The list's writes (`markSent`, `unmarkSent`, `remove`, `restore`) are keyed by the
     reminder's id, so «تم التنبيه» and «شيل» act on one of a sale's two reminders only. A sent reminder stays a
     week under «تم التنبيه», then leaves the list; it leaves at once when the car's next oil change of its
     kind clears it.

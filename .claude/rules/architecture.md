@@ -195,7 +195,10 @@ A new column on an existing table also changes restore's column check, which com
 names with the copy's, so a changed table's restore maps an older copy's columns before it ships, as
 `reminders` at 2 does: a version-2 copy, whose `reminders` has `_remindersV2`'s columns, is inserted through
 one `INSERT … SELECT` that joins `backup.sales` for the columns it lacks. Any other column mismatch stays
-`InvalidBackupFailure`.
+`InvalidBackupFailure`. A value an older schema could not hold is derived in Dart by one `AppDatabase` method
+that both the `onUpgrade` step and the restore call, as `dateReminderChanges()` and `kindReminders()` do for
+`reminders` at 2. `kindReminders()` reads `visitOf` from `products/model/oil_change.dart`, the one feature model
+`core/database/` imports, so the migration and the app never disagree on what an oil change is.
 
 ## Naming conventions
 
