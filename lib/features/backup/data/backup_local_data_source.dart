@@ -18,6 +18,13 @@ class BackupLocalDataSource {
   static const _header = 'SQLite format 3\u0000';
   static const _prefixes = ['oil_snapshot_', 'oil_restore_'];
   static const _addedIn = {'reminders': 2};
+  static const _remindersV2 = 'id,sale_id,remind_on,sent_at,cleared_by';
+  static const _remindersFromV2 =
+      'INSERT INTO main.reminders (id, sale_id, customer_id, plate, kind, '
+      'changed_on, remind_on, sent_at, cleared_by, replaced_by) '
+      "SELECT r.id, r.sale_id, s.customer_id, s.plate, 'engine', s.created_at, "
+      'r.remind_on, r.sent_at, r.cleared_by, NULL '
+      'FROM backup.reminders r JOIN backup.sales s ON s.id = r.sale_id';
 
   Stream<void> watchChanges() => Stream.fromFuture(
     db.customSelect('SELECT 1').get(),
@@ -43,7 +50,7 @@ class BackupLocalDataSource {
     }
     await db.customStatement('ATTACH DATABASE ? AS backup', [file.path]);
     try {
-      final copied = await _check();
+      final (copied, version) = await _check();
       await db.transaction(() async {
         await db.customStatement('PRAGMA defer_foreign_keys = ON');
         for (final table in db.allTables.toList().reversed) {
@@ -51,9 +58,12 @@ class BackupLocalDataSource {
         }
         for (final name in copied) {
           await db.customStatement(
-            'INSERT INTO main.$name SELECT * FROM backup.$name',
+            version == 2 && name == 'reminders'
+                ? _remindersFromV2
+                : 'INSERT INTO main.$name SELECT * FROM backup.$name',
           );
         }
+        if (version == 2) await db.dateReminderChanges();
         await db.customStatement(
           'UPDATE main.sqlite_sequence SET seq = max(seq, coalesce('
           '(SELECT b.seq FROM backup.sqlite_sequence b '
@@ -70,7 +80,7 @@ class BackupLocalDataSource {
     if (await file.exists()) await file.delete();
   }
 
-  Future<List<String>> _check() async {
+  Future<(List<String>, int)> _check() async {
     final version = (await _pragma(
       'user_version',
     )).single.read<int>('user_version');
@@ -89,7 +99,9 @@ class BackupLocalDataSource {
       final name = table.actualTableName;
       final columns = await _columns(name, 'backup');
       if (columns.isEmpty && version < (_addedIn[name] ?? 0)) continue;
-      if (columns != await _columns(name, 'main')) {
+      final known =
+          version == 2 && name == 'reminders' && columns == _remindersV2;
+      if (!known && columns != await _columns(name, 'main')) {
         throw const InvalidBackupFailure('The copy has other columns.');
       }
       copied.add(name);
@@ -100,7 +112,7 @@ class BackupLocalDataSource {
     if (settings.read<int>('total') != 1) {
       throw const InvalidBackupFailure('The copy lacks its one settings row.');
     }
-    return copied;
+    return (copied, version);
   }
 
   Future<List<QueryRow>> _pragma(String name) =>

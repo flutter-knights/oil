@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../utils/day_clock.dart';
 import 'tables/customers_table.dart';
 import 'tables/expenses_table.dart';
 import 'tables/payment_allocations_table.dart';
@@ -31,7 +32,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'oil'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -47,6 +48,28 @@ class AppDatabase extends _$AppDatabase {
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.createTable(reminders);
+      if (from < 3) {
+        if (from == 2) {
+          await m.alterTable(
+            TableMigration(
+              reminders,
+              columnTransformer: {
+                reminders.customerId: const CustomExpression<int>(
+                  '(SELECT customer_id FROM sales WHERE sales.id = reminders.sale_id)',
+                ),
+                reminders.plate: const CustomExpression<String>(
+                  '(SELECT plate FROM sales WHERE sales.id = reminders.sale_id)',
+                ),
+                reminders.changedOn: const CustomExpression<DateTime>(
+                  '(SELECT created_at FROM sales WHERE sales.id = reminders.sale_id)',
+                ),
+              },
+              newColumns: [reminders.kind, reminders.replacedBy],
+            ),
+          );
+          await dateReminderChanges();
+        }
+      }
     },
     beforeOpen: (_) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -59,6 +82,20 @@ class AppDatabase extends _$AppDatabase {
       );
     },
   );
+
+  Future<void> dateReminderChanges() async {
+    final rows = await (selectOnly(
+      reminders,
+    )..addColumns([reminders.id, reminders.changedOn])).get();
+    for (final row in rows) {
+      final changedOn = row.read(reminders.changedOn)!;
+      final day = dateOnly(changedOn);
+      if (day == changedOn) continue;
+      await (update(reminders)
+            ..where((reminder) => reminder.id.equals(row.read(reminders.id)!)))
+          .write(RemindersCompanion(changedOn: Value(day)));
+    }
+  }
 }
 
 extension SaleLinesCheck on AppDatabase {

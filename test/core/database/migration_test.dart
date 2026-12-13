@@ -1,9 +1,12 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/core/database/app_database.dart';
 import 'package:sqlite3/sqlite3.dart' as raw;
+
+import '../../support/sales.dart';
 
 void main() {
   late Directory dir;
@@ -57,7 +60,7 @@ void main() {
           .customSelect('PRAGMA user_version')
           .map((row) => row.read<int>('user_version'))
           .getSingle();
-      expect(version, 2);
+      expect(version, 3);
 
       expect((await db.select(db.products).getSingle()).barcode, '6221');
       expect((await db.select(db.customers).getSingle()).name, 'محمد فتحي');
@@ -76,7 +79,9 @@ void main() {
           .into(db.reminders)
           .insert(
             RemindersCompanion.insert(
-              saleId: 1,
+              saleId: const Value(1),
+              customerId: 1,
+              changedOn: DateTime(2026, 3, 10),
               remindOn: DateTime(2027, 3, 1),
             ),
           );
@@ -84,10 +89,71 @@ void main() {
       expect(reminder.saleId, 1);
       expect(reminder.sentAt, isNull);
       expect(reminder.clearedBy, isNull);
+      expect(reminder.kind, 'engine');
     },
   );
 
-  test('a fresh database is created at 2 with reminders', () async {
+  test(
+    'a schema 2 database keeps each reminder, filled from its sale',
+    () async {
+      final file = File('${dir.path}/oil.sqlite');
+      final old = raw.sqlite3.open(file.path)
+        ..execute(File('test/fixtures/schema_v2.sql').readAsStringSync())
+        ..execute('PRAGMA user_version = 2');
+      final counts = {
+        for (final table in [
+          'products',
+          'customers',
+          'sales',
+          'sale_lines',
+          'payments',
+          'payment_allocations',
+          'expenses',
+          'settings',
+        ])
+          table: old.select('SELECT count(*) AS n FROM $table').single['n'],
+      };
+      old.close();
+
+      final db = AppDatabase(NativeDatabase(file));
+      addTearDown(db.close);
+
+      final version = await db
+          .customSelect('PRAGMA user_version')
+          .map((row) => row.read<int>('user_version'))
+          .getSingle();
+      expect(version, 3);
+
+      await expectSchemaTwoReminders(db);
+
+      for (final MapEntry(key: table, value: count) in counts.entries) {
+        final now = await db
+            .customSelect('SELECT count(*) AS n FROM $table')
+            .getSingle();
+        expect(now.read<int>('n'), count, reason: table);
+      }
+      expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
+
+      RemindersCompanion onSale2(String kind) => RemindersCompanion.insert(
+        saleId: const Value(2),
+        customerId: 1,
+        kind: Value(kind),
+        changedOn: DateTime(2026, 11, 20),
+        remindOn: DateTime(2027, 11, 20),
+      );
+      await db.into(db.reminders).insert(onSale2('gearbox'));
+      await expectLater(
+        db.into(db.reminders).insert(onSale2('engine')),
+        throwsA(isA<raw.SqliteException>()),
+      );
+      await expectLater(
+        db.into(db.reminders).insert(onSale2('brake')),
+        throwsA(isA<raw.SqliteException>()),
+      );
+    },
+  );
+
+  test('a fresh database is created at 3 with reminders', () async {
     final db = AppDatabase(NativeDatabase(File('${dir.path}/fresh.sqlite')));
     addTearDown(db.close);
 
@@ -95,7 +161,7 @@ void main() {
         .customSelect('PRAGMA user_version')
         .map((row) => row.read<int>('user_version'))
         .getSingle();
-    expect(version, 2);
+    expect(version, 3);
     expect(await db.select(db.reminders).get(), isEmpty);
     expect(await db.select(db.settings).getSingle(), isNotNull);
   });

@@ -10,6 +10,8 @@ import 'package:oil/core/error/failures.dart';
 import 'package:oil/features/backup/data/backup_local_data_source.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
+import '../../../support/sales.dart';
+
 Future<int> _addCustomer(AppDatabase database, String name) => database
     .into(database.customers)
     .insert(CustomersCompanion.insert(name: name));
@@ -136,7 +138,12 @@ Future<List<String>> _schemas(AppDatabase database) async => [
 Future<int> _addReminder(AppDatabase database, int saleId) => database
     .into(database.reminders)
     .insert(
-      RemindersCompanion.insert(saleId: saleId, remindOn: DateTime(2027, 2, 1)),
+      RemindersCompanion.insert(
+        saleId: Value(saleId),
+        customerId: 1,
+        changedOn: DateTime(2026, 10, 9),
+        remindOn: DateTime(2027, 2, 1),
+      ),
     );
 
 void _edit(File file, List<String> statements) {
@@ -189,6 +196,16 @@ void main() {
     return file;
   }
 
+  File versionTwoCopy([List<String> extra = const []]) {
+    final file = File('${temp.path}/v2.sqlite');
+    _edit(file, [
+      File('test/fixtures/schema_v2.sql').readAsStringSync(),
+      'PRAGMA user_version = 2',
+      ...extra,
+    ]);
+    return file;
+  }
+
   Future<void> expectRefused(File copy, Matcher failure) async {
     for (var i = 0; i < 3; i++) {
       await _addSale(db, 1);
@@ -203,7 +220,7 @@ void main() {
     expect(await _schemas(db), ['main']);
   }
 
-  test('a snapshot holds the rows and user_version 2, in a new file each '
+  test('a snapshot holds the rows and user_version 3, in a new file each '
       'time that replaces the one before', () async {
     await _seed(db);
 
@@ -217,8 +234,8 @@ void main() {
     final copy = AppDatabase(NativeDatabase(second));
     addTearDown(copy.close);
     final version = await copy.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 2);
-    expect(source.schemaVersion, 2);
+    expect(version.read<int>('user_version'), 3);
+    expect(source.schemaVersion, 3);
     expect(await _rows(copy), await _rows(db));
   });
 
@@ -338,7 +355,7 @@ void main() {
   });
 
   test('refuses a copy from a newer version', () async {
-    final copy = await brokenCopy(['PRAGMA user_version = 3']);
+    final copy = await brokenCopy(['PRAGMA user_version = 4']);
 
     await expectRefused(copy, isA<IncompatibleBackupFailure>());
   });
@@ -372,7 +389,7 @@ void main() {
     expect(await _addReminder(db, 1), 2);
   });
 
-  test('a version 2 copy brings its reminders back', () async {
+  test('a version 3 copy brings its reminders back', () async {
     await _seed(db);
     await _addReminder(db, 2);
     final copy = await source.snapshot();
@@ -386,6 +403,30 @@ void main() {
     expect(rows['reminders'], hasLength(1));
     expect(await _rows(db), rows);
   });
+
+  test('a version 2 copy maps its reminders onto their sales', () async {
+    await _seed(db);
+    await _addReminder(db, 2);
+
+    await source.restore(versionTwoCopy());
+
+    await expectSchemaTwoReminders(db);
+    expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
+    expect(await _schemas(db), ['main']);
+    expect(await _addReminder(db, 4), greaterThan(3));
+  });
+
+  test(
+    'a version 2 copy whose reminders have other columns is refused',
+    () async {
+      await _seed(db);
+      final copy = versionTwoCopy([
+        'ALTER TABLE reminders ADD COLUMN note TEXT',
+      ]);
+
+      await expectRefused(copy, isA<InvalidBackupFailure>());
+    },
+  );
 
   test('a version 1 copy with other columns is still refused', () async {
     await _seed(db);

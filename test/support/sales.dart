@@ -1,8 +1,10 @@
 import 'package:dartz/dartz.dart';
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show OrderingTerm, Value;
+import 'package:flutter_test/flutter_test.dart' show expect, isNull;
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/database/app_database.dart';
 import 'package:oil/core/error/failures.dart';
+import 'package:oil/core/utils/day_clock.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/products/model/product.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
@@ -278,4 +280,33 @@ Future<int> insertPayment(
     }
     return paymentId;
   });
+}
+
+Future<void> expectSchemaTwoReminders(AppDatabase db) async {
+  final reminders = await (db.select(
+    db.reminders,
+  )..orderBy([(row) => OrderingTerm.asc(row.id)])).get();
+  expect(reminders.map((row) => row.id), [1, 2, 3]);
+  final [live, sent, cleared] = reminders;
+  expect(live.saleId, 2);
+  expect(live.customerId, 1);
+  expect(live.plate, 'ن ص ق 7310');
+  expect(live.kind, 'engine');
+  expect(live.sentAt, isNull);
+  expect(live.clearedBy, isNull);
+  expect(live.replacedBy, isNull);
+  expect(live.remindOn, DateTime.fromMillisecondsSinceEpoch(1803074400000));
+  expect(sent.saleId, 3);
+  expect(sent.customerId, 2);
+  expect(sent.plate, isNull);
+  expect(sent.sentAt, DateTime.fromMillisecondsSinceEpoch(1796727600000));
+  expect(cleared.saleId, 1);
+  expect(cleared.plate, 'ق ط ر 1234');
+  expect(cleared.clearedBy, 4);
+  final sales = {
+    for (final sale in await db.select(db.sales).get()) sale.id: sale,
+  };
+  for (final reminder in reminders) {
+    expect(reminder.changedOn, dateOnly(sales[reminder.saleId]!.createdAt));
+  }
 }

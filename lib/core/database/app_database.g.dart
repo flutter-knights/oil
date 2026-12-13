@@ -3439,12 +3439,59 @@ class $RemindersTable extends Reminders
   late final GeneratedColumn<int> saleId = GeneratedColumn<int>(
     'sale_id',
     aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES sales (id)',
+    ),
+  );
+  static const VerificationMeta _customerIdMeta = const VerificationMeta(
+    'customerId',
+  );
+  @override
+  late final GeneratedColumn<int> customerId = GeneratedColumn<int>(
+    'customer_id',
+    aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'UNIQUE REFERENCES sales (id)',
+      'REFERENCES customers (id)',
     ),
+  );
+  static const VerificationMeta _plateMeta = const VerificationMeta('plate');
+  @override
+  late final GeneratedColumn<String> plate = GeneratedColumn<String>(
+    'plate',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    check: () => const CustomExpression<String>(
+      'kind',
+    ).isIn(const ['engine', 'gearbox']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('engine'),
+  );
+  static const VerificationMeta _changedOnMeta = const VerificationMeta(
+    'changedOn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> changedOn = GeneratedColumn<DateTime>(
+    'changed_on',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
   );
   static const VerificationMeta _remindOnMeta = const VerificationMeta(
     'remindOn',
@@ -3480,13 +3527,32 @@ class $RemindersTable extends Reminders
       'REFERENCES sales (id)',
     ),
   );
+  static const VerificationMeta _replacedByMeta = const VerificationMeta(
+    'replacedBy',
+  );
+  @override
+  late final GeneratedColumn<int> replacedBy = GeneratedColumn<int>(
+    'replaced_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES reminders (id)',
+    ),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
     saleId,
+    customerId,
+    plate,
+    kind,
+    changedOn,
     remindOn,
     sentAt,
     clearedBy,
+    replacedBy,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3508,8 +3574,34 @@ class $RemindersTable extends Reminders
         _saleIdMeta,
         saleId.isAcceptableOrUnknown(data['sale_id']!, _saleIdMeta),
       );
+    }
+    if (data.containsKey('customer_id')) {
+      context.handle(
+        _customerIdMeta,
+        customerId.isAcceptableOrUnknown(data['customer_id']!, _customerIdMeta),
+      );
     } else if (isInserting) {
-      context.missing(_saleIdMeta);
+      context.missing(_customerIdMeta);
+    }
+    if (data.containsKey('plate')) {
+      context.handle(
+        _plateMeta,
+        plate.isAcceptableOrUnknown(data['plate']!, _plateMeta),
+      );
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    }
+    if (data.containsKey('changed_on')) {
+      context.handle(
+        _changedOnMeta,
+        changedOn.isAcceptableOrUnknown(data['changed_on']!, _changedOnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_changedOnMeta);
     }
     if (data.containsKey('remind_on')) {
       context.handle(
@@ -3531,11 +3623,21 @@ class $RemindersTable extends Reminders
         clearedBy.isAcceptableOrUnknown(data['cleared_by']!, _clearedByMeta),
       );
     }
+    if (data.containsKey('replaced_by')) {
+      context.handle(
+        _replacedByMeta,
+        replacedBy.isAcceptableOrUnknown(data['replaced_by']!, _replacedByMeta),
+      );
+    }
     return context;
   }
 
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {saleId, kind},
+  ];
   @override
   ReminderRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
@@ -3547,6 +3649,22 @@ class $RemindersTable extends Reminders
       saleId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}sale_id'],
+      ),
+      customerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}customer_id'],
+      )!,
+      plate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plate'],
+      ),
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      changedOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}changed_on'],
       )!,
       remindOn: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
@@ -3560,6 +3678,10 @@ class $RemindersTable extends Reminders
         DriftSqlType.int,
         data['${effectivePrefix}cleared_by'],
       ),
+      replacedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}replaced_by'],
+      ),
     );
   }
 
@@ -3571,22 +3693,40 @@ class $RemindersTable extends Reminders
 
 class ReminderRow extends DataClass implements Insertable<ReminderRow> {
   final int id;
-  final int saleId;
+  final int? saleId;
+  final int customerId;
+  final String? plate;
+  final String kind;
+  final DateTime changedOn;
   final DateTime remindOn;
   final DateTime? sentAt;
   final int? clearedBy;
+  final int? replacedBy;
   const ReminderRow({
     required this.id,
-    required this.saleId,
+    this.saleId,
+    required this.customerId,
+    this.plate,
+    required this.kind,
+    required this.changedOn,
     required this.remindOn,
     this.sentAt,
     this.clearedBy,
+    this.replacedBy,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    map['sale_id'] = Variable<int>(saleId);
+    if (!nullToAbsent || saleId != null) {
+      map['sale_id'] = Variable<int>(saleId);
+    }
+    map['customer_id'] = Variable<int>(customerId);
+    if (!nullToAbsent || plate != null) {
+      map['plate'] = Variable<String>(plate);
+    }
+    map['kind'] = Variable<String>(kind);
+    map['changed_on'] = Variable<DateTime>(changedOn);
     map['remind_on'] = Variable<DateTime>(remindOn);
     if (!nullToAbsent || sentAt != null) {
       map['sent_at'] = Variable<DateTime>(sentAt);
@@ -3594,13 +3734,24 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
     if (!nullToAbsent || clearedBy != null) {
       map['cleared_by'] = Variable<int>(clearedBy);
     }
+    if (!nullToAbsent || replacedBy != null) {
+      map['replaced_by'] = Variable<int>(replacedBy);
+    }
     return map;
   }
 
   RemindersCompanion toCompanion(bool nullToAbsent) {
     return RemindersCompanion(
       id: Value(id),
-      saleId: Value(saleId),
+      saleId: saleId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(saleId),
+      customerId: Value(customerId),
+      plate: plate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(plate),
+      kind: Value(kind),
+      changedOn: Value(changedOn),
       remindOn: Value(remindOn),
       sentAt: sentAt == null && nullToAbsent
           ? const Value.absent()
@@ -3608,6 +3759,9 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
       clearedBy: clearedBy == null && nullToAbsent
           ? const Value.absent()
           : Value(clearedBy),
+      replacedBy: replacedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(replacedBy),
     );
   }
 
@@ -3618,10 +3772,15 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ReminderRow(
       id: serializer.fromJson<int>(json['id']),
-      saleId: serializer.fromJson<int>(json['saleId']),
+      saleId: serializer.fromJson<int?>(json['saleId']),
+      customerId: serializer.fromJson<int>(json['customerId']),
+      plate: serializer.fromJson<String?>(json['plate']),
+      kind: serializer.fromJson<String>(json['kind']),
+      changedOn: serializer.fromJson<DateTime>(json['changedOn']),
       remindOn: serializer.fromJson<DateTime>(json['remindOn']),
       sentAt: serializer.fromJson<DateTime?>(json['sentAt']),
       clearedBy: serializer.fromJson<int?>(json['clearedBy']),
+      replacedBy: serializer.fromJson<int?>(json['replacedBy']),
     );
   }
   @override
@@ -3629,33 +3788,57 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'saleId': serializer.toJson<int>(saleId),
+      'saleId': serializer.toJson<int?>(saleId),
+      'customerId': serializer.toJson<int>(customerId),
+      'plate': serializer.toJson<String?>(plate),
+      'kind': serializer.toJson<String>(kind),
+      'changedOn': serializer.toJson<DateTime>(changedOn),
       'remindOn': serializer.toJson<DateTime>(remindOn),
       'sentAt': serializer.toJson<DateTime?>(sentAt),
       'clearedBy': serializer.toJson<int?>(clearedBy),
+      'replacedBy': serializer.toJson<int?>(replacedBy),
     };
   }
 
   ReminderRow copyWith({
     int? id,
-    int? saleId,
+    Value<int?> saleId = const Value.absent(),
+    int? customerId,
+    Value<String?> plate = const Value.absent(),
+    String? kind,
+    DateTime? changedOn,
     DateTime? remindOn,
     Value<DateTime?> sentAt = const Value.absent(),
     Value<int?> clearedBy = const Value.absent(),
+    Value<int?> replacedBy = const Value.absent(),
   }) => ReminderRow(
     id: id ?? this.id,
-    saleId: saleId ?? this.saleId,
+    saleId: saleId.present ? saleId.value : this.saleId,
+    customerId: customerId ?? this.customerId,
+    plate: plate.present ? plate.value : this.plate,
+    kind: kind ?? this.kind,
+    changedOn: changedOn ?? this.changedOn,
     remindOn: remindOn ?? this.remindOn,
     sentAt: sentAt.present ? sentAt.value : this.sentAt,
     clearedBy: clearedBy.present ? clearedBy.value : this.clearedBy,
+    replacedBy: replacedBy.present ? replacedBy.value : this.replacedBy,
   );
   ReminderRow copyWithCompanion(RemindersCompanion data) {
     return ReminderRow(
       id: data.id.present ? data.id.value : this.id,
       saleId: data.saleId.present ? data.saleId.value : this.saleId,
+      customerId: data.customerId.present
+          ? data.customerId.value
+          : this.customerId,
+      plate: data.plate.present ? data.plate.value : this.plate,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      changedOn: data.changedOn.present ? data.changedOn.value : this.changedOn,
       remindOn: data.remindOn.present ? data.remindOn.value : this.remindOn,
       sentAt: data.sentAt.present ? data.sentAt.value : this.sentAt,
       clearedBy: data.clearedBy.present ? data.clearedBy.value : this.clearedBy,
+      replacedBy: data.replacedBy.present
+          ? data.replacedBy.value
+          : this.replacedBy,
     );
   }
 
@@ -3664,76 +3847,133 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
     return (StringBuffer('ReminderRow(')
           ..write('id: $id, ')
           ..write('saleId: $saleId, ')
+          ..write('customerId: $customerId, ')
+          ..write('plate: $plate, ')
+          ..write('kind: $kind, ')
+          ..write('changedOn: $changedOn, ')
           ..write('remindOn: $remindOn, ')
           ..write('sentAt: $sentAt, ')
-          ..write('clearedBy: $clearedBy')
+          ..write('clearedBy: $clearedBy, ')
+          ..write('replacedBy: $replacedBy')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, saleId, remindOn, sentAt, clearedBy);
+  int get hashCode => Object.hash(
+    id,
+    saleId,
+    customerId,
+    plate,
+    kind,
+    changedOn,
+    remindOn,
+    sentAt,
+    clearedBy,
+    replacedBy,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is ReminderRow &&
           other.id == this.id &&
           other.saleId == this.saleId &&
+          other.customerId == this.customerId &&
+          other.plate == this.plate &&
+          other.kind == this.kind &&
+          other.changedOn == this.changedOn &&
           other.remindOn == this.remindOn &&
           other.sentAt == this.sentAt &&
-          other.clearedBy == this.clearedBy);
+          other.clearedBy == this.clearedBy &&
+          other.replacedBy == this.replacedBy);
 }
 
 class RemindersCompanion extends UpdateCompanion<ReminderRow> {
   final Value<int> id;
-  final Value<int> saleId;
+  final Value<int?> saleId;
+  final Value<int> customerId;
+  final Value<String?> plate;
+  final Value<String> kind;
+  final Value<DateTime> changedOn;
   final Value<DateTime> remindOn;
   final Value<DateTime?> sentAt;
   final Value<int?> clearedBy;
+  final Value<int?> replacedBy;
   const RemindersCompanion({
     this.id = const Value.absent(),
     this.saleId = const Value.absent(),
+    this.customerId = const Value.absent(),
+    this.plate = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.changedOn = const Value.absent(),
     this.remindOn = const Value.absent(),
     this.sentAt = const Value.absent(),
     this.clearedBy = const Value.absent(),
+    this.replacedBy = const Value.absent(),
   });
   RemindersCompanion.insert({
     this.id = const Value.absent(),
-    required int saleId,
+    this.saleId = const Value.absent(),
+    required int customerId,
+    this.plate = const Value.absent(),
+    this.kind = const Value.absent(),
+    required DateTime changedOn,
     required DateTime remindOn,
     this.sentAt = const Value.absent(),
     this.clearedBy = const Value.absent(),
-  }) : saleId = Value(saleId),
+    this.replacedBy = const Value.absent(),
+  }) : customerId = Value(customerId),
+       changedOn = Value(changedOn),
        remindOn = Value(remindOn);
   static Insertable<ReminderRow> custom({
     Expression<int>? id,
     Expression<int>? saleId,
+    Expression<int>? customerId,
+    Expression<String>? plate,
+    Expression<String>? kind,
+    Expression<DateTime>? changedOn,
     Expression<DateTime>? remindOn,
     Expression<DateTime>? sentAt,
     Expression<int>? clearedBy,
+    Expression<int>? replacedBy,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (saleId != null) 'sale_id': saleId,
+      if (customerId != null) 'customer_id': customerId,
+      if (plate != null) 'plate': plate,
+      if (kind != null) 'kind': kind,
+      if (changedOn != null) 'changed_on': changedOn,
       if (remindOn != null) 'remind_on': remindOn,
       if (sentAt != null) 'sent_at': sentAt,
       if (clearedBy != null) 'cleared_by': clearedBy,
+      if (replacedBy != null) 'replaced_by': replacedBy,
     });
   }
 
   RemindersCompanion copyWith({
     Value<int>? id,
-    Value<int>? saleId,
+    Value<int?>? saleId,
+    Value<int>? customerId,
+    Value<String?>? plate,
+    Value<String>? kind,
+    Value<DateTime>? changedOn,
     Value<DateTime>? remindOn,
     Value<DateTime?>? sentAt,
     Value<int?>? clearedBy,
+    Value<int?>? replacedBy,
   }) {
     return RemindersCompanion(
       id: id ?? this.id,
       saleId: saleId ?? this.saleId,
+      customerId: customerId ?? this.customerId,
+      plate: plate ?? this.plate,
+      kind: kind ?? this.kind,
+      changedOn: changedOn ?? this.changedOn,
       remindOn: remindOn ?? this.remindOn,
       sentAt: sentAt ?? this.sentAt,
       clearedBy: clearedBy ?? this.clearedBy,
+      replacedBy: replacedBy ?? this.replacedBy,
     );
   }
 
@@ -3746,6 +3986,18 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
     if (saleId.present) {
       map['sale_id'] = Variable<int>(saleId.value);
     }
+    if (customerId.present) {
+      map['customer_id'] = Variable<int>(customerId.value);
+    }
+    if (plate.present) {
+      map['plate'] = Variable<String>(plate.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (changedOn.present) {
+      map['changed_on'] = Variable<DateTime>(changedOn.value);
+    }
     if (remindOn.present) {
       map['remind_on'] = Variable<DateTime>(remindOn.value);
     }
@@ -3755,6 +4007,9 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
     if (clearedBy.present) {
       map['cleared_by'] = Variable<int>(clearedBy.value);
     }
+    if (replacedBy.present) {
+      map['replaced_by'] = Variable<int>(replacedBy.value);
+    }
     return map;
   }
 
@@ -3763,9 +4018,14 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
     return (StringBuffer('RemindersCompanion(')
           ..write('id: $id, ')
           ..write('saleId: $saleId, ')
+          ..write('customerId: $customerId, ')
+          ..write('plate: $plate, ')
+          ..write('kind: $kind, ')
+          ..write('changedOn: $changedOn, ')
           ..write('remindOn: $remindOn, ')
           ..write('sentAt: $sentAt, ')
-          ..write('clearedBy: $clearedBy')
+          ..write('clearedBy: $clearedBy, ')
+          ..write('replacedBy: $replacedBy')
           ..write(')'))
         .toString();
   }
@@ -4342,6 +4602,24 @@ final class $$CustomersTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$RemindersTable, List<ReminderRow>>
+  _remindersRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.reminders,
+    aliasName: 'customers__id__reminders__customer_id',
+  );
+
+  $$RemindersTableProcessedTableManager get remindersRefs {
+    final manager = $$RemindersTableTableManager(
+      $_db,
+      $_db.reminders,
+    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_remindersRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$CustomersTableFilterComposer
@@ -4409,6 +4687,31 @@ class $$CustomersTableFilterComposer
           }) => $$PaymentsTableFilterComposer(
             $db: $db,
             $table: $db.payments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> remindersRefs(
+    Expression<bool> Function($$RemindersTableFilterComposer f) f,
+  ) {
+    final $$RemindersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.reminders,
+      getReferencedColumn: (t) => t.customerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RemindersTableFilterComposer(
+            $db: $db,
+            $table: $db.reminders,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4511,6 +4814,31 @@ class $$CustomersTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> remindersRefs<T extends Object>(
+    Expression<T> Function($$RemindersTableAnnotationComposer a) f,
+  ) {
+    final $$RemindersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.reminders,
+      getReferencedColumn: (t) => t.customerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RemindersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.reminders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$CustomersTableTableManager
@@ -4526,7 +4854,11 @@ class $$CustomersTableTableManager
           $$CustomersTableUpdateCompanionBuilder,
           (CustomerRow, $$CustomersTableReferences),
           CustomerRow,
-          PrefetchHooks Function({bool salesRefs, bool paymentsRefs})
+          PrefetchHooks Function({
+            bool salesRefs,
+            bool paymentsRefs,
+            bool remindersRefs,
+          })
         > {
   $$CustomersTableTableManager(_$AppDatabase db, $CustomersTable table)
     : super(
@@ -4559,54 +4891,89 @@ class $$CustomersTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({salesRefs = false, paymentsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (salesRefs) db.sales,
-                if (paymentsRefs) db.payments,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (salesRefs)
-                    await $_getPrefetchedData<
-                      CustomerRow,
-                      $CustomersTable,
-                      SaleRow
-                    >(
-                      currentTable: table,
-                      referencedTable: $$CustomersTableReferences
-                          ._salesRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$CustomersTableReferences(db, table, p0).salesRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.customerId == item.id),
-                      typedResults: items,
-                    ),
-                  if (paymentsRefs)
-                    await $_getPrefetchedData<
-                      CustomerRow,
-                      $CustomersTable,
-                      PaymentRow
-                    >(
-                      currentTable: table,
-                      referencedTable: $$CustomersTableReferences
-                          ._paymentsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$CustomersTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).paymentsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.customerId == item.id),
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({
+                salesRefs = false,
+                paymentsRefs = false,
+                remindersRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (salesRefs) db.sales,
+                    if (paymentsRefs) db.payments,
+                    if (remindersRefs) db.reminders,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (salesRefs)
+                        await $_getPrefetchedData<
+                          CustomerRow,
+                          $CustomersTable,
+                          SaleRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomersTableReferences
+                              ._salesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CustomersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).salesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.customerId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (paymentsRefs)
+                        await $_getPrefetchedData<
+                          CustomerRow,
+                          $CustomersTable,
+                          PaymentRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomersTableReferences
+                              ._paymentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CustomersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).paymentsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.customerId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (remindersRefs)
+                        await $_getPrefetchedData<
+                          CustomerRow,
+                          $CustomersTable,
+                          ReminderRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomersTableReferences
+                              ._remindersRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CustomersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).remindersRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.customerId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -4623,7 +4990,11 @@ typedef $$CustomersTableProcessedTableManager =
       $$CustomersTableUpdateCompanionBuilder,
       (CustomerRow, $$CustomersTableReferences),
       CustomerRow,
-      PrefetchHooks Function({bool salesRefs, bool paymentsRefs})
+      PrefetchHooks Function({
+        bool salesRefs,
+        bool paymentsRefs,
+        bool remindersRefs,
+      })
     >;
 typedef $$SalesTableCreateCompanionBuilder =
     SalesCompanion Function({
@@ -7033,18 +7404,28 @@ typedef $$SettingsTableProcessedTableManager =
 typedef $$RemindersTableCreateCompanionBuilder =
     RemindersCompanion Function({
       Value<int> id,
-      required int saleId,
+      Value<int?> saleId,
+      required int customerId,
+      Value<String?> plate,
+      Value<String> kind,
+      required DateTime changedOn,
       required DateTime remindOn,
       Value<DateTime?> sentAt,
       Value<int?> clearedBy,
+      Value<int?> replacedBy,
     });
 typedef $$RemindersTableUpdateCompanionBuilder =
     RemindersCompanion Function({
       Value<int> id,
-      Value<int> saleId,
+      Value<int?> saleId,
+      Value<int> customerId,
+      Value<String?> plate,
+      Value<String> kind,
+      Value<DateTime> changedOn,
       Value<DateTime> remindOn,
       Value<DateTime?> sentAt,
       Value<int?> clearedBy,
+      Value<int?> replacedBy,
     });
 
 final class $$RemindersTableReferences
@@ -7054,14 +7435,31 @@ final class $$RemindersTableReferences
   static $SalesTable _saleIdTable(_$AppDatabase db) =>
       db.sales.createAlias('reminders__sale_id__sales__id');
 
-  $$SalesTableProcessedTableManager get saleId {
-    final $_column = $_itemColumn<int>('sale_id')!;
-
+  $$SalesTableProcessedTableManager? get saleId {
+    final $_column = $_itemColumn<int>('sale_id');
+    if ($_column == null) return null;
     final manager = $$SalesTableTableManager(
       $_db,
       $_db.sales,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_saleIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $CustomersTable _customerIdTable(_$AppDatabase db) =>
+      db.customers.createAlias('reminders__customer_id__customers__id');
+
+  $$CustomersTableProcessedTableManager get customerId {
+    final $_column = $_itemColumn<int>('customer_id')!;
+
+    final manager = $$CustomersTableTableManager(
+      $_db,
+      $_db.customers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_customerIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -7084,6 +7482,23 @@ final class $$RemindersTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static $RemindersTable _replacedByTable(_$AppDatabase db) =>
+      db.reminders.createAlias('reminders__replaced_by__reminders__id');
+
+  $$RemindersTableProcessedTableManager? get replacedBy {
+    final $_column = $_itemColumn<int>('replaced_by');
+    if ($_column == null) return null;
+    final manager = $$RemindersTableTableManager(
+      $_db,
+      $_db.reminders,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_replacedByTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 }
 
 class $$RemindersTableFilterComposer
@@ -7097,6 +7512,21 @@ class $$RemindersTableFilterComposer
   });
   ColumnFilters<int> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get plate => $composableBuilder(
+    column: $table.plate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get changedOn => $composableBuilder(
+    column: $table.changedOn,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7133,6 +7563,29 @@ class $$RemindersTableFilterComposer
     return composer;
   }
 
+  $$CustomersTableFilterComposer get customerId {
+    final $$CustomersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableFilterComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   $$SalesTableFilterComposer get clearedBy {
     final $$SalesTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -7155,6 +7608,29 @@ class $$RemindersTableFilterComposer
     );
     return composer;
   }
+
+  $$RemindersTableFilterComposer get replacedBy {
+    final $$RemindersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.replacedBy,
+      referencedTable: $db.reminders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RemindersTableFilterComposer(
+            $db: $db,
+            $table: $db.reminders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$RemindersTableOrderingComposer
@@ -7168,6 +7644,21 @@ class $$RemindersTableOrderingComposer
   });
   ColumnOrderings<int> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get plate => $composableBuilder(
+    column: $table.plate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get changedOn => $composableBuilder(
+    column: $table.changedOn,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -7204,6 +7695,29 @@ class $$RemindersTableOrderingComposer
     return composer;
   }
 
+  $$CustomersTableOrderingComposer get customerId {
+    final $$CustomersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableOrderingComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   $$SalesTableOrderingComposer get clearedBy {
     final $$SalesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -7226,6 +7740,29 @@ class $$RemindersTableOrderingComposer
     );
     return composer;
   }
+
+  $$RemindersTableOrderingComposer get replacedBy {
+    final $$RemindersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.replacedBy,
+      referencedTable: $db.reminders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RemindersTableOrderingComposer(
+            $db: $db,
+            $table: $db.reminders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$RemindersTableAnnotationComposer
@@ -7239,6 +7776,15 @@ class $$RemindersTableAnnotationComposer
   });
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get plate =>
+      $composableBuilder(column: $table.plate, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get changedOn =>
+      $composableBuilder(column: $table.changedOn, builder: (column) => column);
 
   GeneratedColumn<DateTime> get remindOn =>
       $composableBuilder(column: $table.remindOn, builder: (column) => column);
@@ -7260,6 +7806,29 @@ class $$RemindersTableAnnotationComposer
           }) => $$SalesTableAnnotationComposer(
             $db: $db,
             $table: $db.sales,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CustomersTableAnnotationComposer get customerId {
+    final $$CustomersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.customers,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -7291,6 +7860,29 @@ class $$RemindersTableAnnotationComposer
     );
     return composer;
   }
+
+  $$RemindersTableAnnotationComposer get replacedBy {
+    final $$RemindersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.replacedBy,
+      referencedTable: $db.reminders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RemindersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.reminders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$RemindersTableTableManager
@@ -7306,7 +7898,12 @@ class $$RemindersTableTableManager
           $$RemindersTableUpdateCompanionBuilder,
           (ReminderRow, $$RemindersTableReferences),
           ReminderRow,
-          PrefetchHooks Function({bool saleId, bool clearedBy})
+          PrefetchHooks Function({
+            bool saleId,
+            bool customerId,
+            bool clearedBy,
+            bool replacedBy,
+          })
         > {
   $$RemindersTableTableManager(_$AppDatabase db, $RemindersTable table)
     : super(
@@ -7322,30 +7919,50 @@ class $$RemindersTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<int> saleId = const Value.absent(),
+                Value<int?> saleId = const Value.absent(),
+                Value<int> customerId = const Value.absent(),
+                Value<String?> plate = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<DateTime> changedOn = const Value.absent(),
                 Value<DateTime> remindOn = const Value.absent(),
                 Value<DateTime?> sentAt = const Value.absent(),
                 Value<int?> clearedBy = const Value.absent(),
+                Value<int?> replacedBy = const Value.absent(),
               }) => RemindersCompanion(
                 id: id,
                 saleId: saleId,
+                customerId: customerId,
+                plate: plate,
+                kind: kind,
+                changedOn: changedOn,
                 remindOn: remindOn,
                 sentAt: sentAt,
                 clearedBy: clearedBy,
+                replacedBy: replacedBy,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                required int saleId,
+                Value<int?> saleId = const Value.absent(),
+                required int customerId,
+                Value<String?> plate = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                required DateTime changedOn,
                 required DateTime remindOn,
                 Value<DateTime?> sentAt = const Value.absent(),
                 Value<int?> clearedBy = const Value.absent(),
+                Value<int?> replacedBy = const Value.absent(),
               }) => RemindersCompanion.insert(
                 id: id,
                 saleId: saleId,
+                customerId: customerId,
+                plate: plate,
+                kind: kind,
+                changedOn: changedOn,
                 remindOn: remindOn,
                 sentAt: sentAt,
                 clearedBy: clearedBy,
+                replacedBy: replacedBy,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -7355,60 +7972,92 @@ class $$RemindersTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({saleId = false, clearedBy = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (saleId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.saleId,
-                                referencedTable: $$RemindersTableReferences
-                                    ._saleIdTable(db),
-                                referencedColumn: $$RemindersTableReferences
-                                    ._saleIdTable(db)
-                                    .id,
-                              )
-                              as T;
-                    }
-                    if (clearedBy) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.clearedBy,
-                                referencedTable: $$RemindersTableReferences
-                                    ._clearedByTable(db),
-                                referencedColumn: $$RemindersTableReferences
-                                    ._clearedByTable(db)
-                                    .id,
-                              )
-                              as T;
-                    }
+          prefetchHooksCallback:
+              ({
+                saleId = false,
+                customerId = false,
+                clearedBy = false,
+                replacedBy = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (saleId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.saleId,
+                                    referencedTable: $$RemindersTableReferences
+                                        ._saleIdTable(db),
+                                    referencedColumn: $$RemindersTableReferences
+                                        ._saleIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+                        if (customerId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.customerId,
+                                    referencedTable: $$RemindersTableReferences
+                                        ._customerIdTable(db),
+                                    referencedColumn: $$RemindersTableReferences
+                                        ._customerIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+                        if (clearedBy) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.clearedBy,
+                                    referencedTable: $$RemindersTableReferences
+                                        ._clearedByTable(db),
+                                    referencedColumn: $$RemindersTableReferences
+                                        ._clearedByTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+                        if (replacedBy) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.replacedBy,
+                                    referencedTable: $$RemindersTableReferences
+                                        ._replacedByTable(db),
+                                    referencedColumn: $$RemindersTableReferences
+                                        ._replacedByTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -7425,7 +8074,12 @@ typedef $$RemindersTableProcessedTableManager =
       $$RemindersTableUpdateCompanionBuilder,
       (ReminderRow, $$RemindersTableReferences),
       ReminderRow,
-      PrefetchHooks Function({bool saleId, bool clearedBy})
+      PrefetchHooks Function({
+        bool saleId,
+        bool customerId,
+        bool clearedBy,
+        bool replacedBy,
+      })
     >;
 
 class $AppDatabaseManager {

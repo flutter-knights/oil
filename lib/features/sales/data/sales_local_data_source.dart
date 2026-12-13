@@ -292,7 +292,15 @@ class SalesLocalDataSource {
       if (draft.isOilChange) {
         await _clearCar(customerId, draft.plate, by: saleId);
         final remindOn = draft.remindOn;
-        if (remindOn != null) await _writeReminder(saleId, remindOn);
+        if (remindOn != null) {
+          await _writeReminder(
+            saleId,
+            remindOn,
+            customerId: customerId,
+            plate: draft.plate,
+            changedOn: dateOnly(now),
+          );
+        }
       }
       return saleId;
     });
@@ -317,7 +325,13 @@ class SalesLocalDataSource {
       }
       if (stored != null && daysBetween(stored.remindOn, remindOn) == 0) return;
       await _clearCar(sale.customerId, sale.plate, by: saleId);
-      await _writeReminder(saleId, remindOn);
+      await _writeReminder(
+        saleId,
+        remindOn,
+        customerId: sale.customerId,
+        plate: sale.plate,
+        changedOn: dateOnly(sale.createdAt),
+      );
     });
   }
 
@@ -422,18 +436,31 @@ class SalesLocalDataSource {
     );
   }
 
-  Future<void> _writeReminder(int saleId, DateTime remindOn) {
+  Future<void> _writeReminder(
+    int saleId,
+    DateTime remindOn, {
+    required int customerId,
+    required String? plate,
+    required DateTime changedOn,
+  }) {
     return db
         .into(db.reminders)
         .insert(
-          RemindersCompanion.insert(saleId: saleId, remindOn: remindOn),
+          RemindersCompanion.insert(
+            saleId: Value(saleId),
+            customerId: customerId,
+            plate: Value(plate),
+            changedOn: changedOn,
+            remindOn: remindOn,
+          ),
           onConflict: DoUpdate(
             (_) => RemindersCompanion(
               remindOn: Value(remindOn),
               sentAt: const Value(null),
               clearedBy: const Value(null),
+              replacedBy: const Value(null),
             ),
-            target: [db.reminders.saleId],
+            target: [db.reminders.saleId, db.reminders.kind],
           ),
         );
   }

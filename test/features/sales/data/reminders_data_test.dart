@@ -63,7 +63,7 @@ void main() {
 
   Future<List<int>> unclearedSaleIds() async => [
     for (final row in await db.select(db.reminders).get())
-      if (row.clearedBy == null) row.saleId,
+      if (row.clearedBy == null) row.saleId!,
   ]..sort();
 
   Future<ReminderRow> storedFor(int saleId) => (db.select(
