@@ -2539,6 +2539,24 @@ abstract class AppLocalizations {
   /// **'السعر أقل من التكلفة — التكلفة {cost} ج.م'**
   String fieldPriceBelowCostOf(String cost);
 
+  /// Field error on the new-supplier sheet when the name matches another supplier's, folded
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه مورد بالاسم ده'**
+  String get fieldDuplicateSupplier;
+
+  /// Field error on the new supplier invoice sheet when the amount paid now is above the invoice total
+  ///
+  /// In ar, this message translates to:
+  /// **'أكبر من إجمالي الفاتورة'**
+  String get fieldAboveTotal;
+
+  /// Field error on the supplier payment sheet when the amount is above what the shop owes the supplier
+  ///
+  /// In ar, this message translates to:
+  /// **'أكبر من اللي علينا'**
+  String get fieldAboveOwed;
+
   /// Marks a debt recorded without items, owed from before the app: 07's card badge, the invoice and statement PDFs, and 06's button
   ///
   /// In ar, this message translates to:

@@ -1529,6 +1529,15 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get fieldDuplicateSupplier => 'فيه مورد بالاسم ده';
+
+  @override
+  String get fieldAboveTotal => 'أكبر من إجمالي الفاتورة';
+
+  @override
+  String get fieldAboveOwed => 'أكبر من اللي علينا';
+
+  @override
   String get openingDebt => 'مديونية قديمة';
 
   @override

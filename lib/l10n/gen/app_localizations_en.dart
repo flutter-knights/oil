@@ -1496,6 +1496,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get fieldDuplicateSupplier => 'A supplier has this name';
+
+  @override
+  String get fieldAboveTotal => 'More than the invoice total';
+
+  @override
+  String get fieldAboveOwed => 'More than we owe';
+
+  @override
   String get openingDebt => 'Old debt';
 
   @override
