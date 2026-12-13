@@ -31,7 +31,7 @@ final class SupplierPaymentState extends Equatable {
 
   Money? get value {
     final money = typed;
-    if (money == null || money.piasters <= 0) return null;
+    if (money == null || !money.isPositive) return null;
     return money.compareTo(account.remaining) > 0 ? null : money;
   }
 

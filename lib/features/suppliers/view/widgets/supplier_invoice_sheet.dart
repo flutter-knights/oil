@@ -17,19 +17,19 @@ import '../../../../core/widgets/custom_snackbar.dart';
 import '../../../../core/widgets/field_label.dart';
 import '../../../../core/widgets/form_footer.dart';
 import '../../../../core/widgets/summary_row.dart';
-import '../../model/supplier_account.dart';
+import '../../model/supplier.dart';
 import '../../view_model/supplier_invoice_cubit.dart';
 import '../../view_model/supplier_invoice_state.dart';
 import 'supplier_text.dart';
 
 Future<bool?> showSupplierInvoiceSheet(
   BuildContext context, {
-  required SupplierAccount account,
+  required Supplier supplier,
 }) {
   return showAppBottomSheet<bool>(
     context: context,
     builder: (_) => BlocProvider(
-      create: (_) => sl<SupplierInvoiceCubit>()..start(account),
+      create: (_) => sl<SupplierInvoiceCubit>()..start(supplier),
       child: const _SupplierInvoiceSheet(),
     ),
   );
@@ -109,7 +109,7 @@ class _SupplierInvoiceSheetState extends State<_SupplierInvoiceSheet> {
           final paidNow = _controllers[SupplierInvoiceField.paidNow]!;
           return AppBottomSheet(
             title: l10n.supplierNewInvoice,
-            subtitle: state.account.supplier.name,
+            subtitle: state.supplier.name,
             footer: FormFooter(
               decorated: false,
               onPrimary: cubit.submit,

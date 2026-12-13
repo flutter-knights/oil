@@ -36,6 +36,13 @@ class SupplierAccount extends Equatable {
     required this.payments,
   });
 
+  static const empty = SupplierAccount(
+    supplier: Supplier(id: 0, name: ''),
+    open: [],
+    paidOff: [],
+    payments: [],
+  );
+
   Money get remaining =>
       open.fold(Money.zero, (sum, invoice) => sum + invoice.remaining);
 

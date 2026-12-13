@@ -4,7 +4,6 @@ import '../../../core/error/field_error.dart';
 import '../../../core/utils/day_clock.dart';
 import '../data/suppliers_repository.dart';
 import '../model/supplier.dart';
-import '../model/supplier_account.dart';
 import '../model/supplier_drafts.dart';
 import 'supplier_invoice_state.dart';
 
@@ -15,20 +14,15 @@ class SupplierInvoiceCubit extends Cubit<SupplierInvoiceState> {
   SupplierInvoiceCubit({required this.repository, this.now = DateTime.now})
     : super(
         SupplierInvoiceState(
-          account: const SupplierAccount(
-            supplier: Supplier(id: 0, name: ''),
-            open: [],
-            paidOff: [],
-            payments: [],
-          ),
+          supplier: const Supplier(id: 0, name: ''),
           day: dateOnly(now()),
         ),
       );
 
   DateTime get today => dateOnly(now());
 
-  void start(SupplierAccount account) =>
-      emit(SupplierInvoiceState(account: account, day: today));
+  void start(Supplier supplier) =>
+      emit(SupplierInvoiceState(supplier: supplier, day: today));
 
   void fieldChanged(SupplierInvoiceField field, String text) {
     if ((state.input[field] ?? '') == text) return;
@@ -75,7 +69,7 @@ class SupplierInvoiceCubit extends Cubit<SupplierInvoiceState> {
     );
     final result = await repository.addInvoice(
       SupplierInvoiceDraft(
-        supplierId: state.account.supplier.id,
+        supplierId: state.supplier.id,
         createdAt: atClockOn(state.day, now()),
         total: total!,
         paidNow: paidNow!,

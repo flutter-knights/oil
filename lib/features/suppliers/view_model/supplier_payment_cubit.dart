@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/field_error.dart';
 import '../data/suppliers_repository.dart';
-import '../model/supplier.dart';
 import '../model/supplier_account.dart';
 import 'supplier_payment_state.dart';
 
@@ -10,16 +9,7 @@ class SupplierPaymentCubit extends Cubit<SupplierPaymentState> {
   final SuppliersRepository repository;
 
   SupplierPaymentCubit({required this.repository})
-    : super(
-        const SupplierPaymentState(
-          account: SupplierAccount(
-            supplier: Supplier(id: 0, name: ''),
-            open: [],
-            paidOff: [],
-            payments: [],
-          ),
-        ),
-      );
+    : super(const SupplierPaymentState(account: SupplierAccount.empty));
 
   void start(SupplierAccount account) =>
       emit(SupplierPaymentState(account: account));
@@ -61,7 +51,7 @@ class SupplierPaymentCubit extends Cubit<SupplierPaymentState> {
   FieldError? _validate() {
     if (state.amount.trim().isEmpty) return FieldError.required;
     final typed = state.typed;
-    if (typed == null || typed.piasters <= 0) return FieldError.invalidNumber;
+    if (typed == null || !typed.isPositive) return FieldError.invalidNumber;
     return state.value == null ? FieldError.aboveOwed : null;
   }
 }

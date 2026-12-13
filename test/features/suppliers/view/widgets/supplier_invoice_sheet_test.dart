@@ -67,7 +67,7 @@ void main() {
         (context) async => results.add(
           await showSupplierInvoiceSheet(
             context,
-            account: sampleSupplierAccount(),
+            supplier: sampleSupplierAccount().supplier,
           ),
         ),
         locale: locale,
@@ -274,7 +274,7 @@ void main() {
             builder: (context) => TextButton(
               onPressed: () => showSupplierInvoiceSheet(
                 context,
-                account: sampleSupplierAccount(),
+                supplier: sampleSupplierAccount().supplier,
               ),
               child: const Text('open'),
             ),

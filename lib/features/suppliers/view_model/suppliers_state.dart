@@ -24,7 +24,7 @@ final class SuppliersLoaded extends SuppliersState {
       accounts.fold(Money.zero, (sum, account) => sum + account.remaining);
 
   int get owing =>
-      accounts.where((account) => account.remaining.piasters > 0).length;
+      accounts.where((account) => account.remaining.isPositive).length;
 
   List<String> get names => [
     for (final account in accounts) account.supplier.name,

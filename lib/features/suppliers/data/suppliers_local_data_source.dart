@@ -61,14 +61,14 @@ class SuppliersLocalDataSource {
               total: draft.total.piasters,
             ),
           );
-      if (draft.paidNow.piasters > 0) {
-        await _pay(
-          draft.supplierId,
-          draft.paidNow,
-          draft.createdAt,
-          'invoice',
-          [(invoiceId: id, amount: draft.paidNow)],
-        );
+      if (draft.paidNow.isPositive) {
+        await _pay(draft.supplierId, draft.createdAt, 'invoice', [
+          SupplierShare(
+            invoiceId: id,
+            invoiceAt: draft.createdAt,
+            amount: draft.paidNow,
+          ),
+        ]);
       }
       return id;
     });
@@ -77,11 +77,7 @@ class SuppliersLocalDataSource {
   Future<void> addPayment(int supplierId, Money amount) {
     return db.transaction(() async {
       final account = _fold(await _ledgerOf(supplierId).get()).single;
-      final shares = account.split(amount);
-      await _pay(supplierId, amount, DateTime.now(), 'payment', [
-        for (final share in shares)
-          (invoiceId: share.invoiceId, amount: share.amount),
-      ]);
+      await _pay(supplierId, DateTime.now(), 'payment', account.split(amount));
     });
   }
 
@@ -117,11 +113,11 @@ class SuppliersLocalDataSource {
 
   Future<void> _pay(
     int supplierId,
-    Money amount,
     DateTime createdAt,
     String source,
-    List<({int invoiceId, Money amount})> shares,
+    List<SupplierShare> shares,
   ) async {
+    final amount = shares.fold(Money.zero, (sum, share) => sum + share.amount);
     final paymentId = await db
         .into(db.supplierPayments)
         .insert(
@@ -225,17 +221,16 @@ class _Ledger {
           isOpening: invoice.isOpening,
         ),
     ];
+    final open = <SupplierInvoice>[];
+    final paidOff = <SupplierInvoice>[];
+    for (final invoice in all) {
+      (invoice.remaining.isPositive ? open : paidOff).add(invoice);
+    }
     final history = payments.values.toList()..sort((a, b) => _byTime(b, a));
     return SupplierAccount(
       supplier: supplier,
-      open: [
-        for (final invoice in all)
-          if (invoice.remaining.piasters > 0) invoice,
-      ],
-      paidOff: [
-        for (final invoice in all.reversed)
-          if (invoice.remaining.piasters <= 0) invoice,
-      ],
+      open: open,
+      paidOff: paidOff.reversed.toList(),
       payments: [
         for (final payment in history)
           SupplierPayment(

@@ -27,7 +27,7 @@ class SupplierInvoiceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final open = invoice.remaining.piasters > 0;
+    final open = invoice.remaining.isPositive;
     return AppListTile(
       title: !open && invoice.isOpening
           ? l10n.supplierOpeningTitle
@@ -39,7 +39,7 @@ class SupplierInvoiceTile extends StatelessWidget {
             ),
       subtitle: !open
           ? l10n.supplierTotalOf(AppFormat.money(invoice.total))
-          : invoice.paid.piasters > 0
+          : invoice.paid.isPositive
           ? l10n.supplierPaidOf(
               AppFormat.money(invoice.paid),
               AppFormat.money(invoice.total),

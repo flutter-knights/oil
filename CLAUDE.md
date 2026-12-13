@@ -310,9 +310,9 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     «مورد جديد» is disabled until the list has loaded, so `NewSupplierCubit` always has the taken names.
   - **Payments.** Oldest first only. `allocateOldestFirst` (`core/utils/allocation.dart`, over `(id,
     remaining)` records) is shared with debts' `allocate()` and never copied.
-  - **Wiring.** Seven factory Cubits (`SuppliersCubit`, `SupplierCubit`, `NewSupplierCubit`,
-    `SupplierInvoiceCubit`, `SupplierPaymentCubit`, `VoidSupplierInvoiceCubit`, `VoidSupplierPaymentCubit`),
-    registered by `initSuppliers()`. Suppliers imports no other feature, and only the router and DI import it;
+  - **Wiring.** Six factory Cubits (`SuppliersCubit`, `SupplierCubit`, `NewSupplierCubit`,
+    `SupplierInvoiceCubit`, `SupplierPaymentCubit`, and `VoidSupplierCubit`, whose `voidInvoice` and `voidPayment`
+    back both void sheets in `void_supplier_sheets.dart`), registered by `initSuppliers()`. Suppliers imports no other feature, and only the router and DI import it;
     06 pushes its path. Spec and plan: `docs/superpowers/specs/2026-12-13-supplier-accounts-design.md`, the
     binding `docs/superpowers/specs/2026-12-13-supplier-accounts-final.md` (layout and copy) and
     `docs/superpowers/plans/2026-12-13-supplier-accounts.md`.

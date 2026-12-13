@@ -146,7 +146,7 @@ class _SupplierTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final owed = account.remaining.piasters > 0;
+    final owed = account.remaining.isPositive;
     return AppListTile(
       title: account.supplier.name,
       subtitle: owed

@@ -20,13 +20,13 @@ import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/scrollable_center.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../../core/widgets/section_header.dart';
+import '../model/supplier_invoice.dart';
 import '../view_model/supplier_cubit.dart';
 import '../view_model/supplier_state.dart';
 import 'widgets/supplier_invoice_sheet.dart';
 import 'widgets/supplier_payment_sheet.dart';
 import 'widgets/supplier_tiles.dart';
-import 'widgets/void_supplier_invoice_sheet.dart';
-import 'widgets/void_supplier_payment_sheet.dart';
+import 'widgets/void_supplier_sheets.dart';
 
 class SupplierView extends StatelessWidget {
   final int id;
@@ -84,7 +84,22 @@ class _SupplierBody extends StatelessWidget {
       color: context.colorScheme.onSurfaceVariant,
     );
     final SupplierLoaded(:account, :today) = state;
-    final owed = account.remaining.piasters > 0;
+    final owed = account.remaining.isPositive;
+    Widget invoices(List<SupplierInvoice> list) => DividedList(
+      children: [
+        for (final invoice in list)
+          SupplierInvoiceTile(
+            invoice: invoice,
+            today: today,
+            onTap: () => showVoidSupplierInvoiceSheet(
+              context,
+              account: account,
+              invoice: invoice,
+              today: today,
+            ),
+          ),
+      ],
+    );
     return SingleChildScrollView(
       padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
       child: Column(
@@ -138,8 +153,10 @@ class _SupplierBody extends StatelessWidget {
                     Expanded(
                       child: CustomElevatedButton(
                         variant: ButtonVariant.tonal,
-                        onPressed: () =>
-                            showSupplierInvoiceSheet(context, account: account),
+                        onPressed: () => showSupplierInvoiceSheet(
+                          context,
+                          supplier: account.supplier,
+                        ),
                         child: Text(l10n.supplierNewInvoice),
                       ),
                     ),
@@ -158,41 +175,13 @@ class _SupplierBody extends StatelessWidget {
                 ),
               ),
               [
-                DividedList(
-                  children: [
-                    for (final invoice in account.open)
-                      SupplierInvoiceTile(
-                        invoice: invoice,
-                        today: today,
-                        onTap: () => showVoidSupplierInvoiceSheet(
-                          context,
-                          account: account,
-                          invoice: invoice,
-                          today: today,
-                        ),
-                      ),
-                  ],
-                ),
+                invoices(account.open),
                 Text(l10n.supplierOldestFirst, style: grey),
               ],
             ),
           if (account.paidOff.isNotEmpty)
             _section(SectionHeader(title: l10n.paidOffHeader), [
-              DividedList(
-                children: [
-                  for (final invoice in account.paidOff)
-                    SupplierInvoiceTile(
-                      invoice: invoice,
-                      today: today,
-                      onTap: () => showVoidSupplierInvoiceSheet(
-                        context,
-                        account: account,
-                        invoice: invoice,
-                        today: today,
-                      ),
-                    ),
-                ],
-              ),
+              invoices(account.paidOff),
             ]),
           if (account.payments.isNotEmpty)
             _section(SectionHeader(title: l10n.paymentsHeader), [

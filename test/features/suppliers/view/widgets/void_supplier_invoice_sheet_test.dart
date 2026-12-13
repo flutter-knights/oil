@@ -14,8 +14,8 @@ import 'package:oil/core/widgets/summary_row.dart';
 import 'package:oil/features/suppliers/model/supplier_account.dart';
 import 'package:oil/features/suppliers/model/supplier_invoice.dart';
 import 'package:oil/features/suppliers/model/supplier_payment.dart';
-import 'package:oil/features/suppliers/view/widgets/void_supplier_invoice_sheet.dart';
-import 'package:oil/features/suppliers/view_model/void_supplier_invoice_cubit.dart';
+import 'package:oil/features/suppliers/view/widgets/void_supplier_sheets.dart';
+import 'package:oil/features/suppliers/view_model/void_supplier_cubit.dart';
 
 import '../../../../support/pump_app.dart';
 import '../../../../support/suppliers.dart';
@@ -87,7 +87,7 @@ void main() {
     repository = MockSuppliersRepository();
     results = [];
     await sl.reset();
-    sl.registerFactory(() => VoidSupplierInvoiceCubit(repository: repository));
+    sl.registerFactory(() => VoidSupplierCubit(repository: repository));
   });
 
   tearDown(() => sl.reset());

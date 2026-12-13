@@ -16,8 +16,7 @@ import 'package:oil/features/suppliers/view_model/supplier_cubit.dart';
 import 'package:oil/features/suppliers/view_model/supplier_invoice_cubit.dart';
 import 'package:oil/features/suppliers/view_model/supplier_payment_cubit.dart';
 import 'package:oil/features/suppliers/view_model/supplier_state.dart';
-import 'package:oil/features/suppliers/view_model/void_supplier_invoice_cubit.dart';
-import 'package:oil/features/suppliers/view_model/void_supplier_payment_cubit.dart';
+import 'package:oil/features/suppliers/view_model/void_supplier_cubit.dart';
 
 import '../../../support/pump_app.dart';
 import '../../../support/suppliers.dart';
@@ -83,8 +82,7 @@ void main() {
     sl
       ..registerFactory(() => SupplierInvoiceCubit(repository: repository))
       ..registerFactory(() => SupplierPaymentCubit(repository: repository))
-      ..registerFactory(() => VoidSupplierInvoiceCubit(repository: repository))
-      ..registerFactory(() => VoidSupplierPaymentCubit(repository: repository));
+      ..registerFactory(() => VoidSupplierCubit(repository: repository));
   });
 
   tearDown(() => sl.reset());

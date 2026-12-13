@@ -32,7 +32,7 @@ void main() {
       repository: repository,
       now: () => DateTime(2026, 12, 13, 15, 20, 5),
     );
-    cubit.start(sampleSupplierAccount());
+    cubit.start(sampleSupplierAccount().supplier);
   });
 
   tearDown(() => cubit.close());

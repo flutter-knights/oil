@@ -6,8 +6,7 @@ import 'view_model/supplier_cubit.dart';
 import 'view_model/supplier_invoice_cubit.dart';
 import 'view_model/supplier_payment_cubit.dart';
 import 'view_model/suppliers_cubit.dart';
-import 'view_model/void_supplier_invoice_cubit.dart';
-import 'view_model/void_supplier_payment_cubit.dart';
+import 'view_model/void_supplier_cubit.dart';
 
 void initSuppliers() {
   sl.registerLazySingleton(() => SuppliersLocalDataSource(db: sl()));
@@ -17,6 +16,5 @@ void initSuppliers() {
   sl.registerFactory(() => NewSupplierCubit(repository: sl()));
   sl.registerFactory(() => SupplierInvoiceCubit(repository: sl()));
   sl.registerFactory(() => SupplierPaymentCubit(repository: sl()));
-  sl.registerFactory(() => VoidSupplierInvoiceCubit(repository: sl()));
-  sl.registerFactory(() => VoidSupplierPaymentCubit(repository: sl()));
+  sl.registerFactory(() => VoidSupplierCubit(repository: sl()));
 }

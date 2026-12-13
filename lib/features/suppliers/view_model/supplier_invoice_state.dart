@@ -4,14 +4,14 @@ import '../../../core/error/failures.dart';
 import '../../../core/error/field_error.dart';
 import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/utils/money.dart';
-import '../model/supplier_account.dart';
+import '../model/supplier.dart';
 
 enum SupplierInvoiceField { total, paidNow }
 
 enum SupplierInvoiceStatus { editing, inProgress, saved, failed }
 
 final class SupplierInvoiceState extends Equatable {
-  final SupplierAccount account;
+  final Supplier supplier;
   final DateTime day;
   final Map<SupplierInvoiceField, String> input;
   final Map<SupplierInvoiceField, FieldError> errors;
@@ -19,7 +19,7 @@ final class SupplierInvoiceState extends Equatable {
   final Failure? failure;
 
   const SupplierInvoiceState({
-    required this.account,
+    required this.supplier,
     required this.day,
     this.input = const {},
     this.errors = const {},
@@ -64,7 +64,7 @@ final class SupplierInvoiceState extends Equatable {
     Failure? Function()? failure,
   }) {
     return SupplierInvoiceState(
-      account: account,
+      supplier: supplier,
       day: day ?? this.day,
       input: input ?? this.input,
       errors: errors ?? this.errors,
@@ -74,5 +74,5 @@ final class SupplierInvoiceState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [account, day, input, errors, status, failure];
+  List<Object?> get props => [supplier, day, input, errors, status, failure];
 }

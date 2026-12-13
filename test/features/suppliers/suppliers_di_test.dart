@@ -9,8 +9,7 @@ import 'package:oil/features/suppliers/view_model/supplier_cubit.dart';
 import 'package:oil/features/suppliers/view_model/supplier_invoice_cubit.dart';
 import 'package:oil/features/suppliers/view_model/supplier_payment_cubit.dart';
 import 'package:oil/features/suppliers/view_model/suppliers_cubit.dart';
-import 'package:oil/features/suppliers/view_model/void_supplier_invoice_cubit.dart';
-import 'package:oil/features/suppliers/view_model/void_supplier_payment_cubit.dart';
+import 'package:oil/features/suppliers/view_model/void_supplier_cubit.dart';
 
 import '../../support/dependencies.dart';
 
@@ -60,7 +59,6 @@ void main() {
     expectOwn<NewSupplierCubit>((cubit) => cubit.repository);
     expectOwn<SupplierInvoiceCubit>((cubit) => cubit.repository);
     expectOwn<SupplierPaymentCubit>((cubit) => cubit.repository);
-    expectOwn<VoidSupplierInvoiceCubit>((cubit) => cubit.repository);
-    expectOwn<VoidSupplierPaymentCubit>((cubit) => cubit.repository);
+    expectOwn<VoidSupplierCubit>((cubit) => cubit.repository);
   });
 }

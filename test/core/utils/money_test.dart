@@ -24,6 +24,8 @@ void main() {
     expect(const Money(-1).isNegative, isTrue);
     expect(const Money(1).isNegative, isFalse);
     expect(Money.zero.isZero, isTrue);
+    expect(const Money(1).isPositive, isTrue);
+    expect(Money.zero.isPositive, isFalse);
   });
 
   test('equal amounts are equal and hash alike', () {
