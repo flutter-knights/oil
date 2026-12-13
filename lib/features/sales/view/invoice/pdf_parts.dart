@@ -178,7 +178,8 @@ pw.Widget _columns(pw.Widget item, List<pw.Widget> numbers) => pw.Row(
   ],
 );
 
-pw.Widget pdfLineRow(AppLocalizations ar, InvoiceLine line) {
+pw.Widget pdfLineRow(AppLocalizations ar, PrintedLine printed) {
+  final line = printed.line;
   final size = invoiceLineSize(ar, line);
   return pw.Padding(
     padding: _cellPadding,
@@ -198,7 +199,7 @@ pw.Widget pdfLineRow(AppLocalizations ar, InvoiceLine line) {
       [
         pdfPiece(invoiceLineQuantity(ar, line)),
         pdfPiece(invoiceAmount(line.unitPrice)),
-        pdfPiece(invoiceAmount(line.total)),
+        pdfPiece(invoiceAmount(printed.total)),
       ],
     ),
   );

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/sales/model/invoice.dart';
+import 'package:oil/features/sales/model/line_unit.dart';
 import 'package:oil/features/sales/view/invoice/invoice_pdf.dart';
 import 'package:oil/features/settings/model/shop_settings.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
@@ -19,6 +20,10 @@ const _red700 = '0.76863 0.12549 0.12549 rg';
 const _grey500 = '0.41961 0.44706 0.50196 rg';
 const _grey050 = '0.96078 0.96863 0.98039 rg';
 const _totalSize = ' 14 Tf';
+
+List<InvoiceLine> _distinctLines(int count) => [
+  for (var id = 1; id <= count; id++) sampleInvoiceLine(productId: id),
+];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -188,9 +193,34 @@ void main() {
     expect(pdfTextCount(balanced.drawing), pdfTextCount(plain.drawing));
   });
 
+  test('identical lines print as one row', () async {
+    InvoiceLine oil(int productId, int qty) => sampleInvoiceLine(
+      productId: productId,
+      unit: LineUnit.liter,
+      qty: qty,
+      unitPrice: const Money.pounds(215),
+    );
+    for (final withBalance in [false, true]) {
+      Future<int> texts(List<InvoiceLine> lines) async {
+        final pdf = await render(
+          sampleInvoice(lines: lines, owed: const Money.pounds(9000)),
+          withBalance: withBalance,
+        );
+        return pdfTextCount(pdf.drawing);
+      }
+
+      final split = await texts([oil(1, 7000), oil(1, 500)]);
+      final merged = await texts([oil(1, 7500)]);
+      final different = await texts([oil(1, 7000), oil(2, 500)]);
+
+      expect(split, merged);
+      expect(split, lessThan(different));
+    }
+  });
+
   test('a long invoice runs onto more A5 pages and draws its totals', () async {
     final pdf = await render(
-      sampleInvoice(isDebt: true, lines: List.filled(30, sampleInvoiceLine())),
+      sampleInvoice(isDebt: true, lines: _distinctLines(30)),
     );
 
     expect(pdf.pages.length, greaterThan(1));
@@ -206,10 +236,7 @@ void main() {
   for (final count in [7, 8]) {
     test('$count آجل lines keep the three totals on one page', () async {
       final pdf = await render(
-        sampleInvoice(
-          isDebt: true,
-          lines: List.filled(count, sampleInvoiceLine()),
-        ),
+        sampleInvoice(isDebt: true, lines: _distinctLines(count)),
       );
 
       expect(pdf.pages.length, greaterThan(1));

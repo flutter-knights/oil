@@ -49,12 +49,13 @@ Future<Uint8List> buildStatementPdf(
       for (final invoice in invoices) ...[
         pdfInseparable([
           _heading(ar, invoice),
-          if (invoice.lines.isNotEmpty) pdfLineRow(ar, invoice.lines.first),
+          if (invoice.lines.isNotEmpty)
+            pdfLineRow(ar, printedLines(invoice.lines).first),
         ]),
-        for (final line in invoice.lines.skip(1))
+        for (final printed in printedLines(invoice.lines).skip(1))
           pdfInseparable([
             pw.Divider(height: 0.5, thickness: 0.5, color: pdfHairline),
-            pdfLineRow(ar, line),
+            pdfLineRow(ar, printed),
           ]),
         pdfInseparable([
           pw.Divider(height: 8, thickness: 0.5, color: pdfHairline),

@@ -63,14 +63,14 @@ List<PrintedLine> printedLines(List<InvoiceLine> lines) {
         ? PrintedLine(line: line, total: line.total)
         : PrintedLine(
             line: InvoiceLine(
-              productId: line.productId,
+              productId: first.line.productId,
               name: first.line.name,
               brand: first.line.brand,
               grade: first.line.grade,
               sizeMl: first.line.sizeMl,
-              unit: line.unit,
+              unit: first.line.unit,
               qty: first.line.qty + line.qty,
-              unitPrice: line.unitPrice,
+              unitPrice: first.line.unitPrice,
             ),
             total: first.total + line.total,
           );
