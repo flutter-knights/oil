@@ -9,6 +9,7 @@ import '../../../../core/presentation/utils/enum_localization.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
 import '../../../../core/widgets/custom_snackbar.dart';
 import '../../../../core/widgets/form_footer.dart';
+import '../../../products/model/oil_change.dart';
 import '../../model/reminder.dart';
 import '../../view_model/reminder_cubit.dart';
 import '../../view_model/reminder_state.dart';
@@ -84,7 +85,10 @@ class _ReminderSheetState extends State<_ReminderSheet> {
           canPop: !state.isBusy,
           child: AppBottomSheet(
             showHandle: false,
-            title: l10n.reminderSheetTitle,
+            title: switch (widget.target.kind) {
+              OilKind.engine => l10n.reminderSheetTitle,
+              OilKind.gearbox => l10n.reminderSheetTitleGearbox,
+            },
             footer: FormFooter(
               decorated: false,
               onPrimary: cubit.save,

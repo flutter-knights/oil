@@ -720,6 +720,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String whatsappNextGearboxChange(String date) {
+    return 'Your next gearbox oil change is around $date';
+  }
+
+  @override
   String get statementTotalInvoices => 'Invoices total';
 
   @override
@@ -1563,6 +1568,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderNextTitle => 'Next oil change';
 
   @override
+  String get reminderNextTitleGearbox => 'Next gearbox oil change';
+
+  @override
   String reminderDueDay(String date) {
     return 'Around $date';
   }
@@ -1587,6 +1595,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderSheetTitle => 'Oil-change reminder';
+
+  @override
+  String get reminderSheetTitleGearbox => 'Gearbox-oil reminder';
 
   @override
   String get remindersTitle => 'Due for an oil change';

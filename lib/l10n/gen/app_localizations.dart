@@ -1244,11 +1244,17 @@ abstract class AppLocalizations {
   /// **'إجمالي حسابك لحد النهارده: {owed} ج.م'**
   String whatsappBalanceLine(String owed);
 
-  /// The last line of an oil-change invoice's caption on WhatsApp, always Arabic: the day of the reminder, when it is today or later
+  /// A line of an invoice's caption on WhatsApp, always Arabic: the day of the engine-oil reminder, when it is today or later
   ///
   /// In ar, this message translates to:
   /// **'معاد تغيير الزيت الجاي يوم {date} تقريبًا، نشوفك بالسلامة'**
   String whatsappNextChange(String date);
+
+  /// A line of an invoice's caption on WhatsApp, always Arabic, after the engine line: the day of the gearbox-oil reminder, when it is today or later
+  ///
+  /// In ar, this message translates to:
+  /// **'معاد تغيير زيت الفتيس الجاي يوم {date} تقريبًا'**
+  String whatsappNextGearboxChange(String date);
 
   /// The statement PDF's closing total of every invoice (always Arabic)
   ///
@@ -2634,11 +2640,17 @@ abstract class AppLocalizations {
   /// **'معاد التغيير الجاي: يوم {date} تقريبًا'**
   String reminderDueLine(String date);
 
-  /// 08's reminder row title; the day sits under it (reminderDueDay)
+  /// 08's engine-oil reminder row title; the day sits under it (reminderDueDay)
   ///
   /// In ar, this message translates to:
   /// **'معاد التغيير الجاي'**
   String get reminderNextTitle;
+
+  /// 08's gearbox-oil reminder row title; the day sits under it (reminderDueDay)
+  ///
+  /// In ar, this message translates to:
+  /// **'معاد تغيير الفتيس الجاي'**
+  String get reminderNextTitleGearbox;
 
   /// 08's reminder row subtitle: the day the next oil change is estimated
   ///
@@ -2652,7 +2664,7 @@ abstract class AppLocalizations {
   /// **'من غير رقم مش هنقدر نبعتله تذكير'**
   String get reminderNoPhone;
 
-  /// 08's row for an oil-change invoice that has no reminder
+  /// 08's reminder row subtitle for a kind that has no reminder; the title says which kind
   ///
   /// In ar, this message translates to:
   /// **'من غير تذكير'**
@@ -2682,11 +2694,17 @@ abstract class AppLocalizations {
   /// **'حفظ'**
   String get reminderSave;
 
-  /// The reminder sheet's title
+  /// The reminder sheet's title for an engine-oil reminder
   ///
   /// In ar, this message translates to:
   /// **'تذكير تغيير الزيت'**
   String get reminderSheetTitle;
+
+  /// The reminder sheet's title for a gearbox-oil reminder
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير تغيير زيت الفتيس'**
+  String get reminderSheetTitleGearbox;
 
   /// Title of the oil-change reminders list and of home's card
   ///

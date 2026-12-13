@@ -83,6 +83,18 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('a gearbox target titles the sheet «تذكير تغيير زيت الفتيس»', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      sampleReminderTarget(kind: OilKind.gearbox, oilGrade: '80W-90'),
+    );
+
+    expect(find.text('تذكير تغيير زيت الفتيس'), findsOneWidget);
+    expect(find.text('تذكير تغيير الزيت'), findsNothing);
+  });
+
   testWidgets('opens on, at the grade’s months, with the day it makes', (
     tester,
   ) async {

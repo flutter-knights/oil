@@ -72,9 +72,13 @@ extension InvoiceText on Invoice {
     final lines = [
       text,
       if (owesOnOthers) '*${ar.whatsappBalanceLine(AppFormat.money(owed))}*',
-      if (reminders[OilKind.engine]?.remindOn case final day?
-          when daysBetween(today, day) >= 0)
-        ar.whatsappNextChange(AppFormat.dayMonth(day, 'ar')),
+      for (final kind in OilKind.values)
+        if (reminders[kind]?.remindOn case final day?
+            when daysBetween(today, day) >= 0)
+          (switch (kind) {
+            OilKind.engine => ar.whatsappNextChange,
+            OilKind.gearbox => ar.whatsappNextGearboxChange,
+          })(AppFormat.dayMonth(day, 'ar')),
     ];
     return lines.join('\n');
   }

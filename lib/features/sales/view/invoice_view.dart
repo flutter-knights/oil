@@ -26,6 +26,7 @@ import '../../../core/widgets/form_footer.dart';
 import '../../../core/widgets/scrollable_center.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../products/model/oil_change.dart';
 import '../../settings/view_model/settings_cubit.dart';
 import '../model/invoice.dart';
 import '../model/reminder.dart';
@@ -135,6 +136,7 @@ class _InvoiceViewState extends State<InvoiceView> {
               children: [
                 for (final target in targets)
                   _ReminderRow(
+                    kind: target.kind,
                     remindOn: target.remindOn,
                     sent: invoice.reminders[target.kind]?.sentAt != null,
                     onPressed: () => _remind(target),
@@ -233,11 +235,13 @@ class _InvoiceViewState extends State<InvoiceView> {
 }
 
 class _ReminderRow extends StatelessWidget {
+  final OilKind kind;
   final DateTime? remindOn;
   final bool sent;
   final VoidCallback onPressed;
 
   const _ReminderRow({
+    required this.kind,
     required this.remindOn,
     required this.sent,
     required this.onPressed,
@@ -252,9 +256,12 @@ class _ReminderRow extends StatelessWidget {
         horizontal: AppSpacing.s14,
       ),
       child: AppListTile(
-        title: due == null ? l10n.reminderNone : l10n.reminderNextTitle,
+        title: switch (kind) {
+          OilKind.engine => l10n.reminderNextTitle,
+          OilKind.gearbox => l10n.reminderNextTitleGearbox,
+        },
         subtitle: due == null
-            ? null
+            ? l10n.reminderNone
             : l10n.reminderDueDay(AppFormat.dayMonth(due, context.locale)),
         meta: sent
             ? CustomBadge(text: l10n.reminderSent, tone: AppTone.neutral)

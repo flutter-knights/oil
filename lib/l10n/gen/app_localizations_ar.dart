@@ -742,6 +742,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String whatsappNextGearboxChange(String date) {
+    return 'معاد تغيير زيت الفتيس الجاي يوم $date تقريبًا';
+  }
+
+  @override
   String get statementTotalInvoices => 'إجمالي الفواتير';
 
   @override
@@ -1600,6 +1605,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reminderNextTitle => 'معاد التغيير الجاي';
 
   @override
+  String get reminderNextTitleGearbox => 'معاد تغيير الفتيس الجاي';
+
+  @override
   String reminderDueDay(String date) {
     return 'يوم $date تقريبًا';
   }
@@ -1624,6 +1632,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reminderSheetTitle => 'تذكير تغيير الزيت';
+
+  @override
+  String get reminderSheetTitleGearbox => 'تذكير تغيير زيت الفتيس';
 
   @override
   String get remindersTitle => 'معادهم للتغيير';
