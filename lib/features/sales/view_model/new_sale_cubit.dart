@@ -94,14 +94,14 @@ class NewSaleCubit extends Cubit<NewSaleState> {
     );
   }
 
-  void reminderToggled(bool on) =>
-      emit(state.copyWith(reminder: state.reminder.withOn(on)));
+  void reminderToggled(OilKind kind, bool on) =>
+      _picked(kind, state.pick(kind).withOn(on));
 
-  void reminderSpanPicked(ReminderSpan span) =>
-      emit(state.copyWith(reminder: state.reminder.withSpan(span)));
+  void reminderSpanPicked(OilKind kind, ReminderSpan span) =>
+      _picked(kind, state.pick(kind).withSpan(span));
 
-  void reminderDayPicked(DateTime day) =>
-      emit(state.copyWith(reminder: state.reminder.withDay(day)));
+  void reminderDayPicked(OilKind kind, DateTime day) =>
+      _picked(kind, state.pick(kind).withDay(day));
 
   void addLine(SaleLine line) => _place(line, null);
 
@@ -155,6 +155,9 @@ class NewSaleCubit extends Cubit<NewSaleState> {
       ),
     );
   }
+
+  void _picked(OilKind kind, ReminderPick pick) =>
+      emit(state.copyWith(reminders: {...state.reminders, kind: pick}));
 
   void _place(SaleLine line, int? index) {
     final staged = state.copyWith(
@@ -217,7 +220,7 @@ class NewSaleCubit extends Cubit<NewSaleState> {
       paidNow: state.isDebt ? state.paidNow : Money.zero,
       lines: state.lines,
       soldAt: soldAt,
-      remindOn: {OilKind.engine: ?state.remindFrom(dateOnly(soldAt))},
+      remindOn: state.remindFrom(dateOnly(soldAt)),
     );
   }
 }

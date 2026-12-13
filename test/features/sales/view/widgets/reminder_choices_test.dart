@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/core/utils/app_format.dart';
 import 'package:oil/core/widgets/choice_chips.dart';
 import 'package:oil/core/widgets/custom_elevated_button.dart';
+import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/model/reminder.dart';
 import 'package:oil/features/sales/view/widgets/reminder_choices.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
@@ -22,6 +23,7 @@ void main() {
     group(language, () {
       Future<void> pump(
         WidgetTester tester, {
+        OilKind kind = OilKind.engine,
         bool on = true,
         ReminderSpan? span = ReminderSpan.fourMonths,
         DateTime? pickedDay,
@@ -34,6 +36,7 @@ void main() {
           SizedBox(
             width: 328,
             child: ReminderChoices(
+              kind: kind,
               on: on,
               onToggled: onToggled ?? (_) {},
               span: span,
@@ -56,6 +59,20 @@ void main() {
         expect(find.byType(ChoiceChips<ReminderSpan>), findsNothing);
         expect(find.byType(CustomElevatedButton), findsNothing);
         expect(find.textContaining(l10n.reminderPickDay), findsNothing);
+        await expectMeetsGuidelines(tester);
+      });
+
+      testWidgets('the gearbox switch reads «فكّرني بتغيير زيت الفتيس»', (
+        tester,
+      ) async {
+        await pump(tester, kind: OilKind.gearbox, on: false);
+
+        final title = language == 'ar'
+            ? 'فكّرني بتغيير زيت الفتيس'
+            : 'Remind me to change the gearbox oil';
+        expect(l10n.reminderSwitchGearbox, title);
+        expect(find.text(title), findsOneWidget);
+        expect(find.text(l10n.reminderSwitch), findsNothing);
         await expectMeetsGuidelines(tester);
       });
 

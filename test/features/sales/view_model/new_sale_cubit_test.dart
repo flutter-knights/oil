@@ -629,6 +629,14 @@ void main() {
     );
     late NewSaleCubit dated;
 
+    final gear = sampleProduct(
+      id: 7,
+      brand: 'Valvoline',
+      grade: '80W-90',
+      name: 'Valvoline Gear 80W-90',
+      sizeMl: 1000,
+    );
+
     SaleLine litres(int ml) =>
         sampleLine(product: castrol, unit: LineUnit.liter, qty: ml);
 
@@ -653,8 +661,8 @@ void main() {
     test('is off by default, with no reminder in the draft', () async {
       dated.addLine(sampleLine(product: mobil));
 
-      expect(dated.state.reminder.on, isFalse);
-      expect(dated.state.remindOn, isNull);
+      expect(dated.state.pick(OilKind.engine).on, isFalse);
+      expect(dated.state.remindOn(OilKind.engine), isNull);
       final draft = await submitted();
       expect(draft.visits.keys, [OilKind.engine]);
       expect(draft.remindOn, isEmpty);
@@ -662,49 +670,49 @@ void main() {
 
     test('on, it starts at the grade: 5W six months, 10W four, 20W three', () {
       dated
-        ..reminderToggled(true)
+        ..reminderToggled(OilKind.engine, true)
         ..addLine(sampleLine(product: mobil));
-      expect(dated.state.remindOn, DateTime(2027, 5, 14));
+      expect(dated.state.remindOn(OilKind.engine), DateTime(2027, 5, 14));
 
       dated.updateLine(0, sampleLine(product: shell));
-      expect(dated.state.remindOn, DateTime(2027, 3, 14));
+      expect(dated.state.remindOn(OilKind.engine), DateTime(2027, 3, 14));
 
       dated.updateLine(0, litres(4000));
-      expect(dated.state.remindOn, DateTime(2027, 2, 14));
+      expect(dated.state.remindOn(OilKind.engine), DateTime(2027, 2, 14));
     });
 
     test('a picked span stays when the lines change grade', () {
       dated
-        ..reminderToggled(true)
+        ..reminderToggled(OilKind.engine, true)
         ..addLine(sampleLine(product: mobil))
-        ..reminderSpanPicked(ReminderSpan.twoMonths)
+        ..reminderSpanPicked(OilKind.engine, ReminderSpan.twoMonths)
         ..updateLine(0, sampleLine(product: shell));
 
-      expect(dated.state.remindOn, DateTime(2027, 1, 14));
-      expect(dated.state.activeSpan, ReminderSpan.twoMonths);
+      expect(dated.state.remindOn(OilKind.engine), DateTime(2027, 1, 14));
+      expect(dated.state.activeSpan(OilKind.engine), ReminderSpan.twoMonths);
     });
 
     test('the switch, a span and a day move the pick', () {
       dated
-        ..reminderToggled(true)
+        ..reminderToggled(OilKind.engine, true)
         ..addLine(sampleLine(product: mobil))
-        ..reminderSpanPicked(ReminderSpan.twoWeeks)
-        ..reminderDayPicked(DateTime(2027, 3, 20, 9, 30));
+        ..reminderSpanPicked(OilKind.engine, ReminderSpan.twoWeeks)
+        ..reminderDayPicked(OilKind.engine, DateTime(2027, 3, 20, 9, 30));
 
       expect(
-        dated.state.reminder,
+        dated.state.pick(OilKind.engine),
         ReminderPick(
           on: true,
           span: ReminderSpan.twoWeeks,
           day: DateTime(2027, 3, 20),
         ),
       );
-      expect(dated.state.remindOn, DateTime(2027, 3, 20));
+      expect(dated.state.remindOn(OilKind.engine), DateTime(2027, 3, 20));
     });
 
     test('losing the oil change drops the reminder from the draft', () async {
       dated
-        ..reminderToggled(true)
+        ..reminderToggled(OilKind.engine, true)
         ..addLine(sampleLine(product: mobil))
         ..addLine(
           sampleLine(
@@ -713,8 +721,8 @@ void main() {
         )
         ..removeLine(0);
 
-      expect(dated.state.oilVisit, isNull);
-      expect(dated.state.remindOn, isNull);
+      expect(dated.state.visits, isEmpty);
+      expect(dated.state.remindOn(OilKind.engine), isNull);
       final draft = await submitted();
       expect(draft.visits, isEmpty);
       expect(draft.remindOn, isEmpty);
@@ -729,15 +737,15 @@ void main() {
       addTearDown(back.close);
       await back.start(day: DateTime(2026, 11, 12, 18));
       back
-        ..reminderToggled(true)
+        ..reminderToggled(OilKind.engine, true)
         ..addLine(sampleLine(product: shell));
 
       expect(back.state.saleDay, DateTime(2026, 11, 12));
-      expect(back.state.remindOn, DateTime(2027, 3, 12));
+      expect(back.state.remindOn(OilKind.engine), DateTime(2027, 3, 12));
 
-      back.reminderSpanPicked(ReminderSpan.twoWeeks);
+      back.reminderSpanPicked(OilKind.engine, ReminderSpan.twoWeeks);
 
-      expect(back.state.remindOn, DateTime(2026, 11, 26));
+      expect(back.state.remindOn(OilKind.engine), DateTime(2026, 11, 26));
     });
 
     test('a 03 opened before midnight and saved after counts from the save '
@@ -752,10 +760,10 @@ void main() {
       await overnight.start();
       overnight
         ..fieldChanged(SaleField.customerName, 'محمد فتحي')
-        ..reminderToggled(true)
+        ..reminderToggled(OilKind.engine, true)
         ..addLine(sampleLine(product: mobil))
-        ..reminderSpanPicked(ReminderSpan.twoWeeks);
-      expect(overnight.state.remindOn, DateTime(2026, 11, 28));
+        ..reminderSpanPicked(OilKind.engine, ReminderSpan.twoWeeks);
+      expect(overnight.state.remindOn(OilKind.engine), DateTime(2026, 11, 28));
 
       clock = DateTime(2026, 11, 15, 0, 2);
       await overnight.submit();
@@ -778,9 +786,9 @@ void main() {
       await overnight.start();
       overnight
         ..fieldChanged(SaleField.customerName, 'محمد فتحي')
-        ..reminderToggled(true)
+        ..reminderToggled(OilKind.engine, true)
         ..addLine(sampleLine(product: mobil))
-        ..reminderDayPicked(DateTime(2026, 11, 15));
+        ..reminderDayPicked(OilKind.engine, DateTime(2026, 11, 15));
 
       clock = DateTime(2026, 11, 15, 0, 2);
       await overnight.submit();
@@ -797,11 +805,11 @@ void main() {
       );
       addTearDown(fresh.close);
       fresh
-        ..reminderToggled(true)
+        ..reminderToggled(OilKind.engine, true)
         ..addLine(sampleLine(product: mobil));
 
       expect(fresh.state.saleDay, isNull);
-      expect(fresh.state.remindOn, isNull);
+      expect(fresh.state.remindOn(OilKind.engine), isNull);
     });
 
     test(
@@ -811,7 +819,7 @@ void main() {
           ..fieldChanged(SaleField.customerName, 'محمود عبد الله')
           ..fieldChanged(SaleField.phone, '01234567890')
           ..addLine(sampleLine(product: mobil))
-          ..reminderToggled(true);
+          ..reminderToggled(OilKind.engine, true);
 
         final draft = await submitted();
 
@@ -827,7 +835,7 @@ void main() {
           ..fieldChanged(SaleField.customerName, 'كريم مصطفى')
           ..fieldChanged(SaleField.phone, '01234567890')
           ..addLine(sampleLine(product: mobil))
-          ..reminderToggled(true)
+          ..reminderToggled(OilKind.engine, true)
           ..fieldChanged(SaleField.customerName, 'محمد فتحي');
 
         expect(dated.state.match, mohamed);
@@ -843,7 +851,7 @@ void main() {
     test('a customer with a phone on file is asked for none', () {
       dated
         ..addLine(sampleLine(product: mobil))
-        ..reminderToggled(true);
+        ..reminderToggled(OilKind.engine, true);
 
       expect(dated.state.asksReminderPhone, isFalse);
 
@@ -869,13 +877,120 @@ void main() {
       dated
         ..fieldChanged(SaleField.customerName, 'محمود عبد الله')
         ..addLine(sampleLine(product: mobil))
-        ..reminderToggled(true)
+        ..reminderToggled(OilKind.engine, true)
         ..fieldChanged(SaleField.phone, '01234567890')
         ..paymentChanged(true)
         ..paymentChanged(false);
 
       expect(dated.state.text(SaleField.phone), '01234567890');
       expect((await submitted()).phone, '01234567890');
+    });
+
+    test('gear lines alone offer only a gearbox reminder, a year ahead once '
+        'on', () {
+      dated.addLine(sampleLine(product: gear));
+
+      expect(dated.state.visits.keys, [OilKind.gearbox]);
+      expect(dated.state.pick(OilKind.gearbox).on, isFalse);
+      expect(dated.state.remindFrom(dated.state.saleDay), isEmpty);
+
+      dated.reminderToggled(OilKind.gearbox, true);
+
+      expect(dated.state.remindOn(OilKind.gearbox), DateTime(2027, 11, 14));
+      expect(dated.state.activeSpan(OilKind.gearbox), ReminderSpan.year);
+      expect(dated.state.remindOn(OilKind.engine), isNull);
+      expect(dated.state.activeSpan(OilKind.engine), isNull);
+    });
+
+    test('engine and gear lines offer both, each off', () async {
+      dated
+        ..addLine(sampleLine(product: mobil))
+        ..addLine(sampleLine(product: gear));
+
+      expect(dated.state.visits.keys, [OilKind.engine, OilKind.gearbox]);
+      expect(dated.state.pick(OilKind.engine).on, isFalse);
+      expect(dated.state.pick(OilKind.gearbox).on, isFalse);
+      expect(dated.state.remindFrom(dated.state.saleDay), isEmpty);
+      final draft = await submitted();
+      expect(draft.visits.keys, [OilKind.engine, OilKind.gearbox]);
+      expect(draft.remindOn, isEmpty);
+    });
+
+    test('turning on one kind sends only that kind\'s date', () async {
+      dated
+        ..addLine(sampleLine(product: mobil))
+        ..addLine(sampleLine(product: gear))
+        ..reminderToggled(OilKind.gearbox, true);
+
+      final draft = await submitted();
+
+      expect(draft.remindOn, {OilKind.gearbox: DateTime(2027, 11, 14)});
+    });
+
+    test('both on sends both dates, each from its own default', () async {
+      dated
+        ..addLine(sampleLine(product: shell))
+        ..addLine(sampleLine(product: gear))
+        ..reminderToggled(OilKind.engine, true)
+        ..reminderToggled(OilKind.gearbox, true);
+
+      final draft = await submitted();
+
+      expect(draft.remindOn, {
+        OilKind.engine: DateTime(2027, 3, 14),
+        OilKind.gearbox: DateTime(2027, 11, 14),
+      });
+    });
+
+    test('a span or a day picked for one kind leaves the other alone', () {
+      dated
+        ..addLine(sampleLine(product: shell))
+        ..addLine(sampleLine(product: gear))
+        ..reminderToggled(OilKind.engine, true)
+        ..reminderToggled(OilKind.gearbox, true)
+        ..reminderSpanPicked(OilKind.engine, ReminderSpan.twoWeeks)
+        ..reminderDayPicked(OilKind.gearbox, DateTime(2027, 6, 1, 10));
+
+      expect(dated.state.remindOn(OilKind.engine), DateTime(2026, 11, 28));
+      expect(dated.state.remindOn(OilKind.gearbox), DateTime(2027, 6, 1));
+      expect(dated.state.activeSpan(OilKind.gearbox), isNull);
+    });
+
+    test('a kind whose lines go away leaves the draft', () async {
+      dated
+        ..addLine(sampleLine(product: shell))
+        ..addLine(sampleLine(product: gear))
+        ..reminderToggled(OilKind.engine, true)
+        ..reminderToggled(OilKind.gearbox, true)
+        ..removeLine(1);
+
+      expect(dated.state.visits.keys, [OilKind.engine]);
+      expect(dated.state.remindOn(OilKind.gearbox), isNull);
+      final draft = await submitted();
+      expect(draft.remindOn, {OilKind.engine: DateTime(2027, 3, 14)});
+    });
+
+    test('the phone is asked when either kind is on', () {
+      dated
+        ..fieldChanged(SaleField.customerName, 'محمود عبد الله')
+        ..addLine(sampleLine(product: mobil))
+        ..addLine(sampleLine(product: gear));
+
+      expect(dated.state.asksReminderPhone, isFalse);
+
+      dated.reminderToggled(OilKind.gearbox, true);
+
+      expect(dated.state.asksReminderPhone, isTrue);
+
+      dated
+        ..reminderToggled(OilKind.gearbox, false)
+        ..reminderToggled(OilKind.engine, true);
+
+      expect(dated.state.asksReminderPhone, isTrue);
+
+      dated.reminderToggled(OilKind.engine, false);
+
+      expect(dated.state.asksReminderPhone, isFalse);
     });
   });
 }

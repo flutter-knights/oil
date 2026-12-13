@@ -1532,6 +1532,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderSwitch => 'Remind me about the oil change';
 
   @override
+  String get reminderSwitchGearbox => 'Remind me to change the gearbox oil';
+
+  @override
   String get reminderSpanTwoWeeks => '2 weeks';
 
   @override

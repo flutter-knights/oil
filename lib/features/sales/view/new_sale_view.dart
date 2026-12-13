@@ -28,6 +28,7 @@ import '../../../core/widgets/scrollable_center.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../products/model/oil_change.dart';
 import '../model/sale_line.dart';
 import '../view_model/new_sale_cubit.dart';
 import '../view_model/new_sale_state.dart';
@@ -157,7 +158,7 @@ class _NewSaleViewState extends State<NewSaleView> {
           previous.isDebt != current.isDebt ||
           previous.lines != current.lines ||
           previous.errors != current.errors ||
-          previous.reminder != current.reminder,
+          previous.reminders != current.reminders,
       builder: (context, state) => SingleChildScrollView(
         padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
         child: Column(
@@ -166,8 +167,12 @@ class _NewSaleViewState extends State<NewSaleView> {
           children: [
             SectionCard(child: _customer(state, l10n, cubit)),
             SectionCard(child: _lines(state, l10n)),
-            if (state.saleDay case final from? when state.oilVisit != null)
-              SectionCard(child: _reminder(state, l10n, cubit, from)),
+            if (state.saleDay case final from?)
+              for (final kind in state.visits.keys)
+                SectionCard(
+                  key: ValueKey(kind),
+                  child: _reminder(state, l10n, cubit, from, kind),
+                ),
             SectionCard(child: _payment(state, l10n, cubit)),
           ],
         ),
@@ -230,22 +235,25 @@ class _NewSaleViewState extends State<NewSaleView> {
     AppLocalizations l10n,
     NewSaleCubit cubit,
     DateTime from,
+    OilKind kind,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.s12,
       children: [
         ReminderChoices(
-          on: state.reminder.on,
-          onToggled: cubit.reminderToggled,
-          span: state.activeSpan,
-          onSpan: cubit.reminderSpanPicked,
-          remindOn: state.remindOn,
-          pickedDay: state.reminder.day,
+          kind: kind,
+          on: state.pick(kind).on,
+          onToggled: (on) => cubit.reminderToggled(kind, on),
+          span: state.activeSpan(kind),
+          onSpan: (span) => cubit.reminderSpanPicked(kind, span),
+          remindOn: state.remindOn(kind),
+          pickedDay: state.pick(kind).day,
           changedOn: from,
-          onDayPicked: cubit.reminderDayPicked,
+          onDayPicked: (day) => cubit.reminderDayPicked(kind, day),
         ),
-        if (state.asksReminderPhone) _phone(l10n.reminderNoPhone),
+        if (state.asksReminderPhone && kind == state.visits.keys.last)
+          _phone(l10n.reminderNoPhone),
       ],
     );
   }

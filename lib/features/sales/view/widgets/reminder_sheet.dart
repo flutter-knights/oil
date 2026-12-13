@@ -98,6 +98,7 @@ class _ReminderSheetState extends State<_ReminderSheet> {
               spacing: AppSpacing.s12,
               children: [
                 ReminderChoices(
+                  kind: widget.target.kind,
                   on: state.pick.on,
                   onToggled: cubit.toggled,
                   span: state.activeSpan,

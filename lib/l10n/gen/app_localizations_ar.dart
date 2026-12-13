@@ -1565,6 +1565,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reminderSwitch => 'فكّرني بتغيير الزيت';
 
   @override
+  String get reminderSwitchGearbox => 'فكّرني بتغيير زيت الفتيس';
+
+  @override
   String get reminderSpanTwoWeeks => 'أسبوعين';
 
   @override

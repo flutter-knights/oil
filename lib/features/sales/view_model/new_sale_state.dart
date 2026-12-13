@@ -39,7 +39,7 @@ final class NewSaleState extends Equatable {
   final int? savedId;
   final DateTime? day;
   final DateTime? today;
-  final ReminderPick reminder;
+  final Map<OilKind, ReminderPick> reminders;
 
   const NewSaleState({
     this.customers = const [],
@@ -56,7 +56,7 @@ final class NewSaleState extends Equatable {
     this.savedId,
     this.day,
     this.today,
-    this.reminder = const ReminderPick(),
+    this.reminders = const {},
   });
 
   String text(SaleField field) => (input[field] ?? '').trim();
@@ -70,27 +70,35 @@ final class NewSaleState extends Equatable {
 
   Money get saving => listTotal - total;
 
-  OilVisit? get oilVisit => visitOf([for (final line in lines) line.oilLine]);
+  Map<OilKind, OilVisit> get visits =>
+      visitsOf([for (final line in lines) line.oilLine]);
 
   DateTime? get saleDay => switch (day ?? today) {
     final value? => dateOnly(value),
     null => null,
   };
 
-  ReminderSpan? get activeSpan => switch (oilVisit) {
-    final visit? => reminder.activeSpan(visit.grade),
+  ReminderPick pick(OilKind kind) => reminders[kind] ?? const ReminderPick();
+
+  ReminderSpan? activeSpan(OilKind kind) => switch (visits[kind]) {
+    final visit? => pick(kind).activeSpan(visit.grade, kind: kind),
     null => null,
   };
 
-  DateTime? get remindOn => remindFrom(saleDay);
+  DateTime? remindOn(OilKind kind) => remindFrom(saleDay)[kind];
 
-  DateTime? remindFrom(DateTime? from) => switch ((oilVisit, from)) {
-    (final visit?, final from?) => reminder.remindOn(from, visit.grade),
-    _ => null,
+  Map<OilKind, DateTime> remindFrom(DateTime? from) => switch (from) {
+    final from? => {
+      for (final MapEntry(key: kind, value: visit) in visits.entries)
+        kind: ?pick(kind).remindOn(from, visit.grade, kind: kind),
+    },
+    null => const {},
   };
 
   bool get asksReminderPhone =>
-      !isDebt && remindOn != null && (match?.phone ?? '').trim().isEmpty;
+      !isDebt &&
+      remindFrom(saleDay).isNotEmpty &&
+      (match?.phone ?? '').trim().isEmpty;
 
   Money get paidNow => Money.pounds(
     DigitsInputFormatter.wholeNumber(text(SaleField.paidNow)) ?? 0,
@@ -131,7 +139,7 @@ final class NewSaleState extends Equatable {
     int? savedId,
     DateTime? day,
     DateTime? today,
-    ReminderPick? reminder,
+    Map<OilKind, ReminderPick>? reminders,
   }) {
     return NewSaleState(
       customers: customers ?? this.customers,
@@ -148,7 +156,7 @@ final class NewSaleState extends Equatable {
       savedId: savedId ?? this.savedId,
       day: day ?? this.day,
       today: today ?? this.today,
-      reminder: reminder ?? this.reminder,
+      reminders: reminders ?? this.reminders,
     );
   }
 
@@ -168,6 +176,6 @@ final class NewSaleState extends Equatable {
     savedId,
     day,
     today,
-    reminder,
+    reminders,
   ];
 }

@@ -11,9 +11,11 @@ import '../../../../core/widgets/app_switch_tile.dart';
 import '../../../../core/widgets/choice_chips.dart';
 import '../../../../core/widgets/custom_elevated_button.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../products/model/oil_change.dart';
 import '../../model/reminder.dart';
 
 class ReminderChoices extends StatelessWidget {
+  final OilKind kind;
   final bool on;
   final ValueChanged<bool> onToggled;
   final ReminderSpan? span;
@@ -25,6 +27,7 @@ class ReminderChoices extends StatelessWidget {
 
   const ReminderChoices({
     super.key,
+    required this.kind,
     required this.on,
     required this.onToggled,
     required this.span,
@@ -45,7 +48,10 @@ class ReminderChoices extends StatelessWidget {
       spacing: AppSpacing.s8,
       children: [
         AppSwitchTile(
-          title: l10n.reminderSwitch,
+          title: switch (kind) {
+            OilKind.engine => l10n.reminderSwitch,
+            OilKind.gearbox => l10n.reminderSwitchGearbox,
+          },
           value: on,
           onChanged: onToggled,
         ),

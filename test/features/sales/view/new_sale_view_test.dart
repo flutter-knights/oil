@@ -13,7 +13,9 @@ import 'package:oil/core/utils/money.dart';
 import 'package:oil/core/widgets/contact_phone_button.dart';
 import 'package:oil/core/widgets/custom_text_input.dart';
 import 'package:oil/core/widgets/form_footer.dart';
+import 'package:oil/core/widgets/section_card.dart';
 import 'package:oil/features/products/data/products_repository.dart';
+import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/products/model/sale_mode.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
@@ -36,9 +38,9 @@ class _FakeNewSaleCubit extends Cubit<NewSaleState> implements NewSaleCubit {
   final added = <SaleLine>[];
   final updated = <(int, SaleLine)>[];
   final removed = <int>[];
-  final toggles = <bool>[];
-  final spans = <ReminderSpan>[];
-  final days = <DateTime>[];
+  final toggles = <(OilKind, bool)>[];
+  final spans = <(OilKind, ReminderSpan)>[];
+  final days = <(OilKind, DateTime)>[];
   var starts = 0;
   var submits = 0;
   var confirms = 0;
@@ -74,13 +76,14 @@ class _FakeNewSaleCubit extends Cubit<NewSaleState> implements NewSaleCubit {
   void removeLine(int index) => removed.add(index);
 
   @override
-  void reminderToggled(bool on) => toggles.add(on);
+  void reminderToggled(OilKind kind, bool on) => toggles.add((kind, on));
 
   @override
-  void reminderSpanPicked(ReminderSpan span) => spans.add(span);
+  void reminderSpanPicked(OilKind kind, ReminderSpan span) =>
+      spans.add((kind, span));
 
   @override
-  void reminderDayPicked(DateTime day) => days.add(day);
+  void reminderDayPicked(OilKind kind, DateTime day) => days.add((kind, day));
 
   @override
   void confirmShortage() {
@@ -146,7 +149,26 @@ final _oilSale = _ready.copyWith(
   today: DateTime(2026, 11, 14),
   input: {SaleField.customerName: 'خالد سعيد'},
 );
+final _gear = sampleProduct(
+  id: 3,
+  name: 'Valvoline Gear 80W-90',
+  brand: 'Valvoline',
+  grade: '80W-90',
+  sizeMl: 1000,
+);
+final _bothOils = _oilSale.copyWith(
+  lines: [
+    sampleLine(product: _mobil),
+    sampleLine(product: _gear),
+  ],
+);
+const _engineOn = {OilKind.engine: ReminderPick(on: true)};
+const _bothOn = {
+  OilKind.engine: ReminderPick(on: true),
+  OilKind.gearbox: ReminderPick(on: true),
+};
 const _reminderSwitch = 'فكّرني بتغيير الزيت';
+const _gearboxSwitch = 'فكّرني بتغيير زيت الفتيس';
 const _reminderNoPhone = 'من غير رقم مش هنقدر نبعتله تذكير';
 
 void main() {
@@ -795,6 +817,84 @@ void main() {
       },
     );
 
+    Finder card(String title) =>
+        find.ancestor(of: find.text(title), matching: find.byType(SectionCard));
+
+    testWidgets(
+      'engine and gear lines draw two cards, «فكّرني بتغيير الزيت» before '
+      '«فكّرني بتغيير زيت الفتيس»',
+      (tester) async {
+        await pump(tester, _bothOils);
+
+        expect(find.byType(Switch), findsNWidgets(2));
+        expect(card(_reminderSwitch), findsOneWidget);
+        expect(card(_gearboxSwitch), findsOneWidget);
+        expect(
+          tester.widget(card(_reminderSwitch)),
+          isNot(same(tester.widget(card(_gearboxSwitch)))),
+        );
+        final engineY = tester.getTopLeft(find.text(_reminderSwitch)).dy;
+        final gearboxY = tester.getTopLeft(find.text(_gearboxSwitch)).dy;
+        expect(
+          tester.getTopLeft(find.text('الأصناف · 2')).dy,
+          lessThan(engineY),
+        );
+        expect(engineY, lessThan(gearboxY));
+        expect(
+          tester.getTopLeft(find.text('طريقة الدفع')).dy,
+          greaterThan(gearboxY),
+        );
+      },
+    );
+
+    testWidgets('gear lines alone draw only the gearbox card', (tester) async {
+      await pump(
+        tester,
+        _oilSale.copyWith(lines: [sampleLine(product: _gear)]),
+      );
+
+      expect(find.text(_reminderSwitch), findsNothing);
+      expect(find.text(_gearboxSwitch), findsOneWidget);
+      expect(find.byType(Switch), findsOneWidget);
+    });
+
+    testWidgets('each card reports its own kind', (tester) async {
+      final cubit = await pump(tester, _bothOils.copyWith(reminders: _bothOn));
+
+      Future<void> tapIn(String title, Finder matching) async {
+        final target = find.descendant(of: card(title), matching: matching);
+        await tester.ensureVisible(target);
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      await tapIn(_gearboxSwitch, find.byType(Switch));
+      await tapIn(_reminderSwitch, find.byType(Switch));
+      await tapIn(_gearboxSwitch, find.text('3 شهور'));
+
+      expect(cubit.toggles, [
+        (OilKind.gearbox, false),
+        (OilKind.engine, false),
+      ]);
+      expect(cubit.spans, [(OilKind.gearbox, ReminderSpan.threeMonths)]);
+    });
+
+    testWidgets('one phone field however many cards are on', (tester) async {
+      await pump(tester, _bothOils.copyWith(reminders: _bothOn));
+
+      expect(find.byType(ChoiceChip), findsNWidgets(14));
+      expect(find.byType(ContactPhoneButton), findsOneWidget);
+      expect(find.text(_reminderNoPhone), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text(_reminderNoPhone)).dy,
+        greaterThan(tester.getTopLeft(find.text(_gearboxSwitch)).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text(_reminderNoPhone)).dy,
+        lessThan(tester.getTopLeft(find.text('طريقة الدفع')).dy),
+      );
+    });
+
     testWidgets('the switch reaches the Cubit, and off shows no choices', (
       tester,
     ) async {
@@ -805,7 +905,7 @@ void main() {
 
       await tester.tap(find.byType(Switch));
 
-      expect(cubit.toggles, [true]);
+      expect(cubit.toggles, [(OilKind.engine, true)]);
     });
 
     testWidgets('on shows the choices from the state and reports a pick', (
@@ -814,7 +914,12 @@ void main() {
       final cubit = await pump(
         tester,
         _oilSale.copyWith(
-          reminder: const ReminderPick(on: true, span: ReminderSpan.twoMonths),
+          reminders: const {
+            OilKind.engine: ReminderPick(
+              on: true,
+              span: ReminderSpan.twoMonths,
+            ),
+          },
         ),
       );
 
@@ -826,7 +931,7 @@ void main() {
 
       await tapText(tester, '3 شهور');
 
-      expect(cubit.spans, [ReminderSpan.threeMonths]);
+      expect(cubit.spans, [(OilKind.engine, ReminderSpan.threeMonths)]);
     });
 
     testWidgets('a back-dated sale opens the calendar after its own day', (
@@ -834,10 +939,7 @@ void main() {
     ) async {
       await pump(
         tester,
-        _oilSale.copyWith(
-          day: DateTime(2026, 11, 12),
-          reminder: const ReminderPick(on: true),
-        ),
+        _oilSale.copyWith(day: DateTime(2026, 11, 12), reminders: _engineOn),
       );
 
       await tapText(tester, 'اختار يوم');
@@ -852,10 +954,7 @@ void main() {
     testWidgets('a cash sale with no phone on file asks for one under it', (
       tester,
     ) async {
-      final cubit = await pump(
-        tester,
-        _oilSale.copyWith(reminder: const ReminderPick(on: true)),
-      );
+      final cubit = await pump(tester, _oilSale.copyWith(reminders: _engineOn));
 
       expect(find.text(_reminderNoPhone), findsOneWidget);
       expect(find.byType(ContactPhoneButton), findsOneWidget);
@@ -873,7 +972,7 @@ void main() {
       await pump(
         tester,
         _oilSale.copyWith(
-          reminder: const ReminderPick(on: true),
+          reminders: _engineOn,
           input: {
             SaleField.customerName: 'خالد سعيد',
             SaleField.phone: '01234567890',
@@ -891,7 +990,7 @@ void main() {
       await pump(
         tester,
         _oilSale.copyWith(
-          reminder: const ReminderPick(on: true),
+          reminders: _engineOn,
           input: {
             SaleField.customerName: 'محمد فتحي',
             SaleField.phone: '01012345678',
@@ -910,7 +1009,7 @@ void main() {
         tester,
         _oilSale.copyWith(
           customers: [sampleCustomer(phone: '  ')],
-          reminder: const ReminderPick(on: true),
+          reminders: _engineOn,
           input: {SaleField.customerName: 'محمد فتحي'},
         ),
       );
@@ -924,7 +1023,7 @@ void main() {
         final cubit = await pump(
           tester,
           _oilSale.copyWith(
-            reminder: const ReminderPick(on: true),
+            reminders: _engineOn,
             input: {
               SaleField.customerName: 'خالد سعيد',
               SaleField.phone: '01234567890',
@@ -975,7 +1074,12 @@ void main() {
           await pump(
             tester,
             _oilSale.copyWith(
-              reminder: ReminderPick(on: true, day: DateTime(2027, 3, 20)),
+              reminders: {
+                OilKind.engine: ReminderPick(
+                  on: true,
+                  day: DateTime(2027, 3, 20),
+                ),
+              },
             ),
             locale: locale,
             textScale: 1.3,
@@ -993,7 +1097,7 @@ void main() {
     ) async {
       final cubit = await pump(
         tester,
-        _oilSale.copyWith(reminder: const ReminderPick(on: true)),
+        _oilSale.copyWith(reminders: _engineOn),
         picked: '01199887766',
       );
 

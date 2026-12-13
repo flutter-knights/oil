@@ -101,6 +101,13 @@ void main() {
     expect(find.byType(ContactPhoneButton), findsNothing);
   });
 
+  testWidgets('a gearbox target opens with the gearbox switch', (tester) async {
+    await open(tester, sampleReminderTarget(kind: OilKind.gearbox));
+
+    expect(find.text('فكّرني بتغيير زيت الفتيس'), findsOneWidget);
+    expect(find.text('فكّرني بتغيير الزيت'), findsNothing);
+  });
+
   testWidgets('a stored date a chip makes preselects that chip', (
     tester,
   ) async {

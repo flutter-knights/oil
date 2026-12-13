@@ -2598,6 +2598,12 @@ abstract class AppLocalizations {
   /// **'فكّرني بتغيير الزيت'**
   String get reminderSwitch;
 
+  /// 03's second switch row, shown when the lines make a gearbox-oil change: set a reminder for the next one
+  ///
+  /// In ar, this message translates to:
+  /// **'فكّرني بتغيير زيت الفتيس'**
+  String get reminderSwitchGearbox;
+
   /// Reminder choice: two weeks after the sale
   ///
   /// In ar, this message translates to:
