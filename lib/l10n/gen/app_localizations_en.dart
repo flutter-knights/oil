@@ -1768,4 +1768,80 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveSupplier => 'Save supplier';
+
+  @override
+  String get supplierNewInvoice => 'New invoice';
+
+  @override
+  String get supplierPay => 'Payment';
+
+  @override
+  String get supplierDayLabel => 'Day';
+
+  @override
+  String supplierToday(String day) {
+    return 'Today, $day';
+  }
+
+  @override
+  String get supplierInvoiceTotal => 'Invoice total';
+
+  @override
+  String get supplierPaidNow => 'Paid now';
+
+  @override
+  String get supplierPaidNowHelper => 'Leave 0 if you paid nothing';
+
+  @override
+  String supplierPayAll(String amount) {
+    return 'All · $amount';
+  }
+
+  @override
+  String get supplierInvoiceLeft => 'Left on this invoice';
+
+  @override
+  String get saveSupplierInvoice => 'Save invoice';
+
+  @override
+  String supplierPaymentSubtitle(String name, String amount) {
+    return '$name · we owe $amount EGP';
+  }
+
+  @override
+  String supplierInvoiceTitle(String day) {
+    return '$day invoice';
+  }
+
+  @override
+  String get supplierOpeningTitle => 'The old debt';
+
+  @override
+  String supplierAllocationRemaining(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String get supplierAfterPayment => 'Left after the payment';
+
+  @override
+  String get confirmSupplierPayment => 'Confirm payment';
+
+  @override
+  String supplierShareOn(String day) {
+    return 'On the $day invoice';
+  }
+
+  @override
+  String get supplierShareOnOpening => 'On the old debt';
+
+  @override
+  String supplierShareLine(String amount, String day) {
+    return '$amount on the $day invoice';
+  }
+
+  @override
+  String supplierShareLineOpening(String amount) {
+    return '$amount on the old debt';
+  }
 }

@@ -2962,6 +2962,126 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حفظ المورد'**
   String get saveSupplier;
+
+  /// Title of the new supplier invoice sheet, and the supplier page's button that opens it
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة جديدة'**
+  String get supplierNewInvoice;
+
+  /// Title of the supplier payment sheet, and the supplier page's button that opens it
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة'**
+  String get supplierPay;
+
+  /// Label over the new supplier invoice sheet's date button
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get supplierDayLabel;
+
+  /// The new supplier invoice sheet's date button while the day is today
+  ///
+  /// In ar, this message translates to:
+  /// **'النهارده، {day}'**
+  String supplierToday(String day);
+
+  /// The new supplier invoice sheet's total field
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الفاتورة'**
+  String get supplierInvoiceTotal;
+
+  /// The new supplier invoice sheet's field for what was paid with the invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعت كام دلوقتي'**
+  String get supplierPaidNow;
+
+  /// Helper under the new supplier invoice sheet's paid-now field
+  ///
+  /// In ar, this message translates to:
+  /// **'لو ما دفعتش حاجة سيبها 0'**
+  String get supplierPaidNowHelper;
+
+  /// Chip on the new supplier invoice sheet that fills paid-now with the whole total
+  ///
+  /// In ar, this message translates to:
+  /// **'كله · {amount}'**
+  String supplierPayAll(String amount);
+
+  /// Total above the new supplier invoice sheet's button: what the shop will still owe on this invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'هيفضل علينا من الفاتورة دي'**
+  String get supplierInvoiceLeft;
+
+  /// Primary button of the new supplier invoice sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الفاتورة'**
+  String get saveSupplierInvoice;
+
+  /// Under the supplier payment sheet's title: the supplier and what the shop owes it
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} · علينا {amount} ج.م'**
+  String supplierPaymentSubtitle(String name, String amount);
+
+  /// A supplier invoice by its day, with the year only when it is not this year's
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة {day}'**
+  String supplierInvoiceTitle(String day);
+
+  /// A supplier's opening balance, owed from before the app, named in a list of invoices
+  ///
+  /// In ar, this message translates to:
+  /// **'المديونية القديمة'**
+  String get supplierOpeningTitle;
+
+  /// Under an invoice in the supplier payment preview: what it owes before the payment
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقي {amount}'**
+  String supplierAllocationRemaining(String amount);
+
+  /// Supplier payment sheet: what the shop will owe the supplier once the payment is saved
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل علينا بعد الدفعة'**
+  String get supplierAfterPayment;
+
+  /// Saves the supplier payment
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الدفعة'**
+  String get confirmSupplierPayment;
+
+  /// Under a supplier payment that went to one invoice: that invoice's day
+  ///
+  /// In ar, this message translates to:
+  /// **'على فاتورة {day}'**
+  String supplierShareOn(String day);
+
+  /// Under a supplier payment that went to the opening balance alone
+  ///
+  /// In ar, this message translates to:
+  /// **'على المديونية القديمة'**
+  String get supplierShareOnOpening;
+
+  /// One line of a supplier payment that paid several invoices: the amount and the invoice's day
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} على فاتورة {day}'**
+  String supplierShareLine(String amount, String day);
+
+  /// One line of a supplier payment that paid several invoices: the amount that went to the opening balance
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} على المديونية القديمة'**
+  String supplierShareLineOpening(String amount);
 }
 
 class _AppLocalizationsDelegate

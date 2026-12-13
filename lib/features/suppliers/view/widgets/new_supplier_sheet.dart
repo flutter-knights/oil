@@ -8,7 +8,6 @@ import '../../../../core/constants/locale_info.dart';
 import '../../../../core/di/dependency_injection.dart';
 import '../../../../core/presentation/utils/contact_picking.dart';
 import '../../../../core/presentation/utils/enum_localization.dart';
-import '../../../../core/utils/app_format.dart';
 import '../../../../core/utils/digits_input_formatter.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
 import '../../../../core/widgets/contact_phone_button.dart';
@@ -19,6 +18,7 @@ import '../../../../core/widgets/custom_text_input.dart';
 import '../../../../core/widgets/form_footer.dart';
 import '../../view_model/new_supplier_cubit.dart';
 import '../../view_model/new_supplier_state.dart';
+import 'supplier_text.dart';
 
 Future<int?> showNewSupplierSheet(
   BuildContext context, {
@@ -160,9 +160,11 @@ class _NewSupplierSheetState extends State<_NewSupplierSheet> {
                         onPressed: () => _pickDay(cubit),
                         child: Text(
                           l10n.supplierSince(
-                            AppFormat.dayMonthYear(
+                            supplierDay(
                               state.owedSince,
                               context.locale,
+                              today: cubit.today,
+                              withYear: true,
                             ),
                           ),
                         ),

@@ -1815,4 +1815,80 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get saveSupplier => 'حفظ المورد';
+
+  @override
+  String get supplierNewInvoice => 'فاتورة جديدة';
+
+  @override
+  String get supplierPay => 'دفعة';
+
+  @override
+  String get supplierDayLabel => 'اليوم';
+
+  @override
+  String supplierToday(String day) {
+    return 'النهارده، $day';
+  }
+
+  @override
+  String get supplierInvoiceTotal => 'إجمالي الفاتورة';
+
+  @override
+  String get supplierPaidNow => 'دفعت كام دلوقتي';
+
+  @override
+  String get supplierPaidNowHelper => 'لو ما دفعتش حاجة سيبها 0';
+
+  @override
+  String supplierPayAll(String amount) {
+    return 'كله · $amount';
+  }
+
+  @override
+  String get supplierInvoiceLeft => 'هيفضل علينا من الفاتورة دي';
+
+  @override
+  String get saveSupplierInvoice => 'حفظ الفاتورة';
+
+  @override
+  String supplierPaymentSubtitle(String name, String amount) {
+    return '$name · علينا $amount ج.م';
+  }
+
+  @override
+  String supplierInvoiceTitle(String day) {
+    return 'فاتورة $day';
+  }
+
+  @override
+  String get supplierOpeningTitle => 'المديونية القديمة';
+
+  @override
+  String supplierAllocationRemaining(String amount) {
+    return 'متبقي $amount';
+  }
+
+  @override
+  String get supplierAfterPayment => 'فاضل علينا بعد الدفعة';
+
+  @override
+  String get confirmSupplierPayment => 'تأكيد الدفعة';
+
+  @override
+  String supplierShareOn(String day) {
+    return 'على فاتورة $day';
+  }
+
+  @override
+  String get supplierShareOnOpening => 'على المديونية القديمة';
+
+  @override
+  String supplierShareLine(String amount, String day) {
+    return '$amount على فاتورة $day';
+  }
+
+  @override
+  String supplierShareLineOpening(String amount) {
+    return '$amount على المديونية القديمة';
+  }
 }
