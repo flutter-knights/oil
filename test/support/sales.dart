@@ -330,8 +330,8 @@ Future<void> expectSchemaTwoReminders(AppDatabase db) async {
   final reminders = await (db.select(
     db.reminders,
   )..orderBy([(row) => OrderingTerm.asc(row.id)])).get();
-  expect(reminders.map((row) => row.id), [1, 2, 3]);
-  final [live, sent, cleared] = reminders;
+  expect(reminders.map((row) => row.id), [1, 2, 3, 4, 5]);
+  final [live, sent, cleared, gear, both] = reminders;
   expect(live.saleId, 2);
   expect(live.customerId, 1);
   expect(live.plate, 'ن ص ق 7310');
@@ -347,6 +347,13 @@ Future<void> expectSchemaTwoReminders(AppDatabase db) async {
   expect(cleared.saleId, 1);
   expect(cleared.plate, 'ق ط ر 1234');
   expect(cleared.clearedBy, 4);
+  expect(cleared.kind, 'engine');
+  expect(sent.kind, 'engine');
+  expect(gear.saleId, 5);
+  expect(gear.kind, 'gearbox');
+  expect(gear.plate, 'ب ط 123');
+  expect(both.saleId, 6);
+  expect(both.kind, 'engine');
   final sales = {
     for (final sale in await db.select(db.sales).get()) sale.id: sale,
   };

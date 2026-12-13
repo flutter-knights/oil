@@ -468,7 +468,7 @@ void main() {
     }
     expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
     expect(await _schemas(db), ['main']);
-    expect(await _addReminder(db, 4), greaterThan(3));
+    expect(await _addReminder(db, 4), greaterThan(5));
   });
 
   test('a version 3 copy brings its suppliers back', () async {

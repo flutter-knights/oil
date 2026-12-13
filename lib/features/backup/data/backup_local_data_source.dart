@@ -69,7 +69,10 @@ class BackupLocalDataSource {
                 : 'INSERT INTO main.$name SELECT * FROM backup.$name',
           );
         }
-        if (version == 2) await db.dateReminderChanges();
+        if (version == 2) {
+          await db.dateReminderChanges();
+          await db.kindReminders();
+        }
         await db.customStatement(
           'UPDATE main.sqlite_sequence SET seq = max(seq, coalesce('
           '(SELECT b.seq FROM backup.sqlite_sequence b '

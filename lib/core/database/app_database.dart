@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../../features/products/model/oil_change.dart';
 import '../utils/day_clock.dart';
 import 'tables/customers_table.dart';
 import 'tables/expenses_table.dart';
@@ -76,6 +77,7 @@ class AppDatabase extends _$AppDatabase {
             ),
           );
           await dateReminderChanges();
+          await kindReminders();
         }
         await m.createTable(suppliers);
         await m.createTable(supplierInvoices);
@@ -110,6 +112,33 @@ class AppDatabase extends _$AppDatabase {
       await (update(reminders)
             ..where((reminder) => reminder.id.equals(row.read(reminders.id)!)))
           .write(RemindersCompanion(changedOn: Value(day)));
+    }
+  }
+
+  Future<void> kindReminders() async {
+    final rows = await (select(reminders).join([
+      innerJoin(saleLines, saleLines.saleId.equalsExp(reminders.saleId)),
+      innerJoin(products, products.id.equalsExp(saleLines.productId)),
+    ])).get();
+    final lines = <int, List<OilLine>>{};
+    for (final row in rows) {
+      final line = row.readTable(saleLines);
+      final product = row.readTable(products);
+      lines.putIfAbsent(row.readTable(reminders).id, () => []).add((
+        brand: product.brand,
+        grade: product.grade,
+        name: product.name,
+        sizeMl: product.sizeMl,
+        byLiter: line.unit == 'liter',
+        qty: line.qty,
+      ));
+    }
+    for (final MapEntry(key: id, value: oil) in lines.entries) {
+      if (visitOf(oil) != null || visitOf(oil, kind: OilKind.gearbox) == null) {
+        continue;
+      }
+      await (update(reminders)..where((reminder) => reminder.id.equals(id)))
+          .write(const RemindersCompanion(kind: Value('gearbox')));
     }
   }
 }
