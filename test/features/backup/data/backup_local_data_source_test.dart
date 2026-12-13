@@ -146,6 +146,48 @@ Future<int> _addReminder(AppDatabase database, int saleId) => database
       ),
     );
 
+const _supplierTables = [
+  'suppliers',
+  'supplier_invoices',
+  'supplier_payments',
+  'supplier_allocations',
+];
+
+Future<void> _addSupplierAccount(AppDatabase database) async {
+  final at = DateTime(2026, 12, 13, 10);
+  final supplier = await database
+      .into(database.suppliers)
+      .insert(SuppliersCompanion.insert(name: 'شركة النيل'));
+  final invoice = await database
+      .into(database.supplierInvoices)
+      .insert(
+        SupplierInvoicesCompanion.insert(
+          supplierId: supplier,
+          createdAt: at,
+          total: 3200000,
+        ),
+      );
+  final payment = await database
+      .into(database.supplierPayments)
+      .insert(
+        SupplierPaymentsCompanion.insert(
+          supplierId: supplier,
+          amount: 1200000,
+          createdAt: at,
+          source: 'invoice',
+        ),
+      );
+  await database
+      .into(database.supplierAllocations)
+      .insert(
+        SupplierAllocationsCompanion.insert(
+          paymentId: payment,
+          invoiceId: invoice,
+          amount: 1200000,
+        ),
+      );
+}
+
 void _edit(File file, List<String> statements) {
   final database = sqlite3.open(file.path);
   statements.forEach(database.execute);
@@ -344,6 +386,10 @@ void main() {
       'payment_allocations': 1,
       'expenses': 1,
       'reminders': 0,
+      'suppliers': 0,
+      'supplier_invoices': 0,
+      'supplier_payments': 0,
+      'supplier_allocations': 0,
     });
     expect(await _addSale(db, 1), 6);
   });
@@ -369,6 +415,7 @@ void main() {
   test('restores a version 1 copy and leaves reminders empty', () async {
     await _seed(db);
     await _addReminder(db, 2);
+    await _addSupplierAccount(db);
     final copy = versionOneCopy();
     final sales = StreamIterator(db.select(db.sales).watch());
     addTearDown(sales.cancel);
@@ -379,6 +426,9 @@ void main() {
 
     final rows = await _rows(db);
     expect(rows['reminders'], isEmpty);
+    for (final table in _supplierTables) {
+      expect(rows[table], isEmpty, reason: table);
+    }
     expect(rows['sales'], hasLength(1));
     expect(rows['customers']!.single['name'], 'محمد فتحي');
     expect(rows['settings']!.single['shop_name'], 'محل قديم');
@@ -387,6 +437,7 @@ void main() {
     expect(await sales.moveNext(), isTrue);
     expect(sales.current, hasLength(1));
     expect(await _addReminder(db, 1), 2);
+    await _addSupplierAccount(db);
   });
 
   test('a version 3 copy brings its reminders back', () async {
@@ -411,9 +462,36 @@ void main() {
     await source.restore(versionTwoCopy());
 
     await expectSchemaTwoReminders(db);
+    final rows = await _rows(db);
+    for (final table in _supplierTables) {
+      expect(rows[table], isEmpty, reason: table);
+    }
     expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
     expect(await _schemas(db), ['main']);
     expect(await _addReminder(db, 4), greaterThan(3));
+  });
+
+  test('a version 3 copy brings its suppliers back', () async {
+    await _seed(db);
+    await _addSupplierAccount(db);
+    final copy = await source.snapshot();
+    final rows = await _rows(db);
+    for (final table in _supplierTables.reversed) {
+      await db.customStatement('DELETE FROM $table');
+    }
+    await _addSupplierAccount(db);
+
+    await source.restore(copy);
+
+    expect(await _rows(db), rows);
+  });
+
+  test('a copy whose supplier_invoices has other columns is refused', () async {
+    final copy = await brokenCopy([
+      'ALTER TABLE supplier_invoices ADD COLUMN note TEXT',
+    ]);
+
+    await expectRefused(copy, isA<InvalidBackupFailure>());
   });
 
   test(

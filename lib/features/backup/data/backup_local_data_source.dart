@@ -17,7 +17,13 @@ class BackupLocalDataSource {
 
   static const _header = 'SQLite format 3\u0000';
   static const _prefixes = ['oil_snapshot_', 'oil_restore_'];
-  static const _addedIn = {'reminders': 2};
+  static const _addedIn = {
+    'reminders': 2,
+    'suppliers': 3,
+    'supplier_invoices': 3,
+    'supplier_payments': 3,
+    'supplier_allocations': 3,
+  };
   static const _remindersV2 = 'id,sale_id,remind_on,sent_at,cleared_by';
   static const _remindersFromV2 =
       'INSERT INTO main.reminders (id, sale_id, customer_id, plate, kind, '

@@ -11,6 +11,10 @@ import 'tables/reminders_table.dart';
 import 'tables/sale_lines_table.dart';
 import 'tables/sales_table.dart';
 import 'tables/settings_table.dart';
+import 'tables/supplier_allocations_table.dart';
+import 'tables/supplier_invoices_table.dart';
+import 'tables/supplier_payments_table.dart';
+import 'tables/suppliers_table.dart';
 
 part 'app_database.g.dart';
 
@@ -25,6 +29,10 @@ part 'app_database.g.dart';
     Expenses,
     Settings,
     Reminders,
+    Suppliers,
+    SupplierInvoices,
+    SupplierPayments,
+    SupplierAllocations,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -69,6 +77,10 @@ class AppDatabase extends _$AppDatabase {
           );
           await dateReminderChanges();
         }
+        await m.createTable(suppliers);
+        await m.createTable(supplierInvoices);
+        await m.createTable(supplierPayments);
+        await m.createTable(supplierAllocations);
       }
     },
     beforeOpen: (_) async {
@@ -79,6 +91,10 @@ class AppDatabase extends _$AppDatabase {
       await customStatement(
         'CREATE INDEX IF NOT EXISTS payment_allocations_sale_id '
         'ON payment_allocations (sale_id)',
+      );
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS supplier_allocations_invoice_id '
+        'ON supplier_allocations (invoice_id)',
       );
     },
   );

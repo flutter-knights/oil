@@ -8,6 +8,29 @@ import 'package:sqlite3/sqlite3.dart' as raw;
 
 import '../../support/sales.dart';
 
+const _supplierTables = [
+  'suppliers',
+  'supplier_invoices',
+  'supplier_payments',
+  'supplier_allocations',
+];
+
+Future<void> _expectSupplierTables(AppDatabase db) async {
+  for (final table in _supplierTables) {
+    final count = await db
+        .customSelect('SELECT count(*) AS n FROM $table')
+        .getSingle();
+    expect(count.read<int>('n'), 0, reason: table);
+  }
+  final index = await db
+      .customSelect(
+        "SELECT name FROM sqlite_master WHERE type = 'index' "
+        "AND name = 'supplier_allocations_invoice_id'",
+      )
+      .get();
+  expect(index, hasLength(1));
+}
+
 void main() {
   late Directory dir;
 
@@ -90,6 +113,7 @@ void main() {
       expect(reminder.sentAt, isNull);
       expect(reminder.clearedBy, isNull);
       expect(reminder.kind, 'engine');
+      await _expectSupplierTables(db);
     },
   );
 
@@ -150,6 +174,7 @@ void main() {
         db.into(db.reminders).insert(onSale2('brake')),
         throwsA(isA<raw.SqliteException>()),
       );
+      await _expectSupplierTables(db);
     },
   );
 
@@ -164,5 +189,76 @@ void main() {
     expect(version, 3);
     expect(await db.select(db.reminders).get(), isEmpty);
     expect(await db.select(db.settings).getSingle(), isNotNull);
+    await _expectSupplierTables(db);
   });
+
+  test(
+    'supplier tables refuse a zero total, a zero amount and an unknown source',
+    () async {
+      final db = AppDatabase(NativeDatabase(File('${dir.path}/fresh.sqlite')));
+      addTearDown(db.close);
+      final supplier = await db
+          .into(db.suppliers)
+          .insert(SuppliersCompanion.insert(name: 'شركة النيل'));
+      final at = DateTime(2026, 12, 13, 10);
+
+      await expectLater(
+        db
+            .into(db.supplierInvoices)
+            .insert(
+              SupplierInvoicesCompanion.insert(
+                supplierId: supplier,
+                createdAt: at,
+                total: 0,
+              ),
+            ),
+        throwsA(isA<raw.SqliteException>()),
+      );
+      await expectLater(
+        db
+            .into(db.supplierPayments)
+            .insert(
+              SupplierPaymentsCompanion.insert(
+                supplierId: supplier,
+                amount: 100000,
+                createdAt: at,
+                source: 'sale',
+              ),
+            ),
+        throwsA(isA<raw.SqliteException>()),
+      );
+
+      final invoice = await db
+          .into(db.supplierInvoices)
+          .insert(
+            SupplierInvoicesCompanion.insert(
+              supplierId: supplier,
+              createdAt: at,
+              total: 100000,
+            ),
+          );
+      final payment = await db
+          .into(db.supplierPayments)
+          .insert(
+            SupplierPaymentsCompanion.insert(
+              supplierId: supplier,
+              amount: 100000,
+              createdAt: at,
+              source: 'invoice',
+            ),
+          );
+      await expectLater(
+        db
+            .into(db.supplierAllocations)
+            .insert(
+              SupplierAllocationsCompanion.insert(
+                paymentId: payment,
+                invoiceId: invoice,
+                amount: 0,
+              ),
+            ),
+        throwsA(isA<raw.SqliteException>()),
+      );
+    },
+  );
 }
