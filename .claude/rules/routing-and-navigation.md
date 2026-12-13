@@ -14,7 +14,7 @@ Re-ported from wakil's `routing-and-navigation.md` now that oil has a shell.
 - `StatefulShellRoute.indexedStack` holds five branches in logical order: home, sales,
   products, debts, settings. `MainNavScaffold` renders it.
 - Full-screen flows (new sale, new product, restock, edit product, recount, customer statement, old debt,
-  invoice, profits, oil reminders, new reminder) and `/gallery`
+  invoice, profits, oil reminders, new reminder, «الموردين», the supplier page) and `/gallery`
   are top-level `GoRoute`s beside the shell, so they render on the root navigator and cover the
   bar. Their `BlocProvider`s live in their page builders.
 - The barcode scanner is the one full-screen surface that is not a route. `scanBarcode(context)`
@@ -62,6 +62,10 @@ when a root flow is pushed over it. `test/app/routes/app_router_test.dart` pins 
   to preselect: 07's «ضيف تذكير» passes the customer's id and the list's «تذكير جديد» passes none, so
   its page builder reads `state.extra as int?` and, null being valid, has no `redirect`. `/opening-debt` takes none; 06's
   app-bar button pushes it, and a save replaces it with `/customer-statement`.
+- `/suppliers` takes no `extra`; 06's app-bar store button (`AppIcons.store`, «الموردين») pushes it by
+  `AppRoutes.suppliersPath`, so debts never imports a supplier view. `/supplier` takes the supplier id, an
+  `int`, in `extra`, pushed from a row on `/suppliers`; a route-level `redirect` sends a missing or wrongly
+  typed `extra` to the debts tab (`state.extra is int ? null : AppRoutes.debtsPath`).
 - Home's quick actions and lists: «بيع جديد» pushes `/new-sale`, «تسجيل دفعة» goes to the debts tab
   (`go('/debts')`), a top-debtor row pushes `/customer-statement` with the customer id, and the
   hero's backup pill goes to the settings tab (`go(AppRoutes.settingsPath)`), where the backup card is.

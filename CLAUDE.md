@@ -6,8 +6,8 @@ Guidance for Claude Code (claude.ai/code) when working in this repository.
 localization and the local database are built; Products, Sales and Debts are the features with
 data, Home shows the day across all three, Profits shows what a day, a week or a month earned,
 Settings holds the shop's details, Export hands the numbers out as spreadsheets, Backup keeps
-copies of the database in the shop's Google Drive, and Sales holds the oil-change reminders the
-seller sets. The architecture below is partly built and partly the **target** — see "Current
+copies of the database in the shop's Google Drive, Sales holds the oil-change reminders the
+seller sets, and Suppliers keeps what the shop owes each distributor. The architecture below is partly built and partly the **target** — see "Current
 state" for which is which before assuming anything is there.
 
 ## Build & Run Commands
@@ -138,7 +138,7 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
 - `lib/app/routes/` — the 5-tab shell (all five tabs are live), `/new-product`, `/new-sale`,
   `/invoice` (the sale id in `extra`), `/customer-statement` (the customer id in `extra`),
   `/restock`, `/edit-product` and `/recount` (the product id in `extra`), `/opening-debt`, `/profits`,
-  `/oil-reminders`, `/new-reminder` (an optional customer id in `extra`), and the debug-only gallery at `/gallery`. See `.claude/rules/routing-and-navigation.md`.
+  `/oil-reminders`, `/new-reminder` (an optional customer id in `extra`), `/suppliers`, `/supplier` (the supplier id in `extra`), and the debug-only gallery at `/gallery`. See `.claude/rules/routing-and-navigation.md`.
 - `lib/core/utils/money.dart`, `digits_input_formatter.dart` and `search_text.dart`; beside
   `lib/core/presentation/utils/enum_localization.dart`, `relative_day.dart` (`relativeDay`:
   «النهارده», «امبارح», else the day and month), `url_launching.dart` (`launchExternalUri`) and
@@ -160,10 +160,12 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   a background isolate whose errors arrive as `DriftRemoteException`, which only the experimental
   `package:drift/remote.dart` exports, so they surface as `UnknownFailure` (the same "try again"
   copy); `DatabaseFailure` is reached by Drift's client-side errors and in tests.
-- `lib/core/database/` — `AppDatabase` (Drift, schema 3) with nine tables: `products`,
+- `lib/core/database/` — `AppDatabase` (Drift, schema 3) with thirteen tables: `products`,
   `customers`, `sales`, `sale_lines`, `payments`, `payment_allocations`, `expenses`, `reminders`
-  (added by schema 2, the first `onUpgrade` step, and rebuilt by schema 3's `from < 3` step, which the
-  supplier tables share) and `settings`, whose one row (`CHECK (id = 1)`)
+  (added by schema 2, the first `onUpgrade` step, and rebuilt by schema 3's `from < 3` step), the
+  supplier tables `suppliers`, `supplier_invoices`, `supplier_payments` and `supplier_allocations`
+  (schema 3's `from < 3` step creates them, and each has an `_addedIn` entry at 3) and `settings`,
+  whose one row (`CHECK (id = 1)`)
   `onCreate` seeds with «محل الجنزوري للزيوت» and a threshold of 3. Code generation is limited to
   this folder by `build.yaml`, and `app_database.g.dart` is committed. `guardStream()` sits beside
   `guard()`. The shop is live: a schema change is an `onUpgrade` step with a migration test
@@ -272,6 +274,35 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   إجمالي حسابه» sends a PDF built `withBalance`, whose last total row is «إجمالي حسابك لحد النهارده», and «الفاتورة
   بس» sends the preview. Spec and plan: `docs/superpowers/specs/2026-12-10-invoice-account-total-design.md`,
   `docs/superpowers/specs/2026-12-11-invoice-message-polish-design.md` and the matching plans.
+- `lib/features/suppliers/` — what the shop owes each distributor: debts in reverse, with «علينا» where
+  06 says «لينا». 06's app bar has a store button (`AppIcons.store`, «الموردين») that pushes `/suppliers`
+  (`AppRoutes.suppliersPath`, no `extra`) by path; a row there pushes `/supplier` (`supplierPath`) with the
+  supplier id, an `int`, in `extra`, and a missing one redirects to the debts tab.
+  - **Tables.** Schema 3 creates `suppliers`, `supplier_invoices` (`total > 0`, `is_opening`, `voided_at`),
+    `supplier_payments` (`source` is `'invoice'` or `'payment'`, `voided_at`) and `supplier_allocations`;
+    `beforeOpen` adds `supplier_allocations_invoice_id`. A flagged row is never deleted, as in sales.
+  - **One join.** `SuppliersLocalDataSource._ledger()` joins suppliers to their invoices, allocations and
+    payments, and `_fold` turns the rows into one `SupplierAccount` per supplier (`open`, `paidOff`,
+    `payments`, `remaining`, `split(amount)` for the oldest-first preview). `watchAccounts()` (sorted by what
+    is owed, then name) and `watchAccount(id)` read it, so the list and the page cannot disagree.
+  - **Opening balance.** Entered with a new supplier, as an amount and the day it was owed since: a
+    `supplier_invoices` row with `is_opening = 1` stored at that day's midnight (`dateOnly`), so it sorts first
+    and is paid first. There is no "no lines" marker: the column says so.
+  - **Paid now.** An invoice saved with «دفعت كام دلوقتي» above 0 writes one `source = 'invoice'` payment,
+    allocated whole to it, in the same transaction. `voidPayment` touches only `source = 'payment'`, so a
+    paid-now is never voided alone: it is voided with its invoice.
+  - **Voids.** `voidInvoice` flags the invoice and every live payment allocated to it, whole, in one
+    transaction, so a payment that also paid another invoice re-opens it; the voided invoice leaves the
+    lists and its payments stay in the history marked «ملغاة». `voidPayment` re-opens what it paid. Each
+    void sheet says every consequence in its own sentence before it happens.
+  - **Payments.** Oldest first only. `allocateOldestFirst` (`core/utils/allocation.dart`, over `(id,
+    remaining)` records) is shared with debts' `allocate()` and never copied.
+  - **Wiring.** Seven factory Cubits (`SuppliersCubit`, `SupplierCubit`, `NewSupplierCubit`,
+    `SupplierInvoiceCubit`, `SupplierPaymentCubit`, `VoidSupplierInvoiceCubit`, `VoidSupplierPaymentCubit`),
+    registered by `initSuppliers()`. Suppliers imports no other feature, and only the router and DI import it;
+    06 pushes its path. Spec and plan: `docs/superpowers/specs/2026-12-13-supplier-accounts-design.md`, the
+    binding `docs/superpowers/specs/2026-12-13-supplier-accounts-final.md` (layout and copy) and
+    `docs/superpowers/plans/2026-12-13-supplier-accounts.md`.
 - `lib/features/home/` — the home tab (01): the blue hero with the shop's name and today's date,
   two quick actions («بيع جديد» pushes `/new-sale`, «تسجيل دفعة» goes to the debts tab), the debts
   and this month's customers, «أكتر ناس عليهم فلوس» (the top three debtors), «النهارده لحد دلوقتي»
@@ -501,7 +532,7 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   the router, DI, `OilApp` and home import it. `BackupLocalDataSource` snapshots the open database
   with `VACUUM INTO` and restores a copy in place: `ATTACH`, validate (`user_version`
   from 1 up to this app's, `quick_check`, `foreign_key_check`, every table's columns, exactly one
-  settings row; a table the copy predates (`_addedIn`, now `reminders` at 2) is skipped and left
+  settings row; a table the copy predates (`_addedIn`, now `reminders` at 2 and the four supplier tables at 3) is skipped and left
   empty, and a version-2 `reminders` is mapped through `_remindersV2`), then one transaction that replaces every table and keeps each `sqlite_sequence` at the
   higher of the copy's and this phone's, so no invoice number repeats; `markTablesUpdated` then
   re-runs every watching query.
@@ -600,7 +631,10 @@ reminder list and home's reminders card only: nothing from 06, in bulk, on a sch
 Revision Out). The oil-change reminder has no kilometres, no notification, no second reminder for one
 change of a kind, no third kind (brake fluid, coolant), no editing of an own-oil reminder's customer, car or
 change day (remove it and add it again) and no send without the seller's tap, and a sale with no oil change
-gets none (reminder spec Non-goals; reminder-kinds spec Non-goals and Out).
+gets none (reminder spec Non-goals; reminder-kinds spec Non-goals and Out). Suppliers has no choosing
+which invoice a payment pays, no editing of an invoice or a payment, no editing or deleting of a supplier, no
+supplier invoice numbers or attachments, no WhatsApp, PDF or Excel, and no link to products, restock, profits,
+home or the export (supplier-accounts spec Out).
 Issue #3 built the kit and the shell, issue #6 the database and Products, issue #12 Sales, issue
 #14 the invoice, issue #16 Debts, issue #18 Home, issue #20 Settings, issue #22 the Excel export,
 issue #24 the Google Drive backup, issue #26 used oil, issue #27 the profits screen, issue #28
