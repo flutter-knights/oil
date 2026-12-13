@@ -83,7 +83,12 @@ class StatementView extends StatelessWidget {
                 onTap: () =>
                     launchExternalUri(context, Uri(scheme: 'tel', path: phone)),
               ),
-            if (state is StatementLoaded)
+            if (state is StatementLoaded) ...[
+              CustomIconButton(
+                icon: AppIcons.droplet,
+                tooltip: l10n.reminderAdd,
+                onTap: () => context.push(AppRoutes.newReminderPath, extra: id),
+              ),
               CustomIconButton(
                 icon: AppIcons.whatsapp,
                 tooltip: l10n.whatsapp,
@@ -91,6 +96,7 @@ class StatementView extends StatelessWidget {
                 tone: AppTone.success,
                 onTap: state.isSending ? null : () => _choose(context, state),
               ),
+            ],
           ],
           body: switch (state) {
             StatementLoading() => const Center(

@@ -71,6 +71,7 @@ class _FakeStatementCubit extends Cubit<StatementState>
 const _launcher = MethodChannel('plugins.flutter.io/url_launcher');
 const _genericError = 'حصلت مشكلة، حاول تاني';
 const _whatsapp = 'واتساب';
+const _addReminder = 'ضيف تذكير';
 final _oct18 = DateTime(2026, 10, 18);
 
 final _paidOff = sampleDebtInvoice(
@@ -234,6 +235,7 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.byTooltip('اتصال'), findsNothing);
     expect(find.byTooltip(_whatsapp), findsNothing);
+    expect(find.byTooltip(_addReminder), findsNothing);
   });
 
   testWidgets(
@@ -250,6 +252,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byTooltip(_whatsapp), findsNothing);
+      expect(find.byTooltip(_addReminder), findsNothing);
 
       await tester.tap(find.text('حاول تاني'));
       expect(cubit.watches, [12]);
@@ -337,7 +340,7 @@ void main() {
       expect(find.text('الفواتير المفتوحة'), findsNothing);
       expect(find.byType(DeferredInvoiceCard), findsNothing);
       expect(find.text('خالصة'), findsNWidgets(2));
-      expect(_actions(tester), ['اتصال', _whatsapp]);
+      expect(_actions(tester), ['اتصال', _addReminder, _whatsapp]);
     },
   );
 
@@ -358,7 +361,7 @@ void main() {
       expect(find.text('محمد فتحي'), findsOneWidget);
       expect(_appBarTexts(), findsOneWidget);
       expect(find.byTooltip('اتصال'), findsNothing);
-      expect(_actions(tester), [_whatsapp]);
+      expect(_actions(tester), [_addReminder, _whatsapp]);
       expect(find.textContaining('آخر دفعة'), findsNothing);
       expect(find.text('سجل الدفعات'), findsNothing);
     },
@@ -427,7 +430,7 @@ void main() {
   ) async {
     await pump(tester, _loaded());
 
-    expect(_actions(tester), ['اتصال', _whatsapp]);
+    expect(_actions(tester), ['اتصال', _addReminder, _whatsapp]);
     final button = _whatsappButton(tester);
     expect(button.style, CustomIconButtonStyle.filled);
     expect(button.tone, AppTone.success);
@@ -445,7 +448,41 @@ void main() {
       ),
     );
 
-    expect(_actions(tester), ['اتصال', _whatsapp]);
+    expect(_actions(tester), ['اتصال', _addReminder, _whatsapp]);
+  });
+
+  testWidgets('«ضيف تذكير» pushes /new-reminder with the customer id', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final cubit = cubitWith(_loaded());
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => BlocProvider<StatementCubit>.value(
+            value: cubit,
+            child: const StatementView(id: 12),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.newReminderPath,
+          builder: (context, state) => Text('new reminder ${state.extra}'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(testRouterApp(router));
+
+    expect(find.text('أحمد سعيد').hitTestable(), findsOneWidget);
+    expect(find.byIcon(AppIcons.droplet), findsOneWidget);
+
+    await tester.tap(find.byTooltip(_addReminder));
+    await tester.pumpAndSettle();
+
+    expect(find.text('new reminder 12'), findsOneWidget);
   });
 
   testWidgets('while sending «واتساب» is disabled', (tester) async {
