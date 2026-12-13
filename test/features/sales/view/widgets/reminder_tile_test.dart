@@ -5,6 +5,7 @@ import 'package:oil/app/theme/app_colors.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/utils/app_format.dart';
 import 'package:oil/core/widgets/custom_elevated_button.dart';
+import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/model/reminder.dart';
 import 'package:oil/features/sales/view/widgets/reminder_tile.dart';
 
@@ -146,13 +147,68 @@ void main() {
     );
   });
 
-  testWidgets('an own-oil row names no invoice', (tester) async {
+  testWidgets('an own-oil row reads «زيت العميل» and no invoice', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       tile(sampleReminder(saleId: null, oilBrand: '', oilGrade: '')),
     );
 
-    expect(find.text(AppFormat.isolate('ق ط ر 1234')), findsOneWidget);
+    expect(
+      find.text('زيت العميل · ${AppFormat.isolate('ق ط ر 1234')}'),
+      findsOneWidget,
+    );
     expect(find.textContaining('فاتورة'), findsNothing);
+
+    await tester.pumpWidget(tile(sampleReminder(saleId: null)));
+
+    expect(
+      find.text(
+        '${AppFormat.isolate('Castrol 10W-40')} · زيت العميل · ${AppFormat.isolate('ق ط ر 1234')}',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a gearbox row starts «فتيس · »', (tester) async {
+    await tester.pumpWidget(
+      tile(sampleReminder(kind: OilKind.gearbox, oilGrade: '80W-90')),
+    );
+
+    expect(
+      find.text(
+        'فتيس · ${AppFormat.isolate('Castrol 80W-90')} · فاتورة 1078 · ${AppFormat.isolate('ق ط ر 1234')}',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(
+      tile(
+        sampleReminder(
+          kind: OilKind.gearbox,
+          saleId: null,
+          oilBrand: '',
+          oilGrade: '',
+        ),
+      ),
+    );
+
+    expect(
+      find.text('فتيس · زيت العميل · ${AppFormat.isolate('ق ط ر 1234')}'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('an engine sale row is unchanged', (tester) async {
+    await tester.pumpWidget(tile(sampleReminder()));
+
+    expect(
+      find.text(
+        '${AppFormat.isolate('Castrol 10W-40')} · فاتورة 1078 · ${AppFormat.isolate('ق ط ر 1234')}',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('فتيس'), findsNothing);
   });
 
   testWidgets('an edited product leaves no empty label or stray separator', (

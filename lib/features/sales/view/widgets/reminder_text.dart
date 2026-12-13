@@ -1,5 +1,6 @@
 import '../../../../core/utils/app_format.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../products/model/oil_change.dart';
 import '../../model/reminder.dart';
 
 extension ReminderText on Reminder {
@@ -17,10 +18,26 @@ extension ReminderText on Reminder {
     final who = AppFormat.isolate(name);
     final shop = AppFormat.isolate(shopName);
     final date = AppFormat.dayMonth(changedOn, 'ar');
-    final car = plateText;
-    return car == null
-        ? ar.reminderMessageFirstNoPlate(who, shop, date)
-        : ar.reminderMessageFirst(who, shop, AppFormat.isolate(car), date);
+    return switch ((kind, plateText)) {
+      (OilKind.engine, null) => ar.reminderMessageFirstNoPlate(who, shop, date),
+      (OilKind.engine, final car?) => ar.reminderMessageFirst(
+        who,
+        shop,
+        AppFormat.isolate(car),
+        date,
+      ),
+      (OilKind.gearbox, null) => ar.reminderMessageGearboxNoPlate(
+        who,
+        shop,
+        date,
+      ),
+      (OilKind.gearbox, final car?) => ar.reminderMessageGearbox(
+        who,
+        shop,
+        AppFormat.isolate(car),
+        date,
+      ),
+    };
   }
 
   String dueText(AppLocalizations l10n, DateTime today) {

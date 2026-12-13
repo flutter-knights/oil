@@ -12,6 +12,7 @@ import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/app_format.dart';
 import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/model/reminder.dart';
+import 'package:oil/features/sales/view/widgets/reminder_actions.dart';
 import 'package:oil/features/sales/view/widgets/reminder_text.dart';
 import 'package:oil/features/sales/view/widgets/reminder_tile.dart';
 import 'package:oil/features/sales/view/widgets/reminders_card.dart';
@@ -22,6 +23,7 @@ import 'package:oil/features/settings/view_model/settings_state.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
 
 import '../../../../support/pump_app.dart';
+import '../../../../support/reminders.dart';
 import '../../../../support/sales.dart';
 import '../../../../support/settings.dart';
 import '../../../../support/whatsapp.dart';
@@ -280,6 +282,38 @@ void main() {
       await settleSnackBar(tester);
     });
   });
+
+  testWidgets(
+    'sending one of a sale’s two reminders leaves the other’s button enabled',
+    (tester) async {
+      final engine = sampleReminder(id: 1, saleId: 1078, phone: '01012345678');
+      final gearbox = sampleReminder(
+        id: 2,
+        saleId: 1078,
+        kind: OilKind.gearbox,
+        phone: '01012345678',
+      );
+      final state = remindersState([engine, gearbox], sending: {1});
+      await tester.pumpWidget(
+        testApp(
+          Builder(
+            builder: (context) => Column(
+              children: [
+                reminderTile(context, state, engine),
+                reminderTile(context, state, gearbox),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      final tiles = tester
+          .widgetList<ReminderTile>(find.byType(ReminderTile))
+          .toList();
+      expect(tiles[0].onAction, isNull);
+      expect(tiles[1].onAction, isNotNull);
+    },
+  );
 
   group('the menu', () {
     Future<void> openMenu(WidgetTester tester) async {

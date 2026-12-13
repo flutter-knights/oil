@@ -1534,6 +1534,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String reminderMessageGearbox(
+    String name,
+    String shop,
+    String plate,
+    String date,
+  ) {
+    return 'Hello $name, this is $shop. We last changed the gearbox oil of car $plate on $date; the next gearbox oil change is coming up. Visit us any time.';
+  }
+
+  @override
+  String reminderMessageGearboxNoPlate(String name, String shop, String date) {
+    return 'Hello $name, this is $shop. We last changed your car\'s gearbox oil on $date; the next gearbox oil change is coming up. Visit us any time.';
+  }
+
+  @override
+  String get reminderGearboxTag => 'Gearbox';
+
+  @override
+  String get reminderOwnOil => 'Customer\'s oil';
+
+  @override
   String get reminderSwitch => 'Remind me about the oil change';
 
   @override

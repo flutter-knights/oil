@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:oil/core/utils/app_format.dart';
+import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/view/widgets/reminder_text.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
 
@@ -94,6 +95,58 @@ void main() {
 
       expect(blank, sampleReminder(plate: null).message(ar, shop));
     });
+
+    test('a gearbox message, with and without a plate', () {
+      final withPlate = sampleReminder(kind: OilKind.gearbox).message(ar, shop);
+      final without = sampleReminder(
+        kind: OilKind.gearbox,
+        plate: null,
+      ).message(ar, shop);
+
+      expect(
+        withPlate,
+        'أهلًا يا ${AppFormat.isolate('أحمد سعيد')}، معاك ${AppFormat.isolate(shop)}. '
+        'آخر مرة غيّرنا زيت فتيس عربية ${AppFormat.isolate('ق ط ر 1234')} كانت يوم 10 مارس، '
+        'ومعاد تغيير زيت الفتيس الجاي قرّب تقريبًا. تنوّرنا في أي وقت.',
+      );
+      expect(
+        without,
+        'أهلًا يا ${AppFormat.isolate('أحمد سعيد')}، معاك ${AppFormat.isolate(shop)}. '
+        'آخر مرة غيّرنا زيت فتيس عربيتك كانت يوم 10 مارس، '
+        'ومعاد تغيير زيت الفتيس الجاي قرّب تقريبًا. تنوّرنا في أي وقت.',
+      );
+    });
+
+    test('a blank plate is no plate on a gearbox message too', () {
+      final blank = sampleReminder(
+        kind: OilKind.gearbox,
+        plate: ' ',
+      ).message(ar, shop);
+
+      expect(
+        blank,
+        sampleReminder(kind: OilKind.gearbox, plate: null).message(ar, shop),
+      );
+    });
+
+    test(
+      'an own-oil engine message uses the engine wording and its change day',
+      () {
+        final text = sampleReminder(
+          saleId: null,
+          oilBrand: '',
+          oilGrade: '',
+          changedOn: DateTime(2026, 5, 2),
+        ).message(ar, shop);
+
+        expect(
+          text,
+          'أهلًا يا ${AppFormat.isolate('أحمد سعيد')}، معاك ${AppFormat.isolate(shop)}. '
+          'آخر مرة غيّرنا زيت عربية ${AppFormat.isolate('ق ط ر 1234')} كانت يوم 2 مايو، '
+          'ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.',
+        );
+      },
+    );
 
     test('the day is the sale’s, with its Arabic month', () {
       final text = sampleReminder(

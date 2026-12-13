@@ -1567,6 +1567,27 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String reminderMessageGearbox(
+    String name,
+    String shop,
+    String plate,
+    String date,
+  ) {
+    return 'أهلًا يا $name، معاك $shop. آخر مرة غيّرنا زيت فتيس عربية $plate كانت يوم $date، ومعاد تغيير زيت الفتيس الجاي قرّب تقريبًا. تنوّرنا في أي وقت.';
+  }
+
+  @override
+  String reminderMessageGearboxNoPlate(String name, String shop, String date) {
+    return 'أهلًا يا $name، معاك $shop. آخر مرة غيّرنا زيت فتيس عربيتك كانت يوم $date، ومعاد تغيير زيت الفتيس الجاي قرّب تقريبًا. تنوّرنا في أي وقت.';
+  }
+
+  @override
+  String get reminderGearboxTag => 'فتيس';
+
+  @override
+  String get reminderOwnOil => 'زيت العميل';
+
+  @override
   String get reminderSwitch => 'فكّرني بتغيير الزيت';
 
   @override

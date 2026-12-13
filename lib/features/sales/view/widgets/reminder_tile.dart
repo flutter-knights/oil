@@ -8,6 +8,7 @@ import '../../../../core/utils/app_format.dart';
 import '../../../../core/widgets/app_list_tile.dart';
 import '../../../../core/widgets/custom_badge.dart';
 import '../../../../core/widgets/custom_elevated_button.dart';
+import '../../../products/model/oil_change.dart';
 import '../../model/reminder.dart';
 import 'reminder_text.dart';
 
@@ -39,8 +40,9 @@ class ReminderTile extends StatelessWidget {
           child: AppListTile(
             title: reminder.name,
             subtitle: [
+              if (reminder.kind == OilKind.gearbox) l10n.reminderGearboxTag,
               if (oil.isNotEmpty) oil,
-              if (saleId != null) l10n.invoiceTitle(saleId),
+              saleId != null ? l10n.invoiceTitle(saleId) : l10n.reminderOwnOil,
               if (plate != null) AppFormat.isolate(plate),
             ].join(' · '),
             meta: Align(

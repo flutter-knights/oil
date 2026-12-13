@@ -2598,6 +2598,35 @@ abstract class AppLocalizations {
   /// **'أهلًا يا {name}، معاك {shop}. آخر مرة غيّرنا زيت عربيتك كانت يوم {date}، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.'**
   String reminderMessageFirstNoPlate(String name, String shop, String date);
 
+  /// Gearbox-oil reminder sent on WhatsApp, always Arabic, for a car with a plate
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا يا {name}، معاك {shop}. آخر مرة غيّرنا زيت فتيس عربية {plate} كانت يوم {date}، ومعاد تغيير زيت الفتيس الجاي قرّب تقريبًا. تنوّرنا في أي وقت.'**
+  String reminderMessageGearbox(
+    String name,
+    String shop,
+    String plate,
+    String date,
+  );
+
+  /// Gearbox-oil reminder sent on WhatsApp, always Arabic, for a car with no plate
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا يا {name}، معاك {shop}. آخر مرة غيّرنا زيت فتيس عربيتك كانت يوم {date}، ومعاد تغيير زيت الفتيس الجاي قرّب تقريبًا. تنوّرنا في أي وقت.'**
+  String reminderMessageGearboxNoPlate(String name, String shop, String date);
+
+  /// First word of a gearbox-oil reminder's subtitle on the reminders list and home's card
+  ///
+  /// In ar, this message translates to:
+  /// **'فتيس'**
+  String get reminderGearboxTag;
+
+  /// In a reminder's subtitle, in place of an invoice number, for a reminder added with no sale
+  ///
+  /// In ar, this message translates to:
+  /// **'زيت العميل'**
+  String get reminderOwnOil;
+
   /// 03's switch row, shown when the lines make an oil change: set a reminder for the next one
   ///
   /// In ar, this message translates to:
