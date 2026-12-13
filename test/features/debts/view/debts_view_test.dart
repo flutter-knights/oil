@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oil/app/routes/app_routes.dart';
+import 'package:oil/app/theme/app_icons.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/app_format.dart';
@@ -190,6 +191,52 @@ void main() {
 
     expect(find.byType(DebtsView), findsOneWidget);
   });
+
+  testWidgets(
+    'the store button sits before «مديونية قديمة» and opens /suppliers',
+    (tester) async {
+      final cubit = _FakeDebtsCubit(_loaded());
+      addTearDown(cubit.close);
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => BlocProvider<DebtsCubit>.value(
+              value: cubit,
+              child: const DebtsView(),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.suppliersPath,
+            builder: (context, state) => const Text('suppliers'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(testRouterApp(router));
+
+      final store = find.byTooltip('الموردين');
+      expect(store, findsOneWidget);
+      expect(
+        find.descendant(of: store, matching: find.byIcon(AppIcons.store)),
+        findsOneWidget,
+      );
+      expect(
+        tester.getCenter(store).dx,
+        greaterThan(tester.getCenter(find.text('مديونية قديمة')).dx),
+      );
+
+      await tester.tap(store);
+      await tester.pumpAndSettle();
+
+      expect(find.text('suppliers'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DebtsView), findsOneWidget);
+    },
+  );
 
   for (final locale in testLocales) {
     testWidgets('holds at 320 wide and 1.3x text, ${locale.languageCode}', (

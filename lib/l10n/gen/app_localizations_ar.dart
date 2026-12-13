@@ -1750,4 +1750,69 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get newReminderSaved => 'اتسجل التذكير';
+
+  @override
+  String get suppliersTooltip => 'الموردين';
+
+  @override
+  String get suppliersTitle => 'حسابات الموردين';
+
+  @override
+  String get newSupplier => 'مورد جديد';
+
+  @override
+  String get suppliersOwedCaption => 'علينا للموردين';
+
+  @override
+  String suppliersOwing(int owing, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      owing,
+      locale: localeName,
+      other: '$owing مورد من $count لسه ليهم فلوس',
+      many: '$owing مورد من $count لسه ليهم فلوس',
+      few: '$owing موردين من $count لسه ليهم فلوس',
+      two: 'موردين من $count لسه ليهم فلوس',
+      one: 'مورد واحد من $count لسه ليه فلوس',
+      zero: 'مفيش مورد ليه فلوس من $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get suppliersSorted => 'مرتبين من الأكتر علينا';
+
+  @override
+  String supplierOwes(String amount) {
+    return 'علينا $amount ج.م';
+  }
+
+  @override
+  String get supplierSettled => 'خالص';
+
+  @override
+  String get suppliersEmpty => 'لسه مفيش موردين';
+
+  @override
+  String get suppliersEmptyMessage =>
+      'ضيف الشركة اللي بتاخد منها زيت بالأجل، وسجّل فواتيرها ودفعاتها، وهتعرف فاضل كام لكل شركة.';
+
+  @override
+  String get suppliersEmptyAction => 'ضيف أول مورد';
+
+  @override
+  String get supplierName => 'اسم المورد';
+
+  @override
+  String get supplierPhone => 'التليفون';
+
+  @override
+  String get supplierOpeningHelper => 'لو علينا فلوس للشركة دي من قبل التطبيق';
+
+  @override
+  String supplierSince(String day) {
+    return 'من يوم $day';
+  }
+
+  @override
+  String get saveSupplier => 'حفظ المورد';
 }

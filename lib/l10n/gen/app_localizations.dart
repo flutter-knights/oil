@@ -2866,6 +2866,102 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اتسجل التذكير'**
   String get newReminderSaved;
+
+  /// Tooltip of 06's store button that opens the supplier accounts
+  ///
+  /// In ar, this message translates to:
+  /// **'الموردين'**
+  String get suppliersTooltip;
+
+  /// Title of the supplier accounts list
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابات الموردين'**
+  String get suppliersTitle;
+
+  /// The supplier list's app-bar button and the title of the new-supplier sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'مورد جديد'**
+  String get newSupplier;
+
+  /// Caption over the total the shop owes all its suppliers
+  ///
+  /// In ar, this message translates to:
+  /// **'علينا للموردين'**
+  String get suppliersOwedCaption;
+
+  /// Under the total on the supplier list: how many suppliers are still owed out of all of them
+  ///
+  /// In ar, this message translates to:
+  /// **'{owing, plural, =0{مفيش مورد ليه فلوس من {count}} one{مورد واحد من {count} لسه ليه فلوس} two{موردين من {count} لسه ليهم فلوس} few{{owing} موردين من {count} لسه ليهم فلوس} many{{owing} مورد من {count} لسه ليهم فلوس} other{{owing} مورد من {count} لسه ليهم فلوس}}'**
+  String suppliersOwing(int owing, int count);
+
+  /// Note over the supplier rows: the largest amount owed comes first
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتبين من الأكتر علينا'**
+  String get suppliersSorted;
+
+  /// A supplier row's subtitle while the shop owes it money
+  ///
+  /// In ar, this message translates to:
+  /// **'علينا {amount} ج.م'**
+  String supplierOwes(String amount);
+
+  /// Badge on a supplier row the shop owes nothing
+  ///
+  /// In ar, this message translates to:
+  /// **'خالص'**
+  String get supplierSettled;
+
+  /// Title of the supplier list's empty state
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش موردين'**
+  String get suppliersEmpty;
+
+  /// Message under the supplier list's empty state
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف الشركة اللي بتاخد منها زيت بالأجل، وسجّل فواتيرها ودفعاتها، وهتعرف فاضل كام لكل شركة.'**
+  String get suppliersEmptyMessage;
+
+  /// Button of the supplier list's empty state that opens the new-supplier sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف أول مورد'**
+  String get suppliersEmptyAction;
+
+  /// The new-supplier sheet's name field
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المورد'**
+  String get supplierName;
+
+  /// The new-supplier sheet's phone field
+  ///
+  /// In ar, this message translates to:
+  /// **'التليفون'**
+  String get supplierPhone;
+
+  /// Helper under the new-supplier sheet's old-debt amount
+  ///
+  /// In ar, this message translates to:
+  /// **'لو علينا فلوس للشركة دي من قبل التطبيق'**
+  String get supplierOpeningHelper;
+
+  /// The new-supplier sheet's date button: the day the old debt is owed since
+  ///
+  /// In ar, this message translates to:
+  /// **'من يوم {day}'**
+  String supplierSince(String day);
+
+  /// Primary button of the new-supplier sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ المورد'**
+  String get saveSupplier;
 }
 
 class _AppLocalizationsDelegate

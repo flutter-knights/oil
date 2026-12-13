@@ -457,5 +457,21 @@
   "reminderKindEngine": "Engine oil",
   "reminderKindGearbox": "Gearbox oil",
   "newReminderChangedOn": "Change day",
-  "newReminderSaved": "Reminder saved"
+  "newReminderSaved": "Reminder saved",
+  "suppliersTooltip": "Suppliers",
+  "suppliersTitle": "Supplier accounts",
+  "newSupplier": "New supplier",
+  "suppliersOwedCaption": "We owe suppliers",
+  "suppliersOwing": "{owing, plural, =0{None of {count} suppliers is owed} =1{1 of {count} suppliers still owed} other{{owing} of {count} suppliers still owed}}",
+  "suppliersSorted": "Most owed first",
+  "supplierOwes": "We owe {amount} EGP",
+  "supplierSettled": "Settled",
+  "suppliersEmpty": "No suppliers yet",
+  "suppliersEmptyMessage": "Add each company you buy oil from on credit, record its invoices and payments, and see what is left for each.",
+  "suppliersEmptyAction": "Add the first supplier",
+  "supplierName": "Supplier name",
+  "supplierPhone": "Phone",
+  "supplierOpeningHelper": "If we owed this company before the app",
+  "supplierSince": "Since {day}",
+  "saveSupplier": "Save supplier"
 }

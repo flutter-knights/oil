@@ -1706,4 +1706,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newReminderSaved => 'Reminder saved';
+
+  @override
+  String get suppliersTooltip => 'Suppliers';
+
+  @override
+  String get suppliersTitle => 'Supplier accounts';
+
+  @override
+  String get newSupplier => 'New supplier';
+
+  @override
+  String get suppliersOwedCaption => 'We owe suppliers';
+
+  @override
+  String suppliersOwing(int owing, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      owing,
+      locale: localeName,
+      other: '$owing of $count suppliers still owed',
+      one: '1 of $count suppliers still owed',
+      zero: 'None of $count suppliers is owed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get suppliersSorted => 'Most owed first';
+
+  @override
+  String supplierOwes(String amount) {
+    return 'We owe $amount EGP';
+  }
+
+  @override
+  String get supplierSettled => 'Settled';
+
+  @override
+  String get suppliersEmpty => 'No suppliers yet';
+
+  @override
+  String get suppliersEmptyMessage =>
+      'Add each company you buy oil from on credit, record its invoices and payments, and see what is left for each.';
+
+  @override
+  String get suppliersEmptyAction => 'Add the first supplier';
+
+  @override
+  String get supplierName => 'Supplier name';
+
+  @override
+  String get supplierPhone => 'Phone';
+
+  @override
+  String get supplierOpeningHelper => 'If we owed this company before the app';
+
+  @override
+  String supplierSince(String day) {
+    return 'Since $day';
+  }
+
+  @override
+  String get saveSupplier => 'Save supplier';
 }

@@ -38,6 +38,8 @@ import '../../features/sales/view_model/new_reminder_cubit.dart';
 import '../../features/sales/view_model/new_sale_cubit.dart';
 import '../../features/sales/view_model/sales_cubit.dart';
 import '../../features/settings/view/settings_view.dart';
+import '../../features/suppliers/view/suppliers_view.dart';
+import '../../features/suppliers/view_model/suppliers_cubit.dart';
 import '../gallery/gallery_view.dart';
 import '../widgets/main_nav_scaffold.dart';
 import 'app_routes.dart';
@@ -185,6 +187,16 @@ abstract final class AppRouter {
             create: (_) =>
                 sl<NewReminderCubit>()..start(customerId: state.extra as int?),
             child: const NewReminderView(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.suppliersPath,
+        pageBuilder: (context, state) => _page(
+          state,
+          BlocProvider(
+            create: (_) => sl<SuppliersCubit>()..watch(),
+            child: const SuppliersView(),
           ),
         ),
       ),

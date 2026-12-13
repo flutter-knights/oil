@@ -47,4 +47,5 @@ abstract final class AppIcons {
   static const IconData torch = IconData(0xe0d3, fontFamily: _family);
   static const IconData torchOff = IconData(0xe0d4, fontFamily: _family);
   static const IconData cameraOff = IconData(0xe065, fontFamily: _family);
+  static const IconData store = IconData(0xe3e4, fontFamily: _family);
 }

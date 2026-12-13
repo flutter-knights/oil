@@ -48,6 +48,7 @@ import 'package:oil/features/sales/view_model/new_sale_cubit.dart';
 import 'package:oil/features/sales/view_model/new_sale_state.dart';
 import 'package:oil/features/sales/view_model/reminders_cubit.dart';
 import 'package:oil/features/settings/view_model/settings_cubit.dart';
+import 'package:oil/features/suppliers/view/suppliers_view.dart';
 
 import '../../support/dependencies.dart';
 import '../../support/export.dart';
@@ -691,6 +692,29 @@ void main() {
     expect(find.byType(StatementView), findsNothing);
     expect(find.byType(NavigationBar).hitTestable(), findsOneWidget);
     expect(find.text('محمود عبد الله'), findsOneWidget);
+  });
+
+  testWidgets('06\'s store button opens the supplier list over the bar', (
+    tester,
+  ) async {
+    await pumpRouter(tester);
+
+    await tester.tap(navLabel('المديونيات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('الموردين'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SuppliersView), findsOneWidget);
+    expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+    expect(find.text('حسابات الموردين'), findsOneWidget);
+    expect(find.text('لسه مفيش موردين'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SuppliersView), findsNothing);
+    expect(find.byType(NavigationBar).hitTestable(), findsOneWidget);
+    expect(find.text('مفيش ديون'), findsOneWidget);
   });
 
   testWidgets('/customer-statement without an int id lands on the debts tab', (
