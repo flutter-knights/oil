@@ -65,12 +65,13 @@ A table rebuild is unavoidable anyway: one sale can now carry an engine *and* a 
   a gearbox word: `gear|atf|dexron|cvt|transmission|transmax|transaxle|differential|ناقل|جير|فتيس|
   ديفرنس|ترانس`, or its grade is a gear grade (next bullet). (These words are already in `_notEngine`,
   so a line is never both.)
-- `visitOf(lines, {OilKind kind = OilKind.engine})`: engine keeps today's rule exactly (3–12 L, a
-  container of 10 L or more skipped). The 3–12 L rule is only engine auto-detection. Gearbox has its
-  own rule: gear lines, the same trade-container skip, totalling **1–6 L**. Why: a manual gearbox takes
-  about 2–4 L (a microbus ~2.5–3.5 L, a car ~1.8–2.5 L, a pickup up to ~4.5 L), and gear oil is sold in
-  1 L bottles, so a change is 2–5 bottles; under 1 L is a top-up and above 6 L is stock for a workshop,
-  neither a change. Both return the same `OilVisit` (the main line's brand and grade, the ml).
+- `visitOf(lines, {OilKind kind = OilKind.engine})` (owner's rule, 2026-12-13): **engine: engine lines
+  totalling 2 L or more, no upper limit, and no container is skipped** (a trailer or a truck takes 20–40 L,
+  often from a drum). **Gearbox: gear lines totalling 1 L or more, no upper limit** (a truck gearbox takes
+  10 L or more; a car or microbus 2–4 L in 1 L bottles; under 1 L is a top-up). This replaces today's 3–12 L
+  window and the 10 L trade-container skip. A false offer only shows a card that is off by default; what a
+  false visit could do is clear reminders, which the clearing rule below guards. Both return the same
+  `OilVisit` (the main line's brand and grade, the ml).
   An own-oil reminder set by hand has no lines and passes through no litre rule.
 - **A gear grade is gearbox, not engine.** A line is gear oil when a gearbox word matches **or** its grade
   holds a number of 70 or more, with or without a W (75W-90, 80-90, 85W-140, SAE 90, 140). No engine grade
@@ -126,10 +127,14 @@ reminders (
 A reminder is **live** while `cleared_by IS NULL AND replaced_by IS NULL`, and, when it has a sale,
 that sale is not voided. The list, 08 and the clearing rule read only live rows.
 
-- **A sale clears** (unchanged, now per kind): `add` reads the sale's visits; for each kind it has, it
-  sets `cleared_by = sale` on the same customer's other live reminders **of that kind** whose plate is
-  the same car (`sameCar`), sale-backed or own-oil alike, then writes the reminder if that kind's
-  switch is on. A visit with its switch off still clears its kind. `voidSale` empties `cleared_by` on
+- **A sale clears** (now per kind, and guarded): `add` reads the sale's visits; for each kind it has,
+  **when that kind's switch is on or the sale carries a plate**, it sets `cleared_by = sale` on the same
+  customer's other live reminders **of that kind** whose plate is the same car (`sameCar`), sale-backed or
+  own-oil alike, then writes the reminder if the switch is on. Why the guard: with no upper limit, a
+  mechanic buying a drum with no plate now reads as a visit, and an empty plate matches every car of that
+  customer, so it would silently clear all his cars' reminders. A plate names one car (an oil change on it
+  with the switch off still clears it, as today); a switch turned on is the seller saying "this is a
+  change". A sale with neither clears nothing. `voidSale` empties `cleared_by` on
   the rows it cleared, so a voided mistake brings them back.
 - **An own-oil reminder replaces**: writing one sets `replaced_by = new id` on the same customer's other
   live reminders of its kind on the same car. Removing an own-oil reminder («شيل») first empties
