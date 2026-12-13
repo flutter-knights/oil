@@ -64,7 +64,7 @@ void main() {
       ) async {
         await pump(tester);
 
-        expect(find.byType(ChoiceChip), findsNWidgets(6));
+        expect(find.byType(ChoiceChip), findsNWidgets(7));
         for (final label in [
           l10n.reminderSpanTwoWeeks,
           l10n.reminderSpanMonths(1),
@@ -72,6 +72,7 @@ void main() {
           l10n.reminderSpanMonths(3),
           l10n.reminderSpanMonths(4),
           l10n.reminderSpanMonths(6),
+          l10n.reminderSpanYear,
         ]) {
           expect(find.widgetWithText(ChoiceChip, label), findsOneWidget);
         }
@@ -94,6 +95,20 @@ void main() {
           findsOneWidget,
         );
         await expectMeetsGuidelines(tester);
+      });
+
+      testWidgets('the year chip «سنة» is last', (tester) async {
+        ReminderSpan? span;
+        await pump(tester, onSpan: (value) => span = value);
+
+        final last = tester
+            .widgetList<ChoiceChip>(find.byType(ChoiceChip))
+            .last;
+        expect((last.label as Text).data, l10n.reminderSpanYear);
+
+        await tester.tap(find.text(l10n.reminderSpanYear));
+
+        expect(span, ReminderSpan.year);
       });
 
       testWidgets('the switch and a chip call back', (tester) async {

@@ -10,7 +10,8 @@ enum ReminderSpan {
   twoMonths(2),
   threeMonths(3),
   fourMonths(4),
-  sixMonths(6);
+  sixMonths(6),
+  year(12);
 
   final int months;
 
@@ -27,8 +28,8 @@ enum ReminderSpan {
     orElse: () => fourMonths,
   );
 
-  static ReminderSpan forGrade(String grade) =>
-      forMonths(intervalMonths(grade));
+  static ReminderSpan forGrade(String grade, {OilKind kind = OilKind.engine}) =>
+      forMonths(intervalMonths(grade, kind: kind));
 
   static ReminderSpan? matching(DateTime saleDay, DateTime remindOn) {
     for (final span in values) {
@@ -57,13 +58,17 @@ class ReminderPick extends Equatable {
 
   const ReminderPick({this.on = false, this.span, this.day});
 
-  ReminderSpan? activeSpan(String grade) =>
-      day == null ? span ?? ReminderSpan.forGrade(grade) : null;
+  ReminderSpan? activeSpan(String grade, {OilKind kind = OilKind.engine}) =>
+      day == null ? span ?? ReminderSpan.forGrade(grade, kind: kind) : null;
 
-  DateTime? remindOn(DateTime saleDay, String grade) {
+  DateTime? remindOn(
+    DateTime saleDay,
+    String grade, {
+    OilKind kind = OilKind.engine,
+  }) {
     if (!on) return null;
     final picked = day;
-    if (picked == null) return activeSpan(grade)?.dueFrom(saleDay);
+    if (picked == null) return activeSpan(grade, kind: kind)?.dueFrom(saleDay);
     final first = reminderFirstDay(saleDay);
     final last = reminderLastDay(saleDay);
     return picked.isBefore(first)

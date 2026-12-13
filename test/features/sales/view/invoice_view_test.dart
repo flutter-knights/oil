@@ -451,7 +451,12 @@ void main() {
     testWidgets('an invoice that is not an oil change has none', (
       tester,
     ) async {
-      await pump(tester, cubitWith(_loaded));
+      final small = InvoiceLoaded(
+        invoice: sampleInvoice(
+          lines: [sampleInvoiceLine(sizeMl: 1000, qty: 1)],
+        ),
+      );
+      await pump(tester, cubitWith(small));
       await _raster(tester);
 
       expect(find.text(none), findsNothing);

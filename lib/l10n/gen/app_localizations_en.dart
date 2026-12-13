@@ -1546,6 +1546,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get reminderSpanYear => 'A year';
+
+  @override
   String get reminderPickDay => 'Pick a day';
 
   @override

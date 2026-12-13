@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/model/reminder.dart';
 
 import '../../../support/sales.dart';
@@ -14,6 +15,13 @@ void main() {
       expect(ReminderSpan.threeMonths.dueFrom(day), DateTime(2026, 6, 10));
       expect(ReminderSpan.fourMonths.dueFrom(day), DateTime(2026, 7, 10));
       expect(ReminderSpan.sixMonths.dueFrom(day), DateTime(2026, 9, 10));
+    });
+
+    test('a year lands on the calendar’s last day', () {
+      final day = DateTime(2026, 3, 10);
+
+      expect(ReminderSpan.year.dueFrom(day), DateTime(2027, 3, 10));
+      expect(ReminderSpan.year.dueFrom(day), reminderLastDay(day));
     });
 
     test('a month from 31 January is the last day of February', () {
@@ -83,6 +91,7 @@ void main() {
       expect(ReminderSpan.forMonths(4), ReminderSpan.fourMonths);
       expect(ReminderSpan.forMonths(6), ReminderSpan.sixMonths);
       expect(ReminderSpan.forMonths(5), ReminderSpan.fourMonths);
+      expect(ReminderSpan.forMonths(12), ReminderSpan.year);
     });
   });
 
@@ -92,6 +101,17 @@ void main() {
       expect(ReminderSpan.forGrade('10W-40'), ReminderSpan.fourMonths);
       expect(ReminderSpan.forGrade('20W-50'), ReminderSpan.threeMonths);
       expect(ReminderSpan.forGrade(''), ReminderSpan.fourMonths);
+    });
+
+    test('a gearbox is a year, with or without a grade', () {
+      expect(
+        ReminderSpan.forGrade('', kind: OilKind.gearbox),
+        ReminderSpan.year,
+      );
+      expect(
+        ReminderSpan.forGrade('80W-90', kind: OilKind.gearbox),
+        ReminderSpan.year,
+      );
     });
   });
 
@@ -104,6 +124,19 @@ void main() {
 
       expect(pick.activeSpan(grade), ReminderSpan.fourMonths);
       expect(pick.remindOn(saleDay, grade), DateTime(2027, 3, 14));
+    });
+
+    test('a gearbox with nothing picked follows a year', () {
+      const pick = ReminderPick(on: true);
+
+      expect(
+        pick.activeSpan('80W-90', kind: OilKind.gearbox),
+        ReminderSpan.year,
+      );
+      expect(
+        pick.remindOn(saleDay, '80W-90', kind: OilKind.gearbox),
+        DateTime(2027, 11, 14),
+      );
     });
 
     test('a picked span clears the picked day', () {
@@ -263,7 +296,11 @@ void main() {
 
   group('Invoice.reminderTarget', () {
     test('is null unless the invoice is an oil change', () {
-      expect(sampleInvoice().reminderTarget, isNull);
+      final invoice = sampleInvoice(
+        lines: [sampleInvoiceLine(sizeMl: 1000, qty: 1)],
+      );
+
+      expect(invoice.reminderTarget, isNull);
     });
 
     test('carries the invoice, its grade and its reminder', () {

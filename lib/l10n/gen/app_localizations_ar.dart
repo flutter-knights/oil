@@ -1583,6 +1583,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get reminderSpanYear => 'سنة';
+
+  @override
   String get reminderPickDay => 'اختار يوم';
 
   @override

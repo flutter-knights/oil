@@ -1054,6 +1054,8 @@
   "@reminderSpanTwoWeeks": {"description": "Reminder choice: two weeks after the sale"},
   "reminderSpanMonths": "{count, plural, =0{0 شهر} =1{شهر} =2{شهرين} few{{count} شهور} many{{count} شهر} other{{count} شهر}}",
   "@reminderSpanMonths": {"description": "Reminder choice: that many months after the sale (1, 2, 3, 4 or 6)", "placeholders": {"count": {"type": "int", "example": "4"}}},
+  "reminderSpanYear": "سنة",
+  "@reminderSpanYear": {"description": "Reminder choice: a year after the sale, the last day the calendar allows"},
   "reminderPickDay": "اختار يوم",
   "@reminderPickDay": {"description": "Reminder button that opens the calendar, before a day is picked"},
   "reminderDueLine": "معاد التغيير الجاي: يوم {date} تقريبًا",

@@ -2610,6 +2610,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{0 شهر} =1{شهر} =2{شهرين} few{{count} شهور} many{{count} شهر} other{{count} شهر}}'**
   String reminderSpanMonths(int count);
 
+  /// Reminder choice: a year after the sale, the last day the calendar allows
+  ///
+  /// In ar, this message translates to:
+  /// **'سنة'**
+  String get reminderSpanYear;
+
   /// Reminder button that opens the calendar, before a day is picked
   ///
   /// In ar, this message translates to:

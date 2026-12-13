@@ -818,7 +818,7 @@ void main() {
         ),
       );
 
-      expect(find.byType(ChoiceChip), findsNWidgets(6));
+      expect(find.byType(ChoiceChip), findsNWidgets(7));
       expect(
         find.text('معاد التغيير الجاي: يوم 14 يناير تقريبًا'),
         findsOneWidget,
@@ -981,7 +981,7 @@ void main() {
             textScale: 1.3,
           );
 
-          expect(find.byType(ChoiceChip), findsNWidgets(6));
+          expect(find.byType(ChoiceChip), findsNWidgets(7));
           expect(find.byType(ContactPhoneButton), findsOneWidget);
           expect(tester.takeException(), isNull);
         },

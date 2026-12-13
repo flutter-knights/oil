@@ -416,6 +416,7 @@
   "reminderSwitch": "Remind me about the oil change",
   "reminderSpanTwoWeeks": "2 weeks",
   "reminderSpanMonths": "{count, plural, =1{1 month} other{{count} months}}",
+  "reminderSpanYear": "A year",
   "reminderPickDay": "Pick a day",
   "reminderDueLine": "Next oil change: around {date}",
   "reminderNextTitle": "Next oil change",

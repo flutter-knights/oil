@@ -15,43 +15,76 @@ typedef OilLine = ({
 
 typedef OilVisit = ({String brand, String grade, int ml});
 
-const minVisitMl = 3000;
-const maxVisitMl = 12000;
-const tradeContainerMl = 10000;
+enum OilKind { engine, gearbox }
 
-final _notEngine = RegExp(
-  'gear|atf|dexron|hydraulic|grease|brake|coolant|differential|cvt|'
-  'antifreeze|radiator|transmission|transmax|transaxle|'
-  'ناقل|جير|فتيس|هيدروليك|شحم|فرامل|ردياتير|رادياتير|ديفرنس|'
-  'انتيفريز|تجمد|تبريد|كولانت|ترانس',
+const minVisitMl = 2000;
+const minGearVisitMl = 1000;
+const _minGearGrade = 70;
+const _maxGearGrade = 250;
+
+final _gearWord = RegExp(
+  'gear|atf|dexron|cvt|transmission|transmax|transaxle|differential|'
+  'ناقل|جير|فتيس|ديفرنس|ترانس',
+);
+final _otherFluid = RegExp(
+  'hydraulic|grease|brake|coolant|antifreeze|radiator|'
+  'هيدروليك|شحم|فرامل|ردياتير|رادياتير|انتيفريز|تجمد|تبريد|كولانت',
 );
 final _winter = RegExp(r'(?<!\d)(\d{1,2})\s*w');
-
-bool isEngineOil(OilLine line) =>
-    line.grade.trim().isNotEmpty &&
-    line.sizeMl != pieceSizeMl &&
-    !_notEngine.hasMatch(
-      SearchText.fold('${line.brand} ${line.grade} ${line.name ?? ''}'),
-    );
+final _number = RegExp(r'(?<!\d)\d{2,3}(?!\d)');
 
 String _plain(String value) =>
     DigitsInputFormatter.normalizeDigits(value).toLowerCase();
 
+String _folded(OilLine line) =>
+    SearchText.fold('${line.brand} ${line.grade} ${line.name ?? ''}');
+
+bool _isGearGrade(String grade) => _number.allMatches(_plain(grade)).any((m) {
+  final number = int.parse(m.group(0)!);
+  return number >= _minGearGrade && number <= _maxGearGrade;
+});
+
+bool isGearOil(OilLine line) {
+  if (line.sizeMl == pieceSizeMl) return false;
+  if (line.grade.trim().isEmpty && (line.name ?? '').trim().isEmpty) {
+    return false;
+  }
+  final folded = _folded(line);
+  return !_otherFluid.hasMatch(folded) &&
+      (_gearWord.hasMatch(folded) || _isGearGrade(line.grade));
+}
+
+bool isEngineOil(OilLine line) {
+  if (line.grade.trim().isEmpty || line.sizeMl == pieceSizeMl) return false;
+  final folded = _folded(line);
+  return !_gearWord.hasMatch(folded) &&
+      !_otherFluid.hasMatch(folded) &&
+      !_isGearGrade(line.grade);
+}
+
 int _ml(OilLine line) => line.byLiter ? line.qty : line.qty * line.sizeMl;
 
-OilVisit? visitOf(Iterable<OilLine> lines) {
-  final engine = [
+OilVisit? visitOf(Iterable<OilLine> lines, {OilKind kind = OilKind.engine}) {
+  final (matches, minMl) = switch (kind) {
+    OilKind.engine => (isEngineOil, minVisitMl),
+    OilKind.gearbox => (isGearOil, minGearVisitMl),
+  };
+  final oils = [
     for (final line in lines)
-      if (isEngineOil(line) && (line.byLiter || line.sizeMl < tradeContainerMl))
-        line,
+      if (matches(line)) line,
   ];
-  final ml = engine.fold(0, (sum, line) => sum + _ml(line));
-  if (ml < minVisitMl || ml > maxVisitMl) return null;
-  final main = engine.reduce((a, b) => _ml(b) > _ml(a) ? b : a);
+  final ml = oils.fold(0, (sum, line) => sum + _ml(line));
+  if (ml < minMl) return null;
+  final main = oils.reduce((a, b) => _ml(b) > _ml(a) ? b : a);
   return (brand: main.brand, grade: main.grade, ml: ml);
 }
 
-int intervalMonths(String grade) {
+Map<OilKind, OilVisit> visitsOf(Iterable<OilLine> lines) => {
+  for (final kind in OilKind.values) kind: ?visitOf(lines, kind: kind),
+};
+
+int intervalMonths(String grade, {OilKind kind = OilKind.engine}) {
+  if (kind == OilKind.gearbox) return 12;
   final winter = int.tryParse(
     _winter.firstMatch(_plain(grade))?.group(1) ?? '',
   );

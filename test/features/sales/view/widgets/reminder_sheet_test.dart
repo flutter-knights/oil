@@ -87,7 +87,7 @@ void main() {
 
     expect(find.text('تذكير تغيير الزيت'), findsOneWidget);
     expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
-    expect(find.byType(ChoiceChip), findsNWidgets(6));
+    expect(find.byType(ChoiceChip), findsNWidgets(7));
     expect(_selected(tester, '6 شهور'), isTrue);
     expect(_selected(tester, '4 شهور'), isFalse);
     expect(

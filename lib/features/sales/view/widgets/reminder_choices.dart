@@ -101,7 +101,9 @@ class ReminderChoices extends StatelessWidget {
     if (day != null) onDayPicked(day);
   }
 
-  String _label(AppLocalizations l10n, ReminderSpan span) => span.months == 0
-      ? l10n.reminderSpanTwoWeeks
-      : l10n.reminderSpanMonths(span.months);
+  String _label(AppLocalizations l10n, ReminderSpan span) => switch (span) {
+    ReminderSpan.twoWeeks => l10n.reminderSpanTwoWeeks,
+    ReminderSpan.year => l10n.reminderSpanYear,
+    _ => l10n.reminderSpanMonths(span.months),
+  };
 }
