@@ -38,6 +38,8 @@ import 'package:oil/features/products/view/widgets/product_tile.dart';
 import 'package:oil/features/profits/view/profits_view.dart';
 import 'package:oil/features/sales/data/sales_local_data_source.dart';
 import 'package:oil/features/sales/view/invoice_view.dart';
+import 'package:oil/features/sales/model/opening_debt_draft.dart';
+import 'package:oil/features/sales/view/new_reminder_view.dart';
 import 'package:oil/features/sales/view/new_sale_view.dart';
 import 'package:oil/features/sales/view/reminders_view.dart';
 import 'package:oil/features/sales/view/sales_view.dart';
@@ -190,6 +192,45 @@ void main() {
 
     expect(find.byType(RemindersView), findsOneWidget);
     expect(find.text('محدش معاده دلوقتي'), findsOneWidget);
+  });
+
+  testWidgets('/new-reminder opens with no extra and with a customer id', (
+    tester,
+  ) async {
+    final router = await pumpRouter(tester);
+
+    router.push(AppRoutes.newReminderPath);
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NewReminderView), findsOneWidget);
+    expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+    expect(
+      ModalRoute.of(tester.element(find.byType(NewReminderView)))!.settings,
+      isA<MaterialPage<void>>(),
+    );
+    expect(find.text('أحمد سعيد'), findsNothing);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    final sales = sl<SalesLocalDataSource>();
+    await sales.addOpeningDebt(
+      OpeningDebtDraft(
+        customerName: 'أحمد سعيد',
+        phone: '01012345678',
+        amount: Money.pounds(100),
+        owedSince: DateTime(2026, 1, 1),
+      ),
+    );
+    final id = (await sales.getCustomers()).single.id;
+
+    router.push(AppRoutes.newReminderPath, extra: id);
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NewReminderView), findsOneWidget);
+    expect(find.text('أحمد سعيد'), findsOneWidget);
+    expect(find.text('01012345678'), findsOneWidget);
   });
 
   testWidgets(

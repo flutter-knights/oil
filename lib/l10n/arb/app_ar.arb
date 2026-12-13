@@ -1124,5 +1124,15 @@
   "reminderOpened": "فتحنا واتساب لـ {name}",
   "@reminderOpened": {"description": "Snackbar after WhatsApp opened for a reminder, with an undo", "placeholders": {"name": {"type": "String", "example": "أحمد سعيد"}}},
   "reminderRemoved": "شلنا تذكير {name}",
-  "@reminderRemoved": {"description": "Snackbar after a reminder was deleted, with an undo", "placeholders": {"name": {"type": "String", "example": "أحمد سعيد"}}}
+  "@reminderRemoved": {"description": "Snackbar after a reminder was deleted, with an undo", "placeholders": {"name": {"type": "String", "example": "أحمد سعيد"}}},
+  "newReminder": "تذكير جديد",
+  "@newReminder": {"description": "Title of the own-oil reminder screen and the reminders list's action that opens it"},
+  "reminderKindEngine": "زيت ماتور",
+  "@reminderKindEngine": {"description": "Segment for an engine-oil reminder on the new reminder screen"},
+  "reminderKindGearbox": "زيت فتيس",
+  "@reminderKindGearbox": {"description": "Segment for a gearbox-oil reminder on the new reminder screen"},
+  "newReminderChangedOn": "يوم التغيير",
+  "@newReminderChangedOn": {"description": "Label of the day the oil was changed, on the new reminder screen"},
+  "newReminderSaved": "اتسجل التذكير",
+  "@newReminderSaved": {"description": "Snackbar after a new reminder was saved"}
 }

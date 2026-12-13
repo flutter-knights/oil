@@ -40,13 +40,20 @@ extension ReminderText on Reminder {
     };
   }
 
-  String dueText(AppLocalizations l10n, DateTime today) {
-    final days = daysBetween(today, remindOn);
-    return switch (days) {
-      0 => l10n.reminderDueToday,
-      1 => l10n.reminderDueTomorrow,
-      > 1 => l10n.reminderDueIn(days),
-      _ => l10n.reminderOverdue(-days),
-    };
-  }
+  String dueText(AppLocalizations l10n, DateTime today) =>
+      reminderDueText(l10n, today, remindOn);
+}
+
+String reminderDueText(
+  AppLocalizations l10n,
+  DateTime today,
+  DateTime remindOn,
+) {
+  final days = daysBetween(today, remindOn);
+  return switch (days) {
+    0 => l10n.reminderDueToday,
+    1 => l10n.reminderDueTomorrow,
+    > 1 => l10n.reminderDueIn(days),
+    _ => l10n.reminderOverdue(-days),
+  };
 }

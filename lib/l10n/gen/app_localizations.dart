@@ -2818,6 +2818,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'شلنا تذكير {name}'**
   String reminderRemoved(String name);
+
+  /// Title of the own-oil reminder screen and the reminders list's action that opens it
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير جديد'**
+  String get newReminder;
+
+  /// Segment for an engine-oil reminder on the new reminder screen
+  ///
+  /// In ar, this message translates to:
+  /// **'زيت ماتور'**
+  String get reminderKindEngine;
+
+  /// Segment for a gearbox-oil reminder on the new reminder screen
+  ///
+  /// In ar, this message translates to:
+  /// **'زيت فتيس'**
+  String get reminderKindGearbox;
+
+  /// Label of the day the oil was changed, on the new reminder screen
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم التغيير'**
+  String get newReminderChangedOn;
+
+  /// Snackbar after a new reminder was saved
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجل التذكير'**
+  String get newReminderSaved;
 }
 
 class _AppLocalizationsDelegate

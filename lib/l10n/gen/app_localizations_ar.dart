@@ -1726,4 +1726,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String reminderRemoved(String name) {
     return 'شلنا تذكير $name';
   }
+
+  @override
+  String get newReminder => 'تذكير جديد';
+
+  @override
+  String get reminderKindEngine => 'زيت ماتور';
+
+  @override
+  String get reminderKindGearbox => 'زيت فتيس';
+
+  @override
+  String get newReminderChangedOn => 'يوم التغيير';
+
+  @override
+  String get newReminderSaved => 'اتسجل التذكير';
 }

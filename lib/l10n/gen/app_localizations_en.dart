@@ -1682,4 +1682,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String reminderRemoved(String name) {
     return 'Removed the reminder for $name';
   }
+
+  @override
+  String get newReminder => 'New reminder';
+
+  @override
+  String get reminderKindEngine => 'Engine oil';
+
+  @override
+  String get reminderKindGearbox => 'Gearbox oil';
+
+  @override
+  String get newReminderChangedOn => 'Change day';
+
+  @override
+  String get newReminderSaved => 'Reminder saved';
 }

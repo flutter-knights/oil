@@ -17,7 +17,7 @@ import '../../model/reminder.dart';
 class ReminderChoices extends StatelessWidget {
   final OilKind kind;
   final bool on;
-  final ValueChanged<bool> onToggled;
+  final ValueChanged<bool>? onToggled;
   final ReminderSpan? span;
   final ValueChanged<ReminderSpan> onSpan;
   final DateTime? remindOn;
@@ -43,19 +43,21 @@ class ReminderChoices extends StatelessWidget {
     final l10n = context.l10n;
     final picked = pickedDay;
     final due = remindOn;
+    final toggled = onToggled;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.s8,
       children: [
-        AppSwitchTile(
-          title: switch (kind) {
-            OilKind.engine => l10n.reminderSwitch,
-            OilKind.gearbox => l10n.reminderSwitchGearbox,
-          },
-          value: on,
-          onChanged: onToggled,
-        ),
-        if (on) ...[
+        if (toggled != null)
+          AppSwitchTile(
+            title: switch (kind) {
+              OilKind.engine => l10n.reminderSwitch,
+              OilKind.gearbox => l10n.reminderSwitchGearbox,
+            },
+            value: on,
+            onChanged: toggled,
+          ),
+        if (on || toggled == null) ...[
           ChoiceChips<ReminderSpan>(
             options: [
               for (final option in ReminderSpan.values)

@@ -15,4 +15,5 @@ abstract final class AppRoutes {
   static const openingDebtPath = '/opening-debt';
   static const profitsPath = '/profits';
   static const oilRemindersPath = '/oil-reminders';
+  static const newReminderPath = '/new-reminder';
 }

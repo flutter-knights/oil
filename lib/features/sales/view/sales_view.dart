@@ -164,30 +164,29 @@ class _RemindersRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocSelector<RemindersCubit, RemindersState, int>(
       selector: (state) => state.due.length,
-      builder: (context, due) {
-        if (due == 0) return const SizedBox.shrink();
-        return Padding(
+      builder: (context, due) => Padding(
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: AppSpacing.s16,
+          vertical: AppSpacing.s4,
+        ),
+        child: SectionCard(
           padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: AppSpacing.s16,
-            vertical: AppSpacing.s4,
+            horizontal: AppSpacing.s14,
           ),
-          child: SectionCard(
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: AppSpacing.s14,
+          child: AppListTile(
+            leading: Icon(
+              AppIcons.droplet,
+              size: 20,
+              color: context.colorScheme.primary,
             ),
-            child: AppListTile(
-              leading: Icon(
-                AppIcons.droplet,
-                size: 20,
-                color: context.colorScheme.primary,
-              ),
-              title: context.l10n.remindersTitle,
-              badge: CustomBadge(text: '$due', tone: AppTone.warning),
-              onTap: () => context.push(AppRoutes.oilRemindersPath),
-            ),
+            title: context.l10n.remindersTitle,
+            badge: due > 0
+                ? CustomBadge(text: '$due', tone: AppTone.warning)
+                : null,
+            onTap: () => context.push(AppRoutes.oilRemindersPath),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }
