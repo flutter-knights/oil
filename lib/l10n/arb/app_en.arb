@@ -493,5 +493,16 @@
   "supplierShareOn": "On the {day} invoice",
   "supplierShareOnOpening": "On the old debt",
   "supplierShareLine": "{amount} on the {day} invoice",
-  "supplierShareLineOpening": "{amount} on the old debt"
+  "supplierShareLineOpening": "{amount} on the old debt",
+  "supplierTotalOf": "Total {total} EGP",
+  "supplierPaidOf": "Paid {paid} of {total}",
+  "voidSupplierInvoiceTitle": "Void the {day} invoice",
+  "voidSupplierInvoiceKept": "The invoice stays in the account marked void and is no longer owed.",
+  "voidSupplierPaidNow": "What you paid with the invoice is voided: {amount} EGP",
+  "voidSupplierPaymentWhole": "The {day} payment is voided whole: {amount} EGP",
+  "voidSupplierReopens": "The {day} invoice is owed again: {amount} EGP",
+  "voidSupplierReopensOpening": "The old debt is owed again: {amount} EGP",
+  "supplierAfterVoid": "Left after voiding",
+  "voidSupplierInvoice": "Void invoice",
+  "voidSupplierPaymentTitle": "Void payment"
 }

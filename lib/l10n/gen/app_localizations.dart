@@ -3082,6 +3082,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{amount} على المديونية القديمة'**
   String supplierShareLineOpening(String amount);
+
+  /// A supplier invoice's total, on its void sheet's card and under its row
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي {total} ج.م'**
+  String supplierTotalOf(String total);
+
+  /// What was paid of a supplier invoice's total, on its void sheet's card and under its row
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع {paid} من {total}'**
+  String supplierPaidOf(String paid, String total);
+
+  /// Title of the void supplier invoice sheet, with the invoice's day
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء فاتورة {day}'**
+  String voidSupplierInvoiceTitle(String day);
+
+  /// Void supplier invoice sheet: the invoice stays in the account, marked void, and is no longer owed
+  ///
+  /// In ar, this message translates to:
+  /// **'الفاتورة هتفضل في الحساب مكتوب عليها ملغاة، ومش هتتحسب علينا.'**
+  String get voidSupplierInvoiceKept;
+
+  /// Void supplier invoice sheet: what was paid with the invoice is voided along with it
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي دفعته مع الفاتورة هيتلغي: {amount} ج.م'**
+  String voidSupplierPaidNow(String amount);
+
+  /// Void supplier invoice sheet: a payment that reached the invoice is voided whole, with its day and amount
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة {day} هتتلغي كلها: {amount} ج.م'**
+  String voidSupplierPaymentWhole(String day, String amount);
+
+  /// Void supplier invoice sheet: another invoice those payments also paid is owed again, by that much
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة {day} هترجع علينا {amount} ج.م'**
+  String voidSupplierReopens(String day, String amount);
+
+  /// Void supplier invoice sheet: the opening balance those payments also paid is owed again, by that much
+  ///
+  /// In ar, this message translates to:
+  /// **'المديونية القديمة هترجع علينا {amount} ج.م'**
+  String voidSupplierReopensOpening(String amount);
+
+  /// Void supplier sheets: what the shop will owe the supplier once the void is done
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل علينا بعد الإلغاء'**
+  String get supplierAfterVoid;
+
+  /// Primary button of the void supplier invoice sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الفاتورة'**
+  String get voidSupplierInvoice;
+
+  /// Title and primary button of the void supplier payment sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الدفعة'**
+  String get voidSupplierPaymentTitle;
 }
 
 class _AppLocalizationsDelegate

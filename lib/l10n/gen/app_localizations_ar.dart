@@ -1891,4 +1891,52 @@ class AppLocalizationsAr extends AppLocalizations {
   String supplierShareLineOpening(String amount) {
     return '$amount على المديونية القديمة';
   }
+
+  @override
+  String supplierTotalOf(String total) {
+    return 'الإجمالي $total ج.م';
+  }
+
+  @override
+  String supplierPaidOf(String paid, String total) {
+    return 'الدفع $paid من $total';
+  }
+
+  @override
+  String voidSupplierInvoiceTitle(String day) {
+    return 'إلغاء فاتورة $day';
+  }
+
+  @override
+  String get voidSupplierInvoiceKept =>
+      'الفاتورة هتفضل في الحساب مكتوب عليها ملغاة، ومش هتتحسب علينا.';
+
+  @override
+  String voidSupplierPaidNow(String amount) {
+    return 'اللي دفعته مع الفاتورة هيتلغي: $amount ج.م';
+  }
+
+  @override
+  String voidSupplierPaymentWhole(String day, String amount) {
+    return 'دفعة $day هتتلغي كلها: $amount ج.م';
+  }
+
+  @override
+  String voidSupplierReopens(String day, String amount) {
+    return 'فاتورة $day هترجع علينا $amount ج.م';
+  }
+
+  @override
+  String voidSupplierReopensOpening(String amount) {
+    return 'المديونية القديمة هترجع علينا $amount ج.م';
+  }
+
+  @override
+  String get supplierAfterVoid => 'فاضل علينا بعد الإلغاء';
+
+  @override
+  String get voidSupplierInvoice => 'إلغاء الفاتورة';
+
+  @override
+  String get voidSupplierPaymentTitle => 'إلغاء الدفعة';
 }

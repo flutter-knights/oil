@@ -1844,4 +1844,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String supplierShareLineOpening(String amount) {
     return '$amount on the old debt';
   }
+
+  @override
+  String supplierTotalOf(String total) {
+    return 'Total $total EGP';
+  }
+
+  @override
+  String supplierPaidOf(String paid, String total) {
+    return 'Paid $paid of $total';
+  }
+
+  @override
+  String voidSupplierInvoiceTitle(String day) {
+    return 'Void the $day invoice';
+  }
+
+  @override
+  String get voidSupplierInvoiceKept =>
+      'The invoice stays in the account marked void and is no longer owed.';
+
+  @override
+  String voidSupplierPaidNow(String amount) {
+    return 'What you paid with the invoice is voided: $amount EGP';
+  }
+
+  @override
+  String voidSupplierPaymentWhole(String day, String amount) {
+    return 'The $day payment is voided whole: $amount EGP';
+  }
+
+  @override
+  String voidSupplierReopens(String day, String amount) {
+    return 'The $day invoice is owed again: $amount EGP';
+  }
+
+  @override
+  String voidSupplierReopensOpening(String amount) {
+    return 'The old debt is owed again: $amount EGP';
+  }
+
+  @override
+  String get supplierAfterVoid => 'Left after voiding';
+
+  @override
+  String get voidSupplierInvoice => 'Void invoice';
+
+  @override
+  String get voidSupplierPaymentTitle => 'Void payment';
 }
