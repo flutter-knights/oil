@@ -1,5 +1,6 @@
 import '../../../../core/utils/app_format.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../products/model/oil_change.dart';
 import '../../../products/view/widgets/product_text.dart';
 import '../../model/invoice.dart';
 import '../../model/line_unit.dart';
@@ -71,7 +72,8 @@ extension InvoiceText on Invoice {
     final lines = [
       text,
       if (owesOnOthers) '*${ar.whatsappBalanceLine(AppFormat.money(owed))}*',
-      if (remindOn case final day? when daysBetween(today, day) >= 0)
+      if (reminders[OilKind.engine]?.remindOn case final day?
+          when daysBetween(today, day) >= 0)
         ar.whatsappNextChange(AppFormat.dayMonth(day, 'ar')),
     ];
     return lines.join('\n');

@@ -4,6 +4,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/error/failures.dart';
+import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/model/reminder.dart';
 import 'package:oil/features/sales/view_model/reminders_cubit.dart';
 import 'package:oil/features/sales/view_model/reminders_state.dart';
@@ -18,6 +19,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(DateTime(2026));
+    registerFallbackValue(OilKind.engine);
   });
 
   setUp(() {
@@ -261,13 +263,15 @@ void main() {
     test('remove deletes the reminder with a null date', () async {
       expect(await cubit.remove(sample), isNull);
 
-      verify(() => repository.setReminder(7, null)).called(1);
+      verify(() => repository.setReminder(7, OilKind.engine, null)).called(1);
     });
 
     test('restore puts the date back', () async {
       expect(await cubit.restore(sample), isNull);
 
-      verify(() => repository.setReminder(7, sample.remindOn)).called(1);
+      verify(
+        () => repository.setReminder(7, OilKind.engine, sample.remindOn),
+      ).called(1);
     });
 
     test('a failed write answers its failure', () async {

@@ -6,6 +6,7 @@ import 'package:oil/core/database/app_database.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/day_clock.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/products/model/product.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/sales/model/costed_sale.dart';
@@ -56,6 +57,7 @@ SaleDraft sampleSaleDraft({
   List<SaleLine>? lines,
   DateTime? soldAt,
   DateTime? remindOn,
+  DateTime? gearboxOn,
 }) => SaleDraft(
   customerId: customerId,
   customerName: customerName,
@@ -65,7 +67,7 @@ SaleDraft sampleSaleDraft({
   paidNow: paidNow,
   lines: lines ?? [sampleLine()],
   soldAt: soldAt,
-  remindOn: remindOn,
+  remindOn: {OilKind.engine: ?remindOn, OilKind.gearbox: ?gearboxOn},
 );
 
 SaleSummary sampleSummary({
@@ -155,6 +157,7 @@ Invoice sampleInvoice({
   Money owed = Money.zero,
   DateTime? remindOn,
   DateTime? sentAt,
+  Map<OilKind, ReminderDates>? reminders,
 }) => Invoice(
   id: id,
   customerId: customerId,
@@ -167,8 +170,12 @@ Invoice sampleInvoice({
   paid: paid,
   isVoided: isVoided,
   owed: owed,
-  remindOn: remindOn,
-  sentAt: sentAt,
+  reminders:
+      reminders ??
+      {
+        if (remindOn != null)
+          OilKind.engine: (remindOn: remindOn, sentAt: sentAt),
+      },
   lines:
       lines ??
       [
@@ -210,11 +217,13 @@ Reminder sampleReminder({
 );
 
 ReminderTarget sampleReminderTarget({
+  OilKind kind = OilKind.engine,
   String oilGrade = '10W-40',
   DateTime? remindOn,
   bool hasPhone = true,
 }) => ReminderTarget(
   saleId: 1078,
+  kind: kind,
   customerId: 7,
   saleDay: DateTime(2026, 3, 10),
   oilGrade: oilGrade,
@@ -229,7 +238,8 @@ void stubReminderWrites(
   Either<Failure, Unit> result = const Right(unit),
 ]) {
   when(
-    () => repository.setReminder(any(), any(), phone: any(named: 'phone')),
+    () =>
+        repository.setReminder(any(), any(), any(), phone: any(named: 'phone')),
   ).thenAnswer((_) async => result);
   when(
     () => repository.setSentAt(any(), any()),

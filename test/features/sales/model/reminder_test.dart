@@ -283,6 +283,7 @@ void main() {
         reminder.target,
         ReminderTarget(
           saleId: reminder.saleId,
+          kind: OilKind.engine,
           customerId: reminder.customerId,
           saleDay: reminder.saleDay,
           oilGrade: reminder.oilGrade,
@@ -294,13 +295,13 @@ void main() {
     });
   });
 
-  group('Invoice.reminderTarget', () {
-    test('is null unless the invoice is an oil change', () {
+  group('Invoice.reminderTargets', () {
+    test('is empty unless the invoice is an oil change', () {
       final invoice = sampleInvoice(
         lines: [sampleInvoiceLine(sizeMl: 1000, qty: 1)],
       );
 
-      expect(invoice.reminderTarget, isNull);
+      expect(invoice.reminderTargets, isEmpty);
     });
 
     test('carries the invoice, its grade and its reminder', () {
@@ -314,9 +315,10 @@ void main() {
       );
 
       expect(
-        invoice.reminderTarget,
+        invoice.reminderTargets.single,
         ReminderTarget(
           saleId: 1078,
+          kind: OilKind.engine,
           customerId: 7,
           saleDay: DateTime(2026, 3, 10),
           oilGrade: '5W-30',
@@ -326,13 +328,13 @@ void main() {
       );
     });
 
-    test('is null for a voided oil change', () {
+    test('is empty for a voided oil change', () {
       final invoice = sampleInvoice(
         lines: [sampleInvoiceLine()],
         isVoided: true,
       );
 
-      expect(invoice.reminderTarget, isNull);
+      expect(invoice.reminderTargets, isEmpty);
     });
 
     test('has no phone when the customer has none or a blank one', () {
@@ -342,7 +344,11 @@ void main() {
           lines: [sampleInvoiceLine()],
         );
 
-        expect(invoice.reminderTarget!.hasPhone, isFalse, reason: '$phone');
+        expect(
+          invoice.reminderTargets.single.hasPhone,
+          isFalse,
+          reason: '$phone',
+        );
       }
     });
   });

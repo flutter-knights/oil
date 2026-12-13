@@ -8,6 +8,7 @@ import '../../../core/utils/day_clock.dart';
 import '../../../core/utils/digits_input_formatter.dart';
 import '../../../core/utils/money.dart';
 import '../../products/data/products_repository.dart';
+import '../../products/model/oil_change.dart';
 import '../data/sales_repository.dart';
 import '../model/customer.dart';
 import '../model/reminder.dart';
@@ -216,7 +217,7 @@ class NewSaleCubit extends Cubit<NewSaleState> {
       paidNow: state.isDebt ? state.paidNow : Money.zero,
       lines: state.lines,
       soldAt: soldAt,
-      remindOn: state.remindFrom(dateOnly(soldAt)),
+      remindOn: {OilKind.engine: ?state.remindFrom(dateOnly(soldAt))},
     );
   }
 }

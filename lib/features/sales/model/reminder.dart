@@ -97,6 +97,7 @@ bool sameCar(String? a, String? b) {
 
 class ReminderTarget extends Equatable {
   final int saleId;
+  final OilKind kind;
   final int customerId;
   final DateTime saleDay;
   final String oilGrade;
@@ -105,6 +106,7 @@ class ReminderTarget extends Equatable {
 
   const ReminderTarget({
     required this.saleId,
+    required this.kind,
     required this.customerId,
     required this.saleDay,
     required this.oilGrade,
@@ -115,6 +117,7 @@ class ReminderTarget extends Equatable {
   @override
   List<Object?> get props => [
     saleId,
+    kind,
     customerId,
     saleDay,
     oilGrade,
@@ -152,6 +155,7 @@ class Reminder extends Equatable {
 
   ReminderTarget get target => ReminderTarget(
     saleId: saleId,
+    kind: OilKind.engine,
     customerId: customerId,
     saleDay: saleDay,
     oilGrade: oilGrade,

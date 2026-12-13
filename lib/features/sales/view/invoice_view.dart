@@ -114,7 +114,7 @@ class _InvoiceViewState extends State<InvoiceView> {
         ),
       ),
     );
-    final target = invoice.reminderTarget;
+    final targets = invoice.reminderTargets;
     return Column(
       children: [
         if (invoice.isVoided)
@@ -127,13 +127,19 @@ class _InvoiceViewState extends State<InvoiceView> {
             ),
           ),
         Expanded(child: preview),
-        if (target != null)
+        if (targets.isNotEmpty)
           Padding(
             padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
-            child: _ReminderRow(
-              remindOn: invoice.remindOn,
-              sent: invoice.sentAt != null,
-              onPressed: () => _remind(target),
+            child: Column(
+              spacing: AppSpacing.s8,
+              children: [
+                for (final target in targets)
+                  _ReminderRow(
+                    remindOn: target.remindOn,
+                    sent: invoice.reminders[target.kind]?.sentAt != null,
+                    onPressed: () => _remind(target),
+                  ),
+              ],
             ),
           ),
       ],

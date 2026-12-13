@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/model/invoice.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
+import 'package:oil/features/sales/model/reminder.dart';
 
 import '../../../support/sales.dart';
 
@@ -46,6 +48,67 @@ void main() {
 
   test('the customer’s phone is part of an invoice’s value', () {
     expect(sampleInvoice(customerPhone: '01012345678'), isNot(sampleInvoice()));
+  });
+
+  group('reminderTargets', () {
+    final engine = sampleInvoiceLine();
+    final gear = sampleInvoiceLine(
+      productId: 3,
+      name: null,
+      brand: 'Total',
+      grade: '80W-90',
+      sizeMl: 1000,
+      qty: 3,
+    );
+
+    test(
+      'reminderTargets lists engine then gearbox, each with its stored day',
+      () {
+        final invoice = sampleInvoice(
+          id: 1078,
+          customerId: 7,
+          customerPhone: '01012345678',
+          createdAt: DateTime(2026, 3, 10, 15, 40),
+          lines: [gear, engine],
+          reminders: {
+            OilKind.gearbox: (remindOn: DateTime(2027, 3, 10), sentAt: null),
+            OilKind.engine: (remindOn: DateTime(2026, 9, 10), sentAt: null),
+          },
+        );
+
+        expect(invoice.reminderTargets, [
+          ReminderTarget(
+            saleId: 1078,
+            kind: OilKind.engine,
+            customerId: 7,
+            saleDay: DateTime(2026, 3, 10),
+            oilGrade: '5W-30',
+            remindOn: DateTime(2026, 9, 10),
+            hasPhone: true,
+          ),
+          ReminderTarget(
+            saleId: 1078,
+            kind: OilKind.gearbox,
+            customerId: 7,
+            saleDay: DateTime(2026, 3, 10),
+            oilGrade: '80W-90',
+            remindOn: DateTime(2027, 3, 10),
+            hasPhone: true,
+          ),
+        ]);
+      },
+    );
+
+    test('a voided invoice has no targets', () {
+      final invoice = sampleInvoice(lines: [engine, gear], isVoided: true);
+
+      expect(invoice.visits.keys, [OilKind.engine, OilKind.gearbox]);
+      expect(invoice.reminderTargets, isEmpty);
+    });
+
+    test('an old debt has no targets', () {
+      expect(sampleInvoice(lines: []).reminderTargets, isEmpty);
+    });
   });
 
   group('printedLines', () {

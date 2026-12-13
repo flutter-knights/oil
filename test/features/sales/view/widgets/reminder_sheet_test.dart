@@ -13,6 +13,7 @@ import 'package:oil/core/widgets/app_bottom_sheet.dart';
 import 'package:oil/core/widgets/contact_phone_button.dart';
 import 'package:oil/core/widgets/custom_elevated_button.dart';
 import 'package:oil/core/widgets/custom_text_input.dart';
+import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/model/reminder.dart';
 import 'package:oil/features/sales/view/widgets/reminder_sheet.dart';
 import 'package:oil/features/sales/view_model/reminder_cubit.dart';
@@ -39,6 +40,7 @@ void main() {
     await loadAppFonts();
     await initializeDateFormatting();
     registerFallbackValue(DateTime(2026));
+    registerFallbackValue(OilKind.engine);
   });
 
   setUp(() async {
@@ -129,7 +131,9 @@ void main() {
     await tester.tap(find.text('حفظ'));
     await tester.pumpAndSettle();
 
-    verify(() => repository.setReminder(1078, DateTime(2026, 6, 10))).called(1);
+    verify(
+      () => repository.setReminder(1078, OilKind.engine, DateTime(2026, 6, 10)),
+    ).called(1);
     expect(results, [true]);
     expect(find.text('تذكير تغيير الزيت'), findsNothing);
   });
@@ -145,7 +149,7 @@ void main() {
     await tester.tap(find.text('حفظ'));
     await tester.pumpAndSettle();
 
-    verify(() => repository.setReminder(1078, null)).called(1);
+    verify(() => repository.setReminder(1078, OilKind.engine, null)).called(1);
     expect(results, [true]);
   });
 
@@ -179,7 +183,9 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
-    verify(() => repository.setReminder(1078, DateTime(2026, 7, 20))).called(1);
+    verify(
+      () => repository.setReminder(1078, OilKind.engine, DateTime(2026, 7, 20)),
+    ).called(1);
   });
 
   group('the phone', () {
@@ -206,7 +212,12 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(
-        () => repository.setReminder(1078, _fourMonths, phone: '01012345678'),
+        () => repository.setReminder(
+          1078,
+          OilKind.engine,
+          _fourMonths,
+          phone: '01012345678',
+        ),
       ).called(1);
       expect(results, [true]);
     });
@@ -240,7 +251,7 @@ void main() {
     tester,
   ) async {
     when(
-      () => repository.setReminder(any(), any()),
+      () => repository.setReminder(any(), any(), any()),
     ).thenAnswer((_) async => const Left(DatabaseFailure('x')));
     await open(tester, sampleReminderTarget());
 
@@ -254,7 +265,7 @@ void main() {
     await settleSnackBar(tester);
 
     when(
-      () => repository.setReminder(any(), any()),
+      () => repository.setReminder(any(), any(), any()),
     ).thenAnswer((_) async => const Right(unit));
     await tester.tap(find.text('حفظ'));
     await tester.pumpAndSettle();
@@ -267,7 +278,7 @@ void main() {
     (tester) async {
       final gate = Completer<Either<Failure, Unit>>();
       when(
-        () => repository.setReminder(any(), any()),
+        () => repository.setReminder(any(), any(), any()),
       ).thenAnswer((_) => gate.future);
       await open(tester, sampleReminderTarget());
 
@@ -305,7 +316,12 @@ void main() {
 
       expect(results, [false]);
       verifyNever(
-        () => repository.setReminder(any(), any(), phone: any(named: 'phone')),
+        () => repository.setReminder(
+          any(),
+          any(),
+          any(),
+          phone: any(named: 'phone'),
+        ),
       );
     },
   );
@@ -321,12 +337,17 @@ void main() {
     expect(results, [false]);
     expect(find.text('تذكير تغيير الزيت'), findsNothing);
     verifyNever(
-      () => repository.setReminder(any(), any(), phone: any(named: 'phone')),
+      () => repository.setReminder(
+        any(),
+        any(),
+        any(),
+        phone: any(named: 'phone'),
+      ),
     );
 
     final gate = Completer<Either<Failure, Unit>>();
     when(
-      () => repository.setReminder(any(), any()),
+      () => repository.setReminder(any(), any(), any()),
     ).thenAnswer((_) => gate.future);
     await tester.tap(find.text('افتح'));
     await tester.pumpAndSettle();

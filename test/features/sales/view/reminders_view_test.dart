@@ -12,6 +12,7 @@ import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/widgets/custom_empty_view.dart';
 import 'package:oil/core/widgets/custom_error_view.dart';
 import 'package:oil/core/widgets/section_header.dart';
+import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/model/reminder.dart';
 import 'package:oil/features/sales/view/reminders_view.dart';
 import 'package:oil/features/sales/view/widgets/reminder_tile.dart';
@@ -188,6 +189,7 @@ void main() {
     final sends = mockWhatsapp(reply: gate.future);
     final repository = MockSalesRepository();
     registerFallbackValue(DateTime(2026));
+    registerFallbackValue(OilKind.engine);
     stubReminderWrites(repository);
     final real = RemindersCubit(
       repository: repository,

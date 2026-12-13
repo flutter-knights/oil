@@ -7,6 +7,7 @@ import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/error/field_error.dart';
 import 'package:oil/core/utils/money.dart';
 import 'package:oil/features/products/model/sale_mode.dart';
+import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
 import 'package:oil/features/sales/model/reminder.dart';
 import 'package:oil/features/sales/model/sale_draft.dart';
@@ -655,8 +656,8 @@ void main() {
       expect(dated.state.reminder.on, isFalse);
       expect(dated.state.remindOn, isNull);
       final draft = await submitted();
-      expect(draft.isOilChange, isTrue);
-      expect(draft.remindOn, isNull);
+      expect(draft.visits.keys, [OilKind.engine]);
+      expect(draft.remindOn, isEmpty);
     });
 
     test('on, it starts at the grade: 5W six months, 10W four, 20W three', () {
@@ -715,8 +716,8 @@ void main() {
       expect(dated.state.oilVisit, isNull);
       expect(dated.state.remindOn, isNull);
       final draft = await submitted();
-      expect(draft.isOilChange, isFalse);
-      expect(draft.remindOn, isNull);
+      expect(draft.visits, isEmpty);
+      expect(draft.remindOn, isEmpty);
     });
 
     test('a back-dated sale counts from its own day', () async {
@@ -761,7 +762,7 @@ void main() {
 
       final draft =
           verify(() => repository.add(captureAny())).captured.last as SaleDraft;
-      expect(draft.remindOn, DateTime(2026, 11, 29));
+      expect(draft.remindOn, {OilKind.engine: DateTime(2026, 11, 29)});
       expect(overnight.state.saleDay, DateTime(2026, 11, 15));
     });
 
@@ -786,7 +787,7 @@ void main() {
 
       final draft =
           verify(() => repository.add(captureAny())).captured.last as SaleDraft;
-      expect(draft.remindOn, DateTime(2026, 11, 16));
+      expect(draft.remindOn, {OilKind.engine: DateTime(2026, 11, 16)});
     });
 
     test('there is no date before the cubit has started', () {
@@ -815,7 +816,7 @@ void main() {
         final draft = await submitted();
 
         expect(draft.phone, '01234567890');
-        expect(draft.remindOn, DateTime(2027, 5, 14));
+        expect(draft.remindOn, {OilKind.engine: DateTime(2027, 5, 14)});
       },
     );
 
@@ -835,7 +836,7 @@ void main() {
 
         expect(draft.customerId, mohamed.id);
         expect(draft.phone, isNull);
-        expect(draft.remindOn, DateTime(2027, 5, 14));
+        expect(draft.remindOn, {OilKind.engine: DateTime(2027, 5, 14)});
       },
     );
 

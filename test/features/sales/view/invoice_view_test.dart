@@ -25,6 +25,7 @@ import 'package:oil/core/widgets/custom_badge.dart';
 import 'package:oil/core/widgets/custom_elevated_button.dart';
 import 'package:oil/core/widgets/custom_icon_button.dart';
 import 'package:oil/core/widgets/form_footer.dart';
+import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/sales/model/void_preview.dart';
 import 'package:oil/features/sales/view/invoice/invoice_pdf.dart';
@@ -436,6 +437,8 @@ void main() {
 
     late MockSalesRepository repository;
 
+    setUpAll(() => registerFallbackValue(OilKind.engine));
+
     setUp(() async {
       repository = MockSalesRepository();
       stubReminderWrites(repository);
@@ -560,6 +563,7 @@ void main() {
       verify(
         () => repository.setReminder(
           1065,
+          OilKind.engine,
           DateTime(2026, 12, 25),
           phone: any(named: 'phone'),
         ),
@@ -592,7 +596,12 @@ void main() {
       await _raster(tester);
 
       verify(
-        () => repository.setReminder(1065, due, phone: any(named: 'phone')),
+        () => repository.setReminder(
+          1065,
+          OilKind.engine,
+          due,
+          phone: any(named: 'phone'),
+        ),
       ).called(1);
       expect(cubit.loads, isEmpty);
       expect(cubit.refreshes, [1065]);
@@ -614,7 +623,12 @@ void main() {
       expect(cubit.loads, isEmpty);
       expect(cubit.refreshes, isEmpty);
       verifyNever(
-        () => repository.setReminder(any(), any(), phone: any(named: 'phone')),
+        () => repository.setReminder(
+          any(),
+          any(),
+          any(),
+          phone: any(named: 'phone'),
+        ),
       );
       expect(find.text(dueDay), findsOneWidget);
     });

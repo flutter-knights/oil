@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 
 import '../../../core/error/failures.dart';
 import '../../../core/utils/guard.dart';
+import '../../products/model/oil_change.dart';
 import '../model/costed_sale.dart';
 import '../model/customer.dart';
 import '../model/expense.dart';
@@ -76,10 +77,13 @@ class SalesRepository {
 
   Future<Either<Failure, Unit>> setReminder(
     int saleId,
+    OilKind kind,
     DateTime? remindOn, {
     String? phone,
   }) => guard(
-    () => local.setReminder(saleId, remindOn, phone: phone).then((_) => unit),
+    () => local
+        .setReminder(saleId, kind, remindOn, phone: phone)
+        .then((_) => unit),
   );
 
   Future<Either<Failure, Unit>> setSentAt(int saleId, DateTime? at) =>

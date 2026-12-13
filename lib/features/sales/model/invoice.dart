@@ -89,6 +89,8 @@ extension InvoiceLineOil on InvoiceLine {
   );
 }
 
+typedef ReminderDates = ({DateTime remindOn, DateTime? sentAt});
+
 class Invoice extends Equatable {
   final int id;
   final int customerId;
@@ -102,8 +104,7 @@ class Invoice extends Equatable {
   final List<InvoiceLine> lines;
   final bool isVoided;
   final Money owed;
-  final DateTime? remindOn;
-  final DateTime? sentAt;
+  final Map<OilKind, ReminderDates> reminders;
 
   const Invoice({
     required this.id,
@@ -118,8 +119,7 @@ class Invoice extends Equatable {
     required this.lines,
     this.isVoided = false,
     required this.owed,
-    this.remindOn,
-    this.sentAt,
+    this.reminders = const {},
   });
 
   bool get isOpening => lines.isEmpty;
@@ -128,23 +128,22 @@ class Invoice extends Equatable {
 
   bool get owesOnOthers => owed.compareTo(remaining) > 0;
 
-  OilVisit? get oilVisit => visitOf([for (final line in lines) line.oilLine]);
+  Map<OilKind, OilVisit> get visits =>
+      visitsOf([for (final line in lines) line.oilLine]);
 
-  bool get isOilChange => oilVisit != null;
-
-  String? get oilGrade => oilVisit?.grade;
-
-  ReminderTarget? get reminderTarget => switch (oilVisit) {
-    final visit? when !isVoided => ReminderTarget(
-      saleId: id,
-      customerId: customerId,
-      saleDay: dateOnly(createdAt),
-      oilGrade: visit.grade,
-      remindOn: remindOn,
-      hasPhone: customerPhone?.trim().isNotEmpty ?? false,
-    ),
-    _ => null,
-  };
+  List<ReminderTarget> get reminderTargets => [
+    if (!isVoided)
+      for (final MapEntry(key: kind, value: visit) in visits.entries)
+        ReminderTarget(
+          saleId: id,
+          kind: kind,
+          customerId: customerId,
+          saleDay: dateOnly(createdAt),
+          oilGrade: visit.grade,
+          remindOn: reminders[kind]?.remindOn,
+          hasPhone: customerPhone?.trim().isNotEmpty ?? false,
+        ),
+  ];
 
   @override
   List<Object?> get props => [
@@ -160,7 +159,6 @@ class Invoice extends Equatable {
     lines,
     isVoided,
     owed,
-    remindOn,
-    sentAt,
+    reminders,
   ];
 }

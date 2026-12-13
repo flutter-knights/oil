@@ -42,6 +42,7 @@ class ReminderCubit extends Cubit<ReminderState> {
     emit(state.copyWith(status: ReminderStatus.inProgress));
     final result = await repository.setReminder(
       target.saleId,
+      target.kind,
       state.remindOn,
       phone: state.needsPhone ? state.phone : null,
     );

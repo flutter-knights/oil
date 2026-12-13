@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/failures.dart';
 import '../../../core/utils/day_clock.dart';
+import '../../products/model/oil_change.dart';
 import '../data/sales_repository.dart';
 import '../model/reminder.dart';
 import 'reminders_state.dart';
@@ -70,10 +71,11 @@ class RemindersCubit extends Cubit<RemindersState> {
       _write(repository.setSentAt(reminder.saleId, null));
 
   Future<Failure?> remove(Reminder reminder) =>
-      _write(repository.setReminder(reminder.saleId, null));
+      _write(repository.setReminder(reminder.saleId, OilKind.engine, null));
 
-  Future<Failure?> restore(Reminder reminder) =>
-      _write(repository.setReminder(reminder.saleId, reminder.remindOn));
+  Future<Failure?> restore(Reminder reminder) => _write(
+    repository.setReminder(reminder.saleId, OilKind.engine, reminder.remindOn),
+  );
 
   Future<Failure?> _write(Future<Either<Failure, Unit>> write) async =>
       (await write).fold((failure) => failure, (_) => null);
