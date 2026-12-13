@@ -714,8 +714,8 @@ void main() {
   test(
     'an invoice reads a part-paid debt sale with its lines in sale order',
     () async {
-      final castrol = await addProduct(brand: 'Castrol', grade: 'GTX 20W-50');
       final mobil = await addProduct(name: 'Mobil Super 5W-30');
+      final castrol = await addProduct(brand: 'Castrol', grade: 'GTX 20W-50');
       final id = await source.add(
         debt([
           sampleLine(product: mobil, unitPrice: const Money.pounds(900)),
@@ -766,7 +766,11 @@ void main() {
         (const Money.pounds(950), Money.zero, Money.zero),
       );
       expect(invoice.lines, [
-        sampleInvoiceLine(qty: 1, unitPrice: const Money.pounds(950)),
+        sampleInvoiceLine(
+          productId: mobil.id,
+          qty: 1,
+          unitPrice: const Money.pounds(950),
+        ),
       ]);
     },
   );

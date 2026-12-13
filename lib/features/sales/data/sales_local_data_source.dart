@@ -203,6 +203,7 @@ class SalesLocalDataSource {
   }
 
   InvoiceLine _invoiceLine(SaleLineRow line, ProductRow product) => InvoiceLine(
+    productId: line.productId,
     name: product.name,
     brand: product.brand,
     grade: product.grade,

@@ -119,6 +119,7 @@ Expense sampleExpense({
 );
 
 InvoiceLine sampleInvoiceLine({
+  int productId = 1,
   String? name = 'Mobil Super 5W-30',
   String brand = 'Mobil',
   String grade = '5W-30',
@@ -127,6 +128,7 @@ InvoiceLine sampleInvoiceLine({
   int qty = 2,
   Money unitPrice = const Money.pounds(900),
 }) => InvoiceLine(
+  productId: productId,
   name: name,
   brand: brand,
   grade: grade,
@@ -170,6 +172,7 @@ Invoice sampleInvoice({
       [
         sampleInvoiceLine(),
         sampleInvoiceLine(
+          productId: 2,
           name: null,
           brand: 'Castrol',
           grade: 'GTX 20W-50',

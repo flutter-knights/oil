@@ -7,6 +7,7 @@ import 'line_unit.dart';
 import 'reminder.dart';
 
 class InvoiceLine extends Equatable {
+  final int productId;
   final String? name;
   final String brand;
   final String grade;
@@ -16,6 +17,7 @@ class InvoiceLine extends Equatable {
   final Money unitPrice;
 
   const InvoiceLine({
+    required this.productId,
     this.name,
     required this.brand,
     required this.grade,
@@ -30,7 +32,50 @@ class InvoiceLine extends Equatable {
   Money get total => unit.charge(unitPrice, qty);
 
   @override
-  List<Object?> get props => [name, brand, grade, sizeMl, unit, qty, unitPrice];
+  List<Object?> get props => [
+    productId,
+    name,
+    brand,
+    grade,
+    sizeMl,
+    unit,
+    qty,
+    unitPrice,
+  ];
+}
+
+class PrintedLine extends Equatable {
+  final InvoiceLine line;
+  final Money total;
+
+  const PrintedLine({required this.line, required this.total});
+
+  @override
+  List<Object?> get props => [line, total];
+}
+
+List<PrintedLine> printedLines(List<InvoiceLine> lines) {
+  final merged = <(int, LineUnit, Money), PrintedLine>{};
+  for (final line in lines) {
+    final key = (line.productId, line.unit, line.unitPrice);
+    final first = merged[key];
+    merged[key] = first == null
+        ? PrintedLine(line: line, total: line.total)
+        : PrintedLine(
+            line: InvoiceLine(
+              productId: line.productId,
+              name: first.line.name,
+              brand: first.line.brand,
+              grade: first.line.grade,
+              sizeMl: first.line.sizeMl,
+              unit: line.unit,
+              qty: first.line.qty + line.qty,
+              unitPrice: line.unitPrice,
+            ),
+            total: first.total + line.total,
+          );
+  }
+  return merged.values.toList();
 }
 
 extension InvoiceLineOil on InvoiceLine {
