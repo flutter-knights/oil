@@ -9,6 +9,7 @@ import '../../features/products/products_di.dart';
 import '../../features/profits/profits_di.dart';
 import '../../features/sales/sales_di.dart';
 import '../../features/settings/settings_di.dart';
+import '../../features/suppliers/suppliers_di.dart';
 import '../database/app_database.dart';
 import '../presentation/manager/locale/locale_cubit.dart';
 
@@ -28,6 +29,7 @@ Future<void> initializeDependencies({AppDatabase? database}) async {
   initProducts();
   initSales();
   initDebts();
+  initSuppliers();
   initHome();
   initExport();
   initProfits();
