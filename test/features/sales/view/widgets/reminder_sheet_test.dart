@@ -41,6 +41,7 @@ void main() {
     await initializeDateFormatting();
     registerFallbackValue(DateTime(2026));
     registerFallbackValue(OilKind.engine);
+    registerFallbackValue(sampleReminderDraft());
   });
 
   setUp(() async {

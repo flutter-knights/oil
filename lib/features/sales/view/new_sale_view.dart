@@ -242,7 +242,7 @@ class _NewSaleViewState extends State<NewSaleView> {
           onSpan: cubit.reminderSpanPicked,
           remindOn: state.remindOn,
           pickedDay: state.reminder.day,
-          saleDay: from,
+          changedOn: from,
           onDayPicked: cubit.reminderDayPicked,
         ),
         if (state.asksReminderPhone) _phone(l10n.reminderNoPhone),

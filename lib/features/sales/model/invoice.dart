@@ -138,7 +138,7 @@ class Invoice extends Equatable {
           saleId: id,
           kind: kind,
           customerId: customerId,
-          saleDay: dateOnly(createdAt),
+          changedOn: dateOnly(createdAt),
           oilGrade: visit.grade,
           remindOn: reminders[kind]?.remindOn,
           hasPhone: customerPhone?.trim().isNotEmpty ?? false,

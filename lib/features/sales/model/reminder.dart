@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../../core/utils/day_clock.dart';
 import '../../../core/utils/search_text.dart';
 import '../../products/model/oil_change.dart';
+import 'reminder_draft.dart';
 
 enum ReminderSpan {
   twoWeeks(0),
@@ -96,19 +97,21 @@ bool sameCar(String? a, String? b) {
 }
 
 class ReminderTarget extends Equatable {
-  final int saleId;
+  final int? saleId;
+  final int? reminderId;
   final OilKind kind;
   final int customerId;
-  final DateTime saleDay;
+  final DateTime changedOn;
   final String oilGrade;
   final DateTime? remindOn;
   final bool hasPhone;
 
   const ReminderTarget({
-    required this.saleId,
+    this.saleId,
+    this.reminderId,
     required this.kind,
     required this.customerId,
-    required this.saleDay,
+    required this.changedOn,
     required this.oilGrade,
     this.remindOn,
     required this.hasPhone,
@@ -117,9 +120,10 @@ class ReminderTarget extends Equatable {
   @override
   List<Object?> get props => [
     saleId,
+    reminderId,
     kind,
     customerId,
-    saleDay,
+    changedOn,
     oilGrade,
     remindOn,
     hasPhone,
@@ -127,24 +131,28 @@ class ReminderTarget extends Equatable {
 }
 
 class Reminder extends Equatable {
-  final int saleId;
+  final int id;
+  final int? saleId;
+  final OilKind kind;
   final int customerId;
   final String name;
   final String? phone;
   final String? plate;
-  final DateTime saleDay;
+  final DateTime changedOn;
   final String oilBrand;
   final String oilGrade;
   final DateTime remindOn;
   final DateTime? sentAt;
 
   const Reminder({
-    required this.saleId,
+    required this.id,
+    this.saleId,
+    this.kind = OilKind.engine,
     required this.customerId,
     required this.name,
     this.phone,
     this.plate,
-    required this.saleDay,
+    required this.changedOn,
     required this.oilBrand,
     required this.oilGrade,
     required this.remindOn,
@@ -155,22 +163,34 @@ class Reminder extends Equatable {
 
   ReminderTarget get target => ReminderTarget(
     saleId: saleId,
-    kind: OilKind.engine,
+    reminderId: id,
+    kind: kind,
     customerId: customerId,
-    saleDay: saleDay,
+    changedOn: changedOn,
     oilGrade: oilGrade,
     remindOn: remindOn,
     hasPhone: canSend,
   );
 
+  ReminderDraft get draft => ReminderDraft(
+    customerId: customerId,
+    customerName: name,
+    plate: plate,
+    kind: kind,
+    changedOn: changedOn,
+    remindOn: remindOn,
+  );
+
   @override
   List<Object?> get props => [
+    id,
     saleId,
+    kind,
     customerId,
     name,
     phone,
     plate,
-    saleDay,
+    changedOn,
     oilBrand,
     oilGrade,
     remindOn,

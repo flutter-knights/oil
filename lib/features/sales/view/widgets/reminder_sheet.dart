@@ -104,7 +104,7 @@ class _ReminderSheetState extends State<_ReminderSheet> {
                   onSpan: cubit.spanPicked,
                   remindOn: state.remindOn,
                   pickedDay: state.pick.day,
-                  saleDay: widget.target.saleDay,
+                  changedOn: widget.target.changedOn,
                   onDayPicked: cubit.dayPicked,
                 ),
                 if (state.needsPhone)

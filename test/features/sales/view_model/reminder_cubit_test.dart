@@ -29,6 +29,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(DateTime(2026));
     registerFallbackValue(OilKind.engine);
+    registerFallbackValue(sampleReminderDraft());
   });
 
   setUp(() {
@@ -86,6 +87,20 @@ void main() {
       expect(cubit.state.remindOn, picked);
     });
 
+    test('an own-oil gearbox target starts at a year', () {
+      cubit.start(
+        sampleReminderTarget(
+          saleId: null,
+          reminderId: 5,
+          kind: OilKind.gearbox,
+          oilGrade: '',
+        ),
+      );
+
+      expect(cubit.state.activeSpan, ReminderSpan.year);
+      expect(cubit.state.remindOn, DateTime(2027, 3, 10));
+    });
+
     test('a phone-less customer asks for a number, one with a phone not', () {
       cubit.start(sampleReminderTarget(hasPhone: false));
       expect(cubit.state.needsPhone, isTrue);
@@ -133,6 +148,31 @@ void main() {
       verify(
         () => repository.setReminder(1078, OilKind.gearbox, any(), phone: null),
       ).called(1);
+    });
+
+    test('an own-oil target saves through rescheduleReminder', () async {
+      cubit.start(
+        sampleReminderTarget(saleId: null, reminderId: 5, hasPhone: false),
+      );
+      cubit.spanPicked(ReminderSpan.fourMonths);
+      cubit.phoneChanged('01012345678');
+
+      await cubit.save();
+      await settle();
+
+      verify(
+        () =>
+            repository.rescheduleReminder(5, _fourMonths, phone: '01012345678'),
+      ).called(1);
+      verifyNever(
+        () => repository.setReminder(
+          any(),
+          any(),
+          any(),
+          phone: any(named: 'phone'),
+        ),
+      );
+      expect(writes(), [ReminderStatus.inProgress, ReminderStatus.saved]);
     });
 
     test('a picked day is what is written', () async {

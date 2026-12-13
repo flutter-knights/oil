@@ -20,7 +20,7 @@ class ReminderChoices extends StatelessWidget {
   final ValueChanged<ReminderSpan> onSpan;
   final DateTime? remindOn;
   final DateTime? pickedDay;
-  final DateTime saleDay;
+  final DateTime changedOn;
   final ValueChanged<DateTime> onDayPicked;
 
   const ReminderChoices({
@@ -31,7 +31,7 @@ class ReminderChoices extends StatelessWidget {
     required this.onSpan,
     required this.remindOn,
     required this.pickedDay,
-    required this.saleDay,
+    required this.changedOn,
     required this.onDayPicked,
   });
 
@@ -85,8 +85,8 @@ class ReminderChoices extends StatelessWidget {
   }
 
   Future<void> _pick(BuildContext context) async {
-    final firstDay = reminderFirstDay(saleDay);
-    final lastDay = reminderLastDay(saleDay);
+    final firstDay = reminderFirstDay(changedOn);
+    final lastDay = reminderLastDay(changedOn);
     final wanted = remindOn ?? firstDay;
     final day = await showDatePicker(
       context: context,

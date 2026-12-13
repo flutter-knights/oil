@@ -13,6 +13,7 @@ import '../model/invoice.dart';
 import '../model/line_unit.dart';
 import '../model/opening_debt_draft.dart';
 import '../model/reminder.dart';
+import '../model/reminder_draft.dart';
 import '../model/sale_draft.dart';
 import '../model/sale_line.dart';
 import '../model/sale_summary.dart';
@@ -351,9 +352,67 @@ class SalesLocalDataSource {
     });
   }
 
-  Future<void> setSentAt(int saleId, DateTime? at) {
-    return (db.update(db.reminders)..where((row) => row.saleId.equals(saleId)))
-        .write(RemindersCompanion(sentAt: Value(at)));
+  Future<int> addReminder(ReminderDraft draft) {
+    return db.transaction(() async {
+      final customerId = await _customerId(
+        draft.customerId,
+        draft.customerName,
+        draft.phone,
+      );
+      final id = await db
+          .into(db.reminders)
+          .insert(
+            RemindersCompanion.insert(
+              customerId: customerId,
+              plate: Value(draft.plate),
+              kind: Value(draft.kind.name),
+              changedOn: draft.changedOn,
+              remindOn: draft.remindOn,
+            ),
+          );
+      final replaced = [
+        for (final row in await _liveOnCar(customerId, draft.plate, draft.kind))
+          if (row.id != id) row.id,
+      ];
+      if (replaced.isNotEmpty) {
+        await (db.update(db.reminders)..where((row) => row.id.isIn(replaced)))
+            .write(RemindersCompanion(replacedBy: Value(id)));
+      }
+      return id;
+    });
+  }
+
+  Future<void> rescheduleReminder(int id, DateTime? remindOn, {String? phone}) {
+    return db.transaction(() async {
+      final stored = await (db.select(
+        db.reminders,
+      )..where((row) => row.id.equals(id))).getSingle();
+      final typed = phone?.trim() ?? '';
+      if (typed.isNotEmpty) await _setPhone(stored.customerId, typed);
+      if (remindOn == null) return _deleteReminder(id);
+      if (daysBetween(stored.remindOn, remindOn) == 0) return;
+      await (db.update(db.reminders)..where((row) => row.id.equals(id))).write(
+        RemindersCompanion(
+          remindOn: Value(remindOn),
+          sentAt: const Value(null),
+        ),
+      );
+    });
+  }
+
+  Future<void> deleteReminder(int id) =>
+      db.transaction(() => _deleteReminder(id));
+
+  Future<void> _deleteReminder(int id) async {
+    await (db.update(db.reminders)..where((row) => row.replacedBy.equals(id)))
+        .write(const RemindersCompanion(replacedBy: Value(null)));
+    await (db.delete(db.reminders)..where((row) => row.id.equals(id))).go();
+  }
+
+  Future<void> setSentAt(int id, DateTime? at) {
+    return (db.update(db.reminders)..where((row) => row.id.equals(id))).write(
+      RemindersCompanion(sentAt: Value(at)),
+    );
   }
 
   Stream<List<Reminder>> watchReminders({required DateTime sentSince}) {
@@ -362,60 +421,63 @@ class SalesLocalDataSource {
     final lines = db.saleLines;
     final query =
         db.select(reminders).join([
-            crossJoin(sales),
             innerJoin(
               db.customers,
-              db.customers.id.equalsExp(sales.customerId),
+              db.customers.id.equalsExp(reminders.customerId),
             ),
-            innerJoin(lines, lines.saleId.equalsExp(sales.id)),
-            innerJoin(db.products, db.products.id.equalsExp(lines.productId)),
+            leftOuterJoin(sales, sales.id.equalsExp(reminders.saleId)),
+            leftOuterJoin(lines, lines.saleId.equalsExp(reminders.saleId)),
+            leftOuterJoin(
+              db.products,
+              db.products.id.equalsExp(lines.productId),
+            ),
           ])
           ..where(
-            sales.id.equalsExp(reminders.saleId) &
+            _live(reminders) &
                 (reminders.sentAt.isNull() |
                     reminders.sentAt.isBiggerOrEqualValue(sentSince)) &
-                reminders.clearedBy.isNull() &
                 sales.voidedAt.isNull(),
           )
           ..orderBy([
             OrderingTerm.asc(reminders.remindOn),
-            OrderingTerm.asc(sales.id),
+            OrderingTerm.asc(reminders.id),
             OrderingTerm.asc(lines.id),
           ]);
     return query.watch().map(_reminders);
   }
 
   List<Reminder> _reminders(List<TypedResult> rows) {
-    final bySale = <int, List<TypedResult>>{};
+    final byReminder = <int, List<TypedResult>>{};
     for (final row in rows) {
-      bySale.putIfAbsent(row.readTable(db.sales).id, () => []).add(row);
+      byReminder.putIfAbsent(row.readTable(db.reminders).id, () => []).add(row);
     }
-    return [for (final saleRows in bySale.values) _reminder(saleRows)];
+    return [for (final group in byReminder.values) _reminder(group)];
   }
 
   Reminder _reminder(List<TypedResult> rows) {
     final first = rows.first;
-    final sale = first.readTable(db.sales);
+    final reminder = first.readTable(db.reminders);
     final customer = first.readTable(db.customers);
     final phone = customer.phone;
+    final kind = OilKind.values.byName(reminder.kind);
     final visit = visitOf([
       for (final row in rows)
-        _invoiceLine(
-          row.readTable(db.saleLines),
-          row.readTable(db.products),
-        ).oilLine,
-    ]);
+        if (row.readTableOrNull(db.saleLines) case final line?)
+          _invoiceLine(line, row.readTable(db.products)).oilLine,
+    ], kind: kind);
     return Reminder(
-      saleId: sale.id,
-      customerId: sale.customerId,
+      id: reminder.id,
+      saleId: reminder.saleId,
+      kind: kind,
+      customerId: reminder.customerId,
       name: customer.name,
       phone: phone == null || phone.trim().isEmpty ? null : phone,
-      plate: sale.plate == '' ? null : sale.plate,
-      saleDay: dateOnly(sale.createdAt),
+      plate: reminder.plate == '' ? null : reminder.plate,
+      changedOn: reminder.changedOn,
       oilBrand: visit?.brand ?? '',
       oilGrade: visit?.grade ?? '',
-      remindOn: first.readTable(db.reminders).remindOn,
-      sentAt: first.readTable(db.reminders).sentAt,
+      remindOn: reminder.remindOn,
+      sentAt: reminder.sentAt,
     );
   }
 
@@ -431,24 +493,31 @@ class SalesLocalDataSource {
           ))
           .getSingleOrNull();
 
+  Future<List<ReminderRow>> _liveOnCar(
+    int customerId,
+    String? plate,
+    OilKind kind,
+  ) async => [
+    for (final row
+        in await (db.select(db.reminders)..where(
+              (row) =>
+                  row.customerId.equals(customerId) &
+                  row.kind.equals(kind.name) &
+                  _live(row),
+            ))
+            .get())
+      if (sameCar(plate, row.plate)) row,
+  ];
+
   Future<void> _clearCar(
     int customerId,
     String? plate,
     OilKind kind, {
     required int by,
   }) async {
-    final rows =
-        await (db.select(db.reminders)..where(
-              (row) =>
-                  row.customerId.equals(customerId) &
-                  row.kind.equals(kind.name) &
-                  (row.saleId.isNull() | row.saleId.isNotValue(by)) &
-                  _live(row),
-            ))
-            .get();
     final ids = [
-      for (final row in rows)
-        if (sameCar(plate, row.plate)) row.id,
+      for (final row in await _liveOnCar(customerId, plate, kind))
+        if (row.saleId != by) row.id,
     ];
     if (ids.isEmpty) return;
     await (db.update(db.reminders)..where((row) => row.id.isIn(ids))).write(

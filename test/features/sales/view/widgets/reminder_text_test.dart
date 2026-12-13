@@ -97,7 +97,7 @@ void main() {
 
     test('the day is the sale’s, with its Arabic month', () {
       final text = sampleReminder(
-        saleDay: DateTime(2026, 11, 29),
+        changedOn: DateTime(2026, 11, 29),
       ).message(ar, shop);
 
       expect(text, contains('كانت يوم 29 نوفمبر،'));

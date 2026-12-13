@@ -15,6 +15,7 @@ import 'package:oil/features/sales/model/expense.dart';
 import 'package:oil/features/sales/model/invoice.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
 import 'package:oil/features/sales/model/reminder.dart';
+import 'package:oil/features/sales/model/reminder_draft.dart';
 import 'package:oil/features/sales/model/sale_draft.dart';
 import 'package:oil/features/sales/model/sale_line.dart';
 import 'package:oil/features/sales/model/sale_summary.dart';
@@ -193,39 +194,64 @@ Invoice sampleInvoice({
 );
 
 Reminder sampleReminder({
-  int saleId = 1078,
+  int id = 1,
+  int? saleId = 1078,
+  OilKind kind = OilKind.engine,
   int customerId = 1,
   String name = 'أحمد سعيد',
   String? phone,
   String? plate = 'ق ط ر 1234',
-  DateTime? saleDay,
+  DateTime? changedOn,
   String oilBrand = 'Castrol',
   String oilGrade = '10W-40',
   DateTime? remindOn,
   DateTime? sentAt,
 }) => Reminder(
+  id: id,
   saleId: saleId,
+  kind: kind,
   customerId: customerId,
   name: name,
   phone: phone,
   plate: plate,
-  saleDay: saleDay ?? DateTime(2026, 3, 10),
+  changedOn: changedOn ?? DateTime(2026, 3, 10),
   oilBrand: oilBrand,
   oilGrade: oilGrade,
   remindOn: remindOn ?? DateTime(2026, 7, 10),
   sentAt: sentAt,
 );
 
+ReminderDraft sampleReminderDraft({
+  int? customerId = 1,
+  String customerName = 'أحمد سعيد',
+  String? phone,
+  String? plate = 'ق ط ر 1234',
+  OilKind kind = OilKind.engine,
+  DateTime? changedOn,
+  DateTime? remindOn,
+}) => ReminderDraft(
+  customerId: customerId,
+  customerName: customerName,
+  phone: phone,
+  plate: plate,
+  kind: kind,
+  changedOn: changedOn ?? DateTime(2026, 3, 10),
+  remindOn: remindOn ?? DateTime(2026, 7, 10),
+);
+
 ReminderTarget sampleReminderTarget({
+  int? saleId = 1078,
+  int? reminderId,
   OilKind kind = OilKind.engine,
   String oilGrade = '10W-40',
   DateTime? remindOn,
   bool hasPhone = true,
 }) => ReminderTarget(
-  saleId: 1078,
+  saleId: saleId,
+  reminderId: reminderId,
   kind: kind,
   customerId: 7,
-  saleDay: DateTime(2026, 3, 10),
+  changedOn: DateTime(2026, 3, 10),
   oilGrade: oilGrade,
   remindOn: remindOn,
   hasPhone: hasPhone,
@@ -244,6 +270,14 @@ void stubReminderWrites(
   when(
     () => repository.setSentAt(any(), any()),
   ).thenAnswer((_) async => result);
+  when(() => repository.deleteReminder(any())).thenAnswer((_) async => result);
+  when(
+    () =>
+        repository.rescheduleReminder(any(), any(), phone: any(named: 'phone')),
+  ).thenAnswer((_) async => result);
+  when(
+    () => repository.addReminder(any()),
+  ).thenAnswer((_) async => result.map((_) => 1));
 }
 
 Future<void> markSaleVoided(AppDatabase db, int id) =>

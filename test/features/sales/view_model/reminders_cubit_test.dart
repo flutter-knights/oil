@@ -20,6 +20,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(DateTime(2026));
     registerFallbackValue(OilKind.engine);
+    registerFallbackValue(sampleReminderDraft());
   });
 
   setUp(() {
@@ -39,11 +40,12 @@ void main() {
   });
 
   Reminder reminder(
-    int saleId,
+    int id,
     int daysFromToday, {
     String? phone = '01012345678',
   }) => sampleReminder(
-    saleId: saleId,
+    id: id,
+    saleId: id,
     phone: phone,
     remindOn: DateTime(2026, 7, 10 + daysFromToday),
   );
@@ -53,7 +55,7 @@ void main() {
     await Future<void>.delayed(Duration.zero);
   }
 
-  List<int> ids(List<Reminder> list) => [for (final r in list) r.saleId];
+  List<int> ids(List<Reminder> list) => [for (final r in list) r.id];
 
   group('state', () {
     test('starts on today with nothing loaded', () {
@@ -96,8 +98,8 @@ void main() {
       cubit = RemindersCubit(repository: repository, now: () => clock)..watch();
 
       await deliver([
-        sampleReminder(saleId: 1, remindOn: DateTime(2026, 7, 13, 23, 59)),
-        sampleReminder(saleId: 2, remindOn: DateTime(2026, 7, 14)),
+        sampleReminder(id: 1, remindOn: DateTime(2026, 7, 13, 23, 59)),
+        sampleReminder(id: 2, remindOn: DateTime(2026, 7, 14)),
       ]);
 
       expect(ids(cubit.state.due), [1]);
@@ -118,7 +120,7 @@ void main() {
       () async {
         cubit.watch();
         Reminder sent(int id, int daysAgo) => sampleReminder(
-          saleId: id,
+          id: id,
           phone: '01012345678',
           remindOn: DateTime(2026, 7, 9),
           sentAt: DateTime(2026, 7, 10 - daysAgo, 18),
@@ -245,33 +247,42 @@ void main() {
   });
 
   group('writes', () {
-    final sample = reminder(7, 0);
+    final sample = sampleReminder(id: 3, saleId: 7, kind: OilKind.gearbox);
+    final own = sampleReminder(id: 4, saleId: null);
 
-    test('markSent writes the sale and the clock, and answers null', () async {
-      final failure = await cubit.markSent(sample);
-
-      expect(failure, isNull);
-      verify(() => repository.setSentAt(7, clock)).called(1);
-    });
-
-    test('unmarkSent clears the sale', () async {
+    test('markSent and unmarkSent write by reminder id', () async {
+      expect(await cubit.markSent(sample), isNull);
       expect(await cubit.unmarkSent(sample), isNull);
 
-      verify(() => repository.setSentAt(7, null)).called(1);
+      verify(() => repository.setSentAt(3, clock)).called(1);
+      verify(() => repository.setSentAt(3, null)).called(1);
     });
 
-    test('remove deletes the reminder with a null date', () async {
+    test('remove deletes by id', () async {
       expect(await cubit.remove(sample), isNull);
+      expect(await cubit.remove(own), isNull);
 
-      verify(() => repository.setReminder(7, OilKind.engine, null)).called(1);
+      verify(() => repository.deleteReminder(3)).called(1);
+      verify(() => repository.deleteReminder(4)).called(1);
     });
 
-    test('restore puts the date back', () async {
-      expect(await cubit.restore(sample), isNull);
+    test(
+      'restore puts a sale-backed reminder back through setReminder with its kind',
+      () async {
+        expect(await cubit.restore(sample), isNull);
 
-      verify(
-        () => repository.setReminder(7, OilKind.engine, sample.remindOn),
-      ).called(1);
+        verify(
+          () => repository.setReminder(7, OilKind.gearbox, sample.remindOn),
+        ).called(1);
+        verifyNever(() => repository.addReminder(any()));
+      },
+    );
+
+    test('restore re-adds an own-oil reminder from its draft', () async {
+      expect(await cubit.restore(own), isNull);
+
+      verify(() => repository.addReminder(own.draft)).called(1);
+      verifyNever(() => repository.setReminder(any(), any(), any()));
     });
 
     test('a failed write answers its failure', () async {
@@ -282,10 +293,24 @@ void main() {
       expect(await cubit.unmarkSent(sample), failure);
       expect(await cubit.remove(sample), failure);
       expect(await cubit.restore(sample), failure);
+      expect(await cubit.restore(own), failure);
     });
   });
 
   group('one send at a time', () {
+    test(
+      'beginSend refuses the same id twice and accepts another reminder of the same sale',
+      () {
+        final engine = sampleReminder(id: 1, saleId: 7);
+        final gearbox = sampleReminder(id: 2, saleId: 7, kind: OilKind.gearbox);
+
+        expect(cubit.beginSend(engine.id), isTrue);
+        expect(cubit.beginSend(engine.id), isFalse);
+        expect(cubit.beginSend(gearbox.id), isTrue);
+        expect(cubit.state.sending, {1, 2});
+      },
+    );
+
     test('a second begin for the same sale is refused until it ends', () {
       expect(cubit.beginSend(7), isTrue);
       expect(cubit.state.sending, {7});

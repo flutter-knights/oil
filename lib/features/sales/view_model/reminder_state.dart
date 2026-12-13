@@ -21,12 +21,16 @@ final class ReminderState extends Equatable {
   });
 
   ReminderSpan? get activeSpan => switch (target) {
-    final target? => pick.activeSpan(target.oilGrade),
+    final target? => pick.activeSpan(target.oilGrade, kind: target.kind),
     null => null,
   };
 
   DateTime? get remindOn => switch (target) {
-    final target? => pick.remindOn(target.saleDay, target.oilGrade),
+    final target? => pick.remindOn(
+      target.changedOn,
+      target.oilGrade,
+      kind: target.kind,
+    ),
     null => null,
   };
 

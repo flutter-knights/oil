@@ -16,7 +16,7 @@ extension ReminderText on Reminder {
   String message(AppLocalizations ar, String shopName) {
     final who = AppFormat.isolate(name);
     final shop = AppFormat.isolate(shopName);
-    final date = AppFormat.dayMonth(saleDay, 'ar');
+    final date = AppFormat.dayMonth(changedOn, 'ar');
     final car = plateText;
     return car == null
         ? ar.reminderMessageFirstNoPlate(who, shop, date)

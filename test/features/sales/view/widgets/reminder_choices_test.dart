@@ -40,7 +40,7 @@ void main() {
               onSpan: onSpan ?? (_) {},
               remindOn: stored ?? pickedDay ?? remindOn,
               pickedDay: pickedDay,
-              saleDay: saleDay,
+              changedOn: saleDay,
               onDayPicked: onDayPicked ?? (_) {},
             ),
           ),

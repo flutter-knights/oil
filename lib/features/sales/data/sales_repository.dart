@@ -11,6 +11,7 @@ import '../model/invoice.dart';
 import '../model/opening_debt_draft.dart';
 import '../model/profit.dart';
 import '../model/reminder.dart';
+import '../model/reminder_draft.dart';
 import '../model/sale_draft.dart';
 import '../model/sale_summary.dart';
 import '../model/void_preview.dart';
@@ -86,8 +87,23 @@ class SalesRepository {
         .then((_) => unit),
   );
 
-  Future<Either<Failure, Unit>> setSentAt(int saleId, DateTime? at) =>
-      guard(() => local.setSentAt(saleId, at).then((_) => unit));
+  Future<Either<Failure, int>> addReminder(ReminderDraft draft) =>
+      guard(() => local.addReminder(draft));
+
+  Future<Either<Failure, Unit>> rescheduleReminder(
+    int id,
+    DateTime? remindOn, {
+    String? phone,
+  }) => guard(
+    () =>
+        local.rescheduleReminder(id, remindOn, phone: phone).then((_) => unit),
+  );
+
+  Future<Either<Failure, Unit>> deleteReminder(int id) =>
+      guard(() => local.deleteReminder(id).then((_) => unit));
+
+  Future<Either<Failure, Unit>> setSentAt(int id, DateTime? at) =>
+      guard(() => local.setSentAt(id, at).then((_) => unit));
 
   Future<Either<Failure, int>> addOpeningDebt(OpeningDebtDraft draft) =>
       guard(() => local.addOpeningDebt(draft));

@@ -437,7 +437,10 @@ void main() {
 
     late MockSalesRepository repository;
 
-    setUpAll(() => registerFallbackValue(OilKind.engine));
+    setUpAll(() {
+      registerFallbackValue(OilKind.engine);
+      registerFallbackValue(sampleReminderDraft());
+    });
 
     setUp(() async {
       repository = MockSalesRepository();

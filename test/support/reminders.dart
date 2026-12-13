@@ -17,6 +17,7 @@ Reminder dueReminder(
   String? name,
   int? sentDaysAgo,
 }) => sampleReminder(
+  id: id,
   saleId: id,
   name: name ?? 'عميل $id',
   phone: phone,

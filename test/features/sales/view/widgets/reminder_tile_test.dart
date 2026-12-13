@@ -146,6 +146,15 @@ void main() {
     );
   });
 
+  testWidgets('an own-oil row names no invoice', (tester) async {
+    await tester.pumpWidget(
+      tile(sampleReminder(saleId: null, oilBrand: '', oilGrade: '')),
+    );
+
+    expect(find.text(AppFormat.isolate('ق ط ر 1234')), findsOneWidget);
+    expect(find.textContaining('فاتورة'), findsNothing);
+  });
+
   testWidgets('an edited product leaves no empty label or stray separator', (
     tester,
   ) async {

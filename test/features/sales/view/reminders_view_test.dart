@@ -190,6 +190,7 @@ void main() {
     final repository = MockSalesRepository();
     registerFallbackValue(DateTime(2026));
     registerFallbackValue(OilKind.engine);
+    registerFallbackValue(sampleReminderDraft());
     stubReminderWrites(repository);
     final real = RemindersCubit(
       repository: repository,

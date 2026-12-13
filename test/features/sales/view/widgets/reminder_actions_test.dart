@@ -48,6 +48,7 @@ void main() {
     await initializeDateFormatting();
     registerFallbackValue(DateTime(2026));
     registerFallbackValue(OilKind.engine);
+    registerFallbackValue(sampleReminderDraft());
   });
 
   setUp(() async {
@@ -144,7 +145,7 @@ void main() {
       await tester.tap(find.text('واتساب'));
       await settle(tester);
 
-      verify(() => repository.setSentAt(1078, _clock)).called(1);
+      verify(() => repository.setSentAt(1, _clock)).called(1);
       expect(find.text(_opened('أحمد سعيد')), findsOneWidget);
       expect(find.text('تراجع'), findsOneWidget);
       await expectMeetsGuidelines(tester);
@@ -257,7 +258,7 @@ void main() {
       await tester.tap(find.text('تراجع'));
       await settle(tester);
 
-      verify(() => repository.setSentAt(1078, null)).called(1);
+      verify(() => repository.setSentAt(1, null)).called(1);
       expect(find.text(_opened('أحمد سعيد')), findsNothing);
       await settleSnackBar(tester);
     });
@@ -327,9 +328,7 @@ void main() {
       await tester.tap(find.text('شيل'));
       await settle(tester);
 
-      verify(
-        () => repository.setReminder(1078, OilKind.engine, null),
-      ).called(1);
+      verify(() => repository.deleteReminder(1)).called(1);
       expect(
         find.text('شلنا تذكير ${AppFormat.isolate('أحمد سعيد')}'),
         findsOneWidget,
@@ -354,9 +353,7 @@ void main() {
     });
 
     testWidgets('the undo works after the row left the list', (tester) async {
-      when(() => repository.setReminder(any(), any(), null)).thenAnswer((
-        _,
-      ) async {
+      when(() => repository.deleteReminder(any())).thenAnswer((_) async {
         stream.add(const Right([]));
         return const Right(unit);
       });
@@ -381,7 +378,7 @@ void main() {
       tester,
     ) async {
       when(
-        () => repository.setReminder(any(), any(), any()),
+        () => repository.deleteReminder(any()),
       ).thenAnswer((_) async => const Left(_failure));
       await pumpCard(tester);
       await openMenu(tester);

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/model/reminder.dart';
+import 'package:oil/features/sales/model/reminder_draft.dart';
 
 import '../../../support/sales.dart';
 
@@ -277,21 +278,47 @@ void main() {
     });
 
     test('its target carries what the sheet needs', () {
-      final reminder = sampleReminder(phone: '01012345678');
+      final reminder = sampleReminder(
+        id: 3,
+        kind: OilKind.gearbox,
+        phone: '01012345678',
+      );
 
       expect(
         reminder.target,
         ReminderTarget(
           saleId: reminder.saleId,
-          kind: OilKind.engine,
+          reminderId: 3,
+          kind: OilKind.gearbox,
           customerId: reminder.customerId,
-          saleDay: reminder.saleDay,
+          changedOn: reminder.changedOn,
           oilGrade: reminder.oilGrade,
           remindOn: reminder.remindOn,
           hasPhone: true,
         ),
       );
       expect(sampleReminder().target.hasPhone, isFalse);
+      expect(sampleReminder(saleId: null).target.saleId, isNull);
+    });
+
+    test('its draft carries the customer, car, kind and days, no phone', () {
+      final reminder = sampleReminder(
+        saleId: null,
+        kind: OilKind.gearbox,
+        phone: '01012345678',
+      );
+
+      expect(
+        reminder.draft,
+        ReminderDraft(
+          customerId: reminder.customerId,
+          customerName: reminder.name,
+          plate: reminder.plate,
+          kind: OilKind.gearbox,
+          changedOn: reminder.changedOn,
+          remindOn: reminder.remindOn,
+        ),
+      );
     });
   });
 
@@ -320,7 +347,7 @@ void main() {
           saleId: 1078,
           kind: OilKind.engine,
           customerId: 7,
-          saleDay: DateTime(2026, 3, 10),
+          changedOn: DateTime(2026, 3, 10),
           oilGrade: '5W-30',
           remindOn: DateTime(2026, 7, 10),
           hasPhone: true,
