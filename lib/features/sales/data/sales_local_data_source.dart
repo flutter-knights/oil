@@ -3,7 +3,6 @@ import 'package:drift/drift.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/day_clock.dart';
 import '../../../core/utils/money.dart';
-import '../../../core/utils/search_text.dart';
 import '../../products/model/oil_change.dart';
 import '../../products/model/product.dart';
 import '../model/costed_sale.dart';
@@ -299,7 +298,7 @@ class SalesLocalDataSource {
               ),
             );
       }
-      final hasPlate = draft.plate?.trim().isNotEmpty ?? false;
+      final hasPlate = !isBlankPlate(draft.plate);
       for (final kind in draft.visits.keys) {
         final on = draft.remindOn[kind];
         if (on == null && !hasPlate) continue;
@@ -335,11 +334,7 @@ class SalesLocalDataSource {
       if (sale.voidedAt != null) return;
       final stored = await _liveReminder(saleId, kind);
       if (remindOn == null) {
-        if (stored != null) {
-          await (db.delete(
-            db.reminders,
-          )..where((row) => row.id.equals(stored.id))).go();
-        }
+        if (stored != null) await _deleteReminder(stored.id);
         return;
       }
       if (stored != null && daysBetween(stored.remindOn, remindOn) == 0) return;
@@ -377,7 +372,8 @@ class SalesLocalDataSource {
           );
       final replaced = [
         for (final row in await _liveOnCar(customerId, draft.plate, draft.kind))
-          if (row.id != id && (!_blank(draft.plate) || _blank(row.plate)))
+          if (row.id != id &&
+              (!isBlankPlate(draft.plate) || isBlankPlate(row.plate)))
             row.id,
       ];
       if (replaced.isNotEmpty) {
@@ -498,8 +494,6 @@ class SalesLocalDataSource {
                 _live(row),
           ))
           .getSingleOrNull();
-
-  bool _blank(String? plate) => SearchText.fold(plate ?? '').isEmpty;
 
   Future<List<ReminderRow>> _liveOnCar(
     int customerId,

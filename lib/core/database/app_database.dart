@@ -98,6 +98,10 @@ class AppDatabase extends _$AppDatabase {
         'CREATE INDEX IF NOT EXISTS supplier_allocations_invoice_id '
         'ON supplier_allocations (invoice_id)',
       );
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS reminders_replaced_by '
+        'ON reminders (replaced_by)',
+      );
     },
   );
 
@@ -135,7 +139,9 @@ class AppDatabase extends _$AppDatabase {
       ));
     }
     for (final MapEntry(key: id, value: oil) in lines.entries) {
-      if (visitOf(oil) != null || visitOf(oil, kind: OilKind.gearbox) == null) {
+      final visits = visitsOf(oil);
+      if (visits.containsKey(OilKind.engine) ||
+          !visits.containsKey(OilKind.gearbox)) {
         continue;
       }
       await (update(reminders)..where((reminder) => reminder.id.equals(id)))

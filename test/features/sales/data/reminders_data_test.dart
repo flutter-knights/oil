@@ -363,6 +363,26 @@ void main() {
     });
 
     test(
+      'a debt sale with plate «-» and its switch off clears no car',
+      () async {
+        final engine = await sell(plate: plate, remindOn: due);
+        final other = await sell(plate: otherPlate, remindOn: due);
+
+        await source.add(
+          sampleSaleDraft(
+            customerId: customer,
+            customerName: 'أحمد سعيد',
+            isDebt: true,
+            plate: '-',
+            lines: [sampleLine(product: mobil)],
+          ),
+        );
+
+        expect(await uncleared(), [(engine, 'engine'), (other, 'engine')]);
+      },
+    );
+
+    test(
       'a visit with its switch on and no plate clears that kind on every car '
       'of the customer',
       () async {

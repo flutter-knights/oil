@@ -386,12 +386,12 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   `OilKind.values`. A sale is an oil change of a kind when its lines `visitOf(lines, kind:)` reads as a visit:
   engine lines (`isEngineOil`: not used (`OilLine.usedOil`), a grade, not by the piece, no gear, ATF, hydraulic or grease word, none of the
   similar non-engine fluids (transmission, brake, coolant or antifreeze, …), no gear grade; any engine
-  viscosity, with or without a W) totalling 2 L or more (`minVisitMl`), or gear lines (`isGearOil`: not used, not by the
+  viscosity, with or without a W) totalling 2 L or more (`_minVisitMl`), or gear lines (`isGearOil`: not used, not by the
   piece, a grade or a name, a gear word, or a gear grade: a winter number of 70 or more when the grade has a W
   (75W-90, so an approval code such as «5W-30 MB 229.5» stays engine), else a number from 70 to 250 (SAE 90,
   80-90, 140); never a hydraulic, grease, brake, coolant, power-steering, ISO VG, compressor or industrial line
   («ISO 100», «VG 220»), so a 1 L ATF bottle named for
-  the steering («باور», «دركسيون») is neither kind) totalling 1 L or more (`minGearVisitMl`). Neither has an upper
+  the steering («باور», «دركسيون») is neither kind) totalling 1 L or more (`_minGearVisitMl`). Neither has an upper
   limit and no container line is skipped, since a trailer takes 20–40 L from a drum; `visitsOf` returns both
   kinds a sale makes. `intervalMonths` gives an engine grade's default by its winter number (0W and 5W 6
   months, 10W 4, 15W to 25W 3, none 4) and a gearbox 12 months always; `addMonths` and
@@ -418,11 +418,13 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     `dateReminderChanges()` sets each `changed_on` to its local midnight and `kindReminders()` re-kinds the rows,
     in the same transaction, and any other column mismatch is still refused. A void flags the sale, so its reminder stays in the table and
     leaves the list. Restore empties the tables children first (`allTables` reversed), so no sale's delete scans
-    `reminders` for the unindexed `cleared_by`.
+    `reminders` for the unindexed `cleared_by`. `beforeOpen` adds `reminders_replaced_by`, so restore's delete and
+    `_deleteReminder`'s update never scan for `replaced_by`.
   - **03.** For each kind whose `visitOf` the lines make, engine first, a card between the lines and the payment
     draws the kit's `AppSwitchTile` (05's two rows use it too) «فكّرني بتغيير الزيت» or «فكّرني بتغيير زيت
     الفتيس», **off by default**, so a walk-in under a stand-in name never adds one, and nothing is saved while
-    it is off. Turned on, `ReminderChoices`
+    it is off. 03 and 08's sheet each draw that switch above `ReminderChoices`, its words from `OilKindText`
+    (`reminder_text.dart`, beside `ReminderText`, which holds every per-kind word). Turned on, `ReminderChoices`
     (given the sale's day, from which it bounds the calendar) shows `ChoiceChips` of `ReminderSpan`
     (أسبوعين, شهر, شهرين, 3, 4 and 6 شهور and سنة, each carrying its `months`), an «اختار يوم» button over
     `showDatePicker` (the day after the sale's day to a year after it) and the date they make. The switch,
@@ -446,8 +448,9 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     clearing guard), `_clearCar` sets `cleared_by` to the new sale on the same customer's other live reminders
     **of that kind**, sent or not, sale-backed or own-oil, whose plate is the same car (`sameCar`: equal under
     `SearchText.fold`, or either plate empty); then the reminder is written if the switch is on. A plate names
-    one car, so an oil change on it with the switch off still clears it; a sale with neither a plate (a blank
-    or whitespace one counts as none) nor a switch clears nothing, so a mechanic's drum with no plate never
+    one car, so an oil change on it with the switch off still clears it; a sale with neither a plate
+    (`isBlankPlate`, beside `sameCar`: a plate that folds to nothing, blank, spaces or «-», counts as none) nor a
+    switch clears nothing, so a mechanic's drum with no plate never
     clears every car of his customer. A gearbox reminder never clears an engine one. An own-oil reminder
     (`SalesRepository.addReminder`) is the reverse: one transaction creates or matches the customer, inserts the
     row and sets `replaced_by` to it on the same customer's other live reminders of its kind on the same car
@@ -514,7 +517,7 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     another's name folds alike. The screen mirrors 03 and the old-debt screen: the customer picked or typed (a new
     name creates one), an optional `PhoneField`, the plate with the customer's earlier plates and their pills,
     the kind («زيت ماتور» | «زيت فتيس»), «يوم التغيير» (today by default, a year back to today) and
-    `ReminderChoices` without its switch, counted from the change day. A change day long ago lands the reminder
+    `ReminderChoices` with no switch above it, counted from the change day. A change day long ago lands the reminder
     in the past, so it is overdue and lists first, and the screen says so. «حفظ» calls
     `SalesRepository.addReminder(ReminderDraft)` and pops back with a snackbar. No sale is ever created for it: a
     sale with no lines is an old debt.

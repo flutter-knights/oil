@@ -141,116 +141,117 @@ class _NewReminderViewState extends State<NewReminderView> {
           previous.changedOn != current.changedOn ||
           previous.pick != current.pick ||
           previous.errors != current.errors,
-      builder: (context, state) => SingleChildScrollView(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.s12,
-          children: [
-            SectionCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: AppSpacing.s12,
-                children: [
-                  AppAutocompleteField(
-                    label: l10n.newSaleCustomer,
-                    controller: _controllers[NewReminderField.customerName]!,
-                    isRequired: true,
-                    prefix: const Icon(AppIcons.customers),
-                    optionsBuilder: (query) => state.customers.where(
-                      (customer) =>
-                          AppAutocompleteField.matches(customer.name, query),
+      builder: (context, state) {
+        final match = state.match;
+        return SingleChildScrollView(
+          padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.s12,
+            children: [
+              SectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.s12,
+                  children: [
+                    AppAutocompleteField(
+                      label: l10n.newSaleCustomer,
+                      controller: _controllers[NewReminderField.customerName]!,
+                      isRequired: true,
+                      prefix: const Icon(AppIcons.customers),
+                      optionsBuilder: (query) => state.customers.where(
+                        (customer) =>
+                            AppAutocompleteField.matches(customer.name, query),
+                      ),
+                      displayString: (customer) => customer.name,
+                      onSelected: (customer) => cubit.fieldChanged(
+                        NewReminderField.customerName,
+                        customer.name,
+                      ),
+                      errorText: state.errors[NewReminderField.customerName]
+                          ?.localized(l10n),
                     ),
-                    displayString: (customer) => customer.name,
-                    onSelected: (customer) => cubit.fieldChanged(
-                      NewReminderField.customerName,
-                      customer.name,
+                    PhoneField(
+                      controller: _controllers[NewReminderField.phone]!,
+                      pick: widget.pickPhone,
+                      warning: l10n.reminderNoPhone,
                     ),
-                    errorText: state.errors[NewReminderField.customerName]
-                        ?.localized(l10n),
-                  ),
-                  PhoneField(
-                    controller: _controllers[NewReminderField.phone]!,
-                    pick: widget.pickPhone,
-                    warning: l10n.reminderNoPhone,
-                  ),
-                  AppAutocompleteField(
-                    key: ValueKey(state.match?.id),
-                    label: l10n.newSalePlate,
-                    controller: _controllers[NewReminderField.plate]!,
-                    isOptional: true,
-                    optionsBuilder: (query) =>
-                        (state.match?.plates ?? const []).where(
-                          (plate) => AppAutocompleteField.matches(plate, query),
-                        ),
-                    displayString: (plate) => plate,
-                    onSelected: (_) {},
-                  ),
-                  if (state.match?.plates case final plates?
-                      when plates.isNotEmpty)
-                    ChoiceChips(
-                      label: l10n.newSaleEarlierPlates,
-                      options: [for (final plate in plates) (plate, plate)],
-                      selected: state.text(NewReminderField.plate),
-                      onSelected: (plate) =>
-                          _controllers[NewReminderField.plate]!.text = plate,
+                    AppAutocompleteField(
+                      key: ValueKey(match?.id),
+                      label: l10n.newSalePlate,
+                      controller: _controllers[NewReminderField.plate]!,
+                      isOptional: true,
+                      optionsBuilder: (query) =>
+                          (match?.plates ?? const []).where(
+                            (plate) =>
+                                AppAutocompleteField.matches(plate, query),
+                          ),
+                      displayString: (plate) => plate,
+                      onSelected: (_) {},
                     ),
-                ],
+                    if (match?.plates case final plates? when plates.isNotEmpty)
+                      ChoiceChips(
+                        label: l10n.newSaleEarlierPlates,
+                        options: [for (final plate in plates) (plate, plate)],
+                        selected: state.text(NewReminderField.plate),
+                        onSelected: (plate) =>
+                            _controllers[NewReminderField.plate]!.text = plate,
+                      ),
+                  ],
+                ),
               ),
-            ),
-            SectionCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: AppSpacing.s12,
-                children: [
-                  CustomSegmentedControl(
-                    selected: state.kind,
-                    segments: [
-                      (OilKind.engine, l10n.reminderKindEngine),
-                      (OilKind.gearbox, l10n.reminderKindGearbox),
-                    ],
-                    onSegmentChanged: cubit.kindChanged,
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: AppSpacing.s4,
-                    children: [
-                      FieldLabel(label: l10n.newReminderChangedOn),
-                      CustomElevatedButton(
-                        variant: ButtonVariant.tonal,
-                        tone: AppTone.neutral,
-                        icon: AppIcons.calendar,
-                        onPressed: () => _pickChangeDay(context, cubit, state),
-                        child: Text(
-                          AppFormat.date(state.changedOn, context.locale),
+              SectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.s12,
+                  children: [
+                    CustomSegmentedControl(
+                      selected: state.kind,
+                      segments: [
+                        for (final kind in OilKind.values)
+                          (kind, kind.label(l10n)),
+                      ],
+                      onSegmentChanged: cubit.kindChanged,
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: AppSpacing.s4,
+                      children: [
+                        FieldLabel(label: l10n.newReminderChangedOn),
+                        CustomElevatedButton(
+                          variant: ButtonVariant.tonal,
+                          tone: AppTone.neutral,
+                          icon: AppIcons.calendar,
+                          onPressed: () =>
+                              _pickChangeDay(context, cubit, state),
+                          child: Text(
+                            AppFormat.date(state.changedOn, context.locale),
+                          ),
+                        ),
+                      ],
+                    ),
+                    ReminderChoices(
+                      span: state.activeSpan,
+                      onSpan: cubit.spanPicked,
+                      remindOn: state.remindOn,
+                      pickedDay: state.pick.day,
+                      changedOn: state.changedOn,
+                      onDayPicked: cubit.dayPicked,
+                    ),
+                    if (state.remindOn case final remindOn?)
+                      Text(
+                        reminderDueText(l10n, cubit.today, remindOn),
+                        style: TS.semi14.copyWith(
+                          color: context.colorScheme.onSurface,
                         ),
                       ),
-                    ],
-                  ),
-                  ReminderChoices(
-                    kind: state.kind,
-                    on: state.pick.on,
-                    onToggled: null,
-                    span: state.activeSpan,
-                    onSpan: cubit.spanPicked,
-                    remindOn: state.remindOn,
-                    pickedDay: state.pick.day,
-                    changedOn: state.changedOn,
-                    onDayPicked: cubit.dayPicked,
-                  ),
-                  if (state.remindOn case final remindOn?)
-                    Text(
-                      reminderDueText(l10n, cubit.today, remindOn),
-                      style: TS.semi14.copyWith(
-                        color: context.colorScheme.onSurface,
-                      ),
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
-      ),
+            ],
+          ),
+        );
+      },
     );
   }
 

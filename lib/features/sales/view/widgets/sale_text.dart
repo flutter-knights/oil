@@ -8,6 +8,7 @@ import '../../model/reminder.dart';
 import '../../model/sale_line.dart';
 import '../../model/sale_summary.dart';
 import '../../model/stock.dart';
+import 'reminder_text.dart';
 
 enum SaleBadge { cash, debt, partial, paidOff, voided }
 
@@ -75,10 +76,7 @@ extension InvoiceText on Invoice {
       for (final kind in OilKind.values)
         if (reminders[kind]?.remindOn case final day?
             when daysBetween(today, day) >= 0)
-          (switch (kind) {
-            OilKind.engine => ar.whatsappNextChange,
-            OilKind.gearbox => ar.whatsappNextGearboxChange,
-          })(AppFormat.dayMonth(day, 'ar')),
+          kind.whatsappNext(ar, AppFormat.dayMonth(day, 'ar')),
     ];
     return lines.join('\n');
   }

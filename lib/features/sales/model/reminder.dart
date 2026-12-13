@@ -90,11 +90,12 @@ class ReminderPick extends Equatable {
   List<Object?> get props => [on, span, day];
 }
 
-bool sameCar(String? a, String? b) {
-  final left = SearchText.fold(a ?? '');
-  final right = SearchText.fold(b ?? '');
-  return left.isEmpty || right.isEmpty || left == right;
-}
+bool isBlankPlate(String? plate) => SearchText.fold(plate ?? '').isEmpty;
+
+bool sameCar(String? a, String? b) =>
+    isBlankPlate(a) ||
+    isBlankPlate(b) ||
+    SearchText.fold(a ?? '') == SearchText.fold(b ?? '');
 
 class ReminderTarget extends Equatable {
   final int? saleId;

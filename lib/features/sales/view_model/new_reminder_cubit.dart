@@ -45,9 +45,7 @@ class NewReminderCubit extends Cubit<NewReminderState> {
             status: NewReminderStatus.editing,
           ),
         );
-        final preset = customers
-            .where((customer) => customer.id == state.presetId)
-            .firstOrNull;
+        final preset = state.preset;
         if (preset != null) {
           fieldChanged(NewReminderField.customerName, preset.name);
         }

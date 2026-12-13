@@ -64,7 +64,7 @@ class BackupLocalDataSource {
         }
         for (final name in copied) {
           await db.customStatement(
-            version == 2 && name == 'reminders'
+            _fromV2(version, name)
                 ? _remindersFromV2
                 : 'INSERT INTO main.$name SELECT * FROM backup.$name',
           );
@@ -84,6 +84,8 @@ class BackupLocalDataSource {
     }
     db.markTablesUpdated(db.allTables);
   }
+
+  bool _fromV2(int version, String name) => version == 2 && name == 'reminders';
 
   Future<void> discard(File file) async {
     if (await file.exists()) await file.delete();
@@ -108,8 +110,7 @@ class BackupLocalDataSource {
       final name = table.actualTableName;
       final columns = await _columns(name, 'backup');
       if (columns.isEmpty && version < (_addedIn[name] ?? 0)) continue;
-      final known =
-          version == 2 && name == 'reminders' && columns == _remindersV2;
+      final known = _fromV2(version, name) && columns == _remindersV2;
       if (!known && columns != await _columns(name, 'main')) {
         throw const InvalidBackupFailure('The copy has other columns.');
       }

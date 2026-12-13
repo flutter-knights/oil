@@ -18,8 +18,8 @@ typedef OilVisit = ({String brand, String grade, int ml});
 
 enum OilKind { engine, gearbox }
 
-const minVisitMl = 2000;
-const minGearVisitMl = 1000;
+const _minVisitMl = 2000;
+const _minGearVisitMl = 1000;
 const _minGearGrade = 70;
 const _maxGearGrade = 250;
 
@@ -77,8 +77,8 @@ int _ml(OilLine line) => line.byLiter ? line.qty : line.qty * line.sizeMl;
 
 OilVisit? visitOf(Iterable<OilLine> lines, {OilKind kind = OilKind.engine}) {
   final (matches, minMl) = switch (kind) {
-    OilKind.engine => (isEngineOil, minVisitMl),
-    OilKind.gearbox => (isGearOil, minGearVisitMl),
+    OilKind.engine => (isEngineOil, _minVisitMl),
+    OilKind.gearbox => (isGearOil, _minGearVisitMl),
   };
   final oils = [
     for (final line in lines)

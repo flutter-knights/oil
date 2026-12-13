@@ -269,6 +269,13 @@ void main() {
       expect(sameCar('ق ط ر 1234', '  '), isTrue);
       expect(sameCar(null, null), isTrue);
     });
+
+    test('a plate of dashes or spaces is blank', () {
+      for (final blank in [null, '', '  ', '-', ' - ']) {
+        expect(isBlankPlate(blank), isTrue, reason: '$blank');
+      }
+      expect(isBlankPlate('ق ط ر 1234'), isFalse);
+    });
   });
 
   group('Reminder', () {

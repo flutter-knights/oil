@@ -35,6 +35,7 @@ import '../view_model/invoice_state.dart';
 import 'invoice/invoice_pdf.dart';
 import 'widgets/invoice_send_sheet.dart';
 import 'widgets/reminder_sheet.dart';
+import 'widgets/reminder_text.dart';
 import 'widgets/sale_text.dart';
 import 'widgets/void_sale_sheet.dart';
 
@@ -256,10 +257,7 @@ class _ReminderRow extends StatelessWidget {
         horizontal: AppSpacing.s14,
       ),
       child: AppListTile(
-        title: switch (kind) {
-          OilKind.engine => l10n.reminderNextTitle,
-          OilKind.gearbox => l10n.reminderNextTitleGearbox,
-        },
+        title: kind.nextTitle(l10n),
         subtitle: due == null
             ? l10n.reminderNone
             : l10n.reminderDueDay(AppFormat.dayMonth(due, context.locale)),

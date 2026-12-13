@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/core/utils/app_format.dart';
 import 'package:oil/core/widgets/choice_chips.dart';
 import 'package:oil/core/widgets/custom_elevated_button.dart';
-import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/model/reminder.dart';
 import 'package:oil/features/sales/view/widgets/reminder_choices.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
@@ -23,12 +22,9 @@ void main() {
     group(language, () {
       Future<void> pump(
         WidgetTester tester, {
-        OilKind kind = OilKind.engine,
-        bool on = true,
         ReminderSpan? span = ReminderSpan.fourMonths,
         DateTime? pickedDay,
         DateTime? stored,
-        ValueChanged<bool>? onToggled,
         ValueChanged<ReminderSpan>? onSpan,
         ValueChanged<DateTime>? onDayPicked,
       }) => tester.pumpWidget(
@@ -36,9 +32,6 @@ void main() {
           SizedBox(
             width: 328,
             child: ReminderChoices(
-              kind: kind,
-              on: on,
-              onToggled: onToggled ?? (_) {},
               span: span,
               onSpan: onSpan ?? (_) {},
               remindOn: stored ?? pickedDay ?? remindOn,
@@ -51,36 +44,12 @@ void main() {
         ),
       );
 
-      testWidgets('off shows only the switch', (tester) async {
-        await pump(tester, on: false);
-
-        expect(find.text(l10n.reminderSwitch), findsOneWidget);
-        expect(find.byType(Switch), findsOneWidget);
-        expect(find.byType(ChoiceChips<ReminderSpan>), findsNothing);
-        expect(find.byType(CustomElevatedButton), findsNothing);
-        expect(find.textContaining(l10n.reminderPickDay), findsNothing);
-        await expectMeetsGuidelines(tester);
-      });
-
-      testWidgets('the gearbox switch reads «فكّرني بتغيير زيت الفتيس»', (
-        tester,
-      ) async {
-        await pump(tester, kind: OilKind.gearbox, on: false);
-
-        final title = language == 'ar'
-            ? 'فكّرني بتغيير زيت الفتيس'
-            : 'Remind me to change the gearbox oil';
-        expect(l10n.reminderSwitchGearbox, title);
-        expect(find.text(title), findsOneWidget);
-        expect(find.text(l10n.reminderSwitch), findsNothing);
-        await expectMeetsGuidelines(tester);
-      });
-
-      testWidgets('on shows the chips, the day button and the due line', (
-        tester,
-      ) async {
+      testWidgets('shows the chips, the day button and the due line, '
+          'and no switch', (tester) async {
         await pump(tester);
 
+        expect(find.byType(Switch), findsNothing);
+        expect(find.byType(ChoiceChips<ReminderSpan>), findsOneWidget);
         expect(find.byType(ChoiceChip), findsNWidgets(7));
         for (final label in [
           l10n.reminderSpanTwoWeeks,
@@ -128,20 +97,8 @@ void main() {
         expect(span, ReminderSpan.year);
       });
 
-      testWidgets('the switch and a chip call back', (tester) async {
-        bool? toggled;
+      testWidgets('a chip calls back', (tester) async {
         ReminderSpan? span;
-        await pump(
-          tester,
-          on: false,
-          onToggled: (value) => toggled = value,
-          onSpan: (value) => span = value,
-        );
-
-        await tester.tap(find.byType(Switch));
-
-        expect(toggled, isTrue);
-
         await pump(tester, onSpan: (value) => span = value);
         await tester.tap(find.text(l10n.reminderSpanMonths(6)));
 

@@ -183,4 +183,23 @@ void main() {
       expect(sampleReminder(plate: null).plateText, isNull);
     });
   });
+
+  group('OilKindText', () {
+    test('words each kind in its own keys', () {
+      expect(OilKind.engine.switchTitle(ar), 'فكّرني بتغيير الزيت');
+      expect(OilKind.gearbox.switchTitle(ar), 'فكّرني بتغيير زيت الفتيس');
+      expect(
+        OilKind.gearbox.switchTitle(en),
+        'Remind me to change the gearbox oil',
+      );
+      expect(OilKind.engine.sheetTitle(ar), ar.reminderSheetTitle);
+      expect(OilKind.gearbox.sheetTitle(ar), ar.reminderSheetTitleGearbox);
+      expect(OilKind.engine.nextTitle(ar), ar.reminderNextTitle);
+      expect(OilKind.gearbox.nextTitle(ar), ar.reminderNextTitleGearbox);
+      expect(OilKind.engine.label(ar), ar.reminderKindEngine);
+      expect(OilKind.gearbox.label(ar), ar.reminderKindGearbox);
+      expect(OilKind.engine.tag(ar), isNull);
+      expect(OilKind.gearbox.tag(ar), ar.reminderGearboxTag);
+    });
+  });
 }

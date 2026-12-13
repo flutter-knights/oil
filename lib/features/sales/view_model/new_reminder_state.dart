@@ -44,11 +44,12 @@ final class NewReminderState extends Equatable {
 
   String text(NewReminderField field) => (input[field] ?? '').trim();
 
+  Customer? get preset =>
+      customers.where((customer) => customer.id == presetId).firstOrNull;
+
   Customer? get match {
     final name = text(NewReminderField.customerName);
-    final preset = customers
-        .where((customer) => customer.id == presetId)
-        .firstOrNull;
+    final preset = this.preset;
     if (preset != null && preset.name.trim() == name) return preset;
     return customers.named(name);
   }
