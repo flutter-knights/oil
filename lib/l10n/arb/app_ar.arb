@@ -1234,5 +1234,19 @@
   "voidSupplierInvoice": "إلغاء الفاتورة",
   "@voidSupplierInvoice": {"description": "Primary button of the void supplier invoice sheet"},
   "voidSupplierPaymentTitle": "إلغاء الدفعة",
-  "@voidSupplierPaymentTitle": {"description": "Title and primary button of the void supplier payment sheet"}
+  "@voidSupplierPaymentTitle": {"description": "Title and primary button of the void supplier payment sheet"},
+  "callSupplier": "اتصال",
+  "@callSupplier": {"description": "Tooltip of the supplier page's button that dials the supplier"},
+  "supplierRemaining": "فاضل علينا",
+  "@supplierRemaining": {"description": "Caption over what the shop still owes the supplier, on the supplier page"},
+  "supplierOpenCount": "{count, plural, =0{مفيش فواتير مفتوحة} one{فاتورة واحدة مفتوحة} two{فاتورتين مفتوحتين} few{{count} فواتير مفتوحة} many{{count} فاتورة مفتوحة} other{{count} فاتورة مفتوحة}}",
+  "@supplierOpenCount": {"description": "On the supplier page's counter card: how many of the supplier's invoices are still owed", "placeholders": {"count": {"type": "int", "example": "2"}}},
+  "supplierLeft": "فاضل",
+  "@supplierLeft": {"description": "Over the remaining amount at the end of an open supplier invoice row"},
+  "supplierOldestFirst": "الدفعة بتسدد الأقدم الأول",
+  "@supplierOldestFirst": {"description": "Caption under the supplier page's open invoices: a payment pays the oldest invoice first"},
+  "supplierWithInvoice": "مع الفاتورة",
+  "@supplierWithInvoice": {"description": "Badge on a supplier payment made with its invoice, which only voiding the invoice voids"},
+  "supplierWithInvoiceNote": "اللي اتدفع مع الفاتورة بيتلغي مع فاتورته",
+  "@supplierWithInvoiceNote": {"description": "Caption under the supplier page's payment history: a payment made with an invoice is voided with that invoice"}
 }

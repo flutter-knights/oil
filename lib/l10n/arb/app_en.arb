@@ -504,5 +504,12 @@
   "voidSupplierReopensOpening": "The old debt is owed again: {amount} EGP",
   "supplierAfterVoid": "Left after voiding",
   "voidSupplierInvoice": "Void invoice",
-  "voidSupplierPaymentTitle": "Void payment"
+  "voidSupplierPaymentTitle": "Void payment",
+  "callSupplier": "Call",
+  "supplierRemaining": "We still owe",
+  "supplierOpenCount": "{count, plural, =0{No open invoices} =1{1 open invoice} other{{count} open invoices}}",
+  "supplierLeft": "Left",
+  "supplierOldestFirst": "A payment pays the oldest first",
+  "supplierWithInvoice": "With the invoice",
+  "supplierWithInvoiceNote": "A payment made with an invoice is voided with it"
 }

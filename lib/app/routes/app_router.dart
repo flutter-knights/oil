@@ -38,7 +38,9 @@ import '../../features/sales/view_model/new_reminder_cubit.dart';
 import '../../features/sales/view_model/new_sale_cubit.dart';
 import '../../features/sales/view_model/sales_cubit.dart';
 import '../../features/settings/view/settings_view.dart';
+import '../../features/suppliers/view/supplier_view.dart';
 import '../../features/suppliers/view/suppliers_view.dart';
+import '../../features/suppliers/view_model/supplier_cubit.dart';
 import '../../features/suppliers/view_model/suppliers_cubit.dart';
 import '../gallery/gallery_view.dart';
 import '../widgets/main_nav_scaffold.dart';
@@ -199,6 +201,21 @@ abstract final class AppRouter {
             child: const SuppliersView(),
           ),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.supplierPath,
+        redirect: (context, state) =>
+            state.extra is int ? null : AppRoutes.debtsPath,
+        pageBuilder: (context, state) {
+          final id = state.extra as int;
+          return _page(
+            state,
+            BlocProvider(
+              create: (_) => sl<SupplierCubit>()..watch(id),
+              child: SupplierView(id: id),
+            ),
+          );
+        },
       ),
       StatefulShellRoute.indexedStack(
         pageBuilder: (context, state, navigationShell) =>

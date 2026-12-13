@@ -48,6 +48,9 @@ import 'package:oil/features/sales/view_model/new_sale_cubit.dart';
 import 'package:oil/features/sales/view_model/new_sale_state.dart';
 import 'package:oil/features/sales/view_model/reminders_cubit.dart';
 import 'package:oil/features/settings/view_model/settings_cubit.dart';
+import 'package:oil/features/suppliers/data/suppliers_repository.dart';
+import 'package:oil/features/suppliers/model/supplier_drafts.dart';
+import 'package:oil/features/suppliers/view/supplier_view.dart';
 import 'package:oil/features/suppliers/view/suppliers_view.dart';
 
 import '../../support/dependencies.dart';
@@ -715,6 +718,55 @@ void main() {
     expect(find.byType(SuppliersView), findsNothing);
     expect(find.byType(NavigationBar).hitTestable(), findsOneWidget);
     expect(find.text('مفيش ديون'), findsOneWidget);
+  });
+
+  testWidgets('a supplier row opens its page over the bar', (tester) async {
+    await sl<SuppliersRepository>().addSupplier(
+      SupplierDraft(
+        name: 'شركة النيل لتوزيع الزيوت',
+        phone: '01001234567',
+        owedSince: DateTime(2026, 9, 1),
+      ),
+    );
+    final router = await pumpRouter(tester);
+
+    router.push(AppRoutes.suppliersPath);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('شركة النيل لتوزيع الزيوت'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SupplierView), findsOneWidget);
+    expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+    expect(find.text('شركة النيل لتوزيع الزيوت'), findsOneWidget);
+    expect(find.text('\u206801001234567\u2069'), findsOneWidget);
+    expect(find.text('مفيش فواتير مفتوحة'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SupplierView), findsNothing);
+    expect(find.byType(SuppliersView), findsOneWidget);
+  });
+
+  testWidgets('/supplier without an int id lands on the debts tab', (
+    tester,
+  ) async {
+    final router = await pumpRouter(tester);
+
+    for (final extra in [null, '3']) {
+      router.go(AppRoutes.homePath);
+      await tester.pumpAndSettle();
+
+      router.go(AppRoutes.supplierPath, extra: extra);
+      await tester.pumpAndSettle();
+
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        AppRoutes.debtsPath,
+      );
+      expect(find.text('مفيش ديون'), findsOneWidget);
+      expect(find.byType(SupplierView), findsNothing);
+    }
   });
 
   testWidgets('/customer-statement without an int id lands on the debts tab', (

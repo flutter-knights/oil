@@ -1939,4 +1939,38 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get voidSupplierPaymentTitle => 'إلغاء الدفعة';
+
+  @override
+  String get callSupplier => 'اتصال';
+
+  @override
+  String get supplierRemaining => 'فاضل علينا';
+
+  @override
+  String supplierOpenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فاتورة مفتوحة',
+      many: '$count فاتورة مفتوحة',
+      few: '$count فواتير مفتوحة',
+      two: 'فاتورتين مفتوحتين',
+      one: 'فاتورة واحدة مفتوحة',
+      zero: 'مفيش فواتير مفتوحة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get supplierLeft => 'فاضل';
+
+  @override
+  String get supplierOldestFirst => 'الدفعة بتسدد الأقدم الأول';
+
+  @override
+  String get supplierWithInvoice => 'مع الفاتورة';
+
+  @override
+  String get supplierWithInvoiceNote =>
+      'اللي اتدفع مع الفاتورة بيتلغي مع فاتورته';
 }

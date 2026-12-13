@@ -1892,4 +1892,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voidSupplierPaymentTitle => 'Void payment';
+
+  @override
+  String get callSupplier => 'Call';
+
+  @override
+  String get supplierRemaining => 'We still owe';
+
+  @override
+  String supplierOpenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open invoices',
+      one: '1 open invoice',
+      zero: 'No open invoices',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get supplierLeft => 'Left';
+
+  @override
+  String get supplierOldestFirst => 'A payment pays the oldest first';
+
+  @override
+  String get supplierWithInvoice => 'With the invoice';
+
+  @override
+  String get supplierWithInvoiceNote =>
+      'A payment made with an invoice is voided with it';
 }

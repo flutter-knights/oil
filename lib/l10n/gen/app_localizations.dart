@@ -3148,6 +3148,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إلغاء الدفعة'**
   String get voidSupplierPaymentTitle;
+
+  /// Tooltip of the supplier page's button that dials the supplier
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصال'**
+  String get callSupplier;
+
+  /// Caption over what the shop still owes the supplier, on the supplier page
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل علينا'**
+  String get supplierRemaining;
+
+  /// On the supplier page's counter card: how many of the supplier's invoices are still owed
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{مفيش فواتير مفتوحة} one{فاتورة واحدة مفتوحة} two{فاتورتين مفتوحتين} few{{count} فواتير مفتوحة} many{{count} فاتورة مفتوحة} other{{count} فاتورة مفتوحة}}'**
+  String supplierOpenCount(int count);
+
+  /// Over the remaining amount at the end of an open supplier invoice row
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل'**
+  String get supplierLeft;
+
+  /// Caption under the supplier page's open invoices: a payment pays the oldest invoice first
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة بتسدد الأقدم الأول'**
+  String get supplierOldestFirst;
+
+  /// Badge on a supplier payment made with its invoice, which only voiding the invoice voids
+  ///
+  /// In ar, this message translates to:
+  /// **'مع الفاتورة'**
+  String get supplierWithInvoice;
+
+  /// Caption under the supplier page's payment history: a payment made with an invoice is voided with that invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي اتدفع مع الفاتورة بيتلغي مع فاتورته'**
+  String get supplierWithInvoiceNote;
 }
 
 class _AppLocalizationsDelegate
