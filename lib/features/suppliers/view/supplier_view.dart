@@ -49,7 +49,7 @@ class SupplierView extends StatelessWidget {
             if (phone != null)
               CustomIconButton(
                 icon: AppIcons.phone,
-                tooltip: l10n.callSupplier,
+                tooltip: l10n.callCustomer,
                 onTap: () =>
                     launchExternalUri(context, Uri(scheme: 'tel', path: phone)),
               ),

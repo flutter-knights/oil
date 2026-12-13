@@ -107,7 +107,7 @@ class _SupplierPaymentSheetState extends State<_SupplierPaymentSheet> {
             footer: FormFooter(
               decorated: false,
               onPrimary: cubit.submit,
-              primaryLabel: l10n.confirmSupplierPayment,
+              primaryLabel: l10n.confirmPayment,
               isLoading: state.isBusy,
             ),
             child: Column(

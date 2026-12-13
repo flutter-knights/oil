@@ -1756,9 +1756,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supplierName => 'Supplier name';
 
   @override
-  String get supplierPhone => 'Phone';
-
-  @override
   String get supplierOpeningHelper => 'If we owed this company before the app';
 
   @override
@@ -1825,9 +1822,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supplierAfterPayment => 'Left after the payment';
 
   @override
-  String get confirmSupplierPayment => 'Confirm payment';
-
-  @override
   String supplierShareOn(String day) {
     return 'On the $day invoice';
   }
@@ -1891,13 +1885,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supplierAfterVoid => 'Left after voiding';
 
   @override
-  String get voidSupplierInvoice => 'Void invoice';
-
-  @override
   String get voidSupplierPaymentTitle => 'Void payment';
-
-  @override
-  String get callSupplier => 'Call';
 
   @override
   String get supplierRemaining => 'We still owe';

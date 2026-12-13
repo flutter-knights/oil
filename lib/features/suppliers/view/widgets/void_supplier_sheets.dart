@@ -146,7 +146,7 @@ class _VoidSupplierInvoiceSheet extends StatelessWidget {
           ? l10n.voidSupplierOpeningTitle
           : l10n.voidSupplierInvoiceTitle(day),
       icon: AppIcons.delete,
-      primaryLabel: l10n.voidSupplierInvoice,
+      primaryLabel: l10n.voidSaleTitle,
       onConfirm: (cubit) => cubit.voidInvoice(invoice.id),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

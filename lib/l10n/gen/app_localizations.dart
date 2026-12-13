@@ -2939,12 +2939,6 @@ abstract class AppLocalizations {
   /// **'اسم المورد'**
   String get supplierName;
 
-  /// The new-supplier sheet's phone field
-  ///
-  /// In ar, this message translates to:
-  /// **'التليفون'**
-  String get supplierPhone;
-
   /// Helper under the new-supplier sheet's old-debt amount
   ///
   /// In ar, this message translates to:
@@ -3053,12 +3047,6 @@ abstract class AppLocalizations {
   /// **'فاضل علينا بعد الدفعة'**
   String get supplierAfterPayment;
 
-  /// Saves the supplier payment
-  ///
-  /// In ar, this message translates to:
-  /// **'تأكيد الدفعة'**
-  String get confirmSupplierPayment;
-
   /// Under a supplier payment that went to one invoice: that invoice's day
   ///
   /// In ar, this message translates to:
@@ -3143,23 +3131,11 @@ abstract class AppLocalizations {
   /// **'فاضل علينا بعد الإلغاء'**
   String get supplierAfterVoid;
 
-  /// Primary button of the void supplier invoice sheet
-  ///
-  /// In ar, this message translates to:
-  /// **'إلغاء الفاتورة'**
-  String get voidSupplierInvoice;
-
   /// Title and primary button of the void supplier payment sheet
   ///
   /// In ar, this message translates to:
   /// **'إلغاء الدفعة'**
   String get voidSupplierPaymentTitle;
-
-  /// Tooltip of the supplier page's button that dials the supplier
-  ///
-  /// In ar, this message translates to:
-  /// **'اتصال'**
-  String get callSupplier;
 
   /// Caption over what the shop still owes the supplier, on the supplier page
   ///

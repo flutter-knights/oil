@@ -8,14 +8,13 @@ import '../../../../core/constants/locale_info.dart';
 import '../../../../core/di/dependency_injection.dart';
 import '../../../../core/presentation/utils/contact_picking.dart';
 import '../../../../core/presentation/utils/enum_localization.dart';
-import '../../../../core/utils/digits_input_formatter.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
-import '../../../../core/widgets/contact_phone_button.dart';
 import '../../../../core/widgets/custom_elevated_button.dart';
 import '../../../../core/widgets/custom_numeric_input.dart';
 import '../../../../core/widgets/custom_snackbar.dart';
 import '../../../../core/widgets/custom_text_input.dart';
 import '../../../../core/widgets/form_footer.dart';
+import '../../../../core/widgets/phone_field.dart';
 import '../../view_model/new_supplier_cubit.dart';
 import '../../view_model/new_supplier_state.dart';
 import 'supplier_text.dart';
@@ -119,17 +118,10 @@ class _NewSupplierSheetState extends State<_NewSupplierSheet> {
                 isRequired: true,
                 errorText: state.errors[NewSupplierField.name]?.localized(l10n),
               ),
-              CustomTextInput(
-                label: l10n.supplierPhone,
+              PhoneField(
+                label: l10n.shopPhone,
                 controller: _controllers[NewSupplierField.phone]!,
-                isOptional: true,
-                keyboardType: TextInputType.phone,
-                textDirection: TextDirection.ltr,
-                inputFormatters: [DigitsInputFormatter.asciiDigits],
-                suffix: ContactPhoneButton(
-                  controller: _controllers[NewSupplierField.phone]!,
-                  pick: widget.pickPhone,
-                ),
+                pick: widget.pickPhone,
               ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,

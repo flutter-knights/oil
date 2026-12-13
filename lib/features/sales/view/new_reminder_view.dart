@@ -20,13 +20,13 @@ import '../../../core/widgets/custom_segmented_control.dart';
 import '../../../core/widgets/custom_snackbar.dart';
 import '../../../core/widgets/field_label.dart';
 import '../../../core/widgets/form_footer.dart';
+import '../../../core/widgets/phone_field.dart';
 import '../../../core/widgets/scrollable_center.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../products/model/oil_change.dart';
 import '../view_model/new_reminder_cubit.dart';
 import '../view_model/new_reminder_state.dart';
-import 'widgets/phone_field.dart';
 import 'widgets/reminder_choices.dart';
 import 'widgets/reminder_text.dart';
 

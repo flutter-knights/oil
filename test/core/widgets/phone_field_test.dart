@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oil/core/widgets/contact_phone_button.dart';
 import 'package:oil/core/widgets/custom_text_input.dart';
-import 'package:oil/features/sales/view/widgets/phone_field.dart';
+import 'package:oil/core/widgets/phone_field.dart';
 
-import '../../../../support/pump_app.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   setUpAll(loadAppFonts);
@@ -101,5 +101,27 @@ void main() {
 
     await tester.enterText(find.byType(TextField), '٠١٠١٢٣');
     expect(controller.text, '010123');
+  });
+
+  testWidgets('takes a label and, with no warning, is just the field', (
+    tester,
+  ) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      testApp(
+        PhoneField(
+          controller: controller,
+          pick: () async => null,
+          label: 'التليفون',
+        ),
+      ),
+    );
+
+    expect(find.text('التليفون'), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(PhoneField)).height,
+      tester.getSize(find.byType(CustomTextInput)).height,
+    );
   });
 }

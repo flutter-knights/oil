@@ -33,6 +33,7 @@ import '../../core/widgets/form_footer.dart';
 import '../../core/widgets/metric_tile.dart';
 import '../../core/widgets/money_text.dart';
 import '../../core/widgets/period_navigator.dart';
+import '../../core/widgets/phone_field.dart';
 import '../../core/widgets/quantity_stepper.dart';
 import '../../core/widgets/scrollable_center.dart';
 import '../../core/widgets/section_card.dart';
@@ -88,6 +89,7 @@ class _GalleryBodyState extends State<_GalleryBody> {
   final _customer = TextEditingController();
   final _product = TextEditingController();
   final _phone = TextEditingController();
+  final _phoneField = TextEditingController();
   final _price = TextEditingController(text: '950');
   final _expense = TextEditingController(text: '50');
   final _paid = TextEditingController(text: '1,000');
@@ -105,6 +107,7 @@ class _GalleryBodyState extends State<_GalleryBody> {
     _customer.dispose();
     _product.dispose();
     _phone.dispose();
+    _phoneField.dispose();
     _price.dispose();
     _expense.dispose();
     _paid.dispose();
@@ -480,6 +483,11 @@ class _GalleryBodyState extends State<_GalleryBody> {
                   controller: _phone,
                   pick: pickContactPhone,
                 ),
+              ),
+              PhoneField(
+                controller: _phoneField,
+                pick: pickContactPhone,
+                warning: 'من غير رقم مش هنقدر نبعتله تذكير',
               ),
               CustomNumericInput(
                 label: 'سعر اللتر',

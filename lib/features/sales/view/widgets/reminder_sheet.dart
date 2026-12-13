@@ -10,10 +10,10 @@ import '../../../../core/widgets/app_bottom_sheet.dart';
 import '../../../../core/widgets/app_switch_tile.dart';
 import '../../../../core/widgets/custom_snackbar.dart';
 import '../../../../core/widgets/form_footer.dart';
+import '../../../../core/widgets/phone_field.dart';
 import '../../model/reminder.dart';
 import '../../view_model/reminder_cubit.dart';
 import '../../view_model/reminder_state.dart';
-import 'phone_field.dart';
 import 'reminder_choices.dart';
 import 'reminder_text.dart';
 

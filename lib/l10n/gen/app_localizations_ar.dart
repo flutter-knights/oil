@@ -1803,9 +1803,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get supplierName => 'اسم المورد';
 
   @override
-  String get supplierPhone => 'التليفون';
-
-  @override
   String get supplierOpeningHelper => 'لو علينا فلوس للشركة دي من قبل التطبيق';
 
   @override
@@ -1872,9 +1869,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get supplierAfterPayment => 'فاضل علينا بعد الدفعة';
 
   @override
-  String get confirmSupplierPayment => 'تأكيد الدفعة';
-
-  @override
   String supplierShareOn(String day) {
     return 'على فاتورة $day';
   }
@@ -1938,13 +1932,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get supplierAfterVoid => 'فاضل علينا بعد الإلغاء';
 
   @override
-  String get voidSupplierInvoice => 'إلغاء الفاتورة';
-
-  @override
   String get voidSupplierPaymentTitle => 'إلغاء الدفعة';
-
-  @override
-  String get callSupplier => 'اتصال';
 
   @override
   String get supplierRemaining => 'فاضل علينا';

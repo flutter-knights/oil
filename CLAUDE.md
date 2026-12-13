@@ -437,8 +437,9 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
     past midnight counts from the day it saves and a day picked before midnight never lands on the sale's
     own day. A card goes when the lines stop being a visit of its kind. `asksReminderPhone` (a cash sale with a
     reminder on for any kind, whose matched customer has no phone or is new) adds `PhoneField`
-    (`sales/view/widgets/`: `CustomTextInput` with `ContactPhoneButton`, optional, «من غير رقم مش هنقدر نبعتله
-    تذكير») under the last card whose switch is on, the field the debt panel and 08's sheet use too, so there is never a second one. `SaleDraft`
+    (the kit's, `core/widgets/`: `CustomTextInput` with `ContactPhoneButton`, optional, «من غير رقم مش هنقدر نبعتله
+    تذكير») under the last card whose switch is on, the field the debt panel, 08's sheet, the new-reminder screen
+    and the new-supplier sheet use too, so there is never a second one. `SaleDraft`
     carries `remindOn` as a map by kind and the phone when the sale is آجل or `asksReminderPhone`; its `visits`
     is a getter over its lines.
   - **One live reminder per car and kind; the last write wins.** A reminder is **live** while `cleared_by` and
