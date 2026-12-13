@@ -1,4 +1,6 @@
+import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/suppliers/data/suppliers_repository.dart';
 import 'package:oil/features/suppliers/model/supplier.dart';
 import 'package:oil/features/suppliers/model/supplier_account.dart';
 import 'package:oil/features/suppliers/model/supplier_invoice.dart';
@@ -91,3 +93,5 @@ final paidOffOpening = sampleSupplierAccount(
     ),
   ],
 );
+
+class MockSuppliersRepository extends Mock implements SuppliersRepository {}
