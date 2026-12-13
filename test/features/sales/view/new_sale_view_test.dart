@@ -895,6 +895,25 @@ void main() {
       );
     });
 
+    testWidgets('the phone field sits under the last card that is on', (
+      tester,
+    ) async {
+      await pump(tester, _bothOils.copyWith(reminders: _engineOn));
+
+      expect(find.text(_reminderNoPhone), findsOneWidget);
+      expect(
+        find.descendant(
+          of: card(_reminderSwitch),
+          matching: find.text(_reminderNoPhone),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester.getTopLeft(find.text(_reminderNoPhone)).dy,
+        lessThan(tester.getTopLeft(find.text(_gearboxSwitch)).dy),
+      );
+    });
+
     testWidgets('the switch reaches the Cubit, and off shows no choices', (
       tester,
     ) async {

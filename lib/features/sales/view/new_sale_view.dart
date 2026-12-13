@@ -252,7 +252,8 @@ class _NewSaleViewState extends State<NewSaleView> {
           changedOn: from,
           onDayPicked: (day) => cubit.reminderDayPicked(kind, day),
         ),
-        if (state.asksReminderPhone && kind == state.visits.keys.last)
+        if (state.asksReminderPhone &&
+            kind == state.remindFrom(state.saleDay).keys.last)
           _phone(l10n.reminderNoPhone),
       ],
     );
