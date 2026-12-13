@@ -79,9 +79,11 @@ A table rebuild is unavoidable anyway: one sale can now carry an engine *and* a 
   offer the engine card and clear the car's engine reminder, exactly the interference this spec forbids.
   #51's other point stays: a grade without a W still counts (20-50 is engine, 80-90 is gearbox), and a line
   with no grade and no gearbox word is neither. `isEngineOil` excludes gear oil by the same test.
-- `intervalMonths(grade, {kind})`: engine unchanged (by winter number, none 4); **gearbox always 6**.
-  `ReminderSpan.forGrade` gains the kind the same way. An own-oil reminder has no grade, so it starts
-  at 4 months (engine) or 6 (gearbox).
+- `intervalMonths(grade, {kind})`: engine unchanged (by winter number, none 4); **gearbox always 12**
+  (the owner's call: a gearbox change is yearly). `ReminderSpan` gains `year(12)`, shown last as «سنة»
+  on 03, 08's sheet and the new screen; it lands on the calendar's last day (a year after the change),
+  so the bounds hold. `ReminderSpan.forGrade` gains the kind the same way. An own-oil reminder has no
+  grade, so it starts at 4 months (engine) or 12 (gearbox).
 
 ### Schema 3: the `reminders` table rebuilt
 
@@ -192,6 +194,9 @@ that sale is not voided. The list, 08 and the clearing rule read only live rows.
   `ReminderPick` and `ReminderChoices` stay as 03 and 08 use them.
   «حفظ» writes through `SalesRepository.addReminder(ReminderDraft)` in one transaction (customer,
   phone, replace, insert), then pops back to the list with a snackbar.
+- 07 (the customer statement) gains «ضيف تذكير», which pushes `/new-reminder` with the customer's id in
+  `extra`: the customer is preselected, bringing his phone and his earlier plates (owner's call: an own-oil
+  customer is usually a regular). The list's «تذكير جديد» pushes it with no `extra`.
 - 02's «معادهم للتغيير» row **always shows** (it is the way to the list, where «تذكير جديد» lives); its
   count badge shows only while something is due, as today.
 
@@ -212,4 +217,4 @@ that sale is not voided. The list, 08 and the clearing rule read only live rows.
 ## Out
 
 - A third kind; editing an own-oil reminder's customer, car or change day (remove and add again);
-  own-oil reminders on 07; reminders for a voided sale.
+  reminders for a voided sale.
