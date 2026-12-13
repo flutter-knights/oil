@@ -24,8 +24,7 @@ class SupplierCubit extends Cubit<SupplierState> {
       emit(
         result.fold(
           (failure) => SupplierError(failure: failure),
-          (account) =>
-              SupplierLoaded(account: account, today: dateOnly(now())),
+          (account) => SupplierLoaded(account: account, today: dateOnly(now())),
         ),
       );
     });

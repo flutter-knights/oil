@@ -237,6 +237,27 @@ void main() {
     );
   });
 
+  testWidgets('a paid-off opening balance reads «المديونية القديمة»', (
+    tester,
+  ) async {
+    await pump(tester, _loaded(paidOffOpening));
+
+    expect(
+      find.descendant(
+        of: _tile('المديونية القديمة'),
+        matching: find.text('الإجمالي 18,000 ج.م'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: _tile('المديونية القديمة'),
+        matching: find.text('خالصة'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets(
     'a paid-now reads «مع الفاتورة» and opens nothing; a voided payment reads «ملغاة» and is struck through',
     (tester) async {

@@ -131,7 +131,7 @@ void main() {
     expect(find.text('الدفع 18,000 من 32,000'), findsOneWidget);
     expect(
       find.text(
-        'الفاتورة هتفضل في الحساب مكتوب عليها ملغاة، ومش هتتحسب علينا.',
+        'الفاتورة هتتشال من الحساب ومش هتتحسب علينا، ودفعاتها هتفضل في سجل الدفعات مكتوب عليها ملغاة.',
       ),
       findsOneWidget,
     );
@@ -202,7 +202,7 @@ void main() {
 
     expect(
       find.text(
-        'الفاتورة هتفضل في الحساب مكتوب عليها ملغاة، ومش هتتحسب علينا.',
+        'الفاتورة هتتشال من الحساب ومش هتتحسب علينا، ودفعاتها هتفضل في سجل الدفعات مكتوب عليها ملغاة.',
       ),
       findsOneWidget,
     );
@@ -212,7 +212,7 @@ void main() {
     expect(_after('0'), findsOneWidget);
   });
 
-  testWidgets('an opening balance is titled with its year', (tester) async {
+  testWidgets('an opening balance is titled as the old debt', (tester) async {
     final opening = sampleSupplierInvoice(
       id: 1,
       createdAt: DateTime(2026, 9, 1),
@@ -226,7 +226,8 @@ void main() {
       invoice: opening,
     );
 
-    expect(find.text('إلغاء فاتورة 1 سبتمبر 2026'), findsOneWidget);
+    expect(find.text('إلغاء المديونية القديمة'), findsOneWidget);
+    expect(find.text('1 سبتمبر 2026'), findsOneWidget);
   });
 
   testWidgets('confirm voids and pops true; back does nothing while it runs', (

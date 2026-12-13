@@ -87,7 +87,9 @@ class _VoidSupplierInvoiceSheet extends StatelessWidget {
           canPop: !isBusy,
           child: AppBottomSheet(
             showHandle: false,
-            title: l10n.voidSupplierInvoiceTitle(day),
+            title: invoice.isOpening
+                ? l10n.voidSupplierOpeningTitle
+                : l10n.voidSupplierInvoiceTitle(day),
             icon: AppIcons.delete,
             tone: AppTone.danger,
             footer: FormFooter(

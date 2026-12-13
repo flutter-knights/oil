@@ -29,27 +29,25 @@ import 'widgets/new_supplier_sheet.dart';
 class SuppliersView extends StatelessWidget {
   const SuppliersView({super.key});
 
-  void _add(BuildContext context) {
-    final state = context.read<SuppliersCubit>().state;
-    showNewSupplierSheet(
-      context,
-      names: switch (state) {
-        SuppliersLoaded(:final names) => names,
-        _ => const [],
-      },
-    );
-  }
+  void _add(BuildContext context, SuppliersLoaded state) =>
+      showNewSupplierSheet(context, names: state.names);
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final loaded = context.select<SuppliersCubit, SuppliersLoaded?>(
+      (cubit) => switch (cubit.state) {
+        final SuppliersLoaded state => state,
+        _ => null,
+      },
+    );
     return AppScaffold(
       title: l10n.suppliersTitle,
       actions: [
         CustomElevatedButton(
           size: ButtonSize.compact,
           icon: AppIcons.add,
-          onPressed: () => _add(context),
+          onPressed: loaded == null ? null : () => _add(context, loaded),
           child: Text(l10n.newSupplier),
         ),
       ],
@@ -64,18 +62,19 @@ class SuppliersView extends StatelessWidget {
               onRetry: context.read<SuppliersCubit>().watch,
             ),
           ),
-          SuppliersLoaded(accounts: []) => ScrollableCenter(
-            child: CustomEmptyView(
-              title: l10n.suppliersEmpty,
-              message: l10n.suppliersEmptyMessage,
-              icon: AppIcons.store,
-              action: CustomElevatedButton(
-                icon: AppIcons.add,
-                onPressed: () => _add(context),
-                child: Text(l10n.suppliersEmptyAction),
+          SuppliersLoaded(accounts: []) && final SuppliersLoaded empty =>
+            ScrollableCenter(
+              child: CustomEmptyView(
+                title: l10n.suppliersEmpty,
+                message: l10n.suppliersEmptyMessage,
+                icon: AppIcons.store,
+                action: CustomElevatedButton(
+                  icon: AppIcons.add,
+                  onPressed: () => _add(context, empty),
+                  child: Text(l10n.suppliersEmptyAction),
+                ),
               ),
             ),
-          ),
           SuppliersLoaded() => _Suppliers(state: state),
         },
       ),

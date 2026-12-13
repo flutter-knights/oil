@@ -1862,7 +1862,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voidSupplierInvoiceKept =>
-      'The invoice stays in the account marked void and is no longer owed.';
+      'The invoice leaves the account and is no longer owed; its payments stay in the payment history marked void.';
+
+  @override
+  String get voidSupplierOpeningTitle => 'Void the old debt';
 
   @override
   String voidSupplierPaidNow(String amount) {

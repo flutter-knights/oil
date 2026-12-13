@@ -71,9 +71,9 @@ rows are plain `AppListTile`s, so the combined design costs no more than A.
   error «أكبر من اللي علينا»; the oldest-first preview «التوزيع · الأقدم الأول», one row per invoice it touches:
   «فاتورة {day}» with «متبقي {remaining}» and a trailing amount, «هتتقفل» success badge or «يفضل {x}»; then
   `SummaryRow` «فاضل علينا بعد الدفعة». Save «تأكيد الدفعة». (C, 07b)
-- **Void invoice** («إلغاء فاتورة {day}», danger, `enableDrag: false`, no handle, `PopScope` while busy): a small
+- **Void invoice** («إلغاء فاتورة {day}», or «إلغاء المديونية القديمة» for the opening balance, danger, `enableDrag: false`, no handle, `PopScope` while busy): a small
   card of the invoice (day, total, paid) (b), then one sentence per consequence, each ending in its amount (d):
-  the invoice stays in the account marked «ملغاة» and is no longer owed; the paid-now is voided with it; each
+  the invoice leaves the account and is no longer owed, its payments staying in the history marked «ملغاة»; the paid-now is voided with it; each
   payment allocated to it is voided whole; each other invoice those payments also paid owes again («فاتورة 15
   سبتمبر هترجع علينا 10,000 ج.م»). `SummaryRow` «فاضل علينا بعد الإلغاء». Footer «إلغاء الفاتورة» (danger) and
   «رجوع». (A, b, d)

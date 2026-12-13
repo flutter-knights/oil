@@ -29,12 +29,14 @@ class SupplierInvoiceTile extends StatelessWidget {
     final l10n = context.l10n;
     final open = invoice.remaining.piasters > 0;
     return AppListTile(
-      title: supplierDay(
-        invoice.createdAt,
-        context.locale,
-        today: today,
-        withYear: invoice.isOpening,
-      ),
+      title: !open && invoice.isOpening
+          ? l10n.supplierOpeningTitle
+          : supplierDay(
+              invoice.createdAt,
+              context.locale,
+              today: today,
+              withYear: invoice.isOpening,
+            ),
       subtitle: !open
           ? l10n.supplierTotalOf(AppFormat.money(invoice.total))
           : invoice.paid.piasters > 0

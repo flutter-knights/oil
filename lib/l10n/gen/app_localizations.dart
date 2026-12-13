@@ -3101,11 +3101,17 @@ abstract class AppLocalizations {
   /// **'إلغاء فاتورة {day}'**
   String voidSupplierInvoiceTitle(String day);
 
-  /// Void supplier invoice sheet: the invoice stays in the account, marked void, and is no longer owed
+  /// Void supplier invoice sheet: the invoice leaves the account and is no longer owed; its payments stay in the history marked void
   ///
   /// In ar, this message translates to:
-  /// **'الفاتورة هتفضل في الحساب مكتوب عليها ملغاة، ومش هتتحسب علينا.'**
+  /// **'الفاتورة هتتشال من الحساب ومش هتتحسب علينا، ودفعاتها هتفضل في سجل الدفعات مكتوب عليها ملغاة.'**
   String get voidSupplierInvoiceKept;
+
+  /// Title of the void supplier invoice sheet for the supplier's opening balance
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء المديونية القديمة'**
+  String get voidSupplierOpeningTitle;
 
   /// Void supplier invoice sheet: what was paid with the invoice is voided along with it
   ///

@@ -99,6 +99,22 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
+  testWidgets('«مورد جديد» opens nothing until the list has loaded', (
+    tester,
+  ) async {
+    for (final state in [
+      const SuppliersLoading(),
+      const SuppliersError(failure: DatabaseFailure('x')),
+    ]) {
+      await pump(tester, state);
+
+      await tester.tap(find.text('مورد جديد'));
+      await tester.pump();
+
+      expect(find.text('اسم المورد'), findsNothing, reason: '$state');
+    }
+  });
+
   testWidgets('an error retries by watching again', (tester) async {
     final cubit = await pump(
       tester,

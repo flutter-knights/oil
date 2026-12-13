@@ -1909,7 +1909,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get voidSupplierInvoiceKept =>
-      'الفاتورة هتفضل في الحساب مكتوب عليها ملغاة، ومش هتتحسب علينا.';
+      'الفاتورة هتتشال من الحساب ومش هتتحسب علينا، ودفعاتها هتفضل في سجل الدفعات مكتوب عليها ملغاة.';
+
+  @override
+  String get voidSupplierOpeningTitle => 'إلغاء المديونية القديمة';
 
   @override
   String voidSupplierPaidNow(String amount) {
