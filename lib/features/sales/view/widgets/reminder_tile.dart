@@ -30,6 +30,7 @@ class ReminderTile extends StatelessWidget {
     final l10n = context.l10n;
     final oil = reminder.oilLabel;
     final plate = reminder.plateText;
+    final saleId = reminder.saleId;
     final days = daysBetween(today, reminder.remindOn);
     return Row(
       spacing: AppSpacing.s10,
@@ -38,8 +39,9 @@ class ReminderTile extends StatelessWidget {
           child: AppListTile(
             title: reminder.name,
             subtitle: [
+              ?reminder.kind.tag(l10n),
               if (oil.isNotEmpty) oil,
-              l10n.invoiceTitle(reminder.saleId),
+              saleId != null ? l10n.invoiceTitle(saleId) : l10n.reminderOwnOil,
               if (plate != null) AppFormat.isolate(plate),
             ].join(' · '),
             meta: Align(

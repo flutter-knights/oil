@@ -1,0 +1,57 @@
+appId: com.flutterknights.oil
+name: Suppliers - an invoice with a paid-now part, then a payment closes the opening balance first and refuses more than is owed
+tags:
+  - suppliers
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/open_suppliers.yaml
+- runFlow:
+    file: ../../helpers/add_supplier.yaml
+    env:
+      NAME: شركة النيل
+      OPENING: '5000'
+- tapOn: '[\s\S]*شركة النيل[\s\S]*'
+- tapOn: 'فاتورة جديدة'
+- extendedWaitUntil:
+    visible: 'حفظ الفاتورة'
+    timeout: 5000
+- tapOn:
+    text: 'إجمالي الفاتورة[\s\S]*'
+    point: '50%,50%'
+- inputText: '10000'
+- tapOn: 'فاتورة جديدة'
+- tapOn:
+    text: 'دفعت كام دلوقتي'
+    point: '95%,50%'
+- eraseText
+- inputText: '2000'
+- tapOn: 'فاتورة جديدة'
+- tapOn: 'حفظ الفاتورة'
+- extendedWaitUntil:
+    visible: '13,000 جنيه'
+    timeout: 5000
+- tapOn: 'دفعة'
+- extendedWaitUntil:
+    visible: 'تأكيد الدفعة'
+    timeout: 5000
+- tapOn:
+    text: 'المبلغ[\s\S]*'
+    point: '50%,50%'
+- inputText: '20000'
+- tapOn: 'تأكيد الدفعة'
+- extendedWaitUntil:
+    visible: 'أكبر من اللي علينا'
+    timeout: 5000
+- tapOn:
+    text: 'المبلغ[\s\S]*'
+    point: '95%,50%'
+- eraseText
+- inputText: '6000'
+- tapOn: 'دفعة'
+- assertVisible: 'المديونية القديمة\nهتتقفل[\s\S]*'
+- assertVisible: '[\s\S]*يفضل 7,000 ج.م[\s\S]*1,000 جنيه'
+- tapOn: 'تأكيد الدفعة'
+- extendedWaitUntil:
+    visible: '7,000 جنيه'
+    timeout: 5000
+- assertVisible: 'فواتير خالصة'

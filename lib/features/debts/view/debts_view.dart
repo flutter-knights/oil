@@ -15,6 +15,7 @@ import '../../../core/widgets/app_search_bar.dart';
 import '../../../core/widgets/custom_elevated_button.dart';
 import '../../../core/widgets/custom_empty_view.dart';
 import '../../../core/widgets/custom_error_view.dart';
+import '../../../core/widgets/custom_icon_button.dart';
 import '../../../core/widgets/divided_list.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/scrollable_center.dart';
@@ -32,6 +33,12 @@ class DebtsView extends StatelessWidget {
     return AppScaffold(
       title: l10n.navDebts,
       actions: [
+        CustomIconButton(
+          icon: AppIcons.store,
+          tooltip: l10n.suppliersTooltip,
+          style: CustomIconButtonStyle.soft,
+          onTap: () => context.push(AppRoutes.suppliersPath),
+        ),
         CustomElevatedButton(
           size: ButtonSize.compact,
           icon: AppIcons.add,

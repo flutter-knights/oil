@@ -6,8 +6,8 @@ Guidance for Claude Code (claude.ai/code) when working in this repository.
 localization and the local database are built; Products, Sales and Debts are the features with
 data, Home shows the day across all three, Profits shows what a day, a week or a month earned,
 Settings holds the shop's details, Export hands the numbers out as spreadsheets, Backup keeps
-copies of the database in the shop's Google Drive, and Sales holds the oil-change reminders the
-seller sets. The architecture below is partly built and partly the **target** — see "Current
+copies of the database in the shop's Google Drive, Sales holds the oil-change reminders the
+seller sets, and Suppliers keeps what the shop owes each distributor. The architecture below is partly built and partly the **target** — see "Current
 state" for which is which before assuming anything is there.
 
 ## Build & Run Commands
@@ -138,7 +138,7 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
 - `lib/app/routes/` — the 5-tab shell (all five tabs are live), `/new-product`, `/new-sale`,
   `/invoice` (the sale id in `extra`), `/customer-statement` (the customer id in `extra`),
   `/restock`, `/edit-product` and `/recount` (the product id in `extra`), `/opening-debt`, `/profits`,
-  `/oil-reminders`, and the debug-only gallery at `/gallery`. See `.claude/rules/routing-and-navigation.md`.
+  `/oil-reminders`, `/new-reminder` (an optional customer id in `extra`), `/suppliers`, `/supplier` (the supplier id in `extra`), and the debug-only gallery at `/gallery`. See `.claude/rules/routing-and-navigation.md`.
 - `lib/core/utils/money.dart`, `digits_input_formatter.dart` and `search_text.dart`; beside
   `lib/core/presentation/utils/enum_localization.dart`, `relative_day.dart` (`relativeDay`:
   «النهارده», «امبارح», else the day and month), `url_launching.dart` (`launchExternalUri`) and
@@ -160,15 +160,19 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   a background isolate whose errors arrive as `DriftRemoteException`, which only the experimental
   `package:drift/remote.dart` exports, so they surface as `UnknownFailure` (the same "try again"
   copy); `DatabaseFailure` is reached by Drift's client-side errors and in tests.
-- `lib/core/database/` — `AppDatabase` (Drift, schema 2) with nine tables: `products`,
+- `lib/core/database/` — `AppDatabase` (Drift, schema 3) with thirteen tables: `products`,
   `customers`, `sales`, `sale_lines`, `payments`, `payment_allocations`, `expenses`, `reminders`
-  (added by schema 2, the first `onUpgrade` step) and `settings`, whose one row (`CHECK (id = 1)`)
+  (added by schema 2, the first `onUpgrade` step, and rebuilt by schema 3's `from < 3` step), the
+  supplier tables `suppliers`, `supplier_invoices`, `supplier_payments` and `supplier_allocations`
+  (schema 3's `from < 3` step creates them, and each has an `_addedIn` entry at 3) and `settings`,
+  whose one row (`CHECK (id = 1)`)
   `onCreate` seeds with «محل الجنزوري للزيوت» and a threshold of 3. Code generation is limited to
   this folder by `build.yaml`, and `app_database.g.dart` is committed. `guardStream()` sits beside
   `guard()`. The shop is live: a schema change is an `onUpgrade` step with a migration test
-  (`test/core/database/migration_test.dart`, over `test/fixtures/schema_v1.sql`), and restore
-  accepts every older copy, so a new table also gets an `_addedIn` entry in
-  `BackupLocalDataSource`.
+  (`test/core/database/migration_test.dart`, over `test/fixtures/schema_v1.sql` and `schema_v2.sql`),
+  and restore accepts every older copy, so a new table also gets an `_addedIn` entry in
+  `BackupLocalDataSource`, and a changed table's older columns are mapped, as a version-2 `reminders`
+  is through `_remindersV2`.
 - `lib/features/products/` — the Products tab (04) and new product (05) end to end: model, local
   data source, repository, `ProductsCubit`, `NewProductCubit`, views. Spec and plan:
   `docs/superpowers/specs/2026-10-04-data-layer-and-products-design.md` and the matching plan.
@@ -234,6 +238,16 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   (`printing` draws the preview and «مشاركة»). Every string reaches the PDF through `pdfText` — see
   `.claude/rules/localization.md`. Spec and plan: `docs/superpowers/specs/2026-10-08-invoice-design.md`
   and the matching plan.
+  Every PDF that prints sale lines (`buildInvoicePdf`, the preview and `withBalance` alike, and
+  `buildStatementPdf` for each invoice) prints `printedLines(invoice.lines)` (`sales/model/invoice.dart`):
+  lines with the same `productId`, `LineUnit` and agreed `unitPrice` become one `PrintedLine` where the first
+  of them was, their `qty` added (7 L + 0.5 L → «7.5 لتر», filter + filter → «2 قطعة») and their `total` the
+  sum of the lines' own totals, never recomputed from the merged quantity, since a litre line rounds to whole
+  pounds (¼ L + ¼ L at 145 ج.م is 36 + 36 = 72, not 73), so the rows still add up to `sales.total`.
+  `pdfLineRow` takes a `PrintedLine` and prints its `total`. Lines at another price, unit or product stay
+  apart, and nothing merges across invoices. 03, 08's screen, `Invoice.lines`, the WhatsApp caption and the
+  stored sale keep every line apart. Spec and plan:
+  `docs/superpowers/specs/2026-12-13-invoice-pdf-merged-lines-design.md` and the matching plan.
 - `pdf` 3.13.1 and `printing` 5.15.1 are dependencies. `printing` does not export its platform
   interface, so tests mock its method channel, `net.nfet.printing`.
 - `lib/features/debts/` — the debts tab (06), the customer statement (07, 07c) and the payment
@@ -270,6 +284,38 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   إجمالي حسابه» sends a PDF built `withBalance`, whose last total row is «إجمالي حسابك لحد النهارده», and «الفاتورة
   بس» sends the preview. Spec and plan: `docs/superpowers/specs/2026-12-10-invoice-account-total-design.md`,
   `docs/superpowers/specs/2026-12-11-invoice-message-polish-design.md` and the matching plans.
+- `lib/features/suppliers/` — what the shop owes each distributor: debts in reverse, with «علينا» where
+  06 says «لينا». 06's app bar has a store button (`AppIcons.store`, «الموردين») that pushes `/suppliers`
+  (`AppRoutes.suppliersPath`, no `extra`) by path; a row there pushes `/supplier` (`supplierPath`) with the
+  supplier id, an `int`, in `extra`, and a missing one redirects to the debts tab.
+  - **Tables.** Schema 3 creates `suppliers`, `supplier_invoices` (`total > 0`, `is_opening`, `voided_at`),
+    `supplier_payments` (`source` is `'invoice'` or `'payment'`, `voided_at`) and `supplier_allocations`;
+    `beforeOpen` adds `supplier_allocations_invoice_id`. A flagged row is never deleted, as in sales.
+  - **One join.** `SuppliersLocalDataSource._ledger()` joins suppliers to their invoices, allocations and
+    payments, and `_fold` turns the rows into one `SupplierAccount` per supplier (`open`, `paidOff`,
+    `payments`, `remaining`, `split(amount)` for the oldest-first preview). `watchAccounts()` (sorted by what
+    is owed, then name) and `watchAccount(id)` read it, so the list and the page cannot disagree.
+  - **Opening balance.** Entered with a new supplier, as an amount and the day it was owed since: a
+    `supplier_invoices` row with `is_opening = 1` stored at that day's midnight (`dateOnly`), so it sorts before
+    the same day's invoices and is paid before them; an invoice back-dated before it is older and is paid
+    first. There is no "no lines" marker: the column says so. Its void sheet reads «إلغاء المديونية القديمة»,
+    and once paid off its row under «فواتير خالصة» reads «المديونية القديمة».
+  - **Paid now.** An invoice saved with «دفعت كام دلوقتي» above 0 writes one `source = 'invoice'` payment,
+    allocated whole to it, in the same transaction. `voidPayment` touches only `source = 'payment'`, so a
+    paid-now is never voided alone: it is voided with its invoice.
+  - **Voids.** `voidInvoice` flags the invoice and every live payment allocated to it, whole, in one
+    transaction, so a payment that also paid another invoice re-opens it; the voided invoice leaves the
+    lists and its payments stay in the history marked «ملغاة», as its sheet says. `voidPayment` re-opens what it
+    paid. Each void sheet says every consequence in its own sentence before it happens. The list's app-bar
+    «مورد جديد» is disabled until the list has loaded, so `NewSupplierCubit` always has the taken names.
+  - **Payments.** Oldest first only. `allocateOldestFirst` (`core/utils/allocation.dart`, over `(id,
+    remaining)` records) is shared with debts' `allocate()` and never copied.
+  - **Wiring.** Six factory Cubits (`SuppliersCubit`, `SupplierCubit`, `NewSupplierCubit`,
+    `SupplierInvoiceCubit`, `SupplierPaymentCubit`, and `VoidSupplierCubit`, whose `voidInvoice` and `voidPayment`
+    back both void sheets in `void_supplier_sheets.dart`), registered by `initSuppliers()`. Suppliers imports no other feature, and only the router and DI import it;
+    06 pushes its path. Spec and plan: `docs/superpowers/specs/2026-12-13-supplier-accounts-design.md`, the
+    binding `docs/superpowers/specs/2026-12-13-supplier-accounts-final.md` (layout and copy) and
+    `docs/superpowers/plans/2026-12-13-supplier-accounts.md`.
 - `lib/features/home/` — the home tab (01): the blue hero with the shop's name and today's date,
   two quick actions («بيع جديد» pushes `/new-sale`, «تسجيل دفعة» goes to the debts tab), the debts
   and this month's customers, «أكتر ناس عليهم فلوس» (the top three debtors), «النهارده لحد دلوقتي»
@@ -335,99 +381,169 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   `docs/superpowers/specs/2026-10-17-profits-design.md` and the matching plan.
 - The oil-change reminder («معادهم للتغيير»), inside `lib/features/sales/`: the seller sets, while making an oil
   change, when the next one is due; 08 and its WhatsApp caption show the date, and a list says who is due and
-  opens WhatsApp with a reminder. Nothing is guessed from history. An oil change is a sale whose lines
-  `visitOf` (`products/model/oil_change.dart`) reads as a visit: engine-oil lines (`isEngineOil`: a grade, not
-  by the piece, no gear, ATF, hydraulic or grease word, none of the similar non-engine fluids (transmission, brake, coolant or antifreeze, …); any viscosity, with or without a W, gear grades included) totalling 3–12 L, a
-  container line of 10 L or more skipped. `intervalMonths` gives a grade's default by its winter number (0W
-  and 5W 6 months, 10W 4, 15W to 25W 3, none 4); `addMonths` and `ReminderSpan.dueFrom`
-  (`sales/model/reminder.dart`) use the `DateTime` constructor like every date here.
-  - **Table.** `reminders` (`lib/core/database/tables/reminders_table.dart`): one row per sale, `sale_id`
-    unique and referencing `sales`, `remind_on` (the due day at local midnight) and a nullable `sent_at`.
-    Schema 2 creates it in the first `onUpgrade` step and nothing else changes. Restore accepts a version-1
-    copy and leaves `reminders` empty (`BackupLocalDataSource._addedIn`); a version-2 copy brings its rows
-    back. A void flags the sale, so its reminder stays in the table and leaves the list. A nullable
-    `cleared_by` (declared last, referencing `sales`) names the oil change that cleared the row; schema 2 had
-    not shipped, so it joined the table's own definition. Restore empties the tables children first
-    (`allTables` reversed), so no sale's delete scans `reminders` for the unindexed `cleared_by`.
-  - **03.** When the lines are an oil change, a card between the lines and the payment draws the kit's
-    `AppSwitchTile` (05's two rows use it too) «فكّرني بتغيير الزيت», **off by default**, so a walk-in under
-    a stand-in name never adds one, and nothing is saved while it is off. Turned on, `ReminderChoices`
+  opens WhatsApp with a reminder. Nothing is guessed from history. A reminder has an `OilKind`
+  (`products/model/oil_change.dart`): engine («ماتور») or gearbox («فتيس»), stored by `name`, engine first in
+  `OilKind.values`. A sale is an oil change of a kind when its lines `visitOf(lines, kind:)` reads as a visit:
+  engine lines (`isEngineOil`: not used (`OilLine.usedOil`), a grade, not by the piece, no gear, ATF, hydraulic or grease word, none of the
+  similar non-engine fluids (transmission, brake, coolant or antifreeze, …), no gear grade; any engine
+  viscosity, with or without a W) totalling 2 L or more (`_minVisitMl`), or gear lines (`isGearOil`: not used, not by the
+  piece, a grade or a name, a gear word, or a gear grade: a winter number of 70 or more when the grade has a W
+  (75W-90, so an approval code such as «5W-30 MB 229.5» stays engine), else a number from 70 to 250 (SAE 90,
+  80-90, 140); never a hydraulic, grease, brake, coolant, power-steering, ISO VG, compressor or industrial line
+  («ISO 100», «VG 220»), so a 1 L ATF bottle named for
+  the steering («باور», «دركسيون») is neither kind) totalling 1 L or more (`_minGearVisitMl`). Neither has an upper
+  limit and no container line is skipped, since a trailer takes 20–40 L from a drum; `visitsOf` returns both
+  kinds a sale makes. `intervalMonths` gives an engine grade's default by its winter number (0W and 5W 6
+  months, 10W 4, 15W to 25W 3, none 4) and a gearbox 12 months always; `addMonths` and
+  `ReminderSpan.dueFrom` (`sales/model/reminder.dart`) use the `DateTime` constructor like every date here.
+  `ReminderSpan.year` is the last chip, «سنة», and `forGrade(grade, kind:)` starts an engine at its grade's
+  span and a gearbox at the year.
+  - **Table.** `reminders` (`lib/core/database/tables/reminders_table.dart`): each row carries its own
+    `customer_id`, `plate`, `kind` (`CHECK` engine or gearbox), `changed_on` (the change's day at local
+    midnight, `dateOnly`, never a `Duration`), `remind_on` and a nullable `sent_at`. `sale_id` is optional and
+    `UNIQUE (sale_id, kind)`, so one sale carries an engine and a gearbox reminder, and an own-oil reminder has
+    none. A nullable `cleared_by` (referencing `sales`) names the oil change that cleared the row and a nullable
+    `replaced_by` (referencing `reminders`) the own-oil reminder that replaced it. Column order is part of
+    restore's contract (`_columns` compares names in `cid` order), so the Drift table declares them as above.
+    Schema 2 created the table; schema 3's `from < 3` step rebuilds it with `alterTable`, filling `customer_id`,
+    `plate` and `changed_on` from the row's sale, `kind` as engine and `replaced_by` empty, then
+    `dateReminderChanges()` sets each `changed_on` to the sale's local midnight in Dart, so a sale made at 23:30
+    keeps its own day, and `kindReminders()` sets `kind` to gearbox on a row whose sale's lines make a gearbox
+    visit and no engine visit (1.0.4 counted every grade as engine, so an 80W-90 sale could carry an engine
+    reminder); a sale with both visits keeps its engine row. Every row keeps its id, `remind_on`, `sent_at` and `cleared_by`; a schema 1 database
+    gets the new shape from schema 2's `createTable`. `test/fixtures/schema_v2.sql` sits beside the v1 fixture
+    and the migration test checks 1 → 3 and 2 → 3. Restore accepts a version-1 copy and leaves `reminders`
+    empty (`BackupLocalDataSource._addedIn`); a version-2 copy, whose `reminders` has the old columns
+    (`_remindersV2`), comes back through one `INSERT … SELECT` over `backup.sales` (`_remindersFromV2`), then
+    `dateReminderChanges()` sets each `changed_on` to its local midnight and `kindReminders()` re-kinds the rows,
+    in the same transaction, and any other column mismatch is still refused. A void flags the sale, so its reminder stays in the table and
+    leaves the list. Restore empties the tables children first (`allTables` reversed), so no sale's delete scans
+    `reminders` for the unindexed `cleared_by`. `beforeOpen` adds `reminders_replaced_by`, so restore's delete and
+    `_deleteReminder`'s update never scan for `replaced_by`.
+  - **03.** For each kind whose `visitOf` the lines make, engine first, a card between the lines and the payment
+    draws the kit's `AppSwitchTile` (05's two rows use it too) «فكّرني بتغيير الزيت» or «فكّرني بتغيير زيت
+    الفتيس», **off by default**, so a walk-in under a stand-in name never adds one, and nothing is saved while
+    it is off. 03 and 08's sheet each draw that switch above `ReminderChoices`, its words from `OilKindText`
+    (`reminder_text.dart`, beside `ReminderText`, which holds every per-kind word). Turned on, `ReminderChoices`
     (given the sale's day, from which it bounds the calendar) shows `ChoiceChips` of `ReminderSpan`
-    (أسبوعين, شهر, شهرين, 3, 4 and 6 شهور, each carrying its `months`), an «اختار يوم» button over
+    (أسبوعين, شهر, شهرين, 3, 4 and 6 شهور and سنة, each carrying its `months`), an «اختار يوم» button over
     `showDatePicker` (the day after the sale's day to a year after it) and the date they make. The switch,
-    chip and day are one `ReminderPick` (`sales/model/reminder.dart`), which `NewSaleState.reminder` and
-    `ReminderState.pick` each hold: `activeSpan(grade)` starts at `ReminderSpan.forGrade` and follows the
-    lines until the seller picks one, and `remindOn(saleDay, grade)` counts from the sale's day and clamps a
-    picked day into the calendar's bounds. A back-dated sale counts from its own day, and `submit` dates the
+    chip and day are one `ReminderPick` (`sales/model/reminder.dart`); `NewSaleState.reminders` holds one per
+    kind (absent is off) and `ReminderState.pick` one: `activeSpan(grade, kind:)` starts at
+    `ReminderSpan.forGrade` and follows the lines until the seller picks one, and `remindOn(saleDay, grade)`
+    counts from the sale's day and clamps a picked day into the calendar's bounds. A back-dated sale counts
+    from its own day, and `submit` dates the
     sale at one clock read (`soldAt` is always set) and counts the draft's date from it, so a 03 left open
     past midnight counts from the day it saves and a day picked before midnight never lands on the sale's
-    own day. The
-    card goes when the lines stop being an oil change. `asksReminderPhone` (a cash sale with a reminder
-    set, whose matched customer has no phone or is new) adds `PhoneField` (`sales/view/widgets/`:
-    `CustomTextInput` with `ContactPhoneButton`, optional, «من غير رقم مش هنقدر نبعتله تذكير»), the field
-    the debt panel and 08's sheet use too, so there is never a second one. `SaleDraft` gains `remindOn` and
-    carries the phone when the sale is آجل or `asksReminderPhone`; its `isOilChange` is a getter over its
-    lines.
-  - **One unsent reminder per car; the last write wins.** `add` writes the reminder in the sale's
-    transaction. When `isOilChange`, `_clearCar` first sets `cleared_by` to the new sale on the same customer's
-    other live reminders, sent or not, whose plate is the same car (`sameCar`: equal under `SearchText.fold`, or either
-    plate empty), then the reminder is inserted; an oil change with the switch off clears them too. A reminder
-    is live while `cleared_by` is null (`watchReminders`, `getInvoice`, `_clearCar` and `setReminder` read only
-    those), and `voidSale` empties `cleared_by` on the rows its sale cleared, in its transaction, so voiding a
-    mistaken oil change brings back what it cleared, and a later oil change clears it again. A write resets
-    `cleared_by`. Known limit: a void restores only the rows that sale cleared itself, so a mistaken oil change
+    own day. A card goes when the lines stop being a visit of its kind. `asksReminderPhone` (a cash sale with a
+    reminder on for any kind, whose matched customer has no phone or is new) adds `PhoneField`
+    (the kit's, `core/widgets/`: `CustomTextInput` with `ContactPhoneButton`, optional, «من غير رقم مش هنقدر نبعتله
+    تذكير») under the last card whose switch is on, the field the debt panel, 08's sheet, the new-reminder screen
+    and the new-supplier sheet use too, so there is never a second one. `SaleDraft`
+    carries `remindOn` as a map by kind and the phone when the sale is آجل or `asksReminderPhone`; its `visits`
+    is a getter over its lines.
+  - **One live reminder per car and kind; the last write wins.** A reminder is **live** while `cleared_by` and
+    `replaced_by` are both null and, when it has a sale, that sale is not voided (`watchReminders`,
+    `getInvoice`, `_clearCar`, `setReminder` and `_liveOnCar` read only those). `add` writes in the sale's
+    transaction, per kind the sale makes: **when that kind's switch is on or the sale carries a plate** (the
+    clearing guard), `_clearCar` sets `cleared_by` to the new sale on the same customer's other live reminders
+    **of that kind**, sent or not, sale-backed or own-oil, whose plate is the same car (`sameCar`: equal under
+    `SearchText.fold`, or either plate empty); then the reminder is written if the switch is on. A plate names
+    one car, so an oil change on it with the switch off still clears it; a sale with neither a plate
+    (`isBlankPlate`, beside `sameCar`: a plate that folds to nothing, blank, spaces or «-», counts as none) nor a
+    switch clears nothing, so a mechanic's drum with no plate never
+    clears every car of his customer. A gearbox reminder never clears an engine one. An own-oil reminder
+    (`SalesRepository.addReminder`) is the reverse: one transaction creates or matches the customer, inserts the
+    row and sets `replaced_by` to it on the same customer's other live reminders of its kind on the same car
+    (with no plate, only his other plateless ones, so a fleet's cars keep theirs);
+    `deleteReminder` («شيل») first empties `replaced_by` on the rows it replaced, then deletes it, so a mistaken
+    one brings back what it hid, and «تراجع» writes it again, which replaces them again. `voidSale` empties
+    `cleared_by` on the rows its sale cleared, in its transaction, so voiding a
+    mistaken oil change brings back what it cleared, and a later oil change clears it again. A write to a
+    sale-backed row resets `cleared_by` and `replaced_by`. Known limit: a void restores only the rows that sale
+    cleared itself, so a mistaken oil change
     voided after a later oil change on the same car can bring back an older reminder beside the current one;
     «شيل» removes it. No date or invoice number is
     compared, so a returning customer is never reminded of the old change and a fleet owner's other cars keep
-    theirs. `SalesRepository.setReminder(saleId, remindOn, {phone})` does the same from 08 in one transaction:
+    theirs. `SalesRepository.setReminder(saleId, kind, remindOn, {phone})` does the same from 08 in one
+    transaction:
     a typed `phone` (trimmed, ignored when blank) goes on the sale's customer first; then a voided sale writes
     nothing more (so it never clears a car), null deletes a live row and keeps a cleared one (so voiding its
     clearer still brings it back), an unchanged day on a live row writes nothing, and a new day clears `sent_at`
-    so it can list again; a failed reminder write rolls the phone back. `setSentAt(saleId, at)` writes `sent_at`, null clearing it.
-  - **08.** `getInvoice` reads `remindOn`, `sentAt` and `customerId`; `Invoice.oilVisit`, `isOilChange` and
-    `oilGrade` are getters over its lines. A live
-    oil-change invoice draws a row above the footer, «معاد التغيير الجاي» over «يوم … تقريبًا» (a subtitle,
+    so it can list again; a failed reminder write rolls the phone back. An own-oil row has no sale to save
+    through, so `rescheduleReminder(id, remindOn, {phone})` moves it (null deletes it) and clears `sent_at` the
+    same way. `setSentAt(id, at)` writes `sent_at` on that one reminder, null clearing it.
+  - **08.** `getInvoice` reads every live reminder of the sale into `Invoice.reminders` (one `ReminderDates` per
+    kind) and `customerId`; `Invoice.visits` is a getter over its lines and `reminderTargets` lists a
+    `ReminderTarget` per kind the lines make, engine first, none for a voided invoice. A live oil-change invoice
+    draws one row per target above the footer, «معاد التغيير الجاي» (gearbox «معاد تغيير الفتيس الجاي») over
+    «يوم … تقريبًا» (a subtitle,
     so no line cap cuts the date) with «تعديل», or «من غير تذكير» with «ضيف تذكير», and a neutral «اتبعت»
-    badge under the day once sent; a voided invoice shows none. Both buttons open `showReminderSheet`
-    (`ReminderCubit`, `ReminderTarget`): the same switch and choices as 03, preselected from the stored date,
-    the phone field when the customer has none, «حفظ», which always calls `setReminder` (the data source
-    writes nothing for an unchanged date), and
+    badge under the day once sent. Both buttons open `showReminderSheet`
+    (`ReminderCubit`, `ReminderTarget`, titled «تذكير تغيير الزيت» or «تذكير تغيير زيت الفتيس»): the same switch
+    and choices as 03, preselected from the stored date,
+    the phone field when the customer has none, «حفظ», which always calls `setReminder(saleId, kind, …)` for a
+    target with a sale (the data source writes nothing for an unchanged date) and `rescheduleReminder` for an
+    own-oil one, and
     «رجوع», shut while it saves. A save refreshes 08 through `InvoiceCubit.refresh`, which keeps the invoice
-    on screen until the new one lands, so no spinner flashes. The WhatsApp caption adds a line, «معاد
-    تغيير الزيت الجاي يوم {day month} تقريبًا، نشوفك بالسلامة», when the reminder's day is today or later
+    on screen until the new one lands, so no spinner flashes. The WhatsApp caption adds a line per kind whose
+    day is today or later, «معاد
+    تغيير الزيت الجاي يوم {day month} تقريبًا، نشوفك بالسلامة» for the engine and «معاد تغيير زيت الفتيس الجاي
+    يوم {day month} تقريبًا» for the gearbox
     (`InvoiceText.whatsappMessage(today:)`); no setting turns it off.
-  - **The list.** `SalesRepository.watchReminders(sentSince:)` streams every unsent reminder of a live sale, and
-    every one sent since `sentSince`, as `Reminder` (sale, customer, name, phone, plate, the sale's day, the oil's
-    brand and grade, `remindOn`, `sentAt`); `watch()` passes a week before today.
+  - **The list.** `SalesRepository.watchReminders(sentSince:)` streams every unsent reminder of a live sale or of
+    no sale, and every one sent since `sentSince`, as `Reminder` (id, sale if any, kind, customer, name, phone,
+    plate, `changedOn`, the oil's brand and grade, empty for own oil, `remindOn`, `sentAt`); `watch()` passes a
+    week before today.
     `RemindersCubit` is the fourth app-scoped Cubit, a plain Cubit over that stream (not hydrated), started by
     its registration in `sales_di.dart` and provided in `OilApp`, whose lifecycle listener calls its
     `refreshDay()` on resume beside backup's `appResumed()`. `due` keeps what is due within 3 days of an
     injected clock and keeps an overdue one until it is sent or removed, in the stream's order (the day, then
-    the sale; nothing re-sorts it); `sendable` (a phone) lists first, oldest first, then `noPhone`, then `notified`: those sent within
+    the reminder's id; nothing re-sorts it); `sendable` (a phone) lists first, oldest first, then `noPhone`, then `notified`: those sent within
     `notifiedDays` (7) of today, badged «تم التنبيه» (neutral) with «واتساب» still there to send again. Both
-    screens build their rows with `reminderTile` (`reminder_actions.dart`). Home's `RemindersCard` shows
+    screens build their rows with `reminderTile` (`reminder_actions.dart`), whose subtitle starts with «فتيس»
+    for a gearbox, then the oil if any, then «فاتورة {id}» for a sale-backed row or «زيت العميل» for an
+    own-oil one, then the plate. Home's `RemindersCard` shows
     `sendable` only: the count, the first three rows and «عرض الكل», which pushes `/oil-reminders`
     (`RemindersView`, no `extra`). With nothing to send the card is hidden, so «من غير رقم» rows waiting on the
     list screen never pin it to home; then `RemindersCard(settled: true)`, which the router passes as
-    `HomeView(settledRemindersCard:)` at the end of home, lists `notified` the same way, with a neutral count. 02 draws a row under its day navigator, «معادهم للتغيير» with the count
-    of everything due (`due`, phone or not, a warning badge, through a `BlocSelector` on its length), while
-    anything is due, and a tap pushes the list too; its app bar stays «مصروف» and «بيع جديد».
+    `HomeView(settledRemindersCard:)` at the end of home, lists `notified` the same way, with a neutral count. 02
+    always draws a row under its day navigator, «معادهم للتغيير», since it is the way to the list and its
+    «تذكير جديد»; its warning badge counts everything due (`due`, phone or not, through a `BlocSelector` on its
+    length) and is hidden at zero, and a tap pushes the list; its app bar stays «مصروف» and «بيع جديد».
+  - **Own oil («زيت العميل»).** A reminder with no sale, for a customer who brings his own oil. The list's app
+    bar «تذكير جديد» pushes `/new-reminder` (`NewReminderView`, `NewReminderCubit`, no `extra`), and 07's
+    app-bar «ضيف تذكير» pushes it with the customer's id in `extra`, so the customer is preselected with his
+    phone and earlier plates; that customer stays the one saved while the name field holds his name, even when
+    another's name folds alike. The screen mirrors 03 and the old-debt screen: the customer picked or typed (a new
+    name creates one), an optional `PhoneField`, the plate with the customer's earlier plates and their pills,
+    the kind («زيت ماتور» | «زيت فتيس»), «يوم التغيير» (today by default, a year back to today) and
+    `ReminderChoices` with no switch above it, counted from the change day. A change day long ago lands the reminder
+    in the past, so it is overdue and lists first, and the screen says so. «حفظ» calls
+    `SalesRepository.addReminder(ReminderDraft)` and pops back with a snackbar. No sale is ever created for it: a
+    sale with no lines is an old debt.
   - **Sending.** A row's green «واتساب» opens WhatsApp through `sendTextOnWhatsapp`
     (`core/presentation/utils/whatsapp_sending.dart`, the channel's `sendText`: an `ACTION_SEND text/plain`
     with the `jid` extra, `wa.me` as the fallback) with an always-Arabic text (`ReminderText.message`, the day of
-    the last change, «يوم 29 نوفمبر»), and calls `markSent` only once WhatsApp opened. A «تراجع» snackbar (`CustomSnackBar`'s
+    the last change, «يوم 29 نوفمبر», worded for the engine or, «زيت فتيس», the gearbox), and calls `markSent`
+    only once WhatsApp opened. A «تراجع» snackbar (`CustomSnackBar`'s
     `actionLabel`/`onAction`, whose 15 seconds run only while the app is resumed and start over on return)
-    clears it, and `sending` in the state ignores a second tap meanwhile. A row with
+    clears it, and `sending` in the state, a set of reminder ids, ignores a second tap on that reminder meanwhile
+    and leaves a sale's other reminder alone. A row with
     no phone offers «زوّد رقمه», which opens the sheet. A tap or a long press on a row opens its menu (a
     keyboard cannot reach `onLongPress`): «غيّر المعاد» (the sheet) and «شيل» (deletes it, with «تراجع»
-    putting it back). A sent reminder stays a week under «تم التنبيه», then leaves the list; it leaves at once
-    when the car's next oil change clears it.
+    putting it back with its `sent_at`, through `setReminder(…, sentAt:)` or `ReminderDraft.sentAt`, so a
+    sent one stays under «تم التنبيه»). The list's writes (`markSent`, `unmarkSent`, `remove`, `restore`) are keyed by the
+    reminder's id, so «تم التنبيه» and «شيل» act on one of a sale's two reminders only. A sent reminder stays a
+    week under «تم التنبيه», then leaves the list; it leaves at once when the car's next oil change of its
+    kind clears it.
     Badges: overdue danger, today warning, ahead info, the card's count warning.
   - `RemindersCubit`'s write intents (`markSent`, `unmarkSent`, `remove`, `restore`) return
     `Future<Failure?>`, not state: home's card and the list are mounted together, so a failure kept in state
     would show twice. Reminders add no import: sales already imports products, settings and the WhatsApp
     helper. Spec and plan: `docs/superpowers/specs/2026-12-11-oil-change-reminder-design.md` and the matching
-    plan.
+    plan; the kinds, own oil and schema 3 are
+    `docs/superpowers/specs/2026-12-13-reminder-kinds-design.md` and the matching plan.
 - `excel_plus` 2.27.1 (imported `as xl`, only in `xlsx_writer.dart` and tests; `excel` conflicts
   with `pdf` over `xml`) and `share_plus` 13.3.1 (in `export_card.dart` and `whatsapp_sending.dart`)
   are dependencies.
@@ -442,8 +558,8 @@ the steps). The launcher icon is adaptive (`mipmap-anydpi-v26/ic_launcher.xml` o
   the router, DI, `OilApp` and home import it. `BackupLocalDataSource` snapshots the open database
   with `VACUUM INTO` and restores a copy in place: `ATTACH`, validate (`user_version`
   from 1 up to this app's, `quick_check`, `foreign_key_check`, every table's columns, exactly one
-  settings row; a table the copy predates (`_addedIn`, now `reminders` at 2) is skipped and left
-  empty), then one transaction that replaces every table and keeps each `sqlite_sequence` at the
+  settings row; a table the copy predates (`_addedIn`, now `reminders` at 2 and the four supplier tables at 3) is skipped and left
+  empty, and a version-2 `reminders` is mapped through `_remindersV2`), then one transaction that replaces every table and keeps each `sqlite_sequence` at the
   higher of the copy's and this phone's, so no invoice number repeats; `markTablesUpdated` then
   re-runs every watching query.
   `BackupRemoteDataSource`, the app's first remote data source, keeps the copies in Drive's hidden
@@ -539,8 +655,12 @@ only on 05 and 03b: no screen adds one to an existing product, 04, the invoice a
 none, and nothing looks one up online (barcode spec Out). WhatsApp sends from 07, 08, the
 reminder list and home's reminders card only: nothing from 06, in bulk, on a schedule or without the seller's tap (WhatsApp spec,
 Revision Out). The oil-change reminder has no kilometres, no notification, no second reminder for one
-change and no send without the seller's tap, and a sale with no oil change gets none (reminder spec
-Non-goals).
+change of a kind, no third kind (brake fluid, coolant), no editing of an own-oil reminder's customer, car or
+change day (remove it and add it again) and no send without the seller's tap, and a sale with no oil change
+gets none (reminder spec Non-goals; reminder-kinds spec Non-goals and Out). Suppliers has no choosing
+which invoice a payment pays, no editing of an invoice or a payment, no editing or deleting of a supplier, no
+supplier invoice numbers or attachments, no WhatsApp, PDF or Excel, and no link to products, restock, profits,
+home or the export (supplier-accounts spec Out).
 Issue #3 built the kit and the shell, issue #6 the database and Products, issue #12 Sales, issue
 #14 the invoice, issue #16 Debts, issue #18 Home, issue #20 Settings, issue #22 the Excel export,
 issue #24 the Google Drive backup, issue #26 used oil, issue #27 the profits screen, issue #28

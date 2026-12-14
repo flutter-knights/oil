@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/model/invoice.dart';
 import 'package:oil/features/sales/model/line_unit.dart';
 import 'package:oil/features/sales/model/stock.dart';
@@ -377,6 +378,85 @@ void main() {
         expect(
           message(owing),
           '$head، والباقي 2,090 ج.م\n*إجمالي حسابك لحد النهارده: 3,340 ج.م*\n$line',
+        );
+      });
+    });
+
+    group('the next gearbox oil change line', () {
+      const engineLine =
+          'معاد تغيير الزيت الجاي يوم 11 أكتوبر تقريبًا، نشوفك بالسلامة';
+
+      Invoice both(Map<OilKind, DateTime> days) => sampleInvoice(
+        customerName: 'أحمد سعيد',
+        isDebt: false,
+        plate: null,
+        paid: Money.zero,
+        lines: [
+          sampleInvoiceLine(
+            name: 'Castrol Magnatec 10W-40',
+            brand: 'Castrol',
+            grade: '10W-40',
+          ),
+          sampleInvoiceLine(
+            productId: 2,
+            name: 'Mobil Gear 80W-90',
+            brand: 'Mobil',
+            grade: '80W-90',
+            sizeMl: 1000,
+            qty: 2,
+          ),
+        ],
+        reminders: {
+          for (final MapEntry(:key, :value) in days.entries)
+            key: (remindOn: value, sentAt: null),
+        },
+      );
+
+      String message(Invoice invoice) =>
+          invoice.whatsappMessage(ar, 'زيوت التحرير', today: _today);
+
+      test(
+        'the caption adds «معاد تغيير زيت الفتيس الجاي يوم 10 مارس 2027 تقريبًا» after the engine line',
+        () {
+          final text = message(
+            both({
+              OilKind.engine: DateTime(2026, 10, 11),
+              OilKind.gearbox: DateTime(2027, 3, 10),
+            }),
+          );
+
+          expect(text.split('\n').skip(1), [
+            engineLine,
+            'معاد تغيير زيت الفتيس الجاي يوم 10 مارس 2027 تقريبًا',
+          ]);
+        },
+      );
+
+      test('a gearbox reminder alone adds only its own line', () {
+        final text = message(both({OilKind.gearbox: DateTime(2027, 3, 10)}));
+
+        expect(text.split('\n').skip(1), [
+          'معاد تغيير زيت الفتيس الجاي يوم 10 مارس 2027 تقريبًا',
+        ]);
+      });
+
+      test('a past gearbox day adds no line', () {
+        final text = message(
+          both({
+            OilKind.engine: DateTime(2026, 10, 11),
+            OilKind.gearbox: DateTime(2026, 9, 24),
+          }),
+        );
+
+        expect(text.split('\n').skip(1), [engineLine]);
+      });
+
+      test('a gearbox day today is still said', () {
+        final text = message(both({OilKind.gearbox: DateTime(2026, 9, 25)}));
+
+        expect(
+          text.endsWith('معاد تغيير زيت الفتيس الجاي يوم 25 سبتمبر تقريبًا'),
+          isTrue,
         );
       });
     });

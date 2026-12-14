@@ -10,7 +10,9 @@ import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/app_format.dart';
+import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/model/reminder.dart';
+import 'package:oil/features/sales/view/widgets/reminder_actions.dart';
 import 'package:oil/features/sales/view/widgets/reminder_text.dart';
 import 'package:oil/features/sales/view/widgets/reminder_tile.dart';
 import 'package:oil/features/sales/view/widgets/reminders_card.dart';
@@ -21,6 +23,7 @@ import 'package:oil/features/settings/view_model/settings_state.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
 
 import '../../../../support/pump_app.dart';
+import '../../../../support/reminders.dart';
 import '../../../../support/sales.dart';
 import '../../../../support/settings.dart';
 import '../../../../support/whatsapp.dart';
@@ -46,6 +49,8 @@ void main() {
     await loadAppFonts();
     await initializeDateFormatting();
     registerFallbackValue(DateTime(2026));
+    registerFallbackValue(OilKind.engine);
+    registerFallbackValue(sampleReminderDraft());
   });
 
   setUp(() async {
@@ -142,7 +147,7 @@ void main() {
       await tester.tap(find.text('واتساب'));
       await settle(tester);
 
-      verify(() => repository.setSentAt(1078, _clock)).called(1);
+      verify(() => repository.setSentAt(1, _clock)).called(1);
       expect(find.text(_opened('أحمد سعيد')), findsOneWidget);
       expect(find.text('تراجع'), findsOneWidget);
       await expectMeetsGuidelines(tester);
@@ -255,7 +260,7 @@ void main() {
       await tester.tap(find.text('تراجع'));
       await settle(tester);
 
-      verify(() => repository.setSentAt(1078, null)).called(1);
+      verify(() => repository.setSentAt(1, null)).called(1);
       expect(find.text(_opened('أحمد سعيد')), findsNothing);
       await settleSnackBar(tester);
     });
@@ -277,6 +282,38 @@ void main() {
       await settleSnackBar(tester);
     });
   });
+
+  testWidgets(
+    'sending one of a sale’s two reminders leaves the other’s button enabled',
+    (tester) async {
+      final engine = sampleReminder(id: 1, saleId: 1078, phone: '01012345678');
+      final gearbox = sampleReminder(
+        id: 2,
+        saleId: 1078,
+        kind: OilKind.gearbox,
+        phone: '01012345678',
+      );
+      final state = remindersState([engine, gearbox], sending: {1});
+      await tester.pumpWidget(
+        testApp(
+          Builder(
+            builder: (context) => Column(
+              children: [
+                reminderTile(context, state, engine),
+                reminderTile(context, state, gearbox),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      final tiles = tester
+          .widgetList<ReminderTile>(find.byType(ReminderTile))
+          .toList();
+      expect(tiles[0].onAction, isNull);
+      expect(tiles[1].onAction, isNotNull);
+    },
+  );
 
   group('the menu', () {
     Future<void> openMenu(WidgetTester tester) async {
@@ -325,7 +362,7 @@ void main() {
       await tester.tap(find.text('شيل'));
       await settle(tester);
 
-      verify(() => repository.setReminder(1078, null)).called(1);
+      verify(() => repository.deleteReminder(1)).called(1);
       expect(
         find.text('شلنا تذكير ${AppFormat.isolate('أحمد سعيد')}'),
         findsOneWidget,
@@ -343,12 +380,14 @@ void main() {
       await tester.tap(find.text('تراجع'));
       await settle(tester);
 
-      verify(() => repository.setReminder(1078, _reminder.remindOn)).called(1);
+      verify(
+        () => repository.setReminder(1078, OilKind.engine, _reminder.remindOn),
+      ).called(1);
       await settleSnackBar(tester);
     });
 
     testWidgets('the undo works after the row left the list', (tester) async {
-      when(() => repository.setReminder(any(), null)).thenAnswer((_) async {
+      when(() => repository.deleteReminder(any())).thenAnswer((_) async {
         stream.add(const Right([]));
         return const Right(unit);
       });
@@ -363,7 +402,9 @@ void main() {
       await tester.tap(find.text('تراجع'));
       await settle(tester);
 
-      verify(() => repository.setReminder(1078, _reminder.remindOn)).called(1);
+      verify(
+        () => repository.setReminder(1078, OilKind.engine, _reminder.remindOn),
+      ).called(1);
       await settleSnackBar(tester);
     });
 
@@ -371,7 +412,7 @@ void main() {
       tester,
     ) async {
       when(
-        () => repository.setReminder(any(), any()),
+        () => repository.deleteReminder(any()),
       ).thenAnswer((_) async => const Left(_failure));
       await pumpCard(tester);
       await openMenu(tester);
@@ -390,7 +431,7 @@ void main() {
       await tester.tap(find.text('شيل'));
       await settle(tester);
       when(
-        () => repository.setReminder(any(), any()),
+        () => repository.setReminder(any(), any(), any()),
       ).thenAnswer((_) async => const Left(_failure));
 
       await tester.tap(find.text('تراجع'));

@@ -1,5 +1,6 @@
 import '../../../../core/utils/app_format.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../products/model/oil_change.dart';
 import '../../../products/view/widgets/product_text.dart';
 import '../../model/invoice.dart';
 import '../../model/line_unit.dart';
@@ -7,6 +8,7 @@ import '../../model/reminder.dart';
 import '../../model/sale_line.dart';
 import '../../model/sale_summary.dart';
 import '../../model/stock.dart';
+import 'reminder_text.dart';
 
 enum SaleBadge { cash, debt, partial, paidOff, voided }
 
@@ -71,8 +73,10 @@ extension InvoiceText on Invoice {
     final lines = [
       text,
       if (owesOnOthers) '*${ar.whatsappBalanceLine(AppFormat.money(owed))}*',
-      if (remindOn case final day? when daysBetween(today, day) >= 0)
-        ar.whatsappNextChange(AppFormat.dayMonth(day, 'ar')),
+      for (final kind in OilKind.values)
+        if (reminders[kind]?.remindOn case final day?
+            when daysBetween(today, day) >= 0)
+          kind.whatsappNext(ar, AppFormat.dayMonthFrom(day, 'ar', from: today)),
     ];
     return lines.join('\n');
   }

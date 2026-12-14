@@ -13,6 +13,7 @@ import 'package:oil/core/widgets/app_bottom_sheet.dart';
 import 'package:oil/core/widgets/contact_phone_button.dart';
 import 'package:oil/core/widgets/custom_elevated_button.dart';
 import 'package:oil/core/widgets/custom_text_input.dart';
+import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/model/reminder.dart';
 import 'package:oil/features/sales/view/widgets/reminder_sheet.dart';
 import 'package:oil/features/sales/view_model/reminder_cubit.dart';
@@ -39,6 +40,8 @@ void main() {
     await loadAppFonts();
     await initializeDateFormatting();
     registerFallbackValue(DateTime(2026));
+    registerFallbackValue(OilKind.engine);
+    registerFallbackValue(sampleReminderDraft());
   });
 
   setUp(() async {
@@ -80,6 +83,18 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('a gearbox target titles the sheet «تذكير تغيير زيت الفتيس»', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      sampleReminderTarget(kind: OilKind.gearbox, oilGrade: '80W-90'),
+    );
+
+    expect(find.text('تذكير تغيير زيت الفتيس'), findsOneWidget);
+    expect(find.text('تذكير تغيير الزيت'), findsNothing);
+  });
+
   testWidgets('opens on, at the grade’s months, with the day it makes', (
     tester,
   ) async {
@@ -87,7 +102,7 @@ void main() {
 
     expect(find.text('تذكير تغيير الزيت'), findsOneWidget);
     expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
-    expect(find.byType(ChoiceChip), findsNWidgets(6));
+    expect(find.byType(ChoiceChip), findsNWidgets(7));
     expect(_selected(tester, '6 شهور'), isTrue);
     expect(_selected(tester, '4 شهور'), isFalse);
     expect(
@@ -96,6 +111,13 @@ void main() {
     );
     expect(find.text('حفظ'), findsOneWidget);
     expect(find.byType(ContactPhoneButton), findsNothing);
+  });
+
+  testWidgets('a gearbox target opens with the gearbox switch', (tester) async {
+    await open(tester, sampleReminderTarget(kind: OilKind.gearbox));
+
+    expect(find.text('فكّرني بتغيير زيت الفتيس'), findsOneWidget);
+    expect(find.text('فكّرني بتغيير الزيت'), findsNothing);
   });
 
   testWidgets('a stored date a chip makes preselects that chip', (
@@ -129,7 +151,9 @@ void main() {
     await tester.tap(find.text('حفظ'));
     await tester.pumpAndSettle();
 
-    verify(() => repository.setReminder(1078, DateTime(2026, 6, 10))).called(1);
+    verify(
+      () => repository.setReminder(1078, OilKind.engine, DateTime(2026, 6, 10)),
+    ).called(1);
     expect(results, [true]);
     expect(find.text('تذكير تغيير الزيت'), findsNothing);
   });
@@ -145,7 +169,7 @@ void main() {
     await tester.tap(find.text('حفظ'));
     await tester.pumpAndSettle();
 
-    verify(() => repository.setReminder(1078, null)).called(1);
+    verify(() => repository.setReminder(1078, OilKind.engine, null)).called(1);
     expect(results, [true]);
   });
 
@@ -179,7 +203,9 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
-    verify(() => repository.setReminder(1078, DateTime(2026, 7, 20))).called(1);
+    verify(
+      () => repository.setReminder(1078, OilKind.engine, DateTime(2026, 7, 20)),
+    ).called(1);
   });
 
   group('the phone', () {
@@ -206,7 +232,12 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(
-        () => repository.setReminder(1078, _fourMonths, phone: '01012345678'),
+        () => repository.setReminder(
+          1078,
+          OilKind.engine,
+          _fourMonths,
+          phone: '01012345678',
+        ),
       ).called(1);
       expect(results, [true]);
     });
@@ -240,7 +271,7 @@ void main() {
     tester,
   ) async {
     when(
-      () => repository.setReminder(any(), any()),
+      () => repository.setReminder(any(), any(), any()),
     ).thenAnswer((_) async => const Left(DatabaseFailure('x')));
     await open(tester, sampleReminderTarget());
 
@@ -254,7 +285,7 @@ void main() {
     await settleSnackBar(tester);
 
     when(
-      () => repository.setReminder(any(), any()),
+      () => repository.setReminder(any(), any(), any()),
     ).thenAnswer((_) async => const Right(unit));
     await tester.tap(find.text('حفظ'));
     await tester.pumpAndSettle();
@@ -267,7 +298,7 @@ void main() {
     (tester) async {
       final gate = Completer<Either<Failure, Unit>>();
       when(
-        () => repository.setReminder(any(), any()),
+        () => repository.setReminder(any(), any(), any()),
       ).thenAnswer((_) => gate.future);
       await open(tester, sampleReminderTarget());
 
@@ -305,7 +336,12 @@ void main() {
 
       expect(results, [false]);
       verifyNever(
-        () => repository.setReminder(any(), any(), phone: any(named: 'phone')),
+        () => repository.setReminder(
+          any(),
+          any(),
+          any(),
+          phone: any(named: 'phone'),
+        ),
       );
     },
   );
@@ -321,12 +357,17 @@ void main() {
     expect(results, [false]);
     expect(find.text('تذكير تغيير الزيت'), findsNothing);
     verifyNever(
-      () => repository.setReminder(any(), any(), phone: any(named: 'phone')),
+      () => repository.setReminder(
+        any(),
+        any(),
+        any(),
+        phone: any(named: 'phone'),
+      ),
     );
 
     final gate = Completer<Either<Failure, Unit>>();
     when(
-      () => repository.setReminder(any(), any()),
+      () => repository.setReminder(any(), any(), any()),
     ).thenAnswer((_) => gate.future);
     await tester.tap(find.text('افتح'));
     await tester.pumpAndSettle();

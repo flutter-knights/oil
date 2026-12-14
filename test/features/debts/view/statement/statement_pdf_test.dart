@@ -130,7 +130,9 @@ void main() {
         sampleInvoice(
           id: 1042,
           isDebt: true,
-          lines: List.filled(30, sampleInvoiceLine()),
+          lines: [
+            for (var id = 1; id <= 30; id++) sampleInvoiceLine(productId: id),
+          ],
         ),
       ];
 
@@ -145,6 +147,30 @@ void main() {
       expect(pdf.streams.where((s) => s.contains(_totalSize)), hasLength(1));
     },
   );
+
+  test('identical lines on an invoice print as one row', () async {
+    Future<int> texts(List<InvoiceLine> lines) async {
+      final pdf = await render(
+        [sampleInvoice(id: 1042, isDebt: true, lines: lines)],
+        full: false,
+        shop: sampleSettings(),
+      );
+      return pdfTextCount(pdf.drawing);
+    }
+
+    final split = await texts([
+      sampleInvoiceLine(qty: 1),
+      sampleInvoiceLine(qty: 2),
+    ]);
+    final merged = await texts([sampleInvoiceLine(qty: 3)]);
+    final different = await texts([
+      sampleInvoiceLine(qty: 1),
+      sampleInvoiceLine(productId: 2, qty: 2),
+    ]);
+
+    expect(split, merged);
+    expect(split, lessThan(different));
+  });
 
   test('a voided payment is left out of the full statement', () async {
     final withPayment = await render(

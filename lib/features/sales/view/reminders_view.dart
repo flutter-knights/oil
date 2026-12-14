@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/routes/app_routes.dart';
 import '../../../app/theme/app_icons.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_tone.dart';
@@ -8,6 +10,7 @@ import '../../../core/constants/locale_info.dart';
 import '../../../core/presentation/utils/enum_localization.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/custom_badge.dart';
+import '../../../core/widgets/custom_elevated_button.dart';
 import '../../../core/widgets/custom_empty_view.dart';
 import '../../../core/widgets/custom_error_view.dart';
 import '../../../core/widgets/divided_list.dart';
@@ -34,8 +37,15 @@ class RemindersView extends StatelessWidget {
         final sendable = state.sendable;
         final noPhone = state.noPhone;
         final notified = state.notified;
+        final newReminder = CustomElevatedButton(
+          size: ButtonSize.compact,
+          icon: AppIcons.add,
+          onPressed: () => context.push(AppRoutes.newReminderPath),
+          child: Text(l10n.newReminder),
+        );
         return AppScaffold(
           title: l10n.remindersTitle,
+          actions: [newReminder],
           body: switch (state) {
             RemindersState(:final failure?) => ScrollableCenter(
               child: CustomErrorView(
@@ -51,6 +61,7 @@ class RemindersView extends StatelessWidget {
                 icon: AppIcons.droplet,
                 title: l10n.remindersEmpty,
                 message: l10n.remindersEmptyHint,
+                action: newReminder,
               ),
             ),
             _ => SingleChildScrollView(

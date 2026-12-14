@@ -16,6 +16,7 @@ import '../../../core/utils/money.dart';
 import '../../../core/widgets/app_autocomplete_field.dart';
 import '../../../core/widgets/choice_chips.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/app_switch_tile.dart';
 import '../../../core/widgets/callout_panel.dart';
 import '../../../core/widgets/custom_elevated_button.dart';
 import '../../../core/widgets/custom_error_view.dart';
@@ -24,16 +25,18 @@ import '../../../core/widgets/custom_segmented_control.dart';
 import '../../../core/widgets/custom_snackbar.dart';
 import '../../../core/widgets/form_footer.dart';
 import '../../../core/widgets/money_text.dart';
+import '../../../core/widgets/phone_field.dart';
 import '../../../core/widgets/scrollable_center.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../products/model/oil_change.dart';
 import '../model/sale_line.dart';
 import '../view_model/new_sale_cubit.dart';
 import '../view_model/new_sale_state.dart';
 import 'widgets/deferred_remainder_field.dart';
-import 'widgets/phone_field.dart';
 import 'widgets/reminder_choices.dart';
+import 'widgets/reminder_text.dart';
 import 'widgets/sale_line_card.dart';
 import 'widgets/sale_line_sheet.dart';
 import 'widgets/stock_shortage_sheet.dart';
@@ -157,21 +160,42 @@ class _NewSaleViewState extends State<NewSaleView> {
           previous.isDebt != current.isDebt ||
           previous.lines != current.lines ||
           previous.errors != current.errors ||
-          previous.reminder != current.reminder,
-      builder: (context, state) => SingleChildScrollView(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.s12,
-          children: [
-            SectionCard(child: _customer(state, l10n, cubit)),
-            SectionCard(child: _lines(state, l10n)),
-            if (state.saleDay case final from? when state.oilVisit != null)
-              SectionCard(child: _reminder(state, l10n, cubit, from)),
-            SectionCard(child: _payment(state, l10n, cubit)),
-          ],
-        ),
-      ),
+          previous.reminders != current.reminders,
+      builder: (context, state) {
+        final from = state.saleDay;
+        final visits = state.visits;
+        final due = state.remindFrom(from);
+        return SingleChildScrollView(
+          padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.s12,
+            children: [
+              SectionCard(child: _customer(state, l10n, cubit)),
+              SectionCard(child: _lines(state, l10n)),
+              if (from != null)
+                for (final MapEntry(key: kind, value: visit) in visits.entries)
+                  SectionCard(
+                    key: ValueKey(kind),
+                    child: _reminder(
+                      state,
+                      l10n,
+                      cubit,
+                      kind,
+                      changedOn: from,
+                      grade: visit.grade,
+                      remindOn: due[kind],
+                      asksPhone:
+                          due.isNotEmpty &&
+                          kind == due.keys.last &&
+                          state.asksReminderPhone,
+                    ),
+                  ),
+              SectionCard(child: _payment(state, l10n, cubit)),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -229,23 +253,38 @@ class _NewSaleViewState extends State<NewSaleView> {
     NewSaleState state,
     AppLocalizations l10n,
     NewSaleCubit cubit,
-    DateTime from,
-  ) {
+    OilKind kind, {
+    required DateTime changedOn,
+    required String grade,
+    required DateTime? remindOn,
+    required bool asksPhone,
+  }) {
+    final pick = state.pick(kind);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.s12,
       children: [
-        ReminderChoices(
-          on: state.reminder.on,
-          onToggled: cubit.reminderToggled,
-          span: state.activeSpan,
-          onSpan: cubit.reminderSpanPicked,
-          remindOn: state.remindOn,
-          pickedDay: state.reminder.day,
-          saleDay: from,
-          onDayPicked: cubit.reminderDayPicked,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.s8,
+          children: [
+            AppSwitchTile(
+              title: kind.switchTitle(l10n),
+              value: pick.on,
+              onChanged: (on) => cubit.reminderToggled(kind, on),
+            ),
+            if (pick.on)
+              ReminderChoices(
+                span: pick.activeSpan(grade, kind: kind),
+                onSpan: (span) => cubit.reminderSpanPicked(kind, span),
+                remindOn: remindOn,
+                pickedDay: pick.day,
+                changedOn: changedOn,
+                onDayPicked: (day) => cubit.reminderDayPicked(kind, day),
+              ),
+          ],
         ),
-        if (state.asksReminderPhone) _phone(l10n.reminderNoPhone),
+        if (asksPhone) _phone(l10n.reminderNoPhone),
       ],
     );
   }

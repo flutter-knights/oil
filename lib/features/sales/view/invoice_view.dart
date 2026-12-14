@@ -26,6 +26,7 @@ import '../../../core/widgets/form_footer.dart';
 import '../../../core/widgets/scrollable_center.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../products/model/oil_change.dart';
 import '../../settings/view_model/settings_cubit.dart';
 import '../model/invoice.dart';
 import '../model/reminder.dart';
@@ -34,6 +35,7 @@ import '../view_model/invoice_state.dart';
 import 'invoice/invoice_pdf.dart';
 import 'widgets/invoice_send_sheet.dart';
 import 'widgets/reminder_sheet.dart';
+import 'widgets/reminder_text.dart';
 import 'widgets/sale_text.dart';
 import 'widgets/void_sale_sheet.dart';
 
@@ -114,7 +116,7 @@ class _InvoiceViewState extends State<InvoiceView> {
         ),
       ),
     );
-    final target = invoice.reminderTarget;
+    final targets = invoice.reminderTargets;
     return Column(
       children: [
         if (invoice.isVoided)
@@ -127,13 +129,21 @@ class _InvoiceViewState extends State<InvoiceView> {
             ),
           ),
         Expanded(child: preview),
-        if (target != null)
+        if (targets.isNotEmpty)
           Padding(
             padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
-            child: _ReminderRow(
-              remindOn: invoice.remindOn,
-              sent: invoice.sentAt != null,
-              onPressed: () => _remind(target),
+            child: Column(
+              spacing: AppSpacing.s8,
+              children: [
+                for (final target in targets)
+                  _ReminderRow(
+                    kind: target.kind,
+                    remindOn: target.remindOn,
+                    soldOn: invoice.createdAt,
+                    sent: invoice.reminders[target.kind]?.sentAt != null,
+                    onPressed: () => _remind(target),
+                  ),
+              ],
             ),
           ),
       ],
@@ -227,12 +237,16 @@ class _InvoiceViewState extends State<InvoiceView> {
 }
 
 class _ReminderRow extends StatelessWidget {
+  final OilKind kind;
   final DateTime? remindOn;
+  final DateTime soldOn;
   final bool sent;
   final VoidCallback onPressed;
 
   const _ReminderRow({
+    required this.kind,
     required this.remindOn,
+    required this.soldOn,
     required this.sent,
     required this.onPressed,
   });
@@ -246,10 +260,12 @@ class _ReminderRow extends StatelessWidget {
         horizontal: AppSpacing.s14,
       ),
       child: AppListTile(
-        title: due == null ? l10n.reminderNone : l10n.reminderNextTitle,
+        title: kind.nextTitle(l10n),
         subtitle: due == null
-            ? null
-            : l10n.reminderDueDay(AppFormat.dayMonth(due, context.locale)),
+            ? l10n.reminderNone
+            : l10n.reminderDueDay(
+                AppFormat.dayMonthFrom(due, context.locale, from: soldOn),
+              ),
         meta: sent
             ? CustomBadge(text: l10n.reminderSent, tone: AppTone.neutral)
             : null,

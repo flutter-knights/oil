@@ -28,14 +28,20 @@ import '../../features/products/view_model/restock_cubit.dart';
 import '../../features/profits/view/profits_view.dart';
 import '../../features/profits/view_model/profits_cubit.dart';
 import '../../features/sales/view/invoice_view.dart';
+import '../../features/sales/view/new_reminder_view.dart';
 import '../../features/sales/view/new_sale_view.dart';
 import '../../features/sales/view/reminders_view.dart';
 import '../../features/sales/view/sales_view.dart';
 import '../../features/sales/view/widgets/reminders_card.dart';
 import '../../features/sales/view_model/invoice_cubit.dart';
+import '../../features/sales/view_model/new_reminder_cubit.dart';
 import '../../features/sales/view_model/new_sale_cubit.dart';
 import '../../features/sales/view_model/sales_cubit.dart';
 import '../../features/settings/view/settings_view.dart';
+import '../../features/suppliers/view/supplier_view.dart';
+import '../../features/suppliers/view/suppliers_view.dart';
+import '../../features/suppliers/view_model/supplier_cubit.dart';
+import '../../features/suppliers/view_model/suppliers_cubit.dart';
 import '../gallery/gallery_view.dart';
 import '../widgets/main_nav_scaffold.dart';
 import 'app_routes.dart';
@@ -174,6 +180,42 @@ abstract final class AppRouter {
       GoRoute(
         path: AppRoutes.oilRemindersPath,
         pageBuilder: (context, state) => _page(state, const RemindersView()),
+      ),
+      GoRoute(
+        path: AppRoutes.newReminderPath,
+        pageBuilder: (context, state) => _page(
+          state,
+          BlocProvider(
+            create: (_) =>
+                sl<NewReminderCubit>()..start(customerId: state.extra as int?),
+            child: const NewReminderView(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.suppliersPath,
+        pageBuilder: (context, state) => _page(
+          state,
+          BlocProvider(
+            create: (_) => sl<SuppliersCubit>()..watch(),
+            child: const SuppliersView(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.supplierPath,
+        redirect: (context, state) =>
+            state.extra is int ? null : AppRoutes.debtsPath,
+        pageBuilder: (context, state) {
+          final id = state.extra as int;
+          return _page(
+            state,
+            BlocProvider(
+              create: (_) => sl<SupplierCubit>()..watch(id),
+              child: SupplierView(id: id),
+            ),
+          );
+        },
       ),
       StatefulShellRoute.indexedStack(
         pageBuilder: (context, state, navigationShell) =>

@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1244,11 +1241,17 @@ abstract class AppLocalizations {
   /// **'إجمالي حسابك لحد النهارده: {owed} ج.م'**
   String whatsappBalanceLine(String owed);
 
-  /// The last line of an oil-change invoice's caption on WhatsApp, always Arabic: the day of the reminder, when it is today or later
+  /// A line of an invoice's caption on WhatsApp, always Arabic: the day of the engine-oil reminder, when it is today or later
   ///
   /// In ar, this message translates to:
   /// **'معاد تغيير الزيت الجاي يوم {date} تقريبًا، نشوفك بالسلامة'**
   String whatsappNextChange(String date);
+
+  /// A line of an invoice's caption on WhatsApp, always Arabic, after the engine line: the day of the gearbox-oil reminder, when it is today or later
+  ///
+  /// In ar, this message translates to:
+  /// **'معاد تغيير زيت الفتيس الجاي يوم {date} تقريبًا'**
+  String whatsappNextGearboxChange(String date);
 
   /// The statement PDF's closing total of every invoice (always Arabic)
   ///
@@ -2533,6 +2536,24 @@ abstract class AppLocalizations {
   /// **'السعر أقل من التكلفة — التكلفة {cost} ج.م'**
   String fieldPriceBelowCostOf(String cost);
 
+  /// Field error on the new-supplier sheet when the name matches another supplier's, folded
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه مورد بالاسم ده'**
+  String get fieldDuplicateSupplier;
+
+  /// Field error on the new supplier invoice sheet when the amount paid now is above the invoice total
+  ///
+  /// In ar, this message translates to:
+  /// **'أكبر من إجمالي الفاتورة'**
+  String get fieldAboveTotal;
+
+  /// Field error on the supplier payment sheet when the amount is above what the shop owes the supplier
+  ///
+  /// In ar, this message translates to:
+  /// **'أكبر من اللي علينا'**
+  String get fieldAboveOwed;
+
   /// Marks a debt recorded without items, owed from before the app: 07's card badge, the invoice and statement PDFs, and 06's button
   ///
   /// In ar, this message translates to:
@@ -2592,11 +2613,46 @@ abstract class AppLocalizations {
   /// **'أهلًا يا {name}، معاك {shop}. آخر مرة غيّرنا زيت عربيتك كانت يوم {date}، ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.'**
   String reminderMessageFirstNoPlate(String name, String shop, String date);
 
+  /// Gearbox-oil reminder sent on WhatsApp, always Arabic, for a car with a plate
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا يا {name}، معاك {shop}. آخر مرة غيّرنا زيت فتيس عربية {plate} كانت يوم {date}، ومعاد تغيير زيت الفتيس الجاي قرّب تقريبًا. تنوّرنا في أي وقت.'**
+  String reminderMessageGearbox(
+    String name,
+    String shop,
+    String plate,
+    String date,
+  );
+
+  /// Gearbox-oil reminder sent on WhatsApp, always Arabic, for a car with no plate
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا يا {name}، معاك {shop}. آخر مرة غيّرنا زيت فتيس عربيتك كانت يوم {date}، ومعاد تغيير زيت الفتيس الجاي قرّب تقريبًا. تنوّرنا في أي وقت.'**
+  String reminderMessageGearboxNoPlate(String name, String shop, String date);
+
+  /// First word of a gearbox-oil reminder's subtitle on the reminders list and home's card
+  ///
+  /// In ar, this message translates to:
+  /// **'فتيس'**
+  String get reminderGearboxTag;
+
+  /// In a reminder's subtitle, in place of an invoice number, for a reminder added with no sale
+  ///
+  /// In ar, this message translates to:
+  /// **'زيت العميل'**
+  String get reminderOwnOil;
+
   /// 03's switch row, shown when the lines make an oil change: set a reminder for the next one
   ///
   /// In ar, this message translates to:
   /// **'فكّرني بتغيير الزيت'**
   String get reminderSwitch;
+
+  /// 03's second switch row, shown when the lines make a gearbox-oil change: set a reminder for the next one
+  ///
+  /// In ar, this message translates to:
+  /// **'فكّرني بتغيير زيت الفتيس'**
+  String get reminderSwitchGearbox;
 
   /// Reminder choice: two weeks after the sale
   ///
@@ -2610,6 +2666,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{0 شهر} =1{شهر} =2{شهرين} few{{count} شهور} many{{count} شهر} other{{count} شهر}}'**
   String reminderSpanMonths(int count);
 
+  /// Reminder choice: a year after the sale, the last day the calendar allows
+  ///
+  /// In ar, this message translates to:
+  /// **'سنة'**
+  String get reminderSpanYear;
+
   /// Reminder button that opens the calendar, before a day is picked
   ///
   /// In ar, this message translates to:
@@ -2622,11 +2684,17 @@ abstract class AppLocalizations {
   /// **'معاد التغيير الجاي: يوم {date} تقريبًا'**
   String reminderDueLine(String date);
 
-  /// 08's reminder row title; the day sits under it (reminderDueDay)
+  /// 08's engine-oil reminder row title; the day sits under it (reminderDueDay)
   ///
   /// In ar, this message translates to:
   /// **'معاد التغيير الجاي'**
   String get reminderNextTitle;
+
+  /// 08's gearbox-oil reminder row title; the day sits under it (reminderDueDay)
+  ///
+  /// In ar, this message translates to:
+  /// **'معاد تغيير الفتيس الجاي'**
+  String get reminderNextTitleGearbox;
 
   /// 08's reminder row subtitle: the day the next oil change is estimated
   ///
@@ -2640,7 +2708,7 @@ abstract class AppLocalizations {
   /// **'من غير رقم مش هنقدر نبعتله تذكير'**
   String get reminderNoPhone;
 
-  /// 08's row for an oil-change invoice that has no reminder
+  /// 08's reminder row subtitle for a kind that has no reminder; the title says which kind
   ///
   /// In ar, this message translates to:
   /// **'من غير تذكير'**
@@ -2670,11 +2738,17 @@ abstract class AppLocalizations {
   /// **'حفظ'**
   String get reminderSave;
 
-  /// The reminder sheet's title
+  /// The reminder sheet's title for an engine-oil reminder
   ///
   /// In ar, this message translates to:
   /// **'تذكير تغيير الزيت'**
   String get reminderSheetTitle;
+
+  /// The reminder sheet's title for a gearbox-oil reminder
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير تغيير زيت الفتيس'**
+  String get reminderSheetTitleGearbox;
 
   /// Title of the oil-change reminders list and of home's card
   ///
@@ -2759,6 +2833,342 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'شلنا تذكير {name}'**
   String reminderRemoved(String name);
+
+  /// Title of the own-oil reminder screen and the reminders list's action that opens it
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير جديد'**
+  String get newReminder;
+
+  /// Segment for an engine-oil reminder on the new reminder screen
+  ///
+  /// In ar, this message translates to:
+  /// **'زيت ماتور'**
+  String get reminderKindEngine;
+
+  /// Segment for a gearbox-oil reminder on the new reminder screen
+  ///
+  /// In ar, this message translates to:
+  /// **'زيت فتيس'**
+  String get reminderKindGearbox;
+
+  /// Label of the day the oil was changed, on the new reminder screen
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم التغيير'**
+  String get newReminderChangedOn;
+
+  /// Snackbar after a new reminder was saved
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجل التذكير'**
+  String get newReminderSaved;
+
+  /// Tooltip of 06's store button that opens the supplier accounts
+  ///
+  /// In ar, this message translates to:
+  /// **'الموردين'**
+  String get suppliersTooltip;
+
+  /// Title of the supplier accounts list
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابات الموردين'**
+  String get suppliersTitle;
+
+  /// The supplier list's app-bar button and the title of the new-supplier sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'مورد جديد'**
+  String get newSupplier;
+
+  /// Caption over the total the shop owes all its suppliers
+  ///
+  /// In ar, this message translates to:
+  /// **'علينا للموردين'**
+  String get suppliersOwedCaption;
+
+  /// Under the total on the supplier list: how many suppliers are still owed out of all of them
+  ///
+  /// In ar, this message translates to:
+  /// **'{owing, plural, =0{مفيش مورد ليه فلوس من {count}} one{مورد واحد من {count} لسه ليه فلوس} two{موردين من {count} لسه ليهم فلوس} few{{owing} موردين من {count} لسه ليهم فلوس} many{{owing} مورد من {count} لسه ليهم فلوس} other{{owing} مورد من {count} لسه ليهم فلوس}}'**
+  String suppliersOwing(int owing, int count);
+
+  /// Note over the supplier rows: the largest amount owed comes first
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتبين من الأكتر علينا'**
+  String get suppliersSorted;
+
+  /// A supplier row's subtitle while the shop owes it money
+  ///
+  /// In ar, this message translates to:
+  /// **'علينا {amount} ج.م'**
+  String supplierOwes(String amount);
+
+  /// Badge on a supplier row the shop owes nothing
+  ///
+  /// In ar, this message translates to:
+  /// **'خالص'**
+  String get supplierSettled;
+
+  /// Title of the supplier list's empty state
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش موردين'**
+  String get suppliersEmpty;
+
+  /// Message under the supplier list's empty state
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف الشركة اللي بتاخد منها زيت بالأجل، وسجّل فواتيرها ودفعاتها، وهتعرف فاضل كام لكل شركة.'**
+  String get suppliersEmptyMessage;
+
+  /// Button of the supplier list's empty state that opens the new-supplier sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف أول مورد'**
+  String get suppliersEmptyAction;
+
+  /// The new-supplier sheet's name field
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المورد'**
+  String get supplierName;
+
+  /// Helper under the new-supplier sheet's old-debt amount
+  ///
+  /// In ar, this message translates to:
+  /// **'لو علينا فلوس للشركة دي من قبل التطبيق'**
+  String get supplierOpeningHelper;
+
+  /// The new-supplier sheet's date button: the day the old debt is owed since
+  ///
+  /// In ar, this message translates to:
+  /// **'من يوم {day}'**
+  String supplierSince(String day);
+
+  /// Primary button of the new-supplier sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ المورد'**
+  String get saveSupplier;
+
+  /// Title of the new supplier invoice sheet, and the supplier page's button that opens it
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة جديدة'**
+  String get supplierNewInvoice;
+
+  /// Title of the supplier payment sheet, and the supplier page's button that opens it
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة'**
+  String get supplierPay;
+
+  /// Label over the new supplier invoice sheet's date button
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get supplierDayLabel;
+
+  /// The new supplier invoice sheet's date button while the day is today
+  ///
+  /// In ar, this message translates to:
+  /// **'النهارده، {day}'**
+  String supplierToday(String day);
+
+  /// The new supplier invoice sheet's total field
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الفاتورة'**
+  String get supplierInvoiceTotal;
+
+  /// The new supplier invoice sheet's field for what was paid with the invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعت كام دلوقتي'**
+  String get supplierPaidNow;
+
+  /// Helper under the new supplier invoice sheet's paid-now field
+  ///
+  /// In ar, this message translates to:
+  /// **'لو ما دفعتش حاجة سيبها 0'**
+  String get supplierPaidNowHelper;
+
+  /// Chip on the new supplier invoice sheet that fills paid-now with the whole total
+  ///
+  /// In ar, this message translates to:
+  /// **'كله · {amount}'**
+  String supplierPayAll(String amount);
+
+  /// Total above the new supplier invoice sheet's button: what the shop will still owe on this invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'هيفضل علينا من الفاتورة دي'**
+  String get supplierInvoiceLeft;
+
+  /// Primary button of the new supplier invoice sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الفاتورة'**
+  String get saveSupplierInvoice;
+
+  /// Under the supplier payment sheet's title: the supplier and what the shop owes it
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} · علينا {amount} ج.م'**
+  String supplierPaymentSubtitle(String name, String amount);
+
+  /// A supplier invoice by its day, with the year only when it is not this year's
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة {day}'**
+  String supplierInvoiceTitle(String day);
+
+  /// A supplier's opening balance, owed from before the app, named in a list of invoices
+  ///
+  /// In ar, this message translates to:
+  /// **'المديونية القديمة'**
+  String get supplierOpeningTitle;
+
+  /// Under an invoice in the supplier payment preview: what it owes before the payment
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقي {amount}'**
+  String supplierAllocationRemaining(String amount);
+
+  /// Supplier payment sheet: what the shop will owe the supplier once the payment is saved
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل علينا بعد الدفعة'**
+  String get supplierAfterPayment;
+
+  /// Under a supplier payment that went to one invoice: that invoice's day
+  ///
+  /// In ar, this message translates to:
+  /// **'على فاتورة {day}'**
+  String supplierShareOn(String day);
+
+  /// Under a supplier payment that went to the opening balance alone
+  ///
+  /// In ar, this message translates to:
+  /// **'على المديونية القديمة'**
+  String get supplierShareOnOpening;
+
+  /// One line of a supplier payment that paid several invoices: the amount and the invoice's day
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} على فاتورة {day}'**
+  String supplierShareLine(String amount, String day);
+
+  /// One line of a supplier payment that paid several invoices: the amount that went to the opening balance
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} على المديونية القديمة'**
+  String supplierShareLineOpening(String amount);
+
+  /// A supplier invoice's total, on its void sheet's card and under its row
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي {total} ج.م'**
+  String supplierTotalOf(String total);
+
+  /// What was paid of a supplier invoice's total, on its void sheet's card and under its row
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع {paid} من {total}'**
+  String supplierPaidOf(String paid, String total);
+
+  /// Title of the void supplier invoice sheet, with the invoice's day
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء فاتورة {day}'**
+  String voidSupplierInvoiceTitle(String day);
+
+  /// Void supplier invoice sheet: the invoice leaves the account and is no longer owed; its payments stay in the history marked void
+  ///
+  /// In ar, this message translates to:
+  /// **'الفاتورة هتتشال من الحساب ومش هتتحسب علينا، ودفعاتها هتفضل في سجل الدفعات مكتوب عليها ملغاة.'**
+  String get voidSupplierInvoiceKept;
+
+  /// Title of the void supplier invoice sheet for the supplier's opening balance
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء المديونية القديمة'**
+  String get voidSupplierOpeningTitle;
+
+  /// Void supplier invoice sheet: what was paid with the invoice is voided along with it
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي دفعته مع الفاتورة هيتلغي: {amount} ج.م'**
+  String voidSupplierPaidNow(String amount);
+
+  /// Void supplier invoice sheet: a payment that reached the invoice is voided whole, with its day and amount
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة {day} هتتلغي كلها: {amount} ج.م'**
+  String voidSupplierPaymentWhole(String day, String amount);
+
+  /// Void supplier invoice sheet: another invoice those payments also paid is owed again, by that much
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة {day} هترجع علينا {amount} ج.م'**
+  String voidSupplierReopens(String day, String amount);
+
+  /// Void supplier invoice sheet: the opening balance those payments also paid is owed again, by that much
+  ///
+  /// In ar, this message translates to:
+  /// **'المديونية القديمة هترجع علينا {amount} ج.م'**
+  String voidSupplierReopensOpening(String amount);
+
+  /// Void supplier sheets: what the shop will owe the supplier once the void is done
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل علينا بعد الإلغاء'**
+  String get supplierAfterVoid;
+
+  /// Title and primary button of the void supplier payment sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الدفعة'**
+  String get voidSupplierPaymentTitle;
+
+  /// Caption over what the shop still owes the supplier, on the supplier page
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل علينا'**
+  String get supplierRemaining;
+
+  /// On the supplier page's counter card: how many of the supplier's invoices are still owed
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{مفيش فواتير مفتوحة} one{فاتورة واحدة مفتوحة} two{فاتورتين مفتوحتين} few{{count} فواتير مفتوحة} many{{count} فاتورة مفتوحة} other{{count} فاتورة مفتوحة}}'**
+  String supplierOpenCount(int count);
+
+  /// Over the remaining amount at the end of an open supplier invoice row
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل'**
+  String get supplierLeft;
+
+  /// Caption under the supplier page's open invoices: a payment pays the oldest invoice first
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة بتسدد الأقدم الأول'**
+  String get supplierOldestFirst;
+
+  /// Badge on a supplier payment made with its invoice, which only voiding the invoice voids
+  ///
+  /// In ar, this message translates to:
+  /// **'مع الفاتورة'**
+  String get supplierWithInvoice;
+
+  /// Caption under the supplier page's payment history: a payment made with an invoice is voided with that invoice
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي اتدفع مع الفاتورة بيتلغي مع فاتورته'**
+  String get supplierWithInvoiceNote;
 }
 
 class _AppLocalizationsDelegate

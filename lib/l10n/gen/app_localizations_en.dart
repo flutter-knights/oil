@@ -720,6 +720,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String whatsappNextGearboxChange(String date) {
+    return 'Your next gearbox oil change is around $date';
+  }
+
+  @override
   String get statementTotalInvoices => 'Invoices total';
 
   @override
@@ -1491,6 +1496,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get fieldDuplicateSupplier => 'A supplier has this name';
+
+  @override
+  String get fieldAboveTotal => 'More than the invoice total';
+
+  @override
+  String get fieldAboveOwed => 'More than we owe';
+
+  @override
   String get openingDebt => 'Old debt';
 
   @override
@@ -1529,7 +1543,31 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String reminderMessageGearbox(
+    String name,
+    String shop,
+    String plate,
+    String date,
+  ) {
+    return 'Hello $name, this is $shop. We last changed the gearbox oil of car $plate on $date; the next gearbox oil change is coming up. Visit us any time.';
+  }
+
+  @override
+  String reminderMessageGearboxNoPlate(String name, String shop, String date) {
+    return 'Hello $name, this is $shop. We last changed your car\'s gearbox oil on $date; the next gearbox oil change is coming up. Visit us any time.';
+  }
+
+  @override
+  String get reminderGearboxTag => 'Gearbox';
+
+  @override
+  String get reminderOwnOil => 'Customer\'s oil';
+
+  @override
   String get reminderSwitch => 'Remind me about the oil change';
+
+  @override
+  String get reminderSwitchGearbox => 'Remind me to change the gearbox oil';
 
   @override
   String get reminderSpanTwoWeeks => '2 weeks';
@@ -1546,6 +1584,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get reminderSpanYear => 'A year';
+
+  @override
   String get reminderPickDay => 'Pick a day';
 
   @override
@@ -1555,6 +1596,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderNextTitle => 'Next oil change';
+
+  @override
+  String get reminderNextTitleGearbox => 'Next gearbox oil change';
 
   @override
   String reminderDueDay(String date) {
@@ -1581,6 +1625,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderSheetTitle => 'Oil-change reminder';
+
+  @override
+  String get reminderSheetTitleGearbox => 'Gearbox-oil reminder';
 
   @override
   String get remindersTitle => 'Due for an oil change';
@@ -1644,4 +1691,227 @@ class AppLocalizationsEn extends AppLocalizations {
   String reminderRemoved(String name) {
     return 'Removed the reminder for $name';
   }
+
+  @override
+  String get newReminder => 'New reminder';
+
+  @override
+  String get reminderKindEngine => 'Engine oil';
+
+  @override
+  String get reminderKindGearbox => 'Gearbox oil';
+
+  @override
+  String get newReminderChangedOn => 'Change day';
+
+  @override
+  String get newReminderSaved => 'Reminder saved';
+
+  @override
+  String get suppliersTooltip => 'Suppliers';
+
+  @override
+  String get suppliersTitle => 'Supplier accounts';
+
+  @override
+  String get newSupplier => 'New supplier';
+
+  @override
+  String get suppliersOwedCaption => 'We owe suppliers';
+
+  @override
+  String suppliersOwing(int owing, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      owing,
+      locale: localeName,
+      other: '$owing of $count suppliers still owed',
+      one: '1 of $count suppliers still owed',
+      zero: 'None of $count suppliers is owed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get suppliersSorted => 'Most owed first';
+
+  @override
+  String supplierOwes(String amount) {
+    return 'We owe $amount EGP';
+  }
+
+  @override
+  String get supplierSettled => 'Settled';
+
+  @override
+  String get suppliersEmpty => 'No suppliers yet';
+
+  @override
+  String get suppliersEmptyMessage =>
+      'Add each company you buy oil from on credit, record its invoices and payments, and see what is left for each.';
+
+  @override
+  String get suppliersEmptyAction => 'Add the first supplier';
+
+  @override
+  String get supplierName => 'Supplier name';
+
+  @override
+  String get supplierOpeningHelper => 'If we owed this company before the app';
+
+  @override
+  String supplierSince(String day) {
+    return 'Since $day';
+  }
+
+  @override
+  String get saveSupplier => 'Save supplier';
+
+  @override
+  String get supplierNewInvoice => 'New invoice';
+
+  @override
+  String get supplierPay => 'Payment';
+
+  @override
+  String get supplierDayLabel => 'Day';
+
+  @override
+  String supplierToday(String day) {
+    return 'Today, $day';
+  }
+
+  @override
+  String get supplierInvoiceTotal => 'Invoice total';
+
+  @override
+  String get supplierPaidNow => 'Paid now';
+
+  @override
+  String get supplierPaidNowHelper => 'Leave 0 if you paid nothing';
+
+  @override
+  String supplierPayAll(String amount) {
+    return 'All · $amount';
+  }
+
+  @override
+  String get supplierInvoiceLeft => 'Left on this invoice';
+
+  @override
+  String get saveSupplierInvoice => 'Save invoice';
+
+  @override
+  String supplierPaymentSubtitle(String name, String amount) {
+    return '$name · we owe $amount EGP';
+  }
+
+  @override
+  String supplierInvoiceTitle(String day) {
+    return '$day invoice';
+  }
+
+  @override
+  String get supplierOpeningTitle => 'The old debt';
+
+  @override
+  String supplierAllocationRemaining(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String get supplierAfterPayment => 'Left after the payment';
+
+  @override
+  String supplierShareOn(String day) {
+    return 'On the $day invoice';
+  }
+
+  @override
+  String get supplierShareOnOpening => 'On the old debt';
+
+  @override
+  String supplierShareLine(String amount, String day) {
+    return '$amount on the $day invoice';
+  }
+
+  @override
+  String supplierShareLineOpening(String amount) {
+    return '$amount on the old debt';
+  }
+
+  @override
+  String supplierTotalOf(String total) {
+    return 'Total $total EGP';
+  }
+
+  @override
+  String supplierPaidOf(String paid, String total) {
+    return 'Paid $paid of $total';
+  }
+
+  @override
+  String voidSupplierInvoiceTitle(String day) {
+    return 'Void the $day invoice';
+  }
+
+  @override
+  String get voidSupplierInvoiceKept =>
+      'The invoice leaves the account and is no longer owed; its payments stay in the payment history marked void.';
+
+  @override
+  String get voidSupplierOpeningTitle => 'Void the old debt';
+
+  @override
+  String voidSupplierPaidNow(String amount) {
+    return 'What you paid with the invoice is voided: $amount EGP';
+  }
+
+  @override
+  String voidSupplierPaymentWhole(String day, String amount) {
+    return 'The $day payment is voided whole: $amount EGP';
+  }
+
+  @override
+  String voidSupplierReopens(String day, String amount) {
+    return 'The $day invoice is owed again: $amount EGP';
+  }
+
+  @override
+  String voidSupplierReopensOpening(String amount) {
+    return 'The old debt is owed again: $amount EGP';
+  }
+
+  @override
+  String get supplierAfterVoid => 'Left after voiding';
+
+  @override
+  String get voidSupplierPaymentTitle => 'Void payment';
+
+  @override
+  String get supplierRemaining => 'We still owe';
+
+  @override
+  String supplierOpenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open invoices',
+      one: '1 open invoice',
+      zero: 'No open invoices',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get supplierLeft => 'Left';
+
+  @override
+  String get supplierOldestFirst => 'A payment pays the oldest first';
+
+  @override
+  String get supplierWithInvoice => 'With the invoice';
+
+  @override
+  String get supplierWithInvoiceNote =>
+      'A payment made with an invoice is voided with it';
 }

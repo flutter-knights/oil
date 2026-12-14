@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../../core/utils/day_clock.dart';
 import '../../../core/utils/search_text.dart';
 import '../../products/model/oil_change.dart';
+import 'reminder_draft.dart';
 
 enum ReminderSpan {
   twoWeeks(0),
@@ -10,7 +11,8 @@ enum ReminderSpan {
   twoMonths(2),
   threeMonths(3),
   fourMonths(4),
-  sixMonths(6);
+  sixMonths(6),
+  year(12);
 
   final int months;
 
@@ -27,8 +29,8 @@ enum ReminderSpan {
     orElse: () => fourMonths,
   );
 
-  static ReminderSpan forGrade(String grade) =>
-      forMonths(intervalMonths(grade));
+  static ReminderSpan forGrade(String grade, {OilKind kind = OilKind.engine}) =>
+      forMonths(intervalMonths(grade, kind: kind));
 
   static ReminderSpan? matching(DateTime saleDay, DateTime remindOn) {
     for (final span in values) {
@@ -57,13 +59,17 @@ class ReminderPick extends Equatable {
 
   const ReminderPick({this.on = false, this.span, this.day});
 
-  ReminderSpan? activeSpan(String grade) =>
-      day == null ? span ?? ReminderSpan.forGrade(grade) : null;
+  ReminderSpan? activeSpan(String grade, {OilKind kind = OilKind.engine}) =>
+      day == null ? span ?? ReminderSpan.forGrade(grade, kind: kind) : null;
 
-  DateTime? remindOn(DateTime saleDay, String grade) {
+  DateTime? remindOn(
+    DateTime saleDay,
+    String grade, {
+    OilKind kind = OilKind.engine,
+  }) {
     if (!on) return null;
     final picked = day;
-    if (picked == null) return activeSpan(grade)?.dueFrom(saleDay);
+    if (picked == null) return activeSpan(grade, kind: kind)?.dueFrom(saleDay);
     final first = reminderFirstDay(saleDay);
     final last = reminderLastDay(saleDay);
     return picked.isBefore(first)
@@ -84,24 +90,29 @@ class ReminderPick extends Equatable {
   List<Object?> get props => [on, span, day];
 }
 
-bool sameCar(String? a, String? b) {
-  final left = SearchText.fold(a ?? '');
-  final right = SearchText.fold(b ?? '');
-  return left.isEmpty || right.isEmpty || left == right;
-}
+bool isBlankPlate(String? plate) => SearchText.fold(plate ?? '').isEmpty;
+
+bool sameCar(String? a, String? b) =>
+    isBlankPlate(a) ||
+    isBlankPlate(b) ||
+    SearchText.fold(a ?? '') == SearchText.fold(b ?? '');
 
 class ReminderTarget extends Equatable {
-  final int saleId;
+  final int? saleId;
+  final int? reminderId;
+  final OilKind kind;
   final int customerId;
-  final DateTime saleDay;
+  final DateTime changedOn;
   final String oilGrade;
   final DateTime? remindOn;
   final bool hasPhone;
 
   const ReminderTarget({
-    required this.saleId,
+    this.saleId,
+    this.reminderId,
+    required this.kind,
     required this.customerId,
-    required this.saleDay,
+    required this.changedOn,
     required this.oilGrade,
     this.remindOn,
     required this.hasPhone,
@@ -110,8 +121,10 @@ class ReminderTarget extends Equatable {
   @override
   List<Object?> get props => [
     saleId,
+    reminderId,
+    kind,
     customerId,
-    saleDay,
+    changedOn,
     oilGrade,
     remindOn,
     hasPhone,
@@ -119,24 +132,28 @@ class ReminderTarget extends Equatable {
 }
 
 class Reminder extends Equatable {
-  final int saleId;
+  final int id;
+  final int? saleId;
+  final OilKind kind;
   final int customerId;
   final String name;
   final String? phone;
   final String? plate;
-  final DateTime saleDay;
+  final DateTime changedOn;
   final String oilBrand;
   final String oilGrade;
   final DateTime remindOn;
   final DateTime? sentAt;
 
   const Reminder({
-    required this.saleId,
+    required this.id,
+    this.saleId,
+    this.kind = OilKind.engine,
     required this.customerId,
     required this.name,
     this.phone,
     this.plate,
-    required this.saleDay,
+    required this.changedOn,
     required this.oilBrand,
     required this.oilGrade,
     required this.remindOn,
@@ -147,21 +164,35 @@ class Reminder extends Equatable {
 
   ReminderTarget get target => ReminderTarget(
     saleId: saleId,
+    reminderId: id,
+    kind: kind,
     customerId: customerId,
-    saleDay: saleDay,
+    changedOn: changedOn,
     oilGrade: oilGrade,
     remindOn: remindOn,
     hasPhone: canSend,
   );
 
+  ReminderDraft get draft => ReminderDraft(
+    customerId: customerId,
+    customerName: name,
+    plate: plate,
+    kind: kind,
+    changedOn: changedOn,
+    remindOn: remindOn,
+    sentAt: sentAt,
+  );
+
   @override
   List<Object?> get props => [
+    id,
     saleId,
+    kind,
     customerId,
     name,
     phone,
     plate,
-    saleDay,
+    changedOn,
     oilBrand,
     oilGrade,
     remindOn,

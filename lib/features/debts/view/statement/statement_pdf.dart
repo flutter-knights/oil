@@ -47,15 +47,19 @@ Future<Uint8List> buildStatementPdf(
       pw.SizedBox(height: 16),
       if (invoices.any((invoice) => !invoice.isOpening)) pdfBand(ar),
       for (final invoice in invoices) ...[
-        pdfInseparable([
-          _heading(ar, invoice),
-          if (invoice.lines.isNotEmpty) pdfLineRow(ar, invoice.lines.first),
-        ]),
-        for (final line in invoice.lines.skip(1))
-          pdfInseparable([
-            pw.Divider(height: 0.5, thickness: 0.5, color: pdfHairline),
-            pdfLineRow(ar, line),
-          ]),
+        ...switch (printedLines(invoice.lines)) {
+          [final first, ...final rest] => [
+            pdfInseparable([_heading(ar, invoice), pdfLineRow(ar, first)]),
+            for (final printed in rest)
+              pdfInseparable([
+                pw.Divider(height: 0.5, thickness: 0.5, color: pdfHairline),
+                pdfLineRow(ar, printed),
+              ]),
+          ],
+          _ => [
+            pdfInseparable([_heading(ar, invoice)]),
+          ],
+        },
         pdfInseparable([
           pw.Divider(height: 8, thickness: 0.5, color: pdfHairline),
           pdfTotalRow(ar, ar.total, invoice.total, color: pdfInk, size: 10),

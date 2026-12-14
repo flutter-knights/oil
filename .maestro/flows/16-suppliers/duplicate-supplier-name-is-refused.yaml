@@ -1,0 +1,22 @@
+appId: com.flutterknights.oil
+name: Suppliers - a second supplier with a taken name shows «فيه مورد بالاسم ده» and saves nothing
+tags:
+  - suppliers
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/open_suppliers.yaml
+- runFlow:
+    file: ../../helpers/add_supplier.yaml
+    env:
+      NAME: شركة النيل
+- extendedWaitUntil:
+    visible: '[\s\S]*شركة النيل[\s\S]*'
+    timeout: 5000
+- runFlow:
+    file: ../../helpers/add_supplier.yaml
+    env:
+      NAME: شركة النيل
+- extendedWaitUntil:
+    visible: 'فيه مورد بالاسم ده'
+    timeout: 5000
+- assertVisible: 'حفظ المورد'

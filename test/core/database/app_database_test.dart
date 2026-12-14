@@ -99,17 +99,20 @@ void main() {
         ),
       );
 
-  test('opening indexes the lines and allocations by their sale', () async {
+  test('opening indexes the lines and allocations by their sale and the '
+      'reminders by what replaced them', () async {
     final rows = await db
         .customSelect(
           "SELECT name FROM sqlite_master WHERE type = 'index' "
-          "AND name IN ('sale_lines_sale_id', 'payment_allocations_sale_id')",
+          "AND name IN ('sale_lines_sale_id', 'payment_allocations_sale_id', "
+          "'reminders_replaced_by')",
         )
         .get();
 
     expect(rows.map((row) => row.read<String>('name')).toSet(), {
       'sale_lines_sale_id',
       'payment_allocations_sale_id',
+      'reminders_replaced_by',
     });
   });
 

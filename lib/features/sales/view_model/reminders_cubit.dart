@@ -52,30 +52,38 @@ class RemindersCubit extends Cubit<RemindersState> {
     if (today != state.today) emit(state.copyWith(today: today));
   }
 
-  bool beginSend(int saleId) {
-    if (state.sending.contains(saleId)) return false;
-    emit(state.copyWith(sending: {...state.sending, saleId}));
+  bool beginSend(int reminderId) {
+    if (state.sending.contains(reminderId)) return false;
+    emit(state.copyWith(sending: {...state.sending, reminderId}));
     return true;
   }
 
-  void endSend(int saleId) {
+  void endSend(int reminderId) {
     if (isClosed) return;
-    emit(state.copyWith(sending: {...state.sending}..remove(saleId)));
+    emit(state.copyWith(sending: {...state.sending}..remove(reminderId)));
   }
 
   Future<Failure?> markSent(Reminder reminder) =>
-      _write(repository.setSentAt(reminder.saleId, now()));
+      _write(repository.setSentAt(reminder.id, now()));
 
   Future<Failure?> unmarkSent(Reminder reminder) =>
-      _write(repository.setSentAt(reminder.saleId, null));
+      _write(repository.setSentAt(reminder.id, null));
 
   Future<Failure?> remove(Reminder reminder) =>
-      _write(repository.setReminder(reminder.saleId, null));
+      _write(repository.deleteReminder(reminder.id));
 
   Future<Failure?> restore(Reminder reminder) =>
-      _write(repository.setReminder(reminder.saleId, reminder.remindOn));
+      _write(switch (reminder.saleId) {
+        final saleId? => repository.setReminder(
+          saleId,
+          reminder.kind,
+          reminder.remindOn,
+          sentAt: reminder.sentAt,
+        ),
+        null => repository.addReminder(reminder.draft),
+      });
 
-  Future<Failure?> _write(Future<Either<Failure, Unit>> write) async =>
+  Future<Failure?> _write(Future<Either<Failure, Object>> write) async =>
       (await write).fold((failure) => failure, (_) => null);
 
   @override

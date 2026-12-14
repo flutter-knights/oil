@@ -13,7 +13,7 @@ class ReminderCubit extends Cubit<ReminderState> {
     final stored = target.remindOn;
     final chip = stored == null
         ? null
-        : ReminderSpan.matching(target.saleDay, stored);
+        : ReminderSpan.matching(target.changedOn, stored);
     emit(
       ReminderState(
         target: target,
@@ -40,11 +40,20 @@ class ReminderCubit extends Cubit<ReminderState> {
     final target = state.target;
     if (target == null || state.isBusy) return;
     emit(state.copyWith(status: ReminderStatus.inProgress));
-    final result = await repository.setReminder(
-      target.saleId,
-      state.remindOn,
-      phone: state.needsPhone ? state.phone : null,
-    );
+    final phone = state.needsPhone ? state.phone : null;
+    final result = await switch (target.saleId) {
+      final saleId? => repository.setReminder(
+        saleId,
+        target.kind,
+        state.remindOn,
+        phone: phone,
+      ),
+      null => repository.rescheduleReminder(
+        target.reminderId!,
+        state.remindOn,
+        phone: phone,
+      ),
+    };
     if (isClosed) return;
     emit(
       result.fold(

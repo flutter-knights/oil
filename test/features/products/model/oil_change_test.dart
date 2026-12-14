@@ -8,6 +8,7 @@ OilLine line({
   int sizeMl = 4000,
   bool byLiter = false,
   int qty = 1,
+  bool usedOil = false,
 }) => (
   brand: brand,
   grade: grade,
@@ -15,6 +16,7 @@ OilLine line({
   sizeMl: sizeMl,
   byLiter: byLiter,
   qty: qty,
+  usedOil: usedOil,
 );
 
 void main() {
@@ -34,12 +36,136 @@ void main() {
         '5 30',
         '40',
         'سوبر',
+      ]) {
+        expect(isEngineOil(line(grade: grade)), isTrue, reason: grade);
+      }
+    });
+
+    test('a gear grade is gear oil, not engine oil', () {
+      for (final grade in [
         '75W-90',
         '80W-90',
         '85W-140',
         'SAE 90',
+        '80-90',
+        '140',
+        'GL-5 75W-90',
       ]) {
+        expect(isGearOil(line(grade: grade)), isTrue, reason: grade);
+        expect(isEngineOil(line(grade: grade)), isFalse, reason: grade);
+      }
+    });
+
+    test('a gearbox word makes gear oil', () {
+      expect(isGearOil(line(grade: 'ATF Dexron III')), isTrue);
+      expect(isGearOil(line(grade: 'جير 80W')), isTrue);
+      expect(isGearOil(line(brand: 'Gear King', grade: '5W-30')), isTrue);
+      expect(isGearOil(line(grade: '', brand: '', name: 'زيت فتيس')), isTrue);
+    });
+
+    test('other fluids with a gear-range number are neither', () {
+      for (final (brand, grade, name) in [
+        ('', 'ISO 100', 'هيدروليك'),
+        ('', 'EP 220', 'Grease'),
+        ('Prestone', 'G12', 'Antifreeze'),
+      ]) {
+        final fluid = line(brand: brand, grade: grade, name: name);
+        expect(isGearOil(fluid), isFalse, reason: '$brand $grade $name');
+        expect(isEngineOil(fluid), isFalse, reason: '$brand $grade $name');
+      }
+    });
+
+    test('ISO VG, compressor and industrial oils are neither', () {
+      for (final (grade, name) in [
+        ('ISO 100', null),
+        ('VG 220', null),
+        ('ISO VG 68', null),
+        ('100', 'Compressor Oil'),
+        ('150', 'زيت كمبروسر'),
+        ('220', 'Industrial'),
+        ('90', 'زيت صناعي'),
+      ]) {
+        final fluid = line(brand: '', grade: grade, name: name, sizeMl: 20000);
+        expect(isGearOil(fluid), isFalse, reason: '$grade $name');
+        expect(isEngineOil(fluid), isFalse, reason: '$grade $name');
+        expect(visitOf([fluid], kind: OilKind.gearbox), isNull);
+      }
+      expect(isGearOil(line(grade: '75W-90')), isTrue);
+      expect(
+        isGearOil(line(brand: 'Castrol', grade: 'Syntrax 75W-90')),
+        isTrue,
+      );
+    });
+
+    test('an engine product line number is not a gear grade', () {
+      for (final (brand, grade) in [
+        ('Total', 'Quartz 9000 5W-40'),
+        ('Motul', '300V 5W-40'),
+      ]) {
+        expect(isEngineOil(line(brand: brand, grade: grade)), isTrue);
+        expect(isGearOil(line(brand: brand, grade: grade)), isFalse);
+      }
+    });
+
+    test('an engine grade with an approval code is engine oil', () {
+      for (final grade in ['5W-30 MB 229.5', '5W-30 B71 2290']) {
         expect(isEngineOil(line(grade: grade)), isTrue, reason: grade);
+        expect(isGearOil(line(grade: grade)), isFalse, reason: grade);
+      }
+    });
+
+    test('a winter number from 70 or a bare number from 70 to 250 is gear', () {
+      for (final (grade, gear) in [
+        ('70W-90', true),
+        ('69W-90', false),
+        ('SAE 70', true),
+        ('SAE 69', false),
+        ('SAE 250', true),
+        ('SAE 251', false),
+        ('٨٠W-٩٠', true),
+      ]) {
+        expect(isGearOil(line(grade: grade)), gear, reason: grade);
+        expect(isEngineOil(line(grade: grade)), !gear, reason: grade);
+      }
+    });
+
+    test('power-steering fluid is neither, ATF or not', () {
+      for (final (grade, name) in [
+        ('Dexron II ATF', 'باور'),
+        ('ATF', 'Power Steering'),
+        ('Dexron III', 'زيت دركسيون'),
+        ('ATF', 'دريكسيون'),
+      ]) {
+        final fluid = line(grade: grade, name: name, sizeMl: 1000);
+        expect(isGearOil(fluid), isFalse, reason: '$grade $name');
+        expect(isEngineOil(fluid), isFalse, reason: '$grade $name');
+        expect(visitOf([fluid], kind: OilKind.gearbox), isNull);
+      }
+    });
+
+    test('pieces and used oil are never gear oil', () {
+      expect(
+        isGearOil(line(grade: '', brand: '', name: 'فلتر فتيس', sizeMl: 0)),
+        isFalse,
+      );
+    });
+
+    test('an older used product, its size kept, is neither kind', () {
+      for (final (grade, name) in [
+        ('', 'زيت فتيس مستعمل'),
+        ('80W-90', 'هالك'),
+        ('20W-50', 'زيت موتور مستعمل'),
+      ]) {
+        final used = line(
+          brand: '',
+          grade: grade,
+          name: name,
+          sizeMl: 20000,
+          usedOil: true,
+        );
+        expect(isGearOil(used), isFalse, reason: '$grade $name');
+        expect(isEngineOil(used), isFalse, reason: '$grade $name');
+        expect(visitsOf([used]), isEmpty, reason: '$grade $name');
       }
     });
 
@@ -165,11 +291,12 @@ void main() {
       expect(visit.ml, 4000);
     });
 
-    test('3 L is the smallest visit and 12 L the largest', () {
-      expect(visitOf([line(sizeMl: 1000, qty: 2)]), isNull);
-      expect(visitOf([line(sizeMl: 1000, qty: 3)]), isNotNull);
-      expect(visitOf([line(sizeMl: 4000, qty: 3)]), isNotNull);
-      expect(visitOf([line(sizeMl: 4000, qty: 4)]), isNull);
+    test('an engine visit is 2 L or more, with no upper limit', () {
+      expect(visitOf([line(sizeMl: 1000)]), isNull);
+      expect(visitOf([line(sizeMl: 1000, qty: 2)])!.ml, 2000);
+      expect(visitOf([line(sizeMl: 4000, qty: 10)])!.ml, 40000);
+      expect(visitOf([line(byLiter: true, qty: 1000)]), isNull);
+      expect(visitOf([line(byLiter: true, qty: 2000)])!.ml, 2000);
     });
 
     test('litres sold loose add up like containers', () {
@@ -181,17 +308,32 @@ void main() {
       );
     });
 
-    test('a trade container of 10 L or more is skipped', () {
-      expect(visitOf([line(sizeMl: 20000)]), isNull);
-      expect(visitOf([line(sizeMl: 10000)]), isNull);
-      expect(visitOf([line(sizeMl: 20000), line()])!.ml, 4000);
+    test('a drum counts toward the visit', () {
+      expect(visitOf([line(sizeMl: 20000), line()])!.ml, 24000);
+    });
+
+    test('a gearbox visit is gear lines from 1 L, with no upper limit', () {
+      OilVisit? gearbox(List<OilLine> lines) =>
+          visitOf(lines, kind: OilKind.gearbox);
+
+      expect(gearbox([line(grade: '80W-90', sizeMl: 1000)])!.ml, 1000);
+      expect(gearbox([line(grade: '80W-90', byLiter: true, qty: 500)]), isNull);
+      expect(
+        gearbox([line(grade: '80W-90', sizeMl: 1000, qty: 12)])!.ml,
+        12000,
+      );
+      expect(gearbox([line()]), isNull);
+    });
+
+    test('gear lines add no engine litres', () {
+      expect(visitOf([line(grade: '80W-90', sizeMl: 1000, qty: 3)]), isNull);
     });
 
     test('non-engine lines do not count toward the litres', () {
       expect(
         visitOf([
           line(grade: 'ATF Dexron III', sizeMl: 4000),
-          line(sizeMl: 1000, qty: 2),
+          line(sizeMl: 1000),
         ]),
         isNull,
       );
@@ -237,6 +379,27 @@ void main() {
     });
   });
 
+  group('visitsOf', () {
+    test('lists engine before gearbox', () {
+      final visits = visitsOf([
+        line(grade: '80W-90', sizeMl: 1000, qty: 3),
+        line(),
+      ]);
+
+      expect(visits.keys.toList(), [OilKind.engine, OilKind.gearbox]);
+      expect(visits[OilKind.engine]!.ml, 4000);
+      expect(visits[OilKind.gearbox]!.ml, 3000);
+    });
+
+    test('holds only the kinds the lines make', () {
+      expect(visitsOf([line()]).keys, [OilKind.engine]);
+      expect(visitsOf([line(grade: '80W-90', sizeMl: 1000)]).keys, [
+        OilKind.gearbox,
+      ]);
+      expect(visitsOf(const []), isEmpty);
+    });
+  });
+
   group('intervalMonths', () {
     test('the winter number decides', () {
       expect(intervalMonths('0W-20'), 6);
@@ -266,6 +429,13 @@ void main() {
     test('lower case, spaces and the Arabic digits still read', () {
       expect(intervalMonths('5w 30'), 6);
       expect(intervalMonths('١٥W-٤٠'), 3);
+    });
+  });
+
+  group('intervalMonths for a gearbox', () {
+    test('is always a year', () {
+      expect(intervalMonths('80W-90', kind: OilKind.gearbox), 12);
+      expect(intervalMonths('', kind: OilKind.gearbox), 12);
     });
   });
 

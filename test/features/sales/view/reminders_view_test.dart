@@ -5,13 +5,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:oil/app/routes/app_routes.dart';
 import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/widgets/custom_empty_view.dart';
 import 'package:oil/core/widgets/custom_error_view.dart';
 import 'package:oil/core/widgets/section_header.dart';
+import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/model/reminder.dart';
 import 'package:oil/features/sales/view/reminders_view.dart';
 import 'package:oil/features/sales/view/widgets/reminder_tile.dart';
@@ -76,6 +79,13 @@ void main() {
     expect(find.text('محدش معاده دلوقتي'), findsOneWidget);
     expect(find.text('لما يقرّب معاد حد هيظهر هنا'), findsOneWidget);
     expect(find.byType(ReminderTile), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(CustomEmptyView),
+        matching: find.text('تذكير جديد'),
+      ),
+      findsOneWidget,
+    );
     await expectMeetsGuidelines(tester);
   });
 
@@ -166,6 +176,40 @@ void main() {
     expect(find.byType(ReminderTile), findsNWidgets(2));
   });
 
+  testWidgets('«تذكير جديد» pushes /new-reminder', (tester) async {
+    final cubit = FakeRemindersCubit(remindersState([dueReminder(1)]));
+    addTearDown(cubit.close);
+    final settings = FakeSettingsCubit(
+      SettingsLoaded(settings: sampleSettings()),
+    );
+    addTearDown(settings.close);
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (context, state) => const RemindersView()),
+        GoRoute(
+          path: AppRoutes.newReminderPath,
+          builder: (context, state) => Text('new ${state.extra}'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<RemindersCubit>.value(value: cubit),
+          BlocProvider<SettingsCubit>.value(value: settings),
+        ],
+        child: testRouterApp(router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('تذكير جديد'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('new null'), findsOneWidget);
+  });
+
   testWidgets('«زوّد رقمه» opens the reminder sheet for that sale', (
     tester,
   ) async {
@@ -188,6 +232,8 @@ void main() {
     final sends = mockWhatsapp(reply: gate.future);
     final repository = MockSalesRepository();
     registerFallbackValue(DateTime(2026));
+    registerFallbackValue(OilKind.engine);
+    registerFallbackValue(sampleReminderDraft());
     stubReminderWrites(repository);
     final real = RemindersCubit(
       repository: repository,

@@ -39,6 +39,14 @@ abstract final class AppFormat {
   static String dayMonthYear(DateTime value, String languageCode) =>
       _latin(_dayMonthYearPattern, languageCode).format(value);
 
+  static String dayMonthFrom(
+    DateTime value,
+    String languageCode, {
+    required DateTime from,
+  }) => value.year == from.year
+      ? dayMonth(value, languageCode)
+      : dayMonthYear(value, languageCode);
+
   static String month(DateTime value, String languageCode) =>
       _latin(_monthPattern, languageCode).format(value);
 

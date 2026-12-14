@@ -112,8 +112,8 @@ Settings names no feature that reads it: `SettingsView` takes `extraCards`, draw
 the preferences card, and the router's settings branch passes `[const BackupCard(),
 BlocProvider(create: (_) => sl<ExportCubit>(), child: const ExportCard())]`.
 
-Oil-change reminders live inside sales: a reminder belongs to a sale, is written in the sale's
-transaction, and 08's sheet is the list's sheet, so a separate feature would import sales and be imported
+Oil-change reminders live inside sales: a reminder is written in its sale's transaction (or alone, for
+own oil, with its own customer, car and kind), and 08's sheet is the list's sheet, so a separate feature would import sales and be imported
 back. `SalesLocalDataSource`, `SalesRepository`, `RemindersCubit`, `RemindersView`, `RemindersCard` and
 `showReminderSheet` are sales'. Home does not import a sales view: `HomeView` takes the card through its
 constructor (`remindersCard`) and the router's home branch passes `RemindersCard()`, as
@@ -122,6 +122,13 @@ constructor (`remindersCard`) and the router's home branch passes `RemindersCard
 reminder screens and Cubit. `SalesRepository` carries the reminder reads and writes beside the rest of sales',
 and the home, debts, profits and export Cubits still import it for their own reads; none calls a reminder
 method. The rules that say what an oil change is stay in `products/model/oil_change.dart`.
+
+Suppliers is debts in reverse and imports no other feature: nothing is shared by importing, so it never
+reads `Customer`, `Invoice` or a debts model. Only the router (`SuppliersView`, `SupplierView` and their
+Cubits) and DI (`initSuppliers()`) import it; 06 pushes `/suppliers` by `AppRoutes.suppliersPath`, never by
+importing a supplier view. The oldest-first split is core's `allocateOldestFirst`
+(`core/utils/allocation.dart`), which debts' `allocate()` and `SupplierAccount.split` both call, so neither
+feature imports the other for it.
 
 Backup is read the same way: only the router (`BackupCard`), DI, `OilApp` (the provider, the
 lifecycle listener and `BackupKeepAlive` in `MaterialApp.router`'s builder) and home import it,
@@ -174,15 +181,24 @@ The shop is live, so no schema change may lose its data or ask it to clear the a
 `schemaVersion` in `AppDatabase` and adds:
 
 - an `onUpgrade` step in `AppDatabase.migration`, guarded by `from < n`; schema 2's only step creates
-  `reminders`;
+  `reminders`, and schema 3's rebuilds it with `alterTable` and also creates the four supplier tables
+  (`suppliers`, `supplier_invoices`, `supplier_payments`, `supplier_allocations`);
 - a migration test in `test/core/database/migration_test.dart`, which builds a schema 1 database from
-  `test/fixtures/schema_v1.sql`, fills it, opens it with the new schema and asserts every row survives;
+  `test/fixtures/schema_v1.sql` and a schema 2 one from `schema_v2.sql`, fills them, opens each with the new
+  schema and asserts every row survives;
 - for a new table, an entry in `BackupLocalDataSource._addedIn` (table name to the version that added it),
-  so restore accepts a copy older than the table and leaves it empty. A copy newer than the app is still
+  so restore accepts a copy older than the table and leaves it empty (`reminders` at 2, the four supplier
+  tables at 3). A copy newer than the app is still
   `IncompatibleBackupFailure`.
 
 A new column on an existing table also changes restore's column check, which compares each table's column
-names with the copy's, so it needs restore handling of its own before it ships.
+names with the copy's, so a changed table's restore maps an older copy's columns before it ships, as
+`reminders` at 2 does: a version-2 copy, whose `reminders` has `_remindersV2`'s columns, is inserted through
+one `INSERT … SELECT` that joins `backup.sales` for the columns it lacks. Any other column mismatch stays
+`InvalidBackupFailure`. A value an older schema could not hold is derived in Dart by one `AppDatabase` method
+that both the `onUpgrade` step and the restore call, as `dateReminderChanges()` and `kindReminders()` do for
+`reminders` at 2. `kindReminders()` reads `visitOf` from `products/model/oil_change.dart`, the one feature model
+`core/database/` imports, so the migration and the app never disagree on what an oil change is.
 
 ## Naming conventions
 

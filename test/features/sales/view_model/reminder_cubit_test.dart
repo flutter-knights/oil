@@ -7,6 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/database/app_database.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/features/products/data/products_local_data_source.dart';
+import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/data/sales_local_data_source.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/sales/model/reminder.dart';
@@ -27,6 +28,8 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(DateTime(2026));
+    registerFallbackValue(OilKind.engine);
+    registerFallbackValue(sampleReminderDraft());
   });
 
   setUp(() {
@@ -84,6 +87,20 @@ void main() {
       expect(cubit.state.remindOn, picked);
     });
 
+    test('an own-oil gearbox target starts at a year', () {
+      cubit.start(
+        sampleReminderTarget(
+          saleId: null,
+          reminderId: 5,
+          kind: OilKind.gearbox,
+          oilGrade: '',
+        ),
+      );
+
+      expect(cubit.state.activeSpan, ReminderSpan.year);
+      expect(cubit.state.remindOn, DateTime(2027, 3, 10));
+    });
+
     test('a phone-less customer asks for a number, one with a phone not', () {
       cubit.start(sampleReminderTarget(hasPhone: false));
       expect(cubit.state.needsPhone, isTrue);
@@ -115,7 +132,46 @@ void main() {
       await cubit.save();
       await settle();
 
-      verify(() => repository.setReminder(1078, _fourMonths)).called(1);
+      verify(
+        () => repository.setReminder(1078, OilKind.engine, _fourMonths),
+      ).called(1);
+      expect(writes(), [ReminderStatus.inProgress, ReminderStatus.saved]);
+    });
+
+    test('save passes the target’s kind', () async {
+      cubit.start(
+        sampleReminderTarget(kind: OilKind.gearbox, oilGrade: '80W-90'),
+      );
+
+      await cubit.save();
+
+      verify(
+        () => repository.setReminder(1078, OilKind.gearbox, any(), phone: null),
+      ).called(1);
+    });
+
+    test('an own-oil target saves through rescheduleReminder', () async {
+      cubit.start(
+        sampleReminderTarget(saleId: null, reminderId: 5, hasPhone: false),
+      );
+      cubit.spanPicked(ReminderSpan.fourMonths);
+      cubit.phoneChanged('01012345678');
+
+      await cubit.save();
+      await settle();
+
+      verify(
+        () =>
+            repository.rescheduleReminder(5, _fourMonths, phone: '01012345678'),
+      ).called(1);
+      verifyNever(
+        () => repository.setReminder(
+          any(),
+          any(),
+          any(),
+          phone: any(named: 'phone'),
+        ),
+      );
       expect(writes(), [ReminderStatus.inProgress, ReminderStatus.saved]);
     });
 
@@ -126,7 +182,8 @@ void main() {
       await cubit.save();
 
       verify(
-        () => repository.setReminder(1078, DateTime(2026, 8, 2)),
+        () =>
+            repository.setReminder(1078, OilKind.engine, DateTime(2026, 8, 2)),
       ).called(1);
     });
 
@@ -136,7 +193,9 @@ void main() {
 
       await cubit.save();
 
-      verify(() => repository.setReminder(1078, null)).called(1);
+      verify(
+        () => repository.setReminder(1078, OilKind.engine, null),
+      ).called(1);
     });
 
     test('a typed phone goes with the reminder', () async {
@@ -146,7 +205,12 @@ void main() {
       await cubit.save();
 
       verify(
-        () => repository.setReminder(1078, _fourMonths, phone: ' 01012345678 '),
+        () => repository.setReminder(
+          1078,
+          OilKind.engine,
+          _fourMonths,
+          phone: ' 01012345678 ',
+        ),
       ).called(1);
     });
 
@@ -156,7 +220,9 @@ void main() {
 
       await cubit.save();
 
-      verify(() => repository.setReminder(1078, _fourMonths)).called(1);
+      verify(
+        () => repository.setReminder(1078, OilKind.engine, _fourMonths),
+      ).called(1);
     });
 
     test('a failed write emits failed with the failure', () async {
@@ -176,7 +242,7 @@ void main() {
 
       await Future.wait([cubit.save(), cubit.save()]);
 
-      verify(() => repository.setReminder(1078, any())).called(1);
+      verify(() => repository.setReminder(1078, any(), any())).called(1);
     });
 
     test('a repeated failure still reaches the listener', () async {
@@ -201,7 +267,9 @@ void main() {
       await cubit.save();
       await settle();
 
-      verify(() => repository.setReminder(1078, _fourMonths)).called(1);
+      verify(
+        () => repository.setReminder(1078, OilKind.engine, _fourMonths),
+      ).called(1);
       expect(writes(), [ReminderStatus.inProgress, ReminderStatus.saved]);
     });
 
@@ -212,7 +280,8 @@ void main() {
       await cubit.save();
 
       verify(
-        () => repository.setReminder(1078, DateTime(2026, 6, 10)),
+        () =>
+            repository.setReminder(1078, OilKind.engine, DateTime(2026, 6, 10)),
       ).called(1);
 
       final dropped = ReminderCubit(repository: repository)
@@ -222,7 +291,9 @@ void main() {
 
       await dropped.save();
 
-      verify(() => repository.setReminder(1078, null)).called(1);
+      verify(
+        () => repository.setReminder(1078, OilKind.engine, null),
+      ).called(1);
     });
 
     Future<(AppDatabase, SalesLocalDataSource, SaleLine)> overDatabase() async {
@@ -239,15 +310,22 @@ void main() {
       () async {
         final (db, source, oil) = await overDatabase();
         final first = await source.add(
-          sampleSaleDraft(lines: [oil], remindOn: DateTime(2026, 7, 10)),
+          sampleSaleDraft(
+            isDebt: true,
+            plate: 'ق ط ر 1234',
+            lines: [oil],
+            remindOn: DateTime(2026, 7, 10),
+          ),
         );
         await source.add(
           sampleSaleDraft(
             customerId: (await source.getInvoice(first)).customerId,
+            isDebt: true,
+            plate: 'ق ط ر 1234',
             lines: [oil],
           ),
         );
-        final target = (await source.getInvoice(first)).reminderTarget!;
+        final target = (await source.getInvoice(first)).reminderTargets.single;
         final saving = ReminderCubit(repository: SalesRepository(local: source))
           ..start(target)
           ..toggled(false);
@@ -268,7 +346,7 @@ void main() {
       () async {
         final (db, source, oil) = await overDatabase();
         final saleId = await source.add(sampleSaleDraft(lines: [oil]));
-        final target = (await source.getInvoice(saleId)).reminderTarget!;
+        final target = (await source.getInvoice(saleId)).reminderTargets.single;
         await db.customStatement(
           'CREATE TRIGGER no_reminders BEFORE INSERT ON reminders '
           "BEGIN SELECT RAISE(ABORT, 'full'); END",
@@ -288,7 +366,12 @@ void main() {
     test('a save that ends after the cubit closed emits nothing', () async {
       final gate = Completer<Either<Failure, Unit>>();
       when(
-        () => repository.setReminder(any(), any(), phone: any(named: 'phone')),
+        () => repository.setReminder(
+          any(),
+          any(),
+          any(),
+          phone: any(named: 'phone'),
+        ),
       ).thenAnswer((_) => gate.future);
       cubit.start(sampleReminderTarget());
 

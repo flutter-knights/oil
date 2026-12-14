@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 
 import '../../../core/error/failures.dart';
 import '../../../core/utils/guard.dart';
+import '../../products/model/oil_change.dart';
 import '../model/costed_sale.dart';
 import '../model/customer.dart';
 import '../model/expense.dart';
@@ -10,6 +11,7 @@ import '../model/invoice.dart';
 import '../model/opening_debt_draft.dart';
 import '../model/profit.dart';
 import '../model/reminder.dart';
+import '../model/reminder_draft.dart';
 import '../model/sale_draft.dart';
 import '../model/sale_summary.dart';
 import '../model/void_preview.dart';
@@ -76,14 +78,33 @@ class SalesRepository {
 
   Future<Either<Failure, Unit>> setReminder(
     int saleId,
+    OilKind kind,
+    DateTime? remindOn, {
+    String? phone,
+    DateTime? sentAt,
+  }) => guard(
+    () => local
+        .setReminder(saleId, kind, remindOn, phone: phone, sentAt: sentAt)
+        .then((_) => unit),
+  );
+
+  Future<Either<Failure, int>> addReminder(ReminderDraft draft) =>
+      guard(() => local.addReminder(draft));
+
+  Future<Either<Failure, Unit>> rescheduleReminder(
+    int id,
     DateTime? remindOn, {
     String? phone,
   }) => guard(
-    () => local.setReminder(saleId, remindOn, phone: phone).then((_) => unit),
+    () =>
+        local.rescheduleReminder(id, remindOn, phone: phone).then((_) => unit),
   );
 
-  Future<Either<Failure, Unit>> setSentAt(int saleId, DateTime? at) =>
-      guard(() => local.setSentAt(saleId, at).then((_) => unit));
+  Future<Either<Failure, Unit>> deleteReminder(int id) =>
+      guard(() => local.deleteReminder(id).then((_) => unit));
+
+  Future<Either<Failure, Unit>> setSentAt(int id, DateTime? at) =>
+      guard(() => local.setSentAt(id, at).then((_) => unit));
 
   Future<Either<Failure, int>> addOpeningDebt(OpeningDebtDraft draft) =>
       guard(() => local.addOpeningDebt(draft));

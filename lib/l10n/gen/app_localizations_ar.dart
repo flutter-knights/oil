@@ -742,6 +742,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String whatsappNextGearboxChange(String date) {
+    return 'معاد تغيير زيت الفتيس الجاي يوم $date تقريبًا';
+  }
+
+  @override
   String get statementTotalInvoices => 'إجمالي الفواتير';
 
   @override
@@ -1524,6 +1529,15 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get fieldDuplicateSupplier => 'فيه مورد بالاسم ده';
+
+  @override
+  String get fieldAboveTotal => 'أكبر من إجمالي الفاتورة';
+
+  @override
+  String get fieldAboveOwed => 'أكبر من اللي علينا';
+
+  @override
   String get openingDebt => 'مديونية قديمة';
 
   @override
@@ -1562,7 +1576,31 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String reminderMessageGearbox(
+    String name,
+    String shop,
+    String plate,
+    String date,
+  ) {
+    return 'أهلًا يا $name، معاك $shop. آخر مرة غيّرنا زيت فتيس عربية $plate كانت يوم $date، ومعاد تغيير زيت الفتيس الجاي قرّب تقريبًا. تنوّرنا في أي وقت.';
+  }
+
+  @override
+  String reminderMessageGearboxNoPlate(String name, String shop, String date) {
+    return 'أهلًا يا $name، معاك $shop. آخر مرة غيّرنا زيت فتيس عربيتك كانت يوم $date، ومعاد تغيير زيت الفتيس الجاي قرّب تقريبًا. تنوّرنا في أي وقت.';
+  }
+
+  @override
+  String get reminderGearboxTag => 'فتيس';
+
+  @override
+  String get reminderOwnOil => 'زيت العميل';
+
+  @override
   String get reminderSwitch => 'فكّرني بتغيير الزيت';
+
+  @override
+  String get reminderSwitchGearbox => 'فكّرني بتغيير زيت الفتيس';
 
   @override
   String get reminderSpanTwoWeeks => 'أسبوعين';
@@ -1583,6 +1621,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get reminderSpanYear => 'سنة';
+
+  @override
   String get reminderPickDay => 'اختار يوم';
 
   @override
@@ -1592,6 +1633,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reminderNextTitle => 'معاد التغيير الجاي';
+
+  @override
+  String get reminderNextTitleGearbox => 'معاد تغيير الفتيس الجاي';
 
   @override
   String reminderDueDay(String date) {
@@ -1618,6 +1662,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reminderSheetTitle => 'تذكير تغيير الزيت';
+
+  @override
+  String get reminderSheetTitleGearbox => 'تذكير تغيير زيت الفتيس';
 
   @override
   String get remindersTitle => 'معادهم للتغيير';
@@ -1688,4 +1735,233 @@ class AppLocalizationsAr extends AppLocalizations {
   String reminderRemoved(String name) {
     return 'شلنا تذكير $name';
   }
+
+  @override
+  String get newReminder => 'تذكير جديد';
+
+  @override
+  String get reminderKindEngine => 'زيت ماتور';
+
+  @override
+  String get reminderKindGearbox => 'زيت فتيس';
+
+  @override
+  String get newReminderChangedOn => 'يوم التغيير';
+
+  @override
+  String get newReminderSaved => 'اتسجل التذكير';
+
+  @override
+  String get suppliersTooltip => 'الموردين';
+
+  @override
+  String get suppliersTitle => 'حسابات الموردين';
+
+  @override
+  String get newSupplier => 'مورد جديد';
+
+  @override
+  String get suppliersOwedCaption => 'علينا للموردين';
+
+  @override
+  String suppliersOwing(int owing, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      owing,
+      locale: localeName,
+      other: '$owing مورد من $count لسه ليهم فلوس',
+      many: '$owing مورد من $count لسه ليهم فلوس',
+      few: '$owing موردين من $count لسه ليهم فلوس',
+      two: 'موردين من $count لسه ليهم فلوس',
+      one: 'مورد واحد من $count لسه ليه فلوس',
+      zero: 'مفيش مورد ليه فلوس من $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get suppliersSorted => 'مرتبين من الأكتر علينا';
+
+  @override
+  String supplierOwes(String amount) {
+    return 'علينا $amount ج.م';
+  }
+
+  @override
+  String get supplierSettled => 'خالص';
+
+  @override
+  String get suppliersEmpty => 'لسه مفيش موردين';
+
+  @override
+  String get suppliersEmptyMessage =>
+      'ضيف الشركة اللي بتاخد منها زيت بالأجل، وسجّل فواتيرها ودفعاتها، وهتعرف فاضل كام لكل شركة.';
+
+  @override
+  String get suppliersEmptyAction => 'ضيف أول مورد';
+
+  @override
+  String get supplierName => 'اسم المورد';
+
+  @override
+  String get supplierOpeningHelper => 'لو علينا فلوس للشركة دي من قبل التطبيق';
+
+  @override
+  String supplierSince(String day) {
+    return 'من يوم $day';
+  }
+
+  @override
+  String get saveSupplier => 'حفظ المورد';
+
+  @override
+  String get supplierNewInvoice => 'فاتورة جديدة';
+
+  @override
+  String get supplierPay => 'دفعة';
+
+  @override
+  String get supplierDayLabel => 'اليوم';
+
+  @override
+  String supplierToday(String day) {
+    return 'النهارده، $day';
+  }
+
+  @override
+  String get supplierInvoiceTotal => 'إجمالي الفاتورة';
+
+  @override
+  String get supplierPaidNow => 'دفعت كام دلوقتي';
+
+  @override
+  String get supplierPaidNowHelper => 'لو ما دفعتش حاجة سيبها 0';
+
+  @override
+  String supplierPayAll(String amount) {
+    return 'كله · $amount';
+  }
+
+  @override
+  String get supplierInvoiceLeft => 'هيفضل علينا من الفاتورة دي';
+
+  @override
+  String get saveSupplierInvoice => 'حفظ الفاتورة';
+
+  @override
+  String supplierPaymentSubtitle(String name, String amount) {
+    return '$name · علينا $amount ج.م';
+  }
+
+  @override
+  String supplierInvoiceTitle(String day) {
+    return 'فاتورة $day';
+  }
+
+  @override
+  String get supplierOpeningTitle => 'المديونية القديمة';
+
+  @override
+  String supplierAllocationRemaining(String amount) {
+    return 'متبقي $amount';
+  }
+
+  @override
+  String get supplierAfterPayment => 'فاضل علينا بعد الدفعة';
+
+  @override
+  String supplierShareOn(String day) {
+    return 'على فاتورة $day';
+  }
+
+  @override
+  String get supplierShareOnOpening => 'على المديونية القديمة';
+
+  @override
+  String supplierShareLine(String amount, String day) {
+    return '$amount على فاتورة $day';
+  }
+
+  @override
+  String supplierShareLineOpening(String amount) {
+    return '$amount على المديونية القديمة';
+  }
+
+  @override
+  String supplierTotalOf(String total) {
+    return 'الإجمالي $total ج.م';
+  }
+
+  @override
+  String supplierPaidOf(String paid, String total) {
+    return 'الدفع $paid من $total';
+  }
+
+  @override
+  String voidSupplierInvoiceTitle(String day) {
+    return 'إلغاء فاتورة $day';
+  }
+
+  @override
+  String get voidSupplierInvoiceKept =>
+      'الفاتورة هتتشال من الحساب ومش هتتحسب علينا، ودفعاتها هتفضل في سجل الدفعات مكتوب عليها ملغاة.';
+
+  @override
+  String get voidSupplierOpeningTitle => 'إلغاء المديونية القديمة';
+
+  @override
+  String voidSupplierPaidNow(String amount) {
+    return 'اللي دفعته مع الفاتورة هيتلغي: $amount ج.م';
+  }
+
+  @override
+  String voidSupplierPaymentWhole(String day, String amount) {
+    return 'دفعة $day هتتلغي كلها: $amount ج.م';
+  }
+
+  @override
+  String voidSupplierReopens(String day, String amount) {
+    return 'فاتورة $day هترجع علينا $amount ج.م';
+  }
+
+  @override
+  String voidSupplierReopensOpening(String amount) {
+    return 'المديونية القديمة هترجع علينا $amount ج.م';
+  }
+
+  @override
+  String get supplierAfterVoid => 'فاضل علينا بعد الإلغاء';
+
+  @override
+  String get voidSupplierPaymentTitle => 'إلغاء الدفعة';
+
+  @override
+  String get supplierRemaining => 'فاضل علينا';
+
+  @override
+  String supplierOpenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فاتورة مفتوحة',
+      many: '$count فاتورة مفتوحة',
+      few: '$count فواتير مفتوحة',
+      two: 'فاتورتين مفتوحتين',
+      one: 'فاتورة واحدة مفتوحة',
+      zero: 'مفيش فواتير مفتوحة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get supplierLeft => 'فاضل';
+
+  @override
+  String get supplierOldestFirst => 'الدفعة بتسدد الأقدم الأول';
+
+  @override
+  String get supplierWithInvoice => 'مع الفاتورة';
+
+  @override
+  String get supplierWithInvoiceNote =>
+      'اللي اتدفع مع الفاتورة بيتلغي مع فاتورته';
 }

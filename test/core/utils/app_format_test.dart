@@ -97,6 +97,26 @@ void main() {
     expect(AppFormat.dayMonthYear(sale, 'fr'), '12 سبتمبر 2026');
   });
 
+  test(
+    'dayMonthFrom adds the year only when it is not the year it counts from',
+    () {
+      final from = DateTime(2026, 12, 14, 9);
+
+      expect(
+        AppFormat.dayMonthFrom(DateTime(2026, 12, 30), 'ar', from: from),
+        '30 ديسمبر',
+      );
+      expect(
+        AppFormat.dayMonthFrom(DateTime(2027, 12, 14), 'ar', from: from),
+        '14 ديسمبر 2027',
+      );
+      expect(
+        AppFormat.dayMonthFrom(DateTime(2027, 6, 14), 'en', from: from),
+        '14 June 2027',
+      );
+    },
+  );
+
   test('monthYear gives the month name and the year', () {
     final day = DateTime(2026, 8, 14);
 

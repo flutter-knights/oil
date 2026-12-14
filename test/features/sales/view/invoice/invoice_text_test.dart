@@ -14,6 +14,7 @@ InvoiceLine _line({
   LineUnit unit = LineUnit.whole,
   int qty = 2,
 }) => InvoiceLine(
+  productId: 1,
   name: name,
   brand: brand,
   grade: grade,

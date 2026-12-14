@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:oil/core/utils/app_format.dart';
+import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/view/widgets/reminder_text.dart';
 import 'package:oil/l10n/gen/app_localizations.dart';
 
@@ -95,9 +96,61 @@ void main() {
       expect(blank, sampleReminder(plate: null).message(ar, shop));
     });
 
+    test('a gearbox message, with and without a plate', () {
+      final withPlate = sampleReminder(kind: OilKind.gearbox).message(ar, shop);
+      final without = sampleReminder(
+        kind: OilKind.gearbox,
+        plate: null,
+      ).message(ar, shop);
+
+      expect(
+        withPlate,
+        'أهلًا يا ${AppFormat.isolate('أحمد سعيد')}، معاك ${AppFormat.isolate(shop)}. '
+        'آخر مرة غيّرنا زيت فتيس عربية ${AppFormat.isolate('ق ط ر 1234')} كانت يوم 10 مارس، '
+        'ومعاد تغيير زيت الفتيس الجاي قرّب تقريبًا. تنوّرنا في أي وقت.',
+      );
+      expect(
+        without,
+        'أهلًا يا ${AppFormat.isolate('أحمد سعيد')}، معاك ${AppFormat.isolate(shop)}. '
+        'آخر مرة غيّرنا زيت فتيس عربيتك كانت يوم 10 مارس، '
+        'ومعاد تغيير زيت الفتيس الجاي قرّب تقريبًا. تنوّرنا في أي وقت.',
+      );
+    });
+
+    test('a blank plate is no plate on a gearbox message too', () {
+      final blank = sampleReminder(
+        kind: OilKind.gearbox,
+        plate: ' ',
+      ).message(ar, shop);
+
+      expect(
+        blank,
+        sampleReminder(kind: OilKind.gearbox, plate: null).message(ar, shop),
+      );
+    });
+
+    test(
+      'an own-oil engine message uses the engine wording and its change day',
+      () {
+        final text = sampleReminder(
+          saleId: null,
+          oilBrand: '',
+          oilGrade: '',
+          changedOn: DateTime(2026, 5, 2),
+        ).message(ar, shop);
+
+        expect(
+          text,
+          'أهلًا يا ${AppFormat.isolate('أحمد سعيد')}، معاك ${AppFormat.isolate(shop)}. '
+          'آخر مرة غيّرنا زيت عربية ${AppFormat.isolate('ق ط ر 1234')} كانت يوم 2 مايو، '
+          'ومعاد التغيير الجاي قرّب تقريبًا. تنوّرنا في أي وقت.',
+        );
+      },
+    );
+
     test('the day is the sale’s, with its Arabic month', () {
       final text = sampleReminder(
-        saleDay: DateTime(2026, 11, 29),
+        changedOn: DateTime(2026, 11, 29),
       ).message(ar, shop);
 
       expect(text, contains('كانت يوم 29 نوفمبر،'));
@@ -128,6 +181,25 @@ void main() {
       expect(sampleReminder(plate: ' ق ط ر 1234 ').plateText, 'ق ط ر 1234');
       expect(sampleReminder(plate: ' ').plateText, isNull);
       expect(sampleReminder(plate: null).plateText, isNull);
+    });
+  });
+
+  group('OilKindText', () {
+    test('words each kind in its own keys', () {
+      expect(OilKind.engine.switchTitle(ar), 'فكّرني بتغيير الزيت');
+      expect(OilKind.gearbox.switchTitle(ar), 'فكّرني بتغيير زيت الفتيس');
+      expect(
+        OilKind.gearbox.switchTitle(en),
+        'Remind me to change the gearbox oil',
+      );
+      expect(OilKind.engine.sheetTitle(ar), ar.reminderSheetTitle);
+      expect(OilKind.gearbox.sheetTitle(ar), ar.reminderSheetTitleGearbox);
+      expect(OilKind.engine.nextTitle(ar), ar.reminderNextTitle);
+      expect(OilKind.gearbox.nextTitle(ar), ar.reminderNextTitleGearbox);
+      expect(OilKind.engine.label(ar), ar.reminderKindEngine);
+      expect(OilKind.gearbox.label(ar), ar.reminderKindGearbox);
+      expect(OilKind.engine.tag(ar), isNull);
+      expect(OilKind.gearbox.tag(ar), ar.reminderGearboxTag);
     });
   });
 }

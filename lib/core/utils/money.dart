@@ -11,6 +11,8 @@ final class Money implements Comparable<Money> {
 
   bool get isZero => piasters == 0;
 
+  bool get isPositive => piasters > 0;
+
   Money operator +(Money other) => Money(piasters + other.piasters);
 
   Money operator -(Money other) => Money(piasters - other.piasters);

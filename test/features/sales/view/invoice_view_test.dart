@@ -25,7 +25,9 @@ import 'package:oil/core/widgets/custom_badge.dart';
 import 'package:oil/core/widgets/custom_elevated_button.dart';
 import 'package:oil/core/widgets/custom_icon_button.dart';
 import 'package:oil/core/widgets/form_footer.dart';
+import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
+import 'package:oil/features/sales/model/invoice.dart';
 import 'package:oil/features/sales/model/void_preview.dart';
 import 'package:oil/features/sales/view/invoice/invoice_pdf.dart';
 import 'package:oil/features/sales/view/invoice_view.dart';
@@ -115,6 +117,35 @@ InvoiceLoaded _oil({
     remindOn: remindOn,
     sentAt: sentAt,
     isVoided: isVoided,
+  ),
+);
+
+InvoiceLoaded _engineAndGear({
+  Map<OilKind, ReminderDates>? reminders,
+  String? phone,
+}) => InvoiceLoaded(
+  invoice: sampleInvoice(
+    customerName: 'أحمد سعيد',
+    customerPhone: phone,
+    isDebt: false,
+    plate: null,
+    paid: Money.zero,
+    lines: [
+      sampleInvoiceLine(
+        name: 'Castrol Magnatec 10W-40',
+        brand: 'Castrol',
+        grade: '10W-40',
+      ),
+      sampleInvoiceLine(
+        productId: 2,
+        name: 'Mobil Gear 80W-90',
+        brand: 'Mobil',
+        grade: '80W-90',
+        sizeMl: 1000,
+        qty: 2,
+      ),
+    ],
+    reminders: reminders,
   ),
 );
 
@@ -432,9 +463,15 @@ void main() {
     const sent = 'اتبعت';
     final due = DateTime(2027, 1, 25);
     const title = 'معاد التغيير الجاي';
-    const dueDay = 'يوم 25 يناير تقريبًا';
+    const gearTitle = 'معاد تغيير الفتيس الجاي';
+    const dueDay = 'يوم 25 يناير 2027 تقريبًا';
 
     late MockSalesRepository repository;
+
+    setUpAll(() {
+      registerFallbackValue(OilKind.engine);
+      registerFallbackValue(sampleReminderDraft());
+    });
 
     setUp(() async {
       repository = MockSalesRepository();
@@ -451,7 +488,12 @@ void main() {
     testWidgets('an invoice that is not an oil change has none', (
       tester,
     ) async {
-      await pump(tester, cubitWith(_loaded));
+      final small = InvoiceLoaded(
+        invoice: sampleInvoice(
+          lines: [sampleInvoiceLine(sizeMl: 1000, qty: 1)],
+        ),
+      );
+      await pump(tester, cubitWith(small));
       await _raster(tester);
 
       expect(find.text(none), findsNothing);
@@ -473,6 +515,7 @@ void main() {
       await pump(tester, cubitWith(_oil()));
       await _raster(tester);
 
+      expect(find.text(title), findsOneWidget);
       expect(find.text(none), findsOneWidget);
       expect(rowButton(add), findsOneWidget);
       expect(find.text(edit), findsNothing);
@@ -488,6 +531,85 @@ void main() {
       expect(rowButton(edit), findsOneWidget);
       expect(find.text(none), findsNothing);
       expect(find.text(sent), findsNothing);
+    });
+
+    testWidgets(
+      'an invoice with engine and gear lines draws two reminder rows, engine first',
+      (tester) async {
+        await pump(
+          tester,
+          cubitWith(
+            _engineAndGear(
+              reminders: {OilKind.engine: (remindOn: due, sentAt: null)},
+            ),
+          ),
+        );
+        await _raster(tester);
+
+        expect(find.byType(AppListTile), findsNWidgets(2));
+        expect(find.text(title), findsOneWidget);
+        expect(find.text(gearTitle), findsOneWidget);
+        expect(
+          tester.getTopLeft(find.text(title)).dy,
+          lessThan(tester.getTopLeft(find.text(gearTitle)).dy),
+        );
+        expect(find.text(dueDay), findsOneWidget);
+        expect(find.text(none), findsOneWidget);
+        expect(rowButton(edit), findsOneWidget);
+        expect(rowButton(add), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'a gearbox row with none reads «معاد تغيير الفتيس الجاي» over «من غير تذكير»',
+      (tester) async {
+        await pump(tester, cubitWith(_engineAndGear()));
+        await _raster(tester);
+
+        final tile = find.ancestor(
+          of: find.text(gearTitle),
+          matching: find.byType(AppListTile),
+        );
+        expect(
+          find.descendant(of: tile, matching: find.text(none)),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: tile, matching: find.text(add)),
+          findsOneWidget,
+        );
+        expect(
+          tester.getTopLeft(find.text(gearTitle)).dy,
+          lessThan(
+            tester
+                .getTopLeft(
+                  find.descendant(of: tile, matching: find.text(none)),
+                )
+                .dy,
+          ),
+        );
+      },
+    );
+
+    testWidgets('the gearbox «ضيف تذكير» opens «تذكير تغيير زيت الفتيس»', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        cubitWith(
+          _engineAndGear(
+            reminders: {OilKind.engine: (remindOn: due, sentAt: null)},
+          ),
+        ),
+      );
+      await _raster(tester);
+
+      await tester.tap(rowButton(add));
+      await _raster(tester);
+
+      expect(find.text('تذكير تغيير زيت الفتيس'), findsOneWidget);
+      expect(find.text('تذكير تغيير الزيت'), findsNothing);
+      expect(find.text('فكّرني بتغيير زيت الفتيس'), findsOneWidget);
     });
 
     testWidgets('a sent reminder wears a neutral «اتبعت» badge', (
@@ -555,6 +677,7 @@ void main() {
       verify(
         () => repository.setReminder(
           1065,
+          OilKind.engine,
           DateTime(2026, 12, 25),
           phone: any(named: 'phone'),
         ),
@@ -587,7 +710,12 @@ void main() {
       await _raster(tester);
 
       verify(
-        () => repository.setReminder(1065, due, phone: any(named: 'phone')),
+        () => repository.setReminder(
+          1065,
+          OilKind.engine,
+          due,
+          phone: any(named: 'phone'),
+        ),
       ).called(1);
       expect(cubit.loads, isEmpty);
       expect(cubit.refreshes, [1065]);
@@ -609,7 +737,12 @@ void main() {
       expect(cubit.loads, isEmpty);
       expect(cubit.refreshes, isEmpty);
       verifyNever(
-        () => repository.setReminder(any(), any(), phone: any(named: 'phone')),
+        () => repository.setReminder(
+          any(),
+          any(),
+          any(),
+          phone: any(named: 'phone'),
+        ),
       );
       expect(find.text(dueDay), findsOneWidget);
     });
@@ -657,7 +790,7 @@ void main() {
         expect(
           text,
           '${_cashCaption('زيوت التحرير')}\n'
-          'معاد تغيير الزيت الجاي يوم ${AppFormat.dayMonth(ahead, 'ar')} تقريبًا، نشوفك بالسلامة',
+          'معاد تغيير الزيت الجاي يوم ${AppFormat.dayMonthFrom(ahead, 'ar', from: DateTime.now())} تقريبًا، نشوفك بالسلامة',
         );
       });
 
@@ -677,6 +810,28 @@ void main() {
         );
 
         expect(text, _cashCaption('زيوت التحرير'));
+      });
+
+      testWidgets('adds a gearbox line after the engine line', (tester) async {
+        final engine = _daysFromNow(20);
+        final gear = _daysFromNow(90);
+        final text = await caption(
+          tester,
+          _engineAndGear(
+            phone: '01012345678',
+            reminders: {
+              OilKind.engine: (remindOn: engine, sentAt: null),
+              OilKind.gearbox: (remindOn: gear, sentAt: null),
+            },
+          ),
+        );
+
+        expect(
+          text,
+          '${_cashCaption('زيوت التحرير')}\n'
+          'معاد تغيير الزيت الجاي يوم ${AppFormat.dayMonthFrom(engine, 'ar', from: DateTime.now())} تقريبًا، نشوفك بالسلامة\n'
+          'معاد تغيير زيت الفتيس الجاي يوم ${AppFormat.dayMonthFrom(gear, 'ar', from: DateTime.now())} تقريبًا',
+        );
       });
 
       testWidgets('leaves it out when there is no reminder', (tester) async {
@@ -708,6 +863,36 @@ void main() {
         },
       );
 
+      testWidgets(
+        'holds at 320 wide and 1.3x text with two reminder rows, ${locale.languageCode}',
+        (tester) async {
+          tester.view.physicalSize = const Size(320, 640);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+
+          await pump(
+            tester,
+            cubitWith(
+              _engineAndGear(
+                reminders: {
+                  OilKind.engine: (
+                    remindOn: due,
+                    sentAt: DateTime(2026, 12, 20),
+                  ),
+                },
+              ),
+            ),
+            locale: locale,
+            textScale: 1.3,
+          );
+          await _raster(tester);
+
+          expect(tester.takeException(), isNull);
+          expect(find.byType(AppListTile), findsNWidgets(2));
+          await expectMeetsGuidelines(tester);
+        },
+      );
+
       for (final sentAt in [null, DateTime(2026, 12, 20)]) {
         testWidgets('lays the whole date out at 320 wide and 2x text, '
             '${sentAt == null ? 'unsent' : 'sent'}, ${locale.languageCode}', (
@@ -725,7 +910,7 @@ void main() {
           );
           await _raster(tester);
 
-          final date = AppFormat.dayMonth(due, locale.languageCode);
+          final date = AppFormat.dayMonthYear(due, locale.languageCode);
           final row = find.ancestor(
             of: find.textContaining(date),
             matching: find.byType(AppListTile),

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/data/sales_local_data_source.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
 import 'package:oil/features/sales/model/costed_sale.dart';
@@ -248,30 +249,70 @@ void main() {
   test('the reminder writes return unit or a failure', () async {
     final day = DateTime(2026, 7, 10);
     when(
-      () => source.setReminder(1065, day, phone: '01012345678'),
+      () => source.setReminder(1065, OilKind.engine, day, phone: '01012345678'),
     ).thenAnswer((_) async {});
     when(() => source.setSentAt(1065, day)).thenAnswer((_) async {});
     when(() => source.setSentAt(1065, null)).thenAnswer((_) async {});
 
     expect(
-      await repository.setReminder(1065, day, phone: '01012345678'),
+      await repository.setReminder(
+        1065,
+        OilKind.engine,
+        day,
+        phone: '01012345678',
+      ),
       Right<Failure, Unit>(unit),
     );
     expect(await repository.setSentAt(1065, day), Right<Failure, Unit>(unit));
     expect(await repository.setSentAt(1065, null), Right<Failure, Unit>(unit));
 
     when(
-      () => source.setReminder(1065, day, phone: '01012345678'),
+      () => source.setReminder(1065, OilKind.engine, day, phone: '01012345678'),
     ).thenThrow(_sqlite);
     when(() => source.setSentAt(1065, day)).thenThrow(_sqlite);
     when(() => source.setSentAt(1065, null)).thenThrow(_sqlite);
 
     expect(
-      await repository.setReminder(1065, day, phone: '01012345678'),
+      await repository.setReminder(
+        1065,
+        OilKind.engine,
+        day,
+        phone: '01012345678',
+      ),
       _failed<Unit>(),
     );
     expect(await repository.setSentAt(1065, day), _failed<Unit>());
     expect(await repository.setSentAt(1065, null), _failed<Unit>());
+  });
+
+  test('the own-oil writes return their result or a failure', () async {
+    final day = DateTime(2026, 7, 10);
+    final draft = sampleReminderDraft();
+    when(() => source.addReminder(draft)).thenAnswer((_) async => 9);
+    when(
+      () => source.rescheduleReminder(9, day, phone: '01012345678'),
+    ).thenAnswer((_) async {});
+    when(() => source.deleteReminder(9)).thenAnswer((_) async {});
+
+    expect(await repository.addReminder(draft), Right<Failure, int>(9));
+    expect(
+      await repository.rescheduleReminder(9, day, phone: '01012345678'),
+      Right<Failure, Unit>(unit),
+    );
+    expect(await repository.deleteReminder(9), Right<Failure, Unit>(unit));
+
+    when(() => source.addReminder(draft)).thenThrow(_sqlite);
+    when(
+      () => source.rescheduleReminder(9, day, phone: '01012345678'),
+    ).thenThrow(_sqlite);
+    when(() => source.deleteReminder(9)).thenThrow(_sqlite);
+
+    expect(await repository.addReminder(draft), _failed<int>());
+    expect(
+      await repository.rescheduleReminder(9, day, phone: '01012345678'),
+      _failed<Unit>(),
+    );
+    expect(await repository.deleteReminder(9), _failed<Unit>());
   });
 
   test(

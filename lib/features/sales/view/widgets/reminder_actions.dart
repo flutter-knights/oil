@@ -31,7 +31,7 @@ ReminderTile reminderTile(
   reminder: reminder,
   today: state.today,
   onMenu: () => openReminderMenu(context, reminder),
-  onAction: state.sending.contains(reminder.saleId)
+  onAction: state.sending.contains(reminder.id)
       ? null
       : reminder.canSend
       ? () => sendReminder(context, reminder)
@@ -40,7 +40,7 @@ ReminderTile reminderTile(
 
 Future<void> sendReminder(BuildContext context, Reminder reminder) async {
   final cubit = context.read<RemindersCubit>();
-  if (!cubit.beginSend(reminder.saleId)) return;
+  if (!cubit.beginSend(reminder.id)) return;
   try {
     final l10n = context.l10n;
     final ar = lookupAppLocalizations(const Locale('ar'));
@@ -63,7 +63,7 @@ Future<void> sendReminder(BuildContext context, Reminder reminder) async {
       onAction: () => _undo(context, cubit.unmarkSent(reminder)),
     );
   } finally {
-    cubit.endSend(reminder.saleId);
+    cubit.endSend(reminder.id);
   }
 }
 

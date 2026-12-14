@@ -1,0 +1,19 @@
+appId: com.flutterknights.oil
+---
+- tapOn: 'مورد جديد'
+- extendedWaitUntil:
+    visible: 'حفظ المورد'
+    timeout: 5000
+- tapOn: 'اسم المورد[\s\S]*'
+- inputText: ${NAME}
+- tapOn: 'مورد جديد'
+- runFlow:
+    when:
+      true: ${!!OPENING}
+    commands:
+      - tapOn:
+          text: 'مديونية قديمة[\s\S]*'
+          point: '50%,50%'
+      - inputText: ${OPENING}
+      - tapOn: 'مورد جديد'
+- tapOn: 'حفظ المورد'

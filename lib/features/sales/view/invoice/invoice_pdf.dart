@@ -48,11 +48,11 @@ Future<Uint8List> buildInvoicePdf(
         pdfPiece(ar.openingDebt, bold: true, size: 12)
       else
         pdfBand(ar),
-      for (final (index, line) in invoice.lines.indexed)
+      for (final (index, printed) in printedLines(invoice.lines).indexed)
         pdfInseparable([
           if (index > 0)
             pw.Divider(height: 0.5, thickness: 0.5, color: pdfHairline),
-          pdfLineRow(ar, line),
+          pdfLineRow(ar, printed),
         ]),
       pdfInseparable([
         pdfRule(),

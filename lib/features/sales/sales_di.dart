@@ -3,6 +3,7 @@ import 'data/sales_local_data_source.dart';
 import 'data/sales_repository.dart';
 import 'view_model/expense_cubit.dart';
 import 'view_model/invoice_cubit.dart';
+import 'view_model/new_reminder_cubit.dart';
 import 'view_model/new_sale_cubit.dart';
 import 'view_model/reminder_cubit.dart';
 import 'view_model/reminders_cubit.dart';
@@ -22,6 +23,7 @@ void initSales() {
   sl.registerFactory(() => InvoiceCubit(repository: sl()));
   sl.registerFactory(() => VoidSaleCubit(repository: sl()));
   sl.registerFactory(() => ReminderCubit(repository: sl()));
+  sl.registerFactory(() => NewReminderCubit(repository: sl()));
   sl.registerLazySingleton(
     () => RemindersCubit(repository: sl())..watch(),
     dispose: (cubit) => cubit.close(),

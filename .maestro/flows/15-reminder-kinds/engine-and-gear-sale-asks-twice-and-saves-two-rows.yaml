@@ -1,0 +1,66 @@
+appId: com.flutterknights.oil
+name: Reminder kinds - engine and gear oil on one sale show two cards, off, and save two rows on 08
+tags:
+  - reminder-kinds
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Castrol
+      GRADE: 5W-30
+      SIZE: '4'
+      MODE: whole
+      COST: '1600'
+      WHOLE_PRICE: '1850'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Mobilube
+      GRADE: 80W-90
+      SIZE: '1'
+      MODE: whole
+      COST: '260'
+      WHOLE_PRICE: '320'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: سامي الخياط
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Castrol
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Mobilube
+      QTY: '2'
+- scrollUntilVisible:
+    element: 'فكّرني بتغيير زيت الفتيس[\s\S]*'
+    centerElement: true
+- assertVisible: 'فكّرني بتغيير الزيت[\s\S]*'
+- assertNotVisible: 'معاد التغيير الجاي: يوم [\s\S]* تقريبًا'
+- tapOn:
+    text: 'فكّرني بتغيير الزيت[\s\S]*'
+    point: '9%,50%'
+- scrollUntilVisible:
+    element: 'فكّرني بتغيير زيت الفتيس[\s\S]*'
+    centerElement: true
+- tapOn:
+    text: 'فكّرني بتغيير زيت الفتيس[\s\S]*'
+    point: '9%,50%'
+- scrollUntilVisible:
+    element: 'رقم التليفون[\s\S]*'
+    centerElement: true
+- tapOn:
+    text: 'رقم التليفون[\s\S]*'
+    point: '50%,50%'
+- inputText: '01012345678'
+- tapOn: 'بيع جديد(\n[\s\S]*)?'
+- runFlow: ../../helpers/sale_finish_cash.yaml
+- scrollUntilVisible:
+    element: 'معاد تغيير الفتيس الجاي'
+- assertVisible: 'معاد التغيير الجاي'
+- assertVisible: 'يوم [\s\S]* 20[0-9][0-9] تقريبًا'

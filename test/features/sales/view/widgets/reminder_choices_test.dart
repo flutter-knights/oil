@@ -22,11 +22,9 @@ void main() {
     group(language, () {
       Future<void> pump(
         WidgetTester tester, {
-        bool on = true,
         ReminderSpan? span = ReminderSpan.fourMonths,
         DateTime? pickedDay,
         DateTime? stored,
-        ValueChanged<bool>? onToggled,
         ValueChanged<ReminderSpan>? onSpan,
         ValueChanged<DateTime>? onDayPicked,
       }) => tester.pumpWidget(
@@ -34,13 +32,11 @@ void main() {
           SizedBox(
             width: 328,
             child: ReminderChoices(
-              on: on,
-              onToggled: onToggled ?? (_) {},
               span: span,
               onSpan: onSpan ?? (_) {},
               remindOn: stored ?? pickedDay ?? remindOn,
               pickedDay: pickedDay,
-              saleDay: saleDay,
+              changedOn: saleDay,
               onDayPicked: onDayPicked ?? (_) {},
             ),
           ),
@@ -48,23 +44,13 @@ void main() {
         ),
       );
 
-      testWidgets('off shows only the switch', (tester) async {
-        await pump(tester, on: false);
-
-        expect(find.text(l10n.reminderSwitch), findsOneWidget);
-        expect(find.byType(Switch), findsOneWidget);
-        expect(find.byType(ChoiceChips<ReminderSpan>), findsNothing);
-        expect(find.byType(CustomElevatedButton), findsNothing);
-        expect(find.textContaining(l10n.reminderPickDay), findsNothing);
-        await expectMeetsGuidelines(tester);
-      });
-
-      testWidgets('on shows the chips, the day button and the due line', (
-        tester,
-      ) async {
+      testWidgets('shows the chips, the day button and the due line, '
+          'and no switch', (tester) async {
         await pump(tester);
 
-        expect(find.byType(ChoiceChip), findsNWidgets(6));
+        expect(find.byType(Switch), findsNothing);
+        expect(find.byType(ChoiceChips<ReminderSpan>), findsOneWidget);
+        expect(find.byType(ChoiceChip), findsNWidgets(7));
         for (final label in [
           l10n.reminderSpanTwoWeeks,
           l10n.reminderSpanMonths(1),
@@ -72,6 +58,7 @@ void main() {
           l10n.reminderSpanMonths(3),
           l10n.reminderSpanMonths(4),
           l10n.reminderSpanMonths(6),
+          l10n.reminderSpanYear,
         ]) {
           expect(find.widgetWithText(ChoiceChip, label), findsOneWidget);
         }
@@ -89,27 +76,29 @@ void main() {
         );
         expect(
           find.text(
-            l10n.reminderDueLine(AppFormat.dayMonth(remindOn, language)),
+            l10n.reminderDueLine(AppFormat.dayMonthYear(remindOn, language)),
           ),
           findsOneWidget,
         );
         await expectMeetsGuidelines(tester);
       });
 
-      testWidgets('the switch and a chip call back', (tester) async {
-        bool? toggled;
+      testWidgets('the year chip «سنة» is last', (tester) async {
         ReminderSpan? span;
-        await pump(
-          tester,
-          on: false,
-          onToggled: (value) => toggled = value,
-          onSpan: (value) => span = value,
-        );
+        await pump(tester, onSpan: (value) => span = value);
 
-        await tester.tap(find.byType(Switch));
+        final last = tester
+            .widgetList<ChoiceChip>(find.byType(ChoiceChip))
+            .last;
+        expect((last.label as Text).data, l10n.reminderSpanYear);
 
-        expect(toggled, isTrue);
+        await tester.tap(find.text(l10n.reminderSpanYear));
 
+        expect(span, ReminderSpan.year);
+      });
+
+      testWidgets('a chip calls back', (tester) async {
+        ReminderSpan? span;
         await pump(tester, onSpan: (value) => span = value);
         await tester.tap(find.text(l10n.reminderSpanMonths(6)));
 
@@ -124,7 +113,7 @@ void main() {
         expect(
           find.widgetWithText(
             CustomElevatedButton,
-            AppFormat.dayMonth(DateTime(2027, 3, 20), language),
+            AppFormat.dayMonthYear(DateTime(2027, 3, 20), language),
           ),
           findsOneWidget,
         );

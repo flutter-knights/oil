@@ -37,6 +37,7 @@ calendar draws Flutter's Arabic digits, not `AppFormat`'s Latin ones.
 ### Inputs
 - **CustomTextInput** — a forced `textDirection` still aligns to the page's start, and when it differs from the page's, gaining focus puts the caret after the text, so a first tap beside a right-aligned number in Arabic types after it, not before; a tap while focused places the caret where it lands; `emphasized` draws the value large and bold in a taller field (`label, controller, isRequired, isOptional, hint, helper, errorText, validator, keyboardType, prefix, suffix, textDirection, onChanged, onSubmitted, focusNode, textInputAction, emphasized`)
 - **ContactPhoneButton** — the `suffix` of a phone field: opens the phone's contacts and writes the picked number, cleaned by `contactPhone`, over whatever the field holds; a closed picker, a failed one or an unmounted button changes nothing (`controller, pick`)
+- **PhoneField** — a `CustomTextInput` for a phone: optional, `01xxxxxxxxx` hint, left to right, ASCII digits, ending in `ContactPhoneButton`; `label` defaults to «رقم التليفون», and a `warning` shows under it while the field is empty (03, 08's reminder sheet, the new-reminder screen and the new-supplier sheet) (`controller, pick, label, warning`)
 - **CustomNumericInput** — normalises Arabic-Indic digits; a comma groups thousands, never a decimal point; a whole-number field (`allowDecimal: false`) groups thousands while it is typed and keeps the caret after the same digit; the number lays out left-to-right, aligned to the start (`label, controller, allowDecimal, prefix, suffix, suffixIcon, emphasized, …`)
 - **AppSearchBar** — owns the debounce (`onChanged, hintText, debounce`)
 - **AppAutocompleteField<T>** — normalises digits; filter options with `AppAutocompleteField.matches(option, query)`, which finds the query anywhere in the name and ignores case and Arabic spelling variants (`SearchText.fold`); Done keeps the typed text and hands it to `onSubmitted`; only a tap or the caller picks an option, as 03b picks an exactly typed barcode (`label, controller, optionsBuilder, displayString, onSelected, onSubmitted, isRequired, isOptional, hint, helper, errorText, prefix, suffix`)
@@ -58,7 +59,7 @@ calendar draws Flutter's Arabic digits, not `AppFormat`'s Latin ones.
 - **CalloutPanel** (`tone, title, icon, body, child, actions`)
 
 ### Feedback
-- **showAppBottomSheet · AppBottomSheet · SheetHeader · SheetDragHandle** — root navigator, below the status bar; `enableDrag: false` for a sheet that must not close mid-write (the void sheets), with `PopScope` for back and the barrier and `showHandle: false` so no grab bar promises a drag (`title, subtitle, icon, tone, headerAction, showClose, showHandle, footer, child`)
+- **showAppBottomSheet · AppBottomSheet · SheetHeader · SheetDragHandle** — root navigator, below the status bar; drops the focus before it opens, so closing it never puts the keyboard back on the field typed in before (03's customer after 03b's «إضافة للفاتورة»); `enableDrag: false` for a sheet that must not close mid-write (the void sheets), with `PopScope` for back and the barrier and `showHandle: false` so no grab bar promises a drag (`title, subtitle, icon, tone, headerAction, showClose, showHandle, footer, child`)
 - **CustomSnackBar.showSuccess · showError** — its own live-region node; its time runs only while the app is resumed and starts over in full on resume, so an undo outlasts a trip to WhatsApp (`message, duration, actionLabel, onAction`)
 - **CustomErrorView** (`message, onRetry, icon`) · **CustomEmptyView** (`title, message, icon, action`) · **ScrollableCenter** (`child, padding`)
 
@@ -111,9 +112,8 @@ A widget joins the kit when the design shows it in **two or more features** (03 
 feature). Otherwise it lives in `features/<f>/view/widgets/` and is promoted on its second real
 caller.
 
-`PhoneField` (`sales/view/widgets/`: 03's phone field and 08's reminder sheet, the phone input with its
-`ContactPhoneButton` and the warning that shows while it is empty) is feature-local for that reason: both
-callers are sales. A second feature that draws the same field is the moment to promote it.
+`PhoneField` was promoted that way: sales drew it first (03, 08's reminder sheet, the new-reminder screen), and
+the new-supplier sheet was its second feature.
 
 The row 7 audit (`docs/review/2026-10-03-row-7-widget-audit.md`) lists the kit parameters and
 feature-local widgets each feature still needs. Read its rows for a feature before building it.

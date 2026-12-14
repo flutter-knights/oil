@@ -13,7 +13,7 @@ class SaleDraft extends Equatable {
   final Money paidNow;
   final List<SaleLine> lines;
   final DateTime? soldAt;
-  final DateTime? remindOn;
+  final Map<OilKind, DateTime> remindOn;
 
   const SaleDraft({
     this.customerId,
@@ -24,13 +24,13 @@ class SaleDraft extends Equatable {
     required this.paidNow,
     required this.lines,
     this.soldAt,
-    this.remindOn,
+    this.remindOn = const {},
   });
 
   Money get total => lines.fold(Money.zero, (sum, line) => sum + line.total);
 
-  bool get isOilChange =>
-      visitOf([for (final line in lines) line.oilLine]) != null;
+  Map<OilKind, OilVisit> get visits =>
+      visitsOf([for (final line in lines) line.oilLine]);
 
   @override
   List<Object?> get props => [

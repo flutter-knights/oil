@@ -122,6 +122,41 @@ void main() {
     }
   });
 
+  testWidgets('closing a sheet does not focus the field typed in before it', (
+    tester,
+  ) async {
+    final field = FocusNode();
+    addTearDown(field.dispose);
+    await tester.pumpWidget(
+      testApp(
+        Builder(
+          builder: (context) => Column(
+            children: [
+              TextField(focusNode: field),
+              TextButton(
+                onPressed: () => showAppBottomSheet<void>(
+                  context: context,
+                  builder: (_) => const AppBottomSheet(child: Text('ورقة')),
+                ),
+                child: const Text('افتح'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    expect(field.hasFocus, isTrue);
+
+    await tester.tap(find.text('افتح'));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(field.hasFocus, isFalse);
+  });
+
   testWidgets('showHandle: false draws no drag handle', (tester) async {
     await tester.pumpWidget(
       testApp(const AppBottomSheet(showHandle: false, child: Text('ورقة'))),

@@ -12,6 +12,8 @@ import 'package:oil/core/constants/app_locales.dart';
 import 'package:oil/core/di/dependency_injection.dart';
 import 'package:oil/core/error/failures.dart';
 import 'package:oil/core/utils/money.dart';
+import 'package:oil/core/widgets/app_list_tile.dart';
+import 'package:oil/core/widgets/custom_badge.dart';
 import 'package:oil/core/widgets/custom_elevated_button.dart';
 import 'package:oil/core/widgets/custom_text_input.dart';
 import 'package:oil/features/sales/data/sales_repository.dart';
@@ -408,7 +410,9 @@ void main() {
   });
 
   group('the reminders row', () {
-    testWidgets('is hidden while nothing is due', (tester) async {
+    testWidgets('the reminders row shows with nothing due, without a badge', (
+      tester,
+    ) async {
       reminders.push(
         RemindersState(
           all: [sampleReminder(remindOn: DateTime(2026, 10, 10))],
@@ -417,7 +421,14 @@ void main() {
       );
       await pump(tester, _loaded());
 
-      expect(find.text('معادهم للتغيير'), findsNothing);
+      expect(find.text('معادهم للتغيير'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.widgetWithText(AppListTile, 'معادهم للتغيير'),
+          matching: find.byType(CustomBadge),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('shows a due reminder with no phone and opens the list', (

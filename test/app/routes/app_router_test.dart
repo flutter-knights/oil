@@ -38,6 +38,8 @@ import 'package:oil/features/products/view/widgets/product_tile.dart';
 import 'package:oil/features/profits/view/profits_view.dart';
 import 'package:oil/features/sales/data/sales_local_data_source.dart';
 import 'package:oil/features/sales/view/invoice_view.dart';
+import 'package:oil/features/sales/model/opening_debt_draft.dart';
+import 'package:oil/features/sales/view/new_reminder_view.dart';
 import 'package:oil/features/sales/view/new_sale_view.dart';
 import 'package:oil/features/sales/view/reminders_view.dart';
 import 'package:oil/features/sales/view/sales_view.dart';
@@ -46,6 +48,10 @@ import 'package:oil/features/sales/view_model/new_sale_cubit.dart';
 import 'package:oil/features/sales/view_model/new_sale_state.dart';
 import 'package:oil/features/sales/view_model/reminders_cubit.dart';
 import 'package:oil/features/settings/view_model/settings_cubit.dart';
+import 'package:oil/features/suppliers/data/suppliers_repository.dart';
+import 'package:oil/features/suppliers/model/supplier_drafts.dart';
+import 'package:oil/features/suppliers/view/supplier_view.dart';
+import 'package:oil/features/suppliers/view/suppliers_view.dart';
 
 import '../../support/dependencies.dart';
 import '../../support/export.dart';
@@ -190,6 +196,45 @@ void main() {
 
     expect(find.byType(RemindersView), findsOneWidget);
     expect(find.text('محدش معاده دلوقتي'), findsOneWidget);
+  });
+
+  testWidgets('/new-reminder opens with no extra and with a customer id', (
+    tester,
+  ) async {
+    final router = await pumpRouter(tester);
+
+    router.push(AppRoutes.newReminderPath);
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NewReminderView), findsOneWidget);
+    expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+    expect(
+      ModalRoute.of(tester.element(find.byType(NewReminderView)))!.settings,
+      isA<MaterialPage<void>>(),
+    );
+    expect(find.text('أحمد سعيد'), findsNothing);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    final sales = sl<SalesLocalDataSource>();
+    await sales.addOpeningDebt(
+      OpeningDebtDraft(
+        customerName: 'أحمد سعيد',
+        phone: '01012345678',
+        amount: Money.pounds(100),
+        owedSince: DateTime(2026, 1, 1),
+      ),
+    );
+    final id = (await sales.getCustomers()).single.id;
+
+    router.push(AppRoutes.newReminderPath, extra: id);
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NewReminderView), findsOneWidget);
+    expect(find.text('أحمد سعيد'), findsOneWidget);
+    expect(find.text('01012345678'), findsOneWidget);
   });
 
   testWidgets(
@@ -650,6 +695,78 @@ void main() {
     expect(find.byType(StatementView), findsNothing);
     expect(find.byType(NavigationBar).hitTestable(), findsOneWidget);
     expect(find.text('محمود عبد الله'), findsOneWidget);
+  });
+
+  testWidgets('06\'s store button opens the supplier list over the bar', (
+    tester,
+  ) async {
+    await pumpRouter(tester);
+
+    await tester.tap(navLabel('المديونيات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('الموردين'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SuppliersView), findsOneWidget);
+    expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+    expect(find.text('حسابات الموردين'), findsOneWidget);
+    expect(find.text('لسه مفيش موردين'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SuppliersView), findsNothing);
+    expect(find.byType(NavigationBar).hitTestable(), findsOneWidget);
+    expect(find.text('مفيش ديون'), findsOneWidget);
+  });
+
+  testWidgets('a supplier row opens its page over the bar', (tester) async {
+    await sl<SuppliersRepository>().addSupplier(
+      SupplierDraft(
+        name: 'شركة النيل لتوزيع الزيوت',
+        phone: '01001234567',
+        owedSince: DateTime(2026, 9, 1),
+      ),
+    );
+    final router = await pumpRouter(tester);
+
+    router.push(AppRoutes.suppliersPath);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('شركة النيل لتوزيع الزيوت'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SupplierView), findsOneWidget);
+    expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+    expect(find.text('شركة النيل لتوزيع الزيوت'), findsOneWidget);
+    expect(find.text('\u206801001234567\u2069'), findsOneWidget);
+    expect(find.text('مفيش فواتير مفتوحة'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SupplierView), findsNothing);
+    expect(find.byType(SuppliersView), findsOneWidget);
+  });
+
+  testWidgets('/supplier without an int id lands on the debts tab', (
+    tester,
+  ) async {
+    final router = await pumpRouter(tester);
+
+    for (final extra in [null, '3']) {
+      router.go(AppRoutes.homePath);
+      await tester.pumpAndSettle();
+
+      router.go(AppRoutes.supplierPath, extra: extra);
+      await tester.pumpAndSettle();
+
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        AppRoutes.debtsPath,
+      );
+      expect(find.text('مفيش ديون'), findsOneWidget);
+      expect(find.byType(SupplierView), findsNothing);
+    }
   });
 
   testWidgets('/customer-statement without an int id lands on the debts tab', (

@@ -14,7 +14,7 @@ Re-ported from wakil's `routing-and-navigation.md` now that oil has a shell.
 - `StatefulShellRoute.indexedStack` holds five branches in logical order: home, sales,
   products, debts, settings. `MainNavScaffold` renders it.
 - Full-screen flows (new sale, new product, restock, edit product, recount, customer statement, old debt,
-  invoice, profits, oil reminders) and `/gallery`
+  invoice, profits, oil reminders, new reminder, «الموردين», the supplier page) and `/gallery`
   are top-level `GoRoute`s beside the shell, so they render on the root navigator and cover the
   bar. Their `BlocProvider`s live in their page builders.
 - The barcode scanner is the one full-screen surface that is not a route. `scanBarcode(context)`
@@ -52,13 +52,20 @@ when a root flow is pushed over it. `test/app/routes/app_router_test.dart` pins 
   lands on that tab; a `push` stacks the tab's page over the current branch, so callers always
   pass the `int`.
 - `/profits` takes no `extra`; home's profit row pushes it. `/oil-reminders` takes none either: «عرض الكل»
-  on home's reminders card and the sales tab's «معادهم للتغيير» row under its day navigator (shown while
-  anything is due, phone or not, so a list holding only «من غير رقم» rows, which home's card hides, is
-  still reached) push it, and the list reads the app-scoped `RemindersCubit`, so there is nothing to pass.
-  02's app bar keeps only «مصروف» and «بيع جديد»: a third action cut its title at 360 dp.
+  on home's reminders card and the sales tab's «معادهم للتغيير» row under its day navigator push it, and
+  the list reads the app-scoped `RemindersCubit`, so there is nothing to pass. 02's row always shows, with
+  its count badge only while something is due: it is the way to the list, where «تذكير جديد» lives, and to
+  the «من غير رقم» rows home's card hides. 02's app bar keeps only «مصروف» and «بيع جديد»: a third action
+  cut its title at 360 dp.
 - `/new-sale` takes an optional `DateTime` in `extra`: the sales tab passes the day it shows when that is
-  not today, so the sale is dated that day. `/opening-debt` takes none; 06's app-bar button pushes it,
-  and a save replaces it with `/customer-statement`.
+  not today, so the sale is dated that day. `/new-reminder` takes an optional `int` in `extra`, the customer
+  to preselect: 07's «ضيف تذكير» passes the customer's id and the list's «تذكير جديد» passes none, so
+  its page builder reads `state.extra as int?` and, null being valid, has no `redirect`. `/opening-debt` takes none; 06's
+  app-bar button pushes it, and a save replaces it with `/customer-statement`.
+- `/suppliers` takes no `extra`; 06's app-bar store button (`AppIcons.store`, «الموردين») pushes it by
+  `AppRoutes.suppliersPath`, so debts never imports a supplier view. `/supplier` takes the supplier id, an
+  `int`, in `extra`, pushed from a row on `/suppliers`; a route-level `redirect` sends a missing or wrongly
+  typed `extra` to the debts tab (`state.extra is int ? null : AppRoutes.debtsPath`).
 - Home's quick actions and lists: «بيع جديد» pushes `/new-sale`, «تسجيل دفعة» goes to the debts tab
   (`go('/debts')`), a top-debtor row pushes `/customer-statement` with the customer id, and the
   hero's backup pill goes to the settings tab (`go(AppRoutes.settingsPath)`), where the backup card is.

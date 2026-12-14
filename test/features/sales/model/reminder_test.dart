@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oil/features/products/model/oil_change.dart';
 import 'package:oil/features/sales/model/reminder.dart';
+import 'package:oil/features/sales/model/reminder_draft.dart';
 
 import '../../../support/sales.dart';
 
@@ -14,6 +16,13 @@ void main() {
       expect(ReminderSpan.threeMonths.dueFrom(day), DateTime(2026, 6, 10));
       expect(ReminderSpan.fourMonths.dueFrom(day), DateTime(2026, 7, 10));
       expect(ReminderSpan.sixMonths.dueFrom(day), DateTime(2026, 9, 10));
+    });
+
+    test('a year lands on the calendar’s last day', () {
+      final day = DateTime(2026, 3, 10);
+
+      expect(ReminderSpan.year.dueFrom(day), DateTime(2027, 3, 10));
+      expect(ReminderSpan.year.dueFrom(day), reminderLastDay(day));
     });
 
     test('a month from 31 January is the last day of February', () {
@@ -83,6 +92,7 @@ void main() {
       expect(ReminderSpan.forMonths(4), ReminderSpan.fourMonths);
       expect(ReminderSpan.forMonths(6), ReminderSpan.sixMonths);
       expect(ReminderSpan.forMonths(5), ReminderSpan.fourMonths);
+      expect(ReminderSpan.forMonths(12), ReminderSpan.year);
     });
   });
 
@@ -92,6 +102,17 @@ void main() {
       expect(ReminderSpan.forGrade('10W-40'), ReminderSpan.fourMonths);
       expect(ReminderSpan.forGrade('20W-50'), ReminderSpan.threeMonths);
       expect(ReminderSpan.forGrade(''), ReminderSpan.fourMonths);
+    });
+
+    test('a gearbox is a year, with or without a grade', () {
+      expect(
+        ReminderSpan.forGrade('', kind: OilKind.gearbox),
+        ReminderSpan.year,
+      );
+      expect(
+        ReminderSpan.forGrade('80W-90', kind: OilKind.gearbox),
+        ReminderSpan.year,
+      );
     });
   });
 
@@ -104,6 +125,19 @@ void main() {
 
       expect(pick.activeSpan(grade), ReminderSpan.fourMonths);
       expect(pick.remindOn(saleDay, grade), DateTime(2027, 3, 14));
+    });
+
+    test('a gearbox with nothing picked follows a year', () {
+      const pick = ReminderPick(on: true);
+
+      expect(
+        pick.activeSpan('80W-90', kind: OilKind.gearbox),
+        ReminderSpan.year,
+      );
+      expect(
+        pick.remindOn(saleDay, '80W-90', kind: OilKind.gearbox),
+        DateTime(2027, 11, 14),
+      );
     });
 
     test('a picked span clears the picked day', () {
@@ -235,6 +269,13 @@ void main() {
       expect(sameCar('ق ط ر 1234', '  '), isTrue);
       expect(sameCar(null, null), isTrue);
     });
+
+    test('a plate of dashes or spaces is blank', () {
+      for (final blank in [null, '', '  ', '-', ' - ']) {
+        expect(isBlankPlate(blank), isTrue, reason: '$blank');
+      }
+      expect(isBlankPlate('ق ط ر 1234'), isFalse);
+    });
   });
 
   group('Reminder', () {
@@ -244,26 +285,57 @@ void main() {
     });
 
     test('its target carries what the sheet needs', () {
-      final reminder = sampleReminder(phone: '01012345678');
+      final reminder = sampleReminder(
+        id: 3,
+        kind: OilKind.gearbox,
+        phone: '01012345678',
+      );
 
       expect(
         reminder.target,
         ReminderTarget(
           saleId: reminder.saleId,
+          reminderId: 3,
+          kind: OilKind.gearbox,
           customerId: reminder.customerId,
-          saleDay: reminder.saleDay,
+          changedOn: reminder.changedOn,
           oilGrade: reminder.oilGrade,
           remindOn: reminder.remindOn,
           hasPhone: true,
         ),
       );
       expect(sampleReminder().target.hasPhone, isFalse);
+      expect(sampleReminder(saleId: null).target.saleId, isNull);
+    });
+
+    test('its draft carries the customer, car, kind and days, no phone', () {
+      final reminder = sampleReminder(
+        saleId: null,
+        kind: OilKind.gearbox,
+        phone: '01012345678',
+      );
+
+      expect(
+        reminder.draft,
+        ReminderDraft(
+          customerId: reminder.customerId,
+          customerName: reminder.name,
+          plate: reminder.plate,
+          kind: OilKind.gearbox,
+          changedOn: reminder.changedOn,
+          remindOn: reminder.remindOn,
+        ),
+      );
     });
   });
 
-  group('Invoice.reminderTarget', () {
-    test('is null unless the invoice is an oil change', () {
-      expect(sampleInvoice().reminderTarget, isNull);
+  group('Invoice.reminderTargets', () {
+    test('is empty unless the invoice is an oil change', () {
+      final invoice = sampleInvoice(
+        lines: [sampleInvoiceLine(sizeMl: 1000, qty: 1)],
+      );
+
+      expect(invoice.reminderTargets, isEmpty);
     });
 
     test('carries the invoice, its grade and its reminder', () {
@@ -277,11 +349,12 @@ void main() {
       );
 
       expect(
-        invoice.reminderTarget,
+        invoice.reminderTargets.single,
         ReminderTarget(
           saleId: 1078,
+          kind: OilKind.engine,
           customerId: 7,
-          saleDay: DateTime(2026, 3, 10),
+          changedOn: DateTime(2026, 3, 10),
           oilGrade: '5W-30',
           remindOn: DateTime(2026, 7, 10),
           hasPhone: true,
@@ -289,13 +362,13 @@ void main() {
       );
     });
 
-    test('is null for a voided oil change', () {
+    test('is empty for a voided oil change', () {
       final invoice = sampleInvoice(
         lines: [sampleInvoiceLine()],
         isVoided: true,
       );
 
-      expect(invoice.reminderTarget, isNull);
+      expect(invoice.reminderTargets, isEmpty);
     });
 
     test('has no phone when the customer has none or a blank one', () {
@@ -305,7 +378,11 @@ void main() {
           lines: [sampleInvoiceLine()],
         );
 
-        expect(invoice.reminderTarget!.hasPhone, isFalse, reason: '$phone');
+        expect(
+          invoice.reminderTargets.single.hasPhone,
+          isFalse,
+          reason: '$phone',
+        );
       }
     });
   });
