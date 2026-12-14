@@ -180,6 +180,7 @@ Future<T?> showAppBottomSheet<T>({
   required WidgetBuilder builder,
   bool enableDrag = true,
 }) {
+  FocusManager.instance.primaryFocus?.unfocus();
   return showModalBottomSheet<T>(
     context: context,
     useRootNavigator: true,

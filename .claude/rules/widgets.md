@@ -59,7 +59,7 @@ calendar draws Flutter's Arabic digits, not `AppFormat`'s Latin ones.
 - **CalloutPanel** (`tone, title, icon, body, child, actions`)
 
 ### Feedback
-- **showAppBottomSheet · AppBottomSheet · SheetHeader · SheetDragHandle** — root navigator, below the status bar; `enableDrag: false` for a sheet that must not close mid-write (the void sheets), with `PopScope` for back and the barrier and `showHandle: false` so no grab bar promises a drag (`title, subtitle, icon, tone, headerAction, showClose, showHandle, footer, child`)
+- **showAppBottomSheet · AppBottomSheet · SheetHeader · SheetDragHandle** — root navigator, below the status bar; drops the focus before it opens, so closing it never puts the keyboard back on the field typed in before (03's customer after 03b's «إضافة للفاتورة»); `enableDrag: false` for a sheet that must not close mid-write (the void sheets), with `PopScope` for back and the barrier and `showHandle: false` so no grab bar promises a drag (`title, subtitle, icon, tone, headerAction, showClose, showHandle, footer, child`)
 - **CustomSnackBar.showSuccess · showError** — its own live-region node; its time runs only while the app is resumed and starts over in full on resume, so an undo outlasts a trip to WhatsApp (`message, duration, actionLabel, onAction`)
 - **CustomErrorView** (`message, onRetry, icon`) · **CustomEmptyView** (`title, message, icon, action`) · **ScrollableCenter** (`child, padding`)
 
