@@ -40,7 +40,7 @@ about nine and a half minutes.
 - `flows/00-smoke/` holds `01_products`, `02_cash_sale`, `03_debt_sale` and `04_expense`.
 - `flows/14-oil-reminders/` covers the oil-change reminder: a sale with the switch on and its row on
   08, the switch left off, «ضيف تذكير» from 08, and a back-dated reminder due today sent from home's
-  card, which opens `wa.me` in Chrome and leaves the list.
+  card, which opens `wa.me` in Chrome and moves under «تم التنبيه».
 - `flows/15-reminder-kinds/` covers the engine and gearbox reminders: one sale of engine and gear oil asks
   twice and saves two rows on 08 (the gearbox one a year out, with its year), 1 L of ATF asks only for the
   gearbox and 1 L of engine oil asks for nothing, «تذكير جديد» saves an own-oil gearbox reminder listed as
