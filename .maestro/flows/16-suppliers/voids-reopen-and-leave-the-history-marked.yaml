@@ -1,0 +1,58 @@
+appId: com.flutterknights.oil
+name: Suppliers - voiding a payment re-opens what it paid; voiding an invoice drops it and marks its paid-now «ملغاة»
+tags:
+  - suppliers
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow: ../../helpers/open_suppliers.yaml
+- runFlow:
+    file: ../../helpers/add_supplier.yaml
+    env:
+      NAME: شركة النيل
+      OPENING: '5000'
+- tapOn: '[\s\S]*شركة النيل[\s\S]*'
+- tapOn: 'فاتورة جديدة'
+- tapOn:
+    text: 'إجمالي الفاتورة[\s\S]*'
+    point: '50%,50%'
+- inputText: '10000'
+- tapOn: 'فاتورة جديدة'
+- tapOn:
+    text: 'دفعت كام دلوقتي'
+    point: '95%,50%'
+- eraseText
+- inputText: '2000'
+- tapOn: 'فاتورة جديدة'
+- tapOn: 'حفظ الفاتورة'
+- tapOn: 'دفعة'
+- tapOn:
+    text: 'المبلغ[\s\S]*'
+    point: '50%,50%'
+- inputText: '6000'
+- tapOn: 'دفعة'
+- tapOn: 'تأكيد الدفعة'
+- extendedWaitUntil:
+    visible: '7,000 جنيه'
+    timeout: 5000
+- tapOn: '[\s\S]*5,000 على المديونية القديمة[\s\S]*'
+- extendedWaitUntil:
+    visible: 'إلغاء الدفعة'
+    timeout: 5000
+- assertVisible: '[\s\S]*هتتفتح تاني'
+- tapOn:
+    text: 'إلغاء الدفعة'
+    index: 1
+- extendedWaitUntil:
+    visible: '13,000 جنيه'
+    timeout: 5000
+- assertVisible: '[\s\S]*ملغاة[\s\S]*6,000 جنيه'
+- tapOn: '[\s\S]*الدفع 2,000 من 10,000[\s\S]*'
+- extendedWaitUntil:
+    visible: 'إلغاء الفاتورة'
+    timeout: 5000
+- tapOn: 'إلغاء الفاتورة'
+- extendedWaitUntil:
+    visible: '5,000 جنيه'
+    timeout: 5000
+- assertNotVisible: '[\s\S]*الدفع 2,000 من 10,000[\s\S]*'
+- assertVisible: '[\s\S]*ملغاة[\s\S]*على فاتورة[\s\S]*2,000 جنيه'

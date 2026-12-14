@@ -1,0 +1,10 @@
+appId: com.flutterknights.oil
+---
+- runFlow:
+    file: go_tab.yaml
+    env:
+      TAB: debts
+- tapOn: 'الموردين'
+- extendedWaitUntil:
+    visible: 'حسابات الموردين'
+    timeout: 5000

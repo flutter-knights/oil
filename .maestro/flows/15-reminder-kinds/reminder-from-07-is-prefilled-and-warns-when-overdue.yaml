@@ -1,0 +1,66 @@
+appId: com.flutterknights.oil
+name: Reminder kinds - «ضيف تذكير» on 07 fills the customer and plates, warns of a past due day and lists it
+tags:
+  - reminder-kinds
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/add_oil_product.yaml
+    env:
+      BRAND: Shell
+      GRADE: 10W-40
+      SIZE: '4'
+      MODE: whole
+      COST: '1150'
+      WHOLE_PRICE: '1350'
+      SEALED: '10'
+- runFlow:
+    file: ../../helpers/sale_start.yaml
+    env:
+      CUSTOMER: طارق البنا
+- runFlow:
+    file: ../../helpers/sale_add_line.yaml
+    env:
+      QUERY: Shell
+- runFlow:
+    file: ../../helpers/sale_finish_debt.yaml
+    env:
+      PLATE: ك ر و 66
+      PHONE: '01012345678'
+- tapOn: 'تمام'
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: debts
+- tapOn: '[\s\S]*طارق البنا[\s\S]*'
+- tapOn: 'ضيف تذكير'
+- extendedWaitUntil:
+    visible: 'يوم التغيير'
+    timeout: 5000
+- assertVisible: 'طارق البنا'
+- assertVisible: 'ك ر و 66'
+- tapOn: 'ك ر و 66'
+- tapOn:
+    text: '[\s\S]*20[0-9][0-9]'
+    below: 'يوم التغيير'
+- repeat:
+    times: 11
+    commands:
+      - tapOn: 'الشهر السابق'
+- tapOn: '1, [\s\S]*'
+- tapOn: 'حسنًا'
+- scrollUntilVisible:
+    element: 'المعاد عدّى من[\s\S]*'
+- tapOn: 'حفظ'
+- extendedWaitUntil:
+    notVisible: 'يوم التغيير'
+    timeout: 8000
+- back
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- tapOn: 'معادهم للتغيير[\s\S]*'
+- extendedWaitUntil:
+    visible: '[\s\S]*طارق البنا[\s\S]*زيت العميل[\s\S]*ك ر و 66[\s\S]*'
+    timeout: 8000

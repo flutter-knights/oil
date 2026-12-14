@@ -41,6 +41,12 @@ about nine and a half minutes.
 - `flows/14-oil-reminders/` covers the oil-change reminder: a sale with the switch on and its row on
   08, the switch left off, «ضيف تذكير» from 08, and a back-dated reminder due today sent from home's
   card, which opens `wa.me` in Chrome and leaves the list.
+- `flows/15-reminder-kinds/` covers the engine and gearbox reminders: one sale of engine and gear oil asks
+  twice and saves two rows on 08 (the gearbox one a year out, with its year), 1 L of ATF asks only for the
+  gearbox and 1 L of engine oil asks for nothing, «تذكير جديد» saves an own-oil gearbox reminder listed as
+  «زيت العميل», and 07's «ضيف تذكير» fills the customer and plates and warns of a past due day.
+- `flows/16-suppliers/` covers supplier accounts: a new supplier with an opening balance, a taken name refused,
+  an invoice with a paid-now part and an oldest-first payment refused above what is owed, and both voids.
 
 New flows go in a numbered folder under `flows/`, one behaviour per file, tagged with the area
 they cover. A flow calls helpers by a relative path, `../../helpers/<name>.yaml`.
@@ -60,6 +66,8 @@ they cover. A flow calls helpers by a relative path, `../../helpers/<name>.yaml`
 | `sale_finish_cash` | none | 08 |
 | `sale_finish_debt` | optional `PLATE` (س ب ع 2190), `PHONE`, `DOWN` | 08 |
 | `sale_reminder_on` | optional `SPAN` (a chip such as أسبوعين), `PHONE` | 03 with the reminder on |
+| `open_suppliers` | none | «حسابات الموردين» |
+| `add_supplier` | `NAME`; optional `OPENING` | the suppliers list, or the sheet with its error |
 
 Back from 08 returns to the tab 03 was opened from: home, when the sale began with `sale_start`.
 

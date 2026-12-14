@@ -1,0 +1,38 @@
+appId: com.flutterknights.oil
+name: Reminder kinds - «تذكير جديد» saves a gearbox reminder for the customer's own oil, listed as «زيت العميل»
+tags:
+  - reminder-kinds
+---
+- runFlow: ../../helpers/launch_clean.yaml
+- runFlow:
+    file: ../../helpers/go_tab.yaml
+    env:
+      TAB: sales
+- tapOn: 'معادهم للتغيير[\s\S]*'
+- tapOn: 'تذكير جديد'
+- extendedWaitUntil:
+    visible: 'يوم التغيير'
+    timeout: 5000
+- tapOn: 'اسم العميل[\s\S]*'
+- inputText: ياسر القاضي
+- tapOn: 'تذكير جديد'
+- tapOn:
+    text: 'رقم التليفون[\s\S]*'
+    point: '50%,50%'
+- inputText: '01012345678'
+- tapOn: 'تذكير جديد'
+- tapOn: 'زيت فتيس'
+- tapOn:
+    text: '[\s\S]*20[0-9][0-9]'
+    below: 'يوم التغيير'
+- tapOn: 'الشهر السابق'
+- tapOn: 'الشهر السابق'
+- tapOn: '1, [\s\S]*'
+- tapOn: 'حسنًا'
+- scrollUntilVisible:
+    element: 'شهرين'
+- tapOn: 'شهرين'
+- tapOn: 'حفظ'
+- extendedWaitUntil:
+    visible: '[\s\S]*ياسر القاضي[\s\S]*فتيس · زيت العميل[\s\S]*'
+    timeout: 8000
