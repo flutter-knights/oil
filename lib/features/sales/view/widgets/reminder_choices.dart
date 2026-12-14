@@ -57,13 +57,19 @@ class ReminderChoices extends StatelessWidget {
             child: Text(
               picked == null
                   ? l10n.reminderPickDay
-                  : AppFormat.dayMonth(due ?? picked, context.locale),
+                  : AppFormat.dayMonthFrom(
+                      due ?? picked,
+                      context.locale,
+                      from: changedOn,
+                    ),
             ),
           ),
         ),
         if (due != null)
           Text(
-            l10n.reminderDueLine(AppFormat.dayMonth(due, context.locale)),
+            l10n.reminderDueLine(
+              AppFormat.dayMonthFrom(due, context.locale, from: changedOn),
+            ),
             style: TS.regular12.copyWith(
               color: context.colorScheme.onSurfaceVariant,
             ),

@@ -944,7 +944,7 @@ void main() {
 
       expect(find.byType(ChoiceChip), findsNWidgets(7));
       expect(
-        find.text('معاد التغيير الجاي: يوم 14 يناير تقريبًا'),
+        find.text('معاد التغيير الجاي: يوم 14 يناير 2027 تقريبًا'),
         findsOneWidget,
       );
 

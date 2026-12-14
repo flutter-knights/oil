@@ -76,7 +76,7 @@ void main() {
         );
         expect(
           find.text(
-            l10n.reminderDueLine(AppFormat.dayMonth(remindOn, language)),
+            l10n.reminderDueLine(AppFormat.dayMonthYear(remindOn, language)),
           ),
           findsOneWidget,
         );
@@ -113,7 +113,7 @@ void main() {
         expect(
           find.widgetWithText(
             CustomElevatedButton,
-            AppFormat.dayMonth(DateTime(2027, 3, 20), language),
+            AppFormat.dayMonthYear(DateTime(2027, 3, 20), language),
           ),
           findsOneWidget,
         );

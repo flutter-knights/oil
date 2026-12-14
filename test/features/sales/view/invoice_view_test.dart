@@ -464,7 +464,7 @@ void main() {
     final due = DateTime(2027, 1, 25);
     const title = 'معاد التغيير الجاي';
     const gearTitle = 'معاد تغيير الفتيس الجاي';
-    const dueDay = 'يوم 25 يناير تقريبًا';
+    const dueDay = 'يوم 25 يناير 2027 تقريبًا';
 
     late MockSalesRepository repository;
 
@@ -790,7 +790,7 @@ void main() {
         expect(
           text,
           '${_cashCaption('زيوت التحرير')}\n'
-          'معاد تغيير الزيت الجاي يوم ${AppFormat.dayMonth(ahead, 'ar')} تقريبًا، نشوفك بالسلامة',
+          'معاد تغيير الزيت الجاي يوم ${AppFormat.dayMonthFrom(ahead, 'ar', from: DateTime.now())} تقريبًا، نشوفك بالسلامة',
         );
       });
 
@@ -829,8 +829,8 @@ void main() {
         expect(
           text,
           '${_cashCaption('زيوت التحرير')}\n'
-          'معاد تغيير الزيت الجاي يوم ${AppFormat.dayMonth(engine, 'ar')} تقريبًا، نشوفك بالسلامة\n'
-          'معاد تغيير زيت الفتيس الجاي يوم ${AppFormat.dayMonth(gear, 'ar')} تقريبًا',
+          'معاد تغيير الزيت الجاي يوم ${AppFormat.dayMonthFrom(engine, 'ar', from: DateTime.now())} تقريبًا، نشوفك بالسلامة\n'
+          'معاد تغيير زيت الفتيس الجاي يوم ${AppFormat.dayMonthFrom(gear, 'ar', from: DateTime.now())} تقريبًا',
         );
       });
 
@@ -910,7 +910,7 @@ void main() {
           );
           await _raster(tester);
 
-          final date = AppFormat.dayMonth(due, locale.languageCode);
+          final date = AppFormat.dayMonthYear(due, locale.languageCode);
           final row = find.ancestor(
             of: find.textContaining(date),
             matching: find.byType(AppListTile),

@@ -76,7 +76,7 @@ extension InvoiceText on Invoice {
       for (final kind in OilKind.values)
         if (reminders[kind]?.remindOn case final day?
             when daysBetween(today, day) >= 0)
-          kind.whatsappNext(ar, AppFormat.dayMonth(day, 'ar')),
+          kind.whatsappNext(ar, AppFormat.dayMonthFrom(day, 'ar', from: today)),
     ];
     return lines.join('\n');
   }

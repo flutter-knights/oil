@@ -7,9 +7,9 @@ String supplierDay(
   String languageCode, {
   required DateTime today,
   bool withYear = false,
-}) => withYear || day.year != today.year
+}) => withYear
     ? AppFormat.dayMonthYear(day, languageCode)
-    : AppFormat.dayMonth(day, languageCode);
+    : AppFormat.dayMonthFrom(day, languageCode, from: today);
 
 String supplierInvoiceName(
   AppLocalizations l10n,

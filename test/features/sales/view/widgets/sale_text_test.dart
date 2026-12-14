@@ -416,7 +416,7 @@ void main() {
           invoice.whatsappMessage(ar, 'زيوت التحرير', today: _today);
 
       test(
-        'the caption adds «معاد تغيير زيت الفتيس الجاي يوم 10 مارس تقريبًا» after the engine line',
+        'the caption adds «معاد تغيير زيت الفتيس الجاي يوم 10 مارس 2027 تقريبًا» after the engine line',
         () {
           final text = message(
             both({
@@ -427,7 +427,7 @@ void main() {
 
           expect(text.split('\n').skip(1), [
             engineLine,
-            'معاد تغيير زيت الفتيس الجاي يوم 10 مارس تقريبًا',
+            'معاد تغيير زيت الفتيس الجاي يوم 10 مارس 2027 تقريبًا',
           ]);
         },
       );
@@ -436,7 +436,7 @@ void main() {
         final text = message(both({OilKind.gearbox: DateTime(2027, 3, 10)}));
 
         expect(text.split('\n').skip(1), [
-          'معاد تغيير زيت الفتيس الجاي يوم 10 مارس تقريبًا',
+          'معاد تغيير زيت الفتيس الجاي يوم 10 مارس 2027 تقريبًا',
         ]);
       });
 

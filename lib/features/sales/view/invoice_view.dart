@@ -139,6 +139,7 @@ class _InvoiceViewState extends State<InvoiceView> {
                   _ReminderRow(
                     kind: target.kind,
                     remindOn: target.remindOn,
+                    soldOn: invoice.createdAt,
                     sent: invoice.reminders[target.kind]?.sentAt != null,
                     onPressed: () => _remind(target),
                   ),
@@ -238,12 +239,14 @@ class _InvoiceViewState extends State<InvoiceView> {
 class _ReminderRow extends StatelessWidget {
   final OilKind kind;
   final DateTime? remindOn;
+  final DateTime soldOn;
   final bool sent;
   final VoidCallback onPressed;
 
   const _ReminderRow({
     required this.kind,
     required this.remindOn,
+    required this.soldOn,
     required this.sent,
     required this.onPressed,
   });
@@ -260,7 +263,9 @@ class _ReminderRow extends StatelessWidget {
         title: kind.nextTitle(l10n),
         subtitle: due == null
             ? l10n.reminderNone
-            : l10n.reminderDueDay(AppFormat.dayMonth(due, context.locale)),
+            : l10n.reminderDueDay(
+                AppFormat.dayMonthFrom(due, context.locale, from: soldOn),
+              ),
         meta: sent
             ? CustomBadge(text: l10n.reminderSent, tone: AppTone.neutral)
             : null,
