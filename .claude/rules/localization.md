@@ -82,6 +82,9 @@ Arabic-Indic, so every `AppFormat` date builds its `DateFormat` with `useNativeD
   «النهارده», «امبارح», else `AppFormat.dayMonth` («15 سبتمبر»). 02's `DayNavigator` and the
   debts screens share it; it sits beside `enum_localization.dart` because it reads
   `AppLocalizations`, which `core/utils/` never imports.
+- A reminder's due day and a supplier's day go through `AppFormat.dayMonthFrom(day, languageCode, from:)`,
+  which adds the year when the day falls in another year than `from`: the change day on 03 and the sheet,
+  the sale's day on 08, today in the caption and on suppliers. So a «سنة» reminder never reads like today.
 - A period on «الأرباح» is worded by `ProfitPeriodText`
   (`lib/features/profits/view/widgets/profit_text.dart`):
   - a day as 02's navigator words it;
